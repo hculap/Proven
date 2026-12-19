@@ -1,14 +1,15 @@
 """Record OS assumptions and socket permissions before any compiler test."""
+
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import signal
 import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 
 def main():
@@ -18,18 +19,26 @@ def main():
         "clock": vars(time.get_clock_info("monotonic")),
         "network": socket.if_nameindex(),
         "fds": [os.fstat(n).st_mode for n in range(3)],
-        "blockedSignals": [int(n) for n in signal.pthread_sigmask(signal.SIG_BLOCK, [])],
+        "blockedSignals": [
+            int(n) for n in signal.pthread_sigmask(signal.SIG_BLOCK, [])
+        ],
         "python": sys.version,
         "pythonSha256": hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest(),
-        "process": [line for line in Path("/proc/self/status").read_text().splitlines()
-                    if line.startswith(("TracerPid:", "NoNewPrivs:", "Seccomp:", "SigBlk:"))],
+        "process": [
+            line
+            for line in Path("/proc/self/status").read_text().splitlines()
+            if line.startswith(("TracerPid:", "NoNewPrivs:", "Seccomp:", "SigBlk:"))
+        ],
     }
     if [name for _, name in report["network"]] != ["lo"]:
         raise RuntimeError("expected an isolated loopback namespace")
     if signal.SIGPIPE in report["blockedSignals"]:
         raise RuntimeError("SIGPIPE must be unblocked")
     for family, address in [(socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")]:
-        with socket.socket(family) as listener, socket.socket(family, socket.SOCK_DGRAM) as udp:
+        with (
+            socket.socket(family) as listener,
+            socket.socket(family, socket.SOCK_DGRAM) as udp,
+        ):
             listener.bind((address, 0))
             listener.listen(1)
             listener.settimeout(2)
@@ -51,7 +60,9 @@ def main():
                         pass
                     else:
                         raise RuntimeError("no idle timeout")
-                    report[address] = subprocess.check_output(["ss", "-lntup"], text=True)
+                    report[address] = subprocess.check_output(
+                        ["ss", "-lntup"], text=True
+                    )
                     if family == socket.AF_INET:
                         report["tcpOptions"] = {}
                         for option in (44, 45):
