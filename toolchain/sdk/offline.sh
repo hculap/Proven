@@ -8,6 +8,7 @@ sdk=$work/relocated
 mkdir "$evidence"
 "$here/stage-toolchain.sh" "$work" "$work/staged" > "$evidence/stage.log"
 mv "$work/staged" "$sdk"
+python3 -IB "$here/components.py" "$sdk/lib" "$evidence/components"
 chmod -R a-w "$sdk"
 export HOME=$work/empty-home
 export PATH=/usr/bin:/bin
@@ -31,7 +32,9 @@ for name in bash sh env awk cat chmod cmp cp cut dirname echo find grep head id 
 done
 printf 'int main(void) { return 0; }\n' > "$work/diagnose.c"
 PATH="$work/essential" "$sdk/bin/cc" -c "$work/diagnose.c" -o "$work/diagnose.o"
-file "$work/diagnose.o"
+readelf -h "$work/diagnose.o" | tee "$evidence/cc-object.txt"
+grep -q 'Advanced Micro Devices X86-64' "$evidence/cc-object.txt"
+grep -q 'REL (Relocatable file)' "$evidence/cc-object.txt"
 PATH="$work/essential" "${bz[@]}" aquery --repo_env=CC="$sdk/bin/cc" --define checked=off --lockfile_mode=error \
   --repository_cache="$sdk/lib/repos" --repo_contents_cache="$HOME/repos" --repository_disable_download \
   --include_commandline --include_param_files --output=jsonproto 'deps(//:program)' \
