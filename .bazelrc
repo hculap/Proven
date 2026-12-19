@@ -1,0 +1,7 @@
+build --define checked=off
+build --incompatible_strict_action_env
+build --sandbox_default_allow_network=false
+build --jobs=4
+build --keep_going
+test --nocache_test_results
+test --test_output=all

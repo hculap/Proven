@@ -1,0 +1,7 @@
+"""Proven's module. Use a complete detached checkout alongside this file."""
+module(name = "proven")
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "upstream/rattle",
+)

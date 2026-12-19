@@ -1,0 +1,47 @@
+name: B01 dependency and host preflight
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - '.github/workflows/resolve.yml'
+      - 'toolchain/m0/prepare.sh'
+      - 'toolchain/m0/resolve-check.sh'
+      - 'toolchain/m0/preflight.py'
+      - 'MODULE.bazel*'
+      - '.bazel*'
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch pinned sources and tools
+        run: |
+          mkdir -p out/build
+          cd out/build
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/fetch.sh" "$PWD"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ImageOS" "$ImageVersion" > evidence/runner.txt
+      - name: Resolve module inputs
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/m0/prepare.sh"
+      - name: Check offline analysis
+        working-directory: out/build
+        run: "$GITHUB_WORKSPACE/toolchain/offline.sh $PWD/home $GITHUB_WORKSPACE/toolchain/m0/resolve-check.sh"
+      - name: Collect upstream component notices
+        if: always() && hashFiles('out/build/home/.cargo/bin/rustup') != ''
+        working-directory: out/build
+        run: |
+          env -i HOME="$PWD/home" PATH="$PWD/home/.cargo/bin:/usr/bin:/bin" upstream/rattle/bootstrap/notices.sh
+          tar -C upstream/rattle/build -czf evidence/notices.tar.gz notices
+          sha256sum evidence/notices.tar.gz
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dependency-check-${{ github.run_attempt }}
+          path: out/build/evidence/
+          if-no-files-found: error
