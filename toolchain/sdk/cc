@@ -1,4 +1,10 @@
 #!/bin/sh
-# A relocatable compiler for Bazel toolchain discovery on SDK-only hosts.
+# Relocatable Clang and LLD entry points for Bazel's C++ toolchain discovery.
 set -eu
-exec "$(dirname "$(readlink -f "$0")")"/../lib/zig/zig cc "$@"
+zig=$(dirname "$(readlink -f "$0")")/../lib/zig/zig
+case "${0##*/}" in
+    cpp) exec "$zig" cc -E "$@" ;;
+    ld) exec "$zig" ld.lld "$@" ;;
+    cc) exec "$zig" cc "$@" ;;
+    *) exit 2 ;;
+esac

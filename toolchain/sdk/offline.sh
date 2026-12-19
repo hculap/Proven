@@ -31,11 +31,20 @@ for name in bash sh env awk cat chmod cmp cp cut dirname echo find grep head id 
   ln -s "/usr/bin/$name" "$work/essential/$name"
 done
 printf 'int main(void) { return 0; }\n' > "$work/diagnose.c"
-PATH="$work/essential" "$sdk/bin/cc" -c "$work/diagnose.c" -o "$work/diagnose.o"
+(
+  export PATH="$sdk/bin:$work/essential"
+  cpp "$work/diagnose.c" > "$work/diagnose.i"
+  cc -c "$work/diagnose.c" -o "$work/diagnose.o"
+  ar rcs "$work/diagnose.a" "$work/diagnose.o"
+  nm "$work/diagnose.a" | grep -w main
+  objdump -h "$work/diagnose.o"
+  ld -r "$work/diagnose.o" -o "$work/linked.o"
+  strip --strip-debug "$work/linked.o"
+) | tee "$evidence/cc-toolchain.log"
 readelf -h "$work/diagnose.o" | tee "$evidence/cc-object.txt"
 grep -q 'Advanced Micro Devices X86-64' "$evidence/cc-object.txt"
 grep -q 'REL (Relocatable file)' "$evidence/cc-object.txt"
-PATH="$work/essential" "${bz[@]}" aquery --repo_env=CC="$sdk/bin/cc" --define checked=off --lockfile_mode=error \
+PATH="$sdk/bin:$work/essential" "${bz[@]}" aquery --repo_env=CC="$sdk/bin/cc" --define checked=off --lockfile_mode=error \
   --repository_cache="$sdk/lib/repos" --repo_contents_cache="$HOME/repos" --repository_disable_download \
   --include_commandline --include_param_files --output=jsonproto 'deps(//:program)' \
   > "$evidence/actions.json" 2> "$evidence/analysis.log" || { tail -100 "$evidence/analysis.log"; exit 6; }

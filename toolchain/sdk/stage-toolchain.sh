@@ -24,6 +24,8 @@ mkdir "$dest/lib/zig"
 tar -xJf zig.tar.xz --strip-components=1 -C "$dest/lib/zig"
 test -s "$dest/lib/zig/LICENSE"
 install -m 555 "$here/cc" "$dest/bin/cc"
+ln -s cc "$dest/bin/cpp"
+ln -s cc "$dest/bin/ld"
 git -C upstream archive --format=tar HEAD | tar -C "$dest/lib/upstream" -xf -
 (
   cd "$dest/lib/upstream"
@@ -45,4 +47,17 @@ git -C upstream archive --format=tar HEAD | tar -C "$dest/lib/upstream" -xf -
   cd "$dest/lib/repos/content_addressable/sha256"
   sha256sum --quiet --strict -c "$here/repositories.sha256"
 )
-du -sh "$dest"/{bin,lib/upstream,lib/repos,lib/zig}
+# rules_cc 0.2.18 requires the archiver, nm, objdump and strip as well as a
+# compiler, preprocessor and linker. Use the actual pinned Rust LLVM tools.
+llvm=de1ee71ba3231e13685acab396cc74dfed4b7c56f57fc2181b2b072db8e5b66c
+archive=$dest/lib/repos/content_addressable/sha256/$llvm/file
+grep -F "\"2026-08-15/llvm-tools-nightly-x86_64-unknown-linux-gnu.tar.gz\": \"$llvm\"" "$dest/lib/upstream/rattle/MODULE.bazel"
+echo "$llvm  $archive" | sha256sum --strict -c
+mkdir -p "$dest/lib/llvm"
+tar -xzf "$archive" -C "$dest/lib/llvm" --strip-components=5 \
+  llvm-tools-nightly-x86_64-unknown-linux-gnu/llvm-tools-preview/lib/rustlib/x86_64-unknown-linux-gnu
+for tool in ar nm objdump strip objcopy; do
+  ln -s "../lib/llvm/bin/llvm-$tool" "$dest/bin/$tool"
+  test -x "$dest/bin/$tool"
+done
+du -sh "$dest"/{bin,lib/upstream,lib/repos,lib/zig,lib/llvm}
