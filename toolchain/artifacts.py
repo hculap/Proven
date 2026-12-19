@@ -151,10 +151,51 @@ PHASES = {
 }
 
 
+def check_stage(folder, phase, workflow):
+    """Reconcile the operator's pins with files from the actual execution."""
+    for file in ("pins.env", "upstream.sha256"):
+        require(
+            (folder / file).read_bytes() == Path(__file__).with_name(file).read_bytes(),
+            "changed bootstrap inputs in " + phase,
+        )
+    if workflow != "repeat":
+        return
+    require(
+        digest(folder / "guest-image.jsonl")
+        == read_sum(folder, "guest-image.sha256", "evidence/guest-image.jsonl"),
+        "guest digest mismatch",
+    )
+    process = json.loads((folder / f"{phase}.command.json").read_bytes())
+    stats = json.loads((folder / f"{phase}.metrics.json").read_bytes())
+    repo = "/home/runner/work/Proven/Proven"
+    require(
+        process["argv"] == [repo + "/toolchain/reference.sh", phase]
+        and process["cwd"] == repo + "/out/build"
+        and stats["exitCode"] == 0
+        and not stats["timeout"]
+        and stats["logSha256"] == digest(folder / f"{phase}.log"),
+        "failed or unbound reference step " + phase,
+    )
+
+
+def reference_calls(file):
+    calls = file.read_bytes().splitlines()
+    require(calls, "no MIR calls")
+    endpoint = 0
+    for call in calls:
+        start, end, crate = call.split()
+        require(
+            int(start) == endpoint < int(end)
+            and re.fullmatch(rb"[A-Za-z0-9_]+", crate),
+            "incomplete or overlapping MIR intervals",
+        )
+        endpoint = int(end)
+    return calls
+
+
 def compare_references(folder, phase_hashes):
     """Check all independent translation batches, incoming tar and stage digests."""
-    full = (folder / "first/mir.calls").read_bytes().splitlines()
-    require(full, "no MIR calls")
+    full = reference_calls(folder / "first/mir.calls")
     for idx in range(4):
         phase = f"mir{idx}"
         calls = (folder / phase / "part").read_bytes().splitlines()
@@ -171,11 +212,6 @@ def compare_references(folder, phase_hashes):
         )
     for phase in PHASES["repeat"]:
         directory = folder / phase
-        require(
-            digest(directory / "guest-image.jsonl")
-            == read_sum(directory, "guest-image.sha256", "evidence/guest-image.jsonl"),
-            "guest digest mismatch",
-        )
         if phase == "first":
             continue
         parents = (
@@ -229,6 +265,7 @@ def pin(number, head, folder, workflow):
             require((folder / "first/stage1.sha256").is_file(), "stage 1 missing")
             continue
         require((evidence / f"{phase}.exit").read_text().strip() == "0", "failed phase")
+        check_stage(evidence, phase, workflow)
         require(
             (evidence / "runner.txt").read_text().splitlines()[:3]
             == [head, str(number), str(info["attempt"])],
