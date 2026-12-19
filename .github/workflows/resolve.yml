@@ -12,6 +12,10 @@ on:
       - 'toolchain/guest.sh'
       - 'toolchain/image.py'
       - 'toolchain/sdk/**'
+      - 'tools/proven/Cargo.lock'
+      - 'tools/proven/Cargo.toml'
+      - 'tools/proven/src/integrity.rs'
+      - 'tools/proven/tests/sdk_integrity.rs'
       - 'toolchain/validator.sh'
       - 'MODULE.bazel*'
       - '.bazel*'
@@ -41,7 +45,9 @@ jobs:
           env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
       - name: Fetch SDK host dependency
         working-directory: out/build
-        run: env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/sdk/fetch.sh"
+        run: |
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/sdk/fetch.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/sdk/rust.sh" "$PWD" fetch
       - name: Measure and exercise the offline image
         working-directory: out/build
         run: |
@@ -53,6 +59,7 @@ jobs:
             "$1/toolchain/validator.sh" "$PWD" install
             python3 -IB "$1/toolchain/m0/calibrate.py"
             wait "$measure"
+            "$1/toolchain/sdk/rust.sh" "$PWD" measure
             "$1/toolchain/sdk/offline.sh"
           ' verify "$GITHUB_WORKSPACE"
       - name: Collect upstream component notices

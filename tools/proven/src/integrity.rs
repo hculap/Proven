@@ -1,0 +1,270 @@
+//! Evidence shared by the SDK packager and the installed host code.
+//!
+//! The externally authenticated executable pins the manifest's digest. A new
+//! digest supplied by the file being checked is never a trust anchor. Installed
+//! SDK inputs are immutable for the duration of a run.
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
+use std::fs::{self, File};
+use std::io::{self, Read};
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
+
+pub const TARGET: &str = "x86_64-linux-v3";
+pub const RATTLE: &str = "lib/upstream/rattle/build/rattle";
+pub const BAZEL: &str = "bin/bazel";
+pub const MANIFEST: &str = "sdk.lock.json";
+pub const CLI: &str = "bin/proven";
+
+fn bad(reason: impl Into<String>) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, reason.into())
+}
+
+pub fn digest(data: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(data))
+}
+
+pub fn is_digest(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+}
+
+/// Hash only a direct regular file. Source roots and parents are separately
+/// inspected during traversal and are private immutable snapshots.
+pub fn file_digest(path: &Path) -> io::Result<String> {
+    let before = path.symlink_metadata()?;
+    if !before.is_file() {
+        return Err(bad(format!(
+            "expected a regular file at {}",
+            path.display()
+        )));
+    }
+    let mut f = File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0; 32768];
+    let mut size = 0;
+    loop {
+        match f.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                hasher.update(&buf[..n]);
+                size += n as u64;
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    let after = f.metadata()?;
+    if !after.is_file()
+        || before.len() != size
+        || after.len() != size
+        || before.modified()? != after.modified()?
+    {
+        return Err(bad(format!(
+            "input changed while reading {}",
+            path.display()
+        )));
+    }
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum Entry {
+    File { sha256: String, executable: bool },
+    Directory,
+    Link { target: String },
+}
+
+pub type Inventory = BTreeMap<String, Entry>;
+
+fn text(path: &Path) -> io::Result<&str> {
+    path.to_str()
+        .filter(|s| !s.chars().any(|c| c.is_control()))
+        .ok_or_else(|| bad(format!("non-portable path {}", path.display())))
+}
+
+fn walk(root: &Path, current: &Path, inventory: &mut Inventory) -> io::Result<()> {
+    for entry in fs::read_dir(current)? {
+        let path = entry?.path();
+        let name = text(
+            path.strip_prefix(root)
+                .map_err(|_| bad("unexpected SDK entry"))?,
+        )?;
+        let meta = path.symlink_metadata()?;
+        if matches!(name, MANIFEST | CLI) {
+            if !meta.is_file() {
+                return Err(bad(format!("{name} must be a regular file")));
+            }
+            // The executable pins the manifest, and an external release
+            // digest authenticates the executable, avoiding a hash cycle.
+            continue;
+        }
+        let row = if meta.is_symlink() {
+            let link = fs::read_link(&path)?;
+            if link.is_absolute() || !path.canonicalize()?.starts_with(root) {
+                return Err(bad(format!("link escapes the installed SDK at {name}")));
+            }
+            Entry::Link {
+                target: text(&link)?.to_owned(),
+            }
+        } else if meta.is_dir() {
+            walk(root, &path, inventory)?;
+            Entry::Directory
+        } else if meta.is_file() {
+            let mode = meta.permissions().mode();
+            if mode & 0o6000 != 0 {
+                return Err(bad(format!("privileged file in SDK at {name}")));
+            }
+            Entry::File {
+                sha256: file_digest(&path)?,
+                executable: mode & 0o111 != 0,
+            }
+        } else {
+            return Err(bad(format!("unexpected file type at {name}")));
+        };
+        if inventory.insert(name.to_owned(), row).is_some() {
+            return Err(bad(format!("duplicate SDK entry at {name}")));
+        }
+    }
+    Ok(())
+}
+
+pub fn measure(root: &Path) -> io::Result<Inventory> {
+    if !root.symlink_metadata()?.is_dir() {
+        return Err(bad("expected a direct SDK root directory"));
+    }
+    let root = root.canonicalize()?;
+    let mut inventory = Inventory::new();
+    walk(&root, &root, &mut inventory)?;
+    Ok(inventory)
+}
+
+/// The compiler lock comes from the successful, independently audited source
+/// bootstrap. Only the small public identity fields are repeated here.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Origin {
+    pub version: String,
+    pub source_revision: String,
+    pub rattle_revision: String,
+    pub bootstrap_run: u64,
+    pub bootstrap_lock_sha256: String,
+    pub compiler_sha256: String,
+    pub bazel_sha256: String,
+    pub cargo_lock_sha256: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Manifest {
+    pub format: u8,
+    pub target: String,
+    pub origin: Origin,
+    pub entries: Inventory,
+}
+
+pub fn check_elf(path: &Path) -> io::Result<()> {
+    let meta = path.symlink_metadata()?;
+    if !meta.is_file() || meta.permissions().mode() & 0o111 == 0 {
+        return Err(bad(format!("executable missing at {}", path.display())));
+    }
+    let mut head = [0; 20];
+    File::open(path)?.read_exact(&mut head)?;
+    if !head.starts_with(b"\x7fELF\x02\x01\x01") || !matches!(head[16..20], [2 | 3, 0, 62, 0]) {
+        return Err(bad(format!("not an x86-64 ELF at {}", path.display())));
+    }
+    Ok(())
+}
+
+impl Manifest {
+    fn check(&self, root: &Path) -> io::Result<()> {
+        let o = &self.origin;
+        let revision = |v: &str| {
+            v.len() == 40
+                && v.bytes()
+                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        };
+        if self.format != 1
+            || self.target != TARGET
+            || o.version != env!("CARGO_PKG_VERSION")
+            || !revision(&o.source_revision)
+            || !revision(&o.rattle_revision)
+            || o.bootstrap_run == 0
+            || ![
+                &o.compiler_sha256,
+                &o.bazel_sha256,
+                &o.cargo_lock_sha256,
+                &o.bootstrap_lock_sha256,
+            ]
+            .iter()
+            .all(|d| is_digest(d))
+        {
+            return Err(bad("incompatible SDK or invalid bootstrap identity"));
+        }
+        for (name, expected) in [(RATTLE, &o.compiler_sha256), (BAZEL, &o.bazel_sha256)] {
+            match self.entries.get(name) {
+                Some(Entry::File {
+                    sha256,
+                    executable: true,
+                }) if sha256 == expected => check_elf(&root.join(name))?,
+                _ => return Err(bad(format!("untrusted tool {name}"))),
+            }
+        }
+        for (name, expected) in [
+            ("share/locks/compiler.lock.json", &o.bootstrap_lock_sha256),
+            ("share/locks/Cargo.lock", &o.cargo_lock_sha256),
+        ] {
+            if !matches!(self.entries.get(name),Some(Entry::File{sha256,..}) if sha256==expected) {
+                return Err(bad(format!("untrusted dependency lock {name}")));
+            }
+        }
+        Ok(())
+    }
+
+    pub fn from_staging(root: &Path, origin: Origin) -> io::Result<Self> {
+        let result = Manifest {
+            format: 1,
+            target: TARGET.to_owned(),
+            origin,
+            entries: measure(root)?,
+        };
+        result.check(root)?;
+        Ok(result)
+    }
+
+    pub fn bytes(&self) -> io::Result<Vec<u8>> {
+        let mut bytes = serde_json::to_vec(self)?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+
+    pub fn verify(root: &Path, trusted_sha256: &str) -> io::Result<Self> {
+        let path = root.join(MANIFEST);
+        if !path.symlink_metadata()?.is_file() || !is_digest(trusted_sha256) {
+            return Err(bad("untrusted SDK manifest"));
+        }
+        let bytes = fs::read(&path)?;
+        if digest(&bytes) != trusted_sha256 {
+            return Err(bad("SDK manifest differs from the trusted release"));
+        }
+        let result: Self = serde_json::from_slice(&bytes)?;
+        if result.bytes()? != bytes {
+            return Err(bad("noncanonical SDK manifest"));
+        }
+        result.check(root)?;
+        let actual = measure(root)?;
+        if result.entries != actual {
+            let mismatch = result
+                .entries
+                .keys()
+                .chain(actual.keys())
+                .find(|k| result.entries.get(*k) != actual.get(*k))
+                .ok_or_else(|| bad("inconsistent SDK inventory"))?;
+            return Err(bad(format!("SDK input changed at {mismatch}")));
+        }
+        Ok(result)
+    }
+}

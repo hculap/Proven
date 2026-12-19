@@ -10,6 +10,8 @@ mkdir "$evidence"
 mv "$work/staged" "$sdk"
 python3 -IB "$here/components.py" "$sdk/lib" "$evidence/components"
 chmod -R a-w "$sdk"
+measure="$work/rust-build/release/examples/measure"
+"$measure" inventory "$sdk" "$evidence/relocated.json" | tee "$evidence/relocated.sha256"
 export HOME=$work/empty-home
 export PATH=/usr/bin:/bin
 mkdir "$HOME" "$work/isolated-app"
@@ -58,4 +60,6 @@ plan=Plan(json.loads((Path(sys.argv[2])/"actions.json").read_bytes()),"//:progra
 print("cold analysis of the relocated toolchain",plan.sources(Path.cwd()))
 PY
 (cd "$sdk/lib/repos/content_addressable/sha256" && sha256sum --strict --quiet -c "$here/repositories.sha256")
+"$measure" inventory "$sdk" "$work/second.json" | cmp - "$evidence/relocated.sha256"
+cmp "$work/second.json" "$evidence/relocated.json"
 echo "Offline resolution only, no compiler or application result"
