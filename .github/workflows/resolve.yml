@@ -39,6 +39,9 @@ jobs:
         working-directory: out/build
         run: |
           env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+      - name: Fetch SDK host dependency
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/sdk/fetch.sh"
       - name: Measure and exercise the offline image
         working-directory: out/build
         run: |

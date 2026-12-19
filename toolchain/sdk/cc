@@ -1,0 +1,4 @@
+#!/bin/sh
+# A relocatable compiler for Bazel toolchain discovery on SDK-only hosts.
+set -eu
+exec "$(dirname "$(readlink -f "$0")")"/../lib/zig/zig cc "$@"

@@ -5,6 +5,7 @@ set -euo pipefail
 export LC_ALL=C
 here=$(realpath "$(dirname "$0")")
 source "$here/../pins.env"
+source "$here/zig.env"
 work=$(realpath "$1")
 dest=$(realpath -m "$2")
 cd "$work"
@@ -18,6 +19,11 @@ bazel_bin=home/.cache/bazelisk/downloads/sha256/$BAZEL_SHA256/bin/bazel
 echo "$BAZEL_SHA256  $bazel_bin" | sha256sum --strict -c
 mkdir -p "$dest"/{bin,lib/upstream,lib/repos/content_addressable/sha256}
 install -m 555 "$bazel_bin" "$dest/bin/bazel"
+echo "$ZIG_SHA256  zig.tar.xz" | sha256sum --strict -c
+mkdir "$dest/lib/zig"
+tar -xJf zig.tar.xz --strip-components=1 -C "$dest/lib/zig"
+test -s "$dest/lib/zig/LICENSE"
+install -m 555 "$here/cc" "$dest/bin/cc"
 git -C upstream archive --format=tar HEAD | tar -C "$dest/lib/upstream" -xf -
 (
   cd "$dest/lib/upstream"
@@ -39,4 +45,4 @@ git -C upstream archive --format=tar HEAD | tar -C "$dest/lib/upstream" -xf -
   cd "$dest/lib/repos/content_addressable/sha256"
   sha256sum --quiet --strict -c "$here/repositories.sha256"
 )
-du -sh "$dest"/{bin,lib/upstream,lib/repos}
+du -sh "$dest"/{bin,lib/upstream,lib/repos,lib/zig}

@@ -29,7 +29,10 @@ mkdir "$work/essential"
 for name in bash sh env awk cat chmod cmp cp cut dirname echo find grep head id ls mkdir mv pwd readlink realpath rm sed sha256sum sort tail test touch tr uname wc xargs; do
   ln -s "/usr/bin/$name" "$work/essential/$name"
 done
-PATH="$work/essential" "${bz[@]}" aquery --define checked=off --lockfile_mode=error \
+printf 'int main(void) { return 0; }\n' > "$work/diagnose.c"
+PATH="$work/essential" "$sdk/bin/cc" -c "$work/diagnose.c" -o "$work/diagnose.o"
+file "$work/diagnose.o"
+PATH="$work/essential" "${bz[@]}" aquery --repo_env=CC="$sdk/bin/cc" --define checked=off --lockfile_mode=error \
   --repository_cache="$sdk/lib/repos" --repo_contents_cache="$HOME/repos" --repository_disable_download \
   --include_commandline --include_param_files --output=jsonproto 'deps(//:program)' \
   > "$evidence/actions.json" 2> "$evidence/analysis.log" || { tail -100 "$evidence/analysis.log"; exit 6; }
