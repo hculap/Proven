@@ -19,6 +19,8 @@ case "$2" in
     mkdir "$folder"
     sha256sum Cargo.toml Cargo.lock > "$folder/inputs.sha256"
     (
+      cc --version
+      sha256sum "$(cc -print-file-name=liblto_plugin.so)"
       rustc -vV
       cargo -V
       sha256sum "$(rustup which rustc)" "$(rustup which cargo)"

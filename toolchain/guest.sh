@@ -34,7 +34,7 @@ bind_ro() {
   mount -o remount,bind,ro,nosuid "$image$src"
 }
 for dir in bin sbin lib lib64; do ln -s "usr/$dir" "$image/$dir"; done
-for dir in /usr/{bin,sbin,lib64,include} /usr/lib/{gcc,git-core,x86_64-linux-gnu,python3.12,locale,os-release} \
+for dir in /usr/{bin,sbin,lib64,include,libexec/gcc} /usr/lib/{gcc,git-core,x86_64-linux-gnu,python3.12,locale,os-release} \
     /usr/share/{git-core,zoneinfo,terminfo} /sys/devices/system/cpu /sys/fs/cgroup /proc; do
   bind_ro "$dir"
 done
