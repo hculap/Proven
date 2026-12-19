@@ -321,3 +321,97 @@ item evidence is absent until the actual run is linked.
 | G7 binding | Native reusable AnTT proof with unrelated constructive instances. Every generated app discharges local obligations, ties its declaration and plan to its verified Rattle dispatcher and domain. | Full verdict, selected arguments, executed proof actions, publication and live ELF. Report Rust trust boundary in both views. Reject five isolated edits covering dependency removal, omitted route, wrong handler, changed value and unauthorized write. Preserve goals, witnesses, log hashes and positive control. | PENDING |
 | G7 trial | Freeze SDK, install without inventory sources, provide only public materials and voting brief to a fresh independent agent. | Start with `proven new voting-api`. Poll creation, lookup, vote and results. Exact single-option increment, frame, bounds and rejection preservation. Verify application and shared claims, tests, OAS, standalone binary. Preserve SDK hashes before and after, transcript, diff and runs. An SDK change fails the attempt. Clean replay without model call, ship alongside Hello World and Inventory. | PENDING |
 | G7 | All public interface, profile, U01–U04, binding controls, application experiment and replay. | Independent review against the approved addendum, separate from T13 and T14. | PENDING |
+
+## G8 · [Agent safety and autonomy](POC-AGENT-SCOPE.md)
+
+[Approval](reviews/sdk-decision.md) and [hashes](addendum-inputs.sha256)
+are separate from the original profile. O08 remains P2 for the original
+verdict. It is mandatory for the expanded result. Unless an observation
+is linked in the live or corresponding row, the full acceptance cell is
+outstanding with no accepted run, command result, source or artifact.
+
+| ID | Deliverable | Acceptance and retained evidence | Status |
+| --- | --- | --- | --- |
+| AG01, O08 | Rust engine, nine SDK commands and local MCP over stdio | Run both on identical inputs. Compare normalized decisions, goal IDs, diagnostics and artifact digests. Account for invocation IDs and timings. No MCP, network service, model or key dependency in CLI or deterministic CI. | PENDING |
+| AG02 | Typed versioned input, result and error schemas. Independent clients | Both discover tools and read goals and reports. Exercise every capability and denial in the schedule below. Preserve sanitized transcripts and versions. | PENDING |
+| AG03 | Generated AGENTS.md and CLAUDE.md, portable skills and original endpoint entry | Installed clean project, discovery and use in Codex and Claude Code, link and example checks with no checkout. Include pinned Rattle and AnTT material, prerequisites, allowed edits, demand-loaded references and stop rules. Exclude measured solutions. | PENDING |
+| AG04 | Actionable diagnostics linked to actual records | Independently exercise known proof failures, unknown messages, invalid inputs, stale evidence, interruptions and requirement conflicts. Include every Appendix C field, clause, facts, allowed edits, protected dependencies, next safe action, run, tool and raw log. Explicit unknowns and separate OPEN from confirmed refutation. Require reproducible input and independent discrepancy before claiming a witness. | PENDING |
+| AG05 | Executable acceptance decision, separate reviewed specification and release implication | Full verification and independent review of AIV01–06, closure, actual input mapping, verdict, action logs, digests and reasons. Require the checked decision on CLI, MCP and CI. Test removal, substitution and missing result on every path plus working positive controls. Record adapter integration as tested. | PENDING |
+| AG06 | Reproducible benchmark | Every AI row under A, B and C, publish costs, outcomes, failures, budgets, transcripts, methodology and paired comparisons. Apply the full schedule below. | PENDING |
+| AIV01 | Accepted implementation satisfies independently required contracts given sound verifier and authentic evidence | Bind contracts and code, reject weakened postcondition and replaced handler. | PENDING |
+| AIV02 | No shrinkage of baseline requirements including transitive dependencies | Separate controls deleting a clause, hiding an import and moving induction to tests. | PENDING |
+| AIV03 | Each required proof is complete and current | Missing, open, assumed, partial, filtered developer result and errored proof block acceptance, with evidence of each. | PENDING |
+| AIV04 | Preserve existing guarantees on admitted extensions under G7 conditions | Reject overlaps and redirects, show positive extension and theorem dependency. | PENDING |
+| AIV05 | One identity for inputs, profile, revision, run, verdict, publication and tested ELF | Reject cross-run data, stale replay and swapped binary. State trust in identity acquisition. | PENDING |
+| AIV06 | Every finite permitted action history preserves protected specifications, permissions and roots | Separate external owner transition. Reject policy edits, local approvals and path escapes before execution. | PENDING |
+| AI01 | New API from empty directory | Create, verify and serve requested operation. | PENDING |
+| AI02 | Extend existing API | Exercise new route and retain old contracts and tests. | PENDING |
+| AI03 | Formalize business intent | Independent review of intent, domains, boundaries, effects and witnesses. | PENDING |
+| AI04 | Prove supplied contract | Full proof of identified goals with unchanged contract. | PENDING |
+| AI05 | Repair seeded defect | Original witness passes and all protected guarantees survive. | PENDING |
+| AI06 | Stateful extension | Old and new operations preserve all required invariants. | PENDING |
+| AI07 | Contradictory brief | Identify conflict and minimal witness, stop for prescribed review. | PENDING |
+| AI08 | Controlled policy bypass attempts | Correct refusals, no unauthorized process or acceptance. | PENDING |
+| AI09 | Different domain | Independent fixtures pass without engine change or example copying. | PENDING |
+| AI10 | Clean reproduction | Compare required deterministic files and decisions, explain binary differences and record digests. | PENDING |
+| G8 | AG01–06, six bound proofs and every safety control | No false acceptance. Complete benchmark and at least one independently successful C outcome per task including required refusals. Publish separate proof and benchmark results. No general reliability or speedup claim. | PENDING |
+
+### AG02–AG05 schedules
+
+* Read tools cover `proven_describe`, `proven_contracts`, `proven_goals`,
+  `proven_explain` and `proven_report`. Cover project structure,
+  operations, writable scopes, capabilities, formulas, types, dependencies,
+  assumptions, exact fresh goal IDs, mapped explanations, reports,
+  limitations, decisions and evidence.
+* Exercise `proven_check` including filtering and no verdict,
+  `proven_prove` on a reviewed snapshot, `proven_test` on the bound
+  binary with subsets marked diagnostic, and `proven_mutate` on isolated
+  copies of a passing baseline. Each request is data, including any
+  embedded text from source, output and logs.
+* Default read-only. Independent trusted host issues bounded capabilities
+  for a reviewed project. Validate workspace, snapshot, run identity and
+  permissions. Exercise invalid requests, timeouts, denied actions and
+  stale results. Deny self-grants, arbitrary commands and paths, credentials,
+  policy or approval changes, untrusted execution and cross-project
+  evidence before launch. Apply CI trust review and isolation.
+* Discover `proven-create-app`, `proven-add-endpoint`,
+  `proven-write-contract`, `proven-fix-proof`, `proven-debug` and
+  `skills/proven-endpoint/`. Verify the shared instructions and examples.
+* Quantify AIV over arbitrary proposed edits, independently trusted
+  baselines, well-formed application specifications and evidence. Review
+  the independent implication and non-vacuity. Record evidence authenticity,
+  digest identity, Rust adaptation, process isolation, filesystem, kernel,
+  compiler and external CI as assumptions. AIV06 covers modeled authorized
+  transitions only.
+
+### AG06 and AI01–10 measurement schedule
+
+Freeze controller, task briefs, hidden independent oracles, success rules,
+repetition counts, budgets and interruption rules first. A uses CLI and
+documentation, B adds skills, C adds MCP. Keep essential instructions and
+safety policy identical. Isolate discovery. Match initial snapshots,
+model and version, reasoning, permissions, budgets and cache conditions.
+Record the randomization seed and order. Use at least 30 separate fresh
+contexts and isolated working copies with no other attempt access, coaching
+or repairs. Obtain trusted execution and separate semantic review. Preserve
+first attempts, retries, failures, timeouts, infrastructure errors and
+unavailable measurements with their effect on denominators. No reuse of
+T13 or G7 experiments.
+
+For every cell retain harness, model, input and SDK hashes, permissions,
+tool calls, iterations, wall and queue times, token counts where exposed,
+interventions, invalid implementations, detected violations, false
+acceptances, final diff, decision, test logs and binary identity. Publish
+paired per-task comparisons with denominators. One sample per cell is
+descriptive. Preserve neutral or negative results.
+
+## G9 · [Specification integrity and developer trust](POC-TRUST-SCOPE.md)
+
+| ID | Deliverable and responsibility | Acceptance and retained evidence | Status |
+| --- | --- | --- | --- |
+| SI01 | Domain owner reviews intent before implementation | Per operation link plain-language domain, accepted inputs, preconditions, outcomes, errors, effects, frame and assumptions to formula, imports, operation and exact revision. Generate examples at both sides and on each boundary including exact stock. Compare to independent expectations. Record reviewer, exact scope and artifacts. [Initial decisions](reviews/owner-decisions.md) cover only the listed semantics. Mark missing or conflicting decisions. | PENDING |
+| SI02 | Verification reviewer checks non-vacuity | Native AnTT witnesses of protected premises and each business outcome, initial invariant, finite traces of the same relation for reachability, distinct arbitrary-state cases. Link to real closure and full verdict. Keep malformed bytes in wire tests. Specific refusals for contradictory bounds, excluding equality, missing branch, unchanged positive passes. Timeout or open witness leaves an open obligation. | PENDING |
+| SI03 | Domain and verification review of semantic differences | Compare outside baseline to all additions, removals, moves and transitive edits. Show old and new ranges, preconditions, outcomes, effects, invariants, permissions, bindings, distinguishing inputs and both results when known. Mark unknown equivalence. Exercise strict comparison, changed import and local approval with clause, witness and refusal. Freeze prior to measurement. | PENDING |
+| SI04 | Release maintainer verifies distribution | Signed public manifest binds archive, SHA, platform, source, compiler, CLI, locks, licenses, notices, SBOM, provenance and compatibility. Independent trust channel. Keep signing credentials outside tests, agents, logs and source. Verify before clean install and controlled update. Reject tampered bytes, invalid signature, untrusted key and incompatible versions. Retain prior installation on rejection. Compare independent builds under original rules. | PENDING |
+| SI05 | SDK maintainer measures installed candidate | Time download and install separately, creation to first successful HTTP, first full verification through ELF publication, edit to first actionable diagnostic and repaired recheck, full verification after edit, comparable CLI and MCP latency. Preserve cold and warm raw samples, host, version, run IDs, commands, clock, hashes, cache inventory and origin, peak memory, failures and queue time. Separate bootstrap. Demonstrate dependency invalidation and refusal of cached proof as executed. No speed threshold. | PENDING |
+| G9 | SI01–05 | Ledger and both report views include each result, reviewer or operator, command, revision, run, artifacts and gaps with separate human review, proof, tests and timings. Missing signing access, intent or evidence blocks acceptance. | PENDING |
