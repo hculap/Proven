@@ -28,6 +28,9 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[1],"child")) return run("/operator/python/bin/python3.12","/tools/helper");
     if (!strcmp(argv[1],"script")) return run("/tools/helper",NULL);
     if (!strcmp(argv[1],"replace"))
-        execl("/operator/python/bin/renamed","innocuous","-IBS","-c","pass",(char *)0);
+        // Keep argv[0] distinct from the renamed executable. The absolute
+        // directory lets isolated CPython locate the private standard library.
+        execl("/operator/python/bin/renamed","/operator/python/bin/innocuous",
+              "-IBS","-c","import sys; assert sys.prefix == '/operator/python'",(char *)0);
     return 6;
 }
