@@ -6,6 +6,7 @@ def _inspect(ctx):
         inputs = [ctx.file.src],
         outputs = [tree],
         mnemonic = "GatherDigest",
+        env = {"GLIBC_TUNABLES": "glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000"},
         arguments = [ctx.file.src.path, tree.path],
         command = 'set -eu; mkdir -p "$2/file"; sha256sum "$1" > "$2/file/input.sha256"; cp "$1" "$2/source"',
     )

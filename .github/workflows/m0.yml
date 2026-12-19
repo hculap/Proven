@@ -20,7 +20,11 @@ jobs:
       - name: Fetch and authenticate the compiler from the bootstrap run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming
+        run: |
+          mkdir -p out/build/evidence
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > out/build/evidence/attempt.txt
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming \
+            >out/build/evidence/import.log 2>&1 || { cat out/build/evidence/import.log; exit 6; }
       - name: Fetch dependencies, seal sources and measure guest
         run: toolchain/prepare-run.sh
       - name: M0a cat, standard library and external program
@@ -30,6 +34,16 @@ jobs:
           "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/m0/check.sh" tools "$COMPILER" "$IDENTITY"
           sha256sum evidence/tools.json | tee evidence/tools.sha256
           echo "receipt=$(cut -d' ' -f1 evidence/tools.sha256)" >> "$GITHUB_OUTPUT"
+      - name: Seal upstream library cache before the other experiments
+        id: library
+        working-directory: out/build
+        run: |
+          du -sh library-cache
+          test -z "$(find library-cache ! -type d ! -type f -print -quit)"
+          tar --zstd -cf "$RUNNER_TEMP/library.tar.zst" library-cache
+          digest=$(sha256sum "$RUNNER_TEMP/library.tar.zst" | cut -d' ' -f1)
+          echo "$digest  library.tar.zst" | tee evidence/library.sha256
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - name: M0b upstream manual tests
         if: always() && steps.tools.outcome == 'success'
         working-directory: out/build
@@ -51,18 +65,23 @@ jobs:
           PARENT: ${{ steps.tools.outputs.receipt }}
         run: |
           "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/m0/check.sh" proof "$COMPILER" "$IDENTITY" --tools-receipt "$PARENT"
-      - name: Seal the upstream-only development cache
+      - name: Verify the original B01 receipt and cache again
+        id: recheck
         if: always() && steps.tools.outcome == 'success'
         working-directory: out/build
+        env:
+          PARENT: ${{ steps.tools.outputs.receipt }}
+          LIBRARY: ${{ steps.library.outputs.digest }}
         run: |
-          sha256sum -c evidence/tools.sha256
-          du -sh library-cache
-          tar --zstd -cf library.tar.zst library-cache
-          sha256sum library.tar.zst | tee evidence/library.sha256
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/m0/check.sh" recheck "$COMPILER" "$IDENTITY" "$PARENT"
+          echo "$PARENT  evidence/tools.json" | cmp - evidence/tools.sha256
+          echo "$LIBRARY  library.tar.zst" | cmp - evidence/library.sha256
+          (cd "$RUNNER_TEMP" && sha256sum -c "$GITHUB_WORKSPACE/out/build/evidence/library.sha256")
       - name: Seal diagnostics even on failure
         if: always()
-        working-directory: out/build
         run: |
+          mkdir -p out/build/evidence
+          cd out/build
           df -B1 .
           changed=0
           git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
@@ -77,11 +96,11 @@ jobs:
           path: out/build/m0.tar.zst
           compression-level: 0
           if-no-files-found: error
-      - if: always() && steps.tools.outcome == 'success'
+      - if: always() && steps.recheck.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: library-${{ github.run_attempt }}
-          path: out/build/library.tar.zst
+          path: ${{ runner.temp }}/library.tar.zst
           compression-level: 0
           if-no-files-found: error
           retention-days: 7

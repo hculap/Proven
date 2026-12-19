@@ -16,6 +16,7 @@ from toolchain.actions import (
     LIBRARY_STEPS,
     PINNED,
     action_digest,
+    check_environment,
     check_run,
     file_digest,
     flags,
@@ -108,6 +109,11 @@ def cat(work, folder, compiler):
                 }[spawn["mnemonic"]]
             )
             step = spawn["mnemonic"]
+            check_environment(spawn["environmentVariables"], step)
+            expected = (
+                [output] if step == "RattlePublish" else [output, output + ".cache"]
+            )
+            require(sorted(spawn["listedOutputs"]) == expected, "cat output mismatch")
             argv = spawn["commandArgs"]
             if step != "RattlePublish":
                 require(
@@ -170,8 +176,13 @@ def standard_library(work, folder, compiler):
             ],
         )
     )
-    observed = {}
-    logic = {}
+    observed, logic = {}, {}
+    proof_outputs, files, uses = set(), {}, {}
+    required = {
+        path
+        for path in PINNED["proofActions"]
+        if not path.endswith((".tests.contracts", ".tests.linked-theorem"))
+    }
     for event in spawns(folder / "spawns.json"):
         if not event["mnemonic"].startswith("Rattle"):
             continue
@@ -182,8 +193,21 @@ def standard_library(work, folder, compiler):
         require(event["mnemonic"] != "RattleTake", "precomputed proof")
         check_run(event)
         if event["mnemonic"] in LIBRARY_STEPS:
+            step = event["mnemonic"]
+            check_environment(event["environmentVariables"], step)
             args = event["commandArgs"]
             out = unique(flags(args, "--output"), "library output")
+            require(out not in proof_outputs, "multiple producers of " + out)
+            proof_outputs.add(out)
+            products = [out]
+            if step == "RattleContracts":
+                products.extend(out + ext for ext in (".layouts", ".below", ".records"))
+            if step != "RattleLogic":
+                products.append(out + ".cache")
+            require(
+                sorted(event["listedOutputs"]) == sorted(products),
+                "incorrect library outputs " + out,
+            )
             require(
                 PINNED["proofActions"].get(out)
                 == action_digest(event["targetLabel"], event["mnemonic"], args),
@@ -197,18 +221,48 @@ def standard_library(work, folder, compiler):
                 == compiler,
                 "library compiler mismatch",
             )
-            if event["mnemonic"] == "RattleLogic":
+            if step == "RattleLogic":
                 logic[out] = tree_digest(event["actualOutputs"], out)
-        if event["mnemonic"] == "RattleTheorem":
-            for item in event["actualOutputs"]:
-                if item["path"].endswith(".theorem"):
-                    observed[item["path"]] = file_digest(
-                        event["actualOutputs"], item["path"]
-                    )
+                if out.endswith("/checked_linux_logic"):
+                    base = out.removesuffix("checked_linux_logic") + "checked_logic"
+                    uses[out, base] = tree_digest(event["inputs"], base)
+            else:
+                for path in products:
+                    if not path.endswith(".cache"):
+                        files[path] = file_digest(event["actualOutputs"], path)
+                base = unique(flags(args, "--checked-logic"), "library logic input")
+                uses[out, base] = tree_digest(event["inputs"], base)
+                if step == "RattleTheorem":
+                    observed[out] = files[out]
+                for item in event["inputs"]:
+                    path = item["path"]
+                    if path.startswith("bazel-out/") and path.endswith(
+                        (
+                            ".contracts",
+                            ".theorem",
+                            ".contracts.layouts",
+                            ".contracts.records",
+                            ".contracts.below",
+                        )
+                    ):
+                        uses[out, path] = file_digest([item], path)
     require(
-        any(k.endswith("/std.theorem") for k in observed), "no executed std theorem"
+        proof_outputs == required,
+        "library proof coverage mismatch " + str(sorted(required ^ proof_outputs)),
     )
-    require(len(logic) == 2, "expected base and Linux logic")
+    for (consumer, path), value in uses.items():
+        require(
+            value == (logic | files).get(path),
+            f"missing producer or different bytes {path} -> {consumer}",
+        )
+    write(
+        folder / "proof-edges.json",
+        [
+            {"producer": path, "consumer": step, "value": digest}
+            for (step, path), digest in sorted(uses.items())
+        ],
+    )
+    write(folder / "proof-products.json", files)
     write(folder / "logic.json", logic)
     write(folder / "theorems.json", observed)
 

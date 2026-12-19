@@ -8,10 +8,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from toolchain.actions import (
-    EvidenceError,
     LIBRARY_STEPS,
     PINNED,
+    EvidenceError,
     action_digest,
+    check_environment,
     check_run,
     events,
     flags,
@@ -60,7 +61,7 @@ def main():
         root, folder, "build", [*BAZEL, "build", *LOCK, disk, *logging(folder), target]
     )
     require(status.code == 0, "tree measurement failed")
-    observed = events(folder / "events.jsonl", target)
+    observed = events(folder / "events.jsonl", target, disk_cache=work / "sample-cache")
     command = json.loads((folder / "build.command.json").read_bytes())
     require(
         "--invocation_id=" + observed["invocationId"] in command["argv"],
@@ -73,6 +74,7 @@ def main():
         require(record["targetLabel"] == target, "wrong logged target")
         tree = "bazel-out/k8-fastbuild/bin/measure/digests"
         if record["mnemonic"] == "GatherDigest":
+            check_environment(record["environmentVariables"], "RattleTheorem")
             produced = tree_digest(record["actualOutputs"], tree)
         if record["mnemonic"] == "ReadDigest":
             consumed = tree_digest(record["inputs"], tree)
@@ -84,11 +86,25 @@ def main():
     shutil.copytree(root, second, ignore=shutil.ignore_patterns("bazel-*"))
     cached = evidence / "cache-hit"
     status = run(
-        second, cached, "build", [*BAZEL, "build", *LOCK, disk, *logging(cached), target]
+        second,
+        cached,
+        "build",
+        [*BAZEL, "build", *LOCK, disk, *logging(cached), target],
     )
     require(status.code == 0, "developer cache measurement failed")
-    second_events = events(cached / "events.jsonl", target)
-    require(second_events["invocationId"] != observed["invocationId"], "stale execution")
+    second_events = events(
+        cached / "events.jsonl", target, disk_cache=work / "sample-cache"
+    )
+    try:
+        events(cached / "events.jsonl", target)
+    except EvidenceError as exc:
+        require(str(exc) == "unexpected disk cache", str(exc))
+        print("rejected unapproved cache option")
+    else:
+        raise EvidenceError("accepted an unapproved disk cache")
+    require(
+        second_events["invocationId"] != observed["invocationId"], "stale execution"
+    )
     rejected = []
     for record in spawns(cached / "spawns.json"):
         require(record["targetLabel"] == target and record["cacheHit"], "no disk hit")

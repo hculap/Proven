@@ -75,7 +75,27 @@ BLOCKED = {"--unproved", "--axiom", "--only", "--foreign", "--no-check", "--part
 # Captured independently of the application in the external/cat-like program
 # preflight. Compare all library proof commands, including dormant test plans.
 PINNED = json.loads(Path(__file__).with_name("stdlib.json").read_bytes())
+EDGES = json.loads(Path(__file__).with_name("edges.json").read_bytes())
 LIBRARY_STEPS = {"RattleLogic", "RattleTheorem", "RattleContracts", "RattleTyping"}
+MALLOC = {
+    "GLIBC_TUNABLES": "glibc.malloc.top_pad=67108864:glibc.malloc.hugetlb=1:glibc.malloc.tcache_count=1000"
+}
+
+
+def expected_environment(step):
+    return {} if step == "RattlePublish" else MALLOC
+
+
+def check_environment(rows, step):
+    pairs = [(r.get("key", r.get("name")), r["value"]) for r in rows]
+    require(
+        len(pairs) == len(dict(pairs)) and dict(pairs) == expected_environment(step),
+        "unexpected environment on " + step,
+    )
+
+
+def external(path):
+    return path.startswith(("bazel-out/k8-fastbuild/bin/external/", "external/"))
 
 
 def action_digest(owner, mnemonic, args):
@@ -110,9 +130,11 @@ class Plan:
             prefix = path(row["parentId"]) + "/" if row.get("parentId") else ""
             return prefix + row["label"]
 
-        self.files = {
-            i: path(v["pathFragmentId"]) for i, v in index(data["artifacts"]).items()
-        }
+        artifacts = index(data["artifacts"])
+        self.files = {i: path(v["pathFragmentId"]) for i, v in artifacts.items()}
+
+        def artifact(key):
+            return self.files[key], artifacts[key].get("isTreeArtifact", False)
 
         @cache
         def contents(key):
@@ -123,6 +145,8 @@ class Plan:
 
         self.nodes = defaultdict(list)
         self.paths = {}
+        self.outputs = {}
+        library_edges = {}
         for node in data["actions"]:
             mnemonic = node["mnemonic"]
             owner = target[node["targetId"]]["label"]
@@ -149,15 +173,51 @@ class Plan:
             require(
                 skips == expected, f"unexpected module coverage for {owner} {mnemonic}"
             )
-            if owner == label or owner == label + ".tests":
+            env = node.get("environmentVariables", [])
+            check_environment(env, mnemonic)
+            require(not node.get("paramFiles"), "unrecognized Rattle parameter file")
+            inputs = frozenset().union(
+                *(contents(i) for i in node.get("inputDepSetIds", ()))
+            )
+            key = node["actionKey"]
+            require(key not in self.paths, "duplicate Rattle action key")
+            self.paths[key] = {self.files[i] for i in inputs}
+            require(len(self.paths[key]) == len(inputs), "overlapping input paths")
+            self.outputs[key] = sorted(artifact(i) for i in node["outputIds"])
+            if mnemonic != "RattlePublish":
                 require(
-                    not node.get("paramFiles"),
-                    "unrecognized application parameter file",
+                    "bazel-out/k8-fastbuild/bin/external/rattle+/rattle"
+                    in self.paths[key],
+                    "compiler missing from inputs " + owner + " " + mnemonic,
                 )
-                inputs = frozenset().union(
-                    *(contents(i) for i in node.get("inputDepSetIds", ()))
+            if owner.startswith("@@rattle+//"):
+                name = self.output(node)
+                require(name not in library_edges, "repeated upstream producer")
+                library_edges[name] = action_digest(
+                    owner,
+                    mnemonic,
+                    [
+                        args,
+                        sorted(map(artifact, inputs)),
+                        self.outputs[key],
+                        env,
+                    ],
                 )
-                self.paths[node["actionKey"]] = {self.files[i] for i in inputs}
+            else:
+                require(owner in (label, label + ".tests"), "unexpected Rattle owner")
+                if mnemonic in EDGES["application"]:
+                    deps = sorted(
+                        artifact(i) for i in inputs if external(self.files[i])
+                    )
+                    require(
+                        action_digest("external", mnemonic, deps)
+                        == EDGES["application"][mnemonic],
+                        "changed external inputs on " + mnemonic,
+                    )
+
+        require(
+            library_edges == EDGES["rattle"], "upstream action dependencies changed"
+        )
 
         measured = {}
         for (owner, mnemonic), items in self.nodes.items():
@@ -176,6 +236,8 @@ class Plan:
             label + ".tests", "RattleTheorem", suffix=".tests.theorem"
         )
         self.program.append(self.validation)
+        self.bodies = self.one(label, "RattleBodies")
+        self.program.append(self.bodies)
         require(
             len({x["configurationId"] for x in self.program}) == 1,
             "configuration mismatch",
@@ -206,6 +268,14 @@ class Plan:
             (self.validation, ".tests.theorem", "checked_logic"),
         ):
             args = action["arguments"]
+            # Per proofs.bzl _run_step, the compiler trusts a cache next to
+            # its result. Declaring the tree output makes Bazel empty it.
+            filename = self.output(action)
+            require(
+                self.outputs[action["actionKey"]]
+                == [(filename, False), (filename + ".cache", True)],
+                "missing or extra proof output on " + filename,
+            )
             require(
                 args[0] == self.compiler and flags(args, "--crate-name") == [self.name],
                 "wrong crate or compiler",
@@ -242,8 +312,15 @@ class Plan:
             "unexpected publish action",
         )
         require(
-            self.output(verdict) in self.inputs(publish),
+            {self.output(verdict)} == self.inputs(publish)
+            and self.outputs[publish["actionKey"]] == [(self.binary, False)],
             "missing verdict to publish edge",
+        )
+        self.check_bodies()
+        require(
+            {f for f in self.inputs(verdict) if not external(f)}
+            == {self.output(theorem), self.output(self.bodies)},
+            "wrong application bodies or theorem to verdict edge",
         )
         linked = [self.tool_root + f"library/{lib}/{lib}.theorem" for lib in STDLIB] + [
             self.output(theorem)
@@ -263,6 +340,33 @@ class Plan:
         require(
             not any(p.endswith(".verdict.axioms") for p in self.files.values()),
             "axiom artifact declared",
+        )
+
+    def check_bodies(self):
+        body = self.binary + ".rtb"
+        export = self.binary + ".rtg"
+        direct = [self.tool_root + f"library/{name}/{name}" for name in ("core", "std")]
+        expected = [
+            self.compiler,
+            "bodies",
+            "--crate-name",
+            self.name,
+            "--threads",
+            "1",
+            "--output",
+            body,
+            *pairs("--interface", [lib + ".rti" for lib in direct]),
+            *pairs("--codegen-interface", [lib + ".rtc" for lib in direct]),
+            "--export-output",
+            export,
+            str(Path(self.package) / "src/main.rt"),
+        ]
+        require(
+            self.bodies["arguments"] == expected
+            and self.output(self.bodies) == body
+            and self.outputs[self.bodies["actionKey"]]
+            == [(body, False), (export, False)],
+            "unexpected body producer",
         )
 
     def check_grammar(self, node):
@@ -332,11 +436,19 @@ class Plan:
                     expected[path.relative_to(root).as_posix()] = sha(path)
         entry = str(Path(self.package) / "src/main.rt")
         require(entry in expected, "missing main.rt")
+        self.runtime_files = {
+            f for f in expected if Path(f).relative_to(self.package).parts[0] == "src"
+        }
+        require(
+            {f for f in self.inputs(self.bodies) if not external(f)}
+            == self.runtime_files,
+            "body source closure mismatch",
+        )
         for action in (self.program[0], self.validation):
             inputs = self.inputs(action)
             args = action["arguments"]
             require(
-                set(expected) <= inputs,
+                set(expected) == {f for f in inputs if not external(f)},
                 f"missing declared inputs: {sorted(set(expected) - inputs)}",
             )
             require(args[-1] == entry, "wrong crate root")
@@ -433,7 +545,7 @@ def check_run(record):
 
 
 def execution(plan, log, sources, compiler_sha):
-    # These four actions must be present in THIS invocation even for a warm recheck.
+    # These actions must be present in THIS invocation even for a warm recheck.
     needed = {plan.output(node): node for node in plan.program}
     found = {}
     evidence = []
@@ -451,6 +563,12 @@ def execution(plan, log, sources, compiler_sha):
             node = needed[out]
             check_run(record)
             require(step == node["mnemonic"], "wrong producer of " + out)
+            check_environment(record["environmentVariables"], step)
+            declared = [name for name, _ in plan.outputs[node["actionKey"]]]
+            require(
+                sorted(record["listedOutputs"]) == declared,
+                "unexpected declared execution outputs on " + out,
+            )
             label = plan.label + (".tests" if node is plan.validation else "")
             require(
                 record["targetLabel"] == label, "wrong target " + record["targetLabel"]
@@ -470,6 +588,12 @@ def execution(plan, log, sources, compiler_sha):
                         file_digest(record["inputs"], path) == digest,
                         "changed theorem input " + path,
                     )
+            if step == "RattleBodies":
+                for path in plan.runtime_files:
+                    require(
+                        file_digest(record["inputs"], path) == sources[path],
+                        "changed body input " + path,
+                    )
             found[out] = record
             evidence.append(
                 {
@@ -478,6 +602,7 @@ def execution(plan, log, sources, compiler_sha):
                     "mnemonic": step,
                     "configuration": node["configurationId"],
                     "output": out,
+                    "declared": declared,
                     "sha256": file_digest(record["actualOutputs"], out),
                     "runner": record["runner"],
                     "cacheHit": record["cacheHit"],
@@ -490,7 +615,11 @@ def execution(plan, log, sources, compiler_sha):
         f"missing executions: {sorted(set(needed) - set(found))}",
     )
     theorem, verdict, publish = [plan.output(a) for a in plan.program[:3]]
-    for parent, child in ((theorem, verdict), (verdict, publish)):
+    for parent, child in (
+        (theorem, verdict),
+        (plan.output(plan.bodies), verdict),
+        (verdict, publish),
+    ):
         require(
             file_digest(found[parent]["actualOutputs"], parent)
             == file_digest(found[child]["inputs"], parent),
@@ -520,7 +649,7 @@ def execution(plan, log, sources, compiler_sha):
     }
 
 
-def events(log, target):
+def events(log, target, *, disk_cache=None):
     canonical = []
     finishes = []
     starts = []
@@ -555,6 +684,10 @@ def events(log, target):
     )
     require(options["lockfile_mode"] == ["error"], "mutable resolution")
     require(not options["output_groups"], "partial output request")
+    require(
+        options["disk_cache"] == ([] if disk_cache is None else [str(disk_cache)]),
+        "unexpected disk cache",
+    )
     require(
         not options["remote_executor"] and not options["remote_cache"],
         "external build or cache",

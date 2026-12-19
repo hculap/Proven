@@ -36,6 +36,22 @@ def tools_record(work: Path, run_id: str, compiler_sha: str):
         binding == audit(work / "external", external, "//:program", compiler_sha),
         "stale proof-to-ELF binding",
     )
+    hosted = (
+        (
+            "compiler.lock.json",
+            "packages.txt",
+            "guest.host",
+            "image-components.sha256",
+            "guest-image.jsonl",
+            "guest-image.sha256",
+        )
+        if run_id.startswith("gh-")
+        else tuple(
+            name
+            for name in ("image.sha256", "image.unverified")
+            if (evidence / name).is_file()
+        )
+    )
     return {
         "runId": run_id,
         "compilerSha256": compiler_sha,
@@ -46,6 +62,13 @@ def tools_record(work: Path, run_id: str, compiler_sha: str):
             p: sha(evidence / p)
             for p in (
                 "external.sha256",
+                "proven.sha256",
+                "bazel.sha256",
+                "crates.sha256",
+                "repository-cache.sha256",
+                "wheels.sha256",
+                "environment.json",
+                *hosted,
                 "machine.txt",
                 "runner.txt",
                 "pins.env",

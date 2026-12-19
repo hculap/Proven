@@ -28,6 +28,10 @@ case "$2" in
     validator/bin/python -IB "$repo/tests/contract/test_oracles.py" -v 2>&1 | tee evidence/contract-selftest.log
     validator/bin/python -IB "$repo/tests/wire/test_offline.py" -v 2>&1 | tee evidence/wire-selftest.log
     validator/bin/python -IB "$repo/tests/cli/test_transcripts.py" -v 2>&1 | tee evidence/cli-selftest.log
+    validator/bin/python -IB "$repo/tests/policy/test_check.py" -v 2>&1 | tee evidence/policy-selftest.log
+    validator/bin/python -IB "$repo/tests/general/test_offline.py" -v 2>&1 | tee evidence/general-selftest.log
+    validator/bin/python -IB "$repo/tests/general/pinned_controls.py" -v 2>&1 | tee evidence/general-schema-selftest.log
+    validator/bin/python -IB "$repo/tests/sdk/test_sdk.py" -v 2>&1 | tee evidence/sdk-selftest.log
     validator/bin/python -IB "$repo/tests/wire/oracle.py" > evidence/witnesses.json
     ;;
   *) exit 2 ;;

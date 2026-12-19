@@ -57,6 +57,40 @@ def main(evidence):
         altered = copy.deepcopy(graph)
         altered["actions"].remove(plan.validation)
         reject("expected one " + label + ".tests", partial(Plan, altered, label))
+        theorem = graph["actions"].index(plan.program[0])
+        altered = copy.deepcopy(graph)
+        altered["actions"][theorem]["outputIds"].pop()
+        reject("missing or extra proof output", partial(Plan, altered, label))
+        altered = copy.deepcopy(graph)
+        cache = altered["actions"][theorem]["outputIds"][-1]
+        next(x for x in altered["artifacts"] if x["id"] == cache)["isTreeArtifact"] = (
+            False
+        )
+        reject("missing or extra proof output", partial(Plan, altered, label))
+        altered = copy.deepcopy(graph)
+        altered["actions"][theorem]["environmentVariables"].append(
+            {"key": "ANTT_CACHE_DIR", "value": "/unreviewed"}
+        )
+        reject("unexpected environment", partial(Plan, altered, label))
+        library = plan.one("@@rattle+//library/std:std", "RattleTheorem")
+        altered = copy.deepcopy(graph)
+        altered["actions"][graph["actions"].index(library)]["inputDepSetIds"] = []
+        reject("compiler missing from inputs", partial(Plan, altered, label))
+        altered = copy.deepcopy(graph)
+        altered["actions"][graph["actions"].index(library)]["outputIds"].pop()
+        reject("upstream action dependencies changed", partial(Plan, altered, label))
+        altered = copy.deepcopy(graph)
+        altered["actions"][graph["actions"].index(plan.bodies)]["arguments"][-1] = (
+            "other.rt"
+        )
+        reject("unexpected body producer", partial(Plan, altered, label))
+        altered = copy.deepcopy(graph)
+        compiler_ids = [k for k, path in plan.files.items() if path == plan.compiler]
+        for deps in altered["depSetOfFiles"]:
+            deps["directArtifactIds"] = [
+                i for i in deps.get("directArtifactIds", []) if i not in compiler_ids
+            ]
+        reject("compiler missing from inputs", partial(Plan, altered, label))
     observed = []
     for record in spawns(evidence / "hash-spawns.jsonl"):
         check_run(record)
