@@ -1,0 +1,3243 @@
+-- Proven, G7. The public declaration and the generated plan have separate
+-- types. Only the declaration appears in the independent specifications.
+-- The functions here operate on framed method tokens, split segments and
+-- typed candidates. They make no claim about lexing bytes or issuing I/O.
+
+from Prim.Native.Nat use max, suc, zero, zero-le, ℕ, ◌+◌, ◌≤◌
+from native.Bool use eqb, eqb-eq-true_iff, leb, leb-eq-true_iff
+from native.List use get_elem?, length
+from native.Nat use le_trans
+from std.Bool use Bool, and-eq-true_iff, cond, false, false≢true, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], cons≢nil, head-eq_of_cons-eq, map, nil≢cons, tail-eq_of_cons-eq, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Option use Option, none, none-ne-some, some, some-injective
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- Use concrete positions throughout. Mere (truncated) membership would
+-- not provide an index to compare when excluding duplicate bindings.
+mod _ {A : Type 0} where
+  abbrev pub At : ℕ → A → List A → Type 0
+  At i x xs = get_elem? xs i ≡ some x
+
+  abbrev pub Member : A → List A → Type 0
+  Member x xs = (i : ℕ) × At i x xs
+
+  pub first : (x : A) (xs : List A) → Member x (x ∷ xs)
+  first x xs = (zero, refl)
+
+  pub later : (x : A) {y : A} {xs : List A} → Member y xs → Member y (x ∷ xs)
+  later x m = (suc m.0, m.1)
+
+  pub impossible : (x : A) → Member x [] → ⊥
+  impossible x m = none-ne-some x m.1
+
+  pub cases : (x y : A) (xs : List A) → Member y (x ∷ xs) → (x ≡ y) ⊎ Member y xs
+  cases x y xs (zero, eq) = inl (some-injective x y eq)
+  cases x y xs (suc n, eq) = inr (n, eq)
+
+  abbrev pub Each : (A → Type 0) → List A → Type 0
+  Each p [] = Unit
+  Each p (x ∷ xs) = p x × Each p xs
+
+  pub extract : (p : A → Type 0) (xs : List A) → Each p xs → (x : A) → Member x xs → p x
+  extract p [] h x m = absurd (impossible x m)
+  extract p (y ∷ ys) h x (zero, eq) = subst p (some-injective y x eq) h.0
+  extract p (y ∷ ys) h x (suc i, eq) = extract p ys h.1 x (i, eq)
+
+  pub tabulate : (p : A → Type 0) (xs : List A) → ((x : A) → Member x xs → p x) → Each p xs
+  tabulate p [] f = tt
+  tabulate p (x ∷ xs) f = (f x (first x xs), tabulate p xs λ y m. f y (later x m))
+
+  pub member-cons : (x y : A) (xs : List A) → (x ≡ y) ⊎ Member y xs → Member y (x ∷ xs)
+  member-cons x y xs (inl e) = (zero, ap some e)
+  member-cons x y xs (inr m) = later x m
+
+  pub insert-member : (front back : List A) (fresh x : A)
+      → Member x (front ++ (fresh ∷ back)) ↔ (Member x (front ++ back) ⊎ (fresh ≡ x))
+  insert-member [] back fresh x = (out, add)
+    where
+      out : Member x (fresh ∷ back) → Member x back ⊎ (fresh ≡ x)
+      out m = elim (cases fresh x back m) [ inl e ↦ inr e | inr old ↦ inl old ]
+
+      add : Member x back ⊎ (fresh ≡ x) → Member x (fresh ∷ back)
+      add (inl old) = later fresh old
+      add (inr e) = (zero, ap some e)
+  insert-member (y ∷ ys) back fresh x =
+      step (insert-member ys back fresh x)
+    where
+      step :
+          (Member x (ys ++ (fresh ∷ back)) ↔ (Member x (ys ++ back) ⊎ (fresh ≡ x)))
+          → Member x (y ∷ (ys ++ (fresh ∷ back))) ↔
+            (Member x (y ∷ (ys ++ back)) ⊎ (fresh ≡ x))
+      step ih = (out, add)
+        where
+          out : Member x (y ∷ (ys ++ (fresh ∷ back))) → Member x (y ∷ (ys ++ back)) ⊎ (fresh ≡ x)
+          out (zero, eq) = inl (zero, eq)
+          out (suc n, eq) = elim (ih.0 (n, eq)) [ inl old ↦ inl (later y old) | inr e ↦ inr e ]
+
+          add : Member x (y ∷ (ys ++ back)) ⊎ (fresh ≡ x) → Member x (y ∷ (ys ++ (fresh ∷ back)))
+          add (inl (zero, eq)) = (zero, eq)
+          add (inl (suc n, eq)) = later y (ih.1 (inl (n, eq)))
+          add (inr e) = later y (ih.1 (inr e))
+
+-- Methods, symbols, literals and captures all preserve byte identity.
+abbrev pub Bytes : Type 0
+Bytes = List ℕ
+
+abbrev pub Segments : Type 0
+Segments = List Bytes
+
+abbrev pub equal : Bytes → Bytes → Bool
+equal [] [] = true
+equal [] (_ ∷ _) = false
+equal (_ ∷ _) [] = false
+equal (x ∷ xs) (y ∷ ys) = eqb x y && equal xs ys
+
+pub equal-exact : (x y : Bytes) → (equal x y ≡ true) ↔ (x ≡ y)
+equal-exact [] [] = (λ _. refl, λ _. refl)
+equal-exact [] (y ∷ ys) = (λ bad. absurd (false≢true bad), λ bad. absurd (nil≢cons bad))
+equal-exact (x ∷ xs) [] = (λ bad. absurd (false≢true bad), λ bad. absurd (cons≢nil bad))
+equal-exact (x ∷ xs) (y ∷ ys) =
+    let ih = equal-exact xs ys in
+    let both = and-eq-true_iff (eqb x y) (equal xs ys) in
+    (λ h. ap₂ (λ a rest. a ∷ rest)
+        ((eqb-eq-true_iff x y).0 (both.0 h).0) (ih.0 (both.0 h).1),
+     λ e. both.1 ((eqb-eq-true_iff x y).1 (head-eq_of_cons-eq e), ih.1 (tail-eq_of_cons-eq e)))
+
+pub unequal : (x y : Bytes) → equal x y ≡ false → x ≢ y
+unequal x y e p = false≢true (sym e ∙ (equal-exact x y).1 p)
+
+abbrev pub nonempty : {A : Type 0} → List A → Bool
+nonempty [] = false
+nonempty (_ ∷ _) = true
+
+pub nonempty-exact : (s : Bytes) → (nonempty s ≡ true) ↔ (s ≢ [])
+nonempty-exact [] = (λ bad. absurd (false≢true bad), λ h. absurd (h refl))
+nonempty-exact (_ ∷ _) = (λ _. cons≢nil, λ _. refl)
+
+abbrev pub between : ℕ → ℕ → ℕ → Bool
+between low high n = leb low n && leb n high
+
+abbrev pub letter : ℕ → Bool
+letter c = between 65 90 c || between 97 122 c
+
+abbrev pub all-bytes : (ℕ → Bool) → Bytes → Bool
+all-bytes test [] = true
+all-bytes test (x ∷ xs) = test x && all-bytes test xs
+
+abbrev pub symbol-characters : Bytes → Bool
+symbol-characters [] = false
+symbol-characters (x ∷ xs) = letter x && all-bytes (λ c. letter c || between 48 57 c || eqb c 95) xs
+
+-- The generated namespace drops underscores and folds ASCII capitals.
+-- This comparison is never used in request matching.
+abbrev pub normalize : Bytes → Bytes
+normalize [] = []
+normalize (c ∷ cs) =
+    cond (eqb c 95) (normalize cs)
+        (cond (between 65 90 c) (c + 32) c ∷ normalize cs)
+
+abbrev pub absent : Bytes → List Bytes → Bool
+absent name [] = true
+absent name (x ∷ xs) = not (equal name x) && absent name xs
+
+abbrev pub distinct : List Bytes → Bool
+distinct [] = true
+distinct (x ∷ xs) = absent x xs && distinct xs
+
+-- Exact ASCII word entries from the pinned Rattle KEYWORDS and AnTT
+-- RESERVED tables, including the expansion of ROOT_WORD. All other
+-- tokens in those tables already fail symbol-characters.
+abbrev pub keywords : List Bytes
+keywords = [
+    [ 83, 101, 108, 102 ],  -- Self
+    [ 84, 121, 112, 101 ],  -- Type
+    [ 97, 98, 98, 114, 101, 118 ],  -- abbrev
+    [ 97, 98, 115, 116, 114, 97, 99, 116 ],  -- abstract
+    [ 97, 115 ],  -- as
+    [ 97, 115, 121, 110, 99 ],  -- async
+    [ 97, 119, 97, 105, 116 ],  -- await
+    [ 97, 120, 105, 111, 109 ],  -- axiom
+    [ 98, 101, 99, 111, 109, 101 ],  -- become
+    [ 98, 111, 120 ],  -- box
+    [ 98, 114, 101, 97, 107 ],  -- break
+    [ 99, 111, 101 ],  -- coe
+    [ 99, 111, 109 ],  -- com
+    [ 99, 111, 110, 115, 116 ],  -- const
+    [ 99, 111, 110, 116, 105, 110, 117, 101 ],  -- continue
+    [ 99, 114, 97, 116, 101 ],  -- crate
+    [ 100, 97, 116, 97 ],  -- data
+    [ 100, 101, 114, 105, 118, 105, 110, 103 ],  -- deriving
+    [ 100, 111 ],  -- do
+    [ 100, 121, 110 ],  -- dyn
+    [ 101, 108, 105, 109 ],  -- elim
+    [ 101, 108, 115, 101 ],  -- else
+    [ 101, 110, 115, 117, 114, 101, 115 ],  -- ensures
+    [ 101, 110, 117, 109 ],  -- enum
+    [ 101, 120, 116, 101, 114, 110 ],  -- extern
+    [ 102, 97, 108, 115, 101 ],  -- false
+    [ 102, 99, 111, 101 ],  -- fcoe
+    [ 102, 105, 110, 97, 108 ],  -- final
+    [ 102, 110 ],  -- fn
+    [ 102, 111, 114 ],  -- for
+    [ 103, 101, 110 ],  -- gen
+    [ 103, 104, 111, 115, 116 ],  -- ghost
+    [ 104, 99, 111, 109 ],  -- hcom
+    [ 105, 102 ],  -- if
+    [ 105, 109, 112, 108 ],  -- impl
+    [ 105, 110 ],  -- in
+    [ 105, 110, 102, 105, 120 ],  -- infix
+    [ 105, 110, 102, 105, 120, 108 ],  -- infixl
+    [ 105, 110, 102, 105, 120, 114 ],  -- infixr
+    [ 108, 101, 116 ],  -- let
+    [ 108, 111, 111, 112 ],  -- loop
+    [ 109, 97, 99, 114, 111 ],  -- macro
+    [ 109, 97, 116, 99, 104 ],  -- match
+    [ 109, 111, 100 ],  -- mod
+    [ 109, 111, 100, 117, 108, 101 ],  -- module
+    [ 109, 111, 118, 101 ],  -- move
+    [ 109, 117, 116 ],  -- mut
+    [ 109, 117, 116, 117, 97, 108 ],  -- mutual
+    [ 111, 112, 101, 110 ],  -- open
+    [ 111, 118, 101, 114, 114, 105, 100, 101 ],  -- override
+    [ 112, 97, 99, 107, 97, 103, 101 ],  -- package
+    [ 112, 114, 105, 118 ],  -- priv
+    [ 112, 117, 98 ],  -- pub
+    [ 114, 101, 99, 111, 114, 100 ],  -- record
+    [ 114, 101, 102 ],  -- ref
+    [ 114, 101, 113, 117, 105, 114, 101, 115 ],  -- requires
+    [ 114, 101, 116, 117, 114, 110 ],  -- return
+    [ 114, 117, 108, 101, 115, 101, 116 ],  -- ruleset
+    [ 115, 101, 108, 102 ],  -- self
+    [ 115, 116, 97, 116, 105, 99 ],  -- static
+    [ 115, 116, 114, 117, 99, 116 ],  -- struct
+    [ 115, 117, 112, 101, 114 ],  -- super
+    [ 116, 99, 111, 101 ],  -- tcoe
+    [ 116, 114, 97, 105, 116 ],  -- trait
+    [ 116, 114, 117, 101 ],  -- true
+    [ 116, 114, 121 ],  -- try
+    [ 116, 121, 112, 101 ],  -- type
+    [ 116, 121, 112, 101, 111, 102 ],  -- typeof
+    [ 117, 110, 102, 111, 108, 100 ],  -- unfold
+    [ 117, 110, 102, 111, 108, 100, 97, 98, 108, 101 ],  -- unfoldable
+    [ 117, 110, 102, 111, 108, 100, 105, 110, 103 ],  -- unfolding
+    [ 117, 110, 115, 97, 102, 101 ],  -- unsafe
+    [ 117, 110, 115, 105, 122, 101, 100 ],  -- unsized
+    [ 117, 115, 101 ],  -- use
+    [ 118, 105, 114, 116, 117, 97, 108 ],  -- virtual
+    [ 119, 104, 101, 114, 101 ],  -- where
+    [ 119, 104, 105, 108, 101 ],  -- while
+    [ 121, 105, 101, 108, 100 ]  -- yield
+  ]
+
+abbrev pub identifier : Bytes → Bool
+identifier x = symbol-characters x && absent x keywords
+
+abbrev pub names : List Bytes → Bool
+names [] = true
+names (x ∷ xs) = identifier x && absent (normalize x) (map normalize xs) && names xs
+
+-- Finite expansions retain each referenced name. A separate table below
+-- checks the name and its exact definition at every reference.
+-- A string is a sequence of UTF-8 bytes of length at most 256. Optional
+-- means omitted, distinct from an explicit null (no null constructor).
+pub data Primitive : Type 0 where
+  string256 boolean i32 i64 u32 u64 : Primitive
+  bounded32 : ℕ → ℕ → Primitive
+  enumeration : List Bytes → Primitive
+
+pub data Shape : Type 0 where
+  scalar : Primitive → Shape
+  named : Bytes → Shape → Shape
+  optional : Shape → Shape
+  repeated : ℕ → Shape → Shape
+  end-fields : Shape
+  field : Bytes → Shape → Shape → Shape
+
+abbrev pub enum-options : List Bytes → Bool
+enum-options [] = true
+enum-options (s ∷ rest) = leb (length s) 256 && all-bytes (λ c. leb c 255) s && enum-options rest
+
+abbrev pub valid-atom : Primitive → Bool
+valid-atom string256 = true
+valid-atom boolean = true
+valid-atom i32 = true
+valid-atom i64 = true
+valid-atom u32 = true
+valid-atom u64 = true
+valid-atom (bounded32 lo hi) = leb lo hi && leb hi 4294967295
+valid-atom (enumeration options) = nonempty options && distinct options && enum-options options
+
+abbrev pub fields : Shape → List Bytes
+fields (field x s xs) = x ∷ fields xs
+fields _ = []
+
+abbrev pub object : Shape → Bool
+object end-fields = true
+object (field _ _ _) = true
+object _ = false
+
+abbrev pub depth : Shape → ℕ
+depth (scalar _) = 0
+depth (named _ s) = depth s
+depth (optional s) = depth s
+depth (repeated n s) = suc (depth s)
+depth end-fields = 1
+depth (field x s xs) = max (suc (depth s)) (depth xs)
+
+abbrev pub shape-ok : Bool → Shape → Bool
+shape-ok can-omit (scalar a) = valid-atom a
+shape-ok can-omit (named n s) = identifier n && shape-ok false s
+shape-ok can-omit (optional s) = can-omit && shape-ok false s
+shape-ok can-omit (repeated n s) = leb n 64 && shape-ok false s
+shape-ok can-omit end-fields = true
+shape-ok can-omit (field x s xs) =
+    object xs && identifier x && absent (normalize x) (map normalize (fields xs))
+    && shape-ok true s && shape-ok false xs
+
+abbrev pub schema-ok : Shape → Bool
+schema-ok s = shape-ok false s && leb (depth s) 8
+
+abbrev pub body-ok : Option Shape → Bool
+body-ok none = true
+body-ok (some s) = schema-ok s
+
+-- Version 1 accepts flat records of unsigned fields, with boolean
+-- additionally allowed in responses. Version 2 uses the full grammar.
+pub data Profile : Type 0 where
+  flat-v1 general-v1 : Profile
+
+-- Built-in scalar words occupy only the type namespace. Field names
+-- are compared within their own object, independently of these words.
+abbrev pub primitive-names : Profile → List Bytes
+primitive-names flat-v1 = [ [ 98, 111, 111, 108 ], [ 117, 51, 50 ] ]
+primitive-names general-v1 = [
+    [ 98, 111, 111, 108 ], [ 117, 51, 50 ], [ 117, 54, 52 ],
+    [ 105, 51, 50 ], [ 105, 54, 52 ], [ 115, 116, 114, 105, 110, 103 ]
+  ]
+
+abbrev pub flat-atom : Bool → Shape → Bool
+flat-atom output (named _ s) = flat-atom output s
+flat-atom output (scalar u32) = true
+flat-atom output (scalar (bounded32 _ _)) = true
+flat-atom output (scalar boolean) = output
+flat-atom output _ = false
+
+abbrev pub flat-object : Bool → Shape → Bool
+flat-object output (named _ s) = flat-object output s
+flat-object output end-fields = true
+flat-object output (field _ s xs) = flat-atom output s && flat-object output xs
+flat-object output _ = false
+
+abbrev pub flat-body : Option Shape → Bool
+flat-body none = true
+flat-body (some s) = flat-object false s
+
+abbrev pub type-ok : Profile → Shape → Bool
+type-ok general-v1 s = schema-ok s
+type-ok flat-v1 s = schema-ok s && (flat-object true s || flat-atom false s)
+
+abbrev pub Definition : Type 0
+Definition = Bytes × Shape
+
+-- Direct references only. Every definition in the table has its own
+-- independent lookup check, including definitions unused by any route.
+abbrev pub references : Shape → List Definition
+references (scalar _) = []
+references (named n s) = [ (n, s) ]
+references (optional s) = references s
+references (repeated _ s) = references s
+references end-fields = []
+references (field _ s xs) = references s ++ references xs
+
+abbrev pub body-references : Option Shape → List Definition
+body-references none = []
+body-references (some s) = references s
+
+abbrev pub Known : List Definition → List Definition → Type 0
+Known table = Each (λ row. Member row table)
+
+abbrev pub ContractRef : List Bytes → Bytes → Type 0
+ContractRef index [] = Unit
+ContractRef index (c ∷ cs) = Member (c ∷ cs) index
+
+pub data Segment : Type 0 where
+  literal : Bytes → Segment
+  parameter : Bytes → Shape → Segment
+
+abbrev pub Template : Type 0
+Template = List Segment
+
+abbrev pub path-schema : Template → Shape
+path-schema [] = end-fields
+path-schema (literal _ ∷ rest) = path-schema rest
+path-schema (parameter name s ∷ rest) = field name s (path-schema rest)
+
+abbrev pub is-scalar : Shape → Bool
+is-scalar (scalar _) = true
+is-scalar (named _ s) = is-scalar s
+is-scalar _ = false
+
+abbrev pub literal-byte : ℕ → Bool
+literal-byte c =
+    between 33 126 c && not (eqb c 47 || eqb c 63 || eqb c 35 || eqb c 37 || eqb c 123 || eqb c 125)
+
+abbrev pub legal-path : Template → Bool
+legal-path [] = true
+legal-path (literal s ∷ rest) = nonempty s && all-bytes literal-byte s && legal-path rest
+legal-path (parameter _ s ∷ rest) = is-scalar s && legal-path rest
+
+-- Unlike a prefix match, both the end of the path and the end of the
+-- template are significant. Nonempty parameters match before validation.
+abbrev pub Fits : Template → Segments → Type 0
+Fits [] [] = Unit
+Fits [] (_ ∷ _) = ⊥
+Fits (_ ∷ _) [] = ⊥
+Fits (literal word ∷ t) (s ∷ ss) = (word ≡ s) × Fits t ss
+Fits (parameter _ _ ∷ t) (s ∷ ss) = (s ≢ []) × Fits t ss
+
+abbrev pub matches : Template → Segments → Bool
+matches [] [] = true
+matches [] (_ ∷ _) = false
+matches (_ ∷ _) [] = false
+matches (literal word ∷ t) (s ∷ ss) = equal word s && matches t ss
+matches (parameter _ _ ∷ t) (s ∷ ss) = nonempty s && matches t ss
+
+both-exact : {P Q : Type 0} (x y : Bool) → ((x ≡ true) ↔ P) → ((y ≡ true) ↔ Q)
+    → ((x && y) ≡ true) ↔ (P × Q)
+both-exact x y left right =
+    let both = and-eq-true_iff x y in
+    (λ h. (left.0 (both.0 h).0, right.0 (both.0 h).1), λ h. both.1 (left.1 h.0, right.1 h.1))
+
+pub matches-exact : (t : Template) (p : Segments) → (matches t p ≡ true) ↔ Fits t p
+matches-exact [] [] = (λ _. tt, λ _. refl)
+matches-exact [] (_ ∷ _) = (false≢true, absurd)
+matches-exact (_ ∷ _) [] = (false≢true, absurd)
+matches-exact (literal word ∷ t) (s ∷ ss) =
+    both-exact (equal word s) (matches t ss) (equal-exact word s) (matches-exact t ss)
+matches-exact (parameter _ _ ∷ t) (s ∷ ss) =
+    both-exact (nonempty s) (matches t ss) (nonempty-exact s) (matches-exact t ss)
+
+abbrev pub Captures : Type 0
+Captures = List (Bytes × Bytes)
+
+abbrev pub capture-equal : (Bytes × Bytes) → (Bytes × Bytes) → Bool
+capture-equal x y = equal x.0 y.0 && equal x.1 y.1
+
+pub capture-exact : (x y : Bytes × Bytes) → (capture-equal x y ≡ true) ↔ (x ≡ y)
+capture-exact x y =
+    let law = both-exact (equal x.0 y.0) (equal x.1 y.1) (equal-exact x.0 y.0) (equal-exact x.1 y.1) in
+    (λ h. ap₂ (λ n s. (n, s)) (law.0 h).0 (law.0 h).1,
+     λ e. law.1 (ap (λ t. t.0) e, ap (λ t. t.1) e))
+
+abbrev pub captures-equal : Captures → Captures → Bool
+captures-equal [] [] = true
+captures-equal [] (_ ∷ _) = false
+captures-equal (_ ∷ _) [] = false
+captures-equal (x ∷ xs) (y ∷ ys) = capture-equal x y && captures-equal xs ys
+
+pub captures-exact : (xs ys : Captures) → (captures-equal xs ys ≡ true) ↔ (xs ≡ ys)
+captures-exact [] [] = (λ _. refl, λ _. refl)
+captures-exact [] (y ∷ ys) = (λ bad. absurd (false≢true bad), λ bad. absurd (nil≢cons bad))
+captures-exact (x ∷ xs) [] = (λ bad. absurd (false≢true bad), λ bad. absurd (cons≢nil bad))
+captures-exact (x ∷ xs) (y ∷ ys) =
+    let law = both-exact (capture-equal x y) (captures-equal xs ys) (capture-exact x y) (captures-exact xs ys) in
+    (λ h. ap₂ (λ a rest. a ∷ rest) (law.0 h).0 (law.0 h).1,
+     λ e. law.1 (head-eq_of_cons-eq e, tail-eq_of_cons-eq e))
+
+abbrev pub collect : Template → Segments → Captures
+collect [] _ = []
+collect (_ ∷ _) [] = []
+collect (literal _ ∷ rest) (s ∷ ss) = collect rest ss
+collect (parameter name _ ∷ rest) (s ∷ ss) = (name, s) ∷ collect rest ss
+
+-- Specification of capture order and exact source values, independently
+-- of collect. A proof rules out dropped, extra and reordered captures.
+abbrev pub Extracts : Template → Segments → Captures → Type 0
+Extracts [] [] cs = cs ≡ []
+Extracts [] (_ ∷ _) cs = ⊥
+Extracts (_ ∷ _) [] cs = ⊥
+Extracts (literal w ∷ t) (s ∷ ss) cs = (w ≡ s) × Extracts t ss cs
+Extracts (parameter name _ ∷ t) (s ∷ ss) [] = ⊥
+Extracts (parameter name _ ∷ t) (s ∷ ss) (c ∷ cs) =
+    (s ≢ []) × (c ≡ (name, s)) × Extracts t ss cs
+
+pub collect-exact : (t : Template) (p : Segments) → Fits t p → Extracts t p (collect t p)
+collect-exact [] [] h = refl
+collect-exact [] (_ ∷ _) h = absurd h
+collect-exact (_ ∷ _) [] h = absurd h
+collect-exact (literal w ∷ t) (s ∷ ss) h = (h.0, collect-exact t ss h.1)
+collect-exact (parameter name _ ∷ t) (s ∷ ss) h = (h.0, refl, collect-exact t ss h.1)
+
+pub captures-unique : (t : Template) (p : Segments) (cs : Captures) → Extracts t p cs → cs ≡ collect t p
+captures-unique [] [] cs h = h
+captures-unique [] (_ ∷ _) cs h = absurd h
+captures-unique (_ ∷ _) [] cs h = absurd h
+captures-unique (literal w ∷ t) (s ∷ ss) cs h = captures-unique t ss cs h.1
+captures-unique (parameter name _ ∷ t) (s ∷ ss) [] h = absurd h
+captures-unique (parameter name _ ∷ t) (s ∷ ss) (c ∷ cs) h =
+    ap₂ (λ a rest. a ∷ rest) h.1 (captures-unique t ss cs h.2)
+
+-- Disjointness certificates exhibit either unequal arity or incompatible
+-- literals. Path parameter *values* cannot make two templates disjoint.
+abbrev pub Separate : Template → Template → Type 0
+Separate [] [] = ⊥
+Separate [] (_ ∷ _) = Unit
+Separate (_ ∷ _) [] = Unit
+Separate (literal a ∷ as') (literal b ∷ bs) = (a ≢ b) ⊎ Separate as' bs
+Separate (literal a ∷ as') (parameter _ _ ∷ bs) = Separate as' bs
+Separate (parameter _ _ ∷ as') (_ ∷ bs) = Separate as' bs
+
+pub separate-sym : (t u : Template) → Separate t u → Separate u t
+separate-sym [] [] h = absurd h
+separate-sym [] (_ ∷ _) h = tt
+separate-sym (_ ∷ _) [] h = tt
+separate-sym (literal a ∷ t) (literal b ∷ u) (inl ne) = inl λ eq. ne (sym eq)
+separate-sym (literal a ∷ t) (literal b ∷ u) (inr rest) = inr (separate-sym t u rest)
+separate-sym (literal _ ∷ t) (parameter _ _ ∷ u) h = separate-sym t u h
+separate-sym (parameter _ _ ∷ t) (literal _ ∷ u) h = separate-sym t u h
+separate-sym (parameter _ _ ∷ t) (parameter _ _ ∷ u) h = separate-sym t u h
+
+pub no-overlap : (t u : Template) → Separate t u → (p : Segments) → Fits t p → Fits u p → ⊥
+no-overlap [] [] bad p _ _ = bad
+no-overlap [] (_ ∷ _) _ [] _ bad = bad
+no-overlap [] (_ ∷ _) _ (_ ∷ _) bad _ = bad
+no-overlap (_ ∷ _) [] _ [] bad _ = bad
+no-overlap (_ ∷ _) [] _ (_ ∷ _) _ bad = bad
+no-overlap (_ ∷ _) (_ ∷ _) _ [] bad _ = bad
+no-overlap (literal a ∷ t) (literal b ∷ u) (inl ne) (s ∷ ss) x y = ne (x.0 ∙ sym y.0)
+no-overlap (literal a ∷ t) (literal b ∷ u) (inr rest) (s ∷ ss) x y = no-overlap t u rest ss x.1 y.1
+no-overlap (literal _ ∷ t) (parameter _ _ ∷ u) h (s ∷ ss) x y = no-overlap t u h ss x.1 y.1
+no-overlap (parameter _ _ ∷ t) (literal _ ∷ u) h (s ∷ ss) x y = no-overlap t u h ss x.1 y.1
+no-overlap (parameter _ _ ∷ t) (parameter _ _ ∷ u) h (s ∷ ss) x y = no-overlap t u h ss x.1 y.1
+
+pub bytes-cases : (a b : Bytes) → (a ≡ b) ⊎ (a ≢ b)
+bytes-cases a b = decide (equal a b) refl
+  where
+    decide : (answer : Bool) → equal a b ≡ answer → (a ≡ b) ⊎ (a ≢ b)
+    decide true e = inl ((equal-exact a b).0 e)
+    decide false e = inr (unequal a b e)
+
+literal-legal : (w : Bytes) (t : Template) → legal-path (literal w ∷ t) ≡ true
+    → (w ≢ []) × (legal-path t ≡ true)
+literal-legal w t h =
+    let split = (and-eq-true_iff (nonempty w && all-bytes literal-byte w) (legal-path t)).0 h in
+    ((nonempty-exact w).0 ((and-eq-true_iff (nonempty w) (all-bytes literal-byte w)).0 split.0).0, split.1)
+
+parameter-legal : (n : Bytes) (s : Shape) (t : Template)
+    → legal-path (parameter n s ∷ t) ≡ true → legal-path t ≡ true
+parameter-legal n s t h = ((and-eq-true_iff (is-scalar s) (legal-path t)).0 h).1
+
+-- A failed disjointness decision on legal templates has an actual shared
+-- path. It need not contain valid field values, because selection is first.
+pub overlap-cases : (t u : Template) → legal-path t ≡ true → legal-path u ≡ true
+    → Separate t u ⊎ ((p : Segments) × Fits t p × Fits u p)
+overlap-cases [] [] _ _ = inr ([], tt, tt)
+overlap-cases [] (_ ∷ _) _ _ = inl tt
+overlap-cases (_ ∷ _) [] _ _ = inl tt
+overlap-cases (literal a ∷ t) (literal b ∷ u) x y =
+    let ih = overlap-cases t u (literal-legal a t x).1 (literal-legal b u y).1 in
+    elim (bytes-cases a b)
+      [ inr ne ↦ inl (inl ne)
+      | inl e ↦ elim ih
+          [ inl apart ↦ inl (inr apart)
+          | inr witness ↦ inr (a ∷ witness.0, (refl, witness.1), (sym e, witness.2)) ] ]
+overlap-cases (literal a ∷ t) (parameter n ty ∷ u) x y =
+    let ok = literal-legal a t x in
+    elim (overlap-cases t u ok.1 (parameter-legal n ty u y))
+      [ inl apart ↦ inl apart
+      | inr witness ↦ inr (a ∷ witness.0, (refl, witness.1), (ok.0, witness.2)) ]
+overlap-cases (parameter n ty ∷ t) (literal b ∷ u) x y =
+    let ok = literal-legal b u y in
+    elim (overlap-cases t u (parameter-legal n ty t x) ok.1)
+      [ inl apart ↦ inl apart
+      | inr witness ↦ inr (b ∷ witness.0, (ok.0, witness.1), (refl, witness.2)) ]
+overlap-cases (parameter m s ∷ t) (parameter n r ∷ u) x y =
+    elim (overlap-cases t u (parameter-legal m s t x) (parameter-legal n r u y))
+      [ inl apart ↦ inl apart
+      | inr witness ↦ inr ([ 97 ] ∷ witness.0, (cons≢nil, witness.1), (cons≢nil, witness.2)) ]
+
+-- A technical endpoint has a constant response and no domain call.
+-- A stateless application handler is callable but cannot see state.
+pub data Access : Type 0 where
+  technical stateless reading writing : Access
+
+pub record Signature : Type 0 where
+  pub symbol : Bytes
+  pub contract : Bytes
+  pub mode : Access
+  pub path-fields : Shape
+  pub query : Shape
+  pub body : Option Shape
+  pub success : Shape
+  pub errors : List (Bytes × ℕ)
+
+pub record Declaration : Type 0 where
+  pub operation : Bytes
+  pub method : Bytes
+  pub pattern : Template
+  pub signature : Signature
+
+-- K is an arbitrary type of operation keys. A single key resolves the
+-- declaration, handler signature, validator, specification and handler.
+-- The finite list of enabled keys is the application declaration.
+pub record Catalogue (K : Type 0) : Type 0 where
+  pub route : K → Declaration
+  pub exports : K → Signature
+  pub profile : Profile
+  pub types : List Definition
+  pub contracts : List Bytes
+  pub reserved : List Bytes
+
+abbrev pub refs : Signature → List Definition
+refs s = references s.path-fields ++ references s.query ++ body-references s.body ++ references s.success
+
+abbrev pub profile-ok : Profile → Signature → Bool
+profile-ok general-v1 s = true
+profile-ok flat-v1 s =
+    flat-object false s.path-fields && flat-object false s.query && flat-body s.body && flat-object true s.success
+
+abbrev pub GET : Bytes
+GET = [ 71, 69, 84 ]
+
+abbrev pub POST : Bytes
+POST = [ 80, 79, 83, 84 ]
+
+abbrev pub access-ok : Access → Bytes → Bytes → Bool
+access-ok technical m c = equal m GET && not (nonempty c)
+access-ok stateless m c = not (nonempty c) || identifier c
+access-ok reading m c = identifier c
+access-ok writing m c = equal m POST && identifier c
+
+abbrev pub method-ok : Bytes → Option Shape → Bool
+method-ok m none = equal m GET || equal m POST
+method-ok m (some _) = equal m POST
+
+-- The only reserved technical operation is the schema resource. Its
+-- abstract payload is empty. The concrete byte stream is independently
+-- checked against the generated document.
+abbrev pub schema-id : Bytes
+schema-id = [ 111, 112, 101, 110, 97, 112, 105 ]
+
+abbrev pub empty-object : Shape → Bool
+empty-object end-fields = true
+empty-object _ = false
+
+abbrev pub operation-ok : Access → Declaration → Bool
+operation-ok technical r =
+    equal r.operation schema-id && empty-object r.signature.path-fields && empty-object r.signature.query
+    && empty-object r.signature.success && not (nonempty r.signature.errors)
+operation-ok _ r = not (equal (normalize r.operation) schema-id)
+
+abbrev pub error-codes : List (Bytes × ℕ) → Bool
+error-codes [] = true
+error-codes (e ∷ rest) = between 400 599 e.1 && error-codes rest
+
+abbrev pub signature-ok : Bytes → Signature → Bool
+signature-ok m s =
+    identifier s.symbol && method-ok m s.body
+    && object s.path-fields && schema-ok s.path-fields && object s.query && schema-ok s.query
+    && body-ok s.body && schema-ok s.success
+    && names (map (λ x. x.0) s.errors) && error-codes s.errors
+
+abbrev pub syntax-ok : Profile → List Bytes → Declaration → Bool
+syntax-ok profile blocked r =
+    identifier r.operation && absent (normalize r.operation) (map normalize blocked)
+    && operation-ok r.signature.mode r && legal-path r.pattern
+    && signature-ok r.method r.signature && profile-ok profile r.signature
+
+abbrev pub declaration-ok : Profile → List Bytes → Declaration → Bool
+declaration-ok profile blocked r =
+    syntax-ok profile blocked r && access-ok r.signature.mode r.method r.signature.contract
+
+-- These are entirely static premises over public syntax and references.
+-- There is no plan, validation result, state or implementation in them.
+mod _ {K : Type 0} (d : Catalogue K) where
+  pub record Globals : Type 0 where
+    pub symbols : names (primitive-names d.profile ++ map (λ x. x.0) d.types) && names d.contracts ≡ true
+    pub schemas : Each (λ it. (type-ok d.profile it.1 ≡ true) × Known d.types (references it.1)) d.types
+
+  pub record Resolved (k : K) : Type 0 where
+    pub grammar : declaration-ok d.profile d.reserved (d.route k) ≡ true
+    pub known-types : Known d.types (refs (d.route k).signature)
+    pub clause : ContractRef d.contracts (d.route k).signature.contract
+    pub parameters : path-schema (d.route k).pattern ≡ (d.route k).signature.path-fields
+    pub symbol : (d.route k).operation ≡ (d.route k).signature.symbol
+    pub reference : d.exports k ≡ (d.route k).signature
+
+  pub writes-post : (k : K) → Resolved k → (d.exports k).mode ≡ writing → (d.route k).method ≡ POST
+  writes-post k h e =
+      let r = d.route k in
+      let valid = ((and-eq-true_iff (syntax-ok d.profile d.reserved r)
+                    (access-ok r.signature.mode r.method r.signature.contract)).0 h.grammar).1 in
+      let kind = sym (ap (λ sig. sig.mode) h.reference) ∙ e in
+      let write = subst (λ m. access-ok m r.method r.signature.contract ≡ true) kind valid in
+      (equal-exact r.method POST).0
+          ((and-eq-true_iff (equal r.method POST) (identifier r.signature.contract)).0 write).0
+
+  pub record Compatible (a b : K) : Type 0 where
+    pub fresh : normalize (d.route a).operation ≢ normalize (d.route b).operation
+    pub methods : Separate (d.route a).pattern (d.route b).pattern
+        ⊎ (((d.route a).method ≢ (d.route b).method) × ((d.route a).pattern ≡ (d.route b).pattern))
+
+  abbrev pub WellFormed : List K → Type 0
+  WellFormed [] = Globals
+  WellFormed (k ∷ ks) = Resolved k × Each (Compatible k) ks × WellFormed ks
+
+  pub compatible-sym : (a b : K) → Compatible a b → Compatible b a
+  compatible-sym a b h = record {
+    fresh = λ e. h.fresh (sym e);
+    methods = elim h.methods
+        [ inl apart ↦ inl (separate-sym (d.route a).pattern (d.route b).pattern apart)
+        | inr same ↦ inr ((λ e. same.0 (sym e)), sym same.1) ];
+  }
+
+  pub different : (a b : K) → Compatible a b → a ≢ b
+  different a b h e = h.fresh (ap (λ k. normalize (d.route k).operation) e)
+
+  pub resolved : (ks : List K) → WellFormed ks → (k : K) → Member k ks → Resolved k
+  resolved [] wf k m = absurd (impossible k m)
+  resolved (x ∷ xs) wf k (zero, eq) = subst Resolved (some-injective x k eq) wf.0
+  resolved (x ∷ xs) wf k (suc n, eq) = resolved xs wf.2 k (n, eq)
+
+  abbrev pub operation-name : K → Bytes
+  operation-name k = normalize (d.route k).operation
+
+  pub name-identifies : (ks : List K) → WellFormed ks → (a b : K) → Member a ks → Member b ks
+      → operation-name a ≡ operation-name b → a ≡ b
+  name-identifies [] wf a b x y e = absurd (impossible a x)
+  name-identifies (z ∷ zs) wf a b (zero, p) (zero, q) e =
+      sym (some-injective z a p) ∙ some-injective z b q
+  name-identifies (z ∷ zs) wf a b (zero, p) (suc j, q) e =
+      absurd ((extract (Compatible z) zs wf.1 b (j, q)).fresh (ap operation-name (some-injective z a p) ∙ e))
+  name-identifies (z ∷ zs) wf a b (suc i, p) (zero, q) e =
+      absurd ((extract (Compatible z) zs wf.1 a (i, p)).fresh (ap operation-name (some-injective z b q) ∙ sym e))
+  name-identifies (z ∷ zs) wf a b (suc i, p) (suc j, q) e =
+      name-identifies zs wf.2 a b (i, p) (j, q) e
+
+  pub once : (ks : List K) → WellFormed ks → (k : K) (i j : ℕ) → At i k ks → At j k ks → i ≡ j
+  once [] wf k i j x y = absurd (none-ne-some k x)
+  once (a ∷ rest) wf k zero zero x y = refl
+  once (a ∷ rest) wf k zero (suc j) x y =
+      absurd (different a k (extract (Compatible a) rest wf.1 k (j, y)) (some-injective a k x))
+  once (a ∷ rest) wf k (suc i) zero x y =
+      absurd (different a k (extract (Compatible a) rest wf.1 k (i, x)) (some-injective a k y))
+  once (a ∷ rest) wf k (suc i) (suc j) x y = ap suc (once rest wf.2 k i j x y)
+
+-- U01. Only a binding has a dispatch target. Its call interface comes from
+-- the resolved export. Its route data come from the public declaration.
+pub record Binding (K : Type 0) : Type 0 where
+  pub target : K
+  pub id : Bytes
+  pub verb : Bytes
+  pub template : Template
+  pub call : Signature
+
+mod _ {K : Type 0} (d : Catalogue K) where
+  abbrev pub link : K → Binding K
+  link k = record {
+    target = k;
+    id = (d.route k).operation;
+    verb = (d.route k).method;
+    template = (d.route k).pattern;
+    call = d.exports k;
+  }
+
+  abbrev pub build : List K → List (Binding K)
+  build ks = map link ks
+
+  pub record Binds (k : K) (b : Binding K) : Type 0 where
+    pub index : b.target ≡ k
+    pub name : b.id ≡ (d.route k).operation
+    pub method : b.verb ≡ (d.route k).method
+    pub path : b.template ≡ (d.route k).pattern
+    pub signature : b.call ≡ (d.route k).signature
+
+  pub linked : (k : K) → Resolved d k → Binds k (link k)
+  linked k h = record {
+    index = refl;
+    name = refl;
+    method = refl;
+    path = refl;
+    signature = h.reference;
+  }
+
+  pub identify : (k : K) (b : Binding K) → Resolved d k → Binds k b → b ≡ link k
+  identify k b h e = λ i. record {
+    target = e.index i;
+    id = e.name i;
+    verb = e.method i;
+    template = e.path i;
+    call = (e.signature ∙ sym h.reference) i;
+  }
+
+  -- A generated instance can give a field-by-field certificate over the
+  -- actual plan. No constructor accepts a missing or surplus row.
+  abbrev pub Aligned : List K → List (Binding K) → Type 0
+  Aligned [] [] = Unit
+  Aligned [] (_ ∷ _) = ⊥
+  Aligned (_ ∷ _) [] = ⊥
+  Aligned (k ∷ ks) (b ∷ bs) = Binds k b × Aligned ks bs
+
+  pub alignment : (ks : List K) → WellFormed d ks → Aligned ks (build ks)
+  alignment [] _ = tt
+  alignment (k ∷ ks) wf = (linked k wf.0, alignment ks wf.2)
+
+  pub readback : (ks : List K) (bs : List (Binding K)) → WellFormed d ks → Aligned ks bs
+      → bs ≡ build ks
+  readback [] [] _ _ = refl
+  readback [] (_ ∷ _) _ bad = absurd bad
+  readback (_ ∷ _) [] _ bad = absurd bad
+  readback (k ∷ ks) (b ∷ bs) wf h =
+      ap₂ (λ x rest. x ∷ rest) (identify k b wf.0 h.0) (readback ks bs wf.2 h.1)
+
+  pub mapped : (ks : List K) (i : ℕ) (k : K) → At i k ks → At i (link k) (build ks)
+  mapped [] i k bad = absurd (none-ne-some k bad)
+  mapped (a ∷ rest) zero k e = ap (λ x. some (link x)) (some-injective a k e)
+  mapped (a ∷ rest) (suc i) k e = mapped rest i k e
+
+  pub source : (ks : List K) (i : ℕ) (b : Binding K) → At i b (build ks) → At i b.target ks
+  source [] i b bad = absurd (none-ne-some b bad)
+  source (a ∷ rest) zero b eq = ap (λ x. some x.target) (some-injective (link a) b eq)
+  source (a ∷ rest) (suc i) b eq = source rest i b eq
+
+  pub original : (ks : List K) (i : ℕ) (b : Binding K) → At i b (build ks) → b ≡ link b.target
+  original [] i b bad = absurd (none-ne-some b bad)
+  original (a ∷ rest) zero b eq =
+      let p = some-injective (link a) b eq in sym p ∙ ap (λ x. link x.target) p
+  original (a ∷ rest) (suc i) b eq = original rest i b eq
+
+  pub record Coverage (ks : List K) (bs : List (Binding K)) : Type 0 where
+    pub present : (i : ℕ) (k : K) → At i k ks → (b : Binding K) × At i b bs × Binds k b
+    pub unique : (i : ℕ) (k : K) → At i k ks → (j : ℕ) (b : Binding K) → At j b bs
+        → Binds k b → (i ≡ j) × (b ≡ link k)
+    pub origin : (j : ℕ) (b : Binding K) → At j b bs → At j b.target ks × Binds b.target b
+    pub target : (k : K) → Member k ks → (j : ℕ) (b : Binding K) → At j b bs
+        → operation-name d k ≡ normalize b.id → b.target ≡ k
+
+  pub U01 : (ks : List K) → WellFormed d ks → Coverage ks (build ks)
+  U01 ks wf = record {
+    present = λ i k at. (link k, mapped ks i k at, linked k (resolved d ks wf k (i, at)));
+    unique = λ i k at j b pos h.
+        (once d ks wf k i j at (source ks j b pos ∙ ap some h.index),
+         identify k b (resolved d ks wf k (i, at)) h);
+    target = λ k member j b pos same.
+        let eq = ap (λ e. normalize e.id) (original ks j b pos) in
+        sym (name-identifies d ks wf k b.target member (j, source ks j b pos) (same ∙ eq));
+    origin = λ j b pos.
+        let at = source ks j b pos in
+        (at, subst⁻¹ (Binds b.target) (original ks j b pos)
+                 (linked b.target (resolved d ks wf b.target (j, at))));
+  }
+
+  pub concrete-coverage : (ks : List K) (bs : List (Binding K)) → WellFormed d ks → Aligned ks bs
+      → Coverage ks bs
+  concrete-coverage ks bs wf h = subst⁻¹ (Coverage ks) (readback ks bs wf h) (U01 ks wf)
+
+-- U02. The independent predicates describe matching rows. No predicate
+-- below the catalogue mentions a scan, plan, validator or handler result.
+mod _ {K : Type 0} (d : Catalogue K) where
+  abbrev pub Eligible : K → Bytes → Segments → Type 0
+  Eligible k m p = ((d.route k).method ≡ m) × Fits (d.route k).pattern p
+
+  abbrev pub Hit : List K → Bytes → Segments → K → Type 0
+  Hit ks m p k = Member k ks × Eligible k m p
+
+  abbrev pub HasMethod : List K → Segments → Bytes → Type 0
+  HasMethod ks p m = (k : K) × Hit ks m p k
+
+  abbrev pub NoHit : List K → Bytes → Segments → Type 0
+  NoHit ks m p = HasMethod ks p m → ⊥
+
+  abbrev pub OnPath : List K → Segments → Type 0
+  OnPath ks p = (k : K) × Member k ks × Fits (d.route k).pattern p
+
+  abbrev pub NoPath : List K → Segments → Type 0
+  NoPath ks p = OnPath ks p → ⊥
+
+  pub exclusive : (a b : K) → Compatible d a b → (m : Bytes) (p : Segments)
+      → Eligible a m p → Eligible b m p → ⊥
+  exclusive a b h m p x y = elim h.methods
+      [ inl apart ↦ no-overlap (d.route a).pattern (d.route b).pattern apart p x.1 y.1
+      | inr diff ↦ diff.0 (x.0 ∙ sym y.0) ]
+
+  pub hit-later : (a : K) (ks : List K) (m : Bytes) (p : Segments) (k : K)
+      → Hit ks m p k → Hit (a ∷ ks) m p k
+  hit-later a ks m p k h = (later a h.0, h.1)
+
+  pub absent-head : (a : K) (ks : List K) → Each (Compatible d a) ks
+      → (m : Bytes) (p : Segments) (k : K) → Hit ks m p k → Eligible a m p → ⊥
+  absent-head a ks h m p k evidence here =
+      exclusive a k (extract (Compatible d a) ks h k evidence.0) m p here evidence.1
+
+abbrev pub NoRepeats : {A : Type 0} → List A → Type 0
+NoRepeats [] = Unit
+NoRepeats (x ∷ xs) = (Member x xs → ⊥) × NoRepeats xs
+
+mod _ {K : Type 0} where
+  -- The method and path are both tested. An earlier path match with
+  -- another method never shadows an operation later in the plan.
+  abbrev pub recognizes : Binding K → Bytes → Segments → Bool
+  recognizes b m p = equal b.verb m && matches b.template p
+
+  abbrev pub select : List (Binding K) → Bytes → Segments → Option (Binding K)
+  select [] m p = none
+  select (b ∷ bs) m p = cond (recognizes b m p) (some b) (select bs m p)
+
+  abbrev pub allow : List (Binding K) → Segments → List Bytes
+  allow [] p = []
+  allow (b ∷ bs) p =
+      let rest = allow bs p in cond (matches b.template p) (b.verb ∷ rest) rest
+
+  pub select-head : (b : Binding K) (bs : List (Binding K)) (m : Bytes) (p : Segments)
+      → recognizes b m p ≡ true → select (b ∷ bs) m p ≡ some b
+  select-head b bs m p e = ap (λ hit. cond hit (some b) (select bs m p)) e
+
+  pub select-tail : (b : Binding K) (bs : List (Binding K)) (m : Bytes) (p : Segments)
+      → recognizes b m p ≡ false → select (b ∷ bs) m p ≡ select bs m p
+  select-tail b bs m p e = ap (λ hit. cond hit (some b) (select bs m p)) e
+
+  pub allow-cons : (b : Binding K) (bs : List (Binding K)) (p : Segments)
+      → Fits b.template p → allow (b ∷ bs) p ≡ b.verb ∷ allow bs p
+  allow-cons b bs p h = ap (λ hit. cond hit (b.verb ∷ allow bs p) (allow bs p))
+      ((matches-exact b.template p).1 h)
+
+  pub allow-skip : (b : Binding K) (bs : List (Binding K)) (p : Segments)
+      → matches b.template p ≡ false → allow (b ∷ bs) p ≡ allow bs p
+  allow-skip b bs p e = ap (λ hit. cond hit (b.verb ∷ allow bs p) (allow bs p)) e
+
+pub flags : (x : Bool) → (x ≡ true) ⊎ (x ≡ false)
+flags true = inl refl
+flags false = inr refl
+
+pub is-false : (x : Bool) → (x ≢ true) → x ≡ false
+is-false true h = absurd (h refl)
+is-false false h = refl
+
+pub option-cases : {A : Type 0} (r : Option A) → (r ≡ none) ⊎ ((x : A) × (r ≡ some x))
+option-cases none = inl refl
+option-cases (some x) = inr (x, refl)
+
+pub is-empty : {A : Type 0} (xs : List A) → ((x : A) → Member x xs → ⊥) → xs ≡ []
+is-empty [] h = refl
+is-empty (x ∷ xs) h = absurd (h x (first x xs))
+
+mod _ {K : Type 0} (d : Catalogue K) where
+  pub recognizes-exact : (k : K) (m : Bytes) (p : Segments)
+      → (recognizes (link d k) m p ≡ true) ↔ Eligible d k m p
+  recognizes-exact k m p = both-exact (equal (d.route k).method m) (matches (d.route k).pattern p)
+      (equal-exact (d.route k).method m) (matches-exact (d.route k).pattern p)
+
+  pub select-sound : (ks : List K) (m : Bytes) (p : Segments) (b : Binding K)
+      → select (build d ks) m p ≡ some b → (k : K) × Hit d ks m p k × (b ≡ link d k)
+  select-sound [] m p b bad = absurd (none-ne-some b bad)
+  select-sound (a ∷ ks) m p b e =
+      elim (flags (recognizes (link d a) m p))
+        [ inl here ↦
+            let eq = sym (select-head (link d a) (build d ks) m p here) ∙ e in
+            (a, (first a ks, (recognizes-exact a m p).0 here), sym (some-injective (link d a) b eq))
+        | inr skip ↦
+            let found = select-sound ks m p b (sym (select-tail (link d a) (build d ks) m p skip) ∙ e) in
+            (found.0, hit-later d a ks m p found.0 found.1, found.2) ]
+
+  pub select-complete : (ks : List K) → WellFormed d ks → (m : Bytes) (p : Segments) (k : K)
+      → Hit d ks m p k → select (build d ks) m p ≡ some (link d k)
+  select-complete [] wf m p k h = absurd (impossible k h.0)
+  select-complete (a ∷ ks) wf m p k h =
+      elim (cases a k ks h.0)
+        [ inl eq ↦
+            let here = subst⁻¹ (λ x. Eligible d x m p) eq h.1 in
+            select-head (link d a) (build d ks) m p ((recognizes-exact a m p).1 here)
+              ∙ ap (λ x. some (link d x)) eq
+        | inr later-pos ↦
+            let tail-hit : Hit d ks m p k = (later-pos, h.1) in
+            let excluded = absent-head d a ks wf.1 m p k tail-hit in
+            let skip = is-false (recognizes (link d a) m p) (λ e. excluded ((recognizes-exact a m p).0 e)) in
+            select-tail (link d a) (build d ks) m p skip ∙ select-complete ks wf.2 m p k tail-hit ]
+
+  pub hit-unique : (ks : List K) → WellFormed d ks → (m : Bytes) (p : Segments) (a b : K)
+      → Hit d ks m p a → Hit d ks m p b → a ≡ b
+  hit-unique ks wf m p a b x y =
+      let eq = sym (select-complete ks wf m p a x) ∙ select-complete ks wf m p b y in
+      ap (λ entry. entry.target) (some-injective (link d a) (link d b) eq)
+
+  pub select-none : (ks : List K) → WellFormed d ks → (m : Bytes) (p : Segments)
+      → (select (build d ks) m p ≡ none) ↔ NoHit d ks m p
+  select-none ks wf m p = (forward, backward)
+    where
+      forward : select (build d ks) m p ≡ none → NoHit d ks m p
+      forward e h = none-ne-some (link d h.0) (sym e ∙ select-complete ks wf m p h.0 h.1)
+
+      backward : NoHit d ks m p → select (build d ks) m p ≡ none
+      backward h = elim (option-cases (select (build d ks) m p))
+          [ inl missing ↦ missing
+          | inr witness ↦ let sound = select-sound ks m p witness.0 witness.1 in
+                          absurd (h (sound.0, sound.1)) ]
+
+  pub allow-sound : (ks : List K) (p : Segments) (m : Bytes)
+      → Member m (allow (build d ks) p) → HasMethod d ks p m
+  allow-sound [] p m h = absurd (impossible m h)
+  allow-sound (a ∷ ks) p m h =
+      let entry = link d a in
+      let plan = build d ks in
+      elim (flags (matches entry.template p))
+        [ inl here ↦
+            let fits = (matches-exact entry.template p).0 here in
+            let on-list = subst (Member m) (allow-cons entry plan p fits) h in
+            elim (cases entry.verb m (allow plan p) on-list)
+              [ inl eq ↦ (a, (first a ks, (eq, fits)))
+              | inr tail-pos ↦ let old = allow-sound ks p m tail-pos in
+                               (old.0, hit-later d a ks m p old.0 old.1) ]
+        | inr skip ↦
+            let old = allow-sound ks p m (subst (Member m) (allow-skip entry plan p skip) h) in
+            (old.0, hit-later d a ks m p old.0 old.1) ]
+
+  pub allow-complete : (ks : List K) (p : Segments) (m : Bytes)
+      → HasMethod d ks p m → Member m (allow (build d ks) p)
+  allow-complete [] p m h = absurd (impossible h.0 h.1.0)
+  allow-complete (a ∷ ks) p m h =
+      let entry = link d a in
+      let plan = build d ks in
+      elim (cases a h.0 ks h.1.0)
+        [ inl eq ↦
+            let chosen = subst⁻¹ (λ k. Eligible d k m p) eq h.1.1 in
+            subst⁻¹ (Member m) (allow-cons entry plan p chosen.1) (zero, ap some chosen.0)
+        | inr tail-pos ↦
+            let old = allow-complete ks p m (h.0, (tail-pos, h.1.1)) in
+            elim (flags (matches entry.template p))
+              [ inl here ↦
+                  let fits = (matches-exact entry.template p).0 here in
+                  subst⁻¹ (Member m) (allow-cons entry plan p fits) (later entry.verb old)
+              | inr skip ↦ subst⁻¹ (Member m) (allow-skip entry plan p skip) old ] ]
+
+  pub allow-unique : (ks : List K) → WellFormed d ks → (p : Segments) → NoRepeats (allow (build d ks) p)
+  allow-unique [] wf p = tt
+  allow-unique (a ∷ ks) wf p =
+      let entry = link d a in
+      let plan = build d ks in
+      let ih = allow-unique ks wf.2 p in
+      elim (flags (matches entry.template p))
+        [ inl here ↦
+            let fits = (matches-exact entry.template p).0 here in
+            subst⁻¹ NoRepeats (allow-cons entry plan p fits)
+                ((λ pos. let old = allow-sound ks p entry.verb pos in
+                         absent-head d a ks wf.1 entry.verb p old.0 old.1 (refl, fits)), ih)
+        | inr skip ↦ subst⁻¹ NoRepeats (allow-skip entry plan p skip) ih ]
+
+  pub allow-none : (ks : List K) (p : Segments) → (allow (build d ks) p ≡ []) ↔ NoPath d ks p
+  allow-none ks p = (forward, backward)
+    where
+      forward : allow (build d ks) p ≡ [] → NoPath d ks p
+      forward e h =
+          let m = (d.route h.0).method in
+          impossible m (subst (Member m) e (allow-complete ks p m (h.0, (h.1, (refl, h.2)))))
+
+      backward : NoPath d ks p → allow (build d ks) p ≡ []
+      backward h = is-empty (allow (build d ks) p) λ m pos.
+          let old = allow-sound ks p m pos in h (old.0, old.1.0, old.1.1.1)
+
+  pub record Allowed (ks : List K) (p : Segments) (methods : List Bytes) : Type 0 where
+    pub exact : (m : Bytes) → Member m methods ↔ HasMethod d ks p m
+    pub unique : NoRepeats methods
+
+  pub record Selection (ks : List K) (m : Bytes) (p : Segments)
+      (picked : Option (Binding K)) (methods : List Bytes) : Type 0 where
+    pub hit : (b : Binding K) → (picked ≡ some b) ↔ ((k : K) × Hit d ks m p k × Binds d k b)
+    pub only : (a b : K) → Hit d ks m p a → Hit d ks m p b → a ≡ b
+    pub absent : (picked ≡ none) ↔ NoHit d ks m p
+    pub missing : (methods ≡ []) ↔ NoPath d ks p
+    pub allowed : Allowed ks p methods
+
+  pub selection : (ks : List K) → WellFormed d ks → (m : Bytes) (p : Segments)
+      → Selection ks m p (select (build d ks) m p) (allow (build d ks) p)
+  selection ks wf m p = record {
+    hit = λ b.
+        ((λ eq. let h = select-sound ks m p b eq in
+                let ref = resolved d ks wf h.0 h.1.0 in
+                (h.0, h.1, subst⁻¹ (Binds d h.0) h.2 (linked d h.0 ref))),
+         (λ h. select-complete ks wf m p h.0 h.1
+             ∙ ap some (sym (identify d h.0 b (resolved d ks wf h.0 h.1.0) h.2))));
+    only = hit-unique ks wf m p;
+    absent = select-none ks wf m p;
+    missing = allow-none ks p;
+    allowed = record {
+      exact = λ method. (allow-sound ks p method, allow-complete ks p method);
+      unique = allow-unique ks wf p;
+    };
+  }
+
+-- The request type is determined by the referenced signature. A concrete
+-- application maps its own request records into these field projections.
+-- Canonical signed values use inl n for n and inr n for -(n + 1).
+-- The conversion witness fixes the meanings of both constructors. A
+-- concrete application supplies Rattle's own pos and negsuc here.
+abbrev pub Signed : Type 0
+Signed = ℕ ⊎ ℕ
+
+abbrev pub signed-index : Signed → ℕ
+signed-index (inl n) = n
+signed-index (inr n) = n
+
+abbrev pub from-signed : {Z : Type 0} → (ℕ → Z) → (ℕ → Z) → Signed → Z
+from-signed pos negsuc (inl n) = pos n
+from-signed pos negsuc (inr n) = negsuc n
+
+pub record IntegerConversion (Z : Type 0) (pos negsuc : ℕ → Z) : Type 0 where
+  pub encode : Z → Signed
+  pub positive : (n : ℕ) → encode (pos n) ≡ inl n
+  pub negative : (n : ℕ) → encode (negsuc n) ≡ inr n
+  pub restored : (x : Z) → from-signed pos negsuc (encode x) ≡ x
+
+pub signed-complete : {Z : Type 0} (pos negsuc : ℕ → Z) (c : IntegerConversion Z pos negsuc)
+    → (x : Signed) → c.encode (from-signed pos negsuc x) ≡ x
+signed-complete pos negsuc c (inl n) = c.positive n
+signed-complete pos negsuc c (inr n) = c.negative n
+
+abbrev pub Atom : Primitive → Type 0
+Atom string256 = Bytes
+Atom boolean = Bool
+Atom i32 = Signed
+Atom i64 = Signed
+Atom u32 = ℕ
+Atom u64 = ℕ
+Atom (bounded32 _ _) = ℕ
+Atom (enumeration _) = Bytes
+
+abbrev pub Value : Shape → Type 0
+Value (scalar p) = Atom p
+Value (named _ t) = Value t
+Value (optional t) = Option (Value t)
+Value (repeated n t) = List (Value t)
+Value end-fields = Unit
+Value (field _ s rest) = Value s × Value rest
+
+abbrev pub Body : Option Shape → Type 0
+Body none = Unit
+Body (some t) = Value t
+
+pub record Application : Type 1 where
+  pub Key : Type 0
+  pub catalogue : Catalogue Key
+  pub Candidate : Type 0
+  pub State : Type 0
+  pub Outcome : Key → Type 0
+
+pub record Request (a : Application) (k : a.Key) : Type 0 where
+  pub path : Value (a.catalogue.exports k).path-fields
+  pub query : Value (a.catalogue.exports k).query
+  pub body : Body (a.catalogue.exports k).body
+
+abbrev pub OptionalValue : {T : Type 0} → (T → Type 0) → Option T → Type 0
+OptionalValue p none = Unit
+OptionalValue p (some x) = p x
+
+-- Bounds on mathematical values. Lexical form and Unicode decoding are
+-- properties of the independent byte tests. Optional absence has no
+-- payload, while each element of a present collection must conform.
+abbrev pub ScalarFits : (t : Primitive) → Atom t → Type 0
+ScalarFits string256 s = (length s ≤ 256) × Each (λ b. b ≤ 255) s
+ScalarFits boolean x = Unit
+ScalarFits i32 x = signed-index x ≤ 2147483647
+ScalarFits i64 x = signed-index x ≤ 9223372036854775807
+ScalarFits u32 n = n ≤ 4294967295
+ScalarFits u64 n = n ≤ 18446744073709551615
+ScalarFits (bounded32 lo hi) n = (lo ≤ n) × (n ≤ hi)
+ScalarFits (enumeration options) s = Member s options
+
+abbrev pub Conforms : (t : Shape) → Value t → Type 0
+Conforms (scalar p) x = ScalarFits p x
+Conforms (named n t) x = Conforms t x
+Conforms (optional t) x = OptionalValue (Conforms t) x
+Conforms (repeated n t) xs = (length xs ≤ n) × Each (Conforms t) xs
+Conforms end-fields x = Unit
+Conforms (field name t rest) x = Conforms t x.0 × Conforms rest x.1
+
+abbrev pub BodyFits : (t : Option Shape) → Body t → Type 0
+BodyFits none unit = Unit
+BodyFits (some t) x = Conforms t x
+
+-- Reflection for the full field grammar. The predicates above use
+-- propositions and actual membership positions. The tests below run on
+-- values and return simple booleans. We require both implications.
+pub either-true : (x y : Bool) → (x || y ≡ true) ↔ ((x ≡ true) ⊎ (y ≡ true))
+either-true true y = (λ _. inl refl, λ _. refl)
+either-true false y = (λ e. inr e, λ h. elim h [ inl bad ↦ absurd (false≢true bad) | inr e ↦ e ])
+
+abbrev pub is-member : Bytes → List Bytes → Bool
+is-member x [] = false
+is-member x (y ∷ ys) = equal y x || is-member x ys
+
+pub membership-exact : (x : Bytes) (xs : List Bytes) → (is-member x xs ≡ true) ↔ Member x xs
+membership-exact x [] = (λ bad. absurd (false≢true bad), λ bad. absurd (impossible x bad))
+membership-exact x (y ∷ ys) =
+    let step = either-true (equal y x) (is-member x ys) in
+    let eq = equal-exact y x in
+    let ih = membership-exact x ys in
+    (λ h. elim (step.0 h) [ inl e ↦ (zero, ap some (eq.0 e)) | inr m ↦ later y (ih.0 m) ],
+     λ m. step.1 (elim (cases y x ys m) [ inl e ↦ inl (eq.1 e) | inr n ↦ inr (ih.1 n) ]))
+
+abbrev pub all-ok : {T : Type 0} → (T → Bool) → List T → Bool
+all-ok f [] = true
+all-ok f (x ∷ xs) = f x && all-ok f xs
+
+pub each-exact : {T : Type 0} → (test : T → Bool) (p : T → Type 0)
+    → ((x : T) → (test x ≡ true) ↔ p x) → (xs : List T)
+    → (all-ok test xs ≡ true) ↔ Each p xs
+each-exact test p reflect [] = (λ _. tt, λ _. refl)
+each-exact test p reflect (x ∷ xs) =
+    both-exact (test x) (all-ok test xs) (reflect x) (each-exact test p reflect xs)
+
+abbrev pub scalar-test : (t : Primitive) → Atom t → Bool
+scalar-test string256 s = leb (length s) 256 && all-ok (λ c. leb c 255) s
+scalar-test boolean x = true
+scalar-test i32 x = leb (signed-index x) 2147483647
+scalar-test i64 x = leb (signed-index x) 9223372036854775807
+scalar-test u32 n = leb n 4294967295
+scalar-test u64 n = leb n 18446744073709551615
+scalar-test (bounded32 lo hi) n = between lo hi n
+scalar-test (enumeration options) s = is-member s options
+
+pub scalar-exact : (t : Primitive) (x : Atom t) → (scalar-test t x ≡ true) ↔ ScalarFits t x
+scalar-exact string256 s =
+    both-exact (leb (length s) 256) (all-ok (λ c. leb c 255) s) (leb-eq-true_iff (length s) 256)
+      (each-exact (λ c. leb c 255) (λ c. c ≤ 255) (λ c. leb-eq-true_iff c 255) s)
+scalar-exact boolean x = (λ _. tt, λ _. refl)
+scalar-exact i32 x = leb-eq-true_iff (signed-index x) 2147483647
+scalar-exact i64 x = leb-eq-true_iff (signed-index x) 9223372036854775807
+scalar-exact u32 n = leb-eq-true_iff n 4294967295
+scalar-exact u64 n = leb-eq-true_iff n 18446744073709551615
+scalar-exact (bounded32 lo hi) n =
+    both-exact (leb lo n) (leb n hi) (leb-eq-true_iff lo n) (leb-eq-true_iff n hi)
+scalar-exact (enumeration options) s = membership-exact s options
+
+abbrev pub value-test : (t : Shape) → Value t → Bool
+value-test (scalar p) x = scalar-test p x
+value-test (named _ t) x = value-test t x
+value-test (optional t) none = true
+value-test (optional t) (some x) = value-test t x
+value-test (repeated n t) xs = leb (length xs) n && all-ok (value-test t) xs
+value-test end-fields unit = true
+value-test (field _ t rest) x = value-test t x.0 && value-test rest x.1
+
+pub value-exact : (t : Shape) (x : Value t) → (value-test t x ≡ true) ↔ Conforms t x
+value-exact (scalar p) x = scalar-exact p x
+value-exact (named _ t) x = value-exact t x
+value-exact (optional t) none = (λ _. tt, λ _. refl)
+value-exact (optional t) (some x) = value-exact t x
+value-exact (repeated n t) xs =
+    both-exact (leb (length xs) n) (all-ok (value-test t) xs) (leb-eq-true_iff (length xs) n)
+        (each-exact (value-test t) (Conforms t) (value-exact t) xs)
+value-exact end-fields unit = (λ _. tt, λ _. refl)
+value-exact (field _ t rest) x =
+    both-exact (value-test t x.0) (value-test rest x.1) (value-exact t x.0) (value-exact rest x.1)
+
+abbrev pub body-test : (t : Option Shape) → Body t → Bool
+body-test none unit = true
+body-test (some t) x = value-test t x
+
+pub body-exact : (t : Option Shape) (x : Body t) → (body-test t x ≡ true) ↔ BodyFits t x
+body-exact none unit = (λ _. tt, λ _. refl)
+body-exact (some t) x = value-exact t x
+
+abbrev pub Typed : (a : Application) (k : a.Key) → Request a k → Type 0
+Typed a k q =
+    let sig = a.catalogue.exports k in
+    Conforms sig.path-fields q.path × Conforms sig.query q.query × BodyFits sig.body q.body
+
+abbrev pub request-test : (a : Application) (k : a.Key) → Request a k → Bool
+request-test a k q =
+    let sig = a.catalogue.exports k in
+    value-test sig.path-fields q.path && (value-test sig.query q.query && body-test sig.body q.body)
+
+pub request-exact : (a : Application) (k : a.Key) (q : Request a k)
+    → (request-test a k q ≡ true) ↔ Typed a k q
+request-exact a k q =
+    let sig = a.catalogue.exports k in
+    let law = both-exact (value-test sig.path-fields q.path) (value-test sig.query q.query && body-test sig.body q.body)
+        (value-exact sig.path-fields q.path)
+        (both-exact (value-test sig.query q.query) (body-test sig.body q.body)
+            (value-exact sig.query q.query) (body-exact sig.body q.body)) in
+    (λ h. let e = law.0 h in (e.0, e.1.0, e.1.1), λ e. law.1 (e.0, (e.1, e.2)))
+
+pub record Command (a : Application) : Type 0 where
+  pub method : Bytes
+  pub segments : Segments
+  pub fields : a.Candidate
+
+pub data Reason (K : Type 0) : Type 0 where
+  missing : Reason K
+  mismatch : List Bytes → Reason K
+  invalid : K → Reason K
+
+pub data Action (a : Application) : Type 0 where
+  halt : Reason a.Key → Action a
+  invoke : (k : a.Key) → Request a k → Action a
+
+-- The independently specified projection preserves the values represented
+-- by the candidate, including their source and order. The second predicate
+-- expresses field constraints. None denotes an unformable request.
+pub record InputSpec (a : Application) : Type 1 where
+  pub project : (k : a.Key) → Captures → a.Candidate → Option (Request a k)
+  pub permits : (k : a.Key) → Captures → a.Candidate → Request a k → Type 0
+  pub bounds : (k : a.Key) (cs : Captures) (c : a.Candidate) (q : Request a k)
+      → project k cs c ≡ some q → permits k cs c q → Typed a k q
+
+abbrev pub Validator : Application → Type 0
+Validator a = (k : a.Key) → Captures → a.Candidate → Option (Request a k)
+
+abbrev pub Valid : {a : Application} → InputSpec a → (k : a.Key)
+    → Captures → a.Candidate → Request a k → Type 0
+Valid spec k cs fields q = (spec.project k cs fields ≡ some q) × spec.permits k cs fields q
+
+abbrev pub CorrectValidator : {a : Application} → InputSpec a → Validator a → a.Key → Type 0
+CorrectValidator {a} spec validate k =
+    (cs : Captures) (c : a.Candidate) (q : Request a k)
+    → (validate k cs c ≡ some q) ↔ Valid spec k cs c q
+
+abbrev pub failure : {K : Type 0} → List Bytes → Reason K
+failure [] = missing
+failure (m ∷ ms) = mismatch (m ∷ ms)
+
+mod _ (a : Application) where
+  abbrev pub checked : (k : a.Key) → Option (Request a k) → Action a
+  checked k none = halt (invalid k)
+  checked k (some q) = invoke k q
+
+  abbrev pub decide : Validator a → Command a → List Bytes → Option (Binding a.Key) → Action a
+  decide validate x methods none = halt (failure methods)
+  decide validate x methods (some b) =
+      checked b.target (validate b.target (collect b.template x.segments) x.fields)
+
+  abbrev pub prepare : Validator a → List (Binding a.Key) → Command a → Action a
+  prepare validate bs x = decide validate x (allow bs x.segments) (select bs x.method x.segments)
+
+  abbrev pub slots : a.Key → Command a → Captures
+  slots k x = collect (a.catalogue.route k).pattern x.segments
+
+  abbrev pub Matched : List a.Key → Command a → a.Key → Type 0
+  Matched ks x k = Hit a.catalogue ks x.method x.segments k
+
+  abbrev pub Admits : InputSpec a → (k : a.Key) → Command a → Request a k → Type 0
+  Admits spec k x q = Valid spec k (slots k x) x.fields q
+
+  abbrev pub Invalid : InputSpec a → a.Key → Command a → Type 0
+  Invalid spec k x = (q : Request a k) → Admits spec k x q → ⊥
+
+  abbrev pub Required : InputSpec a → List a.Key → Command a → Action a → Type 0
+  Required spec ks x (halt missing) = NoPath a.catalogue ks x.segments
+  Required spec ks x (halt (mismatch methods)) =
+      OnPath a.catalogue ks x.segments × NoHit a.catalogue ks x.method x.segments
+      × Allowed a.catalogue ks x.segments methods
+  Required spec ks x (halt (invalid k)) = Matched ks x k × Invalid spec k x
+  Required spec ks x (invoke k q) = Matched ks x k × Admits spec k x q
+
+  pub matched-action : (ks : List a.Key) → WellFormed a.catalogue ks → (v : Validator a)
+      → (x : Command a) (k : a.Key) → Matched ks x k
+      → prepare v (build a.catalogue ks) x ≡ checked k (v k (slots k x) x.fields)
+  matched-action ks wf v x k hit =
+      ap (decide v x (allow (build a.catalogue ks) x.segments))
+         (select-complete a.catalogue ks wf x.method x.segments k hit)
+
+  pub unmatched-action : (ks : List a.Key) → WellFormed a.catalogue ks → (v : Validator a)
+      → (x : Command a) → NoHit a.catalogue ks x.method x.segments
+      → prepare v (build a.catalogue ks) x ≡ halt (failure (allow (build a.catalogue ks) x.segments))
+  unmatched-action ks wf v x none-found =
+      ap (decide v x (allow (build a.catalogue ks) x.segments))
+         ((select-none a.catalogue ks wf x.method x.segments).1 none-found)
+
+  pub no-route : (ks : List a.Key) → WellFormed a.catalogue ks → (v : Validator a)
+      → (x : Command a) → NoPath a.catalogue ks x.segments
+      → prepare v (build a.catalogue ks) x ≡ halt missing
+  no-route ks wf v x empty =
+      unmatched-action ks wf v x (λ h. empty (h.0, h.1.0, h.1.1.1))
+        ∙ ap (λ methods. halt (failure methods)) ((allow-none a.catalogue ks x.segments).1 empty)
+
+  pub given-path : (ks : List a.Key) (p : Segments) (methods : List Bytes)
+      → Allowed a.catalogue ks p methods → OnPath a.catalogue ks p → methods ≢ []
+  given-path ks p methods h witness eq =
+      let m = (a.catalogue.route witness.0).method in
+      let pos = (h.exact m).1 (witness.0, (witness.1, (refl, witness.2))) in
+      impossible m (subst (Member m) eq pos)
+
+  pub failure-mismatch : (methods : List Bytes) → methods ≢ []
+      → failure {K = a.Key} methods ≡ mismatch methods
+  failure-mismatch [] h = absurd (h refl)
+  failure-mismatch (_ ∷ _) _ = refl
+
+  pub wrong-method : (ks : List a.Key) → WellFormed a.catalogue ks → (v : Validator a)
+      → (x : Command a) → OnPath a.catalogue ks x.segments → NoHit a.catalogue ks x.method x.segments
+      → prepare v (build a.catalogue ks) x ≡ halt (mismatch (allow (build a.catalogue ks) x.segments))
+  wrong-method ks wf v x path excluded =
+      let methods = allow (build a.catalogue ks) x.segments in
+      let allowed = (selection a.catalogue ks wf x.method x.segments).allowed in
+      unmatched-action ks wf v x excluded
+        ∙ ap halt (failure-mismatch methods (given-path ks x.segments methods allowed path))
+
+  pub valid-action : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : InputSpec a) (v : Validator a) → Each (CorrectValidator spec v) ks
+      → (x : Command a) (k : a.Key) → Matched ks x k → (q : Request a k) → Admits spec k x q
+      → prepare v (build a.catalogue ks) x ≡ invoke k q
+  valid-action ks wf spec v laws x k hit q good =
+      let law = extract (CorrectValidator spec v) ks laws k hit.0 in
+      matched-action ks wf v x k hit ∙ ap (checked k) ((law (slots k x) x.fields q).1 good)
+
+  pub invalid-validation : (spec : InputSpec a) (v : Validator a) (k : a.Key)
+      → CorrectValidator spec v k → (x : Command a) → Invalid spec k x
+      → v k (slots k x) x.fields ≡ none
+  invalid-validation spec v k law x bad = elim (option-cases (v k (slots k x) x.fields))
+      [ inl absent ↦ absent
+      | inr witness ↦ absurd (bad witness.0 ((law (slots k x) x.fields witness.0).0 witness.1)) ]
+
+  pub invalid-action : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : InputSpec a) (v : Validator a) → Each (CorrectValidator spec v) ks
+      → (x : Command a) (k : a.Key) → Matched ks x k → Invalid spec k x
+      → prepare v (build a.catalogue ks) x ≡ halt (invalid k)
+  invalid-action ks wf spec v laws x k hit bad =
+      let law = extract (CorrectValidator spec v) ks laws k hit.0 in
+      matched-action ks wf v x k hit ∙ ap (checked k) (invalid-validation spec v k law x bad)
+
+  pub required-failure : (spec : InputSpec a) (ks : List a.Key) (x : Command a) (methods : List Bytes)
+      → Allowed a.catalogue ks x.segments methods → NoHit a.catalogue ks x.method x.segments
+      → Required spec ks x (halt (failure methods))
+  required-failure spec ks x [] allowed excluded = λ witness.
+      let m = (a.catalogue.route witness.0).method in
+      impossible m ((allowed.exact m).1 (witness.0, (witness.1, (refl, witness.2))))
+  required-failure spec ks x (m ∷ ms) allowed excluded =
+      let witness = (allowed.exact m).0 (first m ms) in
+      ((witness.0, witness.1.0, witness.1.1.1), excluded, allowed)
+
+  pub required-checked : (spec : InputSpec a) (ks : List a.Key) (x : Command a)
+      → (v : Validator a) (k : a.Key) → CorrectValidator spec v k → Matched ks x k
+      → Required spec ks x (checked k (v k (slots k x) x.fields))
+  required-checked spec ks x v k law hit =
+      elim (option-cases (v k (slots k x) x.fields))
+        [ inl absent ↦
+            subst⁻¹ (λ r. Required spec ks x (checked k r)) absent
+              (hit, λ q good. none-ne-some q (sym absent ∙ (law (slots k x) x.fields q).1 good))
+        | inr witness ↦
+            subst⁻¹ (λ r. Required spec ks x (checked k r)) witness.1
+              (hit, (law (slots k x) x.fields witness.0).0 witness.1) ]
+
+  pub prepare-correct : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : InputSpec a) (v : Validator a) → Each (CorrectValidator spec v) ks
+      → (x : Command a) → Required spec ks x (prepare v (build a.catalogue ks) x)
+  prepare-correct ks wf spec v laws x =
+      let d = a.catalogue in
+      let plan = build d ks in
+      let rule = selection d ks wf x.method x.segments in
+      elim (option-cases (select plan x.method x.segments))
+        [ inl absent ↦
+            let excluded = rule.absent.0 absent in
+            subst⁻¹ (Required spec ks x) (unmatched-action ks wf v x excluded)
+              (required-failure spec ks x (allow plan x.segments) rule.allowed excluded)
+        | inr picked ↦
+            let found = (rule.hit picked.0).0 picked.1 in
+            let law = extract (CorrectValidator spec v) ks laws found.0 found.1.0 in
+            subst⁻¹ (Required spec ks x) (matched-action ks wf v x found.0 found.1)
+              (required-checked spec ks x v found.0 law found.1) ]
+
+  -- Even if the caller supplies the capture evidence separately, its
+  -- witnesses must be exactly the names and values passed into validation.
+  pub forwards : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : InputSpec a) (v : Validator a) → Each (CorrectValidator spec v) ks
+      → (x : Command a) (k : a.Key) → Matched ks x k
+      → (cs : Captures) → Extracts (a.catalogue.route k).pattern x.segments cs
+      → (q : Request a k) → Valid spec k cs x.fields q
+      → prepare v (build a.catalogue ks) x ≡ invoke k q
+  forwards ks wf spec v laws x k hit cs matching q good =
+      let eq = captures-unique (a.catalogue.route k).pattern x.segments cs matching in
+      valid-action ks wf spec v laws x k hit q (subst (λ args. Valid spec k args x.fields q) eq good)
+
+-- The type of a handler enforces access discipline. Only a transition
+-- can suggest a successor. Refusals have no successor slot at all.
+abbrev pub View : Type 0 → Access → Type 0
+View S technical = Unit
+View S stateless = Unit
+View S reading = S
+View S writing = S
+
+abbrev pub view : {S : Type 0} (kind : Access) → S → View S kind
+view technical s = tt
+view stateless s = tt
+view reading s = s
+view writing s = s
+
+abbrev pub Proposal : Type 0 → Access → Type 0
+Proposal S technical = Unit
+Proposal S stateless = Unit
+Proposal S reading = Unit
+Proposal S writing = S
+
+pub data Decision (S O : Type 0) (kind : Access) : Type 0 where
+  refused : O → Decision S O kind
+  accepted : O → Proposal S kind → Decision S O kind
+
+pub data Response (a : Application) : Type 0 where
+  stopped : Reason a.Key → Response a
+  denied : (k : a.Key) → a.Outcome k → Response a
+  delivered : (k : a.Key) → a.Outcome k → Response a
+
+abbrev pub Invocation : Application → Type 0
+Invocation a = (k : a.Key) × Request a k
+
+pub record Observation (a : Application) : Type 0 where
+  pub reply : Response a
+  pub calls : List (Invocation a)
+  pub commits : List a.State
+
+abbrev pub apply-all : {S : Type 0} → S → List S → S
+apply-all s [] = s
+apply-all s (t ∷ ts) = apply-all t ts
+
+abbrev pub next : {a : Application} → a.State → Observation a → a.State
+next s observed = apply-all s observed.commits
+
+abbrev pub changes : {S : Type 0} (kind : Access) → Proposal S kind → List S
+changes technical unit = []
+changes stateless unit = []
+changes reading unit = []
+changes writing successor = [ successor ]
+
+pub no-proposal : {S : Type 0} (kind : Access) → kind ≢ writing → (t : Proposal S kind)
+    → changes {S = S} kind t ≡ []
+no-proposal technical ne unit = refl
+no-proposal stateless ne unit = refl
+no-proposal reading ne unit = refl
+no-proposal writing ne t = absurd (ne refl)
+
+abbrev pub entries : {T : Type 0} → Access → T → List T
+entries technical event = []
+entries stateless event = [ event ]
+entries reading event = [ event ]
+entries writing event = [ event ]
+
+mod _ (a : Application) where
+  abbrev pub mode : a.Key → Access
+  mode k = (a.catalogue.exports k).mode
+
+  abbrev pub Offer : a.Key → Type 0
+  Offer k = Decision a.State (a.Outcome k) (mode k)
+
+  abbrev pub Handlers : Type 0
+  Handlers = (k : a.Key) → View a.State (mode k) → Request a k → Offer k
+
+  abbrev pub stop : Reason a.Key → Observation a
+  stop reason = record { reply = stopped reason; calls = []; commits = [] }
+
+  abbrev pub finish : (k : a.Key) → Request a k → Offer k → Observation a
+  finish k q (refused y) = record {
+    reply = denied k y;
+    calls = entries (mode k) (k, q);
+    commits = [];
+  }
+  finish k q (accepted y t) = record {
+    reply = delivered k y;
+    calls = entries (mode k) (k, q);
+    commits = changes (mode k) t;
+  }
+
+  abbrev pub execute : Handlers → a.State → Action a → Observation a
+  execute h s (halt reason) = stop reason
+  execute h s (invoke k q) = finish k q (h k (view (mode k) s) q)
+
+  abbrev pub dispatch : Validator a → Handlers → List (Binding a.Key)
+      → a.State → Command a → Observation a
+  dispatch v h bs s x = execute h s (prepare a v bs x)
+
+  pub finish-calls : (k : a.Key) (q : Request a k) (r : Offer k)
+      → (finish k q r).calls ≡ entries (mode k) (k, q)
+  finish-calls k q (refused _) = refl
+  finish-calls k q (accepted _ _) = refl
+
+  pub read-only : (k : a.Key) → mode k ≢ writing → (q : Request a k) (r : Offer k)
+      → (finish k q r).commits ≡ []
+  read-only k ne q (refused _) = refl
+  read-only k ne q (accepted _ t) = no-proposal {S = a.State} (mode k) ne t
+
+  pub read-only-check : (k : a.Key) → mode k ≢ writing → (h : Handlers) (s : a.State)
+      → (r : Option (Request a k)) → (execute h s (checked a k r)).commits ≡ []
+  read-only-check k ne h s none = refl
+  read-only-check k ne h s (some q) = read-only k ne q (h k (view (mode k) s) q)
+
+  -- A syntactic consequence of resolution alone, independent of all
+  -- validator, contract and invariant assumptions.
+  pub non-post : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (v : Validator a) (h : Handlers) (s : a.State) (x : Command a) → x.method ≢ POST
+      → (dispatch v h (build a.catalogue ks) s x).commits ≡ []
+  non-post ks wf v h s x ne =
+      let d = a.catalogue in
+      let bs = build d ks in
+      let effective = λ (pick : Option (Binding a.Key)). (execute h s (decide a v x (allow bs x.segments) pick)).commits in
+      elim (option-cases (select bs x.method x.segments))
+        [ inl absent ↦ ap effective absent
+        | inr witness ↦
+            let hit = select-sound d ks x.method x.segments witness.0 witness.1 in
+            let known = resolved d ks wf hit.0 hit.1.0 in
+            let safe = λ (write : mode hit.0 ≡ writing). ne (sym hit.1.1.0 ∙ writes-post d hit.0 known write) in
+            ap effective (witness.1 ∙ ap some hit.2)
+              ∙ read-only-check hit.0 safe h s (v hit.0 (slots a hit.0 x) x.fields) ]
+
+  pub record PreDomain (s : a.State) (r : Reason a.Key) (y : Observation a) : Type 0 where
+    pub reply : y.reply ≡ stopped r
+    pub no-call : y.calls ≡ []
+    pub no-commit : y.commits ≡ []
+    pub unchanged : next s y ≡ s
+
+  pub stopped-early : (s : a.State) (r : Reason a.Key) (y : Observation a)
+      → y ≡ stop r → PreDomain s r y
+  stopped-early s r y e = record {
+    reply = ap (λ z. z.reply) e;
+    no-call = ap (λ z. z.calls) e;
+    no-commit = ap (λ z. z.commits) e;
+    unchanged = ap (next {a = a} s) e;
+  }
+
+  pub record SafeSelection (spec : InputSpec a) (ks : List a.Key)
+      (v : Validator a) (h : Handlers) (bs : List (Binding a.Key)) (s : a.State) (x : Command a) : Type 0 where
+    pub route : Selection a.catalogue ks x.method x.segments (select bs x.method x.segments) (allow bs x.segments)
+    pub correct : Required a spec ks x (prepare a v bs x)
+    pub captures : (k : a.Key) → Matched a ks x k
+        → Extracts (a.catalogue.route k).pattern x.segments (slots a k x)
+    pub forwards : (k : a.Key) → Matched a ks x k
+        → (cs : Captures) → Extracts (a.catalogue.route k).pattern x.segments cs
+        → (q : Request a k) → Valid spec k cs x.fields q → prepare a v bs x ≡ invoke k q
+    pub typed : (k : a.Key) (q : Request a k) → Admits a spec k x q → Typed a k q
+    pub valid : (k : a.Key) → Matched a ks x k → (q : Request a k) → Admits a spec k x q
+        → (prepare a v bs x ≡ invoke k q)
+          × (dispatch v h bs s x ≡ finish k q (h k (view (mode k) s) q))
+          × ((dispatch v h bs s x).calls ≡ entries (mode k) (k, q))
+    pub non-post : x.method ≢ POST
+        → ((dispatch v h bs s x).commits ≡ []) × (next s (dispatch v h bs s x) ≡ s)
+    pub no-path : NoPath a.catalogue ks x.segments
+        → PreDomain s missing (dispatch v h bs s x)
+    pub unavailable : OnPath a.catalogue ks x.segments → NoHit a.catalogue ks x.method x.segments
+        → PreDomain s (mismatch (allow bs x.segments)) (dispatch v h bs s x)
+    pub bad-fields : (k : a.Key) → Matched a ks x k → Invalid a spec k x
+        → PreDomain s (invalid k) (dispatch v h bs s x)
+
+  pub U02 : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : InputSpec a) (v : Validator a) → Each (CorrectValidator spec v) ks
+      → (h : Handlers) (s : a.State) (x : Command a)
+      → SafeSelection spec ks v h (build a.catalogue ks) s x
+  U02 ks wf spec v laws h s x =
+      let bs = build a.catalogue ks in
+      let delivered-result = dispatch v h bs s x in
+      record {
+        route = selection a.catalogue ks wf x.method x.segments;
+        correct = prepare-correct a ks wf spec v laws x;
+        captures = λ k hit. collect-exact (a.catalogue.route k).pattern x.segments hit.1.1;
+        forwards = forwards a ks wf spec v laws x;
+        typed = λ k q good. spec.bounds k (slots a k x) x.fields q good.0 good.1;
+        valid = λ k hit q good.
+            let chosen = valid-action a ks wf spec v laws x k hit q good in
+            let sent = ap (execute h s) chosen in
+            (chosen, sent, ap (λ r. r.calls) sent ∙ finish-calls k q (h k (view (mode k) s) q));
+        non-post = λ ne. let e = non-post ks wf v h s x ne in (e, ap (apply-all s) e);
+        no-path = λ empty. stopped-early s missing delivered-result
+            (ap (execute h s) (no-route a ks wf v x empty));
+        unavailable = λ path excluded. stopped-early s (mismatch (allow bs x.segments)) delivered-result
+            (ap (execute h s) (wrong-method a ks wf v x path excluded));
+        bad-fields = λ k hit bad. stopped-early s (invalid k) delivered-result
+            (ap (execute h s) (invalid-action a ks wf spec v laws x k hit bad));
+      }
+
+-- A reusable validator constructor. An exact predicate test can guard a
+-- partial projection without altering any of the projected fields.
+mod _ {A : Type 0} (test : A → Bool) where
+  abbrev pub filter-request : Option A → Option A
+  filter-request none = none
+  filter-request (some q) = cond (test q) (some q) none
+
+  pub filter-exact : (predicate : A → Type 0) → ((q : A) → (test q ≡ true) ↔ predicate q)
+      → (candidate : Option A) (q : A)
+      → (filter-request candidate ≡ some q) ↔ ((candidate ≡ some q) × predicate q)
+  filter-exact predicate reflect none q =
+      (λ bad. absurd (none-ne-some q bad), λ h. absurd (none-ne-some q h.0))
+  filter-exact predicate reflect (some r) q = (out, add)
+    where
+      out : filter-request (some r) ≡ some q → (some r ≡ some q) × predicate q
+      out e = elim (flags (test r))
+          [ inl yes-hit ↦
+              let pass = ap (λ b. cond b (some r) none) yes-hit in
+              let eq = sym pass ∙ e in
+              (eq, subst predicate (some-injective r q eq) ((reflect r).0 yes-hit))
+          | inr no-hit ↦
+              let fail = ap (λ b. cond b (some r) none) no-hit in
+              absurd (none-ne-some q (sym fail ∙ e)) ]
+
+      add : (some r ≡ some q) × predicate q → filter-request (some r) ≡ some q
+      add h =
+          let proof = subst⁻¹ predicate (some-injective r q h.0) h.1 in
+          ap (λ b. cond b (some r) none) ((reflect r).1 proof) ∙ h.0
+
+-- Reusable constructor for projects with a type-directed validator and
+-- optional additional checks. Projection is an independent field map.
+-- Every generated check must satisfy its own reflection law.
+abbrev pub Constraints : Application → Type 1
+Constraints a = (k : a.Key) → Captures → a.Candidate → Request a k → Type 0
+
+abbrev pub Additional : Application → Type 0
+Additional a = (k : a.Key) → Captures → a.Candidate → Request a k → Bool
+
+abbrev pub schema-inputs : (a : Application) → Validator a → Constraints a → InputSpec a
+schema-inputs a project p = record {
+  project = project;
+  permits = λ k cs c q. Typed a k q × p k cs c q;
+  bounds = λ _ _ _ _ _ valid. valid.0;
+}
+
+abbrev pub schema-validator : (a : Application) → Validator a → Additional a → Validator a
+schema-validator a project check k cs c =
+    filter-request (λ q. request-test a k q && check k cs c q) (project k cs c)
+
+pub schema-exact : (a : Application) (project : Validator a) (p : Constraints a) (check : Additional a)
+    → (k : a.Key)
+    → ((cs : Captures) (c : a.Candidate) (q : Request a k) → (check k cs c q ≡ true) ↔ p k cs c q)
+    → CorrectValidator (schema-inputs a project p) (schema-validator a project check) k
+schema-exact a project p check k reflect cs c q =
+    filter-exact (λ r. request-test a k r && check k cs c r) (λ r. Typed a k r × p k cs c r)
+        (λ r. both-exact (request-test a k r) (check k cs c r) (request-exact a k r) (reflect cs c r))
+        (project k cs c) q
+
+-- U03. The application defines the meaning of its outcomes independently
+-- of execution. A successful write proposes a specific successor. This
+-- is the only case needing a local invariant preservation argument.
+-- Outcomes remain application-defined. An independent projection assigns
+-- each actual success a typed response and each refusal a declared error.
+pub data Rendering (T : Type 0) : Type 0 where
+  response : T → Rendering T
+  fault : Bytes × ℕ → Rendering T
+
+pub record Specification (a : Application) : Type 1 where
+  pub initial : a.State
+  pub invariant : a.State → Type 0
+  pub inputs : InputSpec a
+  pub contract : (k : a.Key) → a.State → Request a k → Offer a k → Type 0
+  pub render : (k : a.Key) → a.Outcome k → Rendering (Value (a.catalogue.exports k).success)
+
+abbrev pub Declared : (a : Application) → Specification a → (k : a.Key) → Offer a k → Type 0
+Declared a spec k (refused y) =
+    (error : Bytes × ℕ) × (spec.render k y ≡ fault error) × Member error (a.catalogue.exports k).errors
+Declared a spec k (accepted y t) =
+    (body : Value (a.catalogue.exports k).success)
+      × (spec.render k y ≡ response body) × Conforms (a.catalogue.exports k).success body
+
+abbrev pub SafeOffer : {S : Type 0} → (S → Type 0) → (kind : Access) → Proposal S kind → Type 0
+SafeOffer inv technical unit = Unit
+SafeOffer inv stateless unit = Unit
+SafeOffer inv reading unit = Unit
+SafeOffer inv writing t = inv t
+
+-- No mention of a plan, dispatcher, resulting process state or history.
+pub record Local (a : Application) (spec : Specification a) (h : Handlers a) (k : a.Key) : Type 0 where
+  pub realizes : (s : a.State) → spec.invariant s → (x : Command a) (q : Request a k)
+      → Admits a spec.inputs k x q → spec.contract k s q (h k (view (mode a k) s) q)
+  pub typed-reply : (s : a.State) → spec.invariant s → (x : Command a) (q : Request a k)
+      → Admits a spec.inputs k x q → (r : Offer a k) → spec.contract k s q r → Declared a spec k r
+  pub safe-write : (s : a.State) → spec.invariant s → (x : Command a) (q : Request a k)
+      → Admits a spec.inputs k x q → (out : a.Outcome k) (t : Proposal a.State (mode a k))
+      → spec.contract k s q (accepted out t) → SafeOffer spec.invariant (mode a k) t
+
+-- Event counts are intensional. A write back to the same value still
+-- contributes one element. Equality of endpoint states cannot hide it.
+abbrev pub CallTrace : {T : Type 0} → Access → T → List T → Type 0
+CallTrace technical event calls = calls ≡ []
+CallTrace stateless event calls = calls ≡ [ event ]
+CallTrace reading event calls = calls ≡ [ event ]
+CallTrace writing event calls = calls ≡ [ event ]
+
+abbrev pub WriteTrace : {S : Type 0} (kind : Access) → Proposal S kind → List S → Type 0
+WriteTrace technical unit commits = commits ≡ []
+WriteTrace stateless unit commits = commits ≡ []
+WriteTrace reading unit commits = commits ≡ []
+WriteTrace writing t commits = commits ≡ [ t ]
+
+pub entries-right : {T : Type 0} (kind : Access) (event : T) → CallTrace kind event (entries kind event)
+entries-right technical event = refl
+entries-right stateless event = refl
+entries-right reading event = refl
+entries-right writing event = refl
+
+pub changes-right : {S : Type 0} (kind : Access) (t : Proposal S kind)
+    → WriteTrace kind t (changes {S = S} kind t)
+changes-right technical unit = refl
+changes-right stateless unit = refl
+changes-right reading unit = refl
+changes-right writing t = refl
+
+pub no-change : {S : Type 0} (s : S) (commits : List S)
+    → commits ≡ [] → apply-all s commits ≡ s
+no-change s commits e = ap (apply-all s) e
+
+pub applied-once : {S : Type 0} (s t : S) (commits : List S)
+    → WriteTrace writing t commits → apply-all s commits ≡ t
+applied-once s t commits e = ap (apply-all s) e
+
+pub unchanged-safe : {S : Type 0} (inv : S → Type 0) (s : S) → inv s
+    → (commits : List S) → commits ≡ [] → inv (apply-all s commits)
+unchanged-safe inv s h commits e = subst⁻¹ inv (no-change s commits e) h
+
+pub trace-safe : {S : Type 0} (inv : S → Type 0) (s : S) → inv s
+    → (kind : Access) (t : Proposal S kind) → SafeOffer inv kind t
+    → (commits : List S) → WriteTrace kind t commits → inv (apply-all s commits)
+trace-safe inv s h technical unit safe commits e = unchanged-safe inv s h commits e
+trace-safe inv s h stateless unit safe commits e = unchanged-safe inv s h commits e
+trace-safe inv s h reading unit safe commits e = unchanged-safe inv s h commits e
+trace-safe inv s h writing t safe commits e = subst⁻¹ inv (applied-once s t commits e) safe
+
+mod _ (a : Application) where
+  abbrev pub Returned : (k : a.Key) → Request a k → Offer a k → Observation a → Type 0
+  Returned k q (refused out) y =
+      (y.reply ≡ denied k out) × CallTrace (mode a k) (k, q) y.calls × (y.commits ≡ [])
+  Returned k q (accepted out t) y =
+      (y.reply ≡ delivered k out) × CallTrace (mode a k) (k, q) y.calls × WriteTrace (mode a k) t y.commits
+
+  pub finished : (k : a.Key) (q : Request a k) (r : Offer a k)
+      → Returned k q r (finish a k q r)
+  finished k q (refused out) = (refl, entries-right (mode a k) (k, q), refl)
+  finished k q (accepted out t) =
+      (refl, entries-right (mode a k) (k, q), changes-right {S = a.State} (mode a k) t)
+
+  -- The public transition relation constrains every reply and effect.
+  -- No invariant on the resulting state occurs in the definition.
+  abbrev pub Follows : Specification a → a.State → Action a → Observation a → Type 0
+  Follows spec s (halt r) y = PreDomain a s r y
+  Follows spec s (invoke k q) y =
+      (r : Offer a k) × spec.contract k s q r × Returned k q r y × Declared a spec k r
+
+  pub record Step (spec : Specification a) (ks : List a.Key)
+      (s : a.State) (x : Command a) (y : Observation a) : Type 0 where
+    pub action : Action a
+    pub routed : Required a spec.inputs ks x action
+    pub satisfies : Follows spec s action y
+
+  pub execute-refines : (ks : List a.Key) (spec : Specification a) (h : Handlers a)
+      → Each (Local a spec h) ks → (s : a.State) → spec.invariant s
+      → (x : Command a) (choice : Action a) → Required a spec.inputs ks x choice
+      → Follows spec s choice (execute a h s choice)
+  execute-refines ks spec h laws s ok x (halt reason) route =
+      stopped-early a s reason (stop a reason) refl
+  execute-refines ks spec h laws s ok x (invoke k q) route =
+      let law = extract (Local a spec h) ks laws k route.0.0 in
+      let r = h k (view (mode a k) s) q in
+      let contract = law.realizes s ok x q route.1 in
+      (r, contract, finished k q r, law.typed-reply s ok x q route.1 r contract)
+
+  pub refines : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : Specification a) (v : Validator a) → Each (CorrectValidator spec.inputs v) ks
+      → (h : Handlers a) → Each (Local a spec h) ks
+      → (s : a.State) → spec.invariant s → (x : Command a)
+      → Step spec ks s x (dispatch a v h (build a.catalogue ks) s x)
+  refines ks wf spec v checks h laws s ok x =
+      let choice = prepare a v (build a.catalogue ks) x in
+      let guided = (U02 a ks wf spec.inputs v checks h s x).correct in
+      record {
+        action = choice;
+        routed = guided;
+        satisfies = execute-refines ks spec h laws s ok x choice guided;
+      }
+
+  pub returned-safe : (spec : Specification a) (h : Handlers a) (k : a.Key)
+      → Local a spec h k → (s : a.State) → spec.invariant s
+      → (x : Command a) (q : Request a k) → Admits a spec.inputs k x q
+      → (r : Offer a k) → spec.contract k s q r
+      → (y : Observation a) → Returned k q r y → spec.invariant (next s y)
+  returned-safe spec h k law s ok x q valid (refused out) contract y facts =
+      unchanged-safe spec.invariant s ok y.commits facts.2
+  returned-safe spec h k law s ok x q valid (accepted out t) contract y facts =
+      trace-safe spec.invariant s ok (mode a k) t (law.safe-write s ok x q valid out t contract)
+          y.commits facts.2
+
+  pub choice-safe : (ks : List a.Key) (spec : Specification a) (h : Handlers a)
+      → Each (Local a spec h) ks → (s : a.State) → spec.invariant s
+      → (x : Command a) (choice : Action a) → Required a spec.inputs ks x choice
+      → (y : Observation a) → Follows spec s choice y → spec.invariant (next s y)
+  choice-safe ks spec h laws s ok x (halt reason) route y facts =
+      subst⁻¹ spec.invariant facts.unchanged ok
+  choice-safe ks spec h laws s ok x (invoke k q) route y facts =
+      returned-safe spec h k (extract (Local a spec h) ks laws k route.0.0)
+          s ok x q route.1 facts.0 facts.1 y facts.2
+
+  pub step-safe : (ks : List a.Key) (spec : Specification a) (h : Handlers a)
+      → Each (Local a spec h) ks → (s : a.State) → spec.invariant s
+      → (x : Command a) (y : Observation a) → Step spec ks s x y → spec.invariant (next s y)
+  step-safe ks spec h laws s ok x y step =
+      choice-safe ks spec h laws s ok x step.action step.routed y step.satisfies
+
+  -- Histories are independent of run. Each command must have exactly
+  -- one answer and the next step starts in the observed successor.
+  abbrev pub History : Specification a → List a.Key → a.State → List (Command a)
+      → List (Observation a) → a.State → Type 0
+  History spec ks s [] [] t = s ≡ t
+  History spec ks s [] (_ ∷ _) t = ⊥
+  History spec ks s (_ ∷ _) [] t = ⊥
+  History spec ks s (x ∷ xs) (y ∷ ys) t = Step spec ks s x y × History spec ks (next s y) xs ys t
+
+  pub history-induction : (ks : List a.Key) (spec : Specification a) (h : Handlers a)
+      → Each (Local a spec h) ks → (s : a.State) → spec.invariant s
+      → (xs : List (Command a)) (ys : List (Observation a)) (t : a.State)
+      → History spec ks s xs ys t → spec.invariant t
+  history-induction ks spec h laws s ok [] [] t e = subst spec.invariant e ok
+  history-induction ks spec h laws s ok [] (_ ∷ _) t bad = absurd bad
+  history-induction ks spec h laws s ok (_ ∷ _) [] t bad = absurd bad
+  history-induction ks spec h laws s ok (x ∷ xs) (y ∷ ys) t trace =
+      let keep = step-safe ks spec h laws s ok x y trace.0 in
+      history-induction ks spec h laws (next s y) keep xs ys t trace.1
+
+  abbrev pub run : Validator a → Handlers a → List (Binding a.Key)
+      → a.State → List (Command a) → List (Observation a) × a.State
+  run v h bs s [] = ([], s)
+  run v h bs s (x ∷ xs) =
+      let y = dispatch a v h bs s x in
+      let rest = run v h bs (next s y) xs in (y ∷ rest.0, rest.1)
+
+  pub run-history : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : Specification a) (v : Validator a) → Each (CorrectValidator spec.inputs v) ks
+      → (h : Handlers a) → Each (Local a spec h) ks
+      → (s : a.State) → spec.invariant s → (xs : List (Command a))
+      → History spec ks s xs (run v h (build a.catalogue ks) s xs).0 (run v h (build a.catalogue ks) s xs).1
+  run-history ks wf spec v checks h laws s ok [] = refl
+  run-history ks wf spec v checks h laws s ok (x ∷ xs) =
+      let y = dispatch a v h (build a.catalogue ks) s x in
+      let step = refines ks wf spec v checks h laws s ok x in
+      let keep = step-safe ks spec h laws s ok x y step in
+      (step, run-history ks wf spec v checks h laws (next s y) keep xs)
+
+  pub record Composition (ks : List a.Key) (spec : Specification a)
+      (v : Validator a) (h : Handlers a) (bs : List (Binding a.Key)) : Type 0 where
+    pub initial : spec.invariant spec.initial
+    pub refines-step : (s : a.State) → spec.invariant s → (x : Command a)
+        → Step spec ks s x (dispatch a v h bs s x)
+    pub preserves-step : (s : a.State) → spec.invariant s
+        → (x : Command a) (y : Observation a) → Step spec ks s x y → spec.invariant (next s y)
+    pub exists : (xs : List (Command a))
+        → History spec ks spec.initial xs (run v h bs spec.initial xs).0 (run v h bs spec.initial xs).1
+    pub induction : (xs : List (Command a)) (ys : List (Observation a)) (t : a.State)
+        → History spec ks spec.initial xs ys t → spec.invariant t
+    pub safe : (xs : List (Command a)) → spec.invariant (run v h bs spec.initial xs).1
+
+  pub U03 : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : Specification a) → spec.invariant spec.initial
+      → (v : Validator a) → Each (CorrectValidator spec.inputs v) ks
+      → (h : Handlers a) → Each (Local a spec h) ks
+      → Composition ks spec v h (build a.catalogue ks)
+  U03 ks wf spec initial v checks h laws =
+      let starts = run-history ks wf spec v checks h laws spec.initial initial in
+      let preserves = history-induction ks spec h laws spec.initial initial in
+      record {
+        initial = initial;
+        refines-step = refines ks wf spec v checks h laws;
+        preserves-step = step-safe ks spec h laws;
+        exists = starts;
+        induction = preserves;
+        safe = λ xs.
+            let trace = run v h (build a.catalogue ks) spec.initial xs in
+            preserves xs trace.0 trace.1 (starts xs);
+      }
+
+  -- Application binding. Each premise is either syntactic, checked
+  -- field by field on the concrete plan, or local to a single operation.
+  pub record Instance (ks : List a.Key) (spec : Specification a)
+      (v : Validator a) (h : Handlers a) (bs : List (Binding a.Key)) : Type 0 where
+    pub coverage : Coverage a.catalogue ks bs
+    pub selection : (s : a.State) (x : Command a) → SafeSelection a spec.inputs ks v h bs s x
+    pub composition : Composition ks spec v h bs
+
+  pub instantiate : (ks : List a.Key) → WellFormed a.catalogue ks
+      → (spec : Specification a) → spec.invariant spec.initial
+      → (v : Validator a) → Each (CorrectValidator spec.inputs v) ks
+      → (h : Handlers a) → Each (Local a spec h) ks
+      → (bs : List (Binding a.Key)) → Aligned a.catalogue ks bs
+      → Instance ks spec v h bs
+  instantiate ks wf spec initial v checks h laws bs certificate =
+      subst⁻¹ (Instance ks spec v h) (readback a.catalogue ks bs wf certificate)
+        record {
+          coverage = U01 a.catalogue ks wf;
+          selection = U02 a ks wf spec.inputs v checks h;
+          composition = U03 ks wf spec initial v checks h laws;
+        }
+
+-- U04. Insertion at an arbitrary split handles a fresh key before, after
+-- or between old keys in canonical order. No numerical index is stable.
+mod _ {A : Type 0} where
+  pub each-insert : (p : A → Type 0) (front back : List A) (fresh : A)
+      → Each p (front ++ back) → p fresh → Each p (front ++ (fresh ∷ back))
+  each-insert p [] back fresh prior additional = (additional, prior)
+  each-insert p (x ∷ xs) back fresh prior additional =
+      (prior.0, each-insert p xs back fresh prior.1 additional)
+
+  pub inserted : (front back : List A) (fresh : A) → Member fresh (front ++ (fresh ∷ back))
+  inserted front back fresh = (insert-member front back fresh fresh).1 (inr refl)
+
+  pub retained : (front back : List A) (fresh k : A)
+      → Member k (front ++ back) → Member k (front ++ (fresh ∷ back))
+  retained front back fresh k old = (insert-member front back fresh k).1 (inl old)
+
+mod _ {K : Type 0} (d : Catalogue K) where
+  abbrev pub Admissible : List K → K → Type 0
+  Admissible old fresh = Resolved d fresh × Each (Compatible d fresh) old
+
+  pub genuinely-new : (ks : List K) (fresh : K) → Admissible ks fresh → Member fresh ks → ⊥
+  genuinely-new ks fresh adm pos =
+      different d fresh fresh (extract (Compatible d fresh) ks adm.1 fresh pos) refl
+
+  pub insert-legal : (front back : List K) (fresh : K)
+      → WellFormed d (front ++ back) → Admissible (front ++ back) fresh
+      → WellFormed d (front ++ (fresh ∷ back))
+  insert-legal [] back fresh wf adm = (adm.0, adm.1, wf)
+  insert-legal (x ∷ xs) back fresh wf adm =
+      (wf.0,
+       each-insert (Compatible d x) xs back fresh wf.1 (compatible-sym d fresh x adm.1.0),
+       insert-legal xs back fresh wf.2 (adm.0, adm.1.1))
+
+  pub paths-after : (front back : List K) (fresh : K) (p : Segments)
+      → OnPath d (front ++ (fresh ∷ back)) p ↔ (OnPath d (front ++ back) p ⊎ Fits (d.route fresh).pattern p)
+  paths-after front back fresh p = (out, add)
+    where
+      out : OnPath d (front ++ (fresh ∷ back)) p → OnPath d (front ++ back) p ⊎ Fits (d.route fresh).pattern p
+      out h = elim ((insert-member front back fresh h.0).0 h.1)
+          [ inl old ↦ inl (h.0, old, h.2)
+          | inr eq ↦ inr (subst⁻¹ (λ k. Fits (d.route k).pattern p) eq h.2) ]
+
+      add : OnPath d (front ++ back) p ⊎ Fits (d.route fresh).pattern p → OnPath d (front ++ (fresh ∷ back)) p
+      add (inl h) = (h.0, retained front back fresh h.0 h.1, h.2)
+      add (inr fits) = (fresh, inserted front back fresh, fits)
+
+  pub methods-after : (front back : List K) (fresh : K) (p : Segments) (m : Bytes)
+      → HasMethod d (front ++ (fresh ∷ back)) p m ↔
+        (HasMethod d (front ++ back) p m ⊎ Eligible d fresh m p)
+  methods-after front back fresh p m = (out, add)
+    where
+      out : HasMethod d (front ++ (fresh ∷ back)) p m
+          → HasMethod d (front ++ back) p m ⊎ Eligible d fresh m p
+      out h = elim ((insert-member front back fresh h.0).0 h.1.0)
+          [ inl old ↦ inl (h.0, (old, h.1.1))
+          | inr eq ↦ inr (subst⁻¹ (λ k. Eligible d k m p) eq h.1.1) ]
+
+      add : HasMethod d (front ++ back) p m ⊎ Eligible d fresh m p
+          → HasMethod d (front ++ (fresh ∷ back)) p m
+      add (inl h) = (h.0, (retained front back fresh h.0 h.1.0, h.1.1))
+      add (inr fits) = (fresh, (inserted front back fresh, fits))
+
+  pub allow-after : (front back : List K) (fresh : K) (p : Segments) (m : Bytes)
+      → Member m (allow (build d (front ++ (fresh ∷ back))) p)
+        ↔ (Member m (allow (build d (front ++ back)) p) ⊎ Eligible d fresh m p)
+  allow-after front back fresh p m = (out, add)
+    where
+      out : Member m (allow (build d (front ++ (fresh ∷ back))) p)
+          → Member m (allow (build d (front ++ back)) p) ⊎ Eligible d fresh m p
+      out pos =
+          let hit = allow-sound d (front ++ (fresh ∷ back)) p m pos in
+          elim ((methods-after front back fresh p m).0 hit)
+            [ inl old ↦ inl (allow-complete d (front ++ back) p m old)
+            | inr new ↦ inr new ]
+
+      add : Member m (allow (build d (front ++ back)) p) ⊎ Eligible d fresh m p
+          → Member m (allow (build d (front ++ (fresh ∷ back))) p)
+      add (inl prior) = allow-complete d (front ++ (fresh ∷ back)) p m
+          ((methods-after front back fresh p m).1 (inl (allow-sound d (front ++ back) p m prior)))
+      add (inr hit) = allow-complete d (front ++ (fresh ∷ back)) p m
+          ((methods-after front back fresh p m).1 (inr hit))
+
+  pub still-missing : (front back : List K) (fresh : K) (p : Segments)
+      → NoPath d (front ++ back) p → (Fits (d.route fresh).pattern p → ⊥)
+      → NoPath d (front ++ (fresh ∷ back)) p
+  still-missing front back fresh p prior blocked h =
+      elim ((paths-after front back fresh p).0 h) [ inl old ↦ prior old | inr now ↦ blocked now ]
+
+  pub still-unavailable : (front back : List K) (fresh : K) (p : Segments) (m : Bytes)
+      → NoHit d (front ++ back) m p → (Eligible d fresh m p → ⊥)
+      → NoHit d (front ++ (fresh ∷ back)) m p
+  still-unavailable front back fresh p m prior blocked h =
+      elim ((methods-after front back fresh p m).0 h) [ inl old ↦ prior old | inr now ↦ blocked now ]
+
+  -- Byte order of an unchanged Allow list is also preserved.
+  pub allow-unrelated : (front back : List K) (fresh : K) (p : Segments)
+      → (Fits (d.route fresh).pattern p → ⊥)
+      → allow (build d (front ++ (fresh ∷ back))) p ≡ allow (build d (front ++ back)) p
+  allow-unrelated [] back fresh p h =
+      let t = (d.route fresh).pattern in
+      allow-skip (link d fresh) (build d back) p (is-false (matches t p) (λ e. h ((matches-exact t p).0 e)))
+  allow-unrelated (x ∷ xs) back fresh p h =
+      ap (λ rest. cond (matches (d.route x).pattern p) ((d.route x).method ∷ rest) rest)
+         (allow-unrelated xs back fresh p h)
+
+mod _ (a : Application) where
+  -- Pointwise equality of the old local computations on unchanged inputs.
+  -- Values on keys outside the old declaration need not agree.
+  pub record Same (old : List a.Key) (v : Validator a) (h : Handlers a)
+      (v2 : Validator a) (h2 : Handlers a) : Type 0 where
+    pub validators : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate)
+        → v k cs c ≡ v2 k cs c
+    pub handlers : (k : a.Key) → Member k old → (s : a.State) (q : Request a k)
+        → h k (view (mode a k) s) q ≡ h2 k (view (mode a k) s) q
+
+  pub unchanged : (old : List a.Key) (v : Validator a) (h : Handlers a) → Same old v h v h
+  unchanged old v h = record { validators = λ _ _ _ _. refl; handlers = λ _ _ _ _. refl }
+
+  pub transfer-checks : (old : List a.Key) (spec : Specification a)
+      → (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      → Same old v h v2 h2
+      → Each (CorrectValidator spec.inputs v) old → Each (CorrectValidator spec.inputs v2) old
+  transfer-checks old spec v h v2 h2 same checks =
+      tabulate (CorrectValidator spec.inputs v2) old λ k pos cs c q.
+        let law = extract (CorrectValidator spec.inputs v) old checks k pos cs c q in
+        let e = same.validators k pos cs c in
+        ((λ seen. law.0 (e ∙ seen)), (λ good. sym e ∙ law.1 good))
+
+  pub transfer-laws : (old : List a.Key) (spec : Specification a)
+      → (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      → Same old v h v2 h2 → Each (Local a spec h) old → Each (Local a spec h2) old
+  transfer-laws old spec v h v2 h2 same laws =
+      tabulate (Local a spec h2) old λ k pos.
+        let law = extract (Local a spec h) old laws k pos in
+        record {
+          realizes = λ s ok x q good. subst (spec.contract k s q) (same.handlers k pos s q)
+              (law.realizes s ok x q good);
+          typed-reply = law.typed-reply;
+          safe-write = law.safe-write;
+        }
+
+  pub same-execution : (old : List a.Key)
+      → (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      → Same old v h v2 h2 → (k : a.Key) → Member k old → (s : a.State) (r : Option (Request a k))
+      → execute a h s (checked a k r) ≡ execute a h2 s (checked a k r)
+  same-execution old v h v2 h2 same k pos s none = refl
+  same-execution old v h v2 h2 same k pos s (some q) = ap (finish a k q) (same.handlers k pos s q)
+
+  pub record Retains (old : List a.Key)
+      (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      (bs bs2 : List (Binding a.Key)) : Type 0 where
+    pub selects : (x : Command a) (k : a.Key) → Matched a old x k
+        → select bs x.method x.segments ≡ select bs2 x.method x.segments
+    pub validates : (x : Command a) (k : a.Key) → Matched a old x k
+        → prepare a v bs x ≡ prepare a v2 bs2 x
+    pub dispatches : (s : a.State) (x : Command a) (k : a.Key) → Matched a old x k
+        → dispatch a v h bs s x ≡ dispatch a v2 h2 bs2 s x
+
+  -- This also covers any finite number of admissible insertions and
+  -- arbitrary reordering of the declaration. Inclusion is at the level
+  -- of public keys only, never a premise about a plan or dispatcher.
+  pub retain-all : (old new : List a.Key) → WellFormed a.catalogue old → WellFormed a.catalogue new
+      → ((k : a.Key) → Member k old → Member k new)
+      → (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      → Same old v h v2 h2
+      → Retains old v h v2 h2 (build a.catalogue old) (build a.catalogue new)
+  retain-all old new wf wf2 inclusion v h v2 h2 same = record {
+    selects = λ x k hit.
+        select-complete a.catalogue old wf x.method x.segments k hit
+          ∙ sym (select-complete a.catalogue new wf2 x.method x.segments k (inclusion k hit.0, hit.1));
+    validates = λ x k hit.
+        matched-action a old wf v x k hit
+          ∙ ap (checked a k) (same.validators k hit.0 (slots a k x) x.fields)
+          ∙ sym (matched-action a new wf2 v2 x k (inclusion k hit.0, hit.1));
+    dispatches = λ s x k hit.
+        ap (execute a h s) (matched-action a old wf v x k hit)
+          ∙ same-execution old v h v2 h2 same k hit.0 s (v k (slots a k x) x.fields)
+          ∙ ap (execute a h2 s)
+              (ap (checked a k) (same.validators k hit.0 (slots a k x) x.fields)
+                ∙ sym (matched-action a new wf2 v2 x k (inclusion k hit.0, hit.1)));
+  }
+
+  pub unrelated : (front back : List a.Key) (fresh : a.Key)
+      → WellFormed a.catalogue (front ++ back) → Admissible a.catalogue (front ++ back) fresh
+      → (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      → (s : a.State) (x : Command a)
+      → NoHit a.catalogue (front ++ back) x.method x.segments
+      → (Fits (a.catalogue.route fresh).pattern x.segments → ⊥)
+      → dispatch a v h (build a.catalogue (front ++ back)) s x
+        ≡ dispatch a v2 h2 (build a.catalogue (front ++ (fresh ∷ back))) s x
+  unrelated front back fresh wf adm v h v2 h2 s x misses excluded =
+      let wf2 = insert-legal a.catalogue front back fresh wf adm in
+      let again = still-unavailable a.catalogue front back fresh x.segments x.method misses (λ hit. excluded hit.1) in
+      ap (execute a h s) (unmatched-action a (front ++ back) wf v x misses)
+        ∙ ap (λ methods. stop a (failure methods)) (sym (allow-unrelated a.catalogue front back fresh x.segments excluded))
+        ∙ sym (ap (execute a h2 s) (unmatched-action a (front ++ (fresh ∷ back)) wf2 v2 x again))
+
+  pub record Extension (front back : List a.Key) (fresh : a.Key) (spec : Specification a)
+      (v : Validator a) (h : Handlers a) (v2 : Validator a) (h2 : Handlers a)
+      (bs bs2 : List (Binding a.Key)) : Type 0 where
+    pub original : Instance a (front ++ back) spec v h bs
+    pub extended : Instance a (front ++ (fresh ∷ back)) spec v2 h2 bs2
+    pub new-key : Member fresh (front ++ back) → ⊥
+    pub covered : Member (link a.catalogue fresh) bs2
+    pub preserves : Retains (front ++ back) v h v2 h2 bs bs2
+    pub paths : (p : Segments) → OnPath a.catalogue (front ++ (fresh ∷ back)) p
+        ↔ (OnPath a.catalogue (front ++ back) p ⊎ Fits (a.catalogue.route fresh).pattern p)
+    pub methods : (p : Segments) (m : Bytes) → Member m (allow bs2 p)
+        ↔ (Member m (allow bs p) ⊎ Eligible a.catalogue fresh m p)
+    pub added : (x : Command a) → Eligible a.catalogue fresh x.method x.segments
+        → NoHit a.catalogue (front ++ back) x.method x.segments
+          × (select bs2 x.method x.segments ≡ some (link a.catalogue fresh))
+    pub unavailable : (s : a.State) (x : Command a)
+        → NoHit a.catalogue (front ++ back) x.method x.segments
+        → Fits (a.catalogue.route fresh).pattern x.segments
+        → (a.catalogue.route fresh).method ≢ x.method
+        → PreDomain a s (mismatch (allow bs2 x.segments)) (dispatch a v2 h2 bs2 s x)
+    pub disjoint : (s : a.State) (x : Command a)
+        → NoHit a.catalogue (front ++ back) x.method x.segments
+        → (Fits (a.catalogue.route fresh).pattern x.segments → ⊥)
+        → dispatch a v h bs s x ≡ dispatch a v2 h2 bs2 s x
+
+  pub U04 : (front back : List a.Key) (fresh : a.Key)
+      → WellFormed a.catalogue (front ++ back) → Admissible a.catalogue (front ++ back) fresh
+      → (spec : Specification a) → spec.invariant spec.initial
+      → (v : Validator a) → Each (CorrectValidator spec.inputs v) (front ++ back)
+      → (h : Handlers a) → Each (Local a spec h) (front ++ back)
+      → (v2 : Validator a) (h2 : Handlers a) → Same (front ++ back) v h v2 h2
+      → CorrectValidator spec.inputs v2 fresh → Local a spec h2 fresh
+      → Extension front back fresh spec v h v2 h2
+          (build a.catalogue (front ++ back)) (build a.catalogue (front ++ (fresh ∷ back)))
+  U04 front back fresh wf adm spec initial v checks h laws v2 h2 same check law =
+      let d = a.catalogue in
+      let old = front ++ back in
+      let new = front ++ (fresh ∷ back) in
+      let wf2 = insert-legal d front back fresh wf adm in
+      let checks2 = each-insert (CorrectValidator spec.inputs v2) front back fresh
+                       (transfer-checks old spec v h v2 h2 same checks) check in
+      let laws2 = each-insert (Local a spec h2) front back fresh
+                       (transfer-laws old spec v h v2 h2 same laws) law in
+      let pos = inserted front back fresh in
+      let enlarged = instantiate a new wf2 spec initial v2 checks2 h2 laws2 (build d new) (alignment d new wf2) in
+      record {
+        original = instantiate a old wf spec initial v checks h laws (build d old) (alignment d old wf);
+        extended = enlarged;
+        new-key = genuinely-new d old fresh adm;
+        covered = (pos.0, mapped d new pos.0 fresh pos.1);
+        preserves = retain-all old new wf wf2 (retained front back fresh) v h v2 h2 same;
+        paths = paths-after d front back fresh;
+        methods = allow-after d front back fresh;
+        added = λ x hit.
+            ((λ prior. absent-head d fresh old adm.1 x.method x.segments prior.0 prior.1 hit),
+             select-complete d new wf2 x.method x.segments fresh (pos, hit));
+        unavailable = λ s x prior fits ne.
+            (enlarged.selection s x).unavailable (fresh, pos, fits)
+              (still-unavailable d front back fresh x.segments x.method prior (λ hit. ne hit.0));
+        disjoint = unrelated front back fresh wf adm v h v2 h2;
+      }
+
+  pub instantiate-extension : (front back : List a.Key) (fresh : a.Key)
+      → WellFormed a.catalogue (front ++ back) → Admissible a.catalogue (front ++ back) fresh
+      → (spec : Specification a) → spec.invariant spec.initial
+      → (v : Validator a) → Each (CorrectValidator spec.inputs v) (front ++ back)
+      → (h : Handlers a) → Each (Local a spec h) (front ++ back)
+      → (v2 : Validator a) (h2 : Handlers a) → Same (front ++ back) v h v2 h2
+      → CorrectValidator spec.inputs v2 fresh → Local a spec h2 fresh
+      → (bs bs2 : List (Binding a.Key))
+      → Aligned a.catalogue (front ++ back) bs → Aligned a.catalogue (front ++ (fresh ∷ back)) bs2
+      → Extension front back fresh spec v h v2 h2 bs bs2
+  instantiate-extension front back fresh wf adm spec initial v checks h laws v2 h2 same check law bs bs2 prior extra =
+      let wf2 = insert-legal a.catalogue front back fresh wf adm in
+      let eq = readback a.catalogue (front ++ back) bs wf prior in
+      let eq2 = readback a.catalogue (front ++ (fresh ∷ back)) bs2 wf2 extra in
+      let base = U04 front back fresh wf adm spec initial v checks h laws v2 h2 same check law in
+      subst⁻¹ (Extension front back fresh spec v h v2 h2 bs) eq2
+        (subst⁻¹ (λ p. Extension front back fresh spec v h v2 h2 p (build a.catalogue (front ++ (fresh ∷ back))))
+          eq base)
+
+-- Historical binding for U04. The frozen project and its union with a
+-- fresh operation may have different key, candidate and outcome types.
+-- A revision stores only the data and local witnesses required to build
+-- its own instance, without any conclusion about its dispatcher.
+pub record Revision (a : Application) (ks : List a.Key) : Type 1 where
+  pub spec : Specification a
+  pub validate : Validator a
+  pub handlers : Handlers a
+  pub plan : List (Binding a.Key)
+  pub grammar : WellFormed a.catalogue ks
+  pub initial : spec.invariant spec.initial
+  pub checks : Each (CorrectValidator spec.inputs validate) ks
+  pub laws : Each (Local a spec handlers) ks
+  pub bindings : Aligned a.catalogue ks plan
+
+pub checked-revision : {a : Application} {ks : List a.Key} (r : Revision a ks)
+    → Instance a ks r.spec r.validate r.handlers r.plan
+checked-revision {a} {ks} r =
+    instantiate a ks r.grammar r.spec r.initial r.validate r.checks r.handlers r.laws r.plan r.bindings
+
+abbrev pub Injective : {A B : Type 0} → (A → B) → Type 0
+Injective {A} f = (x y : A) → f x ≡ f y → x ≡ y
+
+pub record Embedding (a b : Application) : Type 1 where
+  pub state : a.State ≡ b.State
+  pub key : a.Key → b.Key
+  pub keys : Injective key
+  pub fields : a.Candidate → b.Candidate
+  pub candidates : Injective fields
+  pub result : (k : a.Key) → a.Outcome k → b.Outcome (key k)
+  pub outcomes : (k : a.Key) → Injective (result k)
+  pub headers : (k : a.Key) → a.catalogue.exports k ≡ b.catalogue.exports (key k)
+
+abbrev pub on-option : {A B : Type 0} → (A → B) → Option A → Option B
+on-option f none = none
+on-option f (some x) = some (f x)
+
+abbrev pub on-proposal : {S T : Type 0} → (S → T) → (m : Access) → Proposal S m → Proposal T m
+on-proposal f technical unit = tt
+on-proposal f stateless unit = tt
+on-proposal f reading unit = tt
+on-proposal f writing t = f t
+
+mod _ {a b : Application} (e : Embedding a b) where
+  abbrev pub lift-state : a.State → b.State
+  lift-state s = subst (λ S. S) e.state s
+
+  abbrev pub lift-command : Command a → Command b
+  lift-command x = record { method = x.method; segments = x.segments; fields = e.fields x.fields }
+
+  abbrev pub lift-request : (k : a.Key) → Request a k → Request b (e.key k)
+  lift-request k q = record {
+    path = subst Value (ap (λ sig. sig.path-fields) (e.headers k)) q.path;
+    query = subst Value (ap (λ sig. sig.query) (e.headers k)) q.query;
+    body = subst Body (ap (λ sig. sig.body) (e.headers k)) q.body;
+  }
+
+  abbrev pub lift-render : (k : a.Key) → Rendering (Value (a.catalogue.exports k).success)
+      → Rendering (Value (b.catalogue.exports (e.key k)).success)
+  lift-render k (fault err) = fault err
+  lift-render k (response value) = response (subst Value (ap (λ sig. sig.success) (e.headers k)) value)
+
+  abbrev pub lift-mode : (k : a.Key) → mode a k ≡ mode b (e.key k)
+  lift-mode k = ap (λ sig. sig.mode) (e.headers k)
+
+  abbrev pub lift-offer : (k : a.Key) → Offer a k → Offer b (e.key k)
+  lift-offer k (refused y) = refused (e.result k y)
+  lift-offer k (accepted y t) =
+      accepted (e.result k y)
+          (subst (Proposal b.State) (lift-mode k) (on-proposal lift-state (mode a k) t))
+
+  abbrev pub lift-binding : Binding a.Key → Binding b.Key
+  lift-binding row = record {
+    target = e.key row.target; id = row.id; verb = row.verb; template = row.template; call = row.call;
+  }
+
+  abbrev pub lift-reason : Reason a.Key → Reason b.Key
+  lift-reason missing = missing
+  lift-reason (mismatch methods) = mismatch methods
+  lift-reason (invalid k) = invalid (e.key k)
+
+  abbrev pub lift-action : Action a → Action b
+  lift-action (halt r) = halt (lift-reason r)
+  lift-action (invoke k q) = invoke (e.key k) (lift-request k q)
+
+  abbrev pub lift-invocation : Invocation a → Invocation b
+  lift-invocation event = (e.key event.0, lift-request event.0 event.1)
+
+  abbrev pub lift-response : Response a → Response b
+  lift-response (stopped r) = stopped (lift-reason r)
+  lift-response (denied k y) = denied (e.key k) (e.result k y)
+  lift-response (delivered k y) = delivered (e.key k) (e.result k y)
+
+  abbrev pub lift-observation : Observation a → Observation b
+  lift-observation y = record {
+    reply = lift-response y.reply;
+    calls = map lift-invocation y.calls;
+    commits = map lift-state y.commits;
+  }
+
+  abbrev pub same-declaration : a.Key → Type 0
+  same-declaration k = a.catalogue.route k ≡ b.catalogue.route (e.key k)
+
+  -- The left revision is the protected old project. The right revision
+  -- uses the union's types, with only the old operations enabled. All the
+  -- premises below concern syntax, protected meanings or individual calls.
+  pub record Agreement {old : List a.Key} {shared : List b.Key}
+      (prior : Revision a old) (base : Revision b shared) : Type 0 where
+    pub version : a.catalogue.profile ≡ b.catalogue.profile
+    pub types : Known b.catalogue.types a.catalogue.types
+    pub clauses : Each (λ name. Member name b.catalogue.contracts) a.catalogue.contracts
+    pub reserved : Each (λ name. Member name b.catalogue.reserved) a.catalogue.reserved
+    pub keys : map e.key old ≡ shared
+    pub rows : Each same-declaration old
+    pub initial : lift-state prior.spec.initial ≡ base.spec.initial
+    pub invariant : (s : a.State) → prior.spec.invariant s ↔ base.spec.invariant (lift-state s)
+    pub projects : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate)
+        → on-option (lift-request k) (prior.spec.inputs.project k cs c)
+            ≡ base.spec.inputs.project (e.key k) cs (e.fields c)
+    pub permits : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate) (q : Request a k)
+        → prior.spec.inputs.permits k cs c q
+            ↔ base.spec.inputs.permits (e.key k) cs (e.fields c) (lift-request k q)
+    pub formulas : (k : a.Key) → Member k old → (s : a.State) (q : Request a k) (r : Offer a k)
+        → prior.spec.contract k s q r
+            ↔ base.spec.contract (e.key k) (lift-state s) (lift-request k q) (lift-offer k r)
+    pub outputs : (k : a.Key) → Member k old → (y : a.Outcome k)
+        → lift-render k (prior.spec.render k y) ≡ base.spec.render (e.key k) (e.result k y)
+    pub bodies : (k : a.Key) → Member k old → (s : a.State) (q : Request a k)
+        → lift-offer k (prior.handlers k (view (mode a k) s) q)
+            ≡ base.handlers (e.key k) (view (mode b (e.key k)) (lift-state s)) (lift-request k q)
+
+  pub lift-row : (k : a.Key) → same-declaration k
+      → lift-binding (link a.catalogue k) ≡ link b.catalogue (e.key k)
+  lift-row k path = λ i. record {
+    target = e.key k;
+    id = (path i).operation;
+    verb = (path i).method;
+    template = (path i).pattern;
+    call = e.headers k i;
+  }
+
+  pub lift-build : (ks : List a.Key) → Each same-declaration ks
+      → map lift-binding (build a.catalogue ks) ≡ build b.catalogue (map e.key ks)
+  lift-build [] declared = refl
+  lift-build (k ∷ ks) declared =
+      ap₂ (λ x xs. x ∷ xs) (lift-row k declared.0) (lift-build ks declared.1)
+
+  pub lift-allow : (bs : List (Binding a.Key)) (p : Segments)
+      → allow bs p ≡ allow (map lift-binding bs) p
+  lift-allow [] p = refl
+  lift-allow (row ∷ bs) p =
+      ap (λ rest. cond (matches row.template p) (row.verb ∷ rest) rest) (lift-allow bs p)
+
+  pub lift-select : (bs : List (Binding a.Key)) (m : Bytes) (p : Segments)
+      → on-option lift-binding (select bs m p) ≡ select (map lift-binding bs) m p
+  lift-select [] m p = refl
+  lift-select (row ∷ bs) m p =
+      elim (flags (recognizes row m p))
+        [ inl hit ↦
+            ap (on-option lift-binding) (select-head row bs m p hit)
+              ∙ sym (select-head (lift-binding row) (map lift-binding bs) m p hit)
+        | inr skip ↦
+            ap (on-option lift-binding) (select-tail row bs m p skip)
+              ∙ lift-select bs m p
+              ∙ sym (select-tail (lift-binding row) (map lift-binding bs) m p skip) ]
+
+pub map-member : {A B : Type 0} (f : A → B) (xs : List A) (x : A)
+    → Member x xs → Member (f x) (map f xs)
+map-member f [] x bad = absurd (impossible x bad)
+map-member f (y ∷ ys) x (zero, e) = (zero, ap (λ z. some (f z)) (some-injective y x e))
+map-member f (y ∷ ys) x (suc n, e) = later (f y) (map-member f ys x (n, e))
+
+pub in-image : {A B : Type 0} (f : A → B) (x : Option A) (y : B)
+    → on-option f x ≡ some y → (u : A) × (x ≡ some u) × (f u ≡ y)
+in-image f none y bad = absurd (none-ne-some y bad)
+in-image f (some x) y e = (x, refl, some-injective (f x) y e)
+
+mod _ {a b : Application} (e : Embedding a b)
+    {old : List a.Key} {shared : List b.Key} (prior : Revision a old) (base : Revision b shared)
+    (bridge : Agreement e prior base) where
+  pub lift-active : (k : a.Key) → Member k old → Member (e.key k) shared
+  lift-active k pos = subst (Member (e.key k)) bridge.keys (map-member e.key old k pos)
+
+  pub lift-plan : map (lift-binding e) prior.plan ≡ base.plan
+  lift-plan =
+      ap (map (lift-binding e)) (readback a.catalogue old prior.plan prior.grammar prior.bindings)
+        ∙ lift-build e old bridge.rows
+        ∙ ap (build b.catalogue) bridge.keys
+        ∙ sym (readback b.catalogue shared base.plan base.grammar base.bindings)
+
+  pub lift-methods : (p : Segments) → allow prior.plan p ≡ allow base.plan p
+  lift-methods p = lift-allow e prior.plan p ∙ ap (λ bs. allow bs p) lift-plan
+
+  pub lift-selection : (m : Bytes) (p : Segments)
+      → on-option (lift-binding e) (select prior.plan m p) ≡ select base.plan m p
+  lift-selection m p = lift-select e prior.plan m p ∙ ap (λ bs. select bs m p) lift-plan
+
+  -- A validator result is derived, including absence. No agreement of
+  -- actual validators or successful projections is taken as a premise.
+  pub lift-valid : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate) (q : Request a k)
+      → Valid prior.spec.inputs k cs c q
+      → Valid base.spec.inputs (e.key k) cs (e.fields c) (lift-request e k q)
+  lift-valid k pos cs c q given =
+      (sym (bridge.projects k pos cs c) ∙ ap (on-option (lift-request e k)) given.0,
+       (bridge.permits k pos cs c q).0 given.1)
+
+  pub lift-valid-back : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate)
+      → (q : Request b (e.key k)) → Valid base.spec.inputs (e.key k) cs (e.fields c) q
+      → (r : Request a k) × Valid prior.spec.inputs k cs c r × (lift-request e k r ≡ q)
+  lift-valid-back k pos cs c q given =
+      let original = in-image (lift-request e k) (prior.spec.inputs.project k cs c) q
+                          (bridge.projects k pos cs c ∙ given.0) in
+      let grant = subst⁻¹ (base.spec.inputs.permits (e.key k) cs (e.fields c)) original.2 given.1 in
+      (original.0, (original.1, (bridge.permits k pos cs c original.0).1 grant), original.2)
+
+  pub lift-validation : (k : a.Key) → Member k old → (cs : Captures) (c : a.Candidate)
+      → on-option (lift-request e k) (prior.validate k cs c) ≡ base.validate (e.key k) cs (e.fields c)
+  lift-validation k pos cs c =
+      let before = extract (CorrectValidator prior.spec.inputs prior.validate) old prior.checks k pos in
+      let after = extract (CorrectValidator base.spec.inputs base.validate) shared base.checks (e.key k)
+                          (lift-active k pos) in
+      elim (option-cases (prior.validate k cs c))
+        [ inr hit ↦
+            let good = (before cs c hit.0).0 hit.1 in
+            ap (on-option (lift-request e k)) hit.1
+              ∙ sym ((after cs (e.fields c) (lift-request e k hit.0)).1 (lift-valid k pos cs c hit.0 good))
+        | inl bad ↦
+            elim (option-cases (base.validate (e.key k) cs (e.fields c)))
+              [ inl absent ↦ ap (on-option (lift-request e k)) bad ∙ sym absent
+              | inr found ↦
+                  let valid = (after cs (e.fields c) found.0).0 found.1 in
+                  let back = lift-valid-back k pos cs c found.0 valid in
+                  absurd (none-ne-some back.0 (sym bad ∙ (before cs c back.0).1 back.1)) ] ]
+
+pub map-entries : {A B : Type 0} (f : A → B) (m : Access) (x : A)
+    → map f (entries m x) ≡ entries m (f x)
+map-entries f technical x = refl
+map-entries f stateless x = refl
+map-entries f reading x = refl
+map-entries f writing x = refl
+
+pub map-changes : {S T : Type 0} (f : S → T) (m : Access) (t : Proposal S m)
+    → map f (changes {S = S} m t) ≡ changes {S = T} m (on-proposal f m t)
+map-changes f technical unit = refl
+map-changes f stateless unit = refl
+map-changes f reading unit = refl
+map-changes f writing t = refl
+
+pub change-kind : {S : Type 0} {m n : Access} (path : m ≡ n) (t : Proposal S m)
+    → changes {S = S} m t ≡ changes {S = S} n (subst (Proposal S) path t)
+change-kind {S} path t = λ i. changes {S = S} (path i) (coe 0 i (j. Proposal S (path j)) t)
+
+pub map-updates : {S T : Type 0} (f : S → T) (s : S) (commits : List S)
+    → f (apply-all s commits) ≡ apply-all (f s) (map f commits)
+map-updates f s [] = refl
+map-updates f s (t ∷ rest) = map-updates f t rest
+
+mod _ {a b : Application} (e : Embedding a b) where
+  pub lift-failure : (methods : List Bytes)
+      → lift-reason e (failure methods) ≡ failure methods
+  lift-failure [] = refl
+  lift-failure (_ ∷ _) = refl
+
+  pub lift-checked : (k : a.Key) (r : Option (Request a k))
+      → lift-action e (checked a k r) ≡ checked b (e.key k) (on-option (lift-request e k) r)
+  lift-checked k none = refl
+  lift-checked k (some q) = refl
+
+  pub lift-calls : (k : a.Key) (q : Request a k)
+      → map (lift-invocation e) (entries (mode a k) (k, q))
+        ≡ entries (mode b (e.key k)) (e.key k, lift-request e k q)
+  lift-calls k q =
+      map-entries (lift-invocation e) (mode a k) (k, q)
+        ∙ ap (λ m. entries m (lift-invocation e (k, q))) (lift-mode e k)
+
+  pub lift-finish : (k : a.Key) (q : Request a k) (offer : Offer a k)
+      → lift-observation e (finish a k q offer) ≡ finish b (e.key k) (lift-request e k q) (lift-offer e k offer)
+  lift-finish k q (refused y) =
+      let calls = lift-calls k q in
+      λ i. record { reply = denied (e.key k) (e.result k y); calls = calls i; commits = [] }
+  lift-finish k q (accepted y t) =
+      let calls = lift-calls k q in
+      let writes = map-changes (lift-state e) (mode a k) t
+          ∙ change-kind {S = b.State} (lift-mode e k) (on-proposal (lift-state e) (mode a k) t) in
+      λ i. record { reply = delivered (e.key k) (e.result k y); calls = calls i; commits = writes i }
+
+  pub lift-next : (s : a.State) (y : Observation a)
+      → lift-state e (next s y) ≡ next (lift-state e s) (lift-observation e y)
+  lift-next s y = map-updates (lift-state e) s y.commits
+
+mod _ {a b : Application} (e : Embedding a b)
+    {old : List a.Key} {shared : List b.Key} (prior : Revision a old) (base : Revision b shared)
+    (bridge : Agreement e prior base) where
+  pub lift-decision : (x : Command a)
+      → lift-action e (prepare a prior.validate prior.plan x)
+        ≡ prepare b base.validate base.plan (lift-command e x)
+  lift-decision x =
+      let before = allow prior.plan x.segments in
+      let then = decide a prior.validate x before in
+      let now = decide b base.validate (lift-command e x) in
+      let selection = (checked-revision prior).selection prior.spec.initial x in
+      let allows = lift-methods e prior base bridge x.segments in
+      let chosen = lift-selection e prior base bridge x.method x.segments in
+      elim (option-cases (select prior.plan x.method x.segments))
+        [ inl absent ↦
+            ap (λ pick. lift-action e (then pick)) absent
+              ∙ ap halt (lift-failure e before)
+              ∙ ap₂ now allows (sym (ap (on-option (lift-binding e)) absent) ∙ chosen)
+        | inr witness ↦
+            let row = witness.0 in
+            let found = (selection.route.hit row).0 witness.1 in
+            let member = subst⁻¹ (λ k. Member k old) found.2.index found.1.0 in
+            let cs = collect row.template x.segments in
+            ap (λ pick. lift-action e (then pick)) witness.1
+              ∙ lift-checked e row.target (prior.validate row.target cs x.fields)
+              ∙ ap (checked b (e.key row.target)) (lift-validation e prior base bridge row.target member cs x.fields)
+              ∙ ap₂ now allows (sym (ap (on-option (lift-binding e)) witness.1) ∙ chosen) ]
+
+  pub lift-execution : (s : a.State) (x : Command a) (act : Action a)
+      → Required a prior.spec.inputs old x act
+      → lift-observation e (execute a prior.handlers s act)
+        ≡ execute b base.handlers (lift-state e s) (lift-action e act)
+  lift-execution s x (halt _) required = refl
+  lift-execution s x (invoke k q) required =
+      lift-finish e k q (prior.handlers k (view (mode a k) s) q)
+        ∙ ap (finish b (e.key k) (lift-request e k q)) (bridge.bodies k required.0.0 s q)
+
+  pub lift-dispatch : (s : a.State) (x : Command a)
+      → lift-observation e (dispatch a prior.validate prior.handlers prior.plan s x)
+        ≡ dispatch b base.validate base.handlers base.plan (lift-state e s) (lift-command e x)
+  lift-dispatch s x =
+      lift-execution s x (prepare a prior.validate prior.plan x) ((checked-revision prior).selection s x).correct
+        ∙ ap (execute b base.handlers (lift-state e s)) (lift-decision x)
+
+  pub lift-run : (s : a.State) (xs : List (Command a))
+      → let before = run a prior.validate prior.handlers prior.plan s xs in
+        (map (lift-observation e) before.0, lift-state e before.1)
+          ≡ run b base.validate base.handlers base.plan (lift-state e s) (map (lift-command e) xs)
+  lift-run s [] = refl
+  lift-run s (x ∷ xs) =
+      let y = dispatch a prior.validate prior.handlers prior.plan s x in
+      let eq = lift-dispatch s x in
+      let keep = lift-next e s y ∙ ap (next {a = b} (lift-state e s)) eq in
+      let rest = lift-run (next s y) xs
+          ∙ ap (λ state. run b base.validate base.handlers base.plan state (map (lift-command e) xs)) keep in
+      ap₂ (λ z tail. (z ∷ tail.0, tail.1)) eq rest
+
+  pub lift-hit : (m : Bytes) (p : Segments) (k : a.Key)
+      → Hit a.catalogue old m p k → Hit b.catalogue shared m p (e.key k)
+  lift-hit m p k hit =
+      let row = extract (same-declaration e) old bridge.rows k hit.0 in
+      (lift-active e prior base bridge k hit.0, subst (λ r. (r.method ≡ m) × Fits r.pattern p) row hit.1)
+
+  pub lift-miss : (x : Command a) → NoHit a.catalogue old x.method x.segments
+      → NoHit b.catalogue shared x.method x.segments
+  lift-miss x absent-hit =
+      let before = ((checked-revision prior).selection prior.spec.initial x).route in
+      let after = ((checked-revision base).selection base.spec.initial (lift-command e x)).route in
+      after.absent.0 (sym (lift-selection e prior base bridge x.method x.segments)
+          ∙ ap (on-option (lift-binding e)) (before.absent.1 absent-hit))
+
+-- A single exported upgrade certificate includes the actual old proof,
+-- the checked union extension and their correspondence. In particular it
+-- cannot silently identify a newly generated restriction with the old app.
+mod _ {a b : Application} (e : Embedding a b)
+    {old : List a.Key} (prior : Revision a old)
+    (front back : List b.Key) (fresh : b.Key) (base : Revision b (front ++ back)) where
+  pub record Historical (v : Validator b) (h : Handlers b) (plan : List (Binding b.Key)) : Type 0 where
+    pub frozen : Instance a old prior.spec prior.validate prior.handlers prior.plan
+    pub preserved : Agreement e prior base
+    pub restriction : map (lift-binding e) prior.plan ≡ base.plan
+    pub restricted-history : (s : a.State) (xs : List (Command a))
+        → let before = run a prior.validate prior.handlers prior.plan s xs in
+          (map (lift-observation e) before.0, lift-state e before.1)
+            ≡ run b base.validate base.handlers base.plan (lift-state e s) (map (lift-command e) xs)
+    pub extended : Extension b front back fresh base.spec base.validate base.handlers v h base.plan plan
+    pub retained : (s : a.State) (x : Command a) (k : a.Key) → Matched a old x k
+        → lift-observation e (dispatch a prior.validate prior.handlers prior.plan s x)
+          ≡ dispatch b v h plan (lift-state e s) (lift-command e x)
+    pub methods : (p : Segments) (m : Bytes) → Member m (allow plan p)
+        ↔ (Member m (allow prior.plan p) ⊎ Eligible b.catalogue fresh m p)
+    pub added : (x : Command b) → Eligible b.catalogue fresh x.method x.segments
+        → NoHit a.catalogue old x.method x.segments
+          × (select plan x.method x.segments ≡ some (link b.catalogue fresh))
+    pub unavailable : (s : a.State) (x : Command a)
+        → NoHit a.catalogue old x.method x.segments → Fits (b.catalogue.route fresh).pattern x.segments
+        → (b.catalogue.route fresh).method ≢ x.method
+        → PreDomain b (lift-state e s) (mismatch (allow plan x.segments))
+            (dispatch b v h plan (lift-state e s) (lift-command e x))
+    pub unrelated : (s : a.State) (x : Command a)
+        → NoHit a.catalogue old x.method x.segments → (Fits (b.catalogue.route fresh).pattern x.segments → ⊥)
+        → lift-observation e (dispatch a prior.validate prior.handlers prior.plan s x)
+          ≡ dispatch b v h plan (lift-state e s) (lift-command e x)
+
+  pub historical : Agreement e prior base → Admissible b.catalogue (front ++ back) fresh
+      → (v : Validator b) (h : Handlers b) → Same b (front ++ back) base.validate base.handlers v h
+      → CorrectValidator base.spec.inputs v fresh → Local b base.spec h fresh
+      → (plan : List (Binding b.Key)) → Aligned b.catalogue (front ++ (fresh ∷ back)) plan
+      → Historical v h plan
+  historical bridge adm v h same check law plan certificate =
+      let upgraded = instantiate-extension b front back fresh base.grammar adm base.spec base.initial
+                         base.validate base.checks base.handlers base.laws v h same check law
+                         base.plan plan base.bindings certificate in
+      record {
+        frozen = checked-revision prior;
+        preserved = bridge;
+        restriction = lift-plan e prior base bridge;
+        restricted-history = lift-run e prior base bridge;
+        extended = upgraded;
+        retained = λ s x k hit.
+            lift-dispatch e prior base bridge s x
+              ∙ upgraded.preserves.dispatches (lift-state e s) (lift-command e x) (e.key k)
+                  (lift-hit e prior base bridge x.method x.segments k hit);
+        methods = λ p m.
+            let eq = lift-methods e prior base bridge p in
+            let growth = upgraded.methods p m in
+            (λ pos. elim (growth.0 pos)
+                [ inl previous ↦ inl (subst⁻¹ (Member m) eq previous) | inr new ↦ inr new ],
+             λ h. growth.1 (elim h [ inl previous ↦ inl (subst (Member m) eq previous) | inr new ↦ inr new ]));
+        added = λ x fits.
+            let added = upgraded.added x fits in
+            ((λ bad. added.0 (e.key bad.0, lift-hit e prior base bridge x.method x.segments bad.0 bad.1)), added.1);
+        unavailable = λ s x absent-hit fits ne.
+            upgraded.unavailable (lift-state e s) (lift-command e x) (lift-miss e prior base bridge x absent-hit) fits ne;
+        unrelated = λ s x absent-hit apart.
+            lift-dispatch e prior base bridge s x
+              ∙ upgraded.disjoint (lift-state e s) (lift-command e x) (lift-miss e prior base bridge x absent-hit) apart;
+      }
+
+  -- Histories of unchanged commands may include mismatches and invalid
+  -- candidates. A path newly served by the extension is unrestricted.
+  abbrev pub Unaffected : Command a → Type 0
+  Unaffected x =
+      ((k : a.Key) × Matched a old x k)
+        ⊎ (NoHit a.catalogue old x.method x.segments × (Fits (b.catalogue.route fresh).pattern x.segments → ⊥))
+
+  pub unchanged-history : {v : Validator b} {h : Handlers b} {plan : List (Binding b.Key)}
+      → Historical v h plan → (s : a.State) (xs : List (Command a)) → Each Unaffected xs
+      → let before = run a prior.validate prior.handlers prior.plan s xs in
+        (map (lift-observation e) before.0, lift-state e before.1)
+          ≡ run b v h plan (lift-state e s) (map (lift-command e) xs)
+  unchanged-history upgrade s [] conditions = refl
+  unchanged-history {v} {h} {plan} upgrade s (x ∷ xs) conditions =
+      let y = dispatch a prior.validate prior.handlers prior.plan s x in
+      let eq : lift-observation e y ≡ dispatch b v h plan (lift-state e s) (lift-command e x) =
+          elim conditions.0
+            [ inl hit ↦ upgrade.retained s x hit.0 hit.1
+            | inr out ↦ upgrade.unrelated s x out.0 out.1 ] in
+      let keep = lift-next e s y ∙ ap (next {a = b} (lift-state e s)) eq in
+      let rest = unchanged-history upgrade (next s y) xs conditions.1
+          ∙ ap (λ state. run b v h plan state (map (lift-command e) xs)) keep in
+      ap₂ (λ z tail. (z ∷ tail.0, tail.1)) eq rest
+
+-- Constructive non-vacuity witnesses. These definitions are proof clients
+-- only. None is used by the grammar, construction, or reusable theorems.
+-- A boolean state with a read-only operation.
+abbrev pub bool-signature : Signature
+bool-signature = record {
+  symbol = [ 82 ]; contract = [ 67 ]; mode = reading;
+  path-fields = end-fields; query = end-fields; body = none;
+  success = named [ 77 ] (field [ 120 ] (scalar boolean) end-fields); errors = [];
+}
+
+abbrev pub bool-declaration : Declaration
+bool-declaration = record {
+  operation = [ 82 ]; method = GET; pattern = [ literal [ 114 ] ]; signature = bool-signature;
+}
+
+abbrev pub bool-registry : Catalogue (Unit {0})
+bool-registry = record {
+  route = λ _. bool-declaration; exports = λ _. bool-signature; reserved = [];
+  profile = flat-v1; types = [ ([ 77 ], field [ 120 ] (scalar boolean) end-fields) ]; contracts = [ [ 67 ] ];
+}
+
+pub bool-globals : Globals bool-registry
+bool-globals = record { symbols = refl; schemas = ((refl, tt), tt) }
+
+abbrev pub bool-app : Application
+bool-app = record {
+  Key = Unit; catalogue = bool-registry; Candidate = Bool;
+  State = Bool; Outcome = λ _. Bool;
+}
+
+abbrev pub bool-concrete : Binding (Unit {0})
+bool-concrete = record {
+  target = tt; id = [ 82 ]; verb = GET; template = [ literal [ 114 ] ]; call = bool-signature;
+}
+
+pub bool-row : Resolved bool-registry tt
+bool-row = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((zero, refl), tt); clause = (zero, refl);
+}
+
+pub bool-proof : Binds bool-registry tt bool-concrete
+bool-proof = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub bool-payload : Request bool-app tt
+bool-payload = record { path = tt; query = tt; body = tt }
+
+abbrev pub bool-inputs : InputSpec bool-app
+bool-inputs = record {
+  project = λ _ _ _. some bool-payload;
+  permits = λ _ _ c _. c ≡ true;
+  bounds = λ _ _ _ _ _ _. (tt, tt, tt);
+}
+
+abbrev pub bool-validator : Validator bool-app
+bool-validator k cs c = cond c (some bool-payload) none
+
+pub bool-validate : CorrectValidator bool-inputs bool-validator tt
+bool-validate cs false q = (λ bad. absurd (none-ne-some q bad), λ h. absurd (false≢true h.1))
+bool-validate cs true q = (λ eq. (eq, refl), λ h. h.0)
+
+abbrev pub bool-spec : Specification bool-app
+bool-spec = record {
+  inputs = bool-inputs;
+  initial = true;
+  invariant = λ s. s ≡ true;
+  contract = λ k s q r. r ≡ accepted s tt;
+  render = λ k y. response (y, tt);
+}
+
+abbrev pub bool-handler : Handlers bool-app
+bool-handler k s q = accepted s tt
+
+pub bool-law : Local bool-app bool-spec bool-handler tt
+bool-law = record {
+  realizes = λ _ _ _ _ _. refl;
+  typed-reply = λ s ok x q valid r e. subst⁻¹ (Declared bool-app bool-spec tt) e ((s, tt), refl, (tt, tt));
+  safe-write = λ _ _ _ _ _ _ _ _. tt;
+}
+
+pub bool-empty : Instance bool-app [] bool-spec bool-validator bool-handler []
+bool-empty = instantiate bool-app [] bool-globals bool-spec refl bool-validator tt bool-handler tt [] tt
+
+pub bool-singleton : Instance bool-app [ tt ] bool-spec bool-validator bool-handler [ bool-concrete ]
+bool-singleton = instantiate bool-app [ tt ] (bool-row, tt, bool-globals) bool-spec refl bool-validator (bool-validate, tt)
+    bool-handler (bool-law, tt) [ bool-concrete ] (bool-proof, tt)
+
+pub bool-extension : Extension bool-app [] [] tt bool-spec bool-validator bool-handler bool-validator bool-handler [] [ bool-concrete ]
+bool-extension = instantiate-extension bool-app [] [] tt bool-globals (bool-row, tt) bool-spec refl bool-validator tt bool-handler tt
+    bool-validator bool-handler (unchanged bool-app [] bool-validator bool-handler) bool-validate bool-law [] [ bool-concrete ] tt (bool-proof, tt)
+
+abbrev pub bool-sample : Bool → Command bool-app
+bool-sample valid = record { method = GET; segments = [ [ 114 ] ]; fields = valid }
+
+pub bool-no-route-before : dispatch bool-app bool-validator bool-handler [] true (bool-sample true) ≡ stop bool-app missing
+bool-no-route-before = refl
+
+pub bool-real-read : dispatch bool-app bool-validator bool-handler [ bool-concrete ] true (bool-sample true)
+    ≡ record { reply = delivered tt true; calls = [ (tt, bool-payload) ]; commits = [] }
+bool-real-read = refl
+
+pub bool-rejected : dispatch bool-app bool-validator bool-handler [ bool-concrete ] true (bool-sample false) ≡ stop bool-app (invalid tt)
+bool-rejected = refl
+
+pub bool-read-history : History bool-app bool-spec [ tt ] true [ bool-sample false, bool-sample true ]
+    [ stop bool-app (invalid tt), finish bool-app tt bool-payload (accepted true tt) ] true
+bool-read-history = bool-singleton.composition.exists [ bool-sample false, bool-sample true ]
+
+
+-- A range-bounded register with a shared path and unrelated outcome types.
+pub data RegisterKey : Type 0 where
+  reg-fetch reg-put : RegisterKey
+
+abbrev pub reg-path : Template
+reg-path = [ literal [ 114 ], parameter [ 120 ] (named [ 86 ] (scalar (bounded32 0 7))) ]
+
+abbrev pub reg-route-fields : Shape
+reg-route-fields = field [ 120 ] (named [ 86 ] (scalar (bounded32 0 7))) end-fields
+
+abbrev pub reg-signature : RegisterKey → Signature
+reg-signature reg-fetch = record {
+  symbol = [ 70 ]; contract = [ 70 ]; mode = reading; path-fields = reg-route-fields;
+  query = end-fields; body = none; success = scalar u32; errors = [];
+}
+reg-signature reg-put = record {
+  symbol = [ 80 ]; contract = [ 80 ]; mode = writing; path-fields = reg-route-fields;
+  query = end-fields; body = some (named [ 66 ] (field [ 98 ] (scalar boolean) end-fields));
+  success = scalar boolean; errors = [ ([ 78 ], 409) ];
+}
+
+abbrev pub reg-declaration : RegisterKey → Declaration
+reg-declaration reg-fetch = record { operation = [ 70 ]; method = GET; pattern = reg-path; signature = reg-signature reg-fetch }
+reg-declaration reg-put = record { operation = [ 80 ]; method = POST; pattern = reg-path; signature = reg-signature reg-put }
+
+abbrev pub reg-registry : Catalogue RegisterKey
+reg-registry = record {
+  route = reg-declaration; exports = reg-signature; reserved = [];
+  profile = general-v1;
+  types = [ ([ 66 ], field [ 98 ] (scalar boolean) end-fields), ([ 86 ], scalar (bounded32 0 7)) ];
+  contracts = [ [ 70 ], [ 80 ] ];
+}
+
+pub reg-globals : Globals reg-registry
+reg-globals = record { symbols = refl; schemas = ((refl, tt), ((refl, tt), tt)) }
+
+abbrev pub reg-result : RegisterKey → Type 0
+reg-result reg-fetch = ℕ
+reg-result reg-put = Bool
+
+abbrev pub reg-app : Application
+reg-app = record {
+  Key = RegisterKey; catalogue = reg-registry; Candidate = ℕ × Option Bool;
+  State = ℕ; Outcome = reg-result;
+}
+
+abbrev pub reg-read-entry : Binding RegisterKey
+reg-read-entry = record { target = reg-fetch; id = [ 70 ]; verb = GET; template = reg-path; call = reg-signature reg-fetch }
+
+abbrev pub reg-write-entry : Binding RegisterKey
+reg-write-entry = record { target = reg-put; id = [ 80 ]; verb = POST; template = reg-path; call = reg-signature reg-put }
+
+pub reg-known : (k : RegisterKey) → Resolved reg-registry k
+reg-known reg-fetch = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((1, refl), tt); clause = (zero, refl);
+}
+reg-known reg-put = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((1, refl), ((zero, refl), tt)); clause = (1, refl);
+}
+
+pub reg-shared : Compatible reg-registry reg-put reg-fetch
+reg-shared = record {
+  fresh = unequal [ 112 ] [ 102 ] refl;
+  methods = inr (unequal POST GET refl, refl);
+}
+
+pub reg-old : WellFormed reg-registry [ reg-fetch ]
+reg-old = (reg-known reg-fetch, tt, reg-globals)
+
+pub reg-both : WellFormed reg-registry [ reg-fetch, reg-put ]
+reg-both = insert-legal reg-registry [ reg-fetch ] [] reg-put reg-old (reg-known reg-put, (reg-shared, tt))
+
+pub reg-first-bound : Binds reg-registry reg-fetch reg-read-entry
+reg-first-bound = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+pub reg-second-bound : Binds reg-registry reg-put reg-write-entry
+reg-second-bound = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub reg-read-q : ℕ → Request reg-app reg-fetch
+reg-read-q n = record { path = (n, tt); query = tt; body = tt }
+
+abbrev pub reg-store-q : ℕ → Bool → Request reg-app reg-put
+reg-store-q n b = record { path = (n, tt); query = tt; body = (b, tt) }
+
+-- A typed candidate may contradict its source. Verify the exact spelling
+-- of the single permitted digit in addition to the range and flag shape.
+abbrev pub reg-project : (k : RegisterKey) → Captures → reg-app.Candidate → Option (Request reg-app k)
+reg-project reg-fetch cs (n, none) = some (reg-read-q n)
+reg-project reg-fetch cs (n, some _) = none
+reg-project reg-put cs (n, none) = none
+reg-project reg-put cs (n, some b) = some (reg-store-q n b)
+
+abbrev pub reg-path-number : (k : RegisterKey) → Request reg-app k → ℕ
+reg-path-number reg-fetch q = q.path.0
+reg-path-number reg-put q = q.path.0
+
+abbrev pub reg-spelling : ℕ → Captures
+reg-spelling n = [ ([ 120 ], [ 48 + n ]) ]
+
+abbrev pub reg-spelled : Constraints reg-app
+reg-spelled k cs c q = cs ≡ reg-spelling (reg-path-number k q)
+
+abbrev pub reg-test : Additional reg-app
+reg-test k cs c q = captures-equal cs (reg-spelling (reg-path-number k q))
+
+abbrev pub reg-inputs : InputSpec reg-app
+reg-inputs = schema-inputs reg-app reg-project reg-spelled
+
+abbrev pub reg-validator : Validator reg-app
+reg-validator = schema-validator reg-app reg-project reg-test
+
+pub reg-check : (k : RegisterKey) → CorrectValidator reg-inputs reg-validator k
+reg-check k =
+    schema-exact reg-app reg-project reg-spelled reg-test k λ cs c q.
+        captures-exact cs (reg-spelling (reg-path-number k q))
+
+abbrev pub reg-write-rule : Request reg-app reg-put → Offer reg-app reg-put → Type 0
+reg-write-rule q (refused y) = (q.body.0 ≡ false) × (y ≡ false)
+reg-write-rule q (accepted y t) = (q.body.0 ≡ true) × (y ≡ true) × (t ≡ q.path.0)
+
+abbrev pub reg-contract : (k : RegisterKey) → ℕ → Request reg-app k → Offer reg-app k → Type 0
+reg-contract reg-fetch s q r = r ≡ accepted s tt
+reg-contract reg-put s q r = reg-write-rule q r
+
+abbrev pub reg-render : (k : RegisterKey) → reg-result k → Rendering (Value (reg-signature k).success)
+reg-render reg-fetch n = response n
+reg-render reg-put false = fault ([ 78 ], 409)
+reg-render reg-put true = response true
+
+abbrev pub reg-spec : Specification reg-app
+reg-spec = record {
+  inputs = reg-inputs; initial = 2; invariant = λ s. s ≤ 7; contract = reg-contract; render = reg-render;
+}
+
+pub reg-described : (q : Request reg-app reg-put) (r : Offer reg-app reg-put) → reg-write-rule q r → Declared reg-app reg-spec reg-put r
+reg-described q (refused y) h = (([ 78 ], 409), ap (reg-render reg-put) h.1, (zero, refl))
+reg-described q (accepted y t) h = (true, ap (reg-render reg-put) h.1, tt)
+
+abbrev pub reg-replace : Bool → ℕ → Offer reg-app reg-put
+reg-replace false n = refused false
+reg-replace true n = accepted true n
+
+abbrev pub reg-handler : Handlers reg-app
+reg-handler reg-fetch s q = accepted s tt
+reg-handler reg-put s q = reg-replace q.body.0 q.path.0
+
+pub reg-decide-write : (q : Request reg-app reg-put) (b : Bool) → q.body.0 ≡ b → reg-write-rule q (reg-replace b q.path.0)
+reg-decide-write q false e = (e, refl)
+reg-decide-write q true e = (e, refl, refl)
+
+pub reg-law : (k : RegisterKey) → Local reg-app reg-spec reg-handler k
+reg-law reg-fetch = record {
+  realizes = λ _ _ _ _ _. refl;
+  typed-reply = λ s ok x q valid r e. subst⁻¹ (Declared reg-app reg-spec reg-fetch) e
+      (s, refl, le_trans ok ((leb-eq-true_iff 7 4294967295).0 refl));
+  safe-write = λ _ _ _ _ _ _ _ _. tt;
+}
+reg-law reg-put = record {
+  realizes = λ s ok x q valid. reg-decide-write q q.body.0 refl;
+  typed-reply = λ s ok x q valid r c. reg-described q r c;
+  safe-write = λ s ok x q valid out t given. subst⁻¹ (λ n. n ≤ 7) given.2 valid.1.0.0.0.1;
+}
+
+abbrev pub reg-plan : List (Binding RegisterKey)
+reg-plan = [ reg-read-entry, reg-write-entry ]
+
+pub reg-extension : Extension reg-app [ reg-fetch ] [] reg-put reg-spec reg-validator reg-handler reg-validator reg-handler [ reg-read-entry ] reg-plan
+reg-extension = instantiate-extension reg-app [ reg-fetch ] [] reg-put reg-old (reg-known reg-put, (reg-shared, tt)) reg-spec
+    ((leb-eq-true_iff 2 7).0 refl) reg-validator (reg-check reg-fetch, tt) reg-handler (reg-law reg-fetch, tt)
+    reg-validator reg-handler (unchanged reg-app [ reg-fetch ] reg-validator reg-handler) (reg-check reg-put) (reg-law reg-put)
+    [ reg-read-entry ] reg-plan (reg-first-bound, tt) (reg-first-bound, (reg-second-bound, tt))
+
+pub reg-instance-proof : Instance reg-app [ reg-fetch, reg-put ] reg-spec reg-validator reg-handler reg-plan
+reg-instance-proof = reg-extension.extended
+
+abbrev pub reg-read : Command reg-app
+reg-read = record { method = GET; segments = [ [ 114 ], [ 52 ] ]; fields = (4, none) }
+
+abbrev pub reg-command : Bytes → ℕ → Bool → Command reg-app
+reg-command word n b = record { method = POST; segments = [ [ 114 ], word ]; fields = (n, some b) }
+
+abbrev pub reg-write : Bool → Command reg-app
+reg-write b = reg-command [ 52 ] 4 b
+
+abbrev pub reg-high : Command reg-app
+reg-high = reg-command [ 57 ] 9 true
+
+abbrev pub reg-other : Bytes → Command reg-app
+reg-other path = reg-command path 4 true
+
+pub reg-reachable : (s n : ℕ) (b : Bool) → n ≤ 7
+    → dispatch reg-app reg-validator reg-handler reg-plan s (reg-command [ 48 + n ] n b)
+      ≡ finish reg-app reg-put (reg-store-q n b) (reg-replace b n)
+reg-reachable s n b range =
+    let selected = reg-instance-proof.selection s (reg-command [ 48 + n ] n b) in
+    (selected.valid reg-put ((1, refl), (refl, (refl, (cons≢nil, tt)))) (reg-store-q n b)
+        (refl, ((((zero-le, range), tt), tt, (tt, tt)), refl))).1
+
+pub reg-source : (s : ℕ) (word : Bytes) (n : ℕ) (b : Bool) → word ≢ [] → word ≢ [ 48 + n ]
+    → PreDomain reg-app s (invalid reg-put)
+        (dispatch reg-app reg-validator reg-handler reg-plan s (reg-command word n b))
+reg-source s word n b present wrong =
+    let selected = reg-instance-proof.selection s (reg-command word n b) in
+    selected.bad-fields reg-put ((1, refl), (refl, (refl, (present, tt)))) λ q h.
+        let eq = some-injective (reg-store-q n b) q h.0 in
+        let actual = ap (λ p. p.1) (head-eq_of_cons-eq h.1.1) in
+        wrong (actual ∙ sym (ap (λ r. [ 48 + r.path.0 ]) eq))
+
+pub reg-wrong-digit : dispatch reg-app reg-validator reg-handler reg-plan 2 (reg-other [ 57 ]) ≡ stop reg-app (invalid reg-put)
+reg-wrong-digit = refl
+
+pub reg-wrong-letter : dispatch reg-app reg-validator reg-handler reg-plan 2 (reg-other [ 120 ]) ≡ stop reg-app (invalid reg-put)
+reg-wrong-letter = refl
+
+pub reg-allowed-before : allow [ reg-read-entry ] reg-read.segments ≡ [ GET ]
+reg-allowed-before = refl
+
+pub reg-allowed-after : allow reg-plan reg-read.segments ≡ [ GET, POST ]
+reg-allowed-after = refl
+
+pub reg-prior-miss : dispatch reg-app reg-validator reg-handler [ reg-read-entry ] 2 (reg-write true) ≡ stop reg-app (mismatch [ GET ])
+reg-prior-miss = refl
+
+pub reg-changed : dispatch reg-app reg-validator reg-handler reg-plan 2 (reg-write true)
+    ≡ record { reply = delivered reg-put true; calls = [ (reg-put, reg-store-q 4 true) ]; commits = [ 4 ] }
+reg-changed = refl
+
+pub reg-rejected : dispatch reg-app reg-validator reg-handler reg-plan 2 (reg-write false)
+    ≡ record { reply = denied reg-put false; calls = [ (reg-put, reg-store-q 4 false) ]; commits = [] }
+reg-rejected = refl
+
+pub reg-high-excluded : dispatch reg-app reg-validator reg-handler reg-plan 2 reg-high ≡ stop reg-app (invalid reg-put)
+reg-high-excluded = refl
+
+pub reg-existing : (s : ℕ) → dispatch reg-app reg-validator reg-handler [ reg-read-entry ] s reg-read ≡ dispatch reg-app reg-validator reg-handler reg-plan s reg-read
+reg-existing s = reg-extension.preserves.dispatches s reg-read reg-fetch
+    (first reg-fetch [], (refl, (refl, (cons≢nil, tt))))
+
+pub reg-captured : slots reg-app reg-put (reg-write true) ≡ [ ([ 120 ], [ 52 ]) ]
+reg-captured = refl
+
+pub reg-history : History reg-app reg-spec [ reg-fetch, reg-put ] 2 [ reg-high, reg-write false, reg-write true, reg-read ]
+    [ stop reg-app (invalid reg-put), finish reg-app reg-put (reg-store-q 4 false) (refused false),
+      finish reg-app reg-put (reg-store-q 4 true) (accepted true 4), finish reg-app reg-fetch (reg-read-q 4) (accepted 4 tt) ] 4
+reg-history = reg-instance-proof.composition.exists [ reg-high, reg-write false, reg-write true, reg-read ]
+
+pub reg-no-duplicate : WellFormed reg-registry [ reg-fetch, reg-fetch ] → ⊥
+reg-no-duplicate wf = wf.1.0.fresh refl
+
+pub reg-write-back : (dispatch reg-app reg-validator reg-handler reg-plan 4 (reg-write true)).commits ≡ [ 4 ]
+reg-write-back = refl
+
+abbrev pub reg-unsupported : Command reg-app
+reg-unsupported = record { method = [ 80, 85, 84 ]; segments = reg-read.segments; fields = (4, none) }
+
+pub reg-unavailable : dispatch reg-app reg-validator reg-handler reg-plan 4 reg-unsupported
+    ≡ stop reg-app (mismatch [ GET, POST ])
+reg-unavailable = refl
+
+-- A nested value at signed and unsigned boundaries. The same constructor
+-- can represent a candidate outside a bound, which validation must reject.
+abbrev pub boundary-schema : Shape
+boundary-schema =
+    field [ 97 ] (scalar string256)
+    (field [ 98 ] (scalar boolean)
+    (field [ 99 ] (optional (scalar u32))
+    (field [ 100 ] (repeated 2 (scalar (enumeration [ [ 88 ], [ 89 ] ])))
+    (field [ 101 ] (field [ 102 ] (scalar i32)
+                    (field [ 103 ] (scalar i64)
+                    (field [ 104 ] (scalar u64) end-fields))) end-fields))))
+
+abbrev pub boundary-value : ℕ → Value boundary-schema
+boundary-value n =
+    ([ 195, 177 ], (false, (none, ([ [ 88 ], [ 89 ] ],
+        ((inr 2147483647, (inl 9223372036854775807, (n, tt))), tt)))))
+
+pub boundary-legal : type-ok general-v1 boundary-schema ≡ true
+boundary-legal = refl
+
+pub boundary-flat-excluded : type-ok flat-v1 boundary-schema ≡ false
+boundary-flat-excluded = refl
+
+pub boundary-conforms : Conforms boundary-schema (boundary-value 18446744073709551615)
+boundary-conforms = (value-exact boundary-schema (boundary-value 18446744073709551615)).0 refl
+
+pub boundary-overflow : Conforms boundary-schema (boundary-value 18446744073709551616) → ⊥
+boundary-overflow h = false≢true ((value-exact boundary-schema (boundary-value 18446744073709551616)).1 h)
+
+abbrev pub nested-record : ℕ → Shape
+nested-record zero = scalar u32
+nested-record (suc n) = field [ 97 ] (nested-record n) end-fields
+
+pub depth-limit : (schema-ok (nested-record 8) ≡ true) × (schema-ok (nested-record 9) ≡ false)
+depth-limit = (refl, refl)
+
+pub collection-limit : (schema-ok (repeated 64 (scalar i64)) ≡ true)
+    × (schema-ok (repeated 65 (scalar i64)) ≡ false)
+collection-limit = (refl, refl)
+
+-- A separately typed predecessor of the register. Its sole key is Unit,
+-- its entire candidate is a natural, and its result is a record. Its
+-- declaration has neither the later boolean model nor the write clause.
+pub record EarlierResult : Type 0 where
+  pub value : ℕ
+
+abbrev pub earlier-signature : Signature
+earlier-signature = record {
+  symbol = [ 70 ]; contract = [ 70 ]; mode = reading;
+  path-fields = field [ 120 ] (named [ 86 ] (scalar (bounded32 0 7))) end-fields;
+  query = end-fields; body = none; success = scalar u32; errors = [];
+}
+
+abbrev pub earlier-route : Declaration
+earlier-route = record {
+  operation = [ 70 ]; method = GET;
+  pattern = [ literal [ 114 ], parameter [ 120 ] (named [ 86 ] (scalar (bounded32 0 7))) ];
+  signature = earlier-signature;
+}
+
+abbrev pub earlier-catalogue : Catalogue (Unit {0})
+earlier-catalogue = record {
+  profile = general-v1; route = λ _. earlier-route; exports = λ _. earlier-signature;
+  types = [ ([ 86 ], scalar (bounded32 0 7)) ]; contracts = [ [ 70 ] ]; reserved = [];
+}
+
+abbrev pub earlier-app : Application
+earlier-app = record { Key = Unit; catalogue = earlier-catalogue; Candidate = ℕ; State = ℕ; Outcome = λ _. EarlierResult }
+
+abbrev pub earlier-binding : Binding (Unit {0})
+earlier-binding = record {
+  target = tt; id = [ 70 ]; verb = GET;
+  template = [ literal [ 114 ], parameter [ 120 ] (named [ 86 ] (scalar (bounded32 0 7))) ];
+  call = earlier-signature;
+}
+
+pub earlier-grammar : WellFormed earlier-catalogue [ tt ]
+earlier-grammar = (
+    record {
+      grammar = refl; known-types = ((zero, refl), tt); clause = (zero, refl);
+      parameters = refl; symbol = refl; reference = refl;
+    },
+    tt, record { symbols = refl; schemas = ((refl, tt), tt) })
+
+abbrev pub earlier-project : Validator earlier-app
+earlier-project k cs n = some (record { path = (n, tt); query = tt; body = tt })
+
+abbrev pub earlier-constraint : Constraints earlier-app
+earlier-constraint k cs n q = cs ≡ [ ([ 120 ], [ 48 + q.path.0 ]) ]
+
+abbrev pub earlier-test : Additional earlier-app
+earlier-test k cs n q = captures-equal cs [ ([ 120 ], [ 48 + q.path.0 ]) ]
+
+abbrev pub earlier-spec : Specification earlier-app
+earlier-spec = record {
+  inputs = schema-inputs earlier-app earlier-project earlier-constraint;
+  initial = 2; invariant = λ s. s ≤ 7;
+  contract = λ k s q r. r ≡ accepted (record { value = s }) tt;
+  render = λ k y. response y.value;
+}
+
+abbrev pub earlier-read : Handlers earlier-app
+earlier-read k s q = accepted (record { value = s }) tt
+
+pub earlier-law : Local earlier-app earlier-spec earlier-read tt
+earlier-law = record {
+  realizes = λ _ _ _ _ _. refl;
+  typed-reply = λ s ok x q valid r c. subst⁻¹ (Declared earlier-app earlier-spec tt) c
+      (s, refl, le_trans ok ((leb-eq-true_iff 7 4294967295).0 refl));
+  safe-write = λ _ _ _ _ _ _ _ _. tt;
+}
+
+abbrev pub earlier : Revision earlier-app [ tt ]
+earlier = record {
+  spec = earlier-spec;
+  validate = schema-validator earlier-app earlier-project earlier-test;
+  handlers = earlier-read;
+  plan = [ earlier-binding ];
+  grammar = earlier-grammar;
+  initial = (leb-eq-true_iff 2 7).0 refl;
+  checks = (schema-exact earlier-app earlier-project earlier-constraint earlier-test tt
+                (λ cs n q. captures-exact cs [ ([ 120 ], [ 48 + q.path.0 ]) ]), tt);
+  laws = (earlier-law, tt);
+  bindings = (record { index = refl; name = refl; method = refl; path = refl; signature = refl }, tt);
+}
+
+abbrev pub old-views : Revision reg-app [ reg-fetch ]
+old-views = record {
+  spec = reg-spec; validate = reg-validator; handlers = reg-handler; plan = [ reg-read-entry ];
+  grammar = reg-old; initial = (leb-eq-true_iff 2 7).0 refl;
+  checks = (reg-check reg-fetch, tt); laws = (reg-law reg-fetch, tt); bindings = (reg-first-bound, tt);
+}
+
+abbrev pub reg-embedding : Embedding earlier-app reg-app
+reg-embedding = record {
+  state = refl;
+  key = λ _. reg-fetch;
+  keys = λ x y eq. refl;
+  fields = λ n. (n, none);
+  candidates = λ x y eq. ap (λ f. f.0) eq;
+  result = λ k y. y.value;
+  outcomes = λ k x y eq i. record { value = eq i };
+  headers = λ _. refl;
+}
+
+abbrev pub earlier-offer : Offer reg-app reg-fetch → Offer earlier-app tt
+earlier-offer (refused n) = refused (record { value = n })
+earlier-offer (accepted n unit) = accepted (record { value = n }) tt
+
+pub earlier-restored : (r : Offer earlier-app tt) → earlier-offer (lift-offer reg-embedding tt r) ≡ r
+earlier-restored (refused _) = refl
+earlier-restored (accepted _ _) = refl
+
+pub reg-agreement : Agreement reg-embedding earlier old-views
+reg-agreement = record {
+  version = refl; types = ((1, refl), tt); clauses = ((zero, refl), tt); reserved = tt;
+  keys = refl; rows = (refl, tt);
+  initial = refl;
+  invariant = λ s. (λ ok. ok, λ ok. ok);
+  projects = λ _ _ _ _. refl;
+  permits = λ _ _ _ _ _. (λ valid. valid, λ valid. valid);
+  formulas = λ k pos s q r.
+      (λ eq. ap (lift-offer reg-embedding tt) eq,
+       λ eq. sym (earlier-restored r) ∙ ap earlier-offer eq);
+  outputs = λ _ _ _. refl;
+  bodies = λ _ _ _ _. refl;
+}
+
+pub reg-upgrade : Historical reg-embedding earlier [ reg-fetch ] [] reg-put old-views
+    reg-validator reg-handler reg-plan
+reg-upgrade = historical reg-embedding earlier [ reg-fetch ] [] reg-put old-views
+    reg-agreement (reg-known reg-put, (reg-shared, tt)) reg-validator reg-handler
+    (unchanged reg-app [ reg-fetch ] reg-validator reg-handler)
+    (reg-check reg-put) (reg-law reg-put) reg-plan (reg-first-bound, (reg-second-bound, tt))
+
+abbrev pub earlier-command : ℕ → Command earlier-app
+earlier-command n = record { method = GET; segments = [ [ 114 ], [ 48 + n ] ]; fields = n }
+
+pub reg-retained : (s n : ℕ)
+    → lift-observation reg-embedding (dispatch earlier-app earlier.validate earlier-read earlier.plan s (earlier-command n))
+      ≡ dispatch reg-app reg-validator reg-handler reg-plan s (lift-command reg-embedding (earlier-command n))
+reg-retained s n =
+    reg-upgrade.retained s (earlier-command n) tt (first tt [], (refl, (refl, (cons≢nil, tt))))
