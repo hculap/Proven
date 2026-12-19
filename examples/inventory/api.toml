@@ -1,0 +1,38 @@
+format = 1
+title = "Inventory Reservation API"
+version = "0.1.0"
+wire = "inventory-v1"
+state = "Stock"
+openapi = "/openapi.json"
+
+[scalar]
+Id = { base = "u32", min = 1, max = 65535 }
+Quantity = { base = "u32", min = 1, max = 1000000 }
+Units = { base = "u32", min = 0, max = 1000000 }
+
+[model]
+Health = { ok = "bool" }
+Item = { id = "Id", available = "Units" }
+Request = { id = "Id", quantity = "Quantity" }
+Receipt = { id = "Id", reserved = "Quantity", available = "Units" }
+
+[route.health]
+get = "/health"
+ok = "Health"
+access = "none"
+
+[route.get_inventory]
+get = "/inventory/{id}"
+path = { id = "Id" }
+ok = "Item"
+errors = { unknown_product = 404 }
+access = "read"
+contract = "Read"
+
+[route.reserve]
+post = "/reservations"
+body = "Request"
+ok = "Receipt"
+errors = { unknown_product = 404, insufficient_stock = 409 }
+access = "transition"
+contract = "Reserve"

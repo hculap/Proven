@@ -1,3 +1,5 @@
 //! Shared host-side integrity checks for the Proven SDK and its operator.
-pub mod integrity;
 pub mod action;
+pub mod diagnostic;
+pub mod integrity;
+pub mod manifest;
