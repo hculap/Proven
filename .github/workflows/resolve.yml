@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/resolve.yml'
       - 'toolchain/m0/prepare.sh'
+      - 'toolchain/m0/notices.sh'
       - 'toolchain/m0/resolve-check.sh'
       - 'toolchain/m0/preflight.py'
       - 'MODULE.bazel*'
@@ -36,9 +37,7 @@ jobs:
         if: always() && hashFiles('out/build/home/.cargo/bin/rustup') != ''
         working-directory: out/build
         run: |
-          env -i HOME="$PWD/home" PATH="$PWD/home/.cargo/bin:/usr/bin:/bin" upstream/rattle/bootstrap/notices.sh
-          tar -C upstream/rattle/build -czf evidence/notices.tar.gz notices
-          sha256sum evidence/notices.tar.gz
+          env -i HOME="$PWD/home" PATH="$PWD/home/.cargo/bin:/usr/bin:/bin" "$GITHUB_WORKSPACE/toolchain/m0/notices.sh"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
