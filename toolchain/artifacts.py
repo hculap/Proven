@@ -145,21 +145,86 @@ def read_sum(folder, filename, path):
     return entries[path]
 
 
-def pin(number, head, folder):
-    info = run_info(number, head, "bootstrap")
+PHASES = {
+    "bootstrap": ("first", "resume", "finish"),
+    "repeat": ("first", "mir0", "mir1", "mir2", "mir3", "resume", "stage2", "finish"),
+}
+
+
+def compare_references(folder, phase_hashes):
+    """Check all independent translation batches, incoming tar and stage digests."""
+    full = (folder / "first/mir.calls").read_bytes().splitlines()
+    require(full, "no MIR calls")
+    for idx in range(4):
+        phase = f"mir{idx}"
+        calls = (folder / phase / "part").read_bytes().splitlines()
+        require(calls == full[idx::4], "missing MIR call")
+        hashes = (folder / phase / "digest").read_bytes()
+        require(
+            hashes == (folder / f"resume/{phase}.sha256").read_bytes(),
+            "changed MIR artifact",
+        )
+        names = [b"Mir" + call.split()[0] for call in calls]
+        require(
+            [line.split()[1] for line in hashes.splitlines()] == names,
+            "missing MIR value",
+        )
+    for phase in PHASES["repeat"]:
+        directory = folder / phase
+        require(
+            digest(directory / "guest-image.jsonl")
+            == read_sum(directory, "guest-image.sha256", "evidence/guest-image.jsonl"),
+            "guest digest mismatch",
+        )
+        if phase == "first":
+            continue
+        parents = (
+            ["first"]
+            if phase.startswith("mir")
+            else {
+                "resume": PHASES["repeat"][:5],
+                "stage2": ["resume"],
+                "finish": ["stage2"],
+            }[phase]
+        )
+        for parent in parents:
+            path = f"incoming/{parent}/checkpoint.tar.zst"
+            require(
+                read_sum(directory, "incoming.sha256", path) == phase_hashes[parent],
+                "mixed checkpoint",
+            )
+    for a, b, filename in [
+        ("resume", "stage2", "stage1.sha256"),
+        ("stage2", "finish", "stage2.sha256"),
+    ]:
+        require(
+            (folder / a / filename).read_bytes()
+            == (folder / b / filename).read_bytes(),
+            "different " + filename,
+        )
+
+
+def pin(number, head, folder, workflow):
+    info = run_info(number, head, workflow)
     require(
-        info["branch"] in ("ci/proven-m0", "ci/proven-repeat"),
-        "unrecognized bootstrap ref",
+        info["branch"]
+        == {"bootstrap": "ci/proven-m0", "repeat": "ci/proven-repeat"}[workflow],
+        "unexpected branch",
     )
     metadata = {}
     phase_hashes = {}
-    for phase in ("first", "resume", "finish"):
+    for phase in PHASES[workflow]:
         name = f"evidence-{phase}-{info['attempt']}"
         artifact = lookup(number, name)
         evidence = folder / phase
         download(artifact, evidence)
         metadata[name] = artifact
-        phase_hashes[phase] = read_sum(evidence, "handoff.sha256", "out/handoff.tar")
+        file = (
+            "out/handoff.tar"
+            if workflow == "bootstrap" or phase == "finish"
+            else "handoff/checkpoint.tar.zst"
+        )
+        phase_hashes[phase] = read_sum(evidence, "handoff.sha256", file)
         if phase == "resume" and (evidence / "continuation.log").is_file():
             require((folder / "first/stage1.sha256").is_file(), "stage 1 missing")
             continue
@@ -179,6 +244,8 @@ def pin(number, head, folder):
             == (folder / "first/generated.sha256").read_bytes(),
             "different generator",
         )
+    if workflow == "repeat":
+        compare_references(folder, phase_hashes)
     final = folder / "finish"
     require(
         "Stages 4 and 5 are equal." in (final / "finish.log").read_text(),
@@ -207,7 +274,9 @@ def pin(number, head, folder):
 def fetch(lock, destination):
     item = json.loads(lock.read_bytes())
     require(item["upstream"] == UPSTREAM, "wrong upstream")
-    info = run_info(item["run"], item["commit"], "bootstrap")
+    workflow = Path(item["workflow"]).stem
+    require(workflow in PHASES, "wrong compiler workflow")
+    info = run_info(item["run"], item["commit"], workflow)
     require(
         all(item[key] == value for key, value in info.items()),
         "changed bootstrap identity",
@@ -229,6 +298,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     command = cli.add_subparsers(dest="action", required=True)
     capture = command.add_parser("pin")
+    capture.add_argument("--workflow", choices=list(PHASES), default="bootstrap")
     capture.add_argument("run", type=int)
     capture.add_argument("reviewed_commit")
     capture.add_argument("folder", type=Path)
@@ -239,7 +309,7 @@ if __name__ == "__main__":
     if opts.action == "pin":
         print(
             json.dumps(
-                pin(opts.run, opts.reviewed_commit, opts.folder),
+                pin(opts.run, opts.reviewed_commit, opts.folder, opts.workflow),
                 indent=2,
                 sort_keys=True,
             )
