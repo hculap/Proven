@@ -284,3 +284,29 @@ Record owner, revision, rationale, scope and control method per assumption. Expl
 | O08 | 18 · 758 | P2 future | P2 · MCP · Two independent clients read goals and reports. Exclude policy changes, arbitrary shell access, and any required network service. [S4] | Separate post-demo decision | Agent integration | Client and restricted capability tests | DEFERRED |
 | O09 | 18 · 759 | P2 future | P2 · Streams and extensions · Provide one typed channel and an extension that declares its effects. Reject an illegal state transition. | Separate post-demo decision | Protocol | Typed channel and lifecycle rejection | DEFERRED |
 | O10 | 18 · 760 | P2 future | P2 · Stronger HTTP proof · For one POST under a restricted profile, prove that the input bytes match the numeric model and the response matches the result. | Separate post-demo decision | Proofs | End-to-end restricted POST theorem | DEFERRED |
+
+## Expanded demonstration · SDK and G7
+
+[Approval and exact source](reviews/sdk-decision.md) supplement the original P0 rows.
+O01 remains P1 for the original verdict and is mandatory here. No SDK result
+can replace a failed P0 criterion. The separate release result requires
+native FULL and all the criteria in the approved addenda. For each pending
+item evidence is absent until the actual run is linked.
+
+| ID | Required behavior and implementation | Acceptance procedure and evidence | Status |
+| --- | --- | --- | --- |
+| SDK01 | Distribute versioned SDK with accepted compiler, Rust CLI, runtime, libraries, dependencies, template and notices. No manual tooling setup. | Verify all provenance, locks and digests, clean install and substituted compiler refusal. `toolchain/sdk/` prepares build inputs. | PENDING |
+| SDK02, O01 | Standalone editable starter with a proved operation. Protect existing files. | `proven new my-api`, strict proof, independent tests, request, existing directory and file collision controls. Archive created tree and outputs. | PENDING |
+| SDK03 | Launch checked starter on loopback. Show address and SHA-256. | `proven dev`, live process digest, response, shutdown, edit and rerun. Refuse stale and swapped artifacts. | PENDING |
+| SDK04, O01 | `proven build` shares strict verification and publication. Both new commands support help, JSON and exit semantics. | Match printed path, SHA-256, publication and verdict. Reject broken proof with no new output. Run ELF standalone without SDK. | PENDING |
+| SDK05 | Public quickstart on a clean machine from the actual archive. | No checkout, developer tools, user cache, keys or bootstrap. Record host, commands, logs, first and repeated timings, HTTP and hashes in a run independent of T14. | PENDING |
+| SDK06 | All nine commands in Rust with reviewed source, pinned rustc and Cargo.lock. | Build installed CLI, record its SHA-256, check launches, all commands, help, JSON and error paths. No Python implementation behind Rust. | PENDING |
+| G7 interface | Independent application policy and author declarations. No inventory coupling in the engine, shared runtime or SDK. | Cold installation with inventory absent. User routes, schemas, validators, errors, state, initialization, operations, contracts, invariants and proofs. | PENDING |
+| G7 profile | General wire profile distinct from inventory. Strings, bool, i32, i64, u32, u64, enums, optional, lists, nested objects. | Exercise declaration, OAS, validation, serialization and positive and negative raw requests for each. Check Unicode, missing, null, duplicates, conversions and all declared bounds. Byte behavior stays TESTED. | PENDING |
+| U01 | Construct a typed plan for every finite well-formed declaration, including empty and singleton. Exact coverage in both directions. | Check constructive grammar, types, unambiguous routing, references and access independently of compilation. Preserve proof and module dependencies. | PENDING |
+| U02 | Selection agrees with an independent route specification on all modeled methods, segments and candidates. | Check typed identity on valid input and no calls or updates on misses, mismatches and invalid fields. | PENDING |
+| U03 | Composition of checked local handler obligations for arbitrary state, outcomes and invariant. | Check reads, rejections, one specified commit on success and induction from initialization across every finite history. | PENDING |
+| U04 | Fresh admissible extension preserves existing matches and covers the new operation. | Check previously unmatched paths and method availability, unchanged state type and invariant. | PENDING |
+| G7 binding | Native reusable AnTT proof with unrelated constructive instances. Every generated app discharges local obligations, ties its declaration and plan to its verified Rattle dispatcher and domain. | Full verdict, selected arguments, executed proof actions, publication and live ELF. Report Rust trust boundary in both views. Reject five isolated edits covering dependency removal, omitted route, wrong handler, changed value and unauthorized write. Preserve goals, witnesses, log hashes and positive control. | PENDING |
+| G7 trial | Freeze SDK, install without inventory sources, provide only public materials and voting brief to a fresh independent agent. | Start with `proven new voting-api`. Poll creation, lookup, vote and results. Exact single-option increment, frame, bounds and rejection preservation. Verify application and shared claims, tests, OAS, standalone binary. Preserve SDK hashes before and after, transcript, diff and runs. An SDK change fails the attempt. Clean replay without model call, ship alongside Hello World and Inventory. | PENDING |
+| G7 | All public interface, profile, U01–U04, binding controls, application experiment and replay. | Independent review against the approved addendum, separate from T13 and T14. | PENDING |

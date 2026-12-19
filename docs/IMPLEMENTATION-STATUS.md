@@ -28,3 +28,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptanc
 1. Inspect the reference bootstrap and self-hosting logs, tool hashes and stage comparison. Run cat and the actual external binary in an offline namespace. A B01 failure stops compiler-dependent work.
 2. After B01, run the two named manual tests, checked native TCP probe and total numerical proof experiment. Compare the exact goal, syntax and tool controls before proceeding.
 3. Establish B04–B06 and a checked state-changing caller before any substantial generator work. Follow §14 and the reviewed plan for all remaining dependencies. Maintain separate base, trial and replay records.
+
+## Approved SDK expansion
+
+[Scope and decision](reviews/sdk-decision.md) add mandatory SDK01–SDK06 and
+G7 alongside the original verdict. The [ledger](REQUIREMENTS-MATRIX.md)
+lists the extra criteria and separate trial. Rust nightly-2026-08-15 is
+installed privately under `out/input/rust/` for local host-side work.
+`tools.log` records this ARM installation. Only compatible x86 guests can
+supply native Rattle acceptance evidence. The offline SDK input experiment
+at `2243289b11878700a762cd6e885dd1fef0b302eb` is [50545098895](https://github.com/hculap/Proven/actions/runs/50545098895).
+This measures dependency relocation, prior to packaging.
