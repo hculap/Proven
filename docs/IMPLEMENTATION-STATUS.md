@@ -4,14 +4,16 @@
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
 
-**No application revision or executable is verified.** No release gate has passed. Transport is undecided. The only working runs so far concern build preparation, independent expectation checks and action measurement.
+**No application revision or executable is verified.** No release gate has passed. Transport is undecided. The independent self-hosting run and compiler pin succeeded. Actual checked application evidence remains required.
 
 ### Active jobs
 
 | Work | Source and run | What remains to check |
 | --- | --- | --- |
 | First bootstrap | `6fbf62a3390e12e91ed4008f8485859f0c3c2282`, [50523829763](https://github.com/hculap/Proven/actions/runs/50523829763) | Stage 1 finished at 22:22 UTC. No resume was necessary. The compiler job is running. |
-| Independent compiler preparation | `211a39defa00af3acb7bec13e65511bb74940ab0`, [50527820481](https://github.com/hculap/Proven/actions/runs/50527820481) | Stage 1 finished at 21:32 UTC. The four batch lists and restored digests match. Stage 2 finished at 22:19 UTC. The final self-hosting job is running. Check the image lock, stage 4 and 5 comparison and compiler digest. Application replay still required after B17. |
+| Independent compiler preparation | `211a39defa00af3acb7bec13e65511bb74940ab0`, [50527820481](https://github.com/hculap/Proven/actions/runs/50527820481) | Stage 1 finished at 21:32 UTC. The four batch lists and restored digests match. Stage 2 finished at 22:19 UTC. The final job succeeded at 22:46 UTC. The pinned compiler matches stages 4 and 5. Application replay still required after B17. |
+| B01–B03 | `a8b3fe906099d090896d5edd7dcd878459be7d22`, [50549998132](https://github.com/hculap/Proven/actions/runs/50549998132) | Authenticating the actual program actions and testing cat, external application, sockets and numerical proof. Require manual diagnostic review. |
+| SDK integrity | `05dec9616d41cf4b4d1d5a223d57858d926002b6`, [50550014350](https://github.com/hculap/Proven/actions/runs/50550014350) | Check the relocated tool inputs and offline Rust build. |
 
 ### Decisions and checks
 
@@ -64,3 +66,23 @@ This measures dependency relocation, prior to packaging.
 * The approved addendum copy remains byte-for-byte unchanged. Later local
   files referring to additional gates have not been treated as approval
   of new semantics or of MCP in the original profile.
+
+### Checkpoint at 22:51 UTC
+
+* The independent bootstrap reached the upstream stage 4–5 comparison and
+  [compiler lock](../toolchain/compiler.lock.json). SHA-256
+  `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`
+  is the **compiler**. This bootstrap provides no theorem about the compiler itself.
+  Check the second compiler when its job finishes. Verify cat and external
+  first, then TCP and proof diagnostics in the M0 run above.
+* [50548942522](https://github.com/hculap/Proven/actions/runs/50548942522)
+  exercised interpreter detection, after correcting the prefix of a renamed
+  fixture in the isolated guest. [50549272475](https://github.com/hculap/Proven/actions/runs/50549272475)
+  repeated the fixture observation. Seven local detached archive checks passed in
+  `out/input/replay-checks/offline.log`.
+  The Rust measurement library passed seven local tests including tampering.
+  These are operator and harness checks. The SDK still requires a genuine
+  archived release and installed application.
+* The approved G7 mathematical draft is undergoing an independent review
+  of historical extension, schema and signed value semantics. Separate
+  application and executable evidence remains mandatory.
