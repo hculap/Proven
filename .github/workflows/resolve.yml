@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/resolve.yml'
       - 'toolchain/m0/prepare.sh'
+      - 'toolchain/m0/calibrate.py'
       - 'toolchain/m0/notices.sh'
       - 'toolchain/m0/resolve-check.sh'
       - 'toolchain/m0/preflight.py'
@@ -46,6 +47,7 @@ jobs:
             measure=$!
             "$1/toolchain/m0/resolve-check.sh"
             "$1/toolchain/validator.sh" "$PWD" install
+            python3 -IB "$1/toolchain/m0/calibrate.py"
             wait "$measure"
           ' verify "$GITHUB_WORKSPACE"
       - name: Collect upstream component notices

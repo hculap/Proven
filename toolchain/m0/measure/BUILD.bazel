@@ -1,0 +1,6 @@
+load(":digest.bzl", "inspect_tree")
+
+inspect_tree(
+    name = "measure",
+    src = "digest.bzl",
+)
