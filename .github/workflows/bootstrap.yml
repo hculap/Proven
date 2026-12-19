@@ -1,7 +1,7 @@
 name: Build pinned Rattle from AnTT
 on:
   push:
-    branches: [ci/proven-m0, ci/proven-repeat]
+    branches: [ci/proven-m0]
     paths:
       - 'toolchain/*.sh'
       - 'toolchain/*.env'

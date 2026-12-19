@@ -1,0 +1,60 @@
+name: Independent Rattle bootstrap
+on:
+  push:
+    branches: [ci/proven-repeat]
+    paths:
+      - 'toolchain/**'
+      - '.github/workflows/repeat*.yml'
+permissions:
+  contents: read
+jobs:
+  first:
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: first
+  mir0:
+    needs: [first]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: mir0
+      sha_first: ${{ needs.first.outputs.digest }}
+  mir1:
+    needs: [first]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: mir1
+      sha_first: ${{ needs.first.outputs.digest }}
+  mir2:
+    needs: [first]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: mir2
+      sha_first: ${{ needs.first.outputs.digest }}
+  mir3:
+    needs: [first]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: mir3
+      sha_first: ${{ needs.first.outputs.digest }}
+  resume:
+    needs: [first, mir0, mir1, mir2, mir3]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: resume
+      sha_first: ${{ needs.first.outputs.digest }}
+      sha_mir0: ${{ needs.mir0.outputs.digest }}
+      sha_mir1: ${{ needs.mir1.outputs.digest }}
+      sha_mir2: ${{ needs.mir2.outputs.digest }}
+      sha_mir3: ${{ needs.mir3.outputs.digest }}
+  stage2:
+    needs: [resume]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: stage2
+      sha_resume: ${{ needs.resume.outputs.digest }}
+  finish:
+    needs: [stage2]
+    uses: ./.github/workflows/repeat-part.yml
+    with:
+      stage: finish
+      sha_stage2: ${{ needs.stage2.outputs.digest }}
