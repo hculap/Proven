@@ -76,6 +76,44 @@ def observe():
         shutil.copyfile(root / "bazel-bin/app" / f, out / f)
     require(sha(out / "probe_app") == sha(out / "probe_app.verdict"), "output mismatch")
 
+    # A rejected proof record must never look like the semantic mutant.
+    # This is a separate, deliberately invalid proof file, after the two
+    # successful harnesses. Leave the program and formula untouched.
+    bad = root / "record"
+    shutil.copytree(root / "app", bad)
+    with (bad / "proofs/Lib.antt").open("a") as f:
+        f.write("""
+use Rattle.probe_app.crate.needs as needs
+pub round_trip {𝓁} : needs.round_trip-needs {𝓁}
+round_trip = record { missing_field = λ _. tt; }
+""")
+    shutil.copytree(bad, out / "record-input")
+    write(out / "record-sources.json", module_files(bad))
+    label = "//record:probe_app"
+    success(
+        run(
+            root,
+            out,
+            "record-graph",
+            [
+                *BAZEL,
+                "aquery",
+                *locked,
+                "--include_commandline",
+                "--include_param_files",
+                "--output=jsonproto",
+                "deps(" + label + ")",
+            ],
+            stdout=out / "record.json",
+        )
+    )
+    logs = out / "record"
+    status = run(
+        root, logs, "launch", [*BAZEL, "build", *locked, *logging(logs), label]
+    )
+    require(status.code == 1 and not status.timed_out, "expected an invalid proof")
+    print((logs / "launch.log").read_text()[-3000:], flush=True)
+
 
 if __name__ == "__main__":
     observe()

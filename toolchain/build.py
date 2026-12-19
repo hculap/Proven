@@ -45,15 +45,33 @@ def analyze(root, folder, label):
     return Plan(json.loads(graph.read_bytes()), label)
 
 
-def build(root: Path, folder: Path, label: str, compiler_sha: str):
+def build(
+    root: Path, folder: Path, label: str, compiler_sha: str, *, measured_upstream=False
+):
     """Build after static approval. A nonzero result has no executable consumer."""
     folder.mkdir(parents=True, exist_ok=False)
     plan = analyze(root, folder, label)
     before = plan.sources(root)
     write(folder / "sources.json", before)
-    status = run(
-        root, folder, "build", [*BAZEL, "build", *LOCK, *logging(folder), label]
-    )
+    args = [*BAZEL, "build", *LOCK]
+    if measured_upstream:
+        # Operator-only mode. Validate the original cold inputs and the
+        # preceding authenticated cache observation before the application.
+        from .m0 import library, warm
+
+        lock = Path(__file__).parent / "library.lock.json"
+        item = library.read(lock)
+        upstream = root.parent / "evidence/upstream"
+        observation = warm.provenance(item, upstream / "spawns.json")
+        observation["lockSha256"] = library.sha(lock)
+        require(
+            root == library.WORK / "external"
+            and observation == library.read(upstream / "reuse.json")
+            and item["compilerSha256"] == compiler_sha,
+            "missing cold library binding",
+        )
+        args.append("--disk_cache=" + str(root.parent / "upstream-cache"))
+    status = run(root, folder, "build", [*args, *logging(folder), label])
     require(before == plan.sources(root), "input changed during build")
     if status.code:
         return status
@@ -66,7 +84,12 @@ def build(root: Path, folder: Path, label: str, compiler_sha: str):
             "missing/indirect build result " + str(source),
         )
         shutil.copyfile(source, folder / ("program" + suffix))
-    write(folder / "binding.json", audit(root, folder, label, compiler_sha))
+    write(
+        folder / "binding.json",
+        audit(root, folder, label, compiler_sha, measured_upstream=measured_upstream),
+    )
+    if measured_upstream:
+        warm.check_inputs(item, folder)
     return status
 
 

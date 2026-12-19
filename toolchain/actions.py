@@ -758,14 +758,20 @@ def events(log, target, *, disk_cache=None, original_log=None):
     }
 
 
-def audit(root, bundle, target, compiler_sha, *, original=None):
+def audit(
+    root, bundle, target, compiler_sha, *, original=None, measured_upstream=False
+):
     """Reconcile a live workspace, or an archive with independently pinned worker paths."""
     require((bundle / "build.exit").read_text().strip() == "0", "Bazel did not exit 0")
     original_root, original_bundle = (
         (root.resolve(), bundle.resolve()) if original is None else original
     )
+    cache = original_root.parent / "upstream-cache" if measured_upstream else None
     result = events(
-        bundle / "events.jsonl", target, original_log=original_bundle / "events.jsonl"
+        bundle / "events.jsonl",
+        target,
+        original_log=original_bundle / "events.jsonl",
+        disk_cache=cache,
     )
 
     def read(name):
@@ -785,6 +791,7 @@ def audit(root, bundle, target, compiler_sha, *, original=None):
             *bazel,
             "build",
             *locked,
+            *(["--disk_cache=" + str(cache)] if cache is not None else []),
             "--invocation_id=" + result["invocationId"],
             "--execution_log_json_file=" + str(original_bundle / "spawns.json"),
             "--build_event_json_file=" + str(original_bundle / "events.jsonl"),
@@ -829,6 +836,12 @@ def audit(root, bundle, target, compiler_sha, *, original=None):
     plan = Plan(read("aquery.json"), target)
     sources = plan.sources(root)
     result.update(execution(plan, bundle / "spawns.json", sources, compiler_sha))
+    if measured_upstream:
+        # All local steps must still execute. An extra cached step is a
+        # controller violation here, even if it wasn't used by this target.
+        for row in spawns(bundle / "spawns.json"):
+            require(row["cacheHit"] is False, "unexpected fresh-build cache hit")
+        result["measuredUpstream"] = str(cache)
     require(read("sources.json") == sources, "source manifest changed")
     lower = datetime.fromisoformat(result["start"])
     upper = datetime.fromisoformat(result["finish"])
