@@ -126,3 +126,50 @@ identity if needed.
 * The notices collector uses the locked yanked crate version in the
   upstream helper's scratch resolution. It does not edit the checkout.
   Ship `notices.tar.gz` with the corresponding binaries. See [NOTICE](../NOTICE).
+
+## Checking an isolated AnTT module during development
+
+A reviewed mathematical module can be edited before packaging it into
+a Rattle crate. This helper is optional. It cannot provide a program verdict,
+a Rattle proof record, a mutation kill or an acceptance result. Use only a
+clean, pinned tree, private dependency and build caches, an unprivileged user
+with a systemd user manager, and Linux with bubblewrap. After fetching
+the locked Cargo dependencies in a controlled environment, build offline.
+
+```bash
+export PROVEN_UPSTREAM="$PWD/out/upstream"
+export CARGO_TARGET_DIR="$PWD/out/dev-tools"
+(cd "$PROVEN_UPSTREAM/antt" && cargo build --offline --locked -p antt)
+export PROVEN_ANTT="$CARGO_TARGET_DIR/debug/antt"
+sha256sum "$PROVEN_ANTT"
+toolchain/dev-antt.sh framework/specs/Generality.antt --no-cache -j 1
+```
+
+[dev-antt.sh](dev-antt.sh) copies one reviewed file and an optional
+same-stem subdirectory into an isolated, read-only module tree. The user
+namespace mounts the pinned AnTT libraries. The AnTT project enables the
+native extensions for numbers, characters and strings. The development
+cache is private per path. Use `--no-cache` to avoid trusting it.
+Use `info LINE:COLUMN` or `type NAME` instead of check options to inspect
+an error or a type. AnTT accepts some constructs that Rattle rejects.
+Only the full Rattle build on the supported host can check actual use.
+
+## Execution evidence checks
+
+The [edge pin](edges.json) covers the input paths, directory flags,
+outputs, environment and command for every upstream Rattle action in
+the external module graph. The three probe graphs in each of runs
+50525561527, 50529044405 and 50546877336 agreed. The M0 application
+pins also cover external inputs to its body, theorem and verdict.
+[plan_check.py](m0/plan_check.py) tests omissions and substitutions on
+copies of the actual graphs. The output beside a theorem or verdict
+must include its own cache directory. This is how the pinned
+`proofs.bzl` asks Bazel to clear the trusted cache for that action.
+
+[experiment.py](m0/experiment.py) checks the fresh library producers,
+including contract files, typing, upstream test proofs and both logic
+trees. The application audit checks the full input set on each executed
+step and ties consumed artifacts to those producers. The digest of a
+`.rtb` checks the optimizer input. The verdict compiles the proved MIR.
+An exported development cache is sealed after B01, outside the later
+guest, and identified separately from the evidence archive.

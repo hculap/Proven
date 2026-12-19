@@ -530,6 +530,28 @@ def tree_digest(records, directory):
     return {"count": len(items), "sha256": hashlib.sha256(encoded).hexdigest()}
 
 
+def matching_files(records, names):
+    """Hash each requested file once. Do not silently drop missing inputs."""
+    items = {}
+    for row in records:
+        name = row["path"]
+        if name in names:
+            require(name not in items, "duplicate input " + name)
+            items[name] = file_digest([row], name)
+    require(
+        names == items.keys(), "missing inputs " + str(sorted(names - items.keys())[:5])
+    )
+    return items
+
+
+def logic_sources(records):
+    names = {row["path"] for row in records if row["path"].startswith("external/")}
+    require(names, "no upstream logic inputs")
+    items = matching_files(records, names)
+    encoded = json.dumps(items, sort_keys=True, separators=(",", ":")).encode()
+    return {"count": len(items), "sha256": hashlib.sha256(encoded).hexdigest()}
+
+
 def check_run(record):
     require(
         record["exitCode"] == 0 and not record["status"],
@@ -550,6 +572,8 @@ def execution(plan, log, sources, compiler_sha):
     found = {}
     evidence = []
     observed = defaultdict(int)
+    library_inputs = {}
+    raw_logic = {}
     for record in spawns(log):
         step = record["mnemonic"]
         observed[step] += 1
@@ -582,6 +606,28 @@ def execution(plan, log, sources, compiler_sha):
                     file_digest(record["inputs"], plan.compiler) == compiler_sha,
                     "wrong compiler hash",
                 )
+                trees = set(flags(node["arguments"], "--checked-logic"))
+                expected_files = plan.inputs(node) - trees
+                recorded_files = matching_files(record["inputs"], expected_files)
+                for row in record["inputs"]:
+                    path = row["path"]
+                    require(
+                        path in expected_files
+                        or any(path == t or path.startswith(t + "/") for t in trees),
+                        "undeclared spawn input " + path,
+                    )
+                library_inputs[out] = {
+                    k: v
+                    for k, v in recorded_files.items()
+                    if k.startswith(plan.tool_root) and k != plan.compiler
+                }
+                if trees:
+                    tree = unique(trees, "logic tree")
+                    digest = logic_sources(record["inputs"])
+                    require(
+                        raw_logic.setdefault(tree, digest) == digest,
+                        "mixed logic sources",
+                    )
             if step == "RattleTheorem":
                 for path, digest in sources.items():
                     require(
@@ -644,6 +690,8 @@ def execution(plan, log, sources, compiler_sha):
         "spawnCounts": dict(observed),
         "verdictInputs": closure,
         "logicInputs": logic,
+        "logicSources": raw_logic,
+        "libraryInputs": library_inputs,
         "verdictSha256": v,
         "publishedSha256": v,
     }

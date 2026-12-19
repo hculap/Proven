@@ -20,6 +20,7 @@ from toolchain.actions import (
     check_run,
     file_digest,
     flags,
+    logic_sources,
     require,
     spawns,
     tree_digest,
@@ -178,6 +179,12 @@ def standard_library(work, folder, compiler):
     )
     observed, logic = {}, {}
     proof_outputs, files, uses = set(), {}, {}
+    sources = {}
+    for event in spawns(work / "evidence/hash-spawns.jsonl"):
+        check_run(event)
+        path = unique(event["listedOutputs"], "logic hash output")
+        require(path not in files, "duplicate logic hash")
+        files[path] = file_digest(event["actualOutputs"], path)
     required = {
         path
         for path in PINNED["proofActions"]
@@ -192,6 +199,11 @@ def standard_library(work, folder, compiler):
         )
         require(event["mnemonic"] != "RattleTake", "precomputed proof")
         check_run(event)
+        if event["mnemonic"] in ("RattleBodies", "RattleInterface"):
+            for path in event["listedOutputs"]:
+                if path.endswith((".rtb", ".rti", ".rtc")):
+                    require(path not in files, "duplicate upstream code output")
+                    files[path] = file_digest(event["actualOutputs"], path)
         if event["mnemonic"] in LIBRARY_STEPS:
             step = event["mnemonic"]
             check_environment(event["environmentVariables"], step)
@@ -223,6 +235,9 @@ def standard_library(work, folder, compiler):
             )
             if step == "RattleLogic":
                 logic[out] = tree_digest(event["actualOutputs"], out)
+                sources[out] = logic_sources(event["inputs"])
+                hashes = unique(flags(args, "--logic-hashes"), "logic hashes")
+                uses[out, hashes] = file_digest(event["inputs"], hashes)
                 if out.endswith("/checked_linux_logic"):
                     base = out.removesuffix("checked_linux_logic") + "checked_logic"
                     uses[out, base] = tree_digest(event["inputs"], base)
@@ -264,6 +279,7 @@ def standard_library(work, folder, compiler):
     )
     write(folder / "proof-products.json", files)
     write(folder / "logic.json", logic)
+    write(folder / "logic-sources.json", sources)
     write(folder / "theorems.json", observed)
 
 
@@ -285,6 +301,18 @@ def check_dependencies(work, bundle):
         == json.loads((folder / "library/logic.json").read_bytes()),
         "unbound logic",
     )
+    require(
+        binding["logicSources"]
+        == json.loads((folder / "library/logic-sources.json").read_bytes()),
+        "different logic sources",
+    )
+    products = json.loads((folder / "library/proof-products.json").read_bytes())
+    for consumer, inputs in binding["libraryInputs"].items():
+        for path, digest in inputs.items():
+            require(
+                products.get(path) == digest,
+                f"unbound library input {path} -> {consumer}",
+            )
     executed = json.loads((folder / "library/theorems.json").read_bytes())
     for name, value in linked.items():
         if "/external/rattle+/" in name:
