@@ -1,0 +1,24 @@
+Proven
+Copyright (c) 2026 Szymon Paluch and Proven contributors
+
+The new framework code and example use the MIT License in LICENSE.
+Third-party software retains its own terms.
+
+Rattle
+Copyright 2026 Anthropic PBC
+
+This product includes software developed at Anthropic PBC.
+
+The compiler, AnTT and the model of x86 are obtained from
+https://github.com/anthropics/rattle at the commit in toolchain/pins.env.
+The resulting executable incorporates code from the Rattle standard library.
+The full upstream tree supplies LICENSE, NOTICE, rattle/NOTICE, antt/NOTICE.md,
+antt/mathlib/NOTICE.md and the x86-model notices, including files named in
+those notices. See also rattle/library/third_party and the third_party
+directories of individual crates.
+
+Keep notices.tar.gz with distributed builds. The reproduction procedure
+collects licenses, credits and notices for the compiler, linked library,
+AnTT, Rust, musl, crates and model. Toolchain locks identify build inputs.
+tests/contract/requirements.lock identifies the separate validation tools.
+No third-party executable or Python wheel is checked into this repository.
