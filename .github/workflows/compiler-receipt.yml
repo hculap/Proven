@@ -1,0 +1,42 @@
+name: Authenticate reviewed compiler lock
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - '.github/workflows/compiler-receipt.yml'
+permissions: {}
+jobs:
+  receipt:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - name: Fetch only the exact independently reproduced compiler lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/hculap/Proven/contents/toolchain/compiler.lock.json?ref=$GITHUB_SHA" --jq .content | base64 -d >compiler.lock.json
+          echo '69803bd86c528fe7d1ef9f6a730bdc26268891f46a91ae5c5059076a50446ada  compiler.lock.json' | sha256sum --strict -c
+      - name: Bind lock to the hosted signer and the source revision
+        id: receipt
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: compiler.lock.json
+      - name: Record public verification bundle
+        env:
+          RECEIPT: ${{ steps.receipt.outputs.bundle-path }}
+        run: |
+          cp -- "$RECEIPT" compiler.sigstore.json
+          sha256sum compiler.lock.json compiler.sigstore.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compiler-receipt-${{ github.run_attempt }}
+          path: |
+            compiler.lock.json
+            compiler.sigstore.json
+          if-no-files-found: error
