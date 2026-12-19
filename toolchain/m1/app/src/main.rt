@@ -1,0 +1,132 @@
+#![targets("x86_64-linux")]
+
+#[derive(Clone, Copy)]
+pub struct Stock { pub a: u32, pub b: u32 }
+#[derive(Clone, Copy)]
+pub struct Request { pub id: u32, pub quantity: u32 }
+#[derive(Clone, Copy)]
+pub struct Receipt { pub id: u32, pub reserved: u32, pub available: u32 }
+#[derive(Clone, Copy)]
+pub struct Item { pub id: u32, pub available: u32 }
+#[derive(Clone, Copy)]
+pub enum Reservation { Reserved(Receipt), UnknownProduct, InsufficientStock }
+#[derive(Clone, Copy)]
+pub struct Outcome { pub decision: Reservation, pub next: Stock }
+#[derive(Clone, Copy)]
+pub enum Lookup { Found(Item), MissingProduct }
+
+#[total]
+pub fn initial() -> Stock
+    ensures valid { specs.ValidStock result }
+    ensures seed { result.a ≡ 10 × result.b ≡ 4 }
+{
+    Stock { a: 10, b: 4 }
+}
+
+#[total]
+pub fn reserve(s: Stock, r: Request) -> Outcome
+    requires stock { specs.ValidStock s }
+    requires input { specs.ValidRequest r }
+    ensures decision { specs.Decision s r result }
+    ensures balance { specs.Balance s r result }
+    ensures reject { specs.RejectSame s r result }
+    ensures frame { specs.Frame s r result }
+    ensures valid { specs.ValidNext result }
+{
+    let id = r.id;
+    let quantity = r.quantity;
+    if id == 1 {
+        let available = s.a;
+        if quantity > available {
+            return Outcome { decision: Reservation::InsufficientStock, next: s };
+        }
+        let left = available - quantity;
+        return Outcome {
+            decision: Reservation::Reserved(Receipt { id, reserved: quantity, available: left }),
+            next: Stock { a: left, b: s.b },
+        };
+    }
+    if id == 2 {
+        if quantity > s.b {
+            return Outcome { decision: Reservation::InsufficientStock, next: s };
+        }
+        let left = s.b - quantity;
+        return Outcome {
+            decision: Reservation::Reserved(Receipt { id, reserved: quantity, available: left }),
+            next: Stock { a: s.a, b: left },
+        };
+    }
+    Outcome { decision: Reservation::UnknownProduct, next: s }
+}
+
+#[total]
+pub fn get_inventory(s: Stock, id: u32) -> Lookup
+    requires stock { specs.ValidStock s }
+    requires input { specs.ValidId id }
+    ensures read { specs.Read s id result }
+{
+    if id == 1 {
+        return Lookup::Found(Item { id, available: s.a });
+    }
+    if id == 2 {
+        return Lookup::Found(Item { id, available: s.b });
+    }
+    Lookup::MissingProduct
+}
+
+#[total]
+fn paid(x: Outcome, id: u32, q: u32, left: u32, a: u32, b: u32) -> bool {
+    match x.decision {
+        Reservation::Reserved(receipt) => {
+            receipt.id == id && receipt.reserved == q && receipt.available == left
+                && x.next.a == a && x.next.b == b
+        }
+        _ => false,
+    }
+}
+
+#[total]
+fn stocked(result: Lookup, id: u32, units: u32) -> bool {
+    match result {
+        Lookup::Found(item) => item.id == id && item.available == units,
+        Lookup::MissingProduct => false,
+    }
+}
+
+#[total]
+fn main() -> u8 {
+    let s = initial();
+    let partial = reserve(s, Request { id: 1, quantity: 3 });
+    if !paid(partial, 1, 3, 7, 7, 4) { return 1; }
+    if !stocked(get_inventory(partial.next, 1), 1, 7) { return 2; }
+    let first = reserve(s, Request { id: 1, quantity: 10 });
+    if !paid(first, 1, 10, 0, 0, 4) { return 3; }
+    let second = reserve(s, Request { id: 2, quantity: 4 });
+    if !paid(second, 2, 4, 0, 10, 0) { return 4; }
+    if !stocked(get_inventory(second.next, 2), 2, 0) { return 5; }
+    let excess = reserve(s, Request { id: 2, quantity: 5 });
+    match excess.decision {
+        Reservation::InsufficientStock => {}
+        _ => return 6,
+    }
+    if excess.next.a != 10 || excess.next.b != 4 { return 7; }
+    let unknown = reserve(s, Request { id: 3, quantity: 1 });
+    match unknown.decision {
+        Reservation::UnknownProduct => {}
+        _ => return 8,
+    }
+    if unknown.next.a != 10 || unknown.next.b != 4 { return 9; }
+    match get_inventory(unknown.next, 65535) {
+        Lookup::MissingProduct => {}
+        _ => return 10,
+    }
+    let high = reserve(Stock { a: 0, b: 1000000 }, Request { id: 2, quantity: 1000000 });
+    if !paid(high, 2, 1000000, 0, 0, 0) { return 11; }
+    let empty = reserve(high.next, Request { id: 1, quantity: 1 });
+    match empty.decision {
+        Reservation::InsufficientStock => {}
+        _ => return 12,
+    }
+    if empty.next.a != 0 || empty.next.b != 0 { return 13; }
+    0
+}
