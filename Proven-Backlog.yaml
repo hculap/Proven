@@ -1,0 +1,769 @@
+product: Proven
+scope: PoC 0.1
+version: '1.0'
+language: en
+source: Proven-PRD.md
+source_sha256: 1eaa0df7502a518ffb4726e3a725693d674fcbe4428fda6334a5b58352ca8fdd
+status: NOT_RUN
+toolchain:
+  repository: https://github.com/anthropics/rattle
+  commit: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  platform: Linux x86-64-v3
+  bazel: 9.3.1
+  rust: nightly-2026-08-15
+start:
+- B01
+- B02
+- B03
+entry_notes: Read the PRD before starting. The start field identifies the first milestone. Follow depends_on
+  for each task in it. The tests field also references later acceptance tests. The PRD is the source of
+  requirements.
+milestones:
+- id: M0
+  work: Set up the environment, run upstream tests, and try TCP and a simple proof. B01–B03.
+  exit: Reproducible build record and a decision on how to proceed (native/bridge/stop).
+  effort: 1–3 days
+- id: M1
+  work: Model reservations and run the first mutation before building developer experience (DX) tools.
+    B04–B06.
+  exit: Complete V01–V06, V09 for reads, and the foundation for V10. The proof check rejects the incorrect
+    update.
+  effort: 3–7 days
+- id: M2
+  work: Build the manifest, code generator, typed validation, and dispatch. B07–B09.
+  exit: Deterministic files, V07–V10, and a full verdict for a small program that uses dispatch.
+  effort: 3–6 days
+- id: M3
+  work: Implement HTTP, the codec, embedded OAS, and process state. B10–B12.
+  exit: Integration scenarios pass on the final ELF executable.
+  effort: 4–8 days
+- id: M4
+  work: Build the CLI, CI checks, mutations, and reports. B13–B15.
+  exit: Negative tests fail for the expected reasons, and the artifacts agree.
+  effort: 3–6 days
+- id: M5
+  work: Write instructions, run an independent extension trial, and assess acceptance. B16–B18.
+  exit: A FULL, PARTIAL, or FAIL outcome with supporting evidence.
+  effort: 2–5 days
+tasks:
+- id: B01
+  milestone: M0
+  priority: P0
+  status: not_started
+  depends_on: []
+  goal: Pin tool versions and set up isolation
+  requirements:
+  - N01
+  - N02
+  acceptance: The lock file, host details, and script reproduce M0a in an empty directory. Save the build
+    log and compiler digest.
+  tests:
+  - T01
+  - T07
+  - T14
+- id: B02
+  milestone: M0
+  priority: P0
+  status: not_started
+  depends_on:
+  - B01
+  goal: Determine whether TCP works
+  requirements:
+  - F02
+  - N03
+  acceptance: M0b records the results of both upstream tests and the project's own TCP trial. If blocked,
+    document whether all bridge criteria in §08.1 are met.
+  tests:
+  - T01
+  - T04
+  - T07
+- id: B03
+  milestone: M0
+  priority: P0
+  status: not_started
+  depends_on:
+  - B01
+  goal: Identify proof diagnostics
+  requirements:
+  - F08
+  - F10
+  acceptance: M0c provides raw logs for the correct and faulty versions, the action graph, and examples
+    of an identified proof goal and a tool failure.
+  tests:
+  - T01
+  - T03
+  - T10
+  - T11
+- id: B04
+  milestone: M1
+  priority: P0
+  status: not_started
+  depends_on:
+  - B03
+  goal: Freeze the domain transition relation
+  requirements:
+  - F06
+  - F08
+  acceptance: Approve the signatures and relation in §09. Provide examples of every decision and an independent
+    reference model.
+  tests:
+  - T03
+  - T04
+  - T09
+  - T10
+- id: B05
+  milestone: M1
+  priority: P0
+  status: not_started
+  depends_on:
+  - B04
+  goal: Prove reservation and lookup correctness
+  requirements:
+  - F08
+  acceptance: A test program calls both handlers, includes proofs of V01–V06 and the parts of V09–V10
+    required for M1, and handles q = available stock.
+  tests:
+  - T03
+  - T10
+- id: B06
+  milestone: M1
+  priority: P0
+  status: not_started
+  depends_on:
+  - B05
+  goal: Test whether the claim catches an incorrect update
+  requirements:
+  - F11
+  acceptance: In an isolated copy, M-EXACT violates the designated proof obligation. The unchanged baseline
+    passes full verification again.
+  tests:
+  - T10
+- id: B07
+  milestone: M2
+  priority: P0
+  status: not_started
+  depends_on:
+  - B04
+  goal: Build the IR parser and source map
+  requirements:
+  - F01
+  - F03
+  acceptance: Two runs of the generator produce identical output. Each invalid declaration in T02 yields
+    a stable error code and source location.
+  tests:
+  - T02
+  - T04
+  - T08
+- id: B08
+  milestone: M2
+  priority: P0
+  status: not_started
+  depends_on:
+  - B05
+  - B07
+  goal: Generate models and input handling
+  requirements:
+  - F04
+  - F05
+  acceptance: The types, clauses, and validators compile. V07 establishes range checks, completeness,
+    and preservation of values.
+  tests:
+  - T03
+  - T05
+  - T06
+  - T13
+- id: B09
+  milestone: M2
+  priority: P0
+  status: not_started
+  depends_on:
+  - B06
+  - B08
+  goal: Assemble typed dispatch
+  requirements:
+  - F08
+  - F09
+  acceptance: Complete V08 and all of V09–V10. Checks reject a swapped branch. A test program using the
+    dispatcher receives a verdict.
+  tests:
+  - T03
+  - T08
+  - T10
+- id: B10
+  milestone: M3
+  priority: P0
+  status: not_started
+  depends_on:
+  - B02
+  - B07
+  goal: Read the request frame and match the route
+  requirements:
+  - F02
+  - F03
+  - N03
+  acceptance: Use the transport selected in M0. Tests for limits, split buffers, timeouts, 404, and 405
+    pass. Errors never reach the domain logic.
+  tests:
+  - T01
+  - T02
+  - T04
+  - T07
+  - T08
+- id: B11
+  milestone: M3
+  priority: P0
+  status: not_started
+  depends_on:
+  - B09
+  - B10
+  goal: Connect the codec to process state
+  requirements:
+  - F04
+  - F05
+  - F06
+  - N04
+  acceptance: Responses are typed and the T05 corpus passes. T09 confirms that state histories match the
+    reference model, including the last unit and behavior after a restart.
+  tests:
+  - T03
+  - T04
+  - T05
+  - T06
+  - T09
+  - T13
+- id: B12
+  milestone: M3
+  priority: P0
+  status: not_started
+  depends_on:
+  - B07
+  - B11
+  goal: Generate and embed the OAS document
+  requirements:
+  - F07
+  acceptance: Independently validate the structure and operation templates, verify byte-for-byte equality,
+    and detect discrepancies.
+  tests:
+  - T06
+- id: B13
+  milestone: M4
+  priority: P0
+  status: not_started
+  depends_on:
+  - B03
+  - B12
+  goal: Deliver the CLI and report format
+  requirements:
+  - F10
+  - F12
+  - F13
+  - N05
+  acceptance: Provide seven commands with exit-code tests, valid JSON and Markdown, source maps, and a
+    matching ELF digest.
+  tests:
+  - T11
+  - T12
+- id: B14
+  milestone: M4
+  priority: P0
+  status: not_started
+  depends_on:
+  - B06
+  - B13
+  goal: Integrate mutations into the CLI
+  requirements:
+  - F09
+  - F11
+  acceptance: T08 and T10 distinguish incorrect semantics, an invalid edit, a tool failure, a missing
+    binding, and a surviving mutant.
+  tests:
+  - T08
+  - T10
+- id: B15
+  milestone: M4
+  priority: P0
+  status: not_started
+  depends_on:
+  - B14
+  goal: Enforce the policy in CI
+  requirements:
+  - F15
+  - N02
+  - N05
+  acceptance: A trusted runner rejects every case in T11, records failures, and refuses replayed results.
+  tests:
+  - T01
+  - T07
+  - T11
+  - T14
+- id: B16
+  milestone: M5
+  priority: P0
+  status: not_started
+  depends_on:
+  - B13
+  goal: Prepare agent resources
+  requirements:
+  - F14
+  - N06
+  acceptance: Provide a skill, AGENTS.md, instructions for two tools, a working example, and a short guide
+    to fixing a real AnTT error.
+  tests:
+  - T12
+  - T13
+- id: B17
+  milestone: M5
+  priority: P0
+  status: not_started
+  depends_on:
+  - B15
+  - B16
+  goal: Run the independent trial
+  requirements:
+  - F14
+  acceptance: Run T13 on the baseline and the extension, with no hidden changes to framework code. Record
+    the budget and outcome.
+  tests:
+  - T13
+- id: B18
+  milestone: M5
+  priority: P0
+  status: not_started
+  depends_on:
+  - B17
+  goal: Reproduce the PoC and classify the outcome
+  requirements:
+  - F15
+  - N01
+  - N07
+  acceptance: Complete T14 and provide the full acceptance package, notices, and decision under §17. Report
+    any unmet requirements explicitly as FAIL.
+  tests:
+  - T01
+  - T11
+  - T14
+requirements:
+- id: F01
+  priority: P0
+  name: Declarations and code generation
+  rationale: Keep types, routes, and documentation in sync.
+  acceptance: A single manifest generates models, validators, dispatch, OAS, and a contract map. Two runs
+    produce byte-for-byte identical output. T02.
+  tests:
+  - T02
+- id: F02
+  priority: P0
+  name: Native HTTP
+  rationale: Demonstrate that the framework works over real TCP in Rattle.
+  acceptance: A verified server without FFI handles four routes and fragmented requests. It listens only
+    on loopback. T01, T04, T07.
+  tests:
+  - T01
+  - T04
+  - T07
+- id: F03
+  priority: P0
+  name: GET and POST routing
+  rationale: The method and path determine which handler runs.
+  acceptance: Each match selects the correct operation ID. Unknown paths return 404. Unsupported methods
+    return 405 with an Allow header. The generator rejects collisions. T02, T04, T08.
+  tests:
+  - T02
+  - T04
+  - T08
+- id: F04
+  priority: P0
+  name: Typed inputs
+  rationale: Every call must satisfy its preconditions.
+  acceptance: The application supports path and body inputs. The extension task adds query parameters.
+    Invalid inputs never invoke the domain logic. V07–V08 and T03, T05, T13.
+  tests:
+  - T03
+  - T05
+  - T13
+- id: F05
+  priority: P0
+  name: Codec and error handling
+  rationale: Prevent silent changes to the meaning of input data.
+  acceptance: The corpus in §05.3 distinguishes profile violations from range errors. All ordinary responses
+    conform to the closed schema. T05, T06.
+  tests:
+  - T05
+  - T06
+- id: F06
+  priority: P0
+  name: In-memory state
+  rationale: Provide the minimum state needed to verify a stateful operation.
+  acceptance: One process holds two products. Reads and rejections leave state unchanged. A successful
+    reservation writes once. Restarting resets state. T04, T09.
+  tests:
+  - T04
+  - T09
+- id: F07
+  priority: P0
+  name: OpenAPI 3.1.0
+  rationale: Give clients a useful, consistent contract.
+  acceptance: Document three application operations and 100% of their required parameters, results, and
+    errors. The file and the HTTP response body contain identical bytes. T06.
+  tests:
+  - T06
+- id: F08
+  priority: P0
+  name: Native contracts and proofs
+  rationale: Establish correctness across the entire input domain.
+  acceptance: AnTT verifies V01–V10 for the native logic, and the verified program uses that logic. No
+    new axioms. T03, T10.
+  tests:
+  - T03
+  - T10
+- id: F09
+  priority: P0
+  name: Route-to-contract binding
+  rationale: Ensure the proof covers code the program actually calls.
+  acceptance: Each of the 4 routes has an entry naming its handler and type of guarantee. Replacing the
+    call or validator blocks acceptance. T08.
+  tests:
+  - T08
+- id: F10
+  priority: P0
+  name: Incremental and strict verification
+  rationale: Let agents iterate while keeping incomplete work visible.
+  acceptance: Drafts show open goals. In strict mode, any open, skipped, weakened, or stale required goal
+    causes a nonzero exit code. T11.
+  tests:
+  - T11
+- id: F11
+  priority: P0
+  name: Business rule mutation
+  rationale: Show that the verifier checks the intended claim.
+  acceptance: The verifier rejects M-EXACT with an identified goal and witness. The control cases for
+    tool failures, syntax errors, and the unchanged copy are classified correctly. T10.
+  tests:
+  - T10
+- id: F12
+  priority: P0
+  name: Guarantee report
+  rationale: Let reviewers trace each result to the code and binary.
+  acceptance: The JSON passes validation. The Markdown view has the same IDs and statuses. Failure reports
+    include raw logs or links to them. T11.
+  tests:
+  - T11
+- id: F13
+  priority: P0
+  name: CLI and diagnostics
+  rationale: Provide a consistent interface for agents and humans.
+  acceptance: All seven commands in §07.1 provide help and stable exit codes. Positive and negative tests
+    cover each command. T12.
+  tests:
+  - T12
+- id: F14
+  priority: P0
+  name: Instructions and agent trial
+  rationale: Measure how readily the product can be extended in practice.
+  acceptance: An independent agent completes the scenario in §11.1 within budget, without changing the
+    generator or the trusted computing base. T13.
+  tests:
+  - T13
+- id: F15
+  priority: P0
+  name: Mandatory CI checks
+  rationale: Enforce the rules beyond the local CLI.
+  acceptance: The baseline passes and every case in §15.2 is rejected. Runs from clean checkouts are reproducible.
+    T01, T11, T14.
+  tests:
+  - T01
+  - T11
+  - T14
+- id: N01
+  priority: P0
+  name: Reproducibility
+  rationale: Remove dependencies on the author's private environment.
+  acceptance: Two independent clean directories produce the same canonical IR, OAS, list of claims, and
+    decision. Record ELF digests separately and explain any differences. T01, T14.
+  tests:
+  - T01
+  - T14
+- id: N02
+  priority: P0
+  name: Isolation
+  rationale: The toolchain is experimental.
+  acceptance: No public port, external traffic during tests, real data, secrets, or untrusted caches.
+    Provide evidence of the machine configuration and a socket list. T07, T14.
+  tests:
+  - T07
+  - T14
+- id: N03
+  priority: P0
+  name: Resource limits
+  rationale: Keep a single client from occupying the event loop indefinitely.
+  acceptance: Test the limits in §05.2 at their boundaries. After an interrupted request or a timeout
+    at 5 s, the next health request receives a response in ≤2 s on an otherwise idle host. T07.
+  tests:
+  - T07
+- id: N04
+  priority: P0
+  name: Runtime stability
+  rationale: Check progress beyond what the model guarantees.
+  acceptance: Send 1000 sequential requests to one running process. There must be no discrepancies or
+    restarts and no increase in the number of open connections after the sequence. T09.
+  tests:
+  - T09
+- id: N05
+  priority: P0
+  name: Auditability
+  rationale: Prevent reuse of stale results.
+  acceptance: Each report identifies the revision, sources, configuration, tools, action results, digests,
+    and logs. A change to any input invalidates the result. T11.
+  tests:
+  - T11
+- id: N06
+  priority: P0
+  name: Portability across agent environments
+  rationale: Keep the workflow independent of the model.
+  acceptance: The CLI and deterministic tests run without LLM keys. Provide instructions for two agent
+    environments and complete an independent trial in at least one. T12, T13.
+  tests:
+  - T12
+  - T13
+- id: N07
+  priority: P0
+  name: Open source
+  rationale: Allow others to reproduce and redistribute the example.
+  acceptance: The repository includes LICENSE, dependency information, required notices, reproduction
+    instructions, and limitations. Document every binary component. T14.
+  tests:
+  - T14
+verification_obligations:
+- id: V01
+  scope: base
+  claim: '`reserve.valid`. I(S'') holds after every decision.'
+  rationale: Prevents negative stock and values above the domain limit.
+- id: V02
+  scope: base
+  claim: '`reserve.decision`. A reservation succeeds if and only if the ID is known and q ≤ available
+    stock. Each rejection occurs exactly when its corresponding condition holds.'
+  rationale: Rules out overbooking, rejecting every request, and mishandling equality at the stock limit.
+- id: V03
+  scope: base
+  claim: '`reserve.balance`. On success, the response contains the original i and q together with S''[i].
+    S''[i] + q = S[i].'
+  rationale: Rules out deducting the wrong quantity or returning an inaccurate result.
+- id: V04
+  scope: base
+  claim: '`reserve.reject`. Both rejections preserve the entire state S.'
+  rationale: Prevents a domain error from changing state.
+- id: V05
+  scope: base
+  claim: '`reserve.frame`. For every j in K other than i, S''[j] = S[j].'
+  rationale: Prevents changes to the other product.
+- id: V06
+  scope: base
+  claim: Core operators. All subtractions and conversions in the domain are free of overflow. Domain functions
+    are total.
+  rationale: Prevents unsigned arithmetic or a panic from masking an error.
+- id: V07
+  scope: base
+  claim: '`validate`. A numeric candidate is accepted if and only if all required fields are present and
+    in range. Both values are preserved exactly.'
+  rationale: Prevents narrowing the input domain or substituting values after decoding.
+- id: V08
+  scope: base
+  claim: '`dispatch`. Every variant satisfies Step. Reserve with valid fields implements §09. Invalid
+    fields yield Invalid and leave S unchanged. Each call site establishes the preconditions.'
+  rationale: Prevents bypassing validation or changing the meaning of a command.
+- id: V09
+  scope: base
+  claim: '`get_inventory` and reads in dispatch. Out-of-range IDs yield Invalid, IDs in K return the exact
+    stock level, and all other IDs yield UnknownProduct. Reads preserve S.'
+  rationale: Prevents reading the wrong item or writing through GET.
+- id: V10
+  scope: base
+  claim: Initialization establishes I. The shared Step relation in V08–V09 preserves I. A verified induction
+    lemma extends I to every finite sequence of Step transitions.
+  rationale: Prevents drawing conclusions about entire histories from a single example.
+- id: V11
+  scope: agent_trial
+  claim: For a known ID, the result contains the same ID and `can_reserve ⇔ q ≤ S[i]`. An unknown ID yields
+    exactly UnknownProduct. In all cases, `S' = S`. The query parameter has the same constraints as Quantity
+    in POST.
+  rationale: Defines acceptance for the independent API extension.
+test_suites:
+- id: T01
+  name: Clean environment
+  acceptance: M0a and M0c pass. M0b confirms TCP support or documents the exception for the partial outcome.
+- id: T02
+  name: Generator
+  acceptance: Two runs in different directories produce identical artifacts. Include a separate negative
+    example for each rejection in §08.1. Reordering declarations leaves the semantic IR and OAS unchanged.
+- id: T03
+  name: Contracts
+  acceptance: Obtain a full verdict for V01–V10 and verify the witnesses from §09. Checks reject a contradictory
+    precondition, removal of V10, and omission of a clause.
+- id: T04
+  name: User journey
+  acceptance: Run the sequence in §A over real TCP and check the status codes. Each rejection leaves both
+    products unchanged.
+- id: T05
+  name: Input corpus
+  acceptance: Each vector in §A.1 produces the expected code and body. Out-of-profile input never invokes
+    the domain logic or terminates the server.
+- id: T06
+  name: OpenAPI
+  acceptance: Use a pinned OAS 3.1 validator. Independently check the operation list, examples, and response
+    schemas. Compare the bytes. A manual OAS edit must cause an error.
+- id: T07
+  name: Network behavior
+  acceptance: Split the headers and body of a short valid POST at every possible position. Test limits,
+    timeouts, truncated streams, and 2 frames on a single connection. Reset state between write attempts.
+- id: T08
+  name: Route binding
+  acceptance: The instrumented build records 1 call for a valid POST, including domain responses 404/409,
+    and 0 calls for invalid input. Run the negative tests in §15.1.
+- id: T09
+  name: State history
+  acceptance: Send 1000 requests to one instance as specified in §A.1. Compare each step with the oracle.
+    Test two clients competing for the last unit and verify that a restart resets state.
+- id: T10
+  name: M-EXACT and controls
+  acceptance: The baseline passes. Make exactly one intended change. Confirm rejection of V03 and identify
+    the goal. No control case may count as detection of a domain error.
+- id: T11
+  name: Resilience of acceptance gates
+  acceptance: Each case in §15.2 returns a nonzero exit code and a report with the expected reason. An
+    error with no identified cause does not satisfy the test.
+- id: T12
+  name: CLI
+  acceptance: Check `--help` for all seven commands, validate JSON, include one test per exit code, and
+    compare fields in the text and JSON views.
+- id: T13
+  name: Extension task
+  acceptance: Retain the work logs, stay within budget, and meet every condition in §11.1.
+- id: T14
+  name: Independent acceptance
+  acceptance: Reproduce the result in a second clean checkout using the instructions. Check N01, N02,
+    and N07. Replay the agent's changes without another model call.
+trust_assumptions:
+- id: A01
+  scope: Intent and model. A human accepts the definitions, types, interpretation of numbers, and statements
+    of the claims as correct.
+  review: The domain reviewer approves the transition relation, counterexamples, witnesses, and dependencies
+    between definitions.
+- id: A02
+  scope: AnTT. The kernel, elaborator, integration, libraries, and cache are trusted. Rattle also trusts
+    the source-to-MIR frontend and the definitions of the logic.
+  review: The toolchain maintainer pins versions and checks axioms, interfaces, and the integrity of the
+    inputs.
+- id: A03
+  scope: Build. The driver, the compiler run after bootstrap, Rust, musl, Bazel rules, the host, and artifact
+    integrity.
+  review: The CI maintainer builds in isolation, records the action graph, and identifies the ELF actually
+    tested.
+- id: A04
+  scope: x86-64-v3 and Linux model. Assumptions include kernel behavior consistent with Linux 6.18, resources,
+    file descriptors 0–2, signals, and the absence of a debugger or external memory modification.
+  review: The operator records the configuration. Check the full upstream list even after the initial
+    checks pass. The sandbox must allow the required system calls.
+- id: A05
+  scope: Proven tools. The generator, interpretation of diagnostics, policy, and mapping of results to
+    operations.
+  review: The framework maintainer uses a protected reference, independent tests, and substitution tests.
+- id: A06
+  scope: Integration. The loop implements successive model steps. Sockets, timing, and client behavior
+    match test expectations. The bridge variant also trusts the adapter.
+  review: The operator tests boundary conditions and failures. The assumptions do not extend the contract's
+    guarantees.
+acceptance_gates:
+- id: G1
+  name: Environment
+  evidence: T01, T14, revisions, host profile, reproducible instructions, and a comparison of two independent
+    runs.
+- id: G2
+  name: API and state
+  evidence: T02, T04–T07, T09. Four routes and three OAS operations. Real TCP, responses that match the
+    contract, and state histories for two products.
+- id: G3
+  name: Proofs
+  evidence: T03 and T08. All of V01–V10, a current verdict for the final program, no new axioms, an explicit
+    list of A01–A06, and separate routing and byte-level tests.
+- id: G4
+  name: Defect detection
+  evidence: T10 and T11. M-EXACT has status KILLED for the correct goal. The appropriate checks detect
+    M-BIND and M-GUARD at their respective layers.
+- id: G5
+  name: Developer experience
+  evidence: T12 and T13. The agent independently adds an operation that satisfies the expected V11 claim.
+    Retain the results for both the baseline and the extension.
+- id: G6
+  name: Handoff readiness
+  evidence: Account for all F and N requirements. Provide consistent JSON and Markdown, logs, a list of
+    limitations, the license, and materials for reproducing the results.
+outcomes:
+  FULL: All gates G1–G6 pass in the native variant. The transport runs in Rattle. FULL covers only the
+    scope of the PoC. It does not establish a proof of the entire HTTP stack.
+  PARTIAL: The only permitted exception is native TCP under §08.1, covering M0b, F02, and the relevant
+    parts of G1–G2 and G6. The adapter and verified worker must satisfy all remaining requirements and
+    pass the same HTTP corpus. This outcome does not satisfy the native release gate.
+  FAIL: Any other unmet requirement, ambiguous result, lost binding, missing proof, blocked agent trial,
+    or failure to reproduce the result. The report must identify the earliest blocker and give the minimal
+    steps to retry.
+optional_and_future:
+- id: O01
+  priority: P1
+  name: '`new` and `build`'
+  rationale: Shorten project setup.
+  acceptance: A scaffold with one proven operation passes strict mode in a clean directory. Build follows
+    the same path as prove.
+- id: O02
+  priority: P1
+  name: '`/docs`'
+  rationale: Make manual review easier.
+  acceptance: Local interactive documentation works without a CDN, runs 3 operations, and shows their
+    proof IDs.
+- id: O03
+  priority: P1
+  name: Additional mutants
+  rationale: Measure coverage of the business rules.
+  acceptance: V02 rejects replacing ≤ with <, and V05 rejects changing the other product. Each has a separate
+    witness.
+- id: O04
+  priority: P2
+  name: Dependency injection (DI), modules, and middleware
+  rationale: Make it easier to compose applications.
+  acceptance: Test two modules and reject a dependency cycle. Prove that a rejected request neither calls
+    the next handler nor triggers an update.
+- id: O05
+  priority: P2
+  name: Authentication and isolation
+  rationale: Control access across tenants.
+  acceptance: For 2 tenants, prove that each tenant's operations preserve the other's state and cannot
+    read it. Include negative tests and an explicit identity assumption.
+- id: O06
+  priority: P2
+  name: Persistence
+  rationale: Handle restarts and retries.
+  acceptance: Provide one DB adapter, demonstrate conformance to the model, and test failures before and
+    after commit. Two calls with the same key deduct stock once.
+- id: O07
+  priority: P2
+  name: Async and tasks
+  rationale: Support concurrency.
+  acceptance: Provide a serialization or linearizability model. Test cancellation and a race between 100
+    clients for the last unit.
+- id: O08
+  priority: P2
+  name: MCP
+  rationale: Give agents standard access to results.
+  acceptance: Two independent clients read goals and reports. Exclude policy changes, arbitrary shell
+    access, and any required network service. [S4]
+- id: O09
+  priority: P2
+  name: Streams and extensions
+  rationale: Explore WebSockets and module lifecycles.
+  acceptance: Provide one typed channel and an extension that declares its effects. Reject an illegal
+    state transition.
+- id: O10
+  priority: P2
+  name: Stronger HTTP proof
+  rationale: Reduce reliance on assumptions A05–A06.
+  acceptance: For one POST under a restricted profile, prove that the input bytes match the numeric model
+    and the response matches the result.
