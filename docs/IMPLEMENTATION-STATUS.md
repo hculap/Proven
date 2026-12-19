@@ -1,19 +1,15 @@
 # Proven PoC 0.1 implementation status
 
-## 19 December 2026 · M0 in progress
+## 19 December 2026 · M0 verified, M1 in progress
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
 
-**No Proven application revision or executable is verified.** No release gate has passed. Transport is undecided. An external reference program built and ran with the pinned compiler. The qualification run still needs cat, standard library, TCP and proof evidence.
+**Native transport selected.** The most recent verified qualification is [gh-50549998132-1](https://github.com/hculap/Proven/actions/runs/50549998132) at `a8b3fe906099d090896d5edd7dcd878459be7d22`. Both clean bootstraps and M0a–c passed. The two compiler hashes match. The [ledger](REQUIREMENTS-MATRIX.md) records each executable, the negative diagnostic and original evidence. No Proven application or release gate is verified yet.
 
 ### Active jobs
 
-| Work | Source and run | What remains to check |
-| --- | --- | --- |
-| First bootstrap | `6fbf62a3390e12e91ed4008f8485859f0c3c2282`, [50523829763](https://github.com/hculap/Proven/actions/runs/50523829763) | Stage 1 finished at 22:22 UTC. No resume was necessary. The compiler job is running. |
-| Independent compiler preparation | `211a39defa00af3acb7bec13e65511bb74940ab0`, [50527820481](https://github.com/hculap/Proven/actions/runs/50527820481) | Stage 1 finished at 21:32 UTC. The four batch lists and restored digests match. Stage 2 finished at 22:19 UTC. The final job succeeded at 22:46 UTC. The pinned compiler matches stages 4 and 5. Application replay still required after B17. |
-| B01–B03 | `a8b3fe906099d090896d5edd7dcd878459be7d22`, [50549998132](https://github.com/hculap/Proven/actions/runs/50549998132) | Authenticating the actual program actions and testing cat, external application, sockets and numerical proof. Require manual diagnostic review. |
-| SDK integrity | `05dec9616d41cf4b4d1d5a223d57858d926002b6`, [50550014350](https://github.com/hculap/Proven/actions/runs/50550014350) | Missing GCC plugin in the mounted compiler toolchain, fixed and rechecked in 50550329846. See below. |
+* Recheck [50554023089](https://github.com/hculap/Proven/actions/runs/50554023089) at `ce7f4383257cf9fe618cfccbbe157ac843ffb8c7` imports the locked cold standard library for faster isolated checks. Attempt 50553763180 failed during preparation with a missing compiler directory. The clean install now creates that directory.
+* B04 is frozen under [the owner decision](reviews/owner-decisions.md). Building a minimal domain caller and making B06 attribution reproducible. Waiting on the separate SI01 additional intent review and the approval for a paid Claude client test. Neither is needed to implement the base application.
 
 ### Decisions and checks
 
@@ -27,9 +23,9 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptanc
 
 ## Next checks
 
-1. Inspect the reference bootstrap and self-hosting logs, tool hashes and stage comparison. Run cat and the actual external binary in an offline namespace. A B01 failure stops compiler-dependent work.
-2. After B01, run the two named manual tests, checked native TCP probe and total numerical proof experiment. Compare the exact goal, syntax and tool controls before proceeding.
-3. Establish B04–B06 and a checked state-changing caller before any substantial generator work. Follow §14 and the reviewed plan for all remaining dependencies. Maintain separate base, trial and replay records.
+1. Check the independent warm recheck via `python3 -IB toolchain/cycle/capture.py RUN SHA out/input/RUN` and compare the actual external program closure. Local development emulation cannot earn acceptance credit.
+2. Build the approved §09 stock program including both direct calls, confirm exact stock and the balance mutation on a hosted runner, then repeat the unchanged build. Preserve all raw logs. Hold substantial generator work until the proof and executable agree.
+3. Continue B07–B18 by dependency. Maintain separate original P0 and G7–G9 results and separate base, trial and replay records.
 
 ## Approved SDK expansion
 
