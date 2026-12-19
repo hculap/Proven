@@ -1,0 +1,67 @@
+{
+  "0e37cb339f447fc44d6d781073bacacebfdc5612f2600e4c7e84c266f5f3aced": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/rustc-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  "100c9e4326c2526101c98e751893f5cc8448337a980395f89ebc8f99fc7ce392": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/llvm-tools-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  "1a8b006754f0966fe3c7a7173f5a2ba599bf2886f3cf9110a4faf2c74302aa9f": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/rustfmt-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "2f512d170d3dd23e16ababcda32ee2e6d5172d861a7af1f504e0b1e270cafab9": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/cargo-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  "6030fa0c01ab0f6eb45d3be500f1568cb7a59e22b4224421200a5768e2a9220d": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/clippy-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "646c6bd2450ea4c32a3c78ad7a3727294eea1f1519718a3f1487424021695ffa": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/clippy-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  "9ab95735ea2c8fd51154d01e39cf13912a78071c2d89abc49a7ef102a7dd725a": {
+    "kind": "crate",
+    "source": "rules_rust 0.74.0 TINYJSON_KWARGS",
+    "url": "https://static.crates.io/crates/tinyjson/tinyjson-2.5.1.crate"
+  },
+  "a00f701da31271c4fd1e1f1beb4a5b1fce24d734a7533cefacb347772ccfcf40": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/cargo-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "a35feec0624e680018e80408fd5dede4d434ba871b436cfe7a23dd6c7e36fbd0": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/rust-std-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "c55dd47911d44fb0f14f4aafcbfed83489e6bb5ca3849adc9a1a8d6cadb2dca0": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/rustc-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "de1ee71ba3231e13685acab396cc74dfed4b7c56f57fc2181b2b072db8e5b66c": {
+    "kind": "rust",
+    "source": "Rattle MODULE.bazel at 3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "url": "https://static.rust-lang.org/dist/2026-08-15/llvm-tools-nightly-x86_64-unknown-linux-gnu.tar.gz"
+  },
+  "f5022e6c95a5ad23cca2513dc8281200f585fa188de6370aa37b128a43f876a3": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/rust-std-1.98.0-x86_64-unknown-linux-gnu.tar.xz"
+  },
+  "f87315bbf4c701afb2759abcb04a94c0567977d75ec2f0056797897358bbcfb8": {
+    "kind": "rust",
+    "source": "rules_rust 0.74.0 rust/private/known_shas.bzl",
+    "url": "https://static.rust-lang.org/dist/2026-08-20/rustfmt-nightly-x86_64-unknown-linux-gnu.tar.xz"
+  }
+}

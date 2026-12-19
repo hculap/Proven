@@ -20,6 +20,11 @@ HERE = Path(__file__).resolve().parent
 LICENSE = re.compile(
     r"(?i)^(?:copying|licen[cs]es?|notice|copyright|third[-_]party[-_]notices)(?:[-_.].*)?$"
 )
+KOTLIN_RULES = "3b772976fec7bdcda1d84b9d39b176589424c047eb2175bed09aac630e50af43"
+KOTLIN_LICENSE = {
+    "source": "https://raw.githubusercontent.com/bazelbuild/rules_kotlin/fe0d4604479990e56b075ad6ea99671af46dc172/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+}
 
 
 def sha(path):
@@ -112,16 +117,35 @@ def inventory(base: Path, dest: Path):
     ):
         raise ValueError("unapproved repository archive")
     source = origins(base, repos)
+    supplemental = json.loads((HERE / "auxiliary.json").read_bytes())
+    if expected - source.keys() != supplemental.keys():
+        raise ValueError("unaccounted repository dependency or stale supplemental lock")
     output = dest / "notices"
     output.mkdir(parents=True, exist_ok=False)
     records = []
     for path in files:
         digest = path.parent.name
-        kind, origin = source.get(digest, ("additional", None))
+        if digest in supplemental:
+            record = supplemental[digest]
+            kind, origin = record["kind"], record["url"]
+        else:
+            kind, origin = source[digest]
         entry = {"sha256": digest, "bytes": path.stat().st_size, "kind": kind, "origin": origin}
+        if digest in supplemental:
+            entry["lockedBy"] = supplemental[digest]["source"]
         if kind not in {"registry", "patch"}:
             entry.update(describe(path, output))
+            if digest == KOTLIN_RULES:
+                # The binary distribution omits its LICENSE. The project tag
+                # contains the byte-identical license already present here.
+                entry["notices"].append(KOTLIN_LICENSE)
+            if not entry["notices"]:
+                raise ValueError(f"review licenses for {origin}")
         records.append(entry)
+    for record in records:
+        for notice in record.get("notices", []):
+            if sha(output / notice["sha256"]) != notice["sha256"]:
+                raise ValueError("missing or changed notice")
     (dest / "repository-inputs.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")
     print("Repository inputs", len(records), "distinct notice texts", len(list(output.iterdir())))
 
