@@ -39,6 +39,7 @@ for dir in /usr/{bin,sbin,lib64,include} /usr/lib/{gcc,git-core,x86_64-linux-gnu
   bind_ro "$dir"
 done
 mkdir -p "$image"/{etc,tmp,run,dev,root}
+bind_ro /etc/alternatives
 for conf in ld.so.cache nsswitch.conf protocols services; do
   cp "/etc/$conf" "$image/etc/"
 done

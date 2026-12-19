@@ -8,10 +8,16 @@ import hashlib
 import json
 import os
 import stat
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-def inventory():
+def digest(path):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def inventory(pool):
     seen = {}
 
     def walk(p):
@@ -23,8 +29,7 @@ def inventory():
         elif stat.S_ISREG(s.st_mode):
             key = (s.st_dev, s.st_ino)
             if key not in seen:
-                with p.open("rb") as file:
-                    seen[key] = hashlib.file_digest(file, "sha256").hexdigest()
+                seen[key] = pool.submit(digest, p)
             data = ["file", s.st_size, seen[key]]
         else:
             raise OSError("unexpected special image file: " + str(p))
@@ -45,7 +50,11 @@ def main():
     path = Path("evidence/guest-image.jsonl")
     h = hashlib.sha256()
     with path.open("xb") as file:
-        for record in inventory():
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            records = list(inventory(pool))
+        for record in records:
+            if record[2] == "file":
+                record[-1] = record[-1].result()
             line = (json.dumps(record, separators=(",", ":")) + "\n").encode()
             file.write(line)
             h.update(line)

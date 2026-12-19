@@ -72,6 +72,22 @@ PRIMARY = ("RattleTheorem", "RattleVerdict", "RattlePublish")
 BLOCKED = {"--unproved", "--axiom", "--only", "--foreign", "--no-check", "--partial"}
 
 
+# Captured independently of the application in the external/cat-like program
+# preflight. Compare all library proof commands, including dormant test plans.
+PINNED = json.loads(Path(__file__).with_name("stdlib.json").read_bytes())
+LIBRARY_STEPS = {"RattleLogic", "RattleTheorem", "RattleContracts", "RattleTyping"}
+
+
+def action_digest(owner, mnemonic, args):
+    return hashlib.sha256(
+        json.dumps([owner, mnemonic, args], separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def pairs(option, items):
+    return [word for value in items for word in (option, value)]
+
+
 class Plan:
     def __init__(self, data, label):
         require(
@@ -143,6 +159,17 @@ class Plan:
                 )
                 self.paths[node["actionKey"]] = {self.files[i] for i in inputs}
 
+        measured = {}
+        for (owner, mnemonic), items in self.nodes.items():
+            if owner.startswith("@@rattle+//") and mnemonic in LIBRARY_STEPS:
+                for node in items:
+                    key = self.output(node)
+                    require(key not in measured, "repeated library action")
+                    measured[key] = action_digest(owner, mnemonic, node["arguments"])
+        require(
+            measured == PINNED["proofActions"],
+            "unexpected standard library proof graph",
+        )
         self.program = [self.one(label, phase) for phase in PRIMARY]
         theorem, verdict, publish = self.program
         self.validation = self.one(
@@ -230,10 +257,55 @@ class Plan:
             dependency = self.one(owner, "RattleTheorem")
             require(self.output(dependency) == expected, f"{lib} theorem disconnected")
         self.linked = linked
+        self.check_grammar(theorem)
+        self.check_grammar(self.validation)
+        self.check_grammar(verdict)
         require(
             not any(p.endswith(".verdict.axioms") for p in self.files.values()),
             "axiom artifact declared",
         )
+
+    def check_grammar(self, node):
+        """Compare every application option, including logic and interfaces."""
+        test = node is self.validation
+        verdict = node is self.program[1]
+        step = "verdict" if verdict else "theorem"
+        prefix = self.tool_root
+        logic = list(PINNED["logic"])
+        if verdict:
+            logic.append("RattleLinuxHost=external/rattle+/logic/linux/host/src")
+        libs = [prefix + f"library/{lib}/{lib}" for lib in STDLIB]
+        checked = "checked_linux_logic" if verdict else "checked_logic"
+        hashes = "linux_logic.hashes" if verdict else "logic.hashes"
+        argv = node["arguments"]
+        expected = [self.compiler, step, "--crate-name", self.name]
+        if test:
+            expected.append("--tests")
+        expected.extend(
+            [
+                "--output",
+                self.output(node),
+                "--threads",
+                "12",
+                "--logic-hashes",
+                prefix + "bazel/" + hashes,
+                *pairs("--logic", logic),
+                "--checked-logic",
+                prefix + "bazel/" + checked,
+            ]
+        )
+        if verdict:
+            expected.extend(
+                pairs("--bodies", [lib + ".rtb" for lib in [*libs, self.binary]])
+            )
+            expected.extend(self.linked)
+        else:
+            expected.extend(pairs("--interface", [libs[0] + ".rti", libs[-1] + ".rti"]))
+            expected.extend(pairs("--contracts", [lib + ".contracts" for lib in libs]))
+            for option in ("--antt", "--spec"):
+                expected.extend(pairs(option, flags(argv, option)))
+            expected.extend(["--untracked", str(Path(self.package) / "src/main.rt")])
+        require(argv == expected, f"unexpected {step} arguments on {self.output(node)}")
 
     def one(self, label, step, suffix=""):
         return unique(
@@ -278,8 +350,19 @@ class Plan:
                     if f.parts[1] in ("Impls.antt", "Impls"):
                         spec.add(filename)
             for flag, files in [("--spec", spec), ("--antt", proofs)]:
-                values = [v.split("=", 1)[1] for v in flags(args, flag)]
-                require(sorted(values) == sorted(files), f"{flag} closure mismatch")
+                wanted = []
+                for filename in files:
+                    f = Path(filename).relative_to(self.package)
+                    name = f.relative_to(f.parts[0]).as_posix()
+                    if f.parts[0] == "lemmas":
+                        name = "Lemmas/" + name
+                    if f.parts[0] == "proofs" and flag == "--spec":
+                        name = "../" + f.as_posix()
+                    wanted.append(name + "=" + filename)
+                require(
+                    sorted(flags(args, flag)) == sorted(wanted),
+                    f"{flag} closure mismatch",
+                )
         return expected
 
 
@@ -320,6 +403,19 @@ def file_digest(records, file):
         "missing SHA-256 for " + file,
     )
     return digest["hash"]
+
+
+def tree_digest(records, directory):
+    """Bazel records the files of a directory artifact under its path."""
+    items = {}
+    for record in records:
+        name = record["path"]
+        if name == directory or name.startswith(directory + "/"):
+            require(name not in items, "repeated tree entry")
+            items[name] = file_digest([record], name)
+    require(items, "missing tree artifact " + directory)
+    encoded = json.dumps(items, sort_keys=True, separators=(",", ":")).encode()
+    return {"count": len(items), "sha256": hashlib.sha256(encoded).hexdigest()}
 
 
 def check_run(record):
@@ -401,6 +497,14 @@ def execution(plan, log, sources, compiler_sha):
             "different bytes on edge " + parent + " to " + child,
         )
     closure = {p: file_digest(found[verdict]["inputs"], p) for p in plan.linked}
+    logic = {}
+    for output in (theorem, verdict, plan.output(plan.validation)):
+        record = found[output]
+        directory = unique(
+            flags(record["commandArgs"], "--checked-logic"), "checked logic"
+        )
+        tree = tree_digest(record["inputs"], directory)
+        require(logic.setdefault(directory, tree) == tree, "mixed checked logic")
     v = file_digest(found[verdict]["actualOutputs"], verdict)
     require(
         file_digest(found[publish]["actualOutputs"], publish) == v,
@@ -410,6 +514,7 @@ def execution(plan, log, sources, compiler_sha):
         "executed": sorted(evidence, key=lambda x: x["output"]),
         "spawnCounts": dict(observed),
         "verdictInputs": closure,
+        "logicInputs": logic,
         "verdictSha256": v,
         "publishedSha256": v,
     }

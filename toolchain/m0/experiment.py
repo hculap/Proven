@@ -12,7 +12,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from toolchain.actions import check_run, file_digest, require, spawns
+from toolchain.actions import (
+    LIBRARY_STEPS,
+    PINNED,
+    action_digest,
+    check_run,
+    file_digest,
+    flags,
+    require,
+    spawns,
+    tree_digest,
+    unique,
+)
 from toolchain.build import BAZEL, LOCK, build, logging, runnable
 from toolchain.invoke import run, sha, write
 from toolchain.m0 import receipt
@@ -38,7 +49,7 @@ def run_binary(folder):
     require(sha(program) == sha(folder / "program.verdict"), "executable replaced")
 
 
-def cat(work, folder):
+def cat(work, folder, compiler):
     """Follow §04.4 literally, including feeding the compiled binary through bazel run."""
     root = work / "upstream/rattle"
     target = "//tests/programs/cat"
@@ -81,6 +92,7 @@ def cat(work, folder):
     digest = sha(folder / "cat")
     require(digest == sha(folder / "cat.verdict"), "cat/verdict mismatch")
     observed = {}
+    consumed = {}
     for spawn in spawns(folder / "spawns.json"):
         if (
             spawn["mnemonic"] in ("RattleTheorem", "RattleVerdict", "RattlePublish")
@@ -95,17 +107,49 @@ def cat(work, folder):
                     "RattlePublish": "",
                 }[spawn["mnemonic"]]
             )
-            require(spawn["mnemonic"] not in observed, "duplicate cat step")
+            step = spawn["mnemonic"]
+            argv = spawn["commandArgs"]
+            if step != "RattlePublish":
+                require(
+                    argv[0] == "bazel-out/k8-fastbuild/bin/rattle",
+                    "unexpected upstream compiler",
+                )
+                require(
+                    file_digest(spawn["inputs"], argv[0]) == compiler,
+                    "wrong upstream compiler",
+                )
+            if step == "RattleVerdict":
+                dependency = output.removesuffix(".verdict") + ".theorem"
+                require(dependency in argv, "cat theorem absent")
+                consumed["RattleTheorem"] = file_digest(spawn["inputs"], dependency)
+            elif step == "RattlePublish":
+                require(
+                    argv
+                    == [
+                        "/bin/bash",
+                        "-c",
+                        'cp "$1" "$2"',
+                        "",
+                        output + ".verdict",
+                        output,
+                    ],
+                    "wrong cat publication",
+                )
+                consumed["RattleVerdict"] = file_digest(
+                    spawn["inputs"], output + ".verdict"
+                )
+            require(step not in observed, "duplicate cat step")
             observed[spawn["mnemonic"]] = file_digest(spawn["actualOutputs"], output)
     require(
         observed["RattleVerdict"] == observed["RattlePublish"] == digest
         and "RattleTheorem" in observed,
         "incomplete cat spawns",
     )
+    require(all(observed[k] == v for k, v in consumed.items()), "wrong cat input edges")
     write(folder / "observed.json", observed)
 
 
-def standard_library(work, folder):
+def standard_library(work, folder, compiler):
     """Populate an isolated, transportable developer cache of upstream steps alone."""
     folder.mkdir()
     cache = work / "library-cache"
@@ -127,6 +171,7 @@ def standard_library(work, folder):
         )
     )
     observed = {}
+    logic = {}
     for event in spawns(folder / "spawns.json"):
         if not event["mnemonic"].startswith("Rattle"):
             continue
@@ -136,6 +181,24 @@ def standard_library(work, folder):
         )
         require(event["mnemonic"] != "RattleTake", "precomputed proof")
         check_run(event)
+        if event["mnemonic"] in LIBRARY_STEPS:
+            args = event["commandArgs"]
+            out = unique(flags(args, "--output"), "library output")
+            require(
+                PINNED["proofActions"].get(out)
+                == action_digest(event["targetLabel"], event["mnemonic"], args),
+                "unexpected library proof " + out,
+            )
+            require(
+                file_digest(
+                    event["inputs"],
+                    "bazel-out/k8-fastbuild/bin/external/rattle+/rattle",
+                )
+                == compiler,
+                "library compiler mismatch",
+            )
+            if event["mnemonic"] == "RattleLogic":
+                logic[out] = tree_digest(event["actualOutputs"], out)
         if event["mnemonic"] == "RattleTheorem":
             for item in event["actualOutputs"]:
                 if item["path"].endswith(".theorem"):
@@ -145,16 +208,29 @@ def standard_library(work, folder):
     require(
         any(k.endswith("/std.theorem") for k in observed), "no executed std theorem"
     )
+    require(len(logic) == 2, "expected base and Linux logic")
+    write(folder / "logic.json", logic)
     write(folder / "theorems.json", observed)
 
 
 def tools(work, folder, compiler):
-    cat(work, folder / "cat")
-    standard_library(work, folder / "library")
+    cat(work, folder / "cat", compiler)
+    standard_library(work, folder / "library", compiler)
     root = work / "external"
     success(build(root, folder / "outside", "//:program", compiler))
     run_binary(folder / "outside")
-    linked = json.loads((folder / "outside/binding.json").read_bytes())["verdictInputs"]
+    check_dependencies(work, folder / "outside")
+
+
+def check_dependencies(work, bundle):
+    folder = work / "evidence/tools"
+    binding = json.loads((bundle / "binding.json").read_bytes())
+    linked = binding["verdictInputs"]
+    require(
+        binding["logicInputs"]
+        == json.loads((folder / "library/logic.json").read_bytes()),
+        "unbound logic",
+    )
     executed = json.loads((folder / "library/theorems.json").read_bytes())
     for name, value in linked.items():
         if "/external/rattle+/" in name:
@@ -201,6 +277,7 @@ def network_tests(work, folder):
 def network_probe(work, folder, compiler):
     bundle = folder / "tcp"
     success(build(work / "external", bundle, "//tcp:tcp_probe", compiler))
+    check_dependencies(work, bundle)
     program = runnable(bundle)
     success(
         run(
@@ -256,6 +333,7 @@ def proof(work, folder, compiler):
     root = work / "external"
     copies(root, folder)
     success(build(root, folder / "positive", "//numeric:proof_probe", compiler))
+    check_dependencies(work, folder / "positive")
     run_binary(folder / "positive")
     results = {}
     for name in ("faulty", "syntax", "repeat"):
@@ -263,6 +341,7 @@ def proof(work, folder, compiler):
         results[name] = status.code
     write(folder / "exits.json", results)
     require(results["repeat"] == 0, "unchanged control failed")
+    check_dependencies(work, folder / "repeat")
     run_binary(folder / "repeat")
     for name in ("faulty", "syntax"):
         require(results[name] == 1, f"expected Bazel build failure for {name}")

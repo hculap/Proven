@@ -41,10 +41,12 @@ jobs:
         working-directory: out/build
         run: |
           "$GITHUB_WORKSPACE/toolchain/guest.sh" bash -euc '
-            python3 -IB "$1/toolchain/image.py"
             "$1/toolchain/host.sh" > evidence/guest.host
+            python3 -IB "$1/toolchain/image.py" &
+            measure=$!
             "$1/toolchain/m0/resolve-check.sh"
             "$1/toolchain/validator.sh" "$PWD" install
+            wait "$measure"
           ' verify "$GITHUB_WORKSPACE"
       - name: Collect upstream component notices
         if: always() && hashFiles('out/build/home/.cargo/bin/rustup') != ''
