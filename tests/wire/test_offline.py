@@ -6,6 +6,7 @@ import hashlib
 import itertools
 import json
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -19,12 +20,41 @@ if not __package__:
     __package__ = "wire"
 
 from . import corpus as c
+from . import launch
 from .local import Artifact, Log, Session, Stale, now, receive, sockets
 from .oracle import INITIAL, LIMIT, Decision, decide, exact_witness, history, witnesses
 from .response import Mismatch, check_response
 from .suites import _expiry
 
 ROOT = Path(__file__).resolve().parent
+
+
+class LaunchTests(unittest.TestCase):
+    def test_inheritance(self):
+        old = signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGPIPE])
+        try:
+            with self.assertRaisesRegex(OSError, "SIGPIPE"):
+                launch.inherited_mask()
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, old)
+
+    def test_launch_observation(self):
+        # A short-lived child gives real Linux observations without a server.
+        with subprocess.Popen(
+            ["/bin/sleep", "5"], stdin=subprocess.DEVNULL, env={},
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, restore_signals=False,
+        ) as child:
+            try:
+                status = launch.observed(child.pid)
+                launch.check(status)
+                for key, value in [("TracerPid", "1"), ("Threads", "2"),
+                                   ("SigIgn", "0"), ("SigBlk", "1000")]:
+                    with self.subTest(key=key):
+                        bad = dict(status, process={**status["process"], key: value})
+                        with self.assertRaises(OSError):
+                            launch.check(bad)
+            finally:
+                child.terminate()
 
 
 class OracleTests(unittest.TestCase):

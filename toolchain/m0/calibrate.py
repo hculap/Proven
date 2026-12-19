@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from toolchain.actions import (
+    EvidenceError,
     LIBRARY_STEPS,
     PINNED,
     action_digest,
@@ -54,8 +55,9 @@ def main():
     folder = evidence / "calibrate"
     shutil.copytree(HERE / "measure", root / "measure")
     target = "//measure:measure"
+    disk = "--disk_cache=" + str(work / "sample-cache")
     status = run(
-        root, folder, "build", [*BAZEL, "build", *LOCK, *logging(folder), target]
+        root, folder, "build", [*BAZEL, "build", *LOCK, disk, *logging(folder), target]
     )
     require(status.code == 0, "tree measurement failed")
     observed = events(folder / "events.jsonl", target)
@@ -76,6 +78,27 @@ def main():
             consumed = tree_digest(record["inputs"], tree)
     require(produced and produced == consumed, "changed tree digest")
     print("tree digest", consumed)
+    # A new output base should reuse the two hash actions. Verify the
+    # distinction between this result and direct execution on the same host.
+    second = work / "separate"
+    shutil.copytree(root, second, ignore=shutil.ignore_patterns("bazel-*"))
+    cached = evidence / "cache-hit"
+    status = run(
+        second, cached, "build", [*BAZEL, "build", *LOCK, disk, *logging(cached), target]
+    )
+    require(status.code == 0, "developer cache measurement failed")
+    second_events = events(cached / "events.jsonl", target)
+    require(second_events["invocationId"] != observed["invocationId"], "stale execution")
+    rejected = []
+    for record in spawns(cached / "spawns.json"):
+        require(record["targetLabel"] == target and record["cacheHit"], "no disk hit")
+        try:
+            check_run(record)
+        except EvidenceError as exc:
+            require(str(exc) == "cached spawn cannot prove execution", str(exc))
+            rejected.append(record["mnemonic"])
+            print("rejected", record["runner"], record["mnemonic"], exc)
+    require(sorted(rejected) == ["GatherDigest", "ReadDigest"], "accepted disk hit")
     names = set()
     for owner, mnemonic, args in graph(
         work / "upstream/rattle", evidence / "cat-plan", "deps(//tests/programs/cat)"

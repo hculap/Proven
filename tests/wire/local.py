@@ -19,6 +19,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import launch
 from .corpus import Case
 from .response import Mismatch, check_response, require
 
@@ -315,6 +316,7 @@ class Log:
         if self.pass_port:
             command.append(str(self.port))
         with tempfile.TemporaryDirectory() as work, stdout.open("xb") as out, stderr.open("xb") as err:
+            blocked = launch.inherited_mask()
             process = subprocess.Popen(
                 command,
                 env={},
@@ -336,10 +338,14 @@ class Log:
                     port=self.port,
                     stdout=stdout.name,
                     stderr=stderr.name,
+                    blockedAtLaunch=blocked,
                 )
                 server.ready()
                 artifact.verify(server.pid)
                 self.event("live-identity", pid=server.pid, sha256=artifact.digest, role=artifact.kind)
+                observation = launch.observed(server.pid)
+                self.event("machine-premises", pid=server.pid, **observation)
+                launch.check(observation)
                 yield server
                 server.settled("stop")
                 artifact.verify(server.pid)

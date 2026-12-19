@@ -6,6 +6,7 @@ repo=$PWD
 work=$repo/out/build
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 git diff --exit-code HEAD
+"$repo/toolchain/swap.sh"
 mkdir -p "$work/evidence"
 git ls-files -z | xargs -0 sha256sum > "$work/evidence/proven.sha256"
 cd "$work"

@@ -50,6 +50,8 @@ def tools_record(work: Path, run_id: str, compiler_sha: str):
                 "runner.txt",
                 "pins.env",
                 "upstream.sha256",
+                "premises.sha256",
+                "premises.log",
                 "permissions.json",
                 "MODULE.bazel.lock",
                 "notices.tar.gz",

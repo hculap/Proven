@@ -12,6 +12,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from wire import launch
+
 
 def require(condition, message):
     if not condition:
@@ -25,6 +28,7 @@ def sha(path):
 
 def probe(program: Path, expected_digest: str, folder: Path):
     require(sha(program) == expected_digest, "archived TCP ELF digest mismatch")
+    blocked = launch.inherited_mask()
     with (
         (folder / "probe.stderr").open("xb") as err,
         subprocess.Popen(
@@ -56,6 +60,9 @@ def probe(program: Path, expected_digest: str, folder: Path):
             port = int(address.split(":")[-1])
             live = Path(f"/proc/{server.pid}/exe")
             require(sha(live) == expected_digest, "running program mismatch")
+            observation = launch.observed(server.pid)
+            event(machinePremises=observation, blockedAtLaunch=blocked)
+            launch.check(observation)
             sockets = subprocess.check_output(["ss", "-Hlnpt"], text=True)
             owned = [
                 line for line in sockets.splitlines() if f"pid={server.pid}," in line

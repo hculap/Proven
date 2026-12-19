@@ -3,6 +3,8 @@
 set -euo pipefail
 work=$PWD
 repo=$(cd "$(dirname "$0")/../.." && pwd)
+(cd upstream && sha256sum --strict -c "$repo/toolchain/premises.sha256") > evidence/premises.log
+cp "$repo/toolchain/premises.sha256" evidence/
 python3 -IB "$repo/toolchain/m0/preflight.py" > evidence/permissions.json
 cat evidence/permissions.json
 cd external
