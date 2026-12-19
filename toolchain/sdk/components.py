@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 import tarfile
+import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
@@ -30,13 +31,20 @@ def content(name, stream, notices, output):
     # The unmodified original archive is itself also shipped.
     if not LICENSE.fullmatch(Path(name).name):
         return
-    value = stream.read(8 * 1024 * 1024 + 1)
-    if len(value) > 8 * 1024 * 1024:
-        raise ValueError(f"review oversized notice {name}")
-    digest = hashlib.sha256(value).hexdigest()
+    # Rust ships a large aggregate COPYRIGHT.html. Stream the complete file
+    # without keeping another copy in memory or trusting a member pathname.
+    h = hashlib.sha256()
+    with tempfile.NamedTemporaryFile(dir=output, delete=False) as tmp:
+        while chunk := stream.read(1 << 20):
+            h.update(chunk)
+            tmp.write(chunk)
+    digest = h.hexdigest()
     dest = output / digest
-    if not dest.exists():
-        dest.write_bytes(value)
+    if dest.exists():
+        Path(tmp.name).unlink()
+    else:
+        Path(tmp.name).replace(dest)
+        dest.chmod(0o444)
     if sha(dest) != digest:
         raise ValueError(f"changed notice {name}")
     notices.append({"archivePath": name, "sha256": digest})
