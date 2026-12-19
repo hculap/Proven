@@ -11,6 +11,12 @@ if ! [[ -x $bin ]]; then
   echo "Set PROVEN_ANTT to an AnTT developer binary from the pinned source." >&2
   exit 6
 fi
+crate=
+if [[ "$1" == --crate ]]; then
+  crate=$2
+  [[ $crate =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]
+  shift 2
+fi
 file=$(realpath -e "$1")
 shift
 stem=$(basename "$file" .antt)
@@ -18,16 +24,30 @@ stem=$(basename "$file" .antt)
 scratch=$repo/out/dev-antt
 mkdir -p "$scratch"
 id=$(printf '%s\n' "$file" | sha256sum | cut -d' ' -f1)
+if [[ -n "$crate" ]]; then id="$id-$crate"; fi
 mkdir -p "$scratch/$id/cache"
 temp=$(mktemp -d "$scratch/project-XXXXXXXX")
 trap 'rm -rf -- "$temp"' EXIT
 mkdir "$temp/src"
-echo '{"name":"Local","mounts":{"std":"/antt/lib","native":"/antt/lib/native","text":"/antt/lib/native-text"},"native-extensions":["nat","char","string"]}' > "$temp/antt-project.json"
-echo "pub mod $stem" > "$temp/src/Lib.antt"
-cp "$file" "$temp/src/"
-if [[ -d ${file%.antt} ]]; then cp -R "${file%.antt}" "$temp/src/"; fi
+namespace=Local
+area=src
+if [[ -n "$crate" ]]; then
+  namespace=Rattle
+  area="src/$crate/specs"
+  mkdir -p "$temp/$area"
+  echo "pub mod $crate" > "$temp/src/Lib.antt"
+  echo 'pub mod specs' > "$temp/src/$crate/Lib.antt"
+  if [[ "$stem" != Generality ]]; then
+    cp "$repo/framework/specs/Generality.antt" "$temp/$area/"
+    echo 'pub mod Generality' > "$temp/$area/Lib.antt"
+  fi
+fi
+printf '{"name":"%s","mounts":{"std":"/antt/lib","native":"/antt/lib/native","text":"/antt/lib/native-text"},"native-extensions":["nat","char","string"]}\n' "$namespace" > "$temp/antt-project.json"
+echo "pub mod $stem" >> "$temp/$area/Lib.antt"
+cp "$file" "$temp/$area/"
+if [[ -d ${file%.antt} ]]; then cp -R "${file%.antt}" "$temp/$area/"; fi
 test -z "$(find "$temp" -type l -print -quit)"
-target=src/$stem.antt
+target="$area/$stem.antt"
 case "${1:-}" in
   info) set -- info "$target:$2" ;;
   nf|type) set -- "$1" "$target" "${@:2}" ;;
