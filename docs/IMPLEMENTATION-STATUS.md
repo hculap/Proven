@@ -4,7 +4,7 @@
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
 
-**No application revision or executable is verified.** No release gate has passed. Transport is undecided. The independent self-hosting run and compiler pin succeeded. Actual checked application evidence remains required.
+**No Proven application revision or executable is verified.** No release gate has passed. Transport is undecided. An external reference program built and ran with the pinned compiler. The qualification run still needs cat, standard library, TCP and proof evidence.
 
 ### Active jobs
 
@@ -13,7 +13,7 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptanc
 | First bootstrap | `6fbf62a3390e12e91ed4008f8485859f0c3c2282`, [50523829763](https://github.com/hculap/Proven/actions/runs/50523829763) | Stage 1 finished at 22:22 UTC. No resume was necessary. The compiler job is running. |
 | Independent compiler preparation | `211a39defa00af3acb7bec13e65511bb74940ab0`, [50527820481](https://github.com/hculap/Proven/actions/runs/50527820481) | Stage 1 finished at 21:32 UTC. The four batch lists and restored digests match. Stage 2 finished at 22:19 UTC. The final job succeeded at 22:46 UTC. The pinned compiler matches stages 4 and 5. Application replay still required after B17. |
 | B01–B03 | `a8b3fe906099d090896d5edd7dcd878459be7d22`, [50549998132](https://github.com/hculap/Proven/actions/runs/50549998132) | Authenticating the actual program actions and testing cat, external application, sockets and numerical proof. Require manual diagnostic review. |
-| SDK integrity | `05dec9616d41cf4b4d1d5a223d57858d926002b6`, [50550014350](https://github.com/hculap/Proven/actions/runs/50550014350) | Check the relocated tool inputs and offline Rust build. |
+| SDK integrity | `05dec9616d41cf4b4d1d5a223d57858d926002b6`, [50550014350](https://github.com/hculap/Proven/actions/runs/50550014350) | Missing GCC plugin in the mounted compiler toolchain, fixed and rechecked in 50550329846. See below. |
 
 ### Decisions and checks
 
@@ -63,9 +63,7 @@ This measures dependency relocation, prior to packaging.
   These need actual Rattle executions. The ARM developer checker built
   successfully. A pure mathematical G7 draft is undergoing review for Rattle
   compatibility. No use of developer results as program evidence.
-* The approved addendum copy remains byte-for-byte unchanged. Later local
-  files referring to additional gates have not been treated as approval
-  of new semantics or of MCP in the original profile.
+* At this checkpoint the initial SDK addendum alone was approved. See the later expanded decision below.
 
 ### Checkpoint at 22:51 UTC
 
@@ -86,3 +84,40 @@ This measures dependency relocation, prior to packaging.
 * The approved G7 mathematical draft is undergoing an independent review
   of historical extension, schema and signed value semantics. Separate
   application and executable evidence remains mandatory.
+
+### Checkpoint at 23:11 UTC
+
+* The owner approved the newer SDK addendum with G8 and G9, recorded
+  at `42f49d7` with [input hashes](addendum-inputs.sha256) and individual
+  [requirements](REQUIREMENTS-MATRIX.md). Retain separate P0, SDK, G7,
+  G8 and G9 outcomes. The [operation intent](reviews/intent-v1.md) at
+  `5a6e00d` is before the owner. Its [technical review](reviews/intent-technical.md)
+  identifies profile, boundary and measurement issues. Keep eligibility,
+  Voting and benchmark solutions out of measured instructions. The prior
+  owner decision still covers the original Inventory.
+* [50550329846](https://github.com/hculap/Proven/actions/runs/50550329846)
+  passed all seven Rust tests after the linker fix. In the
+  [compiler experiment](https://github.com/hculap/Proven/actions/runs/50550584193)
+  at `078ac6e43040ab4183f85c2f5946b152d1d80a09` the real compiler was
+  accepted, substitution rejected and the clean relocated external binary
+  built, passed the action audit and ran. The full recorded build took
+  496.647 s in the guest. The SDK is still in development.
+* The Rattle-only external ELF and verdict share SHA-256
+  `c81fd9cb0a5499d12c8022eab1e427517d3e00974e5ee6ce4c596818bdbb7533`.
+  See `out/input/50550584193/sdk/program/`. Replayed the complete source
+  and action check from that archive with both the Python operator and
+  [Rust implementation](../tools/proven/src/action/README.md) at `c7ee76a`.
+  Current scope is a single crate that uses std. A separate library graph
+  and actual project dependencies still require checks.
+* [General dispatch](../framework/GENERALITY.md) at `88d5cd0` passed a
+  developer AnTT recheck without cache, 462 declarations and zero holes.
+  Controls and a distinct importer were reviewed. Application binding
+  and all G7 executable checks remain open. Mathematical work on AIV
+  acceptance and distribution preparation are separate.
+* The developer diagnostics adapter and trusted recheck controller at
+  `1ee7091` and `e38db36` are waiting for M0. Local parser and archive
+  self-tests passed. No emulation counts as native acceptance. Hold full
+  compiler-dependent work until qualification. Recheck the second compiler,
+  M0 pairings and actual failed goal as the jobs finish. If successful,
+  capture the library and run the independent application-free warm check
+  before using any development cache. Continue B04 through B06.
