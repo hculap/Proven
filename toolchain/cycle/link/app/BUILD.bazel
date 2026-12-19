@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+
+rattle_binary(
+    name = "probe_app",
+    deps = ["@rattle//library/std", "//runtime"],
+)
+
+rattle_test(name = "probe_app_test", crate = ":probe_app", size = "small")

@@ -1,0 +1,19 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn round_trip(n: u32) -> u32
+    ensures unchanged { result ≡ n }
+{
+    runtime::echo(n)
+}
+
+#[total]
+fn main() -> u8 {
+    if round_trip(1) == 1 { 0 } else { 1 }
+}
+
+#[test]
+fn right_crate() {
+    assert!(round_trip(0) == 0);
+    assert!(round_trip(1) == 1);
+}

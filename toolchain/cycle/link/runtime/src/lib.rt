@@ -1,0 +1,11 @@
+#[total]
+pub fn echo(n: u32) -> u32
+    ensures unchanged { result ≡ n }
+{
+    n
+}
+
+#[test]
+fn at_zero() {
+    assert!(echo(0) == 0);
+}

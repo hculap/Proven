@@ -47,6 +47,9 @@ PY
   inventory)
     python3 -IB "$repo/toolchain/m1/verify.py"
     ;;
+  link)
+    python3 -IB "$repo/toolchain/cycle/link/observe.py"
+    ;;
   dev)
     (cd external && bash "$repo/toolchain/dev-rattle-pack.sh" "$work/program.dev.tar.gz") | tee evidence/pack.log
     sha256sum program.dev.tar.gz > evidence/dev.sha256
