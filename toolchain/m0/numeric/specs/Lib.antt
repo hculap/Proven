@@ -1,0 +1,6 @@
+from Prim.Native.Nat use ℕ, ◌≤◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+abbrev pub Maximum : ℕ → ℕ → ℕ → Type 0
+Maximum x y z = (x ≤ z) × (y ≤ z) × ((z ≡ x) ⊎ (z ≡ y))

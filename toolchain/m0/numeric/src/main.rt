@@ -1,0 +1,16 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn larger(x: u8, y: u8) -> u8
+    ensures maximum { specs.Maximum x y result }
+{
+    if x < y {
+        return y;
+    }
+    x
+}
+
+#[total]
+fn main() -> u8 {
+    if larger(1, 2) == 2 { 0 } else { 1 }
+}

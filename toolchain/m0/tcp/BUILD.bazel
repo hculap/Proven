@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "tcp_probe",
+    srcs = ["src/main.rt", "src/probe.txt"],
+    deps = ["@rattle//library/std"],
+)

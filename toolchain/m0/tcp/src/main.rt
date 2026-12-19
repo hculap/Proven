@@ -1,0 +1,36 @@
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+use std::io::{self, ErrorKind, Read, Write};
+use std::net::TcpListener;
+use std::time::Duration;
+
+#[unconfined]
+fn main() -> io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:0")?;
+    println!("{}", listener.local_addr()?);
+    for index in 0..4 {
+        let (mut client, _) = listener.accept()?;
+        client.set_read_timeout(Some(Duration::from_millis(500)))?;
+        client.set_write_timeout(Some(Duration::from_secs(2)))?;
+        let mut byte = [0u8; 1];
+        if index == 2 {
+            match client.read(&mut byte) {
+                Err(e) if e.kind() == ErrorKind::WouldBlock => println!("idle timeout"),
+                _ => panic!("unexpected read"),
+            }
+            continue;
+        }
+        client.read_exact(&mut byte)?;
+        assert_eq!(byte[0], b'p');
+        client.read_exact(&mut byte)?;
+        assert_eq!(byte[0], b'q');
+        let mut rest = include_str!("probe.txt").as_bytes();
+        while !rest.is_empty() {
+            let count = client.write(&rest[..rest.len().min(3)])?;
+            assert!(count > 0);
+            rest = &rest[count..];
+        }
+    }
+    Ok(())
+}
