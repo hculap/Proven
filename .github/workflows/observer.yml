@@ -1,0 +1,29 @@
+name: SDK launch observation preflight
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - '.github/workflows/observer.yml'
+      - 'tests/sdk/observer/**'
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Observe only reviewed fixtures in a private namespace
+        run: |
+          mkdir -p out/build/evidence
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" > out/build/evidence/runner.txt
+          bash tests/sdk/observer/preflight.sh "$GITHUB_WORKSPACE/out/build/evidence/sdk-observer"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: observer-preflight-${{ github.run_attempt }}
+          path: out/build/evidence/
+          if-no-files-found: error
