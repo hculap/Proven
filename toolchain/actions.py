@@ -697,7 +697,7 @@ def execution(plan, log, sources, compiler_sha):
     }
 
 
-def events(log, target, *, disk_cache=None):
+def events(log, target, *, disk_cache=None, original_log=None):
     canonical = []
     finishes = []
     starts = []
@@ -742,9 +742,10 @@ def events(log, target, *, disk_cache=None):
     )
     require(set(options["run_validations"]) <= {"1", "true"}, "validation disabled")
     require(start["buildToolVersion"] == "9.3.1", "unexpected Bazel release")
+    recorded = log if original_log is None else original_log
     require(
-        options["execution_log_json_file"] == [str(log.with_name("spawns.json"))]
-        and options["build_event_json_file"] == [str(log)],
+        options["execution_log_json_file"] == [str(recorded.with_name("spawns.json"))]
+        and options["build_event_json_file"] == [str(recorded)],
         "cross-run log path",
     )
     return {
@@ -757,23 +758,52 @@ def events(log, target, *, disk_cache=None):
     }
 
 
-def audit(root, bundle, target, compiler_sha):
+def audit(root, bundle, target, compiler_sha, *, original=None):
+    """Reconcile a live workspace, or an archive with independently pinned worker paths."""
     require((bundle / "build.exit").read_text().strip() == "0", "Bazel did not exit 0")
-    result = events(bundle / "events.jsonl", target)
+    original_root, original_bundle = (
+        (root.resolve(), bundle.resolve()) if original is None else original
+    )
+    result = events(
+        bundle / "events.jsonl", target, original_log=original_bundle / "events.jsonl"
+    )
 
     def read(name):
         return json.loads((bundle / name).read_bytes())
 
     command = read("build.command.json")
-    argv = command["argv"]
+    probe = read("analysis.command.json")
     require(
-        command["cwd"] == result["workspace"] == str(root.resolve()),
+        command["cwd"] == probe["cwd"] == result["workspace"] == str(original_root),
         "different execution workspace",
     )
+    bazel = ["bazel", "--nosystem_rc", "--nohome_rc", "--batch"]
+    locked = ["--define", "checked=off", "--lockfile_mode=error", "--jobs=4"]
     require(
-        [v for v in argv if v.startswith("--invocation_id=")]
-        == ["--invocation_id=" + result["invocationId"]],
+        command["argv"]
+        == [
+            *bazel,
+            "build",
+            *locked,
+            "--invocation_id=" + result["invocationId"],
+            "--execution_log_json_file=" + str(original_bundle / "spawns.json"),
+            "--build_event_json_file=" + str(original_bundle / "events.jsonl"),
+            target,
+        ],
         "different Bazel invocation",
+    )
+    require(
+        probe["argv"]
+        == [
+            *bazel,
+            "aquery",
+            *locked,
+            "--include_commandline",
+            "--include_param_files",
+            "--output=jsonproto",
+            "deps(" + target + ")",
+        ],
+        "different graph invocation",
     )
     metrics = read("build.metrics.json")
     require(
@@ -786,6 +816,8 @@ def audit(root, bundle, target, compiler_sha):
     require(
         analysis["exitCode"] == 0
         and not analysis["timeout"]
+        and analysis["logSha256"] == sha(bundle / "analysis.log")
+        and (bundle / "analysis.exit").read_text().strip() == "0"
         and analysis["stdoutSha256"] == sha(bundle / "aquery.json"),
         "unbound analysis graph",
     )

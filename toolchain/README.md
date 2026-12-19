@@ -173,3 +173,41 @@ step and ties consumed artifacts to those producers. The digest of a
 `.rtb` checks the optimizer input. The verdict compiles the proved MIR.
 An exported development cache is sealed after B01, outside the later
 guest, and identified separately from the evidence archive.
+
+## Rechecking a qualification and using its development cache
+
+The [capture tool](m0/library.py) imports only a successful run of the
+reviewed M0 workflow at the specified commit. Supply the numeric Actions
+run ID, not its sequence number. It verifies the Actions digest, checks
+every extracted byte against the measured manifest and replays the
+external program, socket probe and positive numerical action audits.
+The replay keeps the original runner paths for the recorded commands
+and uses the pristine inputs on the reviewing machine. It never runs
+a downloaded executable. Interpretation of the negative goals is a
+separate acceptance step.
+
+```bash
+python3 -IB toolchain/m0/library.py capture "$M0_RUN_ID" "$M0_SHA" \
+    "out/input/$M0_RUN_ID" > "out/input/$M0_RUN_ID.library.json"
+```
+
+Retain the archive, the extracted `review/evidence/` and the controller
+logs. After reviewing the results including the actual B03 failure and
+positive control, pin the accepted record as `toolchain/library.lock.json`
+outside application changes. Only the operator can authenticate or
+replace the pin. The controller can then download a private copy for
+a fresh worker.
+
+```bash
+python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+```
+
+In that worker's offline phase, give [warm.py](m0/warm.py) an already
+resolved external module, the authenticated `ready/library-cache`
+directory, trusted lock and a new log path. This step requests only
+the two upstream targets. It checks every active proof product against
+the original fresh build, classifies disk hits as reuse, and records the
+source receipt. Following application builds must omit the disk cache and
+supply their own actual theorem, validation, verdict and publish actions.
+T14 still requires a clean independent reproduction. A missing, changed
+or expired cache is never evidence.
