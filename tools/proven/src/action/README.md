@@ -1,10 +1,10 @@
 # Rattle action audit
 
 This Rust module checks evidence from the pinned Bazel 9.3.1 build of a single
-ordinary Rattle binary. It neither runs the compiler nor interprets AnTT proof
-errors. Keep trust review, source immutability, tool and library authentication,
-failure classification, publication permissions and launch checks in the
-controller. Never accept a planned graph as a proof.
+ordinary Rattle binary. It inspects retained build evidence without running
+the compiler. Keep trust review, source immutability, tool and library
+authentication, final mutation decisions, publication permissions and launch
+checks in the controller. Never accept a planned graph as a proof.
 
 ## Integration
 
@@ -45,6 +45,56 @@ controller. Never accept a planned graph as a proof.
    checks must connect the application contract, generated dispatch and
    actual running process to the build. An audit failure cannot be interpreted
    as a semantic mutation kill.
+
+## Failed builds
+
+Call `audit_failure(root, bundle, &expected, original)` for a failed warm
+build in an isolated mutation workspace. The path arguments match `audit`.
+Use an externally trusted `FailureExpectation` containing the target,
+compiler digest, operation and property IDs, baseline SHA-256 map re-keyed
+to the mutation workspace, and cold library receipt. `FailureLibrary` takes
+`logic.json`, `logic-sources.json` and `proof-products.json`. The caller
+supplies immutable receipts and authenticates them against the cold run.
+
+`PlannedEdit` holds the workspace path, one-based line and exact original
+and replacement lines including indentation, excluding LF. The auditor
+reconstructs the unedited source and compares all baseline hashes.
+`ExpectedDiagnostic::Goal` requires the compiler function name, declaration
+line and column, clause, full goal label, goal line and exact rendered
+statement after the colon. `Syntax` uses the approved error message and
+one-based column on the edited line. Protect these inputs independently
+of the failed run. Never infer them from the log under assessment.
+
+The auditor requires a successful analysis, build failure, complete BEP
+events and exactly the body, validation theorem and program theorem spawns.
+It binds their inputs, outputs, failure events and diagnostics to the
+measured process. A semantic rejection requires successful body and
+validation steps, then the designated program theorem failure. The three
+actions may run concurrently. No failed build may publish a program.
+
+| Result | Controller treatment |
+| --- | --- |
+| `Ok` with `FailureClass::Eligible` | Check the independent witness, trusted claim mapping, exact diff and successful unchanged control before considering KILLED. |
+| `Ok` with `FailureClass::Invalid` | Record the calibrated syntax refusal as INVALID. Never count it as a semantic detection. |
+| `Err` | Record ERROR and preserve all raw evidence. Unknown diagnostics, malformed records, limits, missing logs, timeouts and ambiguous causes receive no detection credit. |
+
+A successful mutant goes through `audit` and the controller's SURVIVED
+decision. An independently identified proof record shape error needs a
+specific INVALID mapping before use. The M0 grammar only recognizes the
+calibrated source syntax error and the failed tactic goal form.
+Seal the serialized rejection, original expectations, library and compiler
+receipts, timestamps, logs, invocation and protected mutation plan together.
+
+Replay the authenticated M0 archive with the command below. The test
+verifies `checksums.txt` against `toolchain/library.lock.json`, then copies
+the required bytes into private scratch directories. It checks the positive
+and unchanged controls against their original bindings, both rejection
+classes and altered copies of real logs, commands and input records.
+
+```bash
+out/input/rust/dev cargo test --offline --locked --lib action::failure::tests \
+  -- --ignored --nocapture --test-threads=2
+```
 
 ## Offline controls
 

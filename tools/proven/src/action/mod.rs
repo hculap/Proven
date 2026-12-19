@@ -15,11 +15,16 @@
 
 mod archive;
 mod execution;
+mod failure;
 mod graph;
 mod plan;
 
 pub use archive::{Binding, Invocation, audit};
 pub use execution::{Executed, Execution, Metrics, Projection};
+pub use failure::{
+    ExpectedDiagnostic, FailureAction, FailureClass, FailureExpectation, FailureLibrary,
+    PlannedEdit, Rejection, audit_failure,
+};
 pub use graph::Action;
 pub use plan::Plan;
 

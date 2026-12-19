@@ -150,6 +150,8 @@ struct Start {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Finish {
+    // Bazel omits false proto3 bool fields on failed builds.
+    #[serde(default)]
     overall_success: bool,
     exit_code: Status,
     finish_time: String,
@@ -236,7 +238,27 @@ struct Configuration {
 
 #[derive(Deserialize)]
 struct Completed {
+    #[serde(default)]
     success: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Outcome {
+    Success,
+    Failure,
+}
+
+impl Outcome {
+    fn code(self) -> i32 {
+        i32::from(self == Self::Failure)
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Success => "SUCCESS",
+            Self::Failure => "BUILD_FAILURE",
+        }
+    }
 }
 
 fn path_text(path: &Path) -> io::Result<&str> {
@@ -327,7 +349,7 @@ fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::R
     Ok(())
 }
 
-fn events(path: &Path, plan: &Plan, original: &Path) -> io::Result<Invocation> {
+fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Result<Invocation> {
     let (mut begin, mut end, mut command) = (None, None, None);
     let mut complete = false;
     let mut last = false;
@@ -376,7 +398,9 @@ fn events(path: &Path, plan: &Plan, original: &Path) -> io::Result<Invocation> {
                 !complete
                     && begin.is_some()
                     && target.configuration.id == plan.checksum
-                    && event.completed.is_some_and(|c| c.success),
+                    && event
+                        .completed
+                        .is_some_and(|c| c.success == (outcome == Outcome::Success)),
                 "failed, duplicate or wrong target completion",
             )?;
             complete = true;
@@ -386,8 +410,10 @@ fn events(path: &Path, plan: &Plan, original: &Path) -> io::Result<Invocation> {
     let start = begin.ok_or_else(|| bad("missing Bazel invocation"))?;
     let finish = end.ok_or_else(|| bad("missing Bazel completion"))?;
     check(
-        finish.overall_success && finish.exit_code.name == "SUCCESS" && finish.exit_code.code == 0,
-        "build failed",
+        finish.overall_success == (outcome == Outcome::Success)
+            && finish.exit_code.name == outcome.name()
+            && finish.exit_code.code == outcome.code(),
+        "unexpected build outcome",
     )?;
     check(
         start.command == "build"
@@ -441,6 +467,7 @@ fn measured(
     kind: &str,
     workspace: &str,
     expected: &[String],
+    outcome: Outcome,
 ) -> io::Result<Measurement> {
     let mut code = String::new();
     direct_file(&bundle.join(format!("{kind}.exit")))?.read_to_string(&mut code)?;
@@ -456,8 +483,8 @@ fn measured(
         None
     };
     check(
-        code.trim() == "0"
-            && result.exit_code == 0
+        code.trim() == outcome.code().to_string()
+            && result.exit_code == outcome.code()
             && !result.timeout
             && result.log_sha256 == logs[&format!("{kind}.log")]
             && result.stdout_sha256.as_ref() == stdout,
@@ -498,17 +525,23 @@ const LOGS: [&str; 11] = [
     "build.metrics.json",
 ];
 
-/// Reconstruct the binding from the immutable source root and build bundle.
-/// For live checks use `None`. For an archived run the operator supplies the
-/// original absolute worker workspace and bundle paths from an independent
-/// receipt. Never infer these from the command records under review.
-pub fn audit(
+pub(super) struct Build {
+    pub plan: Plan,
+    pub invocation: Invocation,
+    pub sources: Digests,
+    pub logs: Digests,
+}
+
+/// Validate exactly the same configuration, process, timestamps and sources
+/// for a successful verdict and for an expected failed mutation build.
+pub(super) fn build(
     root: &Path,
     bundle: &Path,
     target: &str,
     compiler_sha256: &str,
     original: Option<(&Path, &Path)>,
-) -> io::Result<Binding> {
+    outcome: Outcome,
+) -> io::Result<Build> {
     check(is_digest(compiler_sha256), "untrusted compiler digest")?;
     check(
         bundle.symlink_metadata()?.is_dir(),
@@ -523,7 +556,7 @@ pub fn audit(
         logs.insert(name.to_owned(), file_digest(&bundle.join(name))?);
     }
     let plan = Plan::parse(&std::fs::read(bundle.join("aquery.json"))?, target)?;
-    let invocation = events(&bundle.join("events.jsonl"), &plan, &folder)?;
+    let invocation = events(&bundle.join("events.jsonl"), &plan, &folder, outcome)?;
     check(
         invocation.workspace == path_text(&workspace)?,
         "different execution workspace",
@@ -566,8 +599,22 @@ pub fn audit(
         ),
         target.to_owned(),
     ]);
-    let analysis = measured(bundle, &logs, "analysis", &invocation.workspace, &query)?;
-    let process = measured(bundle, &logs, "build", &invocation.workspace, &build)?;
+    let analysis = measured(
+        bundle,
+        &logs,
+        "analysis",
+        &invocation.workspace,
+        &query,
+        Outcome::Success,
+    )?;
+    let process = measured(
+        bundle,
+        &logs,
+        "build",
+        &invocation.workspace,
+        &build,
+        outcome,
+    )?;
     let lower = utc(&invocation.start)?;
     let upper = utc(&invocation.finish)?;
     check(
@@ -581,6 +628,40 @@ pub fn audit(
     let sources = plan.sources(root)?;
     let manifest = source_manifest(&bundle.join("sources.json"))?;
     check(manifest == sources, "source manifest changed")?;
+    Ok(Build {
+        plan,
+        invocation,
+        sources,
+        logs,
+    })
+}
+
+/// Reconstruct the binding from the immutable source root and build bundle.
+/// For live checks use `None`. For an archived run the operator supplies the
+/// original absolute worker workspace and bundle paths from an independent
+/// receipt. Never infer these from the command records under review.
+pub fn audit(
+    root: &Path,
+    bundle: &Path,
+    target: &str,
+    compiler_sha256: &str,
+    original: Option<(&Path, &Path)>,
+) -> io::Result<Binding> {
+    let Build {
+        plan,
+        invocation,
+        sources,
+        logs,
+    } = build(
+        root,
+        bundle,
+        target,
+        compiler_sha256,
+        original,
+        Outcome::Success,
+    )?;
+    let lower = utc(&invocation.start)?;
+    let upper = utc(&invocation.finish)?;
     let execution = plan.execution(&bundle.join("spawns.json"), &sources, compiler_sha256)?;
     for item in &execution.executed {
         let start = utc(&item.metrics.start_time)?;

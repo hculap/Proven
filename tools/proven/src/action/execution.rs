@@ -189,7 +189,7 @@ fn checked_files(files: Vec<FileRow>, declared: &BTreeMap<String, bool>) -> io::
     Ok(result)
 }
 
-fn check_spawn(node: &Action, spawn: &Spawn, compiler: &str) -> io::Result<[u32; 7]> {
+fn check_spawn(node: &Action, spawn: &Spawn, compiler: &str, failed: bool) -> io::Result<[u32; 7]> {
     let output = &node.primary;
     check(
         node.mnemonic == spawn.mnemonic
@@ -201,8 +201,8 @@ fn check_spawn(node: &Action, spawn: &Spawn, compiler: &str) -> io::Result<[u32;
     graph::environment(&spawn.environment_variables, &node.mnemonic)?;
     check(
         !spawn.cache_hit
-            && spawn.exit_code == 0
-            && spawn.status.is_empty()
+            && spawn.exit_code == i32::from(failed)
+            && spawn.status == if failed { "NON_ZERO_EXIT" } else { "" }
             && matches!(
                 spawn.runner.as_str(),
                 "processwrapper-sandbox" | "linux-sandbox" | "local" | "standalone"
@@ -285,7 +285,7 @@ impl Plan {
                 .iter()
                 .find_map(|p| self.actions.get(p))
                 .ok_or_else(|| bad(format!("unplanned Rattle execution {}", spawn.mnemonic)))?;
-            let instant = check_spawn(node, &spawn, compiler_sha256)?;
+            let instant = check_spawn(node, &spawn, compiler_sha256, false)?;
             let out = &node.primary;
             check(seen.insert(out), format!("multiple executions of {out}"))?;
             if !protected.contains(out) {
@@ -395,4 +395,127 @@ impl Plan {
             published_sha256,
         })
     }
+}
+
+/// Resolve every rejected-build input against an approved snapshot, compiler,
+/// library product or a checked logic tree. No verdict is expected here.
+fn rejected_inputs(
+    node: &Action,
+    recorded: &Digests,
+    sources: &Digests,
+    expected: &super::FailureExpectation<'_>,
+) -> io::Result<()> {
+    let checked = flags(&node.arguments, "--checked-logic").next();
+    if let Some(tree) = checked {
+        let mut logic = BTreeMap::new();
+        let mut external_sources = BTreeMap::new();
+        project(&mut logic, tree, recorded, |p| under(p, tree))?;
+        project(&mut external_sources, tree, recorded, |p| {
+            p.starts_with("external/")
+        })?;
+        check(
+            logic.get(tree) == expected.library.logic.get(tree)
+                && external_sources.get(tree) == expected.library.sources.get(tree),
+            "different checked logic or sources",
+        )?;
+    }
+    for (path, hash) in recorded {
+        let approved = if path == COMPILER {
+            Some(expected.compiler_sha256)
+        } else if let Some(source) = sources.get(path) {
+            Some(source.as_str())
+        } else if checked.is_some_and(|tree| under(path, tree) || path.starts_with("external/")) {
+            continue;
+        } else {
+            expected.library.products.get(path).map(String::as_str)
+        };
+        check(
+            approved == Some(hash),
+            format!("unbound rejection input {path}"),
+        )?;
+    }
+    Ok(())
+}
+
+/// A warm mutation build executes exactly the body and both theorem actions.
+/// The failing program theorem may write incidental cache entries. It must
+/// not produce its declared primary output, a verdict or a publication.
+pub(super) fn rejected(
+    plan: &Plan,
+    bundle: &Path,
+    sources: &Digests,
+    expected: &super::FailureExpectation<'_>,
+    invocation: &super::Invocation,
+) -> io::Result<Vec<super::FailureAction>> {
+    use super::{ExpectedDiagnostic, FailureAction, archive::utc};
+    let [theorem, _, _, validation, bodies] = plan.program();
+    let syntax = matches!(expected.diagnostic, ExpectedDiagnostic::Syntax { .. });
+    let mut remaining = BTreeMap::from([
+        (&theorem.primary, (theorem, true)),
+        (&validation.primary, (validation, syntax)),
+        (&bodies.primary, (bodies, syntax)),
+    ]);
+    let mut actions = Vec::new();
+    let lower = utc(&invocation.start)?;
+    let upper = utc(&invocation.finish)?;
+    let stream = serde_json::Deserializer::from_reader(BufReader::new(direct_file(
+        &bundle.join("spawns.json"),
+    )?))
+    .into_iter::<Spawn>();
+    for row in stream {
+        let mut spawn = row?;
+        spawn.listed_outputs.sort();
+        let (node, failed) = spawn
+            .listed_outputs
+            .iter()
+            .find_map(|p| remaining.remove(p))
+            .ok_or_else(|| bad("unexpected or repeated failed-build action"))?;
+        let instant = check_spawn(node, &spawn, expected.compiler_sha256, failed)?;
+        check(
+            lower <= instant && instant <= upper,
+            "execution outside rejected invocation",
+        )?;
+        check(
+            matches!(
+                spawn.runner.as_str(),
+                "processwrapper-sandbox" | "linux-sandbox"
+            ),
+            "unsandboxed failed action",
+        )?;
+        let inputs = checked_files(spawn.inputs, &node.inputs)?;
+        rejected_inputs(node, &inputs, sources, expected)?;
+        let outputs = if failed {
+            let cache = node
+                .outputs
+                .iter()
+                .filter(|(_, tree)| **tree)
+                .map(|(p, t)| (p.clone(), *t))
+                .collect::<BTreeMap<_, _>>();
+            let observed = checked_files(spawn.actual_outputs, &cache)?;
+            check(
+                !observed
+                    .keys()
+                    .any(|k| cache.contains_key(k) || k.ends_with(".verdict.axioms")),
+                "invalid partial output",
+            )?;
+            observed
+        } else {
+            checked_files(spawn.actual_outputs, &node.outputs)?
+        };
+        actions.push(FailureAction {
+            action_key: node.key.clone(),
+            target: node.owner.clone(),
+            mnemonic: node.mnemonic.clone(),
+            output: node.primary.clone(),
+            input_count: inputs.len(),
+            inputs_sha256: hash_json(&inputs)?,
+            outputs,
+            runner: spawn.runner,
+            exit_code: spawn.exit_code,
+            metrics: spawn.metrics.ok_or_else(|| bad("missing metrics"))?,
+        });
+    }
+    check(remaining.is_empty(), "incomplete rejected-build actions")?;
+    actions.sort_by(|a, b| a.output.cmp(&b.output));
+    Ok(actions)
 }
