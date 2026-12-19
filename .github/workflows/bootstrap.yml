@@ -1,0 +1,30 @@
+name: Build pinned Rattle from AnTT
+on:
+  push:
+    branches: [ci/proven-m0, ci/proven-repeat]
+    paths:
+      - 'toolchain/*.sh'
+      - 'toolchain/*.env'
+      - 'toolchain/upstream.sha256'
+      - '.github/workflows/bootstrap*.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    uses: ./.github/workflows/bootstrap-part.yml
+    with:
+      phase: first
+  continuation:
+    needs: reference
+    uses: ./.github/workflows/bootstrap-part.yml
+    with:
+      phase: resume
+      previous: first
+      sha256: ${{ needs.reference.outputs.sha256 }}
+  compiler:
+    needs: continuation
+    uses: ./.github/workflows/bootstrap-part.yml
+    with:
+      phase: finish
+      previous: resume
+      sha256: ${{ needs.continuation.outputs.sha256 }}

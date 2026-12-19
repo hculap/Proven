@@ -1,0 +1,76 @@
+name: Isolated compiler step
+on:
+  workflow_call:
+    inputs:
+      phase:
+        type: string
+        required: true
+      previous:
+        type: string
+        default: ''
+      sha256:
+        type: string
+        default: ''
+    outputs:
+      sha256:
+        description: Hash of this job's handoff tar
+        value: ${{ jobs.build.outputs.sha256 }}
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 359
+    outputs:
+      sha256: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: inputs.previous != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: handoff-${{ inputs.previous }}
+          path: out
+      - name: Checkpoint and build
+        env:
+          PHASE: ${{ inputs.phase }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          case "$PHASE" in
+            first) test ! -e out/handoff.tar ;;
+            resume|finish)
+              [[ $EXPECTED =~ ^[0-9a-f]{64}$ ]]
+              echo "$EXPECTED  out/handoff.tar" | sha256sum --check --strict
+              mkdir out/incoming
+              tar -C out/incoming -xf out/handoff.tar
+              ;;
+            *) exit 2 ;;
+          esac
+          if [[ $PHASE == resume && -f out/incoming/bootstrap ]]; then
+            mkdir -p out/build/evidence
+            mv out/incoming out/build/handoff
+            echo "Stage 1 finished in the first job" > out/build/evidence/continuation.log
+          else
+            toolchain/runner.sh "$PHASE"
+          fi
+      - name: Bind checkpoint
+        id: pack
+        run: |
+          tar -C out/build/handoff -cf out/handoff.tar .
+          sha256sum out/handoff.tar | tee out/build/evidence/handoff.sha256
+          echo "digest=$(cut -d' ' -f1 out/build/evidence/handoff.sha256)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: handoff-${{ inputs.phase }}
+          path: out/handoff.tar
+          if-no-files-found: error
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ inputs.phase }}-${{ github.run_attempt }}
+          path: out/build/evidence/
+          if-no-files-found: error
