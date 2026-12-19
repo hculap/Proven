@@ -55,10 +55,26 @@ def digest(path):
 
 
 def sandbox(args, mounts=(), *, timeout=180, start_qemu_only=False):
-    # One QEMU process with a shared address space. Restrict its whole
-    # thread group using affinity and RLIMIT_AS, without a service.
+    # AnTT reserves large virtual arenas. Limit actual memory for theorem
+    # trials, retaining the tighter address-space cap for frontend checks.
+    trial = bool(args) and args[0] == "theorem"
+    env = {"PATH": "/usr/bin:/bin"}
+    scope = []
+    if trial:
+        env["XDG_RUNTIME_DIR"] = f"/run/user/{os.getuid()}"
+        scope = [
+            "/usr/bin/systemd-run",
+            "--user",
+            "--scope",
+            "--quiet",
+            "--collect",
+            "--property=MemoryMax=2800M",
+            "--property=MemorySwapMax=0",
+            "--property=CPUQuota=200%",
+        ]
     cpus = ",".join(map(str, sorted(os.sched_getaffinity(0))[-2:]))
     job = [
+        *scope,
         "/usr/bin/nice",
         "-n",
         "15",
@@ -66,7 +82,7 @@ def sandbox(args, mounts=(), *, timeout=180, start_qemu_only=False):
         "--cpu-list",
         cpus,
         "/usr/bin/prlimit",
-        f"--as={2800 * MIB}",
+        *([] if trial else [f"--as={2800 * MIB}"]),
         "--core=0",
         f"--fsize={256 * MIB}",
         "--",
@@ -124,7 +140,7 @@ def sandbox(args, mounts=(), *, timeout=180, start_qemu_only=False):
     result = subprocess.run(
         job,
         stdin=subprocess.DEVNULL,
-        env={"PATH": "/usr/bin:/bin"},
+        env=env,
         timeout=timeout,
         check=False,
     )

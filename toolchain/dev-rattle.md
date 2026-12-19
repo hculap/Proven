@@ -10,6 +10,8 @@ Use the unmodified upstream checkout at `out/upstream` and the verified
 `out/input/<run>/handoff/handoff.tar` identified by
 [`compiler.lock.json`](compiler.lock.json). Use Python 3.11 or newer.
 The host requires Bubblewrap, qemu-x86_64, taskset and prlimit.
+Theorem trials also require a user systemd manager with delegated
+memory and CPU controllers.
 
 ```bash
 python3 -IB tests/evidence/test_dev_rattle.py
@@ -19,9 +21,12 @@ python3 -IB toolchain/dev-rattle.py prepare
 The tests exercise the parser with inert fixtures. Preparation checks
 the compiler digest and the upstream library inputs, then runs only
 QEMU's version query. The sandbox gets a private network namespace,
-a clean environment, at most two CPUs and a 2,800 MiB address space
-limit. Its mutable outputs stay in a private directory under
-`out/input/dev-rattle` or in its temporary filesystem.
+a clean environment and at most two CPUs. The frontend has a 2,800 MiB
+address space limit. AnTT reserves large virtual arenas, so a theorem
+trial runs inside a transient user scope with a 2,800 MiB memory limit,
+zero swap and the same CPU ceiling. No persistent service is installed.
+Mutable outputs stay in a private directory under `out/input/dev-rattle`
+or in the sandbox's temporary filesystem.
 
 ## Source and body diagnostics
 
@@ -64,3 +69,8 @@ Bazel crate name and a directory containing `src/main.rt` or `src/lib.rt`.
 The supported trial shape is the default core and std dependencies.
 Use `--tests` to include test definitions. The launcher does not run them.
 Report a resource or emulation failure separately from an open goal.
+
+Invocations share a filesystem lock. A command may wait for a previous
+one to complete. Private trial state is separated by compiler, verified
+bundle digest, resolved crate path, crate name and test mode. Use a
+stable directory per project to reuse the developer cache across edits.
