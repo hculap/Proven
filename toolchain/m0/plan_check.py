@@ -3,11 +3,12 @@
 import copy
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from actions import EvidenceError, Plan, check_run, events, file_digest, require, spawns  # noqa: E402
+from actions import EvidenceError, Plan, check_run, events, file_digest, require, spawns
 
 
 def reject(reason, call):
@@ -32,7 +33,7 @@ def main(evidence):
         print(
             label, "inputs", sources, "planned", [plan.output(n) for n in plan.program]
         )
-        reject("missing executions", lambda: execution_only(plan, evidence, sources))
+        reject("missing executions", partial(execution_only, plan, evidence, sources))
         for index, option in (
             (0, "--unproved-module"),
             (0, "--axiom"),
@@ -46,16 +47,16 @@ def main(evidence):
                 "unexpected module coverage"
                 if option == "--unproved-module"
                 else "forbidden action option",
-                lambda: Plan(altered, label),
+                partial(Plan, altered, label),
             )
         altered = copy.deepcopy(graph)
         altered["actions"][graph["actions"].index(plan.program[2])]["arguments"][4] = (
             "unrelated"
         )
-        reject("unexpected publish action", lambda: Plan(altered, label))
+        reject("unexpected publish action", partial(Plan, altered, label))
         altered = copy.deepcopy(graph)
         altered["actions"].remove(plan.validation)
-        reject("expected one " + label + ".tests", lambda: Plan(altered, label))
+        reject("expected one " + label + ".tests", partial(Plan, altered, label))
     observed = []
     for record in spawns(evidence / "hash-spawns.jsonl"):
         check_run(record)

@@ -1,0 +1,336 @@
+"""The executable parts of B01, B02 and B03. Run inside toolchain/offline.sh."""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import json
+import shutil
+import sys
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from toolchain.actions import check_run, file_digest, require, spawns
+from toolchain.build import BAZEL, LOCK, build, logging, runnable
+from toolchain.invoke import run, sha, write
+
+
+def module_files(module):
+    return {
+        f.relative_to(module).as_posix(): sha(f)
+        for f in module.rglob("*")
+        if f.is_file()
+        and not f.is_symlink()
+        and not f.relative_to(module).parts[0].startswith("bazel-")
+    }
+
+
+def success(status):
+    require(status.code == 0, f"command exited {status.code}")
+
+
+def run_binary(folder):
+    program = runnable(folder)
+    success(run(folder, folder, "execute", [program], seconds=8, env={}))
+    require(sha(program) == sha(folder / "program.verdict"), "executable replaced")
+
+
+def cat(work, folder):
+    """Follow §04.4 literally, including feeding the compiled binary through bazel run."""
+    root = work / "upstream/rattle"
+    target = "//tests/programs/cat"
+    folder.mkdir()
+    (folder / "input").write_bytes(b"hello\n")
+    success(
+        run(
+            root,
+            folder,
+            "analysis",
+            [
+                *BAZEL,
+                "aquery",
+                *LOCK,
+                "--include_commandline",
+                "--include_param_files",
+                "--output=jsonproto",
+                f"deps({target})",
+            ],
+            stdout=folder / "aquery.json",
+        )
+    )
+    success(
+        run(
+            root,
+            folder,
+            "cat",
+            [*BAZEL, "run", *LOCK, *logging(folder), target],
+            stdin=folder / "input",
+            stdout=folder / "output",
+        )
+    )
+    require(
+        (folder / "output").read_bytes() == b"hello\n",
+        "cat did not echo the exact input",
+    )
+    prefix = root / "bazel-bin/tests/programs/cat"
+    for file in ("cat", "cat.verdict"):
+        shutil.copyfile(prefix / file, folder / file)
+    digest = sha(folder / "cat")
+    require(digest == sha(folder / "cat.verdict"), "cat/verdict mismatch")
+    observed = {}
+    for spawn in spawns(folder / "spawns.json"):
+        if (
+            spawn["mnemonic"] in ("RattleTheorem", "RattleVerdict", "RattlePublish")
+            and spawn["targetLabel"] == target + ":cat"
+        ):
+            check_run(spawn)
+            output = (
+                "bazel-out/k8-fastbuild/bin/tests/programs/cat/cat"
+                + {
+                    "RattleTheorem": ".theorem",
+                    "RattleVerdict": ".verdict",
+                    "RattlePublish": "",
+                }[spawn["mnemonic"]]
+            )
+            require(spawn["mnemonic"] not in observed, "duplicate cat step")
+            observed[spawn["mnemonic"]] = file_digest(spawn["actualOutputs"], output)
+    require(
+        observed["RattleVerdict"] == observed["RattlePublish"] == digest
+        and "RattleTheorem" in observed,
+        "incomplete cat spawns",
+    )
+    write(folder / "observed.json", observed)
+
+
+def standard_library(work, folder):
+    """Populate an isolated, transportable developer cache of upstream steps alone."""
+    folder.mkdir()
+    cache = work / "library-cache"
+    require(not cache.exists(), "cache already populated")
+    targets = ["@rattle//library/std", "@rattle//bazel:checked_linux_logic"]
+    success(
+        run(
+            work / "external",
+            folder,
+            "stdlib",
+            [
+                *BAZEL,
+                "build",
+                *LOCK,
+                *logging(folder),
+                "--disk_cache=" + str(cache),
+                *targets,
+            ],
+        )
+    )
+    observed = {}
+    for event in spawns(folder / "spawns.json"):
+        if not event["mnemonic"].startswith("Rattle"):
+            continue
+        require(
+            event["targetLabel"].startswith("@@rattle+//"),
+            "foreign library cache entry",
+        )
+        require(event["mnemonic"] != "RattleTake", "precomputed proof")
+        check_run(event)
+        if event["mnemonic"] == "RattleTheorem":
+            for item in event["actualOutputs"]:
+                if item["path"].endswith(".theorem"):
+                    observed[item["path"]] = file_digest(
+                        event["actualOutputs"], item["path"]
+                    )
+    require(
+        any(k.endswith("/std.theorem") for k in observed), "no executed std theorem"
+    )
+    write(folder / "theorems.json", observed)
+
+
+def tools(work, folder, compiler):
+    cat(work, folder / "cat")
+    standard_library(work, folder / "library")
+    root = work / "external"
+    success(build(root, folder / "outside", "//:program", compiler))
+    run_binary(folder / "outside")
+    linked = json.loads((folder / "outside/binding.json").read_bytes())["verdictInputs"]
+    executed = json.loads((folder / "library/theorems.json").read_bytes())
+    for name, value in linked.items():
+        if "/external/rattle+/" in name:
+            require(executed.get(name) == value, "different dependency theorem " + name)
+
+
+def network_tests(work, folder):
+    targets = [
+        "//tests/library/net:sockets_test",
+        "//tests/programs/linux/tcp:tcp_test",
+    ]
+    success(
+        run(
+            work / "upstream/rattle",
+            folder,
+            "upstream",
+            [
+                *BAZEL,
+                "test",
+                *LOCK,
+                "--nocache_test_results",
+                "--test_output=all",
+                *logging(folder),
+                *targets,
+            ],
+        )
+    )
+    summaries = {}
+    with (folder / "events.jsonl").open() as stream:
+        for line in stream:
+            event = json.loads(line)
+            if "testSummary" in event:
+                ident = event["id"]["testSummary"]["label"]
+                summaries[ident] = event["testSummary"]
+    write(folder / "tests.json", summaries)
+    for target in targets:
+        require(summaries[target]["overallStatus"] == "PASSED", "test failed " + target)
+        require(
+            not summaries[target].get("totalNumCached"),
+            "cached upstream test " + target,
+        )
+
+
+def network_probe(work, folder, compiler):
+    bundle = folder / "tcp"
+    success(build(work / "external", bundle, "//tcp:tcp_probe", compiler))
+    program = runnable(bundle)
+    success(
+        run(
+            work,
+            folder,
+            "client",
+            [
+                sys.executable,
+                "-IB",
+                HERE / "tcp_client.py",
+                program,
+                sha(program),
+                bundle,
+            ],
+            seconds=30,
+            stdout=folder / "transcript.jsonl",
+        )
+    )
+
+
+def copies(module, folder):
+    expected = module_files(module / "numeric")
+    files = {"faulty": "return x;", "syntax": "return ; ]", "repeat": "return y;"}
+    for name, replacement in files.items():
+        dst = module / name
+        shutil.copytree(module / "numeric", dst)
+        path = dst / "src/main.rt"
+        original = path.read_text()
+        require(original.count("return y;") == 1, "ambiguous probe edit")
+        new = original.replace("return y;", replacement)
+        path.write_text(new)
+        (folder / f"{name}.diff").write_text(
+            "".join(
+                difflib.unified_diff(
+                    original.splitlines(True),
+                    new.splitlines(True),
+                    "numeric/src/main.rt",
+                    name + "/src/main.rt",
+                )
+            )
+        )
+        observed = module_files(dst)
+        require(set(observed) == set(expected), "changed file set")
+        require(
+            [k for k in expected if expected[k] != observed[k]]
+            == ([] if name == "repeat" else ["src/main.rt"]),
+            "wrong probe change",
+        )
+        shutil.copytree(dst, folder / (name + "-input"))
+
+
+def proof(work, folder, compiler):
+    root = work / "external"
+    copies(root, folder)
+    success(build(root, folder / "positive", "//numeric:proof_probe", compiler))
+    run_binary(folder / "positive")
+    results = {}
+    for name in ("faulty", "syntax", "repeat"):
+        status = build(root, folder / name, f"//{name}:proof_probe", compiler)
+        results[name] = status.code
+    write(folder / "exits.json", results)
+    require(results["repeat"] == 0, "unchanged control failed")
+    run_binary(folder / "repeat")
+    for name in ("faulty", "syntax"):
+        require(results[name] == 1, f"expected Bazel build failure for {name}")
+    # Deliberately interrupt a fresh Bazel invocation. It does not get to
+    # run a binary and receives no credit as a rejected semantic change.
+    status = run(
+        root,
+        folder,
+        "interrupted",
+        [*BAZEL, "build", *LOCK, "//numeric:proof_probe"],
+        seconds=0.05,
+    )
+    require(status.timed_out, "timeout control did not time out")
+    for name in ("cold", "warm"):
+        success(
+            run(
+                root,
+                folder,
+                name,
+                [
+                    *BAZEL,
+                    "run",
+                    *LOCK,
+                    "//numeric:proof_probe.dev",
+                    "--",
+                    "--only",
+                    "larger",
+                ],
+            )
+        )
+    # Attribution requires reading the real faulty and syntax logs. This
+    # experiment emits observations only, never automatic goal acceptance.
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "phase", choices=["tools", "network-tests", "network-probe", "proof"]
+    )
+    parser.add_argument("compiler_sha")
+    args = parser.parse_args()
+    work = Path.cwd()
+    folder = work / "evidence" / args.phase
+    folder.mkdir(exist_ok=False)
+    compiler = work / "upstream/rattle/build/rattle"
+    require(
+        not compiler.is_symlink() and sha(compiler) == args.compiler_sha,
+        "untrusted compiler",
+    )
+    if args.phase != "tools":
+        require(
+            (work / "evidence/tools/status").read_text() == "PASS\n", "B01 incomplete"
+        )
+    try:
+        if args.phase == "tools":
+            tools(work, folder, args.compiler_sha)
+        elif args.phase == "network-tests":
+            network_tests(work, folder)
+        elif args.phase == "network-probe":
+            network_probe(work, folder, args.compiler_sha)
+        else:
+            proof(work, folder, args.compiler_sha)
+        require(sha(compiler) == args.compiler_sha, "compiler changed")
+    except Exception:
+        (folder / "exception.log").write_text(traceback.format_exc())
+        (folder / "status").write_text("ERROR\n")
+        raise
+    (folder / "status").write_text("OBSERVED\n" if args.phase == "proof" else "PASS\n")
+
+
+if __name__ == "__main__":
+    main()
