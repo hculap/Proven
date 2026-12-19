@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 from collections import defaultdict
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 
@@ -455,7 +456,13 @@ def events(log, target):
     )
     require(set(options["run_validations"]) <= {"1", "true"}, "validation disabled")
     require(start["buildToolVersion"] == "9.3.1", "unexpected Bazel release")
+    require(
+        options["execution_log_json_file"] == [str(log.with_name("spawns.json"))]
+        and options["build_event_json_file"] == [str(log)],
+        "cross-run log path",
+    )
     return {
+        "workspace": start["workspaceDirectory"],
         "invocationId": start["uuid"],
         "bazel": start["buildToolVersion"],
         "start": start["startTime"],
@@ -467,9 +474,58 @@ def events(log, target):
 def audit(root, bundle, target, compiler_sha):
     require((bundle / "build.exit").read_text().strip() == "0", "Bazel did not exit 0")
     result = events(bundle / "events.jsonl", target)
-    plan = Plan(json.loads((bundle / "aquery.json").read_bytes()), target)
+
+    def read(name):
+        return json.loads((bundle / name).read_bytes())
+
+    command = read("build.command.json")
+    argv = command["argv"]
+    require(
+        command["cwd"] == result["workspace"] == str(root.resolve()),
+        "different execution workspace",
+    )
+    require(
+        [v for v in argv if v.startswith("--invocation_id=")]
+        == ["--invocation_id=" + result["invocationId"]],
+        "different Bazel invocation",
+    )
+    metrics = read("build.metrics.json")
+    require(
+        metrics["exitCode"] == 0
+        and not metrics["timeout"]
+        and metrics["logSha256"] == sha(bundle / "build.log"),
+        "inconsistent process record",
+    )
+    analysis = read("analysis.metrics.json")
+    require(
+        analysis["exitCode"] == 0
+        and not analysis["timeout"]
+        and analysis["stdoutSha256"] == sha(bundle / "aquery.json"),
+        "unbound analysis graph",
+    )
+    require(
+        datetime.fromisoformat(analysis["end"])
+        <= datetime.fromisoformat(metrics["start"]),
+        "out-of-order graph",
+    )
+    plan = Plan(read("aquery.json"), target)
     sources = plan.sources(root)
     result.update(execution(plan, bundle / "spawns.json", sources, compiler_sha))
+    require(read("sources.json") == sources, "source manifest changed")
+    lower = datetime.fromisoformat(result["start"])
+    upper = datetime.fromisoformat(result["finish"])
+    require(
+        datetime.fromisoformat(metrics["start"])
+        <= lower
+        <= upper
+        <= datetime.fromisoformat(metrics["end"]),
+        "build event outside measured process lifetime",
+    )
+    for action in result["executed"]:
+        require(
+            lower <= datetime.fromisoformat(action["metrics"]["startTime"]) <= upper,
+            "execution belongs to a different invocation",
+        )
     for name in ("program.verdict", "program"):
         path = bundle / name
         require(
@@ -500,6 +556,12 @@ def audit(root, bundle, target, compiler_sha):
                     "spawns.json",
                     "build.exit",
                     "build.log",
+                    "sources.json",
+                    "analysis.log",
+                    "analysis.command.json",
+                    "analysis.metrics.json",
+                    "build.command.json",
+                    "build.metrics.json",
                 )
             },
         }

@@ -8,6 +8,9 @@ on:
       - 'toolchain/m0/notices.sh'
       - 'toolchain/m0/resolve-check.sh'
       - 'toolchain/m0/preflight.py'
+      - 'toolchain/guest.sh'
+      - 'toolchain/image.py'
+      - 'toolchain/validator.sh'
       - 'MODULE.bazel*'
       - '.bazel*'
 permissions:
@@ -30,9 +33,19 @@ jobs:
       - name: Resolve module inputs
         working-directory: out/build
         run: env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/m0/prepare.sh"
-      - name: Check offline analysis
+      - name: Prepare the locked validator
         working-directory: out/build
-        run: "$GITHUB_WORKSPACE/toolchain/offline.sh $PWD/home $GITHUB_WORKSPACE/toolchain/m0/resolve-check.sh"
+        run: |
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+      - name: Measure and exercise the offline image
+        working-directory: out/build
+        run: |
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" bash -euc '
+            python3 -IB "$1/toolchain/image.py"
+            "$1/toolchain/host.sh" > evidence/guest.host
+            "$1/toolchain/m0/resolve-check.sh"
+            "$1/toolchain/validator.sh" "$PWD" install
+          ' verify "$GITHUB_WORKSPACE"
       - name: Collect upstream component notices
         if: always() && hashFiles('out/build/home/.cargo/bin/rustup') != ''
         working-directory: out/build

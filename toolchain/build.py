@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import uuid
 from pathlib import Path
 
 from .actions import Plan, audit, require
@@ -14,6 +15,7 @@ LOCK = ["--define", "checked=off", "--lockfile_mode=error", "--jobs=4"]
 
 def logging(folder):
     return [
+        "--invocation_id=" + str(uuid.uuid4()),
         "--execution_log_json_file=" + str(folder / "spawns.json"),
         "--build_event_json_file=" + str(folder / "events.jsonl"),
     ]

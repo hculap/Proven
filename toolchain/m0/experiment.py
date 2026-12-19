@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from toolchain.actions import check_run, file_digest, require, spawns
 from toolchain.build import BAZEL, LOCK, build, logging, runnable
 from toolchain.invoke import run, sha, write
+from toolchain.m0 import receipt
 
 
 def module_files(module):
@@ -302,6 +303,8 @@ def main():
         "phase", choices=["tools", "network-tests", "network-probe", "proof"]
     )
     parser.add_argument("compiler_sha")
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--tools-receipt")
     args = parser.parse_args()
     work = Path.cwd()
     folder = work / "evidence" / args.phase
@@ -311,10 +314,21 @@ def main():
         not compiler.is_symlink() and sha(compiler) == args.compiler_sha,
         "untrusted compiler",
     )
+    require(
+        (work / "evidence/run-id").read_text().strip() == args.run_id,
+        "wrong M0 identity",
+    )
+    write(
+        folder / "identity.json",
+        {
+            "phase": args.phase,
+            "runId": args.run_id,
+            "compiler": args.compiler_sha,
+            "toolsReceipt": args.tools_receipt,
+        },
+    )
     if args.phase != "tools":
-        require(
-            (work / "evidence/tools/status").read_text() == "PASS\n", "B01 incomplete"
-        )
+        receipt.verify(work, args.run_id, args.compiler_sha, args.tools_receipt)
     try:
         if args.phase == "tools":
             tools(work, folder, args.compiler_sha)
@@ -330,6 +344,8 @@ def main():
         (folder / "status").write_text("ERROR\n")
         raise
     (folder / "status").write_text("OBSERVED\n" if args.phase == "proof" else "PASS\n")
+    if args.phase == "tools":
+        print("B01 tools receipt", receipt.seal(work, args.run_id, args.compiler_sha))
 
 
 if __name__ == "__main__":

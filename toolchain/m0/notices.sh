@@ -13,6 +13,10 @@ bash -c "$collector" "$script"
 git -C upstream diff --exit-code HEAD
 test -s upstream/rattle/build/notices/README.md
 grep -F '| serde_core | 1.0.229 |' upstream/rattle/build/notices/README.md
+# Add the project-wide terms and the mathlib credit from upstream NOTICE.
+for file in LICENSE NOTICE antt/mathlib/LICENSE antt/mathlib/NOTICE.md; do
+  install -Dm644 "upstream/$file" "upstream/rattle/build/notices/$file"
+done
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
     -C upstream/rattle/build -czf evidence/notices.tar.gz notices
 sha256sum evidence/notices.tar.gz | tee evidence/notices.sha256
