@@ -1,15 +1,19 @@
 # Proven PoC 0.1 implementation status
 
-## 19 December 2026 · M0 verified, M1 in progress
+## 19 December 2026 · M0 and M1 verified, M2 in progress
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
 
-**Native transport selected.** The most recent verified qualification is [gh-50549998132-1](https://github.com/hculap/Proven/actions/runs/50549998132) at `a8b3fe906099d090896d5edd7dcd878459be7d22`. Both clean bootstraps and M0a–c passed. The two compiler hashes match. The [ledger](REQUIREMENTS-MATRIX.md) records each executable, the negative diagnostic and original evidence. No Proven application or release gate is verified yet.
+**Native transport selected.** Both clean compiler bootstraps passed, with matching stage 1 and final compiler hashes. The most recent independently replayed proof-to-program milestone is [gh-50554364778-1](https://github.com/hculap/Proven/actions/runs/50554364778) at `fde5d63ec13358d0ff4ce4d8be118d2374dbebdd`. The [ledger](REQUIREMENTS-MATRIX.md) records the call sites, checked executable, faulty update and unchanged control. No four-route application or release gate is verified yet.
 
 ### Active jobs
 
-* Recheck [50554023089](https://github.com/hculap/Proven/actions/runs/50554023089) at `ce7f4383257cf9fe618cfccbbe157ac843ffb8c7` imports the locked cold standard library for faster isolated checks. Attempt 50553763180 failed during preparation with a missing compiler directory. The clean install now creates that directory.
-* B04 is frozen under [the owner decision](reviews/owner-decisions.md). Building a minimal domain caller and making B06 attribution reproducible. Waiting on the separate SI01 additional intent review and the approval for a paid Claude client test. Neither is needed to implement the base application.
+* All bootstrap, qualification and M1 hosted jobs are complete. [50554023089](https://github.com/hculap/Proven/actions/runs/50554023089) at `ce7f4383257cf9fe618cfccbbe157ac843ffb8c7` imported the pinned upstream cache. Its new external proof and executable match clean qualification. Attempt 50553763180 failed during preparation with a missing compiler directory, fixed by creating it on install. M1 hit only the upstream cache during initialization. The first application action group rebuilt all upstream proofs.
+* B07 starts with the approved inventory declaration, separate project policy and the general schema profile. In parallel, the checked acceptance procedure, linked action audit and developer diagnostics are in progress. Waiting for the separate SI01 additional intent review and approval for a paid Claude client test. Neither is needed to implement the base application.
+
+### Estimate after M1
+
+The M1 binary with dependencies took 445.98 s and the unchanged rebuild took 10.07 s. A rejected mutation took 9.10 s. Initial and repeated developer diagnoses took 6.35 and 5.83 s. Sampled resident memory peaked at 1,061,408 KiB across those five commands (200 ms process-group samples, possible shared-page double counting). See `out/input/50554364778/review/evidence/m1/{app/build,faulty/build,repeat/build,first,warm}.metrics.json`. The initial proof needed no repair. The separate link probe took 16.29 s with the authenticated upstream cache retained. Use those observations to budget roughly 30–120 s per small warm proof and control pair including analysis and evidence. Allow 10–30 min per fresh hosted iteration including setup and a cold upstream build. These are engineering estimates, not measured SDK latencies. Retain the PRD §13 remaining original estimate of 12–25 sequential person-days given the outstanding integration and proof obligations, with separate allowances for G7–G9 including at least 30 benchmark sessions. Bootstrap time is separate. Parallel work and agent time are not directly comparable to person-days.
 
 ### Decisions and checks
 
@@ -23,9 +27,9 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptanc
 
 ## Next checks
 
-1. Check the independent warm recheck via `python3 -IB toolchain/cycle/capture.py RUN SHA out/input/RUN` and compare the actual external program closure. Local development emulation cannot earn acceptance credit.
-2. Build the approved §09 stock program including both direct calls, confirm exact stock and the balance mutation on a hosted runner, then repeat the unchanged build. Preserve all raw logs. Hold substantial generator work until the proof and executable agree.
-3. Continue B07–B18 by dependency. Maintain separate original P0 and G7–G9 results and separate base, trial and replay records.
+1. Finish B07 canonical IR, source mapping, project-scoped contracts and closed manifest validation, then B08 validator and B09 proof-bound dispatcher. Use native hosted verdicts for the M2 caller. Keep the M1 source and detached archive pin immutable.
+2. Integrate B10–B12 with the linked runtime, run raw HTTP and OpenAPI checks against the published executable, then complete B13–B18. Keep separate original P0 and G7–G9 results and separate base, trial and replay records.
+3. For every new trial, verify the approved inputs, chain of custody and enrollment conditions before starting a fresh independent conversation. The compiler lock attestation at `7d227fe` passed isolated verification. SDK signatures and real installation still need testing.
 
 ## Approved SDK expansion
 
