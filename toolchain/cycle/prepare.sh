@@ -40,6 +40,6 @@ compiler=$(jq -er .compilerSha256 evidence/compiler.lock.json)
 [[ $compiler =~ ^[0-9a-f]{64}$ ]]
 echo "$compiler  ../incoming/rattle" | sha256sum --strict -c
 test ! -e upstream/rattle/build/rattle
-install -m 555 ../incoming/rattle upstream/rattle/build/rattle
+install -D -m 555 ../incoming/rattle upstream/rattle/build/rattle
 mv "$repo/out/stdlib/ready/library-cache" "$work/upstream-cache"
 git -C upstream diff --exit-code HEAD
