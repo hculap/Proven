@@ -21,11 +21,12 @@ on:
       - '.bazel*'
 permissions:
   contents: read
+  actions: read
 jobs:
   resolve:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -67,9 +68,22 @@ jobs:
         working-directory: out/build
         run: |
           env -i HOME="$PWD/home" PATH="$PWD/home/.cargo/bin:/usr/bin:/bin" "$GITHUB_WORKSPACE/toolchain/m0/notices.sh"
+      - name: Fetch authenticated bootstrap for supplemental M0a experiment
+        if: success() && contains(github.event.head_commit.message, '[cold-sdk]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming
+      - name: Check the real compiler, substitution control and fresh external build
+        if: success() && contains(github.event.head_commit.message, '[cold-sdk]')
+        run: |
+          toolchain/swap.sh
+          cd out/build
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/sdk/qualify.sh"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: dependency-check-${{ github.run_attempt }}
           path: out/build/evidence/
+          include-hidden-files: true
           if-no-files-found: error
