@@ -1,0 +1,248 @@
+"""Pin and fetch audited GitHub bootstrap products. No code runs from an archive.
+
+The caller supplies the reviewed Git revision independently of the run. The
+importer has two distinct uses. 'pin' is an operator step after inspection.
+'fetch' only accepts the already pinned run, artifact and content digests.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import stat
+import subprocess
+import tarfile
+import tempfile
+import zipfile
+from pathlib import Path
+
+REPO = "hculap/Proven"
+UPSTREAM = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def api(endpoint):
+    return json.loads(
+        subprocess.check_output(["gh", "api", f"repos/{REPO}/actions/{endpoint}"])
+    )
+
+
+def run_info(number, commit, workflow):
+    require(
+        type(number) is int and number > 0 and re.fullmatch("[0-9a-f]{40}", commit),
+        "invalid run or commit",
+    )
+    job = api(f"runs/{number}")
+    require(job["id"] == number and job["head_sha"] == commit, "wrong revision")
+    require(
+        job["head_repository"]["full_name"] == job["repository"]["full_name"] == REPO,
+        "foreign source",
+    )
+    require(
+        job["event"] == "push" and job["actor"]["login"] == "hculap", "untrusted event"
+    )
+    require(job["path"] == f".github/workflows/{workflow}.yml", "wrong workflow")
+    require(
+        job["status"] == "completed" and job["conclusion"] == "success",
+        "run not successful",
+    )
+    return {
+        "run": number,
+        "attempt": job["run_attempt"],
+        "commit": commit,
+        "repository": REPO,
+        "branch": job["head_branch"],
+        "workflow": job["path"],
+    }
+
+
+def lookup(number, name):
+    matches = [
+        x
+        for x in api(f"runs/{number}/artifacts?per_page=100")["artifacts"]
+        if x["name"] == name
+    ]
+    require(
+        len(matches) == 1 and not matches[0]["expired"], "missing or expired " + name
+    )
+    record = matches[0]
+    require(
+        re.fullmatch("sha256:[0-9a-f]{64}", record["digest"]), "missing artifact digest"
+    )
+    return {k: record[k] for k in ("name", "id", "digest", "size_in_bytes")}
+
+
+def download(artifact, directory):
+    directory.mkdir(exist_ok=False, parents=True)
+    artifact_id = artifact["id"]
+    require(type(artifact_id) is int and artifact_id > 0, "invalid artifact id")
+    with tempfile.TemporaryDirectory(dir=directory.parent) as temp:
+        path = Path(temp) / "bundle.zip"
+        with path.open("xb") as file:
+            subprocess.run(
+                ["gh", "api", f"repos/{REPO}/actions/artifacts/{artifact_id}/zip"],
+                stdout=file,
+                check=True,
+            )
+        require(path.stat().st_size == artifact["size_in_bytes"], "wrong archive size")
+        require("sha256:" + digest(path) == artifact["digest"], "wrong archive digest")
+        with zipfile.ZipFile(path) as archive:
+            for item in archive.infolist():
+                rel = Path(item.filename)
+                mode = item.external_attr >> 16
+                require(
+                    not rel.is_absolute()
+                    and ".." not in rel.parts
+                    and not stat.S_ISLNK(mode),
+                    "unsafe entry",
+                )
+                if item.is_dir():
+                    continue
+                target = directory / rel
+                target.parent.mkdir(exist_ok=True, parents=True)
+                with archive.open(item) as source, target.open("xb") as dest:
+                    shutil.copyfileobj(source, dest)
+
+
+def compiler_file(archive, dest):
+    with tarfile.open(archive, mode="r:") as tar:
+        files = [f for f in tar if not (f.isdir() and f.name == ".")]
+        require(
+            len(files) == 1
+            and files[0].isreg()
+            and files[0].name in ("./rattle", "rattle"),
+            "wrong handoff members",
+        )
+        with tar.extractfile(files[0]) as src, dest.open("xb") as dst:
+            shutil.copyfileobj(src, dst)
+    with dest.open("rb") as stream:
+        head = stream.read(20)
+    require(
+        head[:6] == b"\x7fELF\x02\x01" and head[18:] == b"\x3e\x00", "not x86-64 ELF"
+    )
+    return digest(dest)
+
+
+def read_sum(folder, filename, path):
+    entries = {}
+    for line in (folder / filename).read_text().splitlines():
+        checksum, key = line.split("  ", 1)
+        require(
+            re.fullmatch("[0-9a-f]{64}", checksum) and key not in entries,
+            "invalid sha256 record",
+        )
+        entries[key] = checksum
+    return entries[path]
+
+
+def pin(number, head, folder):
+    info = run_info(number, head, "bootstrap")
+    require(
+        info["branch"] in ("ci/proven-m0", "ci/proven-repeat"),
+        "unrecognized bootstrap ref",
+    )
+    metadata = {}
+    phase_hashes = {}
+    for phase in ("first", "resume", "finish"):
+        name = f"evidence-{phase}-{info['attempt']}"
+        artifact = lookup(number, name)
+        evidence = folder / phase
+        download(artifact, evidence)
+        metadata[name] = artifact
+        phase_hashes[phase] = read_sum(evidence, "handoff.sha256", "out/handoff.tar")
+        if phase == "resume" and (evidence / "continuation.log").is_file():
+            require((folder / "first/stage1.sha256").is_file(), "stage 1 missing")
+            continue
+        require((evidence / f"{phase}.exit").read_text().strip() == "0", "failed phase")
+        require(
+            (evidence / "runner.txt").read_text().splitlines()[:3]
+            == [head, str(number), str(info["attempt"])],
+            "mixed run",
+        )
+        require(
+            "RATTLE_REV=" + UPSTREAM
+            in (evidence / "pins.env").read_text().splitlines(),
+            "different pin",
+        )
+        require(
+            (evidence / "generated.sha256").read_bytes()
+            == (folder / "first/generated.sha256").read_bytes(),
+            "different generator",
+        )
+    final = folder / "finish"
+    require(
+        "Stages 4 and 5 are equal." in (final / "finish.log").read_text(),
+        "self-host comparison missing",
+    )
+    product = lookup(number, "handoff-finish")
+    download(product, folder / "handoff")
+    archive = folder / "handoff/handoff.tar"
+    require(digest(archive) == phase_hashes["finish"], "handoff checksum mismatch")
+    compiler = compiler_file(archive, folder / "rattle")
+    for path in ("build/stage4/rattle", "build/stage5/rattle", "build/rattle"):
+        require(
+            compiler == read_sum(final, "compiler.sha256", path),
+            "compiler digest mismatch",
+        )
+    return {
+        **info,
+        "upstream": UPSTREAM,
+        "evidence": metadata,
+        "handoffs": phase_hashes,
+        "product": product,
+        "compilerSha256": compiler,
+    }
+
+
+def fetch(lock, destination):
+    item = json.loads(lock.read_bytes())
+    require(item["upstream"] == UPSTREAM, "wrong upstream")
+    info = run_info(item["run"], item["commit"], "bootstrap")
+    require(
+        all(item[key] == value for key, value in info.items()),
+        "changed bootstrap identity",
+    )
+    product = lookup(info["run"], "handoff-finish")
+    require(product == item["product"], "product artifact substitution")
+    download(product, destination)
+    archive = destination / "handoff.tar"
+    require(digest(archive) == item["handoffs"]["finish"], "product tampered")
+    binary = destination / "rattle"
+    require(
+        compiler_file(archive, binary) == item["compilerSha256"],
+        "unexpected compiler bytes",
+    )
+    binary.chmod(0o500)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    command = cli.add_subparsers(dest="action", required=True)
+    capture = command.add_parser("pin")
+    capture.add_argument("run", type=int)
+    capture.add_argument("reviewed_commit")
+    capture.add_argument("folder", type=Path)
+    restore = command.add_parser("fetch")
+    restore.add_argument("lock", type=Path)
+    restore.add_argument("folder", type=Path)
+    opts = cli.parse_args()
+    if opts.action == "pin":
+        print(
+            json.dumps(
+                pin(opts.run, opts.reviewed_commit, opts.folder),
+                indent=2,
+                sort_keys=True,
+            )
+        )
+    else:
+        fetch(opts.lock, opts.folder)
