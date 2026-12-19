@@ -8,6 +8,7 @@ sdk=$work/relocated
 mkdir "$evidence"
 "$here/stage-toolchain.sh" "$work" "$work/staged" > "$evidence/stage.log"
 mv "$work/staged" "$sdk"
+chmod -R a-w "$sdk"
 export HOME=$work/empty-home
 export PATH=/usr/bin:/bin
 mkdir "$HOME" "$work/isolated-app"
@@ -20,7 +21,16 @@ test -z "$(find "$HOME" -mindepth 1 -print -quit)"
 bz=("$sdk/bin/bazel" --nosystem_rc --nohome_rc --batch)
 "${bz[@]}" help build --long > "$evidence/build-flags.log"
 "${bz[@]}" license > "$evidence/bazel-license.txt"
-"${bz[@]}" aquery --define checked=off --lockfile_mode=error --repository_cache="$sdk/lib/repos" \
+(
+  cd "$sdk/lib/repos/content_addressable/sha256"
+  find . -name file -printf '%s %h\n' | sort -nr > "$evidence/repositories.txt"
+)
+mkdir "$work/essential"
+for name in bash sh env awk cat chmod cmp cp cut dirname echo find grep head id ls mkdir mv pwd readlink realpath rm sed sha256sum sort tail test touch tr uname wc xargs; do
+  ln -s "/usr/bin/$name" "$work/essential/$name"
+done
+PATH="$work/essential" "${bz[@]}" aquery --define checked=off --lockfile_mode=error \
+  --repository_cache="$sdk/lib/repos" --repo_contents_cache="$HOME/repos" --repository_disable_download \
   --include_commandline --include_param_files --output=jsonproto 'deps(//:program)' \
   > "$evidence/actions.json" 2> "$evidence/analysis.log" || { tail -100 "$evidence/analysis.log"; exit 6; }
 sha256sum -c "$evidence/module.sha256"
