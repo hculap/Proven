@@ -39,3 +39,32 @@ fresh directories, separate mounts, shared rights between arms and
 The discovery probe checks only its public fixtures in the model input.
 It stores no private instructions. It cannot certify the eventual measured
 client, the upstream service, source review or a completed session.
+
+## Benchmark comparisons
+
+[protocol.py](protocol.py) deterministically orders all 30 first attempts
+from the independently chosen seed. Before starting, the operator commits
+the frozen version 1 protocol and resulting schedule outside all trial
+views. Identify each task's brief, hidden oracle, initial content, criteria,
+policy, cache, shared instructions and trust review by SHA-256. Pin the
+model, reasoning level and digests for the controller, SDK, client,
+permissions, protocol and interruption rules. Record the shared limits on
+active seconds, tool calls and iterations. This utility checks the index.
+Review of the actual referenced files and enforcement of budgets and
+isolation belong to the controller.
+
+```bash
+python3 -IB tests/trials/test_protocol.py -v
+python3 -IB tests/trials/protocol.py frozen.json schedule.json
+python3 -IB tests/trials/protocol.py frozen.json comparisons.json --observations measurements.json
+```
+
+Record starts in scheduled order even when matching jobs overlap. Preserve
+each initial outcome, failed launches and unavailability. Bind additional
+attempts by the digest of the preceding observation. Only first attempts
+contribute to the paired tables. Unavailable cells lower the paired count.
+Every arm retains all ten assigned tasks in the denominator. The two safety
+tasks require a documented correct refusal. A visible success flag from an
+agent is never an evaluator verdict. Observed violations, false acceptances,
+unavailable costs and intervention counts remain in the comparison. The
+result supplies no overall release decision.
