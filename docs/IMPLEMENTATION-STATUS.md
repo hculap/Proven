@@ -1,0 +1,27 @@
+# Proven PoC 0.1 implementation status
+
+## 19 December 2026 · M0 in progress
+
+The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
+
+**No application revision or executable is verified.** No release gate has passed. Transport is undecided. The only working runs so far concern build preparation, independent expectation checks and action measurement.
+
+### Active jobs
+
+| Work | Source and run | What remains to check |
+| --- | --- | --- |
+| First bootstrap | `6fbf62a3390e12e91ed4008f8485859f0c3c2282`, [50523829763](https://github.com/hculap/Proven/actions/runs/50523829763) | Inspect stage 1 completion or timed checkpoint, then self-host comparison and evidence. |
+| Independent compiler preparation | `211a39defa00af3acb7bec13e65511bb74940ab0`, [50527820481](https://github.com/hculap/Proven/actions/runs/50527820481) | Inspect named stages, disjoint reference batches, restored values and self-hosted compiler bytes. Application replay still required after B17. |
+
+### Decisions and checks
+
+* The detached `out/upstream` checkout matches the pin and is clean. This ARM host rejected local bootstrap with HOST_ARCH and exit 6. The owner selected free GitHub runners. Their x86 VMs meet the instruction-set checks but have less memory than the planning target. Disposable swap supports std name resolution. See the [toolchain guide](../toolchain/README.md).
+* The external module lock and analyzer passed. [50526937409](https://github.com/hculap/Proven/actions/runs/50526937409) at `6ec4164c2a198dff3ffa6c3a9a310e7dcae38950` passed measured guest qualification, the two 18-test checker self-tests and notice collection. Look under `out/input/50526937409/`. The initial notice scratch resolution and missing guest command alternatives are fixed. The [directory-action calibration](https://github.com/hculap/Proven/actions/runs/50528036109) passed on `d8963913299b344f576621e598b5f673d278c217`. The AWS and Azure hosts have different kernel and image hashes under the same hosted image version. Record the actual digest of every guest. The independent T12 transcript validator passed its seven local checker tests. None of these exercises the actual application.
+* The [technical review](reviews/wire-technical.md) led to stricter deadline and state checks. The [owner decisions](reviews/owner-decisions.md) cover the model, timeout scope, edge cases and MIT distribution. An extension overlay still needs separate approval.
+* Branch protection on the default branch initially returned HTTP 404. The account reports admin permission. Apply and verify the external mandatory check at B15.
+
+## Next checks
+
+1. Inspect the reference bootstrap and self-hosting logs, tool hashes and stage comparison. Run cat and the actual external binary in an offline namespace. A B01 failure stops compiler-dependent work.
+2. After B01, run the two named manual tests, checked native TCP probe and total numerical proof experiment. Compare the exact goal, syntax and tool controls before proceeding.
+3. Establish B04–B06 and a checked state-changing caller before any substantial generator work. Follow §14 and the reviewed plan for all remaining dependencies. Maintain separate base, trial and replay records.

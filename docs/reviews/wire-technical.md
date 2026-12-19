@@ -4,7 +4,7 @@
 
 ## Scope and reproducibility
 
-Reviewed [PRD v1.0](../../Proven-PRD.md) §§05–09, 11.1, 15, A and C.1, [prior findings](../PRD-REVIEW.md#medium-findings-and-proposed-clarifications) lines 80–112, [all wire sources and README](../../tests/wire/) and [both reference documents](../../tests/contract/reference/). The expectations import no product or generator logic. The test files were untracked at HEAD `b4a4b281801b2413300db6a85f25b28dcbc9bf2e`. Reproduce the snapshot digest and selected offline checks from the repository root.
+Reviewed [PRD v1.0](../../Proven-PRD.md) §§05–09, 11.1, 15, A and C.1, the intake PRD-REVIEW.md lines 80–112, [all wire sources and README](../../tests/wire/) and [both reference documents](../../tests/contract/reference/). The expectations import no product or generator logic. The test files were untracked at HEAD `b4a4b281801b2413300db6a85f25b28dcbc9bf2e`. Reproduce the snapshot digest and selected offline checks from the repository root.
 
 ```sh
 LC_ALL=C bash -c 'sha256sum tests/wire/README.md tests/wire/*.py tests/contract/reference/*.json | sha256sum'
