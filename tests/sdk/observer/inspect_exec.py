@@ -34,23 +34,26 @@ def preflight(report):
     )
 
 
-def collect(args):
-    folder = args.folder
+def collect(folder, session_path, images_path, decoded=None):
     paths = {
         "metadata": folder / "collector.json",
         "stream": folder / "events.perf",
-        "session": args.session,
-        "images": args.images,
+        "session": session_path,
+        "images": images_path,
     }
+    decode.need(
+        all(path.is_file() and not path.is_symlink() for path in paths.values()),
+        "missing or linked observer data",
+    )
     inputs = {k: decode.sha(path) for k, path in paths.items()}
     meta = decode.read(paths["metadata"])
-    session = decode.read(args.session)
+    session = decode.read(session_path)
     events = decode.records(paths["stream"].read_bytes())
-    if args.decoded:
-        with args.decoded.open("x") as stream:
+    if decoded:
+        with decoded.open("x") as stream:
             for event in events:
                 print(json.dumps(event), file=stream)
-    report = decode.attribute(meta, session, events, decode.read(args.images))
+    report = decode.attribute(meta, session, events, decode.read(images_path))
     key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
     report.update(
         inputHashes=inputs,
@@ -111,7 +114,7 @@ def main():
     report = {}
     code = 6
     try:
-        report = collect(args)
+        report = collect(args.folder, args.session, args.images, args.decoded)
         decode.need(report["runnerExit"] == 0, "runner exited unsuccessfully")
         if args.preflight:
             preflight(report)

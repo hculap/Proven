@@ -25,9 +25,9 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (!strcmp(argv[1],"nested")) return run("/tools/launch","child");
-    if (!strcmp(argv[1],"child")) return run("/usr/bin/python3.12","/tools/helper");
+    if (!strcmp(argv[1],"child")) return run("/operator/python/bin/python3.12","/tools/helper");
     if (!strcmp(argv[1],"script")) return run("/tools/helper",NULL);
     if (!strcmp(argv[1],"replace"))
-        execl("/tools/renamed","innocuous","-IBS","-c","pass",(char *)0);
+        execl("/operator/python/bin/renamed","innocuous","-IBS","-c","pass",(char *)0);
     return 6;
 }

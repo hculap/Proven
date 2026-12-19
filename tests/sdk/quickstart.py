@@ -117,7 +117,8 @@ class Rehearsal:
         work.mkdir(mode=0o700)
         for name in ("home", "tmp", "cache"):
             (work / name).mkdir()
-        path = str(binary.parent) if result["mode"] == "exercise" else str(work / "empty")
+        # The operator's guest exposes only ordinary shell utilities here.
+        path = f"{binary.parent}:/usr/bin:/bin" if result["mode"] == "exercise" else str(work / "empty")
         self.env = {
             "HOME": str(work / "home"),
             "TMPDIR": str(work / "tmp"),

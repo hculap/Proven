@@ -6,17 +6,13 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "/tools")
-from decode import catalog, need, sha
+sys.path.insert(0, "/operator")
+from probes import host, require, sha
 
 
 def run():
     image = "/tools/launch"
-    images = {image: "native", "/usr/bin/python3.12": "python", "/tools/renamed": "native"}
-    # The deliberately opaque alias must be recognized via the input digest.
-    known = catalog(Path("/"), images)
-    need("TracerPid:\t0\n" in Path("/proc/self/status").read_text(), "unexpected tracer")
-    session = {"binarySha256": sha(Path(image)), "steps": []}
+    session = {"binarySha256": sha(Path(image)), "steps": [], "host": host()}
     for name in ("short", "burst", "nested", "script", "replace"):
         argv = [image, name]
         start = time.monotonic_ns()
@@ -24,7 +20,7 @@ def run():
             argv, stdin=subprocess.DEVNULL, env={"PATH": "/usr/bin", "HOME": "/tmp"}
         ) as proc:
             code = proc.wait(timeout=10)
-        need(code == 0, f"failed synthetic launch {name}")
+        require(code == 0, f"failed synthetic launch {name}")
         session["steps"].append(
             {
                 "name": name,
@@ -35,8 +31,6 @@ def run():
                 "status": code,
             }
         )
-    need(known == catalog(Path("/"), images), "changed preflight files")
-    Path("/result/images.json").write_text(json.dumps(known) + "\n")
     Path("/result/session.json").write_text(json.dumps(session) + "\n")
 
 

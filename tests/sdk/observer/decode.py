@@ -116,6 +116,7 @@ def attribute(meta, session, events, images):
     known = {tuple(entry["key"]): entry for entry in images}
     interpreters = {entry["sha256"] for entry in images if entry["kind"] == "python"}
     for row in images:
+        need(row["kind"] in ("python", "native") and len(row["key"]) == 3, "bad image role or identity")
         need(re.fullmatch("[a-f0-9]{64}", row["sha256"]), "bad manifest digest")
         need(known[tuple(row["key"])]["sha256"] == row["sha256"], "inconsistent inode identities")
     roots = {step["name"]: step for step in session["steps"]}
@@ -155,7 +156,12 @@ def attribute(meta, session, events, images):
         elif pid in current:
             image(current[pid], event, known, interpreters)
     need(not active, f"incomplete task exits {list(active)}")
-    need(operator and all("exe" in e for e in operator), "missing independent runner image")
+    need(
+        len(operator) == 1
+        and operator[0].get("kind") == "python"
+        and operator[0].get("sha256") in interpreters,
+        "unexpected independent runner image",
+    )
     pending = []
     for name, launches in commands.items():
         step = roots[name]
@@ -163,6 +169,7 @@ def attribute(meta, session, events, images):
         root = launches[0]
         need(
             root["pid"] == step["pid"]
+            and root["kind"] == "native"
             and root.get("sha256") == session["binarySha256"]
             and step["startNs"] <= root["atNs"] <= step["finishNs"],
             f"wrong command image for {name}",

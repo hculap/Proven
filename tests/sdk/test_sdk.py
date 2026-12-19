@@ -1,5 +1,6 @@
 """Offline checker fixtures. No CLI, application, socket, verifier or installation runs here."""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -10,10 +11,12 @@ if not __package__:
     import audit
     import probes as p
     import quickstart as q
+    from observer.test_observer import comm, mapping, task
 else:
     from . import audit
     from . import probes as p
     from . import quickstart as q
+    from .observer.test_observer import comm, mapping, task
 
 
 class OfflineChecks(unittest.TestCase):
@@ -105,59 +108,92 @@ class OfflineChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "tracer"):
             p.tracer(self.root)
 
+    def captured(self):
+        raw = self.root / "trace"
+        raw.mkdir()
+        (raw / "events.perf").write_bytes(
+            b"".join(
+                [
+                    comm(1, 2),
+                    mapping(2, 2, "/tools/python3", 1),
+                    task(7, 3, 7, 2),
+                    comm(4, 7),
+                    mapping(5, 7, "/fixture/proven", 2),
+                    task(7, 6, 8, 7),
+                    comm(7, 8),
+                    mapping(8, 8, "/tools/python3", 1),
+                    task(4, 9, 8, 7),
+                    task(4, 10, 7, 2),
+                    task(4, 11, 2, 1),
+                ]
+            )
+        )
+        meta = {
+            "format": 1,
+            "clock": "CLOCK_MONOTONIC",
+            "startNs": 1,
+            "finishNs": 12,
+            "lost": 0,
+            "cpuEvents": 1,
+            "runnerPid": 2,
+            "runnerExit": 0,
+        }
+        (raw / "collector.json").write_text(json.dumps(meta))
+        images = [
+            {"kind": "python", "key": [0, 42, 1], "sha256": "a" * 64},
+            {"kind": "native", "key": [0, 42, 2], "sha256": "b" * 64},
+        ]
+        (raw / "images.json").write_text(json.dumps(images))
+        session = self.root / "session.json"
+        session.write_text(
+            json.dumps(
+                {
+                    "binarySha256": "b" * 64,
+                    "steps": [{"pid": 7, "name": "test", "startNs": 3, "finishNs": 11}],
+                }
+            )
+        )
+        result = audit.inspect_exec.collect(raw, session, raw / "images.json")
+        return session, {"folder": "trace", "observationId": result["observationId"]}
+
     def test_python_delegation(self):
-        direct = {
-            "rootPid": 10,
-            "pid": 10,
-            "argv": ["/fixture/proven", "check"],
-            "kind": "native",
-            "exe": "/fixture/proven",
-            "sha256": "a" * 64,
-            "atNs": 2,
-        }
-        step = {"name": "check", "argv": direct["argv"], "pid": 10, "startNs": 1, "finishNs": 8}
-        audit.launches(step, "a" * 64, [direct], [])
-        child = {
-            **direct,
-            "pid": 11,
-            "exe": "/bin/python3.12",
-            "argv": ["py", "cli.py"],
-            "scriptSha256": "c" * 64,
-        }
-        for delegate in (
-            child,
-            {**child, "exe": "/alias", "kind": "python"},
-            {**child, "argv": ["py", "-c", "pass"]},
-            {**child, "pid": 10},
-            {**child, "argv": ["py", "-m", "cli"]},
-        ):
-            with self.assertRaises(ValueError):
-                audit.launches(step, "a" * 64, [direct, delegate], [])
-        for bad in ({"rootPid": 11}, {"atNs": 10}, {"sha256": "b" * 64}):
-            with self.assertRaises(ValueError):
-                audit.launches(step, "a" * 64, [{**direct, **bad}], [])
+        session, ref = self.captured()
+        with self.assertRaisesRegex(ValueError, "unreviewed"):
+            audit.observation(self.root, session, ref)
+        with self.assertRaisesRegex(ValueError, "different launch"):
+            audit.observation(self.root, session, {**ref, "observationId": "foreign"})
+        meta = self.root / "trace/collector.json"
+        meta.write_text(meta.read_text().replace('"lost": 0', '"lost": 1'))
+        with self.assertRaisesRegex(ValueError, "lossy"):
+            audit.observation(self.root, session, ref)
 
     def test_only_reviewed_separate_helper(self):
-        event = {
-            "kind": "python",
-            "pid": 11,
-            "exe": "/bin/python3",
-            "sha256": "d" * 64,
-            "argv": ["python", "-IB", "/fixture/oracle.py"],
-            "scriptSha256": "e" * 64,
-        }
-        helper = {
-            "command": "test",
-            "interpreterSha256": "d" * 64,
-            "script": "/fixture/oracle.py",
-            "scriptSha256": "e" * 64,
-        }
-        audit.approved_helper(event, "test", 10, [helper])
-        for bad in ({"pid": 10}, {"scriptSha256": "f" * 64}, {"argv": ["python", "-c", "cli"]}):
-            with self.assertRaises(ValueError):
-                audit.approved_helper({**event, **bad}, "test", 10, [helper])
-        with self.assertRaises(ValueError):
-            audit.approved_helper(event, "new", 10, [helper])
+        session, ref = self.captured()
+        note = self.root / "note"
+        note.write_text("test decision evidence")
+        review = self.root / "review"
+        decision = {"file": "note", "sha256": p.sha(note), "reason": "fixture"}
+        for role in ("delegated-cli", "test-oracle"):
+            decision["role"] = role
+            review.write_text(
+                json.dumps(
+                    {
+                        "observationId": ref["observationId"],
+                        "reviewer": "fixture",
+                        "decisions": {"test/1": decision},
+                    }
+                )
+            )
+            ref["review"] = {"file": "review", "sha256": p.sha(review)}
+            if role == "delegated-cli":
+                with self.assertRaisesRegex(ValueError, "delegated"):
+                    audit.observation(self.root, session, ref)
+            else:
+                report = audit.observation(self.root, session, ref)
+                self.assertEqual(len(report["commands"]["test"]), 2)
+        review.write_text("replaced")
+        with self.assertRaisesRegex(ValueError, "changed launch review"):
+            audit.observation(self.root, session, ref)
 
     def test_no_credit_for_planned_or_unbound_actions(self):
         log = self.root / "incomplete"
@@ -166,6 +202,7 @@ class OfflineChecks(unittest.TestCase):
         event = {"inputsSha256": "x", "elfSha256": "a" * 64, "runId": "fixture"}
         steps = dict.fromkeys(audit.BOUND, event)
         link = {
+            "compilerSha256": "c" * 64,
             "fullProgram": True,
             "publishExecuted": True,
             "verdictExecuted": False,
@@ -175,13 +212,15 @@ class OfflineChecks(unittest.TestCase):
         }
         links = dict.fromkeys(audit.BOUND | {"broken"}, link)
         with self.assertRaisesRegex(ValueError, "missing executed"):
-            audit.actions(self.root, steps, links)
+            audit.actions(self.root, steps, links, "c" * 64)
         link.update(verdictExecuted=True, publishVerdictSha256=record["sha256"])
+        with self.assertRaisesRegex(ValueError, "compiler"):
+            audit.actions(self.root, steps, links, "d" * 64)
         with self.assertRaisesRegex(ValueError, "verdict"):
-            audit.actions(self.root, steps, links)
+            audit.actions(self.root, steps, links, "c" * 64)
         log.write_text("substituted")
         with self.assertRaisesRegex(ValueError, "altered"):
-            audit.actions(self.root, steps, links)
+            audit.actions(self.root, steps, links, "c" * 64)
 
 
 if __name__ == "__main__":

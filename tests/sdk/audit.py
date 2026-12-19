@@ -3,17 +3,19 @@
 import argparse
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import probes as p
+    from observer import inspect_exec
 else:
     from . import probes as p
+    from .observer import inspect_exec
 
 BOUND = {"dev", "edited", "build", "prove", "repeat", "repaired"}
-PYTHON = re.compile(r"(?:pythonw?|pypy)(?:[\d.]+[dtm]?)?", re.IGNORECASE)
 
 
 def checksum(value):
@@ -21,49 +23,22 @@ def checksum(value):
     return value
 
 
-def approved_helper(event, label, root_pid, helpers):
-    """Only separate reviewed scripts are allowed. Never accept python -c or -m."""
-    argv = event["argv"]
-    if event["kind"] != "python" and not any(PYTHON.fullmatch(Path(v).name) for v in (event["exe"], argv[0])):
-        return
-    p.require(event["pid"] != root_pid, "CLI replaced itself with Python")
-    rest = argv[1:]
-    while rest and re.fullmatch(r"-[IBSEsu]+", rest[0]):
-        rest = rest[1:]
-    p.require(rest and not rest[0].startswith("-"), "Python inline, module or interactive invocation")
-    entry = {
-        "command": label,
-        "interpreterSha256": event["sha256"],
-        "scriptSha256": checksum(event["scriptSha256"]),
-        "script": rest[0],
-    }
-    p.require(entry in helpers, f"unapproved Python helper in {label}")
-
-
-def launches(step, image, records, helpers):
-    name, pid = step["name"], step["pid"]
+def observation(folder, session_file, reference):
+    """Re-decode raw events and bind every purpose decision to this exact collection."""
+    raw = p.local(folder, reference["folder"])
+    report = inspect_exec.collect(raw, session_file, raw / "images.json")
     p.require(
-        records
-        and records[0]["pid"] == pid
-        and records[0]["argv"] == step["argv"]
-        and records[0]["sha256"] == image
-        and records[0]["kind"] == "native",
-        f"missing direct native execution for {name}",
+        report["runnerExit"] == 0 and report["observationId"] == reference["observationId"],
+        "incomplete or different launch trace",
     )
-    seen_live = False
-    for event in records:
-        checksum(event["sha256"])
-        p.require(
-            event["rootPid"] == pid and step["startNs"] <= event["atNs"] <= step["finishNs"],
-            f"incorrect launch attribution for {name}",
-        )
-        approved_helper(event, name, pid, helpers)
-        if "live" in step and (event["pid"], event["sha256"]) == (
-            step["live"]["pid"],
-            step["live"]["sha256"],
-        ):
-            seen_live = True
-    p.require("live" not in step or seen_live, "missing live ELF execution")
+    review = None
+    if "review" in reference:
+        review = p.local(folder, reference["review"]["file"])
+        p.require(p.sha(review) == reference["review"]["sha256"], "changed launch review")
+    decision = inspect_exec.decide(report, review)
+    p.require(decision != 3, "delegated CLI implementation")
+    p.require(decision == 0, "unreviewed interpreter or executable")
+    return report
 
 
 def check_files(folder, records, required):
@@ -76,7 +51,7 @@ def check_files(folder, records, required):
         )
 
 
-def actions(folder, steps, links):
+def actions(folder, steps, links, compiler):
     p.require(links.keys() == BOUND | {"broken"}, "incomplete action bindings")
     for name in BOUND:
         step, link = steps[name], links[name]
@@ -88,6 +63,7 @@ def actions(folder, steps, links):
             f"missing executed proof or publication for {name}",
         )
         p.require(link["runId"] and link["inputsSha256"] == step["inputsSha256"], "foreign proof inputs")
+        p.require(link["compilerSha256"] == compiler, f"different release compiler for {name}")
         if name == "prove":
             p.require(link["runId"] == step["runId"], "mixed proof run")
         elf = step["live"]["sha256"] if "live" in step else step["elfSha256"]
@@ -101,7 +77,8 @@ def actions(folder, steps, links):
     failure = links["broken"]
     check_files(folder, failure["files"], ["execution", "diagnostic", "validation"])
     p.require(
-        failure["goal"] == steps["broken"]["goal"]
+        failure["compilerSha256"] == compiler
+        and failure["goal"] == steps["broken"]["goal"]
         and failure["proofRejected"] is True
         and failure["inputsSha256"] == steps["broken"]["inputsSha256"]
         and type(failure["publicationCount"]) is int
@@ -110,7 +87,7 @@ def actions(folder, steps, links):
     )
 
 
-def check_session(root, role, log, helpers):
+def check_session(root, role, log):
     session = p.parse((root / "session.json").read_text())
     p.require(
         session["mode"] == role
@@ -136,7 +113,6 @@ def check_session(root, role, log, helpers):
             p.require(
                 p.sha(p.local(root, name + "/" + stream)) == step[stream + "Sha256"], "altered command output"
             )
-        launches(step, session["binarySha256"], log["commands"][name], helpers)
         if "live" in step:
             for target in ("hello", "openapi.json"):
                 for suffix in (".request", ".response"):
@@ -158,8 +134,10 @@ def check_session(root, role, log, helpers):
 def audit(plan_path, sdk, standalone, ledger_path):
     plan = p.parse(plan_path.read_text())
     ledger = p.parse(ledger_path.read_text())
-    source, steps = check_session(sdk, "exercise", ledger["exercise"], plan.get("helpers", []))
-    replay, other = check_session(standalone, "standalone", ledger["standalone"], [])
+    sdk_log = observation(ledger_path.parent, sdk / "session.json", ledger["exercise"])
+    elf_log = observation(ledger_path.parent, standalone / "session.json", ledger["standalone"])
+    source, steps = check_session(sdk, "exercise", sdk_log)
+    replay, other = check_session(standalone, "standalone", elf_log)
     p.require(
         source["planSha256"] == p.sha(plan_path) and source["binarySha256"] == plan["release"]["cliSha256"],
         "different plan or installed CLI",
@@ -193,20 +171,21 @@ def audit(plan_path, sdk, standalone, ledger_path):
     )
     p.require(steps["dev"]["oasSha256"] == other["standalone"]["oasSha256"], "different standalone contract")
     compiler = checksum(plan["release"]["compilerSha256"])
-    for name in ("dev", "build", "prove", "broken"):
-        p.require(
-            any(e["sha256"] == compiler for e in ledger["exercise"]["commands"][name]),
-            f"missing release compiler execution for {name}",
-        )
     apps = {s["live"]["sha256"] if "live" in s else s["elfSha256"] for s in (steps[n] for n in BOUND)}
+    paths = {step["live"]["path"] for step in steps.values() if "live" in step}
     for name in ("stale-receipt", "stale-devElf"):
-        events = ledger["exercise"]["commands"][name]
-        p.require(all(e["sha256"] not in apps for e in events), "dev launched a mismatched application")
-    actions(ledger_path.parent, steps, ledger["actions"])
+        events = sdk_log["commands"][name]
+        p.require(
+            all(e.get("sha256") not in apps and e["exe"] not in paths for e in events),
+            "dev launched a mismatched application",
+        )
+    actions(ledger_path.parent, steps, ledger["actions"], compiler)
     return {
         "scope": "SDK rehearsal cross-check",
         "sessions": [source["session"], replay["session"]],
         "commands": len(steps) + 1,
+        "subjectExecs": sum(len(events) for log in (sdk_log, elf_log) for events in log["commands"].values()),
+        "observations": [sdk_log["observationId"], elf_log["observationId"]],
         "ledgerSha256": p.sha(ledger_path),
         "elfSha256": app_sha,
     }
@@ -219,7 +198,7 @@ def main():
     args = parser.parse_args()
     try:
         result = audit(args.plan, args.exercise, args.standalone, args.ledger)
-    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, struct.error) as exc:
         print(json.dumps({"error": str(exc), "exit": 5}))
         return 5
     print(json.dumps({**result, "exit": 0}))
