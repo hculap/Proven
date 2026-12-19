@@ -11,8 +11,8 @@ shift 3
 [[ $(cat evidence/run-id) == "$id" ]]
 [[ $(ip -o link show | cut -d: -f2 | xargs) == lo ]]
 check_inputs() {
-  test ! -e upstream/rattle/user.bazelrc && test ! -L upstream/rattle/user.bazelrc
-  test ! -e external/user.bazelrc && test ! -L external/user.bazelrc
+  [[ ! -e upstream/rattle/user.bazelrc && ! -L upstream/rattle/user.bazelrc ]]
+  [[ ! -e external/user.bazelrc && ! -L external/user.bazelrc ]]
   test "$(git -C upstream rev-parse HEAD)" = "$RATTLE_REV"
   test "$(git -C upstream rev-parse HEAD^{tree})" = "$RATTLE_TREE"
   git -C upstream diff --exit-code HEAD

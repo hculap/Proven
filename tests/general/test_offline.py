@@ -345,7 +345,7 @@ class Integrity(unittest.TestCase):
             _observed(prefix + wrong, 42, "failure-control", digest, schedule)
 
     def test_conflict_and_no_execution(self):
-        with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             args = [sys.executable, "-I", "-B", str(HERE / "run.py"), "--openapi", str(MANIFEST),
                     "--logs", tmp, "--run-id", "one"]
             for extra, env, code in (

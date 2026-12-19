@@ -9,7 +9,7 @@ source "$here/zig.env"
 work=$(realpath "$1")
 dest=$(realpath -m "$2")
 cd "$work"
-test ! -e "$dest" && test ! -L "$dest"
+[[ ! -e "$dest" && ! -L "$dest" ]]
 test "$(git -C upstream rev-parse HEAD)" = "$RATTLE_REV"
 test "$(git -C upstream rev-parse HEAD^{tree})" = "$RATTLE_TREE"
 git -C upstream diff --exit-code HEAD

@@ -63,7 +63,7 @@ class Pinned(unittest.TestCase):
         return report
 
     def test_diagnostic_only_and_reuse(self):
-        with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             oas, logs = Path(tmp) / "specimen.json", Path(tmp) / "attempt"
             oas.write_bytes(serialized(specimen()))
             report = self.call_runner(oas, logs, 0, "--oas-only")
@@ -78,7 +78,7 @@ class Pinned(unittest.TestCase):
             self.assertEqual((logs / "general.json").read_bytes(), original)
 
     def test_rejected_schema_and_non_elf(self):
-        with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             oas, logs = Path(tmp) / "specimen.json", Path(tmp) / "invalid"
             oas.write_bytes(serialized(specimen()).replace(b'"operationId":"echo"', b'"operationId":"missing"'))
             failure = self.call_runner(oas, logs, 5, "--oas-only")
