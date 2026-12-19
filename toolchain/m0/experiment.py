@@ -177,10 +177,20 @@ def standard_library(work, folder, compiler):
             ],
         )
     )
+    library_evidence(
+        folder,
+        compiler,
+        spawns(work / "evidence/hash-spawns.jsonl"),
+        spawns(folder / "spawns.json"),
+    )
+
+
+def library_evidence(folder, compiler, hash_actions, actions):
+    """Reconstruct upstream proof edges from actual cold executions."""
     observed, logic = {}, {}
     proof_outputs, files, uses = set(), {}, {}
     sources = {}
-    for event in spawns(work / "evidence/hash-spawns.jsonl"):
+    for event in hash_actions:
         check_run(event)
         path = unique(event["listedOutputs"], "logic hash output")
         require(path not in files, "duplicate logic hash")
@@ -190,7 +200,7 @@ def standard_library(work, folder, compiler):
         for path in PINNED["proofActions"]
         if not path.endswith((".tests.contracts", ".tests.linked-theorem"))
     }
-    for event in spawns(folder / "spawns.json"):
+    for event in actions:
         if not event["mnemonic"].startswith("Rattle"):
             continue
         require(
