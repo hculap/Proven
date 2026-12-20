@@ -196,3 +196,42 @@ Inspect `evidence/cli/semantic/<slot>/<run-id>/summary.json` and the
 per-control `review.md`, `review.json`, `expected.json`, `capture/`,
 `result.json` and isolated refusal sidecars. Keep the whole directory
 including failure logs. An absent or failed hosted check remains open.
+
+## Local negative rehearsal
+
+An ARM64 developer can exercise the real Rust CLI refusal path before a
+hosted run. This optional diagnostic requires a trusted checkout in a
+fresh non-root network namespace with only loopback, the locked Rust
+toolchain, strace, system Python with jsonschema and two archived public
+inputs. The first is the checked program and binding from GitHub Actions
+run `50557174663` matching the [acceptance lock](../cycle/acceptance.lock.json).
+The second is `evidence/cli/authority.json` from run `50567660146`, digest
+`d28c9dfec62ed5f9f39ed728fcf22e6dc25215d29e28f1e613f63f3207e7b166`.
+The latter job failed a later test stage. Only its archived configuration
+is read. Its build paths must be absent. No prior results are imported.
+The reviewed source and the pinned checker digests must match.
+
+In the isolated temporary checkout set `REVISION` to its full Git ID,
+`CHECKER` to the first archive's `evidence/acceptance/checked` directory,
+`PRIOR_GRANT` to the second input and `OUT` to the previous isolated export
+directory.
+
+```sh
+set -eu
+mkdir -p out/build/rust-build/debug out/build/validator/bin
+ln -s /usr/bin/python3 out/build/validator/bin/python
+target=$(mktemp -d)
+cargo build --locked --offline --manifest-path tools/proven/Cargo.toml \
+  --target-dir "$target" --bin proven
+install -m 0500 "$target/debug/proven" out/build/rust-build/debug/proven
+python3 -IB toolchain/review/test_denials.py \
+  --checker "$CHECKER" --template "$PRIOR_GRANT" \
+  --generated "$OUT/inventory-A" --revision "$REVISION" \
+  --out "$OUT/local-refusals"
+```
+
+The local profile has no MCP capabilities, build tools or primary run.
+The reference identifier names a deliberately absent subject. All three
+edits must fail in policy review before the run lookup. Preserve the
+trace, diagnostics, reports, per-case results and `scope.json`. Never
+submit this local rehearsal as the hosted control or as proof evidence.
