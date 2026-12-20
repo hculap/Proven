@@ -377,7 +377,7 @@ impl Driver<'_> {
         let cache = ctx.cache()?;
         if let Some((from, files, _)) = &cache {
             let target = staging.0.join("upstream-cache");
-            copy(from, &target, files)?;
+            files::stage_cache(from, &target, files)?;
             for name in files.keys() {
                 let file = target.join(name);
                 let access = file.metadata().map_err(tool)?.permissions().mode();

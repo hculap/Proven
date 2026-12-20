@@ -113,6 +113,11 @@ pub fn mkdirs(root: &Path, rel: &str) -> Checks<PathBuf> {
 }
 
 pub fn write(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
+    let f = exclusive(root, rel, bytes)?;
+    f.sync_all().map_err(tool)
+}
+
+fn exclusive(root: &Path, rel: &str, bytes: &[u8]) -> Checks<fs::File> {
     relative(rel)?;
     if let Some((parent, _)) = rel.rsplit_once('/') {
         mkdirs(root, parent)?;
@@ -126,7 +131,7 @@ pub fn write(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
         .open(root.join(rel))
         .map_err(tool)?;
     f.write_all(bytes).map_err(tool)?;
-    f.sync_all().map_err(tool)
+    Ok(f)
 }
 
 pub fn put(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
@@ -217,6 +222,17 @@ pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
 }
 
 pub fn copy(root: &Path, out: &Path, files: &Map) -> Checks<()> {
+    duplicate(root, out, files, true)
+}
+
+// Each Bazel invocation has a new disposable upstream cache. A crash
+// invalidates that workspace. We still check the source, each file during
+// copying, and all destination bytes before handing them to the verifier.
+pub fn stage_cache(root: &Path, out: &Path, files: &Map) -> Checks<()> {
+    duplicate(root, out, files, false)
+}
+
+fn duplicate(root: &Path, out: &Path, files: &Map, durable: bool) -> Checks<()> {
     fresh(out)?;
     for (rel, hash) in files {
         let src = checked_file(root, rel)?;
@@ -226,13 +242,18 @@ pub fn copy(root: &Path, out: &Path, files: &Map) -> Checks<()> {
             "COPY_DRIFT",
             format!("Changed during snapshot: {rel}"),
         )?;
-        write(out, rel, &data)?;
+        let output = exclusive(out, rel, &data)?;
         let mode = if src.metadata().map_err(tool)?.mode() & 0o111 != 0 {
             0o500
         } else {
             0o400
         };
-        fs::set_permissions(out.join(rel), fs::Permissions::from_mode(mode)).map_err(tool)?;
+        output
+            .set_permissions(fs::Permissions::from_mode(mode))
+            .map_err(tool)?;
+        if durable {
+            output.sync_all().map_err(tool)?;
+        }
     }
     require(
         inventory(out, &[])? == *files,
