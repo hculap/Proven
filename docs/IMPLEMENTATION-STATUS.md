@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 15:37 UTC
+
+**M5 remains open.** Reference e25f326aa7e0a60bca18f5851b8498389140790f passed fresh native M3 (50643487973) and samples (50643487984). The owner and independent technical review approved [member names](reviews/r7-member-names.md) before the correction. Both 10,206-byte fixture builds failed on Rattle's single constant proof limit, with no wire observation. Preserve both, implement chunked schema projection and separate verification, repeat both original and corrected reader controls. R6c standalone 50628242810 failed at final capture on a residual link. Investigate private cleanup without relaxing the rejection. The approved release inputs for R7 have yet to be selected.
+
+Active jobs at the last poll were 50628268612 (R6c controlled qualification), 50642704429 (pre-correction CLI) and 50643487957 (reference unsigned SDK). Recheck SI03, CLI and the controlled qualification after the engineering fixes. Then authenticate the signed release, start the frozen trial processes, obtain the exact scope votes for T13, and execute independent replays, T14 and release review. See [matrix](REQUIREMENTS-MATRIX.md) and [source map](implementation-paths.tsv), checked with python3 -IBS tests/evidence/matrix.py --profile expanded.
+
 ### 20 December 2026, 14:57 UTC
 
 [Independent G7 review](reviews/r6/general.md) confirmed the [Voting session and replay](evidence/voting-r6/README.md) at b2647b4. Both jobs of 50633371064 matched the actual trial sources and returned the same ELF. The same review identified two general-v1 defects outside that trial. R6 is superseded for final selection. The most recent verified base remains 33b8dca on 50617985259. Runs [50628242810](https://github.com/hculap/Proven/actions/runs/50628242810) and [50628268612](https://github.com/hculap/Proven/actions/runs/50628268612) at e622f4cd are still in flight. Authenticate and preserve their logs. Neither is the new base. The [acceptance review](reviews/r6/acceptance.md) records real controls still needed before the decision operator can issue anything.
