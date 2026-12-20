@@ -67,6 +67,14 @@ class PublisherTests(unittest.TestCase):
         with self.assertRaises(Rejected):
             execute("finish", self.env, self.api)
 
+    def test_api_normalization(self):
+        prefix = f"https://github.com/{REPOSITORY}/runs/"
+        self.receipt["details_url"] = prefix + "7"
+        with self.assertRaises(Rejected):
+            execute("finish", self.env, self.api)
+        self.receipt["details_url"] = prefix + "5"
+        self.assertEqual(execute("finish", self.env, self.api), "success")
+
     def test_refusals(self):
         initial = self.receipt.copy()
         for key, value in [

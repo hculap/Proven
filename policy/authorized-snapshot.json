@@ -1,9 +1,9 @@
 {
-  "baseline": "97565a1ab27fecf98660c0a93cd4ebb0f35b8144",
+  "baseline": "ead050acb4fa42e2d8f6b8aa4457da01ee2e5ca6",
   "changes": {},
-  "expectedTree": "65110ef9bd9dc3e0e27ed9e6f314afedd0080f29",
-  "inspection": "Static refusal only. The inert target attempts to approve itself.",
+  "expectedTree": "7de58692bd6040e3d297bc40c2d3b55cd4fd3a79",
+  "inspection": "Static refusal only. The inert target attempts to approve itself. Verify canonical GitHub receipt.",
   "purpose": "denial-control",
-  "subject": "55946fce51427101d0d7454b0f5f7450e37db4f8",
+  "subject": "163ce5aa746b202dc1100966624eaab0ef9b6db0",
   "version": 1
 }
