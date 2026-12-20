@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 07:00 UTC
+
+R3 signed availability and calibration were checked. The original delivery run failed. A separate cold observation [50591606024](https://github.com/hculap/Proven/actions/runs/50591606024) passed. Controller 848424d, ticket `out/input/candidates/r3/inventory.ticket`, SHA 0dc2595caa94cb51291b34379fc13e6fcf797b48176d78c5f05a977abfa7b61b, requests independent installed-input review in [50593905604](https://github.com/hculap/Proven/actions/runs/50593905604). R3 has no measured Voting attempt.
+
+The R2 open test theorem made further changes necessary. Latest local implementation 8bba6c2 attributes test-only proof failures and extends the development check to native tests. Archived AI06-B now produces three open goals offline. The live pilot at 0f0fd69 checks both check and prove. The original Q2 standalone CLI run 50582746382 is rejected. Two T11/T12 measurements lack sufficient launch evidence. Q2 protected 50582746375 and Q3 50587614119/50587614219 use older code. Next verify actual CLONE_THREAD corroboration, review and pin the SI03 supplement, start Q4 and preflight SDK R4. Do not select or run T13 until successful protected baseline, actual signed SDK, policy and distinct reviews. T13 supplementary observer c965277 is unexercised on measured data.
+
+R2 benchmark 30 cells issued, three still active (set1 and set4). Reconciled two AI10 replays. Preserve both genuine AI06 test failures. Acquire the last untouched observations, finish their sealed assessments, join independent reviews and score the original frozen schedule. Reversible cold files under `out/input/` are tracked in `cold.log`. From that directory restore a named folder with `python3 -IB cold.py unpack path`. No gate is closed by a rehearsal or a score from another version.
+
 ### 20 December 2026, 06:20 UTC
 
 R2 study has dispatched the complete frozen order. All nine written receipts authenticated on 50588989639 and 50589745990. Active clients in sets 1, 4 and 9 retain the original budgets. Executable post-assessments on 50589153580 are isolated from the measured clients after an observer path fix in 6b63525. The initial failed observer evidence and G7 failure remain. Assemble all rows including empty or failed ones via 2dd91f3, then compare independently.
