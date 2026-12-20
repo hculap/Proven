@@ -253,6 +253,24 @@ fn archived_compiler_messages() {
             Some("returns-then-id-eq1-clause-balance"),
         ),
         (
+            "50558184756",
+            "m2/swap/build.log",
+            "m2/inputs/swap",
+            "swap",
+            "src/main.rt",
+            DevKind::OpenGoal,
+            Some("returns-clause-step"),
+        ),
+        (
+            "50558184756",
+            "m2/guard/build.log",
+            "m2/inputs/guard",
+            "guard",
+            "src/main.rt",
+            DevKind::OpenGoal,
+            Some("returns-clause-input"),
+        ),
+        (
             "50556451951",
             "link/record/launch.log",
             "link/record-input",
@@ -283,7 +301,7 @@ fn archived_compiler_messages() {
             &stream,
             &sites,
             expected == DevKind::Syntax,
-            expected != DevKind::OpenGoal,
+            data.matches("\nerror: ").count() > 1,
         )
         .unwrap();
         assert_eq!(ordinary.len(), 1);
@@ -356,6 +374,16 @@ fn hosted_ordinary_parser() {
             assert!(parse(&raw.replace("line 7 :", "line 999 :")).is_err());
             assert!(parse(&raw.replace("does not follow.", "step limit reached.")).is_err());
         }
+        if name == "term" {
+            let code = fs::read_to_string(build.workspace.join("app/proofs/Lib.antt")).unwrap();
+            let moved = input(&tmp, "specs/Lib.antt", &code);
+            let changed = fixture(&tmp, &moved);
+            let term = raw.replace("app/proofs/", "app/specs/");
+            let sites = [("app/specs/Lib.antt".into(), digest(code.as_bytes()))].into();
+            let entries = rejection::parse(&changed, &term, &sites, false, true).unwrap();
+            assert_eq!(entries[0].kind, DevKind::RejectedProof);
+            assert!(rejection::parse(&changed, &term, &Default::default(), false, true).is_err());
+        }
         if name == "record" {
             let duplicate =
                 raw.replacen("`returns-clause-unchanged`", "`unchanged`, `unchanged`", 1);
@@ -368,5 +396,107 @@ fn hosted_ordinary_parser() {
             entries[0].kind,
             entries.len()
         );
+    }
+}
+
+const EXAMPLE_PROOF: &str = include_str!("../../../../../examples/hello/proofs/Lib.antt");
+
+#[test]
+#[ignore = "requires retained SDK starter compiler output"]
+fn hosted_sdk_hole() {
+    let path = "../../out/input/dev-logs/hello-kit/014551-619886178-hello.log";
+    let raw = fs::read_to_string(path).unwrap();
+    assert_eq!(
+        digest(raw.as_bytes()),
+        "735a050533079f1170cb12c2a39c74f28d443cccfcdf77afd73482a02ae4b1e1"
+    );
+    let (_, renderer) = raw.split_once('\n').unwrap();
+    let (text, _) = renderer.split_once("developer check exited").unwrap();
+    let text = text.replace("/crate/proofs", "app/proofs");
+    let source = EXAMPLE_PROOF.replace("specs.witnesses", "?");
+    let tmp = Scratch::new();
+    let manifest = input(&tmp, "proofs/Lib.antt", &source);
+    let approved = fixture(&tmp, &manifest);
+    let mut record = attempt_record(None);
+    diagnostics::parse(&approved, &text, &mut record).unwrap();
+    let reported = &record.diagnostics[0];
+    assert_eq!(reported.kind, DevKind::OpenGoal);
+    assert_eq!(reported.function.as_deref(), Some("initial"));
+    assert_eq!(reported.goals.len(), 1);
+    let id = "initial-returns-clause-examples";
+    assert_eq!(reported.goals[0].id, id);
+    assert_eq!(reported.goals[0].line, Some(9));
+    assert_eq!(
+        reported.goals[0].statement,
+        text.lines().next().unwrap().split('`').nth(1).unwrap()
+    );
+    assert_eq!(
+        Development::finish(None, vec![], record.diagnostics.clone(), 0).exit_code(),
+        4
+    );
+    let sites = [("app/proofs/Lib.antt".to_owned(), digest(source.as_bytes()))].into();
+    for validation in [false, true] {
+        let parsed = rejection::parse(&approved, &text, &sites, false, validation).unwrap();
+        assert_eq!(parsed[0].details, reported.details);
+        assert!(
+            rejection::parse(&approved, &text, &Default::default(), false, validation).is_err()
+        );
+    }
+    assert!(rejection::parse(&approved, &text, &sites, true, true).is_err());
+    println!("SDK04 raw compiler example {id} -> {:?}", reported.kind);
+}
+
+#[test]
+fn explicit_hole_requires_exact_source_and_context() {
+    let source = EXAMPLE_PROOF.replace("specs.witnesses", "?");
+    let raw = concat!(
+        "error: this hole needs `some type`\n",
+        " --> app/proofs/Lib.antt:9:41\n",
+        "  |\n9 | initial-returns-clause-examples known = ?\n",
+        "  |                                         ^\n",
+        "    this_target : ThisTarget\n",
+        "    known : needs.initial-known-0 {𝓁}\n\nfound 1 error\n"
+    );
+    let check = |file: &str, body: &str, text: &str| {
+        let tmp = Scratch::new();
+        let manifest = input(&tmp, file, body);
+        let mut attempt = attempt_record(None);
+        diagnostics::parse(&fixture(&tmp, &manifest), text, &mut attempt).unwrap();
+        let input = &attempt.diagnostics[0];
+        let status = Development::finish(None, vec![], attempt.diagnostics.clone(), 0).exit_code();
+        if input.kind == DevKind::OpenGoal {
+            assert_eq!(status, 4);
+            true
+        } else {
+            assert!(input.function.is_none() && input.goals.is_empty());
+            assert_eq!(status, 6);
+            false
+        }
+    };
+    let path = "proofs/Lib.antt";
+    assert!(check(path, &source, raw));
+    assert!(!check(
+        "specs/Lib.antt",
+        &source,
+        &raw.replace("/proofs/", "/specs/")
+    ));
+    for bad in [
+        source.replace("examples-goal", "history-goal"),
+        source.replace("needs.initial", "needs.other"),
+        source.replace('?', "tt"),
+        format!("{source}{source}"),
+    ] {
+        assert!(!check(path, &bad, raw));
+    }
+    for bad in [
+        raw.replace("some type", ""),
+        raw.replace("needs.initial", "needs.other"),
+        raw.replace("initial-known-0", "initial-known-1"),
+        raw.replace("this_target", "other"),
+        raw.replace(":9:41", ":9:40"),
+        raw.replace('^', "^^"),
+        raw.replace("some type", "step limit reached"),
+    ] {
+        assert!(!check(path, &source, &bad));
     }
 }

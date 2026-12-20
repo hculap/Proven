@@ -106,6 +106,14 @@ fn attribution(build: &Build<'_>, d: &DevDiagnostic, sites: &Digests) -> io::Res
         "mixed or incomplete compiler response",
     )?;
     match d.kind {
+        DevKind::OpenGoal if span.path.starts_with("app/proofs/") => {
+            let (function, goal) = diagnostics::proof_hole(&text, span, &d.message, &tail)
+                .ok_or_else(|| bad("ambiguous proof hole"))?;
+            require(
+                d.function.as_ref() == Some(&function) && d.goals == [goal],
+                "inconsistent proof hole attribution",
+            )
+        }
         DevKind::OpenGoal => {
             let name = d
                 .function
@@ -199,7 +207,9 @@ pub(super) fn parse(
     for d in &entries {
         let expected = match (body, tests) {
             (true, true) => d.kind == DevKind::Syntax,
-            (false, true) => d.kind == DevKind::RejectedProof,
+            // The test validation can repeat an open goal on an app
+            // definition. The BEP audit requires identical transcripts.
+            (false, true) => matches!(d.kind, DevKind::OpenGoal | DevKind::RejectedProof),
             (false, false) => {
                 d.kind == DevKind::OpenGoal
                     || (d.kind == DevKind::RejectedProof && d.function.is_none())

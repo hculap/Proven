@@ -99,6 +99,53 @@ fn proof_record(header: &str) -> Option<String> {
     None
 }
 
+// An explicit hole carries the type in the compiler header. Its generated
+// identifier and owning function must agree with the source annotation,
+// context and precise location. More complex terms remain unclassified.
+pub(super) fn proof_hole(
+    source: &str,
+    site: &DevSpan,
+    header: &str,
+    context: &[&str],
+) -> Option<(String, DevGoal)> {
+    let statement = header
+        .strip_prefix("this hole needs `")?
+        .strip_suffix('`')?;
+    let ["    this_target : ThisTarget", known] = context else {
+        return None;
+    };
+    let function = known
+        .strip_prefix("    known : needs.")?
+        .strip_suffix("-known-0 {𝓁}")?;
+    let mut lines = source.lines().skip(site.line.checked_sub(2)?);
+    let annotation = lines.next()?;
+    let definition = lines.next()?;
+    let id = definition.strip_suffix(" known = ?")?;
+    let tail = id.strip_prefix(function)?.strip_prefix('-')?;
+    if !site.path.starts_with("app/proofs/")
+        || !site.path.ends_with(".antt")
+        || statement.trim().is_empty()
+        || statement.contains('`')
+        || !valid_prefix(function)
+        || !valid_prefix(tail)
+        || annotation != format!("pub {id} {{𝓁}} : needs.{id}-goal {{𝓁}}")
+        || site.column != definition.chars().count()
+        || site.end_column != site.column + 1
+        || source.lines().filter(|s| *s == annotation).count() != 1
+        || source.lines().filter(|s| *s == definition).count() != 1
+    {
+        return None;
+    }
+    Some((
+        function.to_owned(),
+        DevGoal {
+            id: id.to_owned(),
+            line: Some(site.line),
+            statement: statement.to_owned(),
+        },
+    ))
+}
+
 // See compiler/proving/prover/src/generated.rt::limit_in. A tactic or
 // elaborator limit is inconclusive, including inside a goal's explanation.
 // Ignore the quoted source line so comments cannot create a tool failure.
@@ -161,8 +208,25 @@ fn block(build: &Build<'_>, only: Option<&str>, log: &Path, body: &str) -> DevDi
         ) {
             kind = DevKind::Syntax;
         }
-    } else if location.starts_with("app/proofs/") && location.ends_with(".antt") {
-        if let Some(symbol) = proof_record(header) {
+    } else if (location.starts_with("app/proofs/") || location.starts_with("app/specs/"))
+        && location.ends_with(".antt")
+    {
+        if header.starts_with("this hole needs `")
+            && let Some(site) = site.as_ref()
+            && let Ok(source) = fs::read_to_string(build.workspace.join(location))
+            && let Some((symbol, goal)) = proof_hole(
+                &source,
+                site,
+                header,
+                &body.lines().skip(5).collect::<Vec<_>>(),
+            )
+        {
+            name = Some(symbol);
+            goals.push(goal);
+            kind = DevKind::OpenGoal;
+        } else if location.starts_with("app/proofs/")
+            && let Some(symbol) = proof_record(header)
+        {
             name = Some(symbol);
             kind = DevKind::RejectedProof;
         } else if header

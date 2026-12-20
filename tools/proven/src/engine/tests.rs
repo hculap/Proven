@@ -1,3 +1,5 @@
+mod sensitivity;
+
 use super::*;
 use serde::Deserialize;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -325,23 +327,37 @@ fn approved(file: &Path) -> Vec<u8> {
 #[test]
 #[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
 fn authorized_guest() {
-    guest_run(false)
+    guest_run(GuestAction::Test)
 }
 
 #[test]
 #[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
 fn authorized_development() {
-    guest_run(true)
+    guest_run(GuestAction::Development)
 }
 
-fn guest_run(development: bool) {
+#[test]
+#[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
+fn authorized_program_failure() {
+    guest_run(GuestAction::ProgramFailure)
+}
+
+#[derive(PartialEq, Eq)]
+enum GuestAction {
+    Test,
+    Development,
+    ProgramFailure,
+}
+
+fn guest_run(action: GuestAction) {
     let request = std::env::var_os("PROVEN_ENGINE_REQUEST").expect("missing operator request");
     let bytes = approved(Path::new(&request));
     let guest: Guest = serde_json::from_slice(&bytes).unwrap();
     let lock = approved(&guest.library_lock);
     let input_bytes = approved(&guest.inputs);
     let inputs: Inputs = serde_json::from_slice(&input_bytes).unwrap();
-    assert_eq!(guest.tests.is_none(), development);
+    let development = action == GuestAction::Development;
+    assert_eq!(guest.tests.is_some(), action == GuestAction::Test);
     assert_eq!(guest.expected.is_some(), development);
     assert!(development || guest.only.is_none());
     let tools = match &guest.tools {
@@ -393,6 +409,22 @@ fn guest_run(development: bool) {
         digest(&input_bytes),
         digest(&lock)
     );
+    if action == GuestAction::ProgramFailure {
+        let mut err = compile(&build, Request::Program).expect_err("unexpected full verdict");
+        let Some(items) = program_diagnostics(&build, &err) else {
+            panic!("unauthenticated failure: {err}")
+        };
+        assert!(!items.is_empty());
+        assert!(!guest.evidence.join("engine.json").exists());
+        assert!(!guest.evidence.join("products").exists());
+        // Capture the public API result separately. The independent
+        // controller checks the precise diagnostic against its own case.
+        write_json(&guest.evidence.join("observed.json"), &items).unwrap();
+        err.message.push_str(" [tampered]");
+        assert!(program_diagnostics(&build, &err).is_none());
+        println!("authenticated {} ordinary errors", items.len());
+        return;
+    }
     if development {
         let report = develop(&build, guest.only.as_deref()).unwrap();
         assert_eq!(report.exit_code(), guest.expected.unwrap());

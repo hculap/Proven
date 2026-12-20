@@ -511,6 +511,12 @@ pub(super) fn audit(
     for (key, detail) in causes {
         let block = compiler_block(&stderr, &plan.actions[&key], &detail)?;
         verify_diagnostic(block, expected, source)?;
+        if matches!(expected.diagnostic, ExpectedDiagnostic::Goal { .. }) {
+            check(
+                diagnostics.values().all(|other| other == block),
+                "conflicting program and validation goal evidence",
+            )?;
+        }
         diagnostics.insert(key, block.to_owned());
     }
     Ok(diagnostics)

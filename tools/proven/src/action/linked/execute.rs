@@ -161,7 +161,10 @@ fn measured(
         let bodies = output == format!("{binary}.rtb");
         let failed = match mode {
             Mode::Success => false,
-            Mode::ExpectedGoal => main,
+            // Both labels can check the same local definitions. A second
+            // failure at validation requires the very same reviewed goal
+            // and transcript, checked independently by failure::events.
+            Mode::ExpectedGoal => main || (tests && row.exit_code == 1),
             Mode::ExpectedRecord => main || tests,
             Mode::ExpectedSyntax => main || tests || bodies,
             Mode::OrdinaryFailure => main || ((tests || bodies) && row.exit_code == 1),

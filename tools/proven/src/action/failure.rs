@@ -413,8 +413,15 @@ pub(super) fn ordinary(
                 && (file.ends_with(".rt")
                     || file.ends_with(".antt")
                         && node.mnemonic == "RattleTheorem"
-                        && super::flags(&node.arguments, "--antt")
-                            .any(|arg| arg.split_once('=').is_some_and(|(_, path)| path == file)))
+                        && super::flags(
+                            &node.arguments,
+                            if file.starts_with("app/specs/") {
+                                "--spec"
+                            } else {
+                                "--antt"
+                            },
+                        )
+                        .any(|arg| arg.split_once('=').is_some_and(|(_, path)| path == file)))
         });
     }
     check(

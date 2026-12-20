@@ -1,3 +1,5 @@
+mod paired;
+
 use super::*;
 use crate::action::{archive::Outcome, digest};
 use std::fs;
@@ -362,30 +364,17 @@ fn hosted_proof_record() {
         .required
         .retain(|path| path.starts_with(&format!("{BIN}record/")));
     assert_eq!(cap.graph.required.len(), 5);
-    let goal = ExpectedDiagnostic::Goal {
-        function: "round_trip",
-        line: 1,
+    let wrong = ExpectedDiagnostic::Syntax {
         column: 1,
-        clause: "unchanged",
-        goal: "returns-clause-unchanged",
-        goal_line: 1,
-        statement: "unchanged",
+        message: "expected an expression",
     };
-    for wrong in [
-        goal,
-        ExpectedDiagnostic::Syntax {
-            column: 1,
-            message: "expected an expression",
-        },
-    ] {
-        let err = execute::observe(&log, &cap, &p, Some(&program.products), Some(&wrong))
-            .err()
-            .unwrap();
-        assert!(
-            err.to_string().contains("failed, cached or nonlocal"),
-            "{err}"
-        );
-    }
+    let err = execute::observe(&log, &cap, &p, Some(&program.products), Some(&wrong))
+        .err()
+        .unwrap();
+    assert!(
+        err.to_string().contains("failed, cached or nonlocal"),
+        "{err}"
+    );
     let observed = execute::observe(
         &log,
         &cap,
