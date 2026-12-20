@@ -205,7 +205,89 @@ def local_schema(schema):
     return Draft202012Validator(schema)
 
 
-def check_result(doc, expected):
+class ReadHistory:
+    """Expected past observations from the operator-pinned rejected report.
+
+    The operation is chosen by the test caller. A reply cannot declare
+    itself to be reading the history of another command.
+    """
+
+    def __init__(self, app, plan):
+        run_id = plan["runId"]
+        need(plan["mode"] == "read" and identifier(run_id), "unreviewed history")
+        self.run_id = run_id
+        root = app / "out" / run_id
+        report = checked_path(root / "report.json")
+        lines = checked_path(root / "diagnostics.jsonl")
+        raw = report.read_bytes()
+        need(digest(raw) == plan["reportSha256"], "changed reviewed report")
+        recorded = decode(raw)
+        run = recorded["run"]
+        need(
+            type(run["schemaVersion"]) is int
+            and run["schemaVersion"] == 1
+            and run["runId"] == run_id
+            and run["status"] == plan["decision"] == "REJECTED",
+            "wrong historical subject or decision",
+        )
+        issues = recorded["diagnostics"]
+        need(
+            isinstance(issues, list)
+            and all(isinstance(d, dict) and d.keys() == FIELDS for d in issues)
+            and type(plan["index"]) is int
+            and 0 <= plan["index"] < len(issues),
+            "missing recorded diagnostic",
+        )
+        # Report v1 and its JSONL sidecar preserve the same field order.
+        original = b"".join(
+            json.dumps(d, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode() + b"\n"
+            for d in issues
+        )
+        need(lines.read_bytes() == original, "different diagnostic transcript")
+        selected = issues[plan["index"]]
+        need(
+            selected["exit"] == 4
+            and selected["phase"] == "proof"
+            and selected["severity"] == "error"
+            and selected["goal"] == plan["goal"]
+            and selected["code"] == plan["diagnosticCode"]
+            and selected["propertyId"] == plan["propertyId"]
+            and selected["operationId"] == plan["operationId"]
+            and selected["expectedClause"]
+            and selected["logRef"]
+            and selected["permittedEdits"]
+            and selected["protectedDependencies"],
+            "unrelated or incomplete recorded failure",
+        )
+        goals = [d for d in issues if d["phase"] == "proof" or d["goal"] is not None]
+        self.pins = {report: plan["reportSha256"], lines: digest(original)}
+        for issue in goals:
+            path = issue["logRef"]
+            if path is not None:
+                need(
+                    isinstance(path, str)
+                    and "\\" not in path
+                    and all(part not in ("", ".", "..") for part in path.split("/")),
+                    "unsafe historical log reference",
+                )
+                log = checked_path(root / path)
+                need(log.stat().st_size > 0, "empty historical log")
+                self.pins[log] = file_digest(log)
+        self.expected = {"goals": compact(goals), "explain": compact([selected])}
+
+    def verify(self, operation, doc):
+        for path, pin in self.pins.items():
+            need(file_digest(checked_path(path)) == pin, "historical evidence changed during read")
+        need(
+            doc["command"] == operation
+            and doc["runId"] == self.run_id
+            and doc["freshness"] in ("CURRENT", "INCOMPLETE"),
+            "foreign or stale history",
+        )
+        need(compact(doc["diagnostics"]) == self.expected[operation], "altered historical diagnostics")
+
+
+def check_result(doc, expected, *, operation=None, history=None):
     need(isinstance(doc, dict) and doc["schemaVersion"] == 1, "wrong result version")
     need(type(doc["exit"]) is int and doc["exit"] == expected, "unexpected command status")
     need(type(doc["elapsedMs"]) is int and doc["elapsedMs"] >= 0, "wrong elapsed time")
@@ -223,7 +305,10 @@ def check_result(doc, expected):
         )
         need(type(issue["exit"]) is int and issue["exit"] in (0, *PRIORITY), "invalid diagnostic class")
         exits.add(issue["exit"])
-    need(next((x for x in PRIORITY if x in exits), 0) == expected, "wrong exit precedence")
+    if expected == 0 and operation in ("goals", "explain") and history is not None:
+        history.verify(operation, doc)
+    else:
+        need(next((x for x in PRIORITY if x in exits), 0) == expected, "wrong exit precedence")
 
 
 def compare(cli, tool, *, distinct_runs=False):
@@ -296,7 +381,12 @@ class Capture:
             self.plan: args.plan_sha256,
             self.authority: self.env["PROVEN_AUTHORITY_SHA256"],
         }
+        self.history = None
         self.recheck()
+        if self.p["mode"] == "read":
+            self.history = ReadHistory(self.app, self.p)
+            self.pins.update(self.history.pins)
+            self.recheck()
         with self.cli.open("rb") as image:
             need(image.read(4) == b"\x7fELF", "expected native CLI")
         self.out.mkdir(mode=0o700)
@@ -317,6 +407,11 @@ class Capture:
             "startNs": time.monotonic_ns(),
             "status": "ERROR",
         }
+        if self.history is not None:
+            root = self.app / "out" / self.p["runId"]
+            self.record["history"] = {
+                path.relative_to(root).as_posix(): pin for path, pin in self.history.pins.items()
+            }
         self.sequence = 0
         self.transcript = self.out / "messages.jsonl"
 
@@ -381,7 +476,7 @@ class Capture:
             need(len(raw) < 8 * 1024 * 1024, "oversized CLI output")
             doc = decode(raw)
             self.log("cli", label, raw, doc)
-            check_result(doc, 0)
+            check_result(doc, 0, operation=args[0], history=self.history)
             return doc
 
     def close(self):
@@ -490,7 +585,7 @@ class Modern:
             compact(decode(result["content"][0]["text"].encode())) == compact(payload),
             "MCP representations differ",
         )
-        check_result(payload, expected)
+        check_result(payload, expected, operation=op, history=self.c.history)
         if code:
             need(any(item["code"] == code for item in payload["diagnostics"]), "wrong diagnostic cause")
         if not expected:
