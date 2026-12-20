@@ -133,6 +133,62 @@ def fixture():
 
 
 class Replay(unittest.TestCase):
+    def test_signed_sessions_share_workflow_only(self):
+        source = {"runId": "gh-7-2", "revision": "e" * 40, "ref": "refs/tags/sdk-v1.2.3-r9"}
+        core = {"controller": source["revision"], "runId": source["runId"]}
+        release = {"format": "proven.release.v1"}
+
+        def capture(name, role, builder, installer, observation):
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                lane = {
+                    "format": "proven.release.build.v1",
+                    "source": source,
+                    "buildReceiptSha256": digest(name.encode()),
+                    "job": dict(core, job=role),
+                    "runnerBootSha256": builder * 64,
+                }
+                host = {"source": source, "job": dict(core, job=name), "runnerBootSha256": installer * 64}
+                write(root / "host.json", host)
+                write(root / "lane.json", lane)
+                result = {
+                    "session": "gh-7-2-" + name,
+                    "job": host["job"],
+                    "buildReceiptSha256": lane["buildReceiptSha256"],
+                    "observationId": observation * 64,
+                }
+                identity = reproduce.attribution(root, result, source, release)
+                with self.assertRaises(ValueError):
+                    reproduce.attribution(root, dict(result, session="gh-7-2"), source, release)
+                with self.assertRaises(ValueError):
+                    reproduce.attribution(root, dict(result, buildReceiptSha256="0" * 64), source, release)
+                return dict(
+                    identity, proofRunId="proof-" + name, sourceRevision=source["revision"], **release
+                )
+
+        a = capture("installed", "build", "a", "b", "c")
+        b = capture("second", "repeat", "d", "e", "f")
+        self.assertEqual(a["buildRunId"], b["buildRunId"])
+        self.assertNotEqual(a["runId"], b["runId"])
+        reproduce.independence(a, b)
+        for field in (
+            "runId",
+            "proofRunId",
+            "observationId",
+            "laneSha256",
+            "buildJob",
+            "builderBootSha256",
+            "installerBootSha256",
+        ):
+            with self.subTest(field), self.assertRaises(ValueError):
+                reproduce.independence(a, dict(b, **{field: a[field]}))
+        with self.assertRaises(ValueError):
+            reproduce.independence(a, dict(b, installerBootSha256=a["builderBootSha256"]))
+        with self.assertRaises(ValueError):
+            capture("installed", "repeat", "a", "d", "f")
+        with self.assertRaises(ValueError):
+            capture("installed", "build", "d", "d", "f")
+
     def test_job_clock(self):
         created = "2026-01-02T03:04:05Z"
         started = "2026-01-02T03:04:07Z"

@@ -57,6 +57,26 @@ class Offline(unittest.TestCase):
         with self.assertRaises(ValueError):
             assemble.links({"a": {"kind": "link", "target": "b"}, "a/file": {"kind": "directory"}})
 
+    def test_registry_terms_are_file_specific(self):
+        base = "https://bcr.bazel.build/modules/rules_cc/0.2.18/"
+        registry = {"kind": "registry", "origin": base + "MODULE.bazel"}
+        patch = {"kind": "patch", "origin": base + "patches/module_dot_bazel_version.patch"}
+        terms = {sbom.BCR_TERMS: sbom.BCR_LICENSE}
+        for row in (registry, patch):
+            self.assertEqual(sbom.registry_terms(row, terms), [sbom.BCR_TERMS])
+            for notices in ({}, {sbom.BCR_TERMS: "0" * 64}):
+                with self.assertRaises(ValueError):
+                    sbom.registry_terms(row, notices)
+        for row in (
+            {**registry, "kind": "archive"},
+            {**registry, "origin": base + "other.json"},
+            {**registry, "origin": registry["origin"].replace(".build/", ".build.invalid/")},
+            {**patch, "kind": "registry"},
+            {**patch, "origin": patch["origin"].replace("0.2.18", "..")},
+        ):
+            with self.assertRaises(ValueError):
+                sbom.registry_terms(row, terms)
+
     def test_archive_path_controls(self):
         for i, rows in enumerate(
             [
@@ -423,6 +443,16 @@ class Offline(unittest.TestCase):
         observed = {c.removeprefix("repository:") for c in ids if c.startswith("repository:")}
         expected = {r["sha256"] for r in assemble.read(original / "sdk/components/repository-inputs.json")}
         self.assertEqual(observed, expected)
+        registry = [row for row in components if row["type"] == "file"]
+        counts = {}
+        for row in registry:
+            path = next(x["value"] for x in row["properties"] if x["name"] == "proven:origin")
+            suffix = path.rsplit("/", 1)[-1]
+            counts[suffix] = counts.get(suffix, 0) + 1
+            self.assertIn({"name": "proven:notice", "value": sbom.BCR_TERMS}, row["properties"])
+            self.assertEqual(row["licenses"], [{"license": {"id": "Apache-2.0", "url": sbom.BCR_SOURCE}}])
+        self.assertEqual(counts, {"MODULE.bazel": 168, "source.json": 29, "bazel_registry.json": 1,
+                                  "module_dot_bazel_version.patch": 7})
         print(
             f"Retained inventory {len(record['entries'])} paths, {len(expected)} CAS inputs, {len(ids)} unit component records"
         )

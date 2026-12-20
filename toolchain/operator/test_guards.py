@@ -105,6 +105,24 @@ class Guards(unittest.TestCase):
             self.assertEqual(authorization["sdk"], read(root / "sdk.json"))
             self.assertEqual(root, policy.targets(sdk))
 
+    def test_isolated_review_templates(self):
+        sdk, authorization, root = policy.pinned()
+        dest = self.temp / "controls"
+        controller.templates(sdk, authorization, dest)
+        self.assertEqual(sha(dest / "fixture.json"), sdk["fixtureSha256"])
+        for profile in policy.PROFILES:
+            scope = dest / profile / "scope" / "scope.json"
+            review = dest / profile / "review"
+            self.assertEqual(sha(scope), sha(root / profile / "scope.json"))
+            self.assertEqual(sha(review / "owner.txt"), authorization["ownerSha256"])
+            for name in ("review.json", "execution.txt", "verification.txt"):
+                self.assertEqual(sha(review / name), sha(root / profile / name))
+        denied = self.temp / "must-not-exist"
+        for replacement in ({"sdk": self.sdk}, {"files": {}}):
+            with self.assertRaises(ValueError):
+                controller.templates(sdk, {**authorization, **replacement}, denied)
+            self.assertFalse(denied.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

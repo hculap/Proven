@@ -6,6 +6,21 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 03:44 UTC
+
+[MCP](https://github.com/hculap/Proven/actions/runs/50572592275) at ead050a and [installed operator](https://github.com/hculap/Proven/actions/runs/50575197787) at 398b8ff succeeded on their preflight snapshots. Native HTTP at 96f3351 remains the accepted M3 baseline. The first signed SDK candidate is under [review](https://github.com/hculap/Proven/actions/runs/50576479496) at 15bcc55. Qualification only. No signed acceptance or trial verdict yet.
+
+* External check acquisition fd9574a, T13 grant control f0690f0. Check B15 50572647995 and standalone CLI 50571741984, sensitivity 50574739263 and attention to installed timing 50574739246. Earlier installed run 50572374495 reached separate launch-purpose review. Evaluate all results and preserve failures.
+* Working on independent benchmark starters, authenticated published SDK import and metered client. Local diagnostics use a typed-only projection for QEMU under `out/input/study/diagnose`, without TCP dependencies. The full hosted application always requires independent verification and execution. QEMU coverage is incomplete.
+* Before a second tag, address developmental access to the state preservation input, review the candidate results, verify the new per-file registry notice mappings and update the CLI version and lock. Start measured sessions only after preconditions, policy, approvals and physical isolation. All three studies are unstarted.
+
+### 20 December 2026, 03:26 UTC
+
+Hosted rehearsal [50574872097](https://github.com/hculap/Proven/actions/runs/50574872097) at 3cfc7b4 succeeded using SDK from bcb6623. Observed all eight CLI and MCP exchanges through a fresh GitHub runner. The unmeasured calibration and the inert T13 scope tests leave all trials pending. M0–M3 is still the latest accepted base milestone.
+
+* Running B15 controller 50572647995, standalone 50571741984, sensitivity 50574739263, MCP 50572592275, SDK 50574739246 and operator 50575197787. See matrix for earlier failures and exact material locations.
+* Next bind hosted qualification to policy, reconcile refused attempts in both observers, build benchmark starters and run the review step for T13 admission. Freeze independent briefs, isolated projects, SDK, measurement policy and approvals before starting each applicable trial. Public signed installation and clean replay still required.
+
 ### 20 December 2026, 02:54 UTC
 
 Base M0–M3 remains the last reviewed native milestone at 96f3351. M4 has a working external refusal. GitHub [ruleset 30019232](https://github.com/hculap/Proven/rules/30019232) requires the Actions check on main. [Inert self-approval](https://github.com/hculap/Proven/actions/runs/50572591868) rejected the commit before checkout and published failure. See the ledger for the preceding URL normalization failure and independent gate observations. No release decision yet.

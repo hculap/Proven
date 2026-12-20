@@ -198,6 +198,47 @@ def decision(doc, state, run_id, elf, *, strict_receipt=None):
     }
 
 
+def attribution(out, result, build, release):
+    """Keep the original workflow identity separate from each signed job and session."""
+    origin = build["runId"]
+    if release["format"] == "proven.preflight.v1":
+        return {"runId": origin}
+    require(release["format"] == "proven.release.v1", "unknown build format")
+    lane, host = read(out / "lane.json"), read(out / "host.json")
+    role = result["job"]["job"]
+    expected = {"installed": "build", "second": "repeat"}
+    require(
+        role in expected
+        and lane["format"] == "proven.release.build.v1"
+        and lane["buildReceiptSha256"] == result["buildReceiptSha256"]
+        and lane["source"] == host["source"]
+        and lane["source"]["revision"] == build["revision"]
+        and lane["source"]["ref"] == build["ref"]
+        and lane["source"]["runId"] == origin
+        and lane["job"]["job"] == expected[role]
+        and all(
+            job["controller"] == build["revision"] and job["runId"] == origin
+            for job in (lane["job"], host["job"], result["job"])
+        )
+        and host["job"]["job"] == role
+        and result["session"] == token(origin + "-" + role),
+        "unrelated builder or observed release session",
+    )
+    a = checksum(lane["runnerBootSha256"])
+    b = checksum(host["runnerBootSha256"])
+    require(a != b, "builder was the installation host")
+    return {
+        "runId": result["session"],
+        "buildRunId": origin,
+        "buildJob": expected[role],
+        "builderBootSha256": a,
+        "installerBootSha256": b,
+        "laneSha256": sha(out / "lane.json"),
+        "hostSha256": sha(out / "host.json"),
+        "observationId": checksum(result["observationId"]),
+    }
+
+
 def project(root, assets, pin):
     checked = read(root / "audit-result.json", pin)
     require(
@@ -266,13 +307,14 @@ def project(root, assets, pin):
         build,
         release,
         run_id,
+        attribution(out, result, build, release),
     )
 
 
 def index(args):
     root = direct(args.root, True)
     direct(local(root, args.assets), True)
-    material, roster, decision, build, release, proof = project(
+    material, roster, decision, build, release, proof, origin = project(
         root, local(root, args.assets), args.audit_sha256
     )
     for name, value in (("claims", roster), ("decision", decision)):
@@ -281,7 +323,7 @@ def index(args):
     files = {k: ledger.reference(root, path) for k, path in material.items()}
     require(set(files) == FILES, "missing N01 references")
     item = {
-        "runId": build["runId"],
+        **origin,
         "sourceRevision": build["revision"],
         "proofRunId": proof,
         "auditSha256": args.audit_sha256,
@@ -296,10 +338,10 @@ def load(path, pin):
     entry = read(path, pin)
     folder = path.parent
     assets = local(folder, entry["files"]["archive"]["file"]).parent
-    material, roster, choice, build, release, run_id = project(folder, assets, entry["auditSha256"])
+    material, roster, choice, build, release, run_id, origin = project(folder, assets, entry["auditSha256"])
     require(
         entry["sourceRevision"] == build["revision"]
-        and entry["runId"] == build["runId"]
+        and all(entry[key] == value for key, value in origin.items())
         and entry["format"] == release["format"]
         and entry["proofRunId"] == run_id
         and entry["files"].keys() == FILES,
@@ -325,6 +367,24 @@ def description(record):
     return output
 
 
+def independence(a, b):
+    require(
+        a["runId"] != b["runId"]
+        and a["proofRunId"] != b["proofRunId"]
+        and a["format"] == b["format"]
+        and a["sourceRevision"] == b["sourceRevision"],
+        "not two independent captures of the same source and mode",
+    )
+    if a["format"] == "proven.release.v1":
+        require(
+            a["observationId"] != b["observationId"]
+            and a["laneSha256"] != b["laneSha256"]
+            and (a["buildRunId"], a["buildJob"]) != (b["buildRunId"], b["buildJob"])
+            and len({row[k] for row in (a, b) for k in ("builderBootSha256", "installerBootSha256")}) == 4,
+            "reused release host, builder or observation identity",
+        )
+
+
 def compare(args):
     first, second = args.first, args.second
     require(
@@ -335,13 +395,7 @@ def compare(args):
     )
     a, left = load(first, args.first_sha256)
     b, right = load(second, args.second_sha256)
-    require(
-        a["runId"] != b["runId"]
-        and a["proofRunId"] != b["proofRunId"]
-        and a["format"] == b["format"]
-        and a["sourceRevision"] == b["sourceRevision"],
-        "not two independent captures of the same source and mode",
-    )
+    independence(a, b)
     require(
         (args.explanation is None) == (args.explanation_sha256 is None), "incomplete ELF difference review"
     )

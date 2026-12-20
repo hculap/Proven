@@ -1,0 +1,8 @@
+-- T13 independent expected relation. The read edge separately requires
+-- the original stock in the post-state and a false commit flag.
+abbrev pub ExpectedEligibility : Stock → ℕ → ℕ → EligibilityResult → Type 0
+ExpectedEligibility s i q (Eligible y) =
+    (y.id ≡ i)
+  × (((i ≡ 1) × (((q ≤ s.a) × (y.can_reserve ≡ true)) ⊎ ((s.a < q) × (y.can_reserve ≡ false))))
+    ⊎ ((i ≡ 2) × (((q ≤ s.b) × (y.can_reserve ≡ true)) ⊎ ((s.b < q) × (y.can_reserve ≡ false)))))
+ExpectedEligibility s i q EligibilityUnknownProduct = (i ≢ 1) × (i ≢ 2)

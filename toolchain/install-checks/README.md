@@ -168,7 +168,13 @@ test and mutation, the standalone strict decision, proof status, exclusions
 and identity of the executed ELF. HTTP remains tested only. Invocation
 IDs, per-run logs, wall times and executable digests remain separate.
 
-The signed path invokes `release/compare.py`. In unsigned preflight only,
+The signed path invokes `release/compare.py`. Each signed capture must include
+`lane.json` from its independent builder and `host.json` from the capturing
+worker. The [candidate workflow](../../release/RELEASE.md) produces these records.
+The comparison index distinguishes the scheduler identity `buildRunId` from
+the exact observation session `runId`. Across both builds and installations
+it checks separate job records, physical boot digests and raw observation IDs.
+In unsigned preflight only,
 the per-run package stem and corresponding asset filenames differ by
 construction. Those names are validated against the original build
 record before comparing descriptions without that attribution. Archive

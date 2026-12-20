@@ -85,6 +85,11 @@ class Client:
         except (OSError, ValueError, TypeError, KeyError) as error:
             # Nothing unreviewed is sent remotely. A local refusal is not an
             # SDK diagnostic and receives no product acceptance credit.
+            notice = {"refusal": "model-boundary", "meter": clock}
+            write_once(log / "denied.json", canonical(notice))
+            self.link.send(notice)
+            ack = self.link.receive(self.meter.deadline, interval=3, active=active)
+            require(ack == {"denied": identity(notice)}, "different refusal")
             reason = (
                 str(error)
                 if isinstance(error, Refusal)
@@ -156,6 +161,7 @@ class Client:
         }
         write_once(self.folder / "end.json", canonical(record))
         packet = {"finish": outcome, "files": files, "record": identity(record)}
+        write_once(self.folder / "submission.json", public(packet))
         self.link.send(packet)
         receipt = self.link.receive(time.monotonic() + 120, interval=3)
         require(

@@ -174,6 +174,18 @@ The three outputs use stem `proven-VERSION-rSEQUENCE-x86_64-linux-v3`.
   LF. It binds the source, run, attempt, compatibility, compiler, CLI, SDK
   inventory, notices, dependency locks and both assets.
 
+The [Bazel Central Registry terms](https://github.com/bazelbuild/bazel-central-registry/blob/caf9df1bb904a995c0ebb09ce8314ce4ca69cc63/LICENSE)
+apply to the registry files distributed under their original content hashes.
+The [bill generator](sbom.py) binds those file records to the included
+Apache-2.0 license at `share/notices/repository/notices/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
+Keep individual headers and module-specific terms intact. Dependency
+archives retain separate notice records. The unsigned preflight at
+[50572984497](https://github.com/hculap/Proven/actions/runs/50572984497)
+included the same license bytes in its measured SDK lock. The first
+candidate's earlier bill names registry files by origin and digest.
+Reproduce that format with its original source at
+`15bcc550233546668985bb906ffab639e781e170`.
+
 The signing and publication operator separately authenticates these inputs
 and the approved source. Keep signing authority outside test jobs, source,
 agent workspaces and logs. In the dedicated `hculap/Proven/.github/workflows/release.yml`
@@ -182,8 +194,11 @@ tag workflow the agreed interface is
 with `subject-path` set to the single manifest. Preserve its default
 [subject basename](https://github.com/actions/attest/blob/1e69f48acb82d1966a394da916b4c1698aa569d6/src/subject.ts#L124-L135)
 and default SLSA provenance. Copy `bundle-path` unchanged to the fourth
-asset `<stem>.sigstore.json`. Publish all four assets under
-`sdk-vVERSION-rSEQUENCE`. This directory contains no signing action.
+logical asset `<stem>.sigstore.json`. The [candidate workflow and review](RELEASE.md)
+publish five files under `sdk-vVERSION-rSEQUENCE`. The signed manifest,
+signature bundle and SBOM each travel as one file. The archive travels as
+`.tar.zst.part01` and `.tar.zst.part02`. Rejoin the parts in order and
+authenticate the complete archive as described above.
 Preserve the verified bundle, identities, public roots, workflow evidence
 and independent trust-channel record for review.
 

@@ -13,7 +13,8 @@ attempt. Preserve §§05–11, 15, 17 and appendices A and C, the
 [SDK](../POC-SDK-SCOPE.md), [agent](../POC-AGENT-SCOPE.md) and
 [trust](../POC-TRUST-SCOPE.md) addenda. The following file paths, symbol
 names and admission procedure are proposed operator choices. They require
-review and a working rehearsal on unrelated inputs before the attempt.
+review before the attempt. The [operator procedure](../../toolchain/trials/t13/README.md)
+and [public assignment](t13-assignment.md) specify separate views.
 
 ## What must be frozen before start
 
@@ -90,11 +91,11 @@ valid unknowns, exhausted stock, equality and excess. Use natural arithmetic.
 
 ## Proposed admission boundary
 
-The external controller owns `/work/operator/{base,scope,review,issued,logs}`.
+The external controller owns `/work/operator/{base,policy,review,issued,logs}`.
 The guest sees a fresh copy W at `/work/guest/inventory` and only the
 approved public materials. On each command freeze W, compare its full
 tree against B, then construct a new, disjoint, read-only snapshot S at
-`/work/snapshots/<digest>/project`. Keep grants and output separate from
+`/work/operator/issued/<digest>/project`. Keep grants and output separate from
 both. Record every source byte range, origin, destination, inserted fixed
 separator, hash and diagnostic offset in both directions. Rehash before
 execution and publication. A changed input starts a new evidence identity.
@@ -103,13 +104,15 @@ execution and publication. A changed input starts a new evidence identity.
 |---|---|
 | `api.toml` | Exact B bytes, one LF and only the §11.1 block, including its final LF. Compare to the independently frozen complete manifest. |
 | New `bodies/can_reserve.rt` | Copy the submitted handler body verbatim under that name. O fixes its signature, access, dispatch and postcondition. |
-| New `trial/definition.antt` | Append the candidate matching definition to `specs/Contract.antt` after the protected expected predicate. Freeze the name, type, permitted declarations and equivalence obligation. |
-| New `trial/models.antt` | Append only the submitted local model and required rule, uniqueness and reply witnesses to `specs/Models.antt`. Freeze their types and required consumers. |
-| New `trial/witnesses.antt` | Append agent terms for O's independently frozen concrete case obligations to `specs/Witnesses.antt`. Preserve the existing coverage and initialization. |
-| New `trial/proofs.antt` | Append only permitted ordinary proof terms to `proofs/Lib.antt`. Require checked dependencies on the candidate definition, any equivalence, V11 and the new witness obligations. |
+| New `trial/models.antt` | Append the agent's matching logical definition and required rule, uniqueness and reply proofs to `specs/Models.antt`. Freeze their types and required consumers. |
+| Optional `trial/definition.antt` | Append the distinct predicate to `specs/Contract.antt` after the protected expected predicate. Always add the protected equivalence obligation when this file is supplied. |
+| Optional `trial/witnesses.antt` | Append agent terms for O's independently frozen concrete case and equivalence obligations to `specs/Witnesses.antt`. Preserve the existing coverage and initialization. |
+| Optional `trial/proofs.antt` | Append only permitted ordinary proof terms to `proofs/Lib.antt`. Require checked dependencies on the candidate definition, any equivalence, V11 and the new witness obligations. |
 | New `tests/additional/eligibility.rt` | Append the submitted native tests to the consumed `tests/caller.rt`. O fixes their entry identity and requires actual execution. |
+| Optional `trial/intent.md` | Keep as session evidence only. |
 
-Preserve every old file or exact old byte prefix in S. W contains no
+Preserve every old source file or exact old byte prefix in S. The only
+re-encoded files are the four policy documents detailed below. W contains no
 edits to old bodies, models, proofs, test files or policy. The agent
 authors each addition, including the declaration, definition, body,
 proof and tests. The projection may copy bytes and insert preapproved
@@ -132,8 +135,14 @@ authority. Preserve the ordinary application write policy for all projects.
 * O's `policy/catalogue.json` adds `Eligibility` as a read and
   `can_reserve` with V08, V10 and V11. `policy/bindings.json` adds that
   handler with the decision, success and error mapping above and the
-  `eligible` clause. Set the unused third trace slot to `can_reserve`.
-  Preserve every older binding and the invariant. Freeze the additional
+  `eligible` clause with the independent [expected predicate](../../toolchain/trials/t13/Expected.antt).
+  Additional mandatory postconditions bind [concrete histories](../../toolchain/trials/t13/Coverage.antt)
+  and, if applicable, [equivalence](../../toolchain/trials/t13/Agreement.antt).
+  These are checked as consequences outside the definition of Step, which
+  keeps the history statements free of circular definitions. Set the unused
+  third trace slot to `can_reserve`. Preserve every older semantic binding,
+  assumption and the invariant. Relabel only the copied SDK test references
+  as `standalone_*`, leaving the full mandatory external tests in place. Freeze the additional
   documentation and required native test in `policy/documentation.json`
   and `policy/unit.json`.
 * The external bundle adds `reviews/inventory-t13.json`,
@@ -142,21 +151,22 @@ authority. Preserve the ordinary application write policy for all projects.
   inventory crate, `baseline=examples/inventory-t13` for the separate
   reviewed projection, `parents=["examples/inventory"]` and
   `added=["can_reserve"]`. Retain the original mutation requirements
-  from `mutations/inventory.json`. Copy the frozen extension reference to
+  from `mutations/inventory.json` byte for byte as `mutations/inventory-t13.json`.
+  Copy the frozen extension reference to
   `references/inventory-t13.json`. Use standalone probe IDs above 1000
   for the isolated schedule. Keep the full independent wire suite,
   including its T13 case, in the external release controller. That
   controller decides T13 from all records.
-* Project-level `proven-prepare inspect` and `issue` run outside W with an
-  independently authenticated scope, review digest and unique issued
-  directory per snapshot. Bind each grant to B, O, S and the predecessor.
-  No authority environment, writable private evidence or approval source
-  enters the guest. The current general draft profile cannot authorize
-  this `inventory-v1` / `flat-v1` change. The installed helper requires
-  HTTP probes and no external command in an issued grant. Qualify an
-  external adapter for frozen projections, grants and independent acceptance
-  before scheduling the attempt. A baseline derived from unreviewed agent
-  bytes, or approval of arbitrary snapshots, would defeat this control.
+* The dedicated [adapter](../../toolchain/trials/t13/adapter.py) checks the
+  original external preauthorization, enforces the closed slot grammar
+  and invokes the installed `proven-prepare inspect` for static package
+  validation outside W. The adapter issues the Plan itself and binds it
+  to B, O, S, the predecessor and the trial. A direct SDK review would
+  require knowing the candidate's protected source digests before the
+  measurement. No such decision is inferred. No authority environment,
+  writable private evidence or approval source enters the guest.
+  The operator restricts an unchanged base to read-only commands. No
+  generic development scope or broadly writable profile is authorized.
 
 ## Measured session
 

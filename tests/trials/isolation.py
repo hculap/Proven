@@ -101,7 +101,7 @@ shell_snapshot = false
 command = "/sdk/bin/proven"
 args = ["mcp"]
 required = true
-startup_timeout_sec = 45
+startup_timeout_sec = 180
 tool_timeout_sec = 5400
 """
     return result

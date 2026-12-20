@@ -121,6 +121,7 @@ fn development(path: &str) -> bool {
             | "specs/Imports.antt"
             | "specs/Contract.antt"
             | "specs/Models.antt"
+            | "specs/Preservation.antt"
             | "specs/Witnesses.antt"
             | "proofs/Lib.antt"
             | "tests/caller.rt"

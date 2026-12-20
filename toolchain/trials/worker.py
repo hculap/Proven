@@ -40,7 +40,7 @@ EVIDENCE = BASE / "evidence"
 STATE = BASE / "state"
 CONTROLS = BASE / "controls"
 POLICY = "policy/assessments.json"
-GUEST = ("channel.py", "files.py", "limits.py", "execute.py")
+GUEST = ("channel.py", "files.py", "limits.py", "execute.py", "endpoint.py")
 ROOTS = ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_ARCH")
 NAMES = ("sdkLockSha256", "cliSha256", "compilerSha256", "operatorSha256")
 
@@ -83,7 +83,9 @@ def assignment():
         and config["source"] == ticket["source"]
         and APPLICATION.fullmatch(config["project"])
         and config["start"] in ("empty", "supplied")
-        and config["profile"] in ("starter", "operator", "t13")
+        and config["profile"]
+        in ("starter", "operator", "t13", "t13-freeze", "t13-replay")
+        and config["profile"].startswith("t13") == (config["task"] == "T13")
         and config["arm"] in ("A", "B", "C", "T13", "G7", "calibration")
         and (config["arm"] == "calibration") == (config["task"] == "calibration")
         and 0 < config["commandSeconds"] <= 5400
@@ -95,6 +97,14 @@ def assignment():
 
 def fetch(config):
     sdk = config["sdk"]
+    if sdk.get("signed") is True:
+        from toolchain.trials import release_import
+
+        return release_import.fetch(config, BASE, EVIDENCE)
+    require(
+        config["task"] == "calibration",
+        "a measured session requires an authenticated release",
+    )
     pub = sdk["identity"]
     number = pub["run"]
     job = artifacts.api(f"runs/{number}")
@@ -191,14 +201,21 @@ def control(config):
                 sha(CONTROLS / area / (area + ".json")) == config[area + "Sha256"],
                 "different review package",
             )
-    if config["profile"] == "t13":
+    if config["profile"].startswith("t13"):
         from toolchain.trials.endpoint import provision
 
-        provision(config, BASE, STATE, CONTROLS)
+        provision(config, BASE, STATE)
     write_once(CONTROLS / "config.json", canonical(config))
 
 
 def install(config):
+    if config["sdk"].get("signed") is True:
+        from toolchain.trials import release_import
+
+        installed = release_import.install(config, BASE, EVIDENCE)
+        control(config)
+        return installed
+    require(config["task"] == "calibration", "disallowed preflight SDK")
     args = argparse.Namespace(
         policy=None,
         roots=None,
@@ -291,6 +308,7 @@ def exchange(config, sdk):
                 "trial clock",
             )
             meter = Meter(config["task"], config["budget"])
+            end_ns = packet["deadline"]
             stop = (
                 min(
                     meter.deadline,
@@ -299,6 +317,9 @@ def exchange(config, sdk):
                 + 60
             )
             save("started.json", packet)
+            write_once(
+                STATE / "operator/active.json", canonical({"trial": trial, **packet})
+            )
             link.send({"running": trial})
             continue
         if set(packet) == {"finish", "files", "record"}:
@@ -321,6 +342,15 @@ def exchange(config, sdk):
                 "Recorded", meter.calls, meter.iterations, packet["finish"], flush=True
             )
             return
+        require(time.time_ns() <= end_ns, "no command after active time")
+        if "refusal" in packet:
+            row = meter.refusal(packet)
+            save(
+                "counts/" + str(meter.calls) + ".json",
+                row | {"refusal": packet["refusal"]},
+            )
+            link.send({"denied": identity(packet)})
+            continue
         require(set(packet) == {"call", "files", "meter"}, "unknown request type")
         row = meter.consume(packet["call"])
         require(
@@ -357,7 +387,12 @@ def run(config):
     )
     sdk, release, before = install(config)
     try:
-        exchange(config, sdk)
+        if config["profile"] == "t13-freeze":
+            from toolchain.trials.endpoint import freeze
+
+            freeze(config, BASE, sdk, STATE)
+        else:
+            exchange(config, sdk)
     finally:
         after = package.inspect(sdk, release, EVIDENCE / "sdk.lock.json")
         save("after.json", after)

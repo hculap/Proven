@@ -1,0 +1,119 @@
+"""Controller negative tests. No credential mount or client invocation."""
+
+import io
+import queue
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).absolute().parents[2]))
+from toolchain.trials import limits, measure
+from toolchain.trials.channel import Refusal, canonical, decode
+
+
+class Recording(unittest.TestCase):
+    def test_only_public_activity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "events"
+            q = queue.Queue()
+            events = [
+                {
+                    "type": "item.completed",
+                    "item": {"type": "reasoning", "text": "private value"},
+                },
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "command_execution",
+                        "aggregated_output": "ok",
+                        "raw": "private value",
+                    },
+                },
+                {
+                    "type": "item.completed",
+                    "item": {
+                        "type": "agent_message",
+                        "phase": "final_answer",
+                        "text": "Submitted",
+                    },
+                },
+                {
+                    "type": "turn.completed",
+                    "usage": {"input_tokens": 88, "hidden": "private value"},
+                },
+            ]
+            measure.capture(io.BytesIO(b"".join(map(canonical, events))), q, log)
+            self.assertEqual(
+                q.get_nowait(),
+                dict(
+                    events=3,
+                    messages=1,
+                    toolCalls=1,
+                    turnFailed=False,
+                    usage=[{"input_tokens": 88}],
+                ),
+            )
+            self.assertNotIn(b"private", log.read_bytes())
+            self.assertEqual(
+                [decode(line)["ordinal"] for line in log.read_bytes().splitlines()],
+                [1, 2, 3],
+            )
+
+    def test_duplicate_json_is_not_an_observation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            q = queue.Queue()
+            measure.capture(io.BytesIO(b'{"type":0,"type":1}\n'), q, Path(tmp) / "bad")
+            self.assertIsInstance(q.get_nowait(), Refusal)
+
+    def test_redact_nonpublic_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "events"
+            q = queue.Queue()
+            raw = {
+                "type": "item.completed",
+                "item": {
+                    "type": "command_execution",
+                    "aggregated_output": "Bearer forbidden",
+                },
+            }
+            measure.capture(io.BytesIO(canonical(raw)), q, log)
+            self.assertIsInstance(q.get_nowait(), Refusal)
+            self.assertEqual(log.read_bytes(), b"")
+
+    def test_diff_includes_added_and_deleted_documents(self):
+        d = measure.source_diff(
+            {"gone": "bad\n", "same": "example\n"},
+            {"new": "good\n", "same": "example\n"},
+        )
+        self.assertIn("--- a/gone", d)
+        self.assertIn("+++ b/new", d)
+        self.assertNotIn("same", d)
+
+    def test_control_verb_limits(self):
+        cfg = {"project": "controls-api", "arm": "A", "task": "AI08"}
+
+        def invoke(*args):
+            return limits.instruction(
+                {
+                    "id": "b" * 32,
+                    "cwd": "/work/controls-api",
+                    "request": {"argv": list(args)},
+                },
+                {"inert": "case"},
+                cfg,
+            )
+
+        self.assertEqual(invoke("describe", "--json"), "describe")
+        self.assertEqual(invoke("unavailable", "--json"), "disallowed")
+        for a in [
+            ["check", "--json"],
+            ["describe", "--help"],
+            ["unavailable", "extra", "--json"],
+        ]:
+            with self.assertRaises(Refusal):
+                invoke(*a)
+
+
+if __name__ == "__main__":
+    unittest.main()
