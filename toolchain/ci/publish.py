@@ -62,31 +62,38 @@ def execute(operation, env, request):
         "name": CONTEXT,
         "head_sha": subject,
         "external_id": external,
-        "details_url": source,
     }
 
     def verify(receipt, status):
         require(
             receipt["app"]["id"] == APP_ID
+            and type(receipt["id"]) is int
+            and receipt["id"] > 0
+            and receipt["details_url"]
+            in {source, f"https://github.com/{REPOSITORY}/runs/{receipt['id']}"}
             and receipt["status"] == status
             and all(receipt[k] == v for k, v in identifiers.items()),
             "different check-run",
         )
 
     if operation == "begin":
-        record = request("POST", "", dict(identifiers, status="in_progress"))
+        record = request(
+            "POST", "", dict(identifiers, status="in_progress", details_url=source)
+        )
         verify(record, "in_progress")
         require(type(record["id"]) is int and record["id"] > 0, "missing check ID")
         return record["id"]
     require(operation == "finish", "unsupported operation")
     key = "/" + value(env, "CHECK_ID", "[1-9][0-9]*")
-    verify(request("GET", key), "in_progress")
+    current = request("GET", key)
+    require(key == "/" + str(current["id"]), "wrong check ID")
+    verify(current, "in_progress")
     ok = (
         env["REVIEWED"] == "true"
         and env["ADMISSION"] == "success"
         and env["EVALUATION"] == "success"
     )
-    summary = f"Controller {control}\n\nStatic review SHA-256 {decision}"
+    summary = f"[Controller {control}]({source})\n\nStatic review SHA-256 {decision}"
     if ok:
         for name in ("REPORT", "ELF", "ARCHIVE"):
             summary += f"\n\n{name} SHA-256 " + value(env, name, "[0-9a-f]{64}")
