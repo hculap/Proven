@@ -275,6 +275,10 @@ def creation(name, root, pins, expected):
             and snapshot(directory / "sample") == snapshot(root / "share/templates/hello"),
             "installed CLI returned a different starter",
         )
+        from toolchain.cli.materials import inspect
+
+        materials = inspect(directory / "sample")
+        write(LOGS / "installed-materials.json", materials)
 
 
 def challenge(pins, alternate):

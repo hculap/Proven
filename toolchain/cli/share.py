@@ -8,6 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
+from toolchain.cli import materials
 from toolchain.cli.prepare import (
     INPUTS,
     WORK,
@@ -43,8 +44,11 @@ def alternate(destination, tracked):
     rule = read(destination / "reviews/hello-edited.json")
     allowed = {}
     for path, change in control["broken"].items():
-        require(path in rule["writable"] and sha(edited / relative(path)) == change["before"],
-                "unreviewed or stale diagnostic fixture")
+        require(
+            path in rule["writable"]
+            and sha(edited / relative(path)) == change["before"],
+            "unreviewed or stale diagnostic fixture",
+        )
         allowed[path] = hashlib.sha256(change["text"].encode()).hexdigest()
     require(rule["approvedEdits"] == [allowed], "incorrect diagnostic inputs")
 
@@ -60,7 +64,9 @@ def stage(destination, tracked, identity):
     sources = {}
     for key in registry["policies"]:
         rule = read(REPO / (INPUTS + key))
-        require(rule["profile"] == "general-v1" and not rule["b15"], "invalid SDK policy")
+        require(
+            rule["profile"] == "general-v1" and not rule["b15"], "invalid SDK policy"
+        )
         sources[key] = INPUTS + key
         for directory in [rule["baseline"], *rule.get("parents", [])]:
             for path in tracked:
@@ -77,11 +83,22 @@ def stage(destination, tracked, identity):
                 sources[path] = INPUTS + path
     for target, source in sources.items():
         copy(REPO / source, destination / target, tracked[source])
+    docs = materials.assemble(destination / registry["starter"], tracked)
     alternate(destination, tracked)
-    put(destination / "projects.json", json.dumps(registry, sort_keys=True).encode() + b"\n")
+    put(
+        destination / "projects.json",
+        json.dumps(registry, sort_keys=True).encode() + b"\n",
+    )
     files = snapshot(destination)
-    expected = {"examples/hello-edited/" + path for path in snapshot(destination / "examples/hello")}
-    require(set(files) == {*sources, *expected, "projects.json"}, "unexpected SDK input")
+    expected = {
+        "examples/hello-edited/" + path
+        for path in snapshot(destination / "examples/hello")
+    }
+    help_files = {registry["starter"] + "/" + name for name in docs}
+    require(
+        set(files) == {*sources, *expected, *help_files, "projects.json"},
+        "unexpected SDK input",
+    )
     projects(destination, files, identity["revision"])
     return registry
 
@@ -91,6 +108,12 @@ if __name__ == "__main__":
         Path.cwd() == WORK and os.geteuid() and os.statvfs(REPO).f_flag & os.ST_RDONLY,
         "isolated SDK builder required",
     )
-    print(json.dumps(stage(WORK / "distribution/share",
-                           checksums(WORK / "evidence/proven.sha256"), runner(WORK))))
-
+    print(
+        json.dumps(
+            stage(
+                WORK / "distribution/share",
+                checksums(WORK / "evidence/proven.sha256"),
+                runner(WORK),
+            )
+        )
+    )
