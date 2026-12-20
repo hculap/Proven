@@ -1,6 +1,6 @@
 # Signed SDK candidate R7
 
-The [public prerelease](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.6-r7) comes from `7401ad6ebaa7fc51324fbec66a004ba59309ebcb`. [Workflow 50648173839](https://github.com/hculap/Proven/actions/runs/50648173839) built the same payload twice, compared both manifests, signed the result and verified the signature before publication. The [descriptor](descriptor.json) records the source, jobs, authority, public assets, evidence IDs and checked digests. Its SHA-256 is `88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024`. This page records publication only. The ledger tracks installation, proof and application acceptance separately.
+The [public prerelease](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.6-r7) comes from `7401ad6ebaa7fc51324fbec66a004ba59309ebcb`. [Workflow 50648173839](https://github.com/hculap/Proven/actions/runs/50648173839) built the same payload twice, compared both manifests, signed the result and verified the signature before publication. The [descriptor](descriptor.json) records the source, jobs, authority, public assets, evidence IDs and checked digests. Its SHA-256 is `88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024`. The ledger tracks application and release acceptance separately.
 
 | Measured subject | SHA-256 |
 | --- | --- |
@@ -45,4 +45,43 @@ cmp "$work/ticket-sdk.json" docs/evidence/sdk-r7/descriptor.json
 sha256sum docs/evidence/sdk-r7/descriptor.json
 ```
 
-The operator’s independent checks obtained identical candidate records from two reviewers. Both checked the public manifest, component inventory and Sigstore bundle without credentials. In a separate local refusal suite, all 26 one-change controls were rejected, and the unchanged offer still passed. That check uses the signed publication record. Full archive transfer and installed helper classification require independent hosted observations.
+The operator’s independent checks obtained identical candidate records from two reviewers. Both checked the public manifest, component inventory and Sigstore bundle without credentials. In a separate local refusal suite, all 26 one-change controls were rejected, and the unchanged offer still passed. That check uses the signed publication record. The hosted qualification below covers both full transfers and the purposes of installed helpers.
+
+## Distribution verdict
+
+[Inventory run 50655200357](https://github.com/hculap/Proven/actions/runs/50655200357) and [corrected review 50655972580](https://github.com/hculap/Proven/actions/runs/50655972580/job/156307854888) passed the [qualification procedure](../../../release/QUALIFICATION.md). The [candidate result](qualification.json) is `CANDIDATE_CROSS_CHECKED`. The two independent workers agreed on the [nine product hashes](differences.json), including the exact executable. The [raw timing record](timings.json) includes the host, job, clocks, proof actions, cache observations, refusal statuses and resource samples. These measurements cover the starter and SDK on R7. The inventory, extension and general-purpose application trials have separate records.
+
+The original [installed](https://github.com/hculap/Proven/actions/runs/50648173839/job/156289684710) and [second](https://github.com/hculap/Proven/actions/runs/50648173839/job/156289684760) installation jobs failed. Each command exercise succeeded and each observer exited 6, leaving Actions step status 1. In each kernel trace, 1,329 of 5,044 product execution events required purpose judgments. No events were lost. Event `check/432` had a compiler path without a matching spawn input. An independent reviewer reconstructed the generated launcher for `hello.tests.dev`, matched the measured script and compiler on that worker and attributed the diagnostic process. The [corrected review and technical records](https://github.com/hculap/Proven/blob/1627c90c6d280fa54f2f06ac9ea98f9422a88f7f/policy/qualification.json) bind each decision to its underlying record. Both histories replayed without delegation of CLI implementation to Python.
+
+The first operator review in [50655760836](https://github.com/hculap/Proven/actions/runs/50655760836) incorrectly counted two deliberately rejected proofs as publications. That ticket is superseded. Both jobs from the signed run retain seven build inputs per job. Each has six executed verification and publication pairs plus a rejected `initial-returns-clause-examples` proof with zero publications. The corrected ticket changes the review text and references only. The technical judgments, inventory, timing and comparison bytes agree. The two qualification results differ only in `reviewSha256`.
+
+| Evidence from the signed release | Result |
+| --- | --- |
+| [Build](https://github.com/hculap/Proven/actions/runs/50648173839/job/156283497559) and [repeat](https://github.com/hculap/Proven/actions/runs/50648173839/job/156283497524) | The compiler substitution control in `distribution/compiler-refusal.json` returned `SDK_PIN`, exit 3, twice. |
+| [Installed command exercise](../../../tests/sdk/quickstart.py) | All nine commands, help, JSON, usage errors, name collisions, stale receipt and exchanged executable controls. Usage returned 2, collisions and stale inputs 3, the broken proof 4. Both loopback development servers stopped on interrupt. |
+| Original Hello `p-f7849ece52cc1540531d57e1c1c951aa` | `a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc` |
+| Edited Hello `p-070027b78a67309915ea079de9a30f08` | `eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f` |
+| [Standalone](https://github.com/hculap/Proven/actions/runs/50648173839/job/156300461214) and [second execution](https://github.com/hculap/Proven/actions/runs/50648173839/job/156304894080) | The original executable ran without the SDK. Both independent HTTP checks of the greeting and schema passed. |
+| [Controlled update](../../../toolchain/release/updates.py) | Upgrade from the previous signed R6 and all nine refusal controls passed. Rejected updates kept the earlier installation. |
+
+## Independent review and timings
+
+See the [independent SI04 and SI05 judgments, sources and measured intervals](REVIEW.md). The [compiler bootstrap](../foundation/resources.json) ran separately.
+
+## Verify the published observations
+
+Use a private working directory in a reviewed checkout. This checks the selected raw records against the GitHub replay and verifies the corrected review binding. The [full procedure](../../../release/QUALIFICATION.md) also authenticates the large download artifacts, original job metadata and signed release.
+
+```bash
+set -euo pipefail
+umask 077
+work=$(mktemp -d)
+gh api repos/hculap/Proven/actions/artifacts/17377694275/zip >"$work/replay.zip"
+echo "d49476ba56f8971905fd125de89c9fef479ee2e206a05d49972c06405fd91852  $work/replay.zip" | sha256sum --strict -c -
+for path in qualification.json first/timings.json comparison/differences.json; do
+  unzip -p "$work/replay.zip" "replay/$path" | cmp - "docs/evidence/sdk-r7/${path##*/}"
+done
+unzip -p "$work/replay.zip" replay/review.json >"$work/review.json"
+echo "4964965ca7c8cef098c4cc33b0c2d36efdc2bb274b87099b45adeb9307b5a247  $work/review.json" | sha256sum --strict -c -
+echo "223bd26ae76253fae16656d0398d1c1e2e132220f9007b6971b950f8c4753336  docs/evidence/sdk-r7/qualification.json" | sha256sum --strict -c -
+```

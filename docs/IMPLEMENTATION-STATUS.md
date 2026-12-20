@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 17:26 UTC
+
+**R7 distribution verified.** [Corrected qualification 50655972580](evidence/sdk-r7/README.md) at controller 1627c90 and signed source 7401ad6 passed. The independent [technical review](evidence/sdk-r7/REVIEW.md) covers SDK01–06, SI04 and SI05. Both original observer failures remain visible. Original ticket 50655760836 overstated the publication count. The corrected review separates twelve successful publications from two failed theorem builds, with the same unaltered technical evidence.
+
+The Voting session is closed. Separate post-submission reviews allowed assessment and clean replay in 50655606013. Benchmark groups one through three have closed, four through eight have been issued and nine and ten remain. First benchmark grading group 50656138314 is running. Preserve source, failed calls, arm history and every reviewer decision. The remaining AG05 group, controlled base 50646508453 and CLI 50646451944 are active. Capture each independently, then start the protected extension freeze and T14 base comparison only after the controlled approval.
+
 ### 20 December 2026, 17:08 UTC
 
 **R7 trials under way.** The [frozen schedules](trials/frozen/) at 8389153 bind signed SDK 0.1.6. Voting 50652656559 and the first benchmark group 50652812499 closed. Independent grading and clean replay are outstanding. Groups 50652887831, 50654327368 and 50654425783 have started. Keep each session, including failures, and use the registered order. The [MCP review](evidence/mcp-r7/README.md) and [SI01 map](evidence/intent-r7/REVIEW.md) correspond to the same source 7401ad6. The last published review revision was 2e4f24b.
