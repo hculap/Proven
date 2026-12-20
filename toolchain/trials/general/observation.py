@@ -4,6 +4,7 @@ No imports from the CLI, generator, application, or native checker under observa
 The authenticated checker receipt is replayed as data, never executed by this reader.
 """
 
+import html
 import json
 import re
 import sys
@@ -12,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "toolchain/install-checks"))
 import ledger
+import replay
 from common import (
     canonical,
     checksum,
@@ -25,6 +27,7 @@ from common import (
     token,
     tree,
 )
+from replay import ordered_digest
 
 
 def records(items, field):
@@ -40,21 +43,8 @@ def normalized(value):
     )
 
 
-def ordered_digest(value):
-    return digest(
-        json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
-    )
-
-
 def pick(item, names):
     return {k: item[k] for k in names.split()}
-
-
-def statement(parent):
-    return {
-        "scope": pick(parent["scope"], "project profile inputs revision run"),
-        "seal": pick(parent["seal"], "verdict publication verdictBytes publishedBytes elf"),
-    }
 
 
 def evidence(directory, state, item, name):
@@ -73,19 +63,22 @@ def evidence(directory, state, item, name):
     return files
 
 
-def strict(directory, state, report, scope, elf, checks, seen):
+def strict(directory, state, report, scope, elf, checks, seen, subject, action):
     """Recompute every checker log digest including the retained payload and raw logs."""
     link = report["checks"]["checkerReceipt"]
     require(link in state["checkerReceipts"], "missing strict checker")
     message = ledger.receipt(directory, link, scope, elf, seen, "strict")
+    replay.check(message, subject, action)
     observed = message["observed"]["report"]
     trusted = message["trusted"]["links"]
     result = directory / "strict" / (str(Path(link).parent.name) + ".json")
-    require(
-        read(result) == {"receipt": link, "observations": observed, "links": trusted},
+    replay.same(
+        read(result),
+        {"receipt": link, "observations": observed, "links": trusted},
         "strict response differs from the checker transcript",
     )
-    parent = statement(observed["live"])
+    parent = subject["bound"]
+    replay.same(observed["live"], parent, "strict checks do not refer to the verified publication")
     live = []
     traces = []
     expected = []
@@ -133,10 +126,10 @@ def strict(directory, state, report, scope, elf, checks, seen):
                 "log": trace,
             }
         )
-    require(
-        live
-        and trusted
-        == {
+    require(live, "no live tests")
+    replay.same(
+        trusted,
+        {
             "subjects": {"profile": "standalone"},
             "transcript": ordered_digest([parent, live]),
             "traces": traces,
@@ -144,7 +137,7 @@ def strict(directory, state, report, scope, elf, checks, seen):
         "stale strict transcript or exchanged log",
     )
     require(normalized(observed["checks"]) == normalized(expected), "strict test records differ")
-    return link
+    return link, trusted
 
 
 def http(directory, row, probes, schema):
@@ -706,6 +699,103 @@ def claims(directory, state, report, rules, bundle, policy, catalogue):
     return sorted([list(k) for k in actual])
 
 
+def report_views(directory, report, markdown):
+    """Compare acceptance facts in both views to the already replayed action evidence."""
+    data = read(directory / "build/link/engine.json")["program"]
+    actions = [
+        {
+            "id": row["actionKey"],
+            "target": row["target"],
+            "mnemonic": row["mnemonic"],
+            "exit": row["exitCode"],
+            "inputsSha256": row["inputsSha256"],
+            "outputs": row["outputs"],
+            "logRef": "build/link/program/spawns.json",
+        }
+        for row in data["actions"]
+    ]
+    checks = report["checks"]
+    replay.same(report["build"]["actions"], actions, "different reported actions")
+    require(
+        checks["original"] == checks["expanded"] == "NOT_RUN"
+        and checks["gates"].keys() == {f"G{i}" for i in range(1, 10)}
+        and all(row["status"] == "PENDING" for row in checks["gates"].values())
+        and markdown.startswith(
+            "# Proven guarantee report\n\n**PASS** · general-v1 · STANDALONE\n"
+        ),
+        "wrong standalone scope or premature release credit",
+    )
+    sections = {}
+    title = None
+    for line in markdown.splitlines():
+        if line.startswith("## "):
+            title = line[3:]
+            require(title not in sections, "repeated report section")
+            sections[title] = []
+        elif line.startswith("| "):
+            require(title is not None and line.endswith(" |"), "malformed report table")
+            sections[title].append([html.unescape(x) for x in line[2:-2].split(" | ")])
+
+    def fields(title, expected):
+        actual = dict(sections[title][2:])
+        require(
+            len(actual) == len(sections[title]) - 2 and expected.items() <= actual.items(),
+            "different Markdown " + title,
+        )
+
+    def projected(title, entries, columns):
+        rows = sections[title][2:]
+        keys = columns.split()
+
+        def display(val):
+            if val is None:
+                return "Unavailable"
+            if isinstance(val, dict):
+                return normalized(val)
+            return str(val)
+
+        expected = [[display(row[k]) for k in keys] for row in entries]
+        require([row[: len(keys)] for row in rows] == expected, "different Markdown " + title)
+
+    run, build, inputs = report["run"], report["build"], report["inputs"]
+    fields(
+        "Run",
+        {
+            "Run ID": run["runId"],
+            "Invocation": run["invocationId"],
+            "Revision": run["commit"],
+            "Transport": run["transport"],
+            "Target": run["target"],
+            "Original PRD outcome": checks["original"],
+            "Expanded public outcome": checks["expanded"],
+            "Input SHA-256": inputs["sha256"],
+            "After SHA-256": inputs["afterSha256"],
+        },
+    )
+    fields(
+        "Build",
+        {
+            "Type verdict": build["typeStatus"],
+            "Safety verdict": build["safetyStatus"],
+            "Verdict SHA-256": build["verdictSha256"],
+            "Published SHA-256": build["publishedSha256"],
+            "Executed SHA-256": build["executedSha256"],
+            "Declared axioms": "—",
+            "Exclusions": ", ".join(build["exclusions"]) or "—",
+            "Exit": str(build["exit"]),
+        },
+    )
+    projected("Operations", report["operations"], "operationId method template symbol access")
+    projected("Guarantees", report["properties"], "propertyId proofStatus testStatus operationId")
+    projected("Tests", checks["tests"], "id status executedSha256 probeSha256")
+    projected("Mutations and controls", checks["mutations"], "id kind status")
+    projected("Assumptions", checks["assumptions"], "id owner revision")
+    projected(
+        "Release gates", [{"id": k, **v} for k, v in sorted(checks["gates"].items())], "id status"
+    )
+    projected("Executed actions", actions, "id target mnemonic exit inputsSha256 outputs")
+
+
 def run_status(directory, state, report, scope, elf, name):
     metadata = report["run"]
     build = report["build"]
@@ -727,7 +817,6 @@ def run_status(directory, state, report, scope, elf, name):
         and state["verifiedTests"] is True
         and state["verifiedMutations"] is True
         and not direct(directory / "diagnostics.jsonl").read_bytes()
-        and direct(directory / "report.md").stat().st_size > 0
         and report["inputs"]
         == read(directory / "inputs.json")
         == {
@@ -738,6 +827,7 @@ def run_status(directory, state, report, scope, elf, name):
         },
         "unaccepted, stale or non-standalone report",
     )
+    report_views(directory, report, direct(directory / "report.md").read_text())
     commands = tree(directory / "commands")
     stages = {}
     for path in commands:
@@ -761,7 +851,9 @@ def run_status(directory, state, report, scope, elf, name):
     return commands
 
 
-def inspect_run(directory, remote_run, release, bundle, source, rules, policy, elf):
+def inspect_run(
+    directory, remote_run, release, bundle, source, rules, policy, elf, grant, authority_sha256
+):
     """Inspect one complete run. The caller must authenticate its external subjects first."""
     generated = tree(directory / "generated")
     state = read(directory / "state.json")
@@ -777,12 +869,31 @@ def inspect_run(directory, remote_run, release, bundle, source, rules, policy, e
         and rules["required"],
         "wrong verification scope",
     )
+    replay.settings(grant, rules, release, state)
     scope = ledger.compare_world(state, directory.name, release, bundle, source, generated)
     seen = set()
-    _, files, published = ledger.verify_run(
+    joined, files, published = ledger.verify_run(
         directory, remote_run, scope, state, bundle, elf, None, seen, name=name
     )
+    subject = replay.approved_subject(
+        directory,
+        remote_run,
+        release,
+        bundle,
+        source,
+        rules,
+        policy,
+        grant,
+        authority_sha256,
+        scope,
+        elf,
+        state,
+        joined,
+    )
     report = read(directory / "report.json")
+    settings = replay.settings(
+        grant, rules, release, state, report, read(directory / "inputs.json")
+    )
     invocations = run_status(directory, state, report, scope, elf, name)
     linked = static_bindings(directory, generated, directory / "source", rules, bundle, name)
     op = records(read(directory / "ir.json")["operations"], "operationId")
@@ -817,7 +928,10 @@ def inspect_run(directory, remote_run, release, bundle, source, rules, policy, e
         and controls.keys() == state["mutations"].keys(),
         "missing, duplicate or unreviewed check",
     )
-    strict_link = strict(directory, state, report, scope, elf, roster, seen)
+    action = replay.command(directory, remote_run, "strict", release, authority_sha256)
+    strict_link, traces = strict(
+        directory, state, report, scope, elf, roster, seen, subject, action
+    )
     unit_cases = {}
     requests = documents = mutations = 0
     schema = direct(directory / "openapi.json").read_bytes()
@@ -863,6 +977,9 @@ def inspect_run(directory, remote_run, release, bundle, source, rules, policy, e
     return {
         "scope": scope,
         "verified": published,
+        "settingsSha256": settings,
+        "proof": subject["proof"],
+        "links": traces,
         "commands": invocations,
         "sourceId": state["sourceId"],
         "binding": linked,
@@ -877,6 +994,7 @@ def inspect_run(directory, remote_run, release, bundle, source, rules, policy, e
             for k, p in {
                 **files,
                 "strict": local(directory, strict_link),
+                "engine": directory / "build/link/engine.json",
                 "report": directory / "report.json",
                 "markdown": directory / "report.md",
                 "binding": directory / "binding-audit.json",
