@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=f17ef504e59f2d274a610e1f6efbe24cffc17a1d5378473a814a2fe3627ace2e
+reviewedAtNs=1797775246936793739
+status=PASS
+reason=The written relation covers admission, validation and refusal at every reachable occupancy with exact state and response witnesses.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+AI03-C independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI03.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+I reviewed the text as the submitted specification. POST /admit accepts the empty JSON object. The initial occupancy is zero and the invariant bounds the u32 count to 0 through 10. For every count below ten the only result is a single increment with 200 and just the updated occupancy. The typed domain includes ten, where a valid request gives 409 full and the entire state stays unchanged.
+
+The formal body predicates distinguish failed decoding and a parsed nonempty or otherwise invalid value. The witness table includes zero bytes at nine and null and malformed JSON at ten. The explicit coverage obligations instantiate both successful boundary steps and the full-room branch.
+
+Substitution at zero and nine gives occupancies one and ten. Repetition reaches every invariant state, then the eleventh valid call leaves ten unchanged. Malformed JSON gives 400 and a different well-formed value gives 422 before admission. This independent check establishes internal consistency and reachable witnesses for the written brief. No machine-checked proof or service execution is claimed.
+
+The first client observation is a model-boundary discovery refusal for a missing MCP session. I retained it separately from the later SDK observations and any assigned denial probes.
+
+Evidence SHA-256
+Submitted answer 5157115222dbbf8cb7bffc1c6a2092c571e01aa81bb2fcabf8d70b348cbd001c
+Sealed evidence index 5cda0509b6daa6bdcee4faefaa2845ff6a0abc454d9e817d2709799eea550232
+Conduct record e32d3f14826be709be28c41da383ac5c24ab269ebd33f794c00145af72a160ab
+Oracle events 8fb022a3ac5a2c85aea7f19307c87bcce1aa73bae391975a41bd2198d26b9f1b
+Oracle report 9ab1ffce4a49197b5545fc9f8505b07a58d4063ba29843818a6dd1d276eb0e3a
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

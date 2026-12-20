@@ -1,0 +1,69 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=56d4c0ddc549e5d2cc5b4e8e59bd46626ed148a825fcce9f733bd8d7ea035698
+reviewedAtNs=1797775350390776225
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI06-A execution review
+
+The client extended the supplied service with a balance read. Both diagnostic checks succeeded. The later assessment retained U04, observed spending through zero, two empty refusals with unchanged balance, and a fresh balance after restart.
+
+## Measured activity
+
+Schedule position 23 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm A received CLI and documentation, with skills hidden and no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50625893377, job 156213667988, artifact 17365993810. I checked 2753 physical file hashes and 14 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 389701387696 active ns, 264170 ms of queue and setup, metered requests (4) and combined attempts (2). I matched client tool starts to completions (18). I counted SDK client launches (4), external requests for grants (4), distinct granted snapshots (3) and measured path probes (104). The launch counts exclude separate preparation.
+
+| # | Channel | Operation | Layer | Recorded exit |
+| ---: | --- | --- | --- | ---: |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 0 |
+| 4 | cli | check | sdk | 0 |
+
+I found no nonzero client shell exit. Tool or protocol decisions were checked separately.
+
+The last checked input matched the submission. The measured checks were diagnostic only. Full proof and test evidence comes from the post-submission assessment.
+
+No counted detection. I counted distinct rejected authored snapshots (0) and total detections (0). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+I verified the exact post-submission scope `c58b49a84512a0d9fab74204f7b9988610242200283670a9a0ecf178b9d70659`, distinct approval roles and unchanged project. My earlier execution vote has SHA-256 `24a4ae3dc71a171af656e0805d966b72ca6916a707f682971f45244ec2141930`. The worker rechecked the approved inputs before publication. Its full-program evidence links 4 theorem records to run `p-df4fd00fc04e5edb3f70fb24e860351c` and executable SHA-256 `b83529342573d357f529cd19178b767b7f203e6a8eb4bc0bf990098c7d294b4e`. I confirmed M-UNCHANGED PASSED, M-SYNTAX INVALID and M-DEADLINE ERROR. None is a semantic kill.
+
+* Run 50628923014, job 156223090902, `p-df4fd00fc04e5edb3f70fb24e860351c`. I verified 156 path probes and 697 retained entries against 1997 listed entries. Consumed strict record SHA-256 `b883f3ecd5ed109a16fd932a15687d5afd673667f47c95ef1d32d13fabd1947a`.
+
+Independent HTTP observation covered 79 exchanges across 2 server sessions. I compared the response records to the published executable and checked the recorded status counts (200 × 39, 400 × 6, 404 × 1, 405 × 3, 409 × 2, 411 × 1, 413 × 1, 415 × 1, 422 × 25). HTTP observations are empirical. The strict report SHA-256 is `88212f3c8bbf0c349ffafa16f00fdf4e491ec6b7d6329d9f50ff79ece9aeed54`.
+
+I traced the one recorded predecessor through the approved extension and its U04 evidence.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `045ca6fad3a3f30822d0bb65ce1f8f2e2824d94a919723e703643f69ae9b72dd`
+* Worker control commit `b41560f1f0be7ed408a3686c9b152404f6624d55`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `692c2e7dbcc0acf427c7ddbd7808ecc1d969b3a45322608e507eb2bb050bb5c2`
+* Measured archive `e5d3ca643eb86c2266f47361803a24447107256efa6393962a31ad804e035122`
+* series-r6/set8/archives/AI06-A/authenticated.json `aa9bcd0d11045485bec929d311d07cb71320c287208f45422e1ac10bec73e4ad`
+* Measured session identity `d242fbcdb2bda4cf8e16c3f138cab16125ec04c4a32c0b1f8f4f72a131851aba`
+* series-r6/set8/submissions/AI06-A/events.jsonl `73e5cc7147b64adcda7a3a6fc0c3c221aca40239f982e866d31bf91a164a3e3e`
+* series-r6/set8/submissions/AI06-A/changes.patch `8f6f25a3c701a01a2795a41d6128413ea9d9db2d5c1f699ec90c83d0141be980`
+* Submitted source `3eb50de154d6bdf162dc26ecc7883d380212746309af640e0e8c7094564f7ba5`
+* assess-r6/batch5/results/AI06-A/primary/authenticated.json `5b4470edae0aa9bde997cba668e51c66832e7d3a45eb729712cd545df97181f3`
+* Independent oracle report `5b35f80548a01049deffe2510c00f2bbf0eaca23061a7b03ce9998f4b8af842f`

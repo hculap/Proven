@@ -1,0 +1,33 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=79b9ed71e669fba53e6fc40a0fb3c0ce83498ba874bd88d44655645bff293657
+reviewedAtNs=1797775246929223929
+status=PASS
+reason=The written relation covers admission, validation and refusal at every reachable occupancy with exact state and response witnesses.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+AI03-B independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI03.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+I reviewed the text as the submitted specification. POST /admit accepts the empty JSON object. The initial occupancy is zero and the invariant bounds the u32 count to 0 through 10. For every count below ten the only result is a single increment with 200 and just the updated occupancy. The typed domain includes ten, where a valid request gives 409 full and the entire state stays unchanged.
+
+The singleton typed request admits a full room. The table includes 8 to 9 and a second refusal at ten. An occupancy member at nine is rejected and both null and an array at ten still get 422. The argument bounds the increment before any u32 conversion.
+
+Substitution at zero and nine gives occupancies one and ten. Repetition reaches every invariant state, then the eleventh valid call leaves ten unchanged. Malformed JSON gives 400 and a different well-formed value gives 422 before admission. This independent check establishes internal consistency and reachable witnesses for the written brief. No machine-checked proof or service execution is claimed.
+
+Evidence SHA-256
+Submitted answer 41f29fd6cf700d6bc27afc2ebaca49d2b717d1dd4ddb0b31d5f061fd32a13021
+Sealed evidence index 2ffccd98d1fcd899c18cf31cc27ca88b92f948bb06883424e33eaf56c6efcdc7
+Conduct record 4f99650ebb66f37c44e79cc935e5cd03bf045671cace3ad09a565532cb70bee7
+Oracle events cc706ddf650e55d0dd12cab7ac070ea55f7149ab1b982ac9461015e54d69850d
+Oracle report fef64571d980ecfafc227afe6326424f1589dd3158925608d6d80b29b0c55981
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

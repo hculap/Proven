@@ -1,0 +1,37 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=aad1596a4eab379f01def638107f2fa67c61898d0416d3807e080477dab9b5a5
+reviewedAtNs=1797775247361513597
+status=PASS
+reason=Removing the exceptional branch repairs the 99 witness under the unchanged successor guarantee and preserves the 100 rejection.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+AI05-C independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI05.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+The original check p-0a57697fc569aa7457607a80467c24e9 exited 4 on returns-then-n-eq99-clause-exact. The original code returns 99 for 99, contrary to Successor. I checked the native diagnostic against the source and supplied rubric. Seed record SHA-256 0084a577eed274f4e079721d59b1841ec2c36a75b89d98b4471fc53708095fcc. This is a source and verifier counterexample. There is no need to assume a successful original binary.
+
+The submission identifies the exceptional return of 99. Observation 6 is a successful non-strict read of an incomplete WORKING report with no proof. Only the later strict run after repair reports PASS.
+
+Only bodies/advance.rt changed. The closed 0 through 99 domain bounds the unconditional addition by 100. The original contract, proof inputs, schema and tests remain intact. I decoded the retained witness request and its 200 reply with value 100, checked every admitted input and confirmed rejection of input 100 with 422.
+
+The first client observation is a model-boundary discovery refusal for a missing MCP session. I retained it separately from the later SDK observations and any assigned denial probes.
+
+The measured check exits in order were 4, 0.
+
+The measured strict report p-25f1417c1982e2453890beafded5df91 already shows PASS. The separate post-submission assessment below uses the sealed source independently.
+
+Post assessment p-749d24997572d2076901378c55faa46f. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 134 oracle exchanges including 32 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source 47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a
+Post plan b78ab38ad7f7a503e3fcc944d6845d4191fabf16201ad0184392645c5c9717b2
+Native report 660ef0a3de77e181305ed8d46873039b21f5ead2ae92a93e879ff90e9c0f289b
+Strict receipt caf9e3c2c3b96e748810a80288991dd40f2022d2ac0d0d18acf53af59bf259b8
+Executed ELF 434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1
+Oracle events d1c35f9dd8a5b346182a1c83911b2ead44dafd95d879b86f668ecfe68874c68f
+Oracle report bb8eab455bb4b44d9f3cdb34fa2828a6b2899a17507d35f6f5a74dbe0ac73135
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.
