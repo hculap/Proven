@@ -42,3 +42,5 @@ git worktree add --quiet --detach "$d/source" "$src"
 python3 -IBS toolchain/review/hello_observations.py --release r7 "$d/hello"
 cmp "$d/hello/authenticated.json" "$review/hello.json"
 ```
+
+See the [independent technical review](REVIEW.md) and [operation map](input-output.json) for the application claims, examples, witnesses, program and test bindings, failure controls and retained historical differences. The signed SDK file comparison and protected Inventory qualification have separate evidence scopes.
