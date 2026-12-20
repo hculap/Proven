@@ -147,7 +147,10 @@ authority. Preserve the ordinary application write policy for all projects.
   and `policy/unit.json`.
 * The external bundle adds `reviews/inventory-t13.json`,
   `checks/inventory-t13.json`, `claims/inventory-t13.json` and
-  `clauses/inventory-t13.txt`. Bind `profile=extension`, the unchanged
+  `clauses/inventory-t13.txt`. Keep the logical project `inventory` for
+  the parent and all children as required by the checker's `separate`
+  predicate. Use separate review IDs `inventory-base` and `inventory-t13`.
+  Bind `profile=extension`, the unchanged
   inventory crate, `baseline=examples/inventory-t13` for the separate
   reviewed projection, `parents=["examples/inventory"]` and
   `added=["can_reserve"]`. Retain the original mutation requirements
