@@ -166,7 +166,7 @@ def application(name):
     return name
 
 
-def extension_submission(config, baseline, visible):
+def supplied_submission(config, baseline, visible):
     """Reconstruct the initial projection from the frozen predecessor.
 
     The participant can submit after editing without a final SDK command.
@@ -176,7 +176,7 @@ def extension_submission(config, baseline, visible):
     projection = predecessor.project({key: text(data) for key, data in baseline.items()})
     need(
         encode(config.get("predecessor")) == encode(projection),
-        "unrelated extension baseline projection",
+        "unrelated supplied baseline projection",
     )
     predecessor.admit(config, visible)
 
@@ -285,8 +285,8 @@ def submit(package, assignment, raw, source_pin, measurement_pin):
     actual = {local(k): v.encode() for k, v in visible.items()}
     need(all(not name.startswith("out/") for name in actual), "submitted generated state")
     protected = sub(raw, "base/") or sub(raw, "training/")
-    if task in ("AI02", "AI06"):
-        extension_submission(config, sub(raw, "base/"), visible)
+    if task in predecessor.TARGETS:
+        supplied_submission(config, sub(raw, "base/"), visible)
     need(
         all(actual.get(k) == protected[k] for k in ("AGENTS.md", "CLAUDE.md")),
         "changed public instructions",

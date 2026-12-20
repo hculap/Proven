@@ -1,4 +1,4 @@
-"""Conservative source admission for an extension of a supplied project.
+"""Conservative source admission for additions and proof-only repairs.
 
 Project the authenticated, complete predecessor in the controller before
 arm selection. Compare the public submission before issuing even a draft
@@ -46,6 +46,8 @@ NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 DECLARATION = re.compile(r"(?:pub|abbrev|unfoldable|opaque|private|instance)\s")
 IMPORT = re.compile(r"(?:pub\s+)?(?:use|from)\s")
 NATIVE = re.compile(r"(?:#\[test\]|(?:pub\s+)?fn\s)")
+TARGETS = ("AI02", "AI04", "AI06")
+DIRECTIVES = {"as", "mod", "module", "use", "from", "import", "open", "export"}
 
 
 def protect(ok, area):
@@ -199,7 +201,28 @@ def factors(text):
         i = start(i)
 
 
-def declarations(code, guard):
+def fixed_imports(header, proof):
+    """Keep the supplied module, import targets and aliases in force.
+
+    The proof-only profile has a closed prelude. Names imported using
+    aliases may qualify a reference but may not become local binders.
+    """
+    aliases = set(re.findall(r"\bas\s+([A-Za-z_][A-Za-z0-9_]*)", header))
+    protect(aliases, PROOFS + "/aliases")
+    for line in proof.split("\n"):
+        statement = line.partition("--")[0]
+        protect(
+            not any(c in statement for c in ("{-", "-}", "\r", "\u2028", "\u2029")),
+            PROOFS + "/prelude",
+        )
+        for token in re.finditer(r"\w+", statement):
+            name = token.group()
+            protect(name not in DIRECTIVES, PROOFS + "/imports")
+            if name in aliases:
+                protect(statement.startswith(".", token.end()), PROOFS + "/aliases")
+
+
+def declarations(code, guard, *, proof_only):
     head, rule, typ = split_witnesses(code[WITNESSES])
     additions(WITNESSES, remainder(guard["witnessHead"], head, WITNESSES))
     factors(remainder(guard["witnessRule"], rule, WITNESSES))
@@ -211,9 +234,11 @@ def declarations(code, guard):
         PROOFS + "/signature",
     )
     additions(PROOFS, proof)
+    if proof_only:
+        fixed_imports(code[PROOFS][: guard["proofHead"][0]], proof)
 
 
-def preserve(plan, code, arm):
+def preserve(plan, code, arm, *, proof_only):
     protect(
         set(plan) == {"format", "files", "shape", "prefixes", "guard"}
         and plan["format"] == FORMAT
@@ -267,8 +292,13 @@ def preserve(plan, code, arm):
         "bodies/" + key + ".rt" for key in added if NAME.fullmatch(key)
     }
     protect(code.keys() - visible <= allowed, "unauthorized file")
-    declarations(code, plan["guard"])
+    declarations(code, plan["guard"], proof_only=proof_only)
     hashes = fingerprint(code)
+    if proof_only:
+        protect(visible == code.keys(), "proof-only file inventory")
+        for path in visible - {PROOFS}:
+            protect(hashes[path] == paths[path], path)
+        return
     for path in visible:
         if path in TABLES or path in (PROOFS, UNIT, WITNESSES):
             continue
@@ -288,7 +318,13 @@ def admit(config, files):
         protect(
             config["profile"] == "operator" and config["start"] == "supplied", "profile"
         )
-        preserve(config["predecessor"], valid(files), config["arm"])
+        protect(config["task"] in TARGETS, "assignment")
+        preserve(
+            config["predecessor"],
+            valid(files),
+            config["arm"],
+            proof_only=config["task"] == "AI04",
+        )
     except Refusal:
         raise
     except (

@@ -20,3 +20,7 @@ In `proofs/Lib.antt` retain the original module header, prelude, imports and exi
 ## What a successful check means
 
 These rules protect the original inputs during development. A diagnostic check does not establish semantic preservation or grant authority to execute the application. The operator separately compares the final definitions, imported dependencies, evidence and tests against the original project and checks the extension theorem and full-program verdict. If the assignment would require changing protected behavior, stop and identify the conflict and the independent review it requires.
+
+## Separate rule for a proof-only assignment
+
+The permission to extend a project never applies to proof-only work. Keep all other files byte-identical. In the editable proof file preserve the original module header, prelude, exact imports, alias bindings and goal signatures. Keep aliases available for qualified references. Do not bind a local variable, declaration or replacement tactic to an existing alias. Put ordinary proof declarations after the supplied imports. Use line comments. The controller checks the submitted file even if you have made no SDK call.

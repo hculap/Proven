@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "toolchain/trials/general"))
 import session
 
 START = ROOT / "tests/trials/starting"
-SUPPLIED = {"AI02": "ready-api", "AI06": "credits-api"}
+EXTENSIONS = {"AI02": "ready-api", "AI06": "credits-api"}
+SUPPLIED = {**EXTENSIONS, "AI04": "larger-api"}
 INSTRUCTIONS = {
     "AGENTS.md": "common",
     "CLAUDE.md": "common",
@@ -107,7 +108,7 @@ class Admission(unittest.TestCase):
         self.cfg = config("AI06", "C")
 
     def test_unchanged_and_additive_through_both_channels(self):
-        for task in SUPPLIED:
+        for task in EXTENSIONS:
             pins = []
             for arm in "ABC":
                 cfg = config(task, arm)
@@ -124,7 +125,7 @@ class Admission(unittest.TestCase):
             self.assertEqual(pins[0], pins[2])
 
     def test_also_allow_appended_coverage_and_proofs(self):
-        for task in SUPPLIED:
+        for task in EXTENSIONS:
             current, cfg = additions(baseline(task)), config(task, "A")
             cur = current[guard.WITNESSES]
             cur = cur.replace(guard.COVERAGE, "pub Extra : Type 0\n\n" + guard.COVERAGE)
@@ -155,19 +156,19 @@ class Admission(unittest.TestCase):
                 invoke(self.b, self.cfg | {key: "changed"})
 
     def test_exact_submission_checked_even_without_last_sdk_request(self):
-        for task in SUPPLIED:
+        for task in EXTENSIONS:
             original = baseline(task)
             frozen = {k: v.encode() for k, v in original.items()}
             for arm in "ABC":
                 cfg = config(task, arm)
                 submitted = visible(additions(original), arm)
-                session.extension_submission(cfg, frozen, submitted)
+                session.supplied_submission(cfg, frozen, submitted)
                 changed = submitted | {guard.TEST: "// removed\n"}
                 with self.assertRaises(Refusal):
-                    session.extension_submission(cfg, frozen, changed)
+                    session.supplied_submission(cfg, frozen, changed)
                 changed_ticket = cfg | {"predecessor": guard.project(changed)}
                 with self.assertRaisesRegex(ValueError, "baseline projection"):
-                    session.extension_submission(changed_ticket, frozen, submitted)
+                    session.supplied_submission(changed_ticket, frozen, submitted)
 
     def test_every_protected_file_required_and_immutable(self):
         for key in self.b:
@@ -188,6 +189,46 @@ class Admission(unittest.TestCase):
                 invoke({**self.b, key: "added\n"}, self.cfg, True)
         with self.assertRaises(Refusal):
             invoke(self.b, self.cfg | {"arm": "A"})
+
+    def test_proof_only_preserves_every_other_byte_and_import(self):
+        complete = baseline("AI04")
+        proof = complete[guard.PROOFS]
+        frozen = {k: v.encode() for k, v in complete.items()}
+        for arm in "ABC":
+            cfg = config("AI04", arm)
+            current = visible(complete, arm)
+            for added in (
+                "",
+                "-- import names in a comment have no binding\n",
+                "pub inert : Type 0\n",
+            ):
+                edited = current | {guard.PROOFS: proof + added}
+                self.assertEqual(invoke(edited, cfg, arm == "C"), "check")
+                session.supplied_submission(cfg, frozen, edited)
+            for key in current.keys() - {guard.PROOFS}:
+                edited = current | {key: current[key] + "\n"}
+                with self.subTest(path=key), self.assertRaises(Refusal):
+                    invoke(edited, cfg)
+            for changed in (
+                proof.replace("mod proofs", "mod other"),
+                proof.replace("Rattle.larger", "Rattle.other"),
+                proof.replace("as specs", "as other"),
+                proof.replace("as default_tactic", "as other"),
+                proof.replace(guard.GOAL, "from std.Path use refl\n" + guard.GOAL),
+                proof.replace(guard.GOAL, "use Rattle.other as specs\n" + guard.GOAL),
+                proof + "use Rattle.other as needs\n",
+                proof + "pub from std.Path use refl\n",
+                proof + "pub example : Type 0\nopen extra\n",
+                proof + "pub example : Type 0\nexample = let specs = other in specs\n",
+                proof + "pub needs : Type 0\n",
+                proof + "pub default_tactic : Type 0\n",
+            ):
+                self.assertNotEqual(proof, changed)
+                edited = current | {guard.PROOFS: changed}
+                with self.assertRaises(Refusal):
+                    invoke(edited, cfg, arm == "C")
+                with self.assertRaises(Refusal):
+                    session.supplied_submission(cfg, frozen, edited)
 
     def test_existing_typed_definitions_and_dependencies_preserved(self):
         for key, transform in [
