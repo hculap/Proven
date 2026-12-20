@@ -4,10 +4,13 @@ Use the [signed installation procedure](../evidence/sdk-r6/README.md) for a new 
 
 ## Start in a second checkout
 
+Use a new private directory for each pass. Keep the first directory or its authenticated archive separately. The selected subject here is `e622f4cd`. Both base runs and the T13 prerequisite must bind that exact commit. The earlier [33b8dca run](../evidence/qualification-r6b/README.md) records the first protected success. It cannot serve as one member of this pair.
+
 Work from a reviewed machine with Git, Python 3.12, jq, zstd, coreutils and an authenticated GitHub reader. The connected operator reads GitHub artifacts and checks. Only the isolated x86-64-v3 workers with AVX2 execute application builds and tests. They fetch the pinned compiler, library and checker before offline execution. Never use a developer cache or send model credentials to a test. Keep every output outside the checkout.
 
 ```bash
 set -euo pipefail
+set -C
 umask 077
 D=$(mktemp -d)
 git clone --no-checkout https://github.com/hculap/Proven.git "$D/source"
@@ -32,7 +35,7 @@ The controller record supplies the public SDK descriptor. Its digest must also a
 
 Only the trusted repository operator may do this. Require prior static review of the unchanged subject and external controls. Capture the first successful qualification, its required check and its reviewed prerequisite before requesting a new check on the same commit. A fresh request changes which check is current. Do not retry an earlier Actions attempt, use a fork, issue a local self-approval or substitute the status of the controller branch.
 
-Pull the current queue head and prepare a ticket with the actual inspection statement in `INSPECTION`. Check the sole overlay, both parents, all input digests and the pending ticket digest outside the candidate before submitting it.
+Pull the current queue head and prepare a ticket with the actual inspection statement in `INSPECTION`. For reproduction, identify T14 and cite the first qualification digest in this statement. The workflow path filter needs a changed ticket relative to the queue head. Check the sole overlay, both parents, all input digests and the pending ticket digest outside the candidate before submitting it.
 
 ```bash
 ref=refs/heads/ci/proven-acceptance
@@ -45,6 +48,7 @@ C=$(jq -er --arg s "$S" 'select(.subject==$s and .purpose=="initial") | .control
 test "$(git rev-parse "$C^1")" = "$previous"
 test "$(git rev-parse "$C^2")" = "$S"
 test "$(git diff --name-only "$S" "$C")" = policy/authorized-snapshot.json
+test "$(git diff --name-only "$previous" "$C" -- policy/authorized-snapshot.json)" = policy/authorized-snapshot.json
 git show "$C:policy/authorized-snapshot.json" >"$D/approval.json"
 echo "$(jq -er .ticketSha256 "$D/ticket.json")  $D/approval.json" | sha256sum --strict -c -
 cat "$D/approval.json"
@@ -87,6 +91,6 @@ Inspect the strict checker record in the same directory as the referenced receip
 
 ## Replay the extension and compare
 
-Use only the original signed SDK, frozen T13 policy and review, captured participant files, receipt and projection. Obtain the submitted changes using `independent.py original` and an authenticated session archive. Register `independent.py replay` in another clean operator checkout. This runs the [T13 offline replay](../../toolchain/trials/t13/README.md#replay) through the protected study queue. There is no client or model in the replay. Reacquire its independent archive and complete the [extension checks](../../toolchain/trials/extension/README.md) on both publications. Require all five routes, four documented operations, V01–V11 and the unchanged original four-route example.
+Use only the original signed SDK, frozen T13 policy and review, captured participant files, receipt and projection. Follow the [replay commands](replay.md) in another clean operator checkout. Complete the [extension checks](../../toolchain/trials/extension/README.md) on both publications. Require all five routes, four documented operations, V01–V11 and the unchanged original four-route example.
 
-Use [four source descriptors](../../toolchain/adjudication/README.md#four-immutable-run-descriptors) and the independently built release operator. Its two comparisons require the complete input identity, IR, OpenAPI, generated artifacts, claims and decisions to agree within each pair. Require separate clean workspaces, run identities, receipts and artifact IDs. Record both ELF hashes and investigate every difference, including a changed guest image. Preserve rejected pairs. A new measurement cannot erase a previous mismatch. Rehydrate the [original reports and logs](../../toolchain/adjudication/README.md#rehydrate-the-original-report-with-every-log) and perform separate native and public release reviews.
+Use a separate clean checkout of the authenticated operator build at `b7d0697fab4effd6552ca9917ee98c455f1c3e6f` throughout audit and release. Authenticate its Git objects before use. The [procedure review](../reviews/reproduction-preflight.md) covers the earlier rehearsal. Use [four source descriptors](../../toolchain/adjudication/README.md#four-immutable-run-descriptors) and the independently built release operator. Its two comparisons require the complete input identity, IR, OpenAPI, generated artifacts, claims and decisions to agree within each pair. Require separate clean workspaces, run identities, receipts and artifact IDs. Record both ELF hashes and investigate every difference, including a changed guest image. Preserve rejected pairs. A new measurement cannot erase a previous mismatch. Rehydrate the [original reports and logs](../../toolchain/adjudication/README.md#rehydrate-the-original-report-with-every-log) and perform separate native and public release reviews.
