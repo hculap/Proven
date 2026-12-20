@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 19 December 2026 · M0 and M1 verified, M2 in progress
+## 20 December 2026 · M0–M2 verified, M3 in progress
 
-The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` is authoritative. [Input hashes](review-inputs.sha256) record the original files. The reviewed package remains in the operator workspace. No review proposal silently changes the PRD.
+The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** Both clean compiler bootstraps passed, with matching stage 1 and final compiler hashes. The most recent independently replayed proof-to-program milestone is [gh-50554364778-1](https://github.com/hculap/Proven/actions/runs/50554364778) at `fde5d63ec13358d0ff4ce4d8be118d2374dbebdd`. The [ledger](REQUIREMENTS-MATRIX.md) records the call sites, checked executable, faulty update and unchanged control. No four-route application or release gate is verified yet.
+**Native transport selected.** The most recent independently replayed proof-to-program milestone is the small generated dispatcher [gh-50558184756-1](https://github.com/hculap/Proven/actions/runs/50558184756) at `073e6f61330a09fd63cc2acfc32b583adc966c8b`. Its verdict, launch and two rejected controls are recorded in the ledger. No release gate has a complete verdict.
+
+### 20 December 2026, 00:22 UTC
+
+* M3 pilot [50558744811](https://github.com/hculap/Proven/actions/runs/50558744811) at `15c5ac1` is running. It links the application and runtime and checks the linked actions with [the Rust auditor](../tools/proven/src/action/README.md) at `d6eedeb`. Recheck output and correct any failures before testing the pressure and counter copies and completing the independent T04–09 suite. Keep input checks and executable identity for all three variants.
+* The native acceptance controller is ready for its isolated hosted check. Generality application bindings, independent checker review and the SDK build driver are underway. Keep business formulas frozen and report separately. Formal G7–G9 checks remain open, including all measured sessions.
+* After wire acceptance, integrate the actual product CLI, strict controls and reports. Hold T13 and Voting until their separate approved prerequisites and independent sandboxes are complete.
 
 ### 20 December 2026, 00:09 UTC
 

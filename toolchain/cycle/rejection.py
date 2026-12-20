@@ -10,7 +10,7 @@ from toolchain.m0 import library
 from toolchain.m0.classify import metrics
 
 
-def theorem_failure(root, bundle, original, label, lock):
+def theorem_failure(root, bundle, original, label, lock, *, measured_upstream=False, validation_rejected=False):
     analysis = metrics(bundle, "analysis", 0)
     build = metrics(bundle, "build", 1)
     require(
@@ -44,6 +44,7 @@ def theorem_failure(root, bundle, original, label, lock):
             *BAZEL,
             "build",
             *LOCK,
+            *(["--disk_cache=" + str(library.WORK / "upstream-cache")] if measured_upstream else []),
             "--invocation_id=" + begin["uuid"],
             "--execution_log_json_file=" + str(original / "spawns.json"),
             "--build_event_json_file=" + str(original / "events.jsonl"),
@@ -55,19 +56,26 @@ def theorem_failure(root, bundle, original, label, lock):
         not any(bundle.glob("program*")) and not any(bundle.glob("execute.*")),
         "mutant executed or published",
     )
-    action = unique((e for e in events if "action" in e), "rejected action")
-    key = action["id"]["actionCompleted"]
     goal = graph.program[0]
-    failure = action["action"]
-    require(
-        key["primaryOutput"] == graph.output(goal)
-        and key["label"] == label
-        and failure["type"] == "RattleTheorem"
-        and failure["exitCode"] == 1
-        and failure["failureDetail"]["spawn"]
-        == {"code": "NON_ZERO_EXIT", "spawnExitCode": 1},
-        "wrong rejecting action",
-    )
+    rejected = {label: goal}
+    if validation_rejected:
+        rejected[label + ".tests"] = graph.validation
+    failures = [e for e in events if "action" in e]
+    require(len(failures) == len(rejected), "unexpected number of rejected actions")
+    for action in failures:
+        key = action["id"]["actionCompleted"]
+        node = rejected.pop(key["label"], None)
+        failure = action["action"]
+        require(
+            node is not None
+            and key["primaryOutput"] == graph.output(node)
+            and failure["type"] == "RattleTheorem"
+            and failure["exitCode"] == 1
+            and failure["failureDetail"]["spawn"]
+            == {"code": "NON_ZERO_EXIT", "spawnExitCode": 1},
+            "wrong rejecting action",
+        )
+    require(not rejected, "missing rejected action")
     logs = list(actions.spawns(bundle / "spawns.json"))
     require(len(logs) == 3, "additional actions in isolated mutant")
     for node in [goal, graph.bodies, graph.validation]:
@@ -93,7 +101,7 @@ def theorem_failure(root, bundle, original, label, lock):
             <= datetime.fromisoformat(end["finishTime"]),
             "stale action",
         )
-        if node is goal:
+        if node is goal or (node is graph.validation and validation_rejected):
             require(
                 row["exitCode"] == 1 and row["status"] == "NON_ZERO_EXIT",
                 "wrong proof exit",

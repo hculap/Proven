@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "d569f2fca2c0c2ca8a0bb82d42f347a622ce5f2a35efd0a1fa750f0eafcbdee1",
+  "artifact": {
+    "digest": "sha256:6f64845ed7fa8d2d0d67ee72685ccff475f863363e83a540e855b1a88ea5facd",
+    "id": 17338260515,
+    "name": "m2-1",
+    "size_in_bytes": 7366522
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "7360e01e2060a20f8b94813f54b857cb9557fe9acb80904a8f9d8d20a8277e83",
+  "commit": "073e6f61330a09fd63cc2acfc32b583adc966c8b",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "19a1b9816e8a65ca49377cd951e5f317118bd1b33577f0004acbd635ded54923",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50558184756,
+  "runId": "gh-50558184756-1",
+  "workflow": ".github/workflows/m2.yml"
+}
