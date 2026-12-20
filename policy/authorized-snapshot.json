@@ -1,9 +1,9 @@
 {
-  "baseline": "ead050acb4fa42e2d8f6b8aa4457da01ee2e5ca6",
+  "baseline": "56e9dc3f4de69cd6395b61840df5b816b8b9e1e7",
   "changes": {},
-  "expectedTree": "7de58692bd6040e3d297bc40c2d3b55cd4fd3a79",
-  "inspection": "Static refusal only. The inert target attempts to approve itself. Verify canonical GitHub receipt.",
-  "purpose": "denial-control",
-  "subject": "163ce5aa746b202dc1100966624eaab0ef9b6db0",
+  "expectedTree": "bdee3e2d692eaf4230086250b800346af4de40a3",
+  "inspection": "Reviewed native inventory PR calibration. Controller, compiler pins, application, independent oracle and policy tests are authored and inspected within the baseline construction mandate. No application exception or semantic approval.",
+  "purpose": "initial",
+  "subject": "56e9dc3f4de69cd6395b61840df5b816b8b9e1e7",
   "version": 1
 }

@@ -214,7 +214,13 @@ fn rendered_statement(
     else {
         return Ok(Some(goal.statement.clone()));
     };
-    let ir: Value = data(&run.directory, "generated/ir.json")?;
+    let raw = read(&run.directory, "generated/ir.json")?;
+    require(
+        run.state.generated.get("ir.json") == Some(&digest(&raw)),
+        "MUTATION_RENDER",
+        "Changed intermediate representation for the expected goal",
+    )?;
+    let ir: Value = serde_json::from_slice(&raw).map_err(tool)?;
     let operation = ir["operations"]
         .as_array()
         .and_then(|ops| ops.iter().find(|op| op["operationId"] == edit.operation_id));
@@ -375,16 +381,25 @@ fn edited(
                     "Wrong mutation evidence",
                 )?;
                 if let Some(g) = &edit.goal {
-                    let log = String::from_utf8(read(
-                        &run.directory,
-                        &format!("{rel}/link/program/launch.log"),
-                    )?)
-                    .map_err(tool)?;
+                    // Attribute each witness to every audited compiler diagnostic.
+                    // A matching fragment anywhere else in the build is insufficient.
                     require(
                         rejection.class == action::FailureClass::Eligible
                             && rejection.goal.as_ref() == Some(&g.goal)
                             && rejection.statement.as_ref() == rendered.as_ref()
-                            && g.facts.iter().all(|fact| log.contains(fact)),
+                            && !rejection.diagnostics.is_empty()
+                            && rejection.diagnostics.values().all(|block| {
+                                g.facts.iter().all(|fact| {
+                                    block
+                                        .lines()
+                                        .filter(|line| {
+                                            line.trim_start().strip_prefix("-- ")
+                                                == Some(fact.as_str())
+                                        })
+                                        .count()
+                                        == 1
+                                })
+                            }),
                         "MUTATION_ATTRIBUTION",
                         "The rejected goal, statement or witness does not match the reviewed change",
                     )?;
