@@ -18,6 +18,7 @@ pub(in crate::engine) struct Record {
     home: PathBuf,
     scope: String,
     files: Digests,
+    private_sibling: Option<String>,
     entries: Vec<DevDiagnostic>,
 }
 
@@ -57,10 +58,15 @@ fn absent(root: &Path, file: &str) -> io::Result<()> {
     }
 }
 
-fn verify(build: &Build<'_>, profile: &LinkedProfile, files: &Digests) -> io::Result<()> {
+fn verify(
+    build: &Build<'_>,
+    profile: &LinkedProfile,
+    files: &Digests,
+    private_sibling: Option<&str>,
+) -> io::Result<()> {
     build.recheck(profile)?;
     tools::verify_tools(build)?;
-    tools::no_program(build)?;
+    tools::failed_outputs(build, private_sibling)?;
     require(
         build.home.symlink_metadata()?.is_dir() && build.home.canonicalize()? == build.home,
         "changed failed build home",
@@ -313,7 +319,8 @@ pub(in crate::engine) fn record(
     let mut files = upstream.logs.clone();
     files.extend(observed.logs.clone());
     files.insert("upstream/receipt.json".into(), json_digest(upstream)?);
-    verify(build, profile, &files)?;
+    let private_sibling = observed.sibling_digest(build.name)?.map(str::to_owned);
+    verify(build, profile, &files, private_sibling.as_deref())?;
     let report = serde_json::json!({
         "failure":observed, "diagnostics":entries,
         "upstreamReceiptSha256":files["upstream/receipt.json"],
@@ -326,6 +333,7 @@ pub(in crate::engine) fn record(
         home: build.home.to_owned(),
         scope: scope(build)?,
         files,
+        private_sibling,
         entries,
     })
 }
@@ -348,7 +356,12 @@ fn checked(build: &Build<'_>, err: &BuildError) -> io::Result<Vec<DevDiagnostic>
         "different failed command or authorization",
     )?;
     let profile = build.profile(build.inputs)?;
-    verify(build, &profile, &record.files)?;
+    verify(
+        build,
+        &profile,
+        &record.files,
+        record.private_sibling.as_deref(),
+    )?;
     Ok(record.entries.clone())
 }
 

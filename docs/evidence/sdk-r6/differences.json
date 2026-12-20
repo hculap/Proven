@@ -1,0 +1,55 @@
+{
+  "applicationElfExplanation": null,
+  "differencesRequiringReview": [],
+  "first": {
+    "cliSha256": "da8dbb441143f9e4e26e4778d870b640e3296cd9fc2ae0eab7f3a973b158c77b",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "hashes": {
+      "archive": "4a47257e4ee7afaf5d74040b4304ae2dd8c3cd36602667943f940ab916e5823d",
+      "claims": "f0936279c42b943eea9358bc0b51926f00a5eb895666dad37fda4895e0847198",
+      "decision": "67f43a9e44294d03148971fd2a680f966559155ad967649d6edb43e5b9f97ecc",
+      "ir": "b07e0699b6d397b407ff9da1fde0b53a82597f67af90897e2c5e39d053163552",
+      "manifest": "ba332dfb5176acd8219f1ae644bbc22cfb822a0e1f6674f76c28bb99c20e9ced",
+      "openapi": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+      "published": "14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e",
+      "sbom": "7ff68ffb270916dfc212a91947061bfe28f0a880a2740967f8e4f07e81fc3030",
+      "verdict": "14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e"
+    },
+    "indexSha256": "319480b4a724ec79e783bda08efa1ee14ecab88f4cfd0ae652616f4a1f84636c",
+    "runId": "gh-50616100686-1-installed",
+    "source": {
+      "attempt": 1,
+      "ref": "refs/tags/sdk-v0.1.5-r6",
+      "repository": "hculap/Proven",
+      "revision": "64916fd78fb5caae1594e6f947affdd383a748bf",
+      "run": 50616100686,
+      "workflow": "hculap/Proven/.github/workflows/release.yml"
+    }
+  },
+  "manifestAttribution": "Build run and attempt are independently recorded and can differ.",
+  "second": {
+    "cliSha256": "da8dbb441143f9e4e26e4778d870b640e3296cd9fc2ae0eab7f3a973b158c77b",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "hashes": {
+      "archive": "4a47257e4ee7afaf5d74040b4304ae2dd8c3cd36602667943f940ab916e5823d",
+      "claims": "f0936279c42b943eea9358bc0b51926f00a5eb895666dad37fda4895e0847198",
+      "decision": "67f43a9e44294d03148971fd2a680f966559155ad967649d6edb43e5b9f97ecc",
+      "ir": "b07e0699b6d397b407ff9da1fde0b53a82597f67af90897e2c5e39d053163552",
+      "manifest": "ba332dfb5176acd8219f1ae644bbc22cfb822a0e1f6674f76c28bb99c20e9ced",
+      "openapi": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+      "published": "14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e",
+      "sbom": "7ff68ffb270916dfc212a91947061bfe28f0a880a2740967f8e4f07e81fc3030",
+      "verdict": "14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e"
+    },
+    "indexSha256": "e0a8b82c4be7809ab2d534dd16649c4ab347f4f8d33a051c9f8013b62a63b267",
+    "runId": "gh-50616100686-1-second",
+    "source": {
+      "attempt": 1,
+      "ref": "refs/tags/sdk-v0.1.5-r6",
+      "repository": "hculap/Proven",
+      "revision": "64916fd78fb5caae1594e6f947affdd383a748bf",
+      "run": 50616100686,
+      "workflow": "hculap/Proven/.github/workflows/release.yml"
+    }
+  }
+}

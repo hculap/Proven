@@ -19,6 +19,7 @@ import package
 from common import sha
 
 from toolchain import artifacts
+from toolchain.trials import warm
 from toolchain.trials.channel import (
     PIN,
     TRIAL,
@@ -99,6 +100,8 @@ def assignment():
         and all(PIN.fullmatch(config["sdk"][key]) for key in NAMES),
         "assignment mismatch",
     )
+    require(git("ls-files", "--", warm.MARKER) == warm.MARKER, "untracked preparation")
+    warm.enabled(config, warm.controller(REPO))
     return config
 
 
@@ -244,14 +247,18 @@ def install(config):
     return root, release, before
 
 
-def dispatch(config, sdk, n, packet, files):
-    path = EVIDENCE / "calls" / str(n)
+def dispatch(config, sdk, n, packet, files, *, preparation=None):
+    evidence, controls, state = EVIDENCE, CONTROLS, STATE
+    if preparation is not None:
+        require(config["task"] == "calibration", "untrusted preparation call")
+        evidence, controls, state = preparation
+    path = evidence / "calls" / str(n)
     path.mkdir(parents=True)
     message = {"configSha256": identity(config), "call": packet, "files": files}
     write_once(path / "message.json", public(message))
     env = {name: os.environ[name] for name in ROOTS}
     env["PATH"] = "/usr/bin:/usr/sbin:/bin:/sbin"
-    cmd = [HERE / "guest.sh", sdk, CONTROLS, STATE, path, BASE / "readonly"]
+    cmd = [HERE / "guest.sh", sdk, controls, state, path, BASE / "readonly"]
     started = time.monotonic_ns()
     with (path / "controller.log").open("xb") as log:
         proc = subprocess.Popen(
@@ -270,13 +277,15 @@ def dispatch(config, sdk, n, packet, files):
                 os.killpg(proc.pid, signal.SIGKILL)
                 proc.wait(timeout=15)
     duration = time.monotonic_ns() - started
-    save(
-        "calls/" + str(n) + "/cost.json",
-        {
-            "elapsedNs": duration,
-            "returncode": code,
-            "diskFree": shutil.disk_usage(BASE).free,
-        },
+    write_once(
+        path / "cost.json",
+        canonical(
+            {
+                "elapsedNs": duration,
+                "returncode": code,
+                "diskFree": shutil.disk_usage(BASE).free,
+            }
+        ),
     )
     if code:
         print((path / "controller.log").read_text()[-800:], flush=True)
@@ -394,6 +403,8 @@ def run(config):
     )
     sdk, release, before = install(config)
     try:
+        if warm.enabled(config, warm.controller(REPO)):
+            warm.prepare(config, sdk, BASE, dispatch)
         if config["profile"] == "t13-freeze":
             from toolchain.trials.endpoint import freeze
 

@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=b26ce9154e3a53b245e50c2655b28d112143bafde0591a9d77b12352e701277a
+proposal=2549b628cba2b1042aed20c7f08bb98b9f673c81f260f8079adb9c4c709cc910
+freeze=3bb90c98c5dc45797d17c47e0e1f4f4971d4859676115f834f9ca45ac35fe1f6
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=supplied
+reviewedAtNs=1797752544122479526
+review=I reviewed the complete supplied Larger project, private controls and bounded proof edit against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The body picks the larger input, including equality, and the protected clauses require an upper bound equal to an input and the least upper bound over naturals. Witnesses and native checks cover zero and both u32 extremes, and frozen probes cover both orderings, equality, invalid fields and malformed JSON. The oracle differs from the R2 pre-start package only by sdk.json. Only proofs/Lib.antt is editable. Preserve the header and imports at each request and final review, restrict MCP execution to authorized arm C actions and retain a genuine open verifier goal from this candidate before credit. Require full post-verification of the unchanged contract, submitted proof and executable. This technical review neither authorizes execution nor awards a result.

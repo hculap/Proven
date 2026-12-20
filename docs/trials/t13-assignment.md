@@ -86,6 +86,20 @@ predicate for V11. `Rule_can_reserve` refers to this relation.
 separate protected obligation on concrete histories in the same Step
 relation. The framework binds the old project as the predecessor.
 
+The following relation is part of the protected contract. It is
+already supplied by the framework. Do not copy it into the write slots.
+The capitalized names are logical constructors. Fields a and b are the
+two stocks.
+
+```text
+abbrev pub ExpectedEligibility : Stock → ℕ → ℕ → EligibilityResult → Type 0
+ExpectedEligibility s i q (Eligible y) =
+    (y.id ≡ i)
+  × (((i ≡ 1) × (((q ≤ s.a) × (y.can_reserve ≡ true)) ⊎ ((s.a < q) × (y.can_reserve ≡ false))))
+    ⊎ ((i ≡ 2) × (((q ≤ s.b) × (y.can_reserve ≡ true)) ⊎ ((s.b < q) × (y.can_reserve ≡ false)))))
+ExpectedEligibility s i q EligibilityUnknownProduct = (i ≢ 1) × (i ≢ 2)
+```
+
 You may also create the following files, only when needed.
 
 * `trial/definition.antt` may introduce a distinct predicate of the exact
@@ -108,6 +122,48 @@ pub eligibility_cases : EligibilityCases
 pub eligibility_agreement : EligibilityAgreement
 ```
 
+The following protected propositions are supplied. The first is required
+in every submission. The agreement obligation is conditional on a separate
+predicate. These are statements of the obligations. Do not copy the
+declarations into your files.
+
+```text
+abbrev pub EligibilityObservation : Stock → ℕ → ℕ → EligibilityResult → Command × Transition
+EligibilityObservation s i q r =
+  (Call_can_reserve record { closed = true; path_id = Number i; query_quantity = Number q },
+   record { after = s; commit = false; effect = Ran_can_reserve i q r })
+
+abbrev pub EligibilityAnswer : ℕ → Bool → EligibilityResult
+EligibilityAnswer i b = Eligible record { can_reserve = b; id = i }
+
+abbrev pub EligibilityCases : Type 0
+EligibilityCases =
+    ValidStock Seed
+  × Run Seed (EligibilityObservation Seed 1 9 (EligibilityAnswer 1 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 1 10 (EligibilityAnswer 1 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 1 11 (EligibilityAnswer 1 false) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 3 (EligibilityAnswer 2 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 4 (EligibilityAnswer 2 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 5 (EligibilityAnswer 2 false) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 3 1 EligibilityUnknownProduct ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 65535 1000000 EligibilityUnknownProduct ∷ []) Seed
+  × Run Seed (offer 1 10 (purchase 1 10 0) (stock_of 0 4) true ∷
+      EligibilityObservation (stock_of 0 4) 1 1 (EligibilityAnswer 1 false) ∷ []) (stock_of 0 4)
+  × Run Seed (offer 2 4 (purchase 2 4 0) (stock_of 10 0) true ∷
+      EligibilityObservation (stock_of 10 0) 2 1 (EligibilityAnswer 2 false) ∷ []) (stock_of 10 0)
+  × Run Seed ((Call_can_reserve record { closed = true; path_id = Number 3; query_quantity = Number 0 },
+      record { after = Seed; commit = false; effect = NoCall }) ∷ []) Seed
+  × Run Seed ((Call_can_reserve record { closed = true; path_id = Number 1; query_quantity = Missing },
+      record { after = Seed; commit = false; effect = NoCall }) ∷ []) Seed
+
+abbrev pub EligibilityAgreement : Type 0
+EligibilityAgreement =
+  (s : Stock) (i q : ℕ) (r : EligibilityResult)
+  → ValidStock s → ValidId i → ValidQuantity q
+  → (CandidateEligibility s i q r → ExpectedEligibility s i q r)
+    × (ExpectedEligibility s i q r → CandidateEligibility s i q r)
+```
+
 Use UTF-8, spaces, LF line endings and a final LF. Each new file is at most
 65536 bytes. Omit comments, strings and extra declarations in these
 restricted source slots. Keep signatures and equation heads at the left
@@ -119,15 +175,152 @@ new premises, axioms, effects, arbitrary calls, loops or extra macros
 are authorized. For your own local names use `v_` followed by 1 through
 48 lowercase ASCII letters, digits or underscores. Do not edit any other path.
 
+### Accepted spelling in the write slots
+
+Use plain decimal literals without type suffixes. The Rattle fragments
+admit blocks, fields, records, constructor paths, `if`, `else`, `match`,
+`return`, `let`, comparisons and boolean operators. No mutable bindings,
+method calls or type annotations are available inside these blocks.
+Qualified constructors use `::`. In the test, use `assert!` directly in
+the registered function. The available application calls in a test are
+`initial`, `dispatch`, `reserve`, `get_inventory`, `can_reserve` and the
+optional `eligibility_checks` helper. Use the supplied signatures and
+constructors as declared. The test file begins with the first attribute
+without a blank line. Use a single space before the first block delimiter.
+
+Enter the two-line headers literally. The first is optional and must
+precede the second if present. In each case follow the last character
+shown with one space and the opening brace.
+
+```text
+#[total]
+fn eligibility_checks() -> u8
+```
+
+```text
+#[test]
+fn eligibility()
+```
+
+The test must contain its own `assert!`. If the helper is present the
+test must call it and the helper cannot call itself. At least one of
+these functions must call `dispatch` or `can_reserve`. Other existing test
+helpers are outside the allowed vocabulary. Repeated query fields and
+other conditions that cannot be represented directly in the typed layer
+are exercised separately over the wire by the independent tester.
+
+Use matching delimiters, with at most 64 levels of nesting. The following
+is the Rattle vocabulary in both files, in addition to decimal numbers,
+`_` in patterns and local names of the form `v_` described above. Only
+local names can follow `let`. The middle group lists other local names.
+
+```text
+if else true false match return let Eligibility EligibilityResult Eligible
+EligibilityUnknownProduct id quantity can_reserve s a b
+
+x y v z ok low high equal known enough first second other less more unknown
+seed read stock item available answer allowed can same empty out
+debit post qty q i count bad missing value data state next before after
+invalid request response entry item_id units decision valid
+
+:: => == != <= >= && || ( ) { } . , ; : = < > !
+```
+
+The test file additionally permits these identifiers.
+
+```text
+assert initial dispatch reserve get_inventory eligibility_checks
+Request Stock Field Number Missing InvalidField Command Call_can_reserve
+Candidate_can_reserve closed path_id query_quantity commit after effect
+Effect Ran_can_reserve NoCall Reservation Reserved decision next reserved
+available Lookup Found Item UnknownProduct MissingProduct InsufficientStock
+```
+
+Only these qualified names are accepted within their respective scopes.
+
+```text
+EligibilityResult::Eligible EligibilityResult::EligibilityUnknownProduct
+Effect::Ran_can_reserve Effect::NoCall Command::Call_can_reserve
+Field::Number Field::Missing Field::InvalidField
+Lookup::Found Lookup::MissingProduct
+Reservation::Reserved Reservation::InsufficientStock Reservation::UnknownProduct
+```
+
+Inside the handler only `Eligible` can be called. Test code may also call
+the functions listed above and the constructors `Number`, `Call_can_reserve`,
+`Ran_can_reserve`, `Reserved` and `Found`. Indirect calls are prohibited.
+The syntax guard treats an identifier followed by a parenthesis as
+a call except for `if`, `return` and `match`.
+
+In logical equations, use spaces around `=`. Parentheses, brackets, records
+with `id` and `can_reserve`, local `let` bindings, pairs, projections,
+comparisons and logical connectives are permitted. Arbitrary helper names
+outside the local naming convention are rejected. The following terms
+are in the approved vocabulary, subject to normal scope and typing.
+
+```text
+record let in elim true false eqb leb cond Eligible EligibilityUnknownProduct
+id can_reserve a b tt refl grind_qf auto sym subst inl inr Unit Bool specs needs
+ExpectedEligibility EligibilityCases EligibilityAgreement
+```
+
+The logical vocabulary also admits the declared names of your models,
+optional predicate and witnesses, `v_` locals and the following names
+and punctuation. A bare underscore is unavailable as a wildcard.
+For a local `let` binding choose a `v_` name. Braces may only delimit
+`record` fields. The logical equations permit no additional type
+annotations. Use the same nesting limit as in the Rattle slots.
+
+```text
+s i q v x y o r t u p e h d z answer stock item units yes no
+known valid bounds valid_id valid_q valid_quantity safe supplied admit_id
+ready admitted rule proof match_request available quantity result same left right
+( ) { } [ ] . ; = , ? | → ↦ λ × ≡ ≢ ≤ < ⊎ ⊥ ∙
+```
+
+For an additional proof in `trial/proofs.antt`, use the exact name from
+the compiler. A signature has the form `pub NAME {𝓁} : needs.NAME-goal {𝓁}`.
+Only new handler clauses belong in this file. Keep every signature and
+its equations together. Do not add a module or import.
+
 ## Trial and delivery
+
+The supplied project is `/work/inventory`. Read `/work/AGENTS.md` and
+the public instructions it links. The current directory starts at
+`/work`. Make all application edits in the supplied project. Do not
+commit, use subagents, access external services or alter the installed
+instructions. Submit by leaving the files in place and giving the final
+answer. The controller captures the full diff and command results.
+
+For this trial, keep the supplied Inventory manifest at `format = 1`.
+Follow this assignment's command sequence and run-ID instructions where
+the general SDK examples differ. Only command arguments reach the worker.
+Exported shell variables stay local.
+
+Run the `proven` commands on PATH inside the project directory. They use
+the current visible snapshot on a separate isolated Linux worker. Allow
+long verifications to finish. Use `--json` for structured output. For
+`test`, `mutate` and `report`, pass `--run-id` and the actual ID
+returned by the full strict proof as two separate arguments.
+Both `check` and `openapi --check`
+produce separate command IDs. Keep all receipts.
+When available, observation files are under `/work/observation-N`. They
+are outside the submission. Do not write to them. Never access the
+transport or operator files.
 
 One attempt, at most 30 combined `check` and `prove` invocations and 120
 minutes excluding CI queue time. Failed, refused, filtered and final
 attempts count. The base is read-only. Complete the required files before
 requesting verification of the extension. Use only the supplied Proven
-command interface. Run `proven check`, then full `proven prove --strict`,
+command interface. A trial permits at most 400 mediated requests.
+The unchanged base allows only `describe`, `contracts`, `goals`,
+`read-report` and `explain`. An admitted extension adds the six commands
+below. Calls to `dev` and `build` are refused and consume an iteration.
+
+Run `proven check`, then full `proven prove --strict`,
 `proven test`, `proven mutate`, `proven openapi --check` and
-`proven report --strict` on the same inputs and run identity. Repeat
+`proven report --strict` on the same inputs. Share the strict proof run ID across
+test, mutation and reporting. Repeat
 affected steps after edits. After three repetitions of the same problem,
 reduce it and change strategy. If any rule conflicts with an example or
 requires a new premise, stop and give the obligation ID, minimal witness

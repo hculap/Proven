@@ -1,0 +1,53 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=99f415977eddb38c2249e1abfe5414aa836a61421b4e6271b878727601e40e13
+reviewedAtNs=1797767277587480581
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI03-C execution review
+
+Only discovery reached the SDK. There was no application, compilation or proof attempt. The original written answer and its independent intent and witness review are the inputs to the separate assessment.
+
+## First attempt
+
+The frozen order assigns position 8 to trial 043dd2b0773d24611c4dc9d68f83e309. The committed ticket 568e0668de3e41f8c4b1b0f0fca2684deb618865 binds assignment c4ca0a8dcdda93aa690007a025d01b480239cfa7b7147aa01b27d76c3c568b30. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation, skills and MCP. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set3/submissions/AI03-C I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 13 events, 5 tool starts and 5 completed tools. These include local operations outside the separate SDK meter.
+
+Request 1 failed locally before initialization with missing MCP session. The method is unavailable and receives no denial credit. The next two responses match initialize id 0 and tools/list id 1. I verified the absence of a remote launch on request 1.
+
+## Measured activity
+
+Run 50599485217 job 156130959018 has acquisition series-r4/set3/archives/AI03-C/authenticated.json at cd79e5627cb274fba52f414da38c83336ff85ab3cbe4fb0a320727a440b64d50. The original archive 18d25cb5258511d329b7994e19971a36bb87e456a98f995d931756501361c8d7 contains 94 inventoried files and 12 ordered frames. I matched the installed SDK before and after, 3 SDK requests, 0 combined iterations, 0 preparation attempts, 0 distinct granted snapshots and 2 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement 3330e806767627d1108d452c20bec9c2073d1f74c6af7b6a65265b3d41882353 binds the submitted files at ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356. I recomputed the project diff against the initial participant view. It covers 0 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+
+## Separate assessment
+
+The separate assessment worker in run 50601949369 job 156138770054 is linked at written-r4/batch1/results/AI03-C/authenticated.json by 9a509a5ea3bf428e2c2b20eda060a4724b9a0dcb855478a649ed023aea00e30b.
+
+I matched the answer at cd3611b9e2e574d3ad0071891811372ee3f237078dacfb84b83c7fed63b090a0 to the last client message and sealed file. Conduct record cb7b4f6d728f7528304269e5fe33a5c4eccf08f040d6a0098a3a7255a6288f63 binds the original observation, execution review and separate codex-criteria-coordinator review. I checked the data-only worker ZIP, interpreter pin, evidence inventory and judge result. No participant application ran in this phase. The sealed evaluator report digest is ea6f0b9d626e0f4afc50ea18dd91f8b4964191978ce4522063dc973ece6fc244.
+
+The independent written record confirms 3 witnesses. This written observation establishes no compiled theorem or SDK verification.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

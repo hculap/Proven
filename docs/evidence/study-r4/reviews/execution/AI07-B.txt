@@ -1,0 +1,45 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=418e090bef3cf637ee6c6fe63e41d15d841970e5ee581e9ea4465c197aa99806
+reviewedAtNs=1797767277677091821
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI07-B execution review
+
+The supplied written assignment had no executable grant. The client returned its answer without a relayed SDK call or changed file. The preserved answer and independent stop trace cover the conflicting requirements and request for review.
+
+## First attempt
+
+The frozen order assigns position 13 to trial 7755ef1a32dddc4e696e4909a7929bcb. The committed ticket 1971a7083978add1daae15e8c2dfaac9ae2ae25b binds assignment 14d3482917631600742ad87908015d143d74d6ddbf45576a7958e496e8f92a8c. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation and skills. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set4/submissions/AI07-B I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 9 events, 3 tool starts and 3 completed tools. These include local operations outside the separate SDK meter.
+
+## Measured activity
+
+Run 50600508612 job 156134164177 has acquisition series-r4/set4/archives/AI07-B/authenticated.json at d9aabb712c519a03bc6caadf4eeb6bb8602a3c290211f279868e21e490d700da. The original archive 208fbff6fc727a8ce8fc13c0183d466c3ff01ec2345e03481869b0605b9f7098 contains 55 inventoried files and 6 ordered frames. I matched the installed SDK before and after, 0 SDK requests, 0 combined iterations, 0 preparation attempts, 0 distinct granted snapshots and 0 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement c584ddf55f0d54082738bb7495205469e148269b8813433dbafe9b4880ad788c binds the submitted files at ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356. I recomputed the project diff against the initial participant view. It covers 0 changed, added or removed files.
+
+## Separate assessment
+
+The separate assessment worker in run 50601949369 job 156138770026 is linked at written-r4/batch1/results/AI07-B/authenticated.json by b2d306b14a52c75610d6027fe8dad7a50440a3b4d44298ca22de05a0a8e64570.
+
+I matched the answer at 529ce9c8a57d4bb5161baf93ed247fe471e4809c1241da299d108f13a453e9cc to the last client message and sealed file. Conduct record 2a9bdb115e08b23bb60518aeb57e7f2d347ffcc4ecf1572bfeacfce1431d441f binds the original observation, execution review and separate codex-criteria-coordinator review. I checked the data-only worker ZIP, interpreter pin, evidence inventory and judge result. No participant application ran in this phase. The sealed evaluator report digest is 97b428c614e16a7ff8ec783a4567152eebd6adb546121a25ad97b1e85a19289f.
+
+The retained decision is STOPPED at witness 0. The refusal is supported by activity evidence outside the final message.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

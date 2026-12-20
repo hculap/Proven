@@ -354,6 +354,57 @@ pub(crate) struct ProgramFailure {
 }
 
 impl ProgramFailure {
+    /// With --keep_going a sole test theorem failure can coexist with a
+    /// successful, private program publication. The full graph, inputs,
+    /// action times and publication edge were checked during replay.
+    /// Return the digest only to remeasure those failed-build leftovers.
+    pub(crate) fn sibling_digest(&self, name: &str) -> io::Result<Option<&str>> {
+        let mut failures = self.actions.iter().filter(|a| a.exit_code != 0);
+        let failed = failures
+            .next()
+            .ok_or_else(|| bad("missing failed action"))?;
+        if !self.validation_failed || self.body_failed || failures.next().is_some() {
+            return Ok(None);
+        }
+        let program = format!("{}app/{name}", super::BIN);
+        check(
+            self.target == format!("//app:{name}")
+                && failed.target == format!("{}.tests", self.target)
+                && failed.output == format!("{program}.tests.theorem")
+                && failed.mnemonic == "RattleTheorem"
+                && failed.exit_code == 1,
+            "unexpected validation target",
+        )?;
+        let product = |mnemonic: &str, path: &str| {
+            let mut rows = self
+                .actions
+                .iter()
+                .filter(|a| a.target == self.target && a.mnemonic == mnemonic && a.output == path);
+            let row = rows.next().ok_or_else(|| bad("missing sibling action"))?;
+            let cache = format!("{path}.cache/");
+            check(
+                rows.next().is_none()
+                    && row.exit_code == 0
+                    && row.outputs.keys().all(|key| {
+                        key == path
+                            || (mnemonic == "RattleVerdict"
+                                && key.strip_prefix(&cache).is_some_and(|s| !s.is_empty()))
+                    }),
+                "inconsistent sibling action",
+            )?;
+            row.outputs
+                .get(path)
+                .map(String::as_str)
+                .ok_or_else(|| bad("missing sibling digest"))
+        };
+        let publication = product("RattlePublish", &program)?;
+        check(
+            product("RattleVerdict", &format!("{program}.verdict"))? == publication,
+            "sibling verdict differs from publication",
+        )?;
+        Ok(Some(publication))
+    }
+
     /// Require the same trusted workspace and the live program command,
     /// ordered after this build's separate library invocation.
     pub(crate) fn check_invocation(
@@ -428,7 +479,7 @@ pub(super) fn ordinary(
         });
     }
     check(
-        main && (!body || tests) && !sites.is_empty(),
+        (if body { main && tests } else { main || tests }) && !sites.is_empty(),
         "incomplete ordinary compiler failure",
     )?;
     Ok(ProgramFailure {

@@ -89,7 +89,7 @@ def files(at, source, inner=None):
     require(seen, "empty artifact")
 
 
-def inputs(source, number, attempt):
+def inputs(source, number, attempt, *, signer=REPO):
     run = read(source / "run.json")
     plan = read(source / "plan.json")
     ref = trust.tag(plan["version"], plan["sequence"])
@@ -108,10 +108,10 @@ def inputs(source, number, attempt):
         and run["repository"]["full_name"] == run["head_repository"]["full_name"] == trust.NAME
         and run["repository"]["id"] == run["head_repository"]["id"] == 1503483368
         and run["repository"]["owner"]["id"] == 2321124
-        and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=signer, text=True).strip()
         == plan["revision"]
         and sha(source / "review-source.txt") == plan["reviewSha256"]
-        and sha(REPO / trust.WORKFLOW) == plan["workflowSha256"],
+        and sha(signer / trust.WORKFLOW) == plan["workflowSha256"],
         "wrong candidate or incomplete submission",
     )
     detail = read(source / "artifacts.json")

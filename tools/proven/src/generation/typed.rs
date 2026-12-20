@@ -114,6 +114,21 @@ impl<'p, 'a> Generation<'p, 'a> {
         Ok(())
     }
 
+    pub(super) fn witness_module(&mut self) -> Checks<String> {
+        let path = "tests/caller.rt";
+        let source = text(self.app.root, path)?;
+        let mut tests = String::from("use crate::*;\n\n");
+        tests.push_str(&self.adapters);
+        let start = tests.len();
+        tests.push_str(&source);
+        self.mappings.push(json!({
+            "source": Span::from_bytes(path, &source, 0..source.len()),
+            "generated": Span::from_bytes("app/src/witnesses.rt", &tests, start..tests.len()),
+            "sha256": digest(source.as_bytes()),
+        }));
+        Ok(tests)
+    }
+
     fn models(&mut self) -> Checks<()> {
         let ir = self.app.ir();
         self.import(&self.state.clone())?;

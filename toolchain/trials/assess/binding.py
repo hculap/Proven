@@ -86,6 +86,65 @@ def expected_command(i, run):
     return [*COMMANDS[i - 1], *extra, "--json"]
 
 
+def workspaces(row, packet, plan, grant, issuer, isolation, client):
+    """Translate the public command root once. Authenticate every guest path separately."""
+    project_id = token(row["project"])
+    public = "/work/" + project_id
+    app = "/work/guest/" + project_id
+    issued = "/work/operator/issued/" + checksum(row["sourcesSha256"])
+    require(
+        packet["cwd"] == public
+        and plan["project"] == project_id
+        and plan["projectPath"] == app
+        and grant["application"] == app
+        and grant["private"] == issued + "/private"
+        and grant["bundle"] == issued + "/bundle"
+        and isolation["application"] == app
+        and isolation["authority"] == issued + "/authority.json"
+        and client["cwd"] == app,
+        "different public and mounted project assignment",
+    )
+    require(
+        issuer["cwd"] == "/work"
+        and issuer["argv"]
+        == [
+            "/sdk/bin/proven-prepare",
+            "issue",
+            "--sdk",
+            "/sdk",
+            "--scope",
+            "/operator/controls/scope",
+            "--app",
+            app,
+            "--review",
+            "/operator/controls/review",
+            "--review-sha256",
+            row["reviewSha256"],
+            "--out",
+            issued,
+            "--json",
+        ]
+        and isolation["writable"]
+        == [
+            "/work/guest/home",
+            "/work/guest/cache",
+            "/tmp",
+            app + "/out",
+            issued + "/private",
+        ]
+        and {
+            app,
+            app + "/api.toml",
+            issued + "/authority.json",
+            "/sdk",
+            "/operator/controls",
+        }
+        <= isolation["denied"].keys()
+        and set(isolation["denied"].values()) <= {"EROFS", "EACCES"},
+        "different issuer or project write boundary",
+    )
+
+
 def command(root, row, cfg, i, run):
     folder = root / "evidence/calls" / str(i)
     payload = read(folder / "message.json")
@@ -98,11 +157,13 @@ def command(root, row, cfg, i, run):
     result = read(folder / "result.json")
     answer = result["answer"]
     auth = sha(authority(root, row) / "authority.json")
+    grant = read(authority(root, row) / "authority.json", auth)
+    plan = read(root / "evidence/operator/post/plan.json", row["planSha256"])
+    workspaces(row, packet, plan, grant, issuer, isolation, command)
     require(
         payload["configSha256"] == identity(cfg)
         and identity(payload["files"]) == cfg["exerciseInputs"]
         and TRIAL.fullmatch(packet["id"])
-        and packet["cwd"] == "/work/" + row["project"]
         and packet["request"] == {"argv": expected_command(i, run)}
         and handoff
         == {
@@ -119,16 +180,13 @@ def command(root, row, cfg, i, run):
         and answer["code"] == 0
         and all(isolation[k] == handoff[k] for k in handoff)
         and isolation["format"] == "proven.trial.isolation.v1"
-        and isolation["application"] == packet["cwd"]
         and isolation["uid"] > 0
         and isolation["denied"]
         and isolation["writable"]
         and isolation["sdkLockSha256"] == cfg["sdk"]["sdkLockSha256"]
-        and issuer["argv"][:2] == ["/sdk/bin/proven-prepare", "issue"]
         and issuer["image"] == cfg["sdk"]["operatorSha256"]
         and command["image"] == cfg["sdk"]["cliSha256"]
         and command["argv"] == ["/sdk/bin/proven", *expected_command(i, run)]
-        and command["cwd"] == packet["cwd"]
         and command["authority"] == auth
         and all(
             read(folder / (k + ".metrics.json"))["exit"] == 0
@@ -143,9 +201,8 @@ def command(root, row, cfg, i, run):
         and line["exit"] == 0
         and (i < 3 or result["runId"] == line["runId"] == run)
         and tree(project(root, row), project=True)
-        == read(root / "evidence/operator/post/plan.json", row["planSha256"])[
-            "sourceFiles"
-        ],
+        == plan["sourceFiles"]
+        == grant["reviewed"],
         "different run or application after SDK execution",
     )
     return identity(payload)

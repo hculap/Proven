@@ -119,6 +119,7 @@ class Session:
     answer: bytes
     common: dict
     context: dict
+    client: Path | None = None
 
     def snapshot(self, prefix):
         return unique(self.files, prefix + "/")
@@ -228,14 +229,22 @@ def verified(args):
         for i in range(len(end["observations"]))
     }
     require(
-        {p.name for p in args.session.glob("observation-*")} == local.keys()
-        and all(
-            set(paths)
-            == {"clock.json", "request.json", "response.json", "display.json"}
-            for paths in local.values()
-        ),
-        "unexpected local refusal, missing request or extra observation",
+        {p.name for p in args.session.glob("observation-*")} == local.keys(),
+        "missing or extra observation",
     )
+    for i, observed in enumerate(end["observations"], 1):
+        names = {"request.json", "response.json"}
+        if observed["layer"] == "model-boundary":
+            require(
+                i == 1 and cfg["arm"] == "C" and observed["operation"] == "discovery",
+                "unassigned local refusal",
+            )
+            names = {"denied.json", "local-refusal.json"}
+        require(
+            local[f"observation-{i:04d}"].keys()
+            == names | {"clock.json", "display.json"},
+            "unexpected observation files",
+        )
     common = {
         "task": task,
         "trial": trial,
@@ -280,5 +289,15 @@ def verified(args):
         }
     same(context["before"], context["after"], "unrestored application or changed SDK")
     return Session(
-        cfg, root, files, inputs, lock, initial, end, answer, common, context
+        cfg,
+        root,
+        files,
+        inputs,
+        lock,
+        initial,
+        end,
+        answer,
+        common,
+        context,
+        args.session,
     )

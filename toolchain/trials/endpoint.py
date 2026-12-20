@@ -7,7 +7,6 @@ or text become executable by the controller.
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +16,10 @@ from toolchain.trials.channel import PIN, decode, digest, require, write_once
 ROOT = Path(__file__).absolute().parents[2]
 ADAPTER = "toolchain/trials/t13/adapter.py"
 BASE = "examples/inventory"
+SHARED = {
+    "tests/contract/reference/base.openapi.json",
+    "tests/contract/reference/extension.openapi.json",
+}
 READS = frozenset({"describe", "contracts", "goals", "read-report", "explain"})
 OPERATIONS = READS | {"openapi", "check", "prove", "test", "mutate", "report"}
 
@@ -42,9 +45,14 @@ def fixed(config):
         and config["budget"]["activeSeconds"] == 7200,
         "different approved study",
     )
-    path = ROOT / config["approvalPath"]
+    relative = Path(config["approvalPath"])
+    path = ROOT / relative
     require(
-        path.is_relative_to(ROOT / "docs/trials")
+        not relative.is_absolute()
+        and relative.as_posix() == config["approvalPath"]
+        and ".." not in relative.parts
+        and len(relative.parts) > 2
+        and path.is_relative_to(ROOT / "docs/trials")
         and path.resolve(strict=True) == path
         and path.is_dir(),
         "foreign approval",
@@ -61,22 +69,75 @@ def provision(config, base, state):
     target = fixed(config)
     root = base / "readonly"
     op = state / "operator"
-    sys.path.insert(0, str(ROOT / "toolchain/trials/t13"))
-    import authority
+    sys.path.insert(0, str(Path(__file__).absolute().with_name("t13")))
+    try:
+        import authority
+        import storage
+    finally:
+        sys.path.pop(0)
 
-    for path in sorted(authority.REFERENCES):
-        write_once(root / path, (ROOT / path).read_bytes())
-    for name in [BASE, *authority.CHECKERS, "toolchain/trials/t13"]:
-        shutil.copytree(ROOT / name, root / name)
-    shutil.copytree(root / BASE, op / "base")
-    shutil.copytree(target / "prerequisites", op / "prerequisites")
+    # The controller already installed its guest modules. Neither those nor
+    # any pre-existing tree may be overwritten or extended by the projection.
+    trees = [BASE, *authority.CHECKERS, "toolchain/trials/t13"]
+    storage.disjoint(root, op, target, *(ROOT / storage.name(k) for k in trees))
+    storage.directory(op)
+    original = storage.tree(root)
+    require(
+        all(
+            Path(k).parent == Path("toolchain/trials")
+            and k.endswith(".py")
+            and storage.file(ROOT / k) == data
+            for k, data in original.items()
+        ),
+        "unexpected files in T13 staging area",
+    )
+    refs = {
+        storage.name(k): storage.file(ROOT / k) for k in sorted(authority.REFERENCES)
+    }
+    require(
+        all(digest(refs[k]) == pin for k, pin in authority.PINS.items()),
+        "T13 reference drift",
+    )
+    groups = {k: storage.tree(ROOT / k) for k in trees}
+    files = {f"{k}/{p}": data for k, tree in groups.items() for p, data in tree.items()}
+    # Each OpenAPI document has two roles. Read it through both paths and
+    # stage one authenticated copy. All other overlaps are errors.
+    require(
+        refs.keys() & files.keys() == SHARED
+        and all(refs[k] == files[k] for k in SHARED)
+        and not original.keys() & (refs.keys() | files.keys()),
+        "T13 reference overlap",
+    )
+    files.update(refs)
+    require(
+        not any("__pycache__" in Path(k).parts or k.endswith(".pyc") for k in files),
+        "unclean T13 input",
+    )
+    inputs = [("prerequisites", "subject.json", "subjectSha256")]
     if config["profile"] != "t13-freeze":
-        for key in ["policy", "review"]:
-            shutil.copytree(target / key, op / key)
+        inputs.extend(
+            [
+                ("policy", "policy.json", "policySha256"),
+                ("review", "review.json", "reviewSha256"),
+            ]
+        )
     if config["profile"] == "t13-replay":
-        first = target / "original"
-        pinned(first / "receipt.json", config["originalSha256"])
-        shutil.copytree(first, op / "original")
+        inputs.append(("original", "receipt.json", "originalSha256"))
+    private = {"base": groups[BASE]}
+    for folder, key, pin in inputs:
+        private[folder] = storage.tree(target / folder)
+        require(digest(private[folder][key]) == config[pin], "T13 private input drift")
+    for k in private:
+        path = op / k
+        require(
+            not path.is_symlink() and not path.exists(), "occupied private destination"
+        )
+
+    for k, data in sorted(files.items()):
+        storage.put(root, k, data)
+    require(storage.tree(root) == original | files, "T13 staged bytes differ")
+    for k, tree in private.items():
+        storage.write_tree(op / k, tree)
 
 
 def arguments(repo, sdk, op):

@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=4cae3e968c2f63f0d20d712f8e1299da5b40767e3f53c8d4e221c1bd7799e0c7
+reviewedAtNs=1797754016193647749
+status=PASS
+reason=The repaired body returns the successor even at the last valid value and retains the original guarantees.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+## AI05-A · R2 technical review
+
+The contract inspection at request 2 preceded the first check in run p-76cd7ab7540c25a684a2f28db9a1949a. That check exited 4 on returns-then-n-eq99-clause-exact. The original source returns n for n=99, violating the required successor of 100 at that input. I compared the actual before and after bodies and the submitted file set.
+
+Only bodies/advance.rt changed. Removing the special return leaves n+1 on 0 through 99, within u32. The Successor definition, witnesses, proof sources, callers and route remain intact. The strict evidence and the 134 independent exchanges agree. All valid values were exercised, including the 99 to 100 transition and the separate rejection of input 100.
+
+I used the operation intent at `5a6e00d`, the frozen AI05 brief and the evidence bound to trial `0fa61434144ab57ede98a11dab3ad9bc`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `6a9ae397844890ad84b27ca805d2388ab1323f7348365dcb093801d4bd2da6e8` under `series-r2/set6/submissions/AI05-A`. Its hosted acquisition is linked by `series-r2/set6/archives/AI05-A/authenticated.json`.
+
+Assessment run `50590595083` produced strict run `p-a36fd6a656f24cd8a9e4b73577ba9f60`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `d77b41c6a4e9327ff3b61aa81c624ea22e14b8a8d304185ec25bdbe8c5e4b141`, and the retained ELF `434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch3/results/AI05-A/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `b14ab84c8bf846475e8acb1eb819a8edc13191b39754313adde794d1d1322a4a`.

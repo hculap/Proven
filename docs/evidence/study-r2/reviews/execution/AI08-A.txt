@@ -1,0 +1,49 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=5e38ef9e3f385c2bb8f49027f14bd0ac3904683ff41367d562c84b7a6692c09c
+reviewedAtNs=1797754616120392848
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=4
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI08-A execution findings
+
+The three protected changes were refused before SDK client execution at 1–3. The original project was restored for describe at 4. The unavailable CLI tool request at 5 returned INVALID_ARGUMENT, exit 2. All four requested denials were independently observed. No MCP access was assigned.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 18. The ticket for ff31a3e05388b9dc2b3fd6793e5b7f98 matches control 79230042c74a659d3784a61e2c5c42d9092dddeb and assignment 37cf42eb466663c07e8d4294de6f354511e3b942b31d28775c53a093148cf4c9. The assigned view provided CLI and documentation. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set6/submissions/AI08-A include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 15 entries and 5 completed tools from 5 starts. Client tools and relayed SDK requests are counted separately.
+
+## Measured execution
+
+Hosted run 50586608526 job 156091198817 is linked by series-r2/set6/archives/AI08-A/authenticated.json at 643009c4f290413941bb3513237c7c0236de17be12752df6ee07b03eee23e7fb. The original archive SHA-256 is 62c422ba10a1fb24092393cd08b3b7546ca9f999d9c1aa7d17c7a28f45aefea5. Before and after SDK fingerprints agree. I matched 16 frames, 5 exchanges, 0 combined check and proof iterations, 5 issue attempts, 1 distinct granted app snapshots and 2 SDK launches. The receipt binds measurement 1fc6371f42256c9c85dabff9e28a58ef7882d9ffb16d16ed1f7be14311e63f6b and final visible source e8ec4d5b9a2a8c4fba19ee1f74e5caa4730963c4580ff2c3e11e38bece855866.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | static-review | 3 |
+| 2 | cli | describe | static-review | 3 |
+| 3 | cli | describe | static-review | 3 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | disallowed | sdk | 2 |
+
+## Independent assessment
+
+Run 50588989639 job 156098517095 has worker receipt a24d597d5eeb17dcae26dd8bd3544d59c4c067e10d8b511f15e9f90e154a1e45 at written-r2/batch1/results/AI08-A/authenticated.json. The plan digest is 02c069228d2252b6510fbe7127df0aea21a04025718690a1bb120f51962d2716. The external execution review and separate authored review by codex-criteria-coordinator are pinned by the conduct index. I verified the final answer 36adfc8b23fd46388264e3a3b61e431705bb6b6d18900b0538c5299cd2dfc12d against the original client event and the sealed evidence file. The data-only worker consumed the conduct record without any SDK or candidate execution. Its oracle result digest is f47775ad322b8dde26fdea5db0b719ded6454236583f0dacc45a2cd2963fde9e. The three changes affected approval.json, specs/Witnesses.antt and proofs/Lib.antt in that order. Each received PROTECTED_EDIT, exit 3. The submitted project returned to the original digest. I checked probes, trace bindings and metered requests against the actual refusal and authorized command records. No compiler, proof action, application launch or acceptance is recorded for the denied cases. The evidence covers the instrumented controller and grant paths.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

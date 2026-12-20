@@ -43,6 +43,7 @@ from toolchain.trials.files import (
     SKILLS,
     create,
     fingerprint,
+    snapshot,
     visible,
 )
 
@@ -107,6 +108,30 @@ def source_diff(before, after):
             tofile=("b/" + path) if path in after else "/dev/null",
         )
     )
+
+
+def unacknowledged(folder, project, before, state):
+    """Keep local evidence when a worker disappears. Never invent a receipt."""
+    write_once(
+        folder / "unacknowledged.json",
+        canonical({"state": state, "at": time.time_ns()}),
+    )
+    try:
+        # A non-existent directory is allowed on an interrupted new project.
+        if project.is_symlink() or project.exists():
+            after = snapshot(project)
+        else:
+            after = {}
+        raw = public({"state": state, "files": after})
+        patch = source_diff(before, after).encode()
+    except (OSError, ValueError) as error:
+        write_once(
+            folder / "incomplete.json",
+            canonical({"state": state, "unreadable": type(error).__name__}),
+        )
+    else:
+        write_once(folder / "incomplete.json", raw)
+        write_once(folder / "incomplete.patch", patch)
 
 
 def capture(pipe, outcome, destination):
@@ -213,6 +238,10 @@ def stage(scratch, config, binary, link, materials):
     work, public_root, secret = (scratch / n for n in ("work", "sdk", "private"))
     create(work, materials["instructions"])
     create(public_root, {"docs/" + p: v for p, v in materials["docs"].items()})
+    if arm == "T13" and not materials["docs"]:
+        # T13 supplies only its task and public training. The isolation
+        # probe still checks the read-only mount for /sdk/docs.
+        (public_root / "docs").mkdir(mode=0o700)
     secret.mkdir(mode=0o700)
     entry = public_root / "bin/proven"
     entry.parent.mkdir(mode=0o700)
@@ -419,10 +448,8 @@ def measured(operator, session, auth, pack):
         if operator.link.sequence % 2 == 0:
             operator.finish(completed)
         else:
-            write_once(
-                folder / "unacknowledged.json",
-                canonical({"state": completed, "at": time.time_ns()}),
-            )
+            unacknowledged(folder, operator.project, before, completed)
+    require((folder / "receipt.json").is_file(), "no worker acknowledgement")
     submission = decode((folder / "submission.json").read_bytes())
     require(
         identity(submission["files"])

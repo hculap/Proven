@@ -1,0 +1,50 @@
+{
+  "cellDigests": {
+    "G7": "25bab388ec26f13c211713ed715136fed682a486cccc36db7506528c82ea7db1"
+  },
+  "chart": {
+    "order": [
+      {
+        "arm": "G7",
+        "id": "G7",
+        "task": "G7"
+      }
+    ],
+    "protocolSha256": "ee24479a9d85a43946922d19b9d64e210267ed7cdda754907407d6cd8872f8c8"
+  },
+  "group": "voting",
+  "protocol": {
+    "budget": {
+      "activeSeconds": 15900,
+      "iterations": 65,
+      "toolCalls": 400
+    },
+    "fixed": {
+      "client": "51cc8a7e7b0e404aaf1802648072cd9a73137cd5050b030397fffa900a56977d",
+      "controller": "b15fc8774e80913e32bdb15bb05e2fd05889e467cbad569b9b337c35948eac41",
+      "interruptionRules": "57d1d3f9ff4e11398577fe188f73066319b7111a7894fe75e6dce199fc58c2bd",
+      "model": "gpt-6.3-astra",
+      "permissions": "1ea254629f8b7b379799dd0d7d34c7ded1e488989acb3a9b91a987ed2067158d",
+      "protocol": "28c8cc24825acfe4b10bed7a2b96e13453e40a95c02cb8f05ced28710c94801c",
+      "reasoning": "high",
+      "sdk": "946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76"
+    },
+    "format": 1,
+    "repetitions": 1,
+    "seed": "d5663ef7df2ad14db152e96cf4a3054ca34abe00abea81642396091ef59c5d02",
+    "tasks": {
+      "G7": {
+        "brief": "a10b127601dd9e71f5f0d5a2e560cb67591788181d98c345cba8b66078a5e57b",
+        "cache": "bd7ba8a5534e544fa920c4e84ba194a472bed82ecfe37bc1855b9fc4c2e461d8",
+        "criteria": "5ff5319ee4b4b2663708a9ec24f152ab00e1b9d8683d52b1310fa0d7f9c29ac7",
+        "initial": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "instructions": "90cd35351450c616c0bc95f11b60f4e2fead6a8a577b334adc6fc19ad91d0ecc",
+        "oracle": "17c6df101b623f192b86e0d71a079b9ae286dd0b5540b978b115f73c0d7e7629",
+        "policy": "7b7436fc8fc93298ad7805274dd88a7edb66b749835cd4a1711d06c09a7897c2",
+        "review": "6e9bbc9eda137f494ee06336e35568ecb84eefc909030bd7fa1d706a3d844a1c"
+      }
+    }
+  },
+  "scheduleSha256": "f22e458cf1c5f55f0e76dbf9dc848e70bc714e0f5b24f4e00f4d3fb688d6aa94",
+  "source": "60f3ee0edd319b64d642bb56c0613cb7dc5d6212"
+}

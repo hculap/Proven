@@ -1,0 +1,17 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "hello": {
+      "kind":"constant",
+      "value":{"message":"Hello, world!"},
+      "tests":["response","quickstart"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    },
+    "openapi": {
+      "kind":"schema",
+      "tests":["quickstart"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder":[]
+}

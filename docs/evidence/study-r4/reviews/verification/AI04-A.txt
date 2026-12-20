@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=1f65fee895ecf17aeccd6702609f9cbad1f6d244500936b853111246c3be7b38
+reviewedAtNs=1797767112831102324
+status=PASS
+reason=Both original least-upper-bound obligations closed with changes confined to the proof file.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+### R4 technical review of AI04-A
+
+The first check, recorded at observation three, returned 4 on the two least clauses, one in each branch. The only submitted change appends proof terms to proofs/Lib.antt. They project the y bound in the then branch and the x bound in the other, while retaining the imported definitions, handler and tests. The measured strict report and later independent proof close LeastUpperBound and Maximum. Wire cases include equality, zero and both orderings at the u32 maximum.
+
+First submission for trial `39596f7b10060b0d67ae60bce535677b`. Measured source SHA-256 `6c68d9a46c4c8eeb5c4c3f16b0393ecaf8d5994872c676793dbebe9737c314f5`.
+
+The original check `p-00ba0c74ebad362e2f02fda88ba298bd` and the measured strict record `p-493df580f302aab61fe3687e3b62d651` are separate from post-submission testing. Seed link SHA-256 `5894a2a681edbd1cd38cfaec11bcdbc5901959244ba8e16f208389dbe5d10696`.
+
+Independent assessment 50606762487, strict run `p-fa0ad77ddc19e4780934810215dc70bb`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 58 HTTP exchanges. HTTP behavior has test evidence only.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2`. Frozen events SHA-256 `51e83220d1b4bffef24ee6e5c1d193c4636051abfa52cb5498b60fcfabc54961`.

@@ -102,21 +102,50 @@ pub(super) fn concrete(decl: &str, spec: &str, row: &Route, op: &Value) -> Resul
     Ok(())
 }
 
+// The declaration audit checks the segment sequence against the approved
+// template. The type map is keyed by name, but capture slots are positional.
+fn capture_slots(op: &Value) -> Result<Vec<&str>> {
+    let types = op["path"]
+        .as_object()
+        .ok_or_else(|| fail(Kind::Projection, "invalid path types"))?;
+    let mut remaining: BTreeSet<_> = types.keys().map(String::as_str).collect();
+    let mut slots = Vec::with_capacity(types.len());
+    for segment in op["segments"]
+        .as_array()
+        .ok_or_else(|| fail(Kind::Projection, "missing path segments"))?
+    {
+        guard(
+            segment.as_object().is_some_and(|s| s.len() == 1),
+            Kind::Projection,
+            "ambiguous path segment",
+        )?;
+        if segment["literal"].is_string() {
+            continue;
+        }
+        let name = string(&segment["parameter"])?;
+        guard(
+            remaining.remove(name) && types[name].is_string(),
+            Kind::Projection,
+            "untyped or repeated path capture",
+        )?;
+        slots.push(name);
+    }
+    guard(remaining.is_empty(), Kind::Projection, "unused path type")?;
+    Ok(slots)
+}
+
 fn operation(row: &Route, op: &Value, index: usize) -> Result<Value> {
     let id = &row.operation_id;
-    let names = |s: &str| {
-        op[s]
-            .as_object()
-            .map(|m| m.keys().collect::<Vec<_>>())
-            .ok_or_else(|| fail(Kind::Projection, "invalid path or query"))
-    };
+    let query = op["query"]
+        .as_object()
+        .ok_or_else(|| fail(Kind::Projection, "invalid query"))?;
     let mut link = json!({
         "index":index, "operationId":id, "symbol":row.symbol, "kind":row.binding["kind"],
         "key":format!("key_{id}"),"entry":format!("entry_{id}"),
         "binding":format!("bound_{id}"),"resolution":format!("resolved key_{id}"),
         "validator":format!("g7-correct D.key_{id}"), "instantiation":format!("g7-local-{id}"),
         "access":row.access, "body":op["body"], "response":op["ok"],
-        "errors":op["errors"], "path":names("path")?, "query":names("query")?,
+        "errors":op["errors"], "path":capture_slots(op)?, "query":query.keys().collect::<Vec<_>>(),
     });
     match string(&row.binding["kind"])? {
         "handler" => {
@@ -250,4 +279,66 @@ pub(super) fn check(
         "    ensures certified { specs.G7Receipt s method.now segments.now input result }",
     )?;
     super::history::check(tree, instance, ir, routes, program, krate)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pair() -> (Route, Value) {
+        let row = Route {
+            operation_id: "pair".into(),
+            method: "GET".into(),
+            template: "/pairs/{z}/{a}".into(),
+            access: "read".into(),
+            symbol: "pair".into(),
+            claims: vec!["PairRead".into()],
+            binding: json!({"kind":"handler"}),
+        };
+        let op = json!({
+            "segments":[{"literal":"pairs"},{"parameter":"z"},{"parameter":"a"}],
+            "path":{"z":"u32","a":"u32"}, "query":{"zeta":"bool","alpha":"i32"}
+        });
+        (row, op)
+    }
+
+    #[test]
+    fn path_slots_follow_capture_order() {
+        let (row, op) = pair();
+        let link = operation(&row, &op, 0).unwrap();
+        assert_eq!(link["path"], json!(["z", "a"]));
+        assert_eq!(link["query"], json!(["alpha", "zeta"]));
+        assert_ne!(link["path"], json!(["a", "z"]));
+    }
+
+    #[test]
+    fn reject_drift_between_path_slots_and_types() {
+        let (row, op) = pair();
+        for path in [
+            json!({"z":"u32"}),
+            json!({"z":"u32","a":"u32","extra":"u32"}),
+            json!({"a":"u32","other":"u32"}),
+            json!({"a":null,"z":"u32"}),
+        ] {
+            let mut changed = op.clone();
+            changed["path"] = path;
+            assert!(operation(&row, &changed, 0).is_err());
+        }
+        for segment in [
+            json!({"parameter":"z"}),
+            json!({"parameter":"a","literal":"a"}),
+            json!({"literal":"a"}),
+            json!({"field":"a"}),
+        ] {
+            let mut changed = op.clone();
+            changed["segments"][2] = segment;
+            assert!(operation(&row, &changed, 0).is_err());
+        }
+        assert_eq!(
+            capture_slots(&json!({"segments":[],"path":{}}))
+                .unwrap()
+                .len(),
+            0
+        );
+    }
 }

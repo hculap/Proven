@@ -6,6 +6,7 @@ from toolchain.trials.judge.records import decode, digest, exact, require
 from toolchain.trials.judge.run import POLICIES
 from toolchain.trials.limits import instruction
 
+from .discovery import preinit
 from .grant import APP, ISSUER, reviewed
 from .provenance import checked_source, same
 
@@ -295,9 +296,14 @@ def reconstruct(session, output):
     snapshots = {}
     last_source = None
     raw_root = "evidence/calls/"
+    launched = set()
     for index, observed in enumerate(session.end["observations"], 1):
         prefix = raw_root + str(index)
         hashes = session.snapshot(prefix)
+        if observed["layer"] == "model-boundary":
+            require(index == 1 and not hashes, "unexpected local denial or launch")
+            rows.append(preinit(session))
+            continue
         raw = {name: session.get(prefix + "/" + name) for name in hashes}
         require(
             raw and observed["layer"] in ("sdk", "static-review"),
@@ -327,6 +333,7 @@ def reconstruct(session, output):
             decode(raw["result.json"])["source"] == source, "different project snapshot"
         )
         stages, reply = launches(cfg, raw, packet, active, grant)
+        launched.add(str(index))
         item = {
             "ordinal": index,
             "request": observed["request"],
@@ -348,8 +355,7 @@ def reconstruct(session, output):
     counts = set(session.snapshot("evidence/counts"))
     require(
         counts == {f"{i + 1}.json" for i in range(len(rows))}
-        and {p.split("/")[0] for p in session.snapshot("evidence/calls")}
-        == {str(i + 1) for i in range(len(rows))},
+        and {p.split("/")[0] for p in session.snapshot("evidence/calls")} == launched,
         "unaccounted worker observations",
     )
     state = session.snapshot("state")

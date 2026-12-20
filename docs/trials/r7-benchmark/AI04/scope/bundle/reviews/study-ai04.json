@@ -1,0 +1,1 @@
+{"added":[],"b15":false,"baseline":"examples/study-ai04","claims":"claims/study-ai04.json","mutations":"mutations/study-ai04.json","operator":null,"parents":[],"profile":"general-v1","project":"study-ai04","publication":"larger","reference":"references/study-ai04.json","required":[1001,1002,1003],"tests":"checks/study-ai04.json","writable":["proofs/Lib.antt"]}

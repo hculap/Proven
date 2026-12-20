@@ -58,6 +58,51 @@ in [the channel](../channel.py). The Rust input map and judge module pins
 use compact JSON without that LF. Keep the trusted driver pin from
 [the reviewed guest](../judge/README.md) with the ledger.
 
+## Assembling references offline
+
+The optional `assemble.py` command converts authenticated links into the
+ledger schema below without searching for runs, selecting attempts,
+contacting a service or grading a result. Use the original campaign schedule,
+a separately authenticated references index and a fresh output file. Keep
+the printed digest record beside the operator's signed input records.
+
+```bash
+python3 -IBS "$S/test_assemble.py" -v
+python3 -IBS "$S/assemble.py" \
+  --schedule "$CAMPAIGN/schedule.json" --schedule-sha256 "$SCHEDULE_SHA256" \
+  --references "$RECORDS/references.json" --references-sha256 "$REFERENCES_SHA256" \
+  --relative-to "$RECORDS" --out "$RECORDS/ledger.json"
+```
+
+`references.json` has the same `scheduleSha256`, `driverSha256`, `tickets`
+and complete `cells` map as the ledger. Set `format` to
+`proven.study.references.v1`. Each cell supplies exactly `session`, `archive`,
+`incident`, `support` and `assessment`. Use the original paths and SHA-256
+references for all inputs relative to the absolute ledger parent
+`$RECORDS`. Keep rejections, seeds, earlier infrastructure failures,
+comparison joins and supporting reviews under distinct keys in `support`.
+The separate decision index still requires both reviewers.
+
+Use null for an unavailable assessment. Otherwise supply an object with
+`index`, a reference to the original collector file, and `relativeTo`,
+the directory against which that collector recorded paths.
+
+| Collector | File referenced by `index` | `relativeTo` |
+| --- | --- | --- |
+| [Native](../assess/README.md) with `--relative-to "$RECORDS"` | Per-cell `index.json` | `.` |
+| [Written evidence](../written/README.md) in `$RECORDS/written/batch/` | `written/batch/AI07-A/refs.json` for AI07-A | `written/batch` |
+
+The output preserves `support.assessmentIndex` and the collector's own
+support records. Fresh paths are resolved only within the indicated root.
+Overlapping support keys, missing cells, changed bytes and mixed assignments
+fail closed. A negative observation stays linked. A null oracle requires an
+incident or an independent `support.testLog`. A missing archive always
+requires an incident with original logs. Exit 0 means `LINKS_ONLY`, exit 2
+means incorrect usage and exit 3 refuses the input. Verify the resulting
+ledger independently before using its authenticated pin with `report.py
+inspect`. That stage replays the schedule and dispatch checks and binds
+each original measurement to the proofs, observations and incident records.
+
 ## Closed first-attempt ledger
 
 Supply `ledger.json` with exactly these fields.
@@ -257,3 +302,16 @@ Never infer model reliability, a general speedup or a formal guarantee
 of byte behavior. Separate [G7](../../../docs/POC-SDK-SCOPE.md),
 [T13 and T14](../../../Proven-PRD.md) evidence and public release
 decisions remain outside this calculation.
+
+## Prepare the public transcript files
+
+Use the inspected subject digest obtained independently of the participant. Keep the public output outside the raw records. The extractor reads the original assignment prompt, observed client events and final project diff when available. It checks every digest before emitting files and rejects unrecognized event channels or potentially sensitive content. A timeout with no available patch is labeled incomplete.
+
+```bash
+python3 -IBS toolchain/trials/score/test_transcripts.py -v
+python3 -IBS toolchain/trials/score/transcripts.py \
+  --records "$EVIDENCE" --inspection "$INSPECTION" \
+  --subjects-sha256 "$SUBJECTS_SHA256" --out "$STAGING"
+```
+
+Have a separate reviewer inspect the staged bytes, the subject links and the availability statements. Preserve the original digests and the review finding. Do not publish private client state, credential material or latent reasoning. Keep the evidence out of all participant inputs. The [R2 public record](../../../docs/evidence/study-r2/README.md) demonstrates the incomplete case.

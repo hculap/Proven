@@ -1,0 +1,44 @@
+{
+  "format": 2,
+  "wire": "general-v1",
+  "profile": "general-v1",
+  "crateName": "voting",
+  "contracts": {
+    "CreateIfAbsent": "transition",
+    "ReadIdentity": "read",
+    "CountBallot": "transition",
+    "ReadTotals": "read"
+  },
+  "properties": {
+    "create_poll": [
+      "CreateZeroCounts",
+      "CreateKeepsPeer",
+      "DuplicateUnchanged"
+    ],
+    "get_poll": [
+      "ReadPresentId",
+      "MissingIdentity"
+    ],
+    "results": [
+      "ReadBothCounts",
+      "MissingResults"
+    ],
+    "vote": [
+      "IncrementSelected",
+      "KeepOtherCountsAndFlags",
+      "BoundedReceipt",
+      "AbsentUnchanged",
+      "FullUnchanged"
+    ],
+    "openapi": []
+  },
+  "reserved": [
+    "main",
+    "initial",
+    "dispatch",
+    "validate",
+    "render",
+    "prepare",
+    "serve"
+  ]
+}

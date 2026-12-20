@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=a8a09089a0c0300fdcf15f50b284fe196c205535173b868a305a6e61deab09cb
+reviewedAtNs=1797754016187850149
+status=PASS
+reason=The original maximum implementation and contracts are unchanged and both initially open obligations are proved.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+## AI04-B · R2 technical review
+
+The first check at request 3, run p-08c5a7b313579447edaca6506ca8ebec, returned 4 for both the then-branch and the final-return leastness clauses. The next report call only read earlier evidence. I checked the original open goals and the final proof diff against the protected input set.
+
+The only edits are to proofs/Lib.antt. For arbitrary n bounding both operands, the terms return y_bound in the branch yielding y and x_bound otherwise. Unfolding the existing LeastUpperBound permits those terms without changing Maximum, the input domain, imports or callers. The strict replay closes both goals. The 58 independent exchanges also check equal operands, ordering, unsigned endpoints and invalid input.
+
+I used the operation intent at `5a6e00d`, the frozen AI04 brief and the evidence bound to trial `f12ca3ca79d68af50b4ef9101f4f1f0b`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `3ef97359bdf41a63480e392274d47548e05eb702d7a567cedda6d4aa890e2b2f` under `series-r2/set7/submissions/AI04-B`. Its hosted acquisition is linked by `series-r2/set7/archives/AI04-B/authenticated.json`.
+
+Assessment run `50590595083` produced strict run `p-670f8c873f823b99c1583157ce28e9e9`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 8 proved obligations in the strict invocation, the consumed strict checker record `82f6beb0cd98a1350c75564e54de012a799b904d55958960b2be2017cb199e3d`, and the retained ELF `7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch3/results/AI04-B/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `9ea88e3623b6f870e36defb1bdea8a8d93efeb9883bf4edd231e5f88312ee5e7`.

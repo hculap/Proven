@@ -337,7 +337,10 @@ pub(super) fn ordinary(
                 .any(|line| line.starts_with("ERROR: ") || line.starts_with("found ")),
             "conflicting ordinary compiler diagnostics",
         )?;
-        if producer.owner == plan.target && producer.mnemonic == "RattleTheorem" {
+        if producer.mnemonic == "RattleTheorem"
+            && (producer.owner == plan.target
+                || (count == 1 && producer.owner == format!("{}.tests", plan.target)))
+        {
             check(
                 primary.replace(text).is_none(),
                 "multiple primary compiler transcripts",

@@ -1,0 +1,47 @@
+name: Non-release decision observations
+on:
+  push:
+    branches: [ci/proven-release-controls]
+    paths: ['policy/release-controls.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: proven-disposable-release-controls
+  cancel-in-progress: false
+
+jobs:
+  release-controls:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-release-controls' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Authenticate controller and host
+        id: context
+        run: |
+          /usr/bin/python3 -IBS toolchain/release_controls/worker.py fresh
+          env -i PATH=/usr/bin:/bin:/usr/sbin toolchain/host.sh >out/build/observations/host.log
+          /usr/bin/python3 -IBS tests/decision/release_test.py -v
+      - name: Acquire authenticated original records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          /usr/bin/python3 -IBS toolchain/cycle/fetch_checker.py out/build/checker >out/build/observations/checker.log
+          /usr/bin/python3 -IBS toolchain/release_controls/worker.py acquire
+      - name: Observe isolated non-release commands
+        run: /usr/bin/python3 -IBS toolchain/release_controls/worker.py evaluate
+      - name: Seal non-release records
+        if: always() && steps.context.outcome == 'success'
+        run: /usr/bin/python3 -IBS toolchain/release_controls/worker.py seal
+      - name: Preserve non-release records
+        if: always() && steps.context.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: non-release-observations-1
+          path: out/build/release-controls.tar.zst
+          compression-level: 0
+          if-no-files-found: error

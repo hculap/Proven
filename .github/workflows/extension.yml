@@ -1,0 +1,122 @@
+name: Authenticated native extension supplement
+on:
+  push:
+    branches: [ci/proven-extension]
+    paths: ['policy/extension-runs.json']
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-extension' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      trials: ${{ steps.select.outputs.trials }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: select
+        name: Validate the exact controller and the immutable ticket
+        run: /usr/bin/python3.12 -IBS toolchain/trials/extension/queue.py registry >>"$GITHUB_OUTPUT"
+
+  extension:
+    name: extension (${{ matrix.trial }})
+    needs: registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 305
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: ${{ fromJSON(needs.registry.outputs.trials) }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Record fresh hosted checkout and system interpreter
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+          sha256sum /usr/bin/python3.12 >out/build/evidence/python.sha256
+      - name: Reacquire only the named signed SDK worker and upstream capsules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          /usr/bin/python3.12 -IBS toolchain/trials/extension/queue.py fetch --trial "$TRIAL"
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+      - name: Fetch and authenticate host dependencies
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+          for variant in counts pressure; do
+            mkdir -m 700 "$variant"
+            cp -R upstream-cache "$variant/upstream-cache"
+          done
+      - name: Recover sealed authority, measurement, projection, inputs and strict decisions
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash -p \
+            "$GITHUB_WORKSPACE/toolchain/trials/extension/guard.sh" stage "$TRIAL" >evidence/stage.log 2>&1
+          test ! -e ../extension-input
+          mv -T review ../extension-input
+      - name: Verify the upstream library and prepare the isolated checker and validator
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          guest="$GITHUB_WORKSPACE/toolchain/guest.sh"
+          "$guest" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm
+          "$guest" "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" install
+          "$guest" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" inspect
+          "$guest" /bin/bash "$GITHUB_WORKSPACE/toolchain/trials/extension/rust.sh"
+      - name: Replay measured actions, regenerate twice and verify both diagnostic builds
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash -p \
+            "$GITHUB_WORKSPACE/toolchain/trials/extension/guard.sh" build "$TRIAL" >evidence/build.log 2>&1
+      - name: Observe the three verified images on private loopback
+        timeout-minutes: 35
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          sha256sum --strict -c evidence/python.sha256
+          /bin/bash -p "$GITHUB_WORKSPACE/toolchain/trials/extension/observer.sh" >evidence/observer.log 2>&1
+      - name: Verify wire capture, published schema and the complete supplement
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash -p \
+            "$GITHUB_WORKSPACE/toolchain/trials/extension/guard.sh" complete "$TRIAL" >evidence/complete.log 2>&1
+          cd "$GITHUB_WORKSPACE"
+          sha256sum --strict --quiet -c out/build/evidence/proven.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Seal results including failed observations
+        run: /bin/bash -p toolchain/trials/extension/archive.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: extension-${{ matrix.trial }}-${{ github.run_attempt }}
+          path: out/build/extension.tar.zst
+          if-no-files-found: error
+          compression-level: 0

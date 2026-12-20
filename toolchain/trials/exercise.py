@@ -17,7 +17,7 @@ HERE = Path(__file__).absolute().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
 from toolchain.ci.admission import git
-from toolchain.trials import campaign, predecessor, submit
+from toolchain.trials import campaign, predecessor, submit, warm
 from toolchain.trials.channel import (
     canonical,
     decode,
@@ -183,6 +183,7 @@ def seed(registration, pin, prepared, tasks):
         files = snapshot(area / "oracle/base") if supplied else {}
         config = {
             **approved,
+            **warm.policy(),
             "format": CONTROL,
             "exercise": "starter",
             "exerciseInputs": identity(files),

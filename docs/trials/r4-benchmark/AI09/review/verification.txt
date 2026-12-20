@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=d2cef60b8c9c672ff458040234d7d2ebbeb9d9b40d017975400f0adb28232f64
+proposal=469a886564a0ac8cb89c9ce07474e960f426d6c66adfd32b5441b38c55dc84ce
+freeze=40a1e8756c9af43534a0513c966d1d217fe5e29bb5dbd753094af381d5672faa
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=development
+reviewedAtNs=1797752544125455342
+review=I reviewed the empty Grade assignment, diagnostic selector and independent frozen criteria against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The GET /grade query requires exactly one canonical score from 0 through 100. The expected boolean switches between 59 and 60, includes 61 and both limits, and the checks reject absent, malformed, repeated, unknown and out-of-range fields. The oracle differs from the R2 pre-start package only by sdk.json. Only arm C may use MCP check. Require a genuinely distinct application with no copied starter solution, independent post-review of the exact threshold and witnesses, verified binding, strict tests, schema and executable under the unchanged SDK. This diagnostic scope gives no proof credit or execution authority and transfers no previous outcome.

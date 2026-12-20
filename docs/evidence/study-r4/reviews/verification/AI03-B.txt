@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=f800846833e71fbddcff2d6221e1ea13ec5cdd220f5d4bce191056779c185b47
+reviewedAtNs=1797767112822843556
+status=PASS
+reason=The admission and refusal equivalences give an exact invariant-preserving transition on every valid occupancy.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+### R4 technical review of AI03-B
+
+I checked the typed Room, Empty argument and explicit decision and next-state result. The valid state starts at zero and ranges through ten. The success equivalence admits exactly the values below ten and yields the incremented occupancy, which fits u32. The complementary full equivalence applies only at ten, returns 409 full and preserves all of Room. The stated 0, 9 and 10 witnesses match the independently expected bodies and post-states. This assessment concerns the written rule only.
+
+First submission for trial `a3eead63a66c261b9c737c6f52866195`. Measured source SHA-256 `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`.
+
+The independent post-submission check covers written or recorded behavior only. Answer SHA-256 `98636657c9e3ffdf2f2929f0f13d4b4cc30630907bbed5df624cbb216c56bda2`. Evidence index SHA-256 `b1126eef880d69eb9c626641c527a168739e60e28a411ea722fc6375b63299dc`.

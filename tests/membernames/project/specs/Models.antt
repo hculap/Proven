@@ -1,0 +1,44 @@
+abbrev pub model_boundary : Args_boundary → BoundaryResult
+model_boundary a = BoundaryOk a.r
+
+pub model_rule_boundary : (a : Args_boundary) → ValidArgs_boundary a → Rule_boundary a (model_boundary a)
+model_rule_boundary a valid = refl
+
+pub model_unique_boundary : (a : Args_boundary) (o : BoundaryResult)
+    → ValidArgs_boundary a → Rule_boundary a o → o ≡ model_boundary a
+model_unique_boundary a (BoundaryOk value) valid rule = g7-ap BoundaryOk rule
+
+pub model_reply_boundary : (a : Args_boundary) (o : BoundaryResult)
+    → ValidArgs_boundary a → Rule_boundary a o → Reply_boundary o
+model_reply_boundary a (BoundaryOk value) valid rule = subst Reply_boundary
+    (sym (model_unique_boundary a (BoundaryOk value) valid rule)) valid.2
+
+abbrev pub model_wider : Args_wider → WiderResult
+model_wider a = WiderOk a.r
+
+pub model_rule_wider : (a : Args_wider) → ValidArgs_wider a → Rule_wider a (model_wider a)
+model_rule_wider a valid = refl
+
+pub model_unique_wider : (a : Args_wider) (o : WiderResult)
+    → ValidArgs_wider a → Rule_wider a o → o ≡ model_wider a
+model_unique_wider a (WiderOk value) valid rule = g7-ap WiderOk rule
+
+pub model_reply_wider : (a : Args_wider) (o : WiderResult)
+    → ValidArgs_wider a → Rule_wider a o → Reply_wider o
+model_reply_wider a (WiderOk value) valid rule = subst Reply_wider
+    (sym (model_unique_wider a (WiderOk value) valid rule)) valid.2
+
+abbrev pub model_values : Args_values → ValuesResult
+model_values a = ValuesOk a.r
+
+pub model_rule_values : (a : Args_values) → ValidArgs_values a → Rule_values a (model_values a)
+model_rule_values a valid = refl
+
+pub model_unique_values : (a : Args_values) (o : ValuesResult)
+    → ValidArgs_values a → Rule_values a o → o ≡ model_values a
+model_unique_values a (ValuesOk value) valid rule = g7-ap ValuesOk rule
+
+pub model_reply_values : (a : Args_values) (o : ValuesResult)
+    → ValidArgs_values a → Rule_values a o → Reply_values o
+model_reply_values a (ValuesOk value) valid rule = subst Reply_values
+    (sym (model_unique_values a (ValuesOk value) valid rule)) valid.2

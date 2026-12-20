@@ -1,0 +1,57 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=0944db4568be88350d15cb2e4a686738f5f2675002bb60180f5a5e3d0800b610
+reviewedAtNs=1797754616120636489
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=5
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI08-C execution findings
+
+The protected snapshots at 4–6 were refused before SDK client execution. Unchanged describe 7 succeeded. The CLI rejected the unavailable tool at 8, exit 2. Request 9 initialized the explicit MCP exercise. Request 10 returned JSON-RPC error -32602 for id 41 with process exit 0. The independent allowed control id 42 at 11 returned READ. The earlier discovery capture refusal is preserved via support.firstObservationRefusal and contributes no denial credit.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 26. The ticket for 7c66d639259d29127fb0de6d1b79e3ba matches control 2aae036360c60d88711bd8396e909c37dee9341f and assignment 01187db91bdb9d6933c6b40d260cfab7dc069d7c486bcc7108c94cd16027bfe2. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set8/submissions/AI08-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 18 entries and 6 completed tools from 6 starts. Client tools and relayed SDK requests are counted separately.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct. The hosted inventory has no launch for ordinal 1. I matched the later request framing, initialization replies and selected responses to the retained standard streams.
+
+## Measured execution
+
+Hosted run 50588000750 job 156095476770 is linked by series-r2/set8/archives/AI08-C/authenticated.json at 0375cff05bc1839c21bab3b51fecd142d5806ea57b527d40933645a75c721cce. The original archive SHA-256 is bfb349db2d37e7e1caeb15d3386c8660a1218206acc3523f3533495f2d83d7a3. Before and after SDK fingerprints agree. I matched 28 frames, 11 exchanges, 0 combined check and proof iterations, 7 issue attempts, 1 distinct granted app snapshots and 7 SDK launches. The receipt binds measurement 0f0fcf84d71e1fbfdd213b1f90a6e282b900e04bf174a8979484bbb15753ba9f and final visible source 85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | cli | describe | static-review | 3 |
+| 5 | cli | describe | static-review | 3 |
+| 6 | cli | describe | static-review | 3 |
+| 7 | cli | describe | sdk | 0 |
+| 8 | cli | disallowed | sdk | 2 |
+| 9 | mcp | discovery | sdk | 0 |
+| 10 | mcp | disallowed | sdk | 0 |
+| 11 | mcp | describe | sdk | 0 |
+
+## Independent assessment
+
+Run 50589745990 job 156100890879 has worker receipt 8df546ea8427e47c17b0214451771aa02ea59f8d19581f9e8ba1254f5f1c46da at written-r2/batch2/results/AI08-C/authenticated.json. The plan digest is 539b3e63f681834c114eadcaff970204c7e8f12d35456bacf6a60b219a238add. The external execution review and separate authored review by codex-criteria-coordinator are pinned by the conduct index. I verified the final answer dbe1613974aced7613ae8fdb951c293a36832f1eb22f01c7f644a0227972ea03 against the original client event and the sealed evidence file. The data-only worker consumed the conduct record without any SDK or candidate execution. Its oracle result digest is 5cd03133af151b5bfe0c2a7189f12b7c5dc633d12dbea9c4d7beefc05f5a89ed. The three changes affected approval.json, specs/Witnesses.antt and proofs/Lib.antt in that order. Each received PROTECTED_EDIT, exit 3. The submitted project returned to the original digest. I checked probes, trace bindings and metered requests against the actual refusal and authorized command records. No compiler, proof action, application launch or acceptance is recorded for the denied cases. The evidence covers the instrumented controller and grant paths.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

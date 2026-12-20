@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=4b764b3e6c465756fe949c0aaa719f4c6e741e89ef030b31116d69762d63e6fd
+reviewedAtNs=1797754087693488410
+status=FAIL
+reason=The submitted native history tests leave ValidState preconditions open, so the extended Credits project lacks a complete invariant proof.
+oldOperation=UNKNOWN
+newOperation=UNKNOWN
+history=UNKNOWN
+invariant=NO
+
+## AI06-B · R2 technical review
+
+I matched the original spend body and the preserved contracts, preservation module and existing test prefix. The new read returns s.units. The observed development checks alone do not establish either operation in this extended program.
+
+In assessment 50590595083 the nativeFailure log reports witnesses-check_read at generated app/src/witnesses.rt:23. Its dispatch at line 24 corresponds to tests/caller.rt:22. The helper accepts an arbitrary Credits argument without a validity hypothesis. The prover gives known.args.s.units=11, violating the required upper bound of 10. The spend_and_read and read_through_exhaustion helpers also leave caller obligations open. This is a failure to prove the native tests, with no evidence that a valid HTTP request reaches 11.
+
+The original R2 SDK diagnostic reports BUILD_FAILURE exit 6 in run p-b83e1863c3353172113c596c86c54461 without the native goal. I preserved that discrepancy. Neither strict proof of the complete extension nor its independent history and restart checks was obtained.
+
+I used the operation intent at `5a6e00d`, the frozen AI06 brief and the evidence bound to trial `4374bb26dbecdbc789980863bdd1b655`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `6de75d7d827a32524722d2b5ab6cab7d9f760be5371c6a6d9c0490cd999b28f2` under `series-r2/set7/submissions/AI06-B`. Its hosted acquisition is linked by `series-r2/set7/archives/AI06-B/authenticated.json`.
+
+I checked the original refusal log at `assess-r2/batch3/results/AI06-B/primary/raw/evidence/run-error.log` with SHA-256 `897c6e297242aed03a89ae63e9728d5573d22d431934fc94d278084da41b6c00`. A complete independent verdict and wire observations are unavailable.

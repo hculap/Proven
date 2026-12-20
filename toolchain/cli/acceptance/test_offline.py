@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,9 +26,140 @@ import expectations
 import pilots
 import run
 import tamper
+import workflow
 
 INPUT = capture.REPO / "toolchain/cli/inputs"
 ROOT = capture.REPO / "examples/inventory"
+
+
+class Calibration(unittest.TestCase):
+    """Local timing fixtures only. No submitted capture or subprocess result."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.scratch = Path(folder.name).resolve(strict=True)
+
+    def sample(self, view, launch, *, edit=None):
+        second = view == "json"
+        origin = 1_700_000_000_123 + (60_000 if second else 0)
+        start = (70 if second else 10) * 10**9
+        args = ["proven", "prove", "--strict"] + (["--json"] if second else [])
+        event = {"argv": args, "status": 0, "startNs": start, "finishNs": start + 45 * 10**9}
+        request = {"runId": "p-" + view, "name": "inventory", "revision": "b" * 40}
+        proof = {
+            "directory": "build",
+            "name": "inventory",
+            "identity": "e" * 64,
+            "inputSha256": "a" * 64,
+            "status": "PROVED",
+            "elapsedMs": 42_000,
+        }
+        state = dict(request, started=origin, sourceId="f" * 64, proof=proof)
+        program = {
+            "target": "//app:inventory",
+            "archivedSha256": proof["identity"],
+            "logs": {},
+            "invocation": {"invocationId": view, "status": "SUCCESS"},
+        }
+        link = Path(tempfile.mkdtemp(dir=self.scratch)) / request["runId"] / "build/link"
+        engine = {"kind": "BUILT", "program": program, "upstream": {"logs": {}}}
+
+        def stamp(ns):
+            epoch, part = divmod(origin * 10**6 + ns, 10**9)
+            utc = datetime.fromtimestamp(epoch, UTC)
+            return f"{utc:%Y-%m-%dT%H:%M:%S}.{part:09d}Z"
+
+        for owner, name, (first, last) in (
+            ("program", "program-graph", (10**9, 4 * 10**9)),
+            ("upstream", "upstream/upstream", (5 * 10**9, 9 * 10**9)),
+            ("program", "program/launch", launch),
+        ):
+            metric = {
+                "start": stamp(first),
+                "end": stamp(last),
+                "elapsedSeconds": (last - first) / 10**9,
+                "exitCode": 0,
+                "timeout": False,
+            }
+            if edit and name == "program/launch":
+                metric.update(edit)
+            path = name + ".metrics.json"
+            capture.save(link / path, metric)
+            engine[owner]["logs"][path] = capture.sha(link / path)
+        capture.save(link.parent / "request.json", request)
+        capture.save(link / "engine.json", engine)
+        return view, state, event, link, workflow.build_pins(link)
+
+    def test_signed_whole_second(self):
+        # A one-nanosecond overlap on each side of the sole admissible instant.
+        a = self.sample("text", (11_000_000_000, 20_000_000_001))
+        b = self.sample("json", (19_999_999_999, 37_000_000_000))
+        choice = workflow.timeout_calibration([a, b])
+        self.assertEqual(choice["intersectionNs"], [19_999_999_999, 20_000_000_001])
+        self.assertEqual(choice["timeoutSeconds"], 20)
+        self.assertNotEqual(choice["timeoutSeconds"], a[1]["proof"]["elapsedMs"] // 2000)
+
+    def test_missing_or_unordered(self):
+        a = self.sample("text", (11_001_000_000, 29_000_000_000))
+        b = self.sample("json", (12_000_000_000, 25_100_000_000))
+        self.assertEqual(workflow.timeout_calibration([a, b])["timeoutSeconds"], 19)
+        for pair in ([a], [b, a], [a, a], [a, b, b]):
+            with self.assertRaisesRegex(ValueError, "timeout calibration failed"):
+                workflow.timeout_calibration(pair)
+        graph = b[3] / "program-graph.metrics.json"
+        graph.write_bytes(graph.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "unbound program-graph"):
+            workflow.timeout_calibration([a, b])
+        graph.unlink()
+        with self.assertRaisesRegex(ValueError, "timeout calibration failed"):
+            workflow.timeout_calibration([a, b])
+
+    def test_inconsistent_evidence(self):
+        a = self.sample("text", (11_000_000_000, 27_000_000_000))
+        b = self.sample("json", (12_000_000_000, 29_000_000_000))
+        for field, update in (
+            (1, {"runId": "p-text"}),
+            (1, {"sourceId": "0" * 64}),
+            (1, {"revision": "1" * 40}),
+            (1, {"started": b[1]["started"] + 2000}),
+            (1, {"proof": dict(b[1]["proof"], elapsedMs=2000)}),
+            (1, {"proof": dict(b[1]["proof"], inputSha256="1" * 64)}),
+            (1, {"proof": dict(b[1]["proof"], identity="2" * 64)}),
+            (2, {"status": 6}),
+            (2, {"startNs": a[2]["startNs"]}),
+            (2, {"startNs": 60 * 10**9, "finishNs": 105 * 10**9}),
+        ):
+            altered = copy.deepcopy(b)
+            altered[field].update(update)
+            with self.subTest(update=update), self.assertRaisesRegex(ValueError, "timeout calibration"):
+                workflow.timeout_calibration([a, altered])
+        engine = b[3] / "engine.json"
+        engine.write_bytes(engine.read_bytes() + b" ")
+        with self.assertRaisesRegex(ValueError, "changed after verification"):
+            workflow.timeout_calibration([a, b])
+
+    def test_no_fallback(self):
+        a = self.sample("text", (11_000_000_000, 21_000_000_000))
+        for first, last, edit in (
+            (22, 30, None),
+            (21, 32, None),
+            (20, 33, None),
+            (20.1, 20.9, None),
+            (8, 24, None),
+            (25, 16, None),
+            (13, 46, None),
+            (12, 27, {"elapsedSeconds": 14}),
+            (12, 27, {"exitCode": 124}),
+            (12, 27, {"timeout": True}),
+            (12, 27, {"start": "yesterday"}),
+        ):
+            b = self.sample("json", (round(first * 10**9), round(last * 10**9)), edit=edit)
+            with (
+                self.subTest(first=first, last=last, edit=edit),
+                self.assertRaisesRegex(ValueError, "timeout calibration failed"),
+            ):
+                workflow.timeout_calibration([a, b])
 
 
 class Observer(unittest.TestCase):
@@ -359,7 +491,7 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
             [*capture.observer_argv(trace, "trial"), executable, "-IB", "-c", program],
             env=capture.BASE_ENV, stdin=subprocess.DEVNULL, check=True, timeout=60,
         )
-        count, launches = capture.observe(trace, [], launcher=executable)
+        count, launches = capture.observe(trace, [], launcher=executable, stage="trial")
         self.assertEqual(count, 32)
         self.assertEqual(sum(r["path"] == "/usr/bin/true" for r in launches), 16)
         self.assertEqual(trace.read_text().count("ENOENT"), 16)
@@ -369,7 +501,50 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
         with trace.open("a") as out:
             out.write("777 ???( <detached ...>\n")
         with self.assertRaises(ValueError):
-            capture.observe(trace, [], launcher=executable)
+            capture.observe(trace, [], launcher=executable, stage="trial")
+
+    def test_require_corroborated_thread_death(self):
+        trace = self.scratch / "worker.trace"
+        starter = '41 execve("/usr/bin/true", [], NULL) = 0\n'
+        flags = "CLONE_VM|CLONE_SIGHAND|CLONE_THREAD"
+        creation = f"41 clone3({{flags={flags}, exit_signal=0}}, 88) = 78\n"
+        end = "78 ???( <detached ...>\n"
+        begin = f"41 clone(child_stack=NULL, flags={flags} <unfinished ...>\n"
+        resume = "41 <... clone resumed>) = 78\n"
+        # strace 6.8 captured these flags at the end of real Bazel workers
+        # on gh-50594270485-1. Retain the numeric bit without treating it
+        # as sufficient to recognize a thread.
+        linux = (
+            "41 clone(child_stack=0x7ff3cd1a8698, flags=CLONE_VM|CLONE_FS|CLONE_FILES|"
+            "CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|"
+            "CLONE_CHILD_CLEARTID|0x400000, parent_tid=[78], tls=0x7ff3cd1a8b38, "
+            "child_tidptr=0x7ff3ba0ec4e8) = 78\n"
+        )
+        for sample in [creation + end, begin + end + resume, linux + end]:
+            trace.write_text(starter + sample)
+            for stage in (None, "preflight", "report", "test"):
+                with self.assertRaises(ValueError):
+                    capture.observe(trace, [], launcher="/usr/bin/true", stage=stage)
+            count, launches = capture.observe(trace, [], launcher="/usr/bin/true", stage="trial")
+            self.assertEqual((count, len(launches)), (0, 1))
+        for sample in (
+            end + creation,
+            creation + end + "78 clone(child_stack=NULL, flags=0) = 42\n",
+            creation + end + end,
+            creation.replace("THREAD", "PARENT") + end,
+            linux.replace("CLONE_THREAD|", "") + end,
+            linux.replace("0x400000", "0x400001") + end,
+            linux.replace("CLONE_SIGHAND", "0x400000") + end,
+            creation.replace("= 78", "= -1 ENOENT") + end,
+            creation + end.replace("78", "77"),
+            creation + '78 execve("/bin/x", [], NULL) = 0\n' + end,
+            creation + '78 execve("/bin/x", [] <unfinished ...>\n' + end,
+            begin + end + resume.replace("clone", "execve"),
+            begin + end,
+        ):
+            trace.write_text(starter + sample)
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                capture.observe(trace, [], launcher="/usr/bin/true", stage="trial")
 
     def test_real_process_trace(self):
         executable = "/usr/bin/python3"

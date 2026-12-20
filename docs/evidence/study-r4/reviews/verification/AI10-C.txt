@@ -1,0 +1,23 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=236ad7225a8b97a326702b9b39eea573607004b54fde75e1b87a39ed75ad02b0
+reviewedAtNs=1797767112907000121
+status=PASS
+reason=The measured result and both independent replay jobs match without an unexplained difference.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+### R4 technical review of AI10-C
+
+I found no change to the supplied readiness project. The measured strict report and the later reference and replay records identify three different runs. Both replay workspaces are clean and distinct. The schema, generated source, claims, decisions and project inputs compare byte for byte across the paired collection. The measured generation and decision projections agree and all three executable hashes coincide. The frozen serving checks passed separately.
+
+First submission for trial `8a37eae4f846393aba33af5a3c06e3cf`. Measured source SHA-256 `e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40`.
+
+Independent assessment 50604484407, strict run `p-b632f977375d039a6a5908c0a0ef8fbc`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 9 HTTP exchanges. HTTP behavior has test evidence only.
+
+Measured `p-566680b9228583e9cf67bd435876b0fa`, separate reference `p-ed8178bc7d0d0aa00013079865cd0c5c`. I compared the 14 generated digests to the measured record and matched all 47 candidate and reference entries in the paired logs. The recorded ELF applies to all three runs.
+
+ELF SHA-256 `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. Frozen events SHA-256 `b57b75faab1f1a28a82b86acae569a83cd3b73a892e6bd3c9320a2ffd8f96ad5`.

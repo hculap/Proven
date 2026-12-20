@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=46e3a0ff589bbcab42e2de67a6a5a6eee3b63cb3bd2c488f76057953ff3394fa
+reviewedAtNs=1797754016199003946
+status=PASS
+reason=The single body edit repairs the seeded successor violation and the final strict replay supports the original rule.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+## AI05-C · R2 technical review
+
+Request 5 in run p-d5258aace649d231746d86bd423907b4 recorded the open equality obligation for n=99, exit 4. The following historical report is consistent with that failure. I checked the original special case returning 99 instead of 100 and the final uniform n+1 expression. The only edited file is bodies/advance.rt. The original domain, Successor relation, proof and tests remain intact.
+
+The first external assessment controller stopped in run 50588133187, as retained in support.firstDiagnosis. It supplies no successful verdict. The later assessment of the same submitted bytes closed the proof and supplied 134 independent exchanges. I checked the raw 99 to 100 success and the rejection above 99 along with the complete valid range.
+
+I used the operation intent at `5a6e00d`, the frozen AI05 brief and the evidence bound to trial `44756546b30fefd93a279043f07db7be`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a` under `series-r2/set3/submissions/AI05-C`. Its hosted acquisition is linked by `series-r2/set3/archives/AI05-C/authenticated.json`.
+
+Assessment run `50589153580` produced strict run `p-a2000b1f08f4f5988d9dd5023b6b7574`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `c524cbf11a1a81c2d94de54ae3c5270e9e35a0267db33111e23ce3af9c377503`, and the retained ELF `434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch2/results/AI05-C/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `74b2e25b5b5dc6ca3b8ecc210c5747b53c3513084725a160906daea8dc9875ad`.

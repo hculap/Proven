@@ -7,6 +7,8 @@ It cannot award an application, formal proof, or benchmark verdict.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import sys
@@ -19,6 +21,7 @@ sys.path.insert(0, str(REPO))
 from toolchain import artifacts
 from toolchain.cycle.measurement import tracked
 from toolchain.m0 import library
+from toolchain.trials import warm
 from toolchain.trials.channel import (
     OID,
     PIN,
@@ -31,12 +34,31 @@ from toolchain.trials.channel import (
 )
 from toolchain.trials.disclosure import view
 from toolchain.trials.limits import method
+from toolchain.trials.score import preparation
 
 
 def read(path):
     raw = path.read_bytes()
     doc = decode(raw)
     require(canonical(doc) == raw, "noncanonical record " + str(path))
+    return doc
+
+
+def t13_receipt(path, expected):
+    """Verify the original bytes sealed by the T13 issuer, outside the compact channel."""
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, "different T13 receipt digest")
+    doc = decode(raw)
+    require(
+        type(doc) is dict
+        and doc.get("format") == "proven.t13.receipt.v1"
+        and raw
+        == json.dumps(
+            doc, sort_keys=True, indent=2, allow_nan=False, ensure_ascii=False
+        ).encode()
+        + b"\n",
+        "noncanonical T13 receipt",
+    )
     return doc
 
 
@@ -198,12 +220,22 @@ def isolation(config, remote, executed):
         mode = "new"
     elif mode in ("t13", "t13-replay"):
         require(PIN.fullmatch(source), "missing trial projection")
-        receipt = read(
-            remote.parents[2] / "state/operator/issued" / source / "receipt.json"
+        issuer = decode((remote / "issue.stdout").read_bytes())
+        receipt = t13_receipt(
+            remote.parents[2] / "state/operator/issued" / source / "receipt.json",
+            issuer["receiptSha256"],
         )
         mode = "base" if receipt["readOnlyBase"] is True else "t13"
         require(
-            receipt["authoritySha256"] == executed["authority"]
+            issuer["decision"] == "ISSUED"
+            and type(issuer["exit"]) is int
+            and issuer["exit"] == 0
+            and type(receipt["readOnlyBase"]) is bool
+            and issuer["readOnlyBase"] is receipt["readOnlyBase"]
+            and receipt["scopeSha256"] == issuer["scopeSha256"]
+            and receipt["authoritySha256"]
+            == issuer["grant"]["authoritySha256"]
+            == executed["authority"]
             and receipt["trialId"] == config["trial"]
             and receipt["policySha256"] == config["policySha256"]
             and receipt["reviewSha256"] == config["reviewSha256"]
@@ -495,6 +527,11 @@ def check(directory, ticket, cfg, record, session):
         and original["policy/assessments.json"] == ticket["sha256"],
         "wrong controller sources or assignment",
     )
+    prepared = warm.enabled(cfg, original.get(warm.MARKER))
+    require(
+        (evidence / "warmup").is_dir() == prepared,
+        "missing or unexpected preparation evidence",
+    )
     source = read(evidence / "source.json")
     sdk = cfg["sdk"]
     require(
@@ -543,6 +580,11 @@ def check(directory, ticket, cfg, record, session):
     else:
         require(session is not None, "missing client measurements")
         result["candidate"] = bind(cfg, evidence, session, record["run"])
+        if prepared:
+            ready = read(session / "ready.json")["time"]
+            result["preparation"] = warm.verify(cfg, directory, ready, command)
+            if "preparationSha256" in cfg:
+                preparation.receipt(cfg, result["preparation"], ready)
     return result
 
 

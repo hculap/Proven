@@ -1,0 +1,51 @@
+# Reusable AnTT evidence at e622f4cd
+
+**No unresolved defect found in the reusable typed proofs or their inspected regression bindings.** This review gives no entrypoint, trial, CI or release decision. It covers [source e622f4cd2a2f13959a33a4510a006a1796a455c6](https://github.com/hculap/Proven/tree/e622f4cd2a2f13959a33a4510a006a1796a455c6), [PRD §§09, 11, 15 and C](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/Proven-PRD.md), [AG05 and AIV01–06](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/docs/POC-AGENT-SCOPE.md#L68-L99), [U01–04](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/docs/POC-SDK-SCOPE.md#L92-L130) and [SI02](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/docs/POC-TRUST-SCOPE.md#L34-L49). I compared the [earlier checker review](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/docs/reviews/checker-verification.md) with the actual sources, replayed archived records offline and streamed the authenticated application archives. I ran no downloaded code. I previously contributed interface, reporting and observation tooling.
+
+## Typed acceptance
+
+[The total Rattle function](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/acceptance/src/main.rt#L813-L841) computes permission and stage failure on the same packet. [Its proof](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/acceptance/proofs/Lib.antt#L34-L42) supplies the actual equalities to the [packet specification](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/acceptance/specs/Lib.antt#L34-L49). In [Decision.antt](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/acceptance/specs/Decision.antt) (D), lines 1563–1571 and 1669–1719 relate the output in both directions to the separately expressed conditions. Authorization grants no proof credit. A build alone cannot certify testing.
+
+| Claim | What follows, with D line numbers |
+| --- | --- |
+| AIV01 | 1386–1421, 1599–1621. Each protected claim gets its own matching derivation, assuming authentic records and sound verification of the actual resolved proposition. |
+| AIV02 | 465–479, 735–754. Exact protected rows persist at each index. Induction covers any finite dependency path given independent roots and one-edge closure. The checker cannot discover an import absent from both views. |
+| AIV03 | 891–1023. Ordered pairing requires a complete, executed production proof at the current subject and a nonzero log. Structural status is limited to structural rows. |
+| AIV04 | 368–418, 1368–1384, 1423–1430, 1574–1621. Each active insertion must bind its extension row. The local premises imply the historical theorem. The operator must independently enumerate every actual insertion. |
+| AIV05 | 852–878, 950–988, 1026–1348. Build, run, verdict, publication, live ELF and role-specific tests agree on supplied identities. Independent measurement and authenticity remain necessary. |
+| AIV06 | 550–834. Induction preserves protected trust and permissions at every modeled prefix. The distinct owner transition requires review of both worlds. Human identity and actual prevention of forbidden effects are external. |
+
+[50557174663](https://github.com/hculap/Proven/actions/runs/50557174663) matches [acceptance.lock.json](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/toolchain/cycle/acceptance.lock.json). Offline `toolchain/cycle/checker_replay.py` reconciled 771 manifest entries, staged sources, invocation `e61dc357-ce81-4536-83bd-88141367b6a5`, 152 typed and 26 malformed records. Despite `checked=off`, `evidence/acceptance/checked/binding.json` shows actual uncached bodies, program and validation theorem, verdict and publication actions. The checker lists no axioms. The named core, alloc and std exclusions and 51 reused authenticated upstream actions remain trust premises.
+
+[50559339909](https://github.com/hculap/Proven/actions/runs/50559339909) matched 1,684 manifest entries. Independent `tests/decision/protocol.py replay` matched all 368 records. Six deliberate host-boundary probes can obtain a positive numeric response. This synthetic process evidence does not establish AG05 at CLI, MCP, CI or release entrypoints. Require their own positive, missing, substituted, lost-result and restored observations, including the actual resulting effect or refusal.
+
+## Dispatch and reachability
+
+In [Generality.antt](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/framework/specs/Generality.antt) (G), U01 constructs bindings over finite well-formed keys and derives plan equality from row alignment (595–685, 727–835, 1938–1958). U02 derives selection, unchanged argument forwarding and no call or commit on invalid or unmatched input, relative to a faithful protected projection and locally correct validators (1043–1067, 1279–1295, 1595–1642). U03 uses local contracts, safe write proposals and the initial invariant to prove exact modeled event counts and finite-history preservation (1711–1755, 1894–1936). U04 requires fresh admissible insertion and unchanged old behavior. Agreement under embedding preserves old matches, including invalid candidates. Former misses and allowed methods can change. History equality is for the restriction to prior operations (2182–2239, 2344–2368, 2605–2665). G2771–2795, 2968–3057 and 3214 onward supply empty, singleton and distinct constructive clients.
+
+[Inventory coverage](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/examples/inventory/specs/Witnesses.antt#L40-L62) uses separate finite runs from (10,4) for successful debits, exact depletion of either stock, reads, both refusals and invalid candidates. The (0,1000000) case starts from a separate valid state without a seed reachability claim. Generated Inventory `app/specs/Lib.antt` lines 195–229 use the same Step for Run and induction. [Initialization](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/examples/inventory/state/Stock.rt#L4-L13) requires Coverage and History. [Echo](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/examples/echo/specs/Witnesses.antt) witnesses one typed nested input and exact reply. These samples and the invariant theorem leave reachability of other valid states open.
+
+## Executed regressions and limits
+
+[50614989823](https://github.com/hculap/Proven/actions/runs/50614989823), [50614989779](https://github.com/hculap/Proven/actions/runs/50614989779) and [50614989754](https://github.com/hculap/Proven/actions/runs/50614989754) used revision `8591de2aec186147122f84974dca946b4d8c9d8b`. The same 223 measured paths under framework, runtime, acceptance, examples/{inventory,echo}, tools/proven, toolchain/sensitivity and tests/{wire,general} match e622f4cd. These are source-scoped comparisons. Other repository inputs changed.
+
+* Sensitivity had 1,123 hashed members and 16 distinct program invocations. Both unchanged applications bind U01–03 through the concrete declaration, instance, `g7-certified`, actual compiler actions, tests, verdict, publication and live ELF in `evidence/sensitivity/{inventory,echo}/unchanged`. The [14 altered cases](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/toolchain/sensitivity/cases.py#L43-L86) produced specific binding refusals and compiler evidence. Removing the shared dependency rejected a proof term. The remaining 13 left identified goals. They include route omission, wrong handler or argument, forbidden writes, contradictory bounds, excluded exact stock, missing decision, and broken balance, history, transition, refusal and witness links. These failures do not replace M-EXACT or its balance witness.
+* History had 449 hashed members. Both stage-zero file maps match the unchanged controls exactly. The final applications bind `G.historical` at generated Inventory spec line 1111 and Echo lines 853 and 1077. The [predecessor checks](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/tools/proven/src/action/binding/history.rs#L26-L68) rejected missing and substituted records at each insertion. `evidence/history/{inventory,echo}/after.report.json`, `link/engine.json` and U04 wire logs bind one and two synthetic additions respectively. The 15 and 228 exchanges are tests. These fixtures cannot certify T13, Voting or another submitted extension.
+* The companion samples independently exercised Hello and Echo. Echo’s wire status remains formally unverified. HTTP, JSON, process entry counts, extraction, generation, proposal custody, digest interning, the Rust caller, filesystem, kernel, compiler and external CI stay outside the typed guarantee. Require each actual application’s approved formulas, witnesses, history where applicable, final program actions and live executable evidence.
+
+## SHA-256 references
+
+| Evidence | Digest |
+| --- | --- |
+| Checker binding | `1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67` |
+| Checker verdict payload, published and tested ELF | `c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d` |
+| D | `0d68a20d0043359c059e54ad154ec53539cae07b8f8e145bd51051d8105c516c` |
+| G | `23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648` |
+| 50559339909 protocol summary | `90ec9db71f9244b0ad84276acf94f5b64c1be6d4dcc8db1696f483939fc8d377` |
+| 50614989823 sensitivity recheck | `2e45b2d59483a4d06d45f6f8e3ec8b0b4812eb1b7056c2a5a0c28cdf98cc1c72` |
+| 50614989779 history.tar.zst | `5aaa034c24485c13f0fd7858a8fa06ad476469e35a4c4245e56d4d9881397b94` |
+| Combined history and samples replay, extra6.log | `2180076c6cdc1f0af84ea0191a5465d1532316b8a21a8e947fd15ebceaf12464` |
+| Inventory unchanged ELF | `b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3` |
+| Echo unchanged ELF | `806cc2ef1879566c78ba02901194ebe7166ddf719acfb4facc50d51b9d8a0e88` |
+| Inventory U04 ELF | `4479ec9baea89cb1a11896b64cf07ecdeae7be1ddb4e5b524b4e1acd289e7ceb` |
+| Echo U04 ELF | `f0159b07e340fc71fefdb436fcc3cf7c55d26f19287646bb48919752a9399c83` |

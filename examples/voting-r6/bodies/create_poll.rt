@@ -1,0 +1,21 @@
+{
+    let poll_num = a.r.id;
+    if poll_num == 1 {
+        if s.one {
+            return CreateChange { decision: Creation::Duplicate, next: s };
+        }
+        return CreateChange {
+            decision: Creation::Created(Poll { id: poll_num }),
+            next: Polls { one: true, first1: 0, second1: 0,
+                          two: s.two, first2: s.first2, second2: s.second2 },
+        };
+    }
+    if s.two {
+        return CreateChange { decision: Creation::Duplicate, next: s };
+    }
+    CreateChange {
+        decision: Creation::Created(Poll { id: poll_num }),
+        next: Polls { one: s.one, first1: s.first1, second1: s.second1,
+                      two: true, first2: 0, second2: 0 },
+    }
+}

@@ -1,0 +1,20 @@
+abbrev pub wide : Args_pair
+wide = record { a = negsuc 6; z = 4294967296 }
+
+abbrev pub low : Args_pair
+low = record { a = negsuc 2147483647; z = 0 }
+
+abbrev pub high : Args_pair
+high = record { a = pos 2147483647; z = 18446744073709551615 }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × ValidArgs_pair wide × Rule_pair wide (Paired record { a = negsuc 6; z = 4294967296 })
+    × ValidArgs_pair low × Rule_pair low (Paired record { a = negsuc 2147483647; z = 0 })
+    × ValidArgs_pair high × Rule_pair high (Paired record { a = pos 2147483647; z = 18446744073709551615 })
+
+pub witnesses : Coverage
+witnesses = (refl,
+    (G.request-exact g7-app D.key_pair (g7-pack-pair wide)).0 refl, refl,
+    (G.request-exact g7-app D.key_pair (g7-pack-pair low)).0 refl, refl,
+    (G.request-exact g7-app D.key_pair (g7-pack-pair high)).0 refl, refl)

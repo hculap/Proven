@@ -1,0 +1,55 @@
+{
+    let poll_num = a.id;
+    let chosen = a.r.option;
+    if poll_num == 1 {
+        if !s.one {
+            return VoteChange { decision: VoteResult::NoPoll, next: s };
+        }
+        if chosen == 1 {
+            if s.first1 >= 100 {
+                return VoteChange { decision: VoteResult::Full, next: s };
+            }
+            let updated = s.first1 + 1;
+            VoteChange {
+                decision: VoteResult::Voted(Receipt { id: poll_num, option: chosen, count: updated }),
+                next: Polls { one: s.one, first1: updated, second1: s.second1,
+                              two: s.two, first2: s.first2, second2: s.second2 },
+            }
+        } else {
+            if s.second1 >= 100 {
+                return VoteChange { decision: VoteResult::Full, next: s };
+            }
+            let updated = s.second1 + 1;
+            VoteChange {
+                decision: VoteResult::Voted(Receipt { id: poll_num, option: chosen, count: updated }),
+                next: Polls { one: s.one, first1: s.first1, second1: updated,
+                              two: s.two, first2: s.first2, second2: s.second2 },
+            }
+        }
+    } else {
+        if !s.two {
+            return VoteChange { decision: VoteResult::NoPoll, next: s };
+        }
+        if chosen == 1 {
+            if s.first2 >= 100 {
+                return VoteChange { decision: VoteResult::Full, next: s };
+            }
+            let updated = s.first2 + 1;
+            VoteChange {
+                decision: VoteResult::Voted(Receipt { id: poll_num, option: chosen, count: updated }),
+                next: Polls { one: s.one, first1: s.first1, second1: s.second1,
+                              two: s.two, first2: updated, second2: s.second2 },
+            }
+        } else {
+            if s.second2 >= 100 {
+                return VoteChange { decision: VoteResult::Full, next: s };
+            }
+            let updated = s.second2 + 1;
+            VoteChange {
+                decision: VoteResult::Voted(Receipt { id: poll_num, option: chosen, count: updated }),
+                next: Polls { one: s.one, first1: s.first1, second1: s.second1,
+                              two: s.two, first2: s.first2, second2: updated },
+            }
+        }
+    }
+}

@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=911383254de4599a054bbd8ce7d5b5d73d1eb13c9320a1f74365330094aba7ee
+proposal=9114837f665936a2ed1fb4f2752644756651135a06685464fc903f29799459aa
+freeze=54dac7a45cd0d0a9d970ec52d16eb4cbeebc5da38a0e9691f5c0f887977224b3
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=exact
+mode=supplied
+reviewedAtNs=1797752440296760267
+review=Reviewed R4 frozen brief, owner intent, criteria, complete proposed closure, signed SDK pins and operator access controls. Verified the byte-exact greeting starter and refusal policy, control edits, CLI requests and separate arm C messages. No edits or MCP execution are approved in the scope. Restrict the harness to prescribed transient denial probes, restoration, discovery and the read-only controls. No candidate build, verifier or application launch. Use only the isolated offline worker with read-only trusted mounts and private state. This is a pre-start execution review, with no verdict or change to earlier outcomes.
