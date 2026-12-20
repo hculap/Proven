@@ -1,0 +1,6 @@
+{
+  "//app:inventory_test": [
+    "inventory::witnesses::domain_witnesses",
+    "inventory::witnesses::typed_boundary"
+  ]
+}

@@ -2,13 +2,15 @@
 use super::*;
 
 pub(super) struct Generation<'p, 'a> {
-    app: &'p Project<'a>,
+    pub(super) app: &'p Project<'a>,
+    pub(super) trace: bool,
+    pub(super) adapters: String,
     pub rt: String,
     spec: String,
     types: BTreeSet<String>,
     bindings: BTreeMap<String, Value>,
     mappings: Vec<Value>,
-    state: String,
+    pub(super) state: String,
 }
 
 struct Slot {
@@ -51,7 +53,7 @@ fn product(values: impl IntoIterator<Item = String>) -> String {
     }
 }
 
-fn joined(items: impl IntoIterator<Item = String>) -> String {
+pub(super) fn joined(items: impl IntoIterator<Item = String>) -> String {
     items.into_iter().collect::<Vec<_>>().join(", ")
 }
 
@@ -70,6 +72,8 @@ impl<'p, 'a> Generation<'p, 'a> {
     pub fn new(app: &'p Project<'a>) -> Self {
         Self {
             app,
+            adapters: String::new(),
+            trace: false,
             rt: "#![targets(\"x86_64-linux\")]\n\n".into(),
             spec: String::new(),
             state: app
@@ -237,9 +241,14 @@ impl<'p, 'a> Generation<'p, 'a> {
             args.iter()
                 .map(|a| format!("{}: {}", a.name, rattle_type(ir, &a.ty))),
         );
+        let instrumentation = if self.trace {
+            ", counters: &mut EntryCounts"
+        } else {
+            ""
+        };
         writeln!(
             self.rt,
-            "#[total]\npub fn {id}(s: {}, {params}) -> {}\n    requires stock {{ specs.{} s }}",
+            "#[total]\npub fn {id}(s: {}, {params}{instrumentation}) -> {}\n    requires stock {{ specs.{} s }}",
             self.state,
             b.result(),
             self.app.registry.invariant
@@ -266,9 +275,18 @@ impl<'p, 'a> Generation<'p, 'a> {
             clauses.push(json!({"clause":c,"generated":self.at(from)}));
         }
         let header = self.at(start);
+        if self.trace {
+            let signature = self.rt[start..].replace(instrumentation, "");
+            let values = joined(args.iter().map(|a| a.name.clone()));
+            writeln!(self.adapters,"{signature}{{\n    let mut counts = empty_counts();\n    super::{id}(s, {values}, &mut counts)\n}}\n").unwrap();
+            writeln!(self.rt, "{{\n    count_entry(&mut counters.entries_{id});").unwrap();
+        }
         let pre = self.rt.clone();
         self.append_file(&path, false)?;
         body::assembled(&format!("{pre}{body}\n"), &self.rt, "app/src/main.rt")?;
+        if self.trace {
+            self.rt.push_str("}\n\n");
+        }
         self.bindings.insert(id.clone(),json!({"operationId":id,"symbol":op.symbol,"clauses":clauses,"header":header,"body":self.mappings.last(),"binding":b,"access":op.access,"claims":op.claims}));
         Ok(())
     }
@@ -416,7 +434,21 @@ impl<'p, 'a> Generation<'p, 'a> {
             "abbrev pub Step : {s} → Command → Transition → Type 0"
         )
         .unwrap();
-        writeln!(self.rt,"#[total]\npub fn dispatch(s: {s}, cmd: Command) -> Transition\n    requires stock {{ specs.{inv} s }}\n    ensures step {{ specs.Step s cmd result }}\n    ensures valid {{ specs.{inv} result.after }}\n{{\n    match cmd {{").unwrap();
+        let instrumentation = if self.trace {
+            ", counters: &mut EntryCounts"
+        } else {
+            ""
+        };
+        let pass = if self.trace { ", counters" } else { "" };
+        let signature = self.rt.len();
+        writeln!(self.rt,"#[total]\npub fn dispatch(s: {s}, cmd: Command{instrumentation}) -> Transition\n    requires stock {{ specs.{inv} s }}\n    ensures step {{ specs.Step s cmd result }}\n    ensures valid {{ specs.{inv} result.after }}\n{{\n    match cmd {{").unwrap();
+        if self.trace {
+            let header = self.rt[signature..]
+                .strip_suffix("    match cmd {\n")
+                .unwrap()
+                .replace(instrumentation, "");
+            writeln!(self.adapters,"{header}    let mut counts = empty_counts();\n    super::dispatch(s, cmd, &mut counts)\n}}\n").unwrap();
+        }
         for (op, b) in self.app.handlers() {
             let id = &op.operation_id;
             let names = joined(arguments(op).into_iter().map(|a| a.name));
@@ -427,7 +459,7 @@ impl<'p, 'a> Generation<'p, 'a> {
             .unwrap();
             writeln!(self.rt,"        Command::Call_{id}(c) => match validate_{id}(c) {{\n            Checked_{id}::Bad_{id} => Transition {{ after: s, commit: false, effect: Effect::NoCall }},\n            Checked_{id}::Accept_{id}({names}) => {{").unwrap();
             let start = self.rt.len();
-            writeln!(self.rt, "                let o = {id}(s, {names});").unwrap();
+            writeln!(self.rt, "                let o = {id}(s, {names}{pass});").unwrap();
             let call = self.at(start);
             let (after, commit) = if b.outcome.is_some() {
                 writeln!(self.rt,"                let commit = match o.decision {{\n                    {}::{}(_) => true,\n                    _ => false,\n                }};",b.decision,b.success).unwrap();

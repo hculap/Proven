@@ -1,7 +1,10 @@
 //! Assemble a read-only project snapshot into a standalone Bazel module.
 //! Definitions, independent effects and handler bodies belong to the project.
 mod openapi;
+mod server;
 mod typed;
+pub use server::Variant;
+mod wire;
 use crate::diagnostic::{Diagnostic, Span};
 use crate::integrity::digest;
 use crate::manifest::{

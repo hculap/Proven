@@ -1,5 +1,6 @@
 //! Host test adapter. Never invokes a compiler or runs the candidate.
 use proven::diagnostic::{Diagnostic, exit_code};
+use proven::generation::{Project, Variant};
 use proven::manifest::{self, Catalogue, body};
 use std::collections::BTreeSet;
 use std::fs;
@@ -43,7 +44,17 @@ fn inspect() -> Checks {
         serde_json::from_slice(&fs::read(trusted.join("policy/catalogue.json")).map_err(io)?)
             .map_err(io)?;
     match phase.as_str() {
-        "caller" | "generate" => proven::generation::Project::load(Path::new(fixture), trusted)?
+        "generate" | "counts" | "pressure" => {
+            let mode = match phase.as_str() {
+                "counts" => Variant::Counts,
+                "pressure" => Variant::Pressure,
+                _ => Variant::Production,
+            };
+            Project::load(Path::new(fixture), trusted)?
+                .server(mode)?
+                .write(Path::new(output))
+        }
+        "caller" => Project::load(Path::new(fixture), trusted)?
             .caller()?
             .write(Path::new(output)),
         "declaration" | "policy" => {

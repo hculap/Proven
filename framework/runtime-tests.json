@@ -1,0 +1,17 @@
+{
+  "//runtime:runtime_test": [
+    "runtime::http::command_line_accepts_only_a_port",
+    "runtime::tests::separate_limits_and_arithmetic",
+    "runtime::tests::every_fragment_and_extra_frame",
+    "runtime::tests::simultaneous_wire_limits",
+    "runtime::tests::framing_rejection_precedes_routing",
+    "runtime::tests::selection_captures_and_allow",
+    "runtime::tests::media_and_field_errors_keep_selected_route",
+    "runtime::tests::escapes_and_conflicting_headers_in_both_profiles",
+    "runtime::tests::flat_shape_and_numeric_candidates",
+    "runtime::tests::general_numbers_are_exact_and_typed",
+    "runtime::tests::general_syntax_precedes_profile_checks",
+    "runtime::tests::general_utf8_and_escaping",
+    "runtime::tests::general_limits_and_nonrecursive_rejection"
+  ]
+}

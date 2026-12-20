@@ -1,0 +1,69 @@
+name: M3 native generated service, linked evidence and HTTP checks
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - 'toolchain/m3/**'
+      - '.github/workflows/m3.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  m3:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record reviewed revision and start new workspace
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Import only pinned upstream outputs from the original hosted runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming &
+          compiler=$!
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+          wait "$compiler"
+      - name: Fetch and authenticate tool inputs
+        working-directory: out/build
+        run: |
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+      - name: Measure isolated system, prepare and authenticate upstream library
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Compile the locked generation adapter
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" inspect'
+      - name: Generate, verify, test and audit the native HTTP application
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" m3'
+      - name: Seal results including failure observations
+        if: always()
+        run: |
+          mkdir -p out/build/evidence
+          cd out/build
+          df -B1 .
+          changed=0
+          git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf m3.tar.zst evidence checksums.txt
+          sha256sum m3.tar.zst
+          exit "$changed"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m3-${{ github.run_attempt }}
+          path: out/build/m3.tar.zst
+          compression-level: 0
+          if-no-files-found: error

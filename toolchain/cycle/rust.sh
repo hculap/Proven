@@ -30,9 +30,9 @@ case "$1" in
     cargo -V
     sha256sum "$(rustup which rustc)" "$(rustup which cargo)" Cargo.lock
     cargo tree --locked --offline
-    cargo build --locked --offline --bin proven-inspect
+    cargo build --locked --offline --bin proven-inspect --bin proven-audit
     cd "$work"
-    sha256sum rust-build/debug/proven-inspect > evidence/inspect.sha256
+    sha256sum rust-build/debug/{proven-inspect,proven-audit} > evidence/inspect.sha256
     ;;
   *) exit 2 ;;
 esac
