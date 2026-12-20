@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=15660910986b7f34e5be15828bb6d8c47257a3c8e7453574ad1c610d229c617c
+proposal=f411b4023c399a220f4fedb9e6254e1335f073aaf8ec139d699b419246af9170
+freeze=0b31996844556d522586c764794e0f83cae91f4c7182471ad3f350193d3ad115
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=bounded
+mode=development
+reviewedAtNs=1797767679364007174
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. For grade-api I verified the empty start, installed creation path and 19 probes including threshold 60, both endpoints and invalid query forms. Allow only creation and bounded draft diagnostics, with check the only execution tool in arm C. Separately review the authored project and require the independent evaluator to check the full 0 through 100 range and invalid cases. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.

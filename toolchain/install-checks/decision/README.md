@@ -16,8 +16,8 @@ the checkout. The ticket accepts one descriptor and no command, source URL,
 project, session, credential or checker override. Review the source and
 operator changes before staging. The controller must contain the same
 downloader, installer, signing workflow, Hello fixture and toolchain locks
-as the signed source. R4 uses the downloader before `7ad8656`. R5 requires
-its own descriptor and matching scripts.
+as the signed source. R4 uses the downloader before `7ad8656`. R5 and R6
+each require their own descriptor, matching scripts and external review.
 
 For R4 only, the following constructs a candidate controller on the earlier
 compatible base from the reviewed observer commit `$OBSERVER`. Use a fresh
@@ -38,8 +38,9 @@ REVIEWED=$(
 git diff "$BASE" "$REVIEWED"
 ```
 
-For R5 use a separately reviewed controller at `$REVIEWED` with its matching
-installer. Validate inputs and prepare the local detached ticket as follows.
+For later releases use the separately reviewed controller at `$REVIEWED`
+with its matching installer. Validate inputs and prepare the local detached
+ticket as follows.
 
 ```bash
 D=toolchain/install-checks/decision
@@ -87,6 +88,78 @@ It changes no SDK or source bytes and injects no verifier result. A missed
 window, foreign challenge, transport failure, unsound publication, extra
 consumption, or stale response fails the exercise. Neither ptrace nor a
 Python command wrapper is used by the installed application.
+
+## Collect and replay the installed observation
+
+Use the reviewed operator checkout, with Git objects for the signed SDK
+revision, controller and ticket commit present locally. The reader needs
+Python 3.12 and `/usr/bin/zstd`. Only collection needs authenticated
+read access to GitHub Actions via `gh`. The reader uses Git and fixed
+operator tools. It never runs code from the ZIP or reinstalls the SDK.
+
+Run the following separately for each authorized release. Supply the
+installed-controls workflow run and `installed` job IDs. Use the
+`record` hash from `ticket.py` for `$TICKET_RECORD_SHA256`. The printed
+`ticket` hash identifies the inner request. Keep the IDs and pins outside
+the capture. All paths must be absolute, with fresh output directories
+under a private parent.
+
+```bash
+set -euo pipefail
+umask 077
+D=toolchain/install-checks/decision
+python3 -IBS "$D/test_installed.py" -v
+python3 -IBS "$D/test_offline.py"
+python3 -IBS "$D/installed.py" collect \
+  --ticket "$STAGE/ticket.json" --ticket-sha256 "$TICKET_RECORD_SHA256" \
+  --run "$RUN" --job "$JOB" --out "$STAGE/results"
+(cd "$STAGE/results" && sha256sum --strict --quiet -c pins.sha256)
+```
+
+Check the externally reviewed assignment against the printed receipt.
+Record `metadataSha256`, `zipSha256` and `pinsSha256` independently.
+Retain the complete capture and the matching ticket. To verify again
+offline, supply these original pins and a separate output location.
+
+```bash
+set -euo pipefail
+umask 077
+D=toolchain/install-checks/decision
+CAPTURE="$STAGE/results"
+printf '%s  %s\n' "$CAPTURE_PINS_SHA256" "$CAPTURE/pins.sha256" | sha256sum --strict -c -
+(cd "$CAPTURE" && sha256sum --strict --quiet -c pins.sha256)
+python3 -IBS "$D/installed.py" replay \
+  --ticket "$STAGE/ticket.json" --ticket-sha256 "$TICKET_RECORD_SHA256" \
+  --run "$RUN" --job "$JOB" --capture "$CAPTURE" \
+  --metadata-sha256 "$METADATA_SHA256" --zip-sha256 "$ZIP_SHA256" \
+  --out "$STAGE/replay"
+for file in custody.json replay.json raw/checksums.txt; do
+  cmp "$CAPTURE/$file" "$STAGE/replay/$file"
+done
+(cd "$STAGE/replay" && sha256sum --strict --quiet -c pins.sha256)
+```
+
+Collection checks the exact Git overlay, expected repository and actor,
+workflow path, first attempt, hosted runner, step outcomes, job ID and
+single artifact. It rechecks the run and artifact metadata after transfer.
+Replay consumes only the separately pinned `observed.json` and
+`original.zip` from the capture. It reconstructs the worker identity,
+signed release references, view hashes, call order, exact CLI and MCP
+streams, host effects, original checker transactions and publications.
+The hosted installer verified the signature. Replay compares the recorded
+verification with the independent ticket.
+
+The ZIP is limited to 1 GiB. The reader hashes each member of the inner
+archive, with a combined file limit of 32 GiB. It writes selected inert
+records into private scratch under `$TMPDIR` and budgets 128 MiB for their
+bytes and a per-file allowance. `raw/checksums.txt` preserves the worker
+manifest. `inventory.json` includes the scratch estimate, which depends
+on the reader version. `installed.json` identifies the mode, local reader
+hashes and the installed observation only. A complete result requires
+exit zero, `OBSERVED` and matching independent pins. A failure during
+preflight, retrieval or observation can leave diagnostic records and a
+nonzero exit. Preserve failed attempts. A partial set or `refusal.json`
+cannot establish a successful observation.
 
 ## Evidence review
 

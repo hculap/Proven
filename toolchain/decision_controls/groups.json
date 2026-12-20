@@ -1,1 +1,11 @@
-["cli-late", "modern-late", "legacy-late"]
+[
+  "cli-inputs",
+  "cli-dev",
+  "cli-proof",
+  "cli-actions",
+  "cli-decision",
+  "modern-observations",
+  "legacy-observations",
+  "modern-writes",
+  "legacy-writes"
+]

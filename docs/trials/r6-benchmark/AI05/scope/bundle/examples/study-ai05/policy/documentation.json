@@ -1,0 +1,10 @@
+{
+  "examples": {
+    "Counter": {
+      "value": 0
+    },
+    "Output": {
+      "value": 1
+    }
+  }
+}

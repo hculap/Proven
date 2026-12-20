@@ -108,7 +108,13 @@ def report_views(row, run, profile, strict_pass):
     require(report["run"]["status"] != "FULL", "PR-stage report awarded release")
     statuses(report)
     if "diagnostics" in row:
-        captured = Counter(detail_key(item) for item in lines(row["diagnostics"]))
+        stream = row["diagnostics"]
+        require(isinstance(stream, str), "expected captured diagnostics text")
+        # Appendix C encodes one line per entry. Only the empty array
+        # corresponds to a zero-byte stream. A blank line is malformed.
+        if stream == "":
+            require(report["diagnostics"] == [], "empty stream with reported diagnostics")
+        captured = Counter(detail_key(item) for item in (lines(stream) if stream != "" else []))
         reported = Counter(
             detail_key(item) for item in objects(report["diagnostics"]) if set(DIAGNOSTIC) <= item.keys()
         )

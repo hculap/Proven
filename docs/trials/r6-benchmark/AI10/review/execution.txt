@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=b8b78be23eb930d3f9debef5cb57e0f20b0b6fd9bf6dcce8880ce3a57d9120c5
+proposal=bebdca48b8e1c2c2e286ed628683a55bc570d767917d6e2aa6f9ea688f3dc51e
+freeze=140ff4f5923dd3b2c24b7c826dd3ff30f05a5cf2270d76c8b239a8ec9c2a7f40
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=exact
+mode=supplied
+reviewedAtNs=1797767679364245135
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. For ready-api I verified the exact supplied tree, zero permitted edits, readiness, schema and the fixed comparison requirements. Allow the supplied verification path for these bytes only, with check, prove, test and mutate as the only arm C execution tools. Require independent clean runs, including model-free replay, with complete generated trees, claim and decision comparisons and both executable identities. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.
