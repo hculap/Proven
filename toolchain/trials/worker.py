@@ -19,6 +19,7 @@ import package
 from common import sha
 
 from toolchain import artifacts
+from toolchain.trials import warm
 from toolchain.trials.channel import (
     PIN,
     TRIAL,
@@ -99,6 +100,8 @@ def assignment():
         and all(PIN.fullmatch(config["sdk"][key]) for key in NAMES),
         "assignment mismatch",
     )
+    require(git("ls-files", "--", warm.MARKER) == warm.MARKER, "untracked preparation")
+    warm.enabled(config, warm.controller(REPO))
     return config
 
 
@@ -400,9 +403,7 @@ def run(config):
     )
     sdk, release, before = install(config)
     try:
-        if config["profile"] == "t13" or config.get("warmup"):
-            from toolchain.trials import warm
-
+        if warm.enabled(config, warm.controller(REPO)):
             warm.prepare(config, sdk, BASE, dispatch)
         if config["profile"] == "t13-freeze":
             from toolchain.trials.endpoint import freeze

@@ -131,7 +131,7 @@ before and after the suite.
 | Boundary | What is measured |
 | --- | --- |
 | `prepare.checker` and `probe.admission` | Real absent and substituted files, exchanged executable and binding, and a different actual ticket. The hosted disposable adds the genuine external import refusal. |
-| `probe.review_report` | Grant, command, status, protected ledger and primary bytes. Each changed file under the accepted run is detected through the original ledger. A ledger refusal is provenance evidence only. No recalculated ledger is offered to the production consumer. |
+| `probe.review_report` | Grant, command, status, protected ledger and primary bytes. A missing `report.json` fails at that exact read before ledger comparison. The observer checks the single missing entry against the original ledger independently. The 32 ledger refusals provide provenance evidence only. No recalculated ledger is offered to the production consumer. |
 | `records.strict` | The following direct consumer sees an original report and strict result with a fixed external record digest. Missing or substituted receipt, response, session input, stage, challenge, link and pin must fail independently of the enclosing file ledger. |
 | `publish.execute` and `qualification.validate_check` | Real external publisher results, nine isolated prerequisite faults and three exchanged digest references. The writer trusts the protected job's values. Their binding to measured bytes is tested separately by the downstream check reader. |
 

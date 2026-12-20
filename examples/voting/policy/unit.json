@@ -1,0 +1,9 @@
+{
+  "//app:voting_test": [
+    "voting::witnesses::response",
+    "voting::witnesses::absent",
+    "voting::witnesses::capacity",
+    "voting::witnesses::invalid",
+    "voting::witnesses::invalid_present"
+  ]
+}

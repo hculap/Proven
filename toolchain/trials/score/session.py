@@ -4,6 +4,7 @@ import difflib
 from collections import Counter
 from datetime import datetime
 
+import preparation
 from campaign import BUDGET, WRITTEN, visible
 from inputs import (
     decode,
@@ -361,6 +362,12 @@ def measured(folder, cell, cfg, pack, schedule_pin, frozen, control, archive_pat
     same(actual, cfg, "unrelated assignment")
     process = read(folder / "process.json", canonical=True)
     ready = read(folder / "ready.json", canonical=True)
+    if "preparationSha256" in cfg:
+        hosted_observation["preparation"] = preparation.receipt(
+            cfg, archive["preparation"], ready["time"]
+        )
+    else:
+        require("preparation" not in archive, "unexpected preparation on historical worker")
     launch = read(folder / "controller.json", canonical=True)
     harness = cfg["client"]
     initial = visible(pack["application"], cfg["arm"])

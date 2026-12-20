@@ -1,0 +1,12 @@
+{
+    if a.id == 1 {
+        if s.one {
+            return Report::Reported(Totals { id: a.id, first: s.first1, second: s.second1 });
+        }
+        return Report::NoResults;
+    }
+    if s.two {
+        return Report::Reported(Totals { id: a.id, first: s.first2, second: s.second2 });
+    }
+    Report::NoResults
+}

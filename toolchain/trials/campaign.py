@@ -14,13 +14,14 @@ HERE = Path(__file__).absolute().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tests/trials")]
 import protocol
+
 from toolchain.ci.admission import git
-from toolchain.trials import measure, submit
+from toolchain.trials import measure, submit, warm
 from toolchain.trials.briefs import freeze as briefs
 from toolchain.trials.briefs.data import PROJECTS, START
 from toolchain.trials.channel import (
-    PIN,
     OID,
+    PIN,
     canonical,
     decode,
     digest,
@@ -322,6 +323,42 @@ def observed(project):
     return {k: v for k, v in project.items() if k in ENTRY or k.startswith(SKILLS)}
 
 
+def cache_condition(sdk):
+    return identity(
+        {
+            "sdk": identity(sdk),
+            "userCache": "empty",
+            "job": "new-github-hosted-x64",
+            "preparationSha256": warm.POLICY,
+        }
+    )
+
+
+def verify_preparation(doc):
+    """Reject preparation drift anywhere in the schedule, including later slices."""
+    spec, roster = doc["protocol"], doc["cells"]
+    marker = warm.controller(REPO)
+    require(
+        digest(git("show", doc["source"] + ":" + warm.MARKER)) == marker
+        and set(spec["tasks"]) == set(tasks(doc["group"]))
+        and set(roster) == {cell["id"] for cell in doc["chart"]["order"]},
+        "different preparation policy or incomplete roster",
+    )
+    for cell in doc["chart"]["order"]:
+        cfg = roster[cell["id"]]
+        require(
+            cfg["format"] == CELL
+            and cfg["source"] == doc["source"]
+            and cfg["task"] == cell["task"]
+            and cfg["arm"] == cell["arm"]
+            and cfg["protocolSha256"] == doc["chart"]["protocolSha256"]
+            and warm.enabled(cfg, marker)
+            and identity(cfg["sdk"]) == spec["fixed"]["sdk"]
+            and spec["tasks"][cfg["task"]]["cache"] == cache_condition(cfg["sdk"]),
+            "unmatched signed SDK preparation",
+        )
+
+
 def launch(args):
     """Bind all matched clients and briefs at once. Re-ordering requires another reviewed run."""
     root = safe(args.prepared)
@@ -403,13 +440,7 @@ def launch(args):
             "initial": identity(fingerprint(base)),
             "criteria": assessment(task, original),
             "policy": identity({"mode": policy, "authorization": approved}),
-            "cache": identity(
-                {
-                    "sdk": identity(sdk),
-                    "userCache": "empty",
-                    "job": "new-github-hosted-x64",
-                }
-            ),
+            "cache": cache_condition(sdk),
             "instructions": identity(
                 {
                     "docs": docs,
@@ -431,6 +462,7 @@ def launch(args):
             )
             cfg = {
                 **approved,
+                **warm.policy(),
                 "format": CELL,
                 "task": task,
                 "project": PROJECTS[task],
@@ -478,6 +510,7 @@ def launch(args):
         "source": source,
         "cells": table,
     }
+    verify_preparation(doc)
     write_once(target / "schedule.json", public(doc))
     return {
         "scheduleSha256": identity(doc),
@@ -521,6 +554,7 @@ def batch(args):
         doc["source"] == git("rev-parse", "HEAD").decode().strip(),
         "different controller revision",
     )
+    verify_preparation(doc)
     group = submit.register(doc["source"], args.previous, configs)
     write_once(args.out, public(group))
     return {"control": group["control"], "trials": list(group["assignment"]["trials"])}
