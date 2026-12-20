@@ -49,6 +49,9 @@ def variant(work, record, app, source, kind):
                                                   'path = "../../upstream/rattle"'))
     lock = read(REPO / "toolchain/library.lock.json")
     bazel_sha, bazel = (work / "evidence/bazel.sha256").read_text().split()
+    bazel = (work / bazel).resolve(strict=True)
+    require(bazel.is_relative_to(work / "home/.cache/bazelisk") and sha(bazel) == bazel_sha,
+            "unexpected Bazel path or binary")
     repo_caches = list((work / "home/.cache/bazel").glob("_bazel_*/cache/repos/v1"))
     require(len(repo_caches) == 1, "ambiguous cache root")
     active = {k: module_files(module / k) for k in ("app", "runtime")}
@@ -60,7 +63,7 @@ def variant(work, record, app, source, kind):
         compilerSha256=lock["compilerSha256"], libraryLock=str(REPO / "toolchain/library.lock.json"),
         cacheArchiveSha256=lock["cacheSha256"], name="inventory", inputs=str(folder / "inputs.json"),
         tests=str(record / "expected-tests.json"),
-        tools=dict(kind="prepared", bazel=bazel, bazelSha256=bazel_sha,
+        tools=dict(kind="prepared", bazel=str(bazel), bazelSha256=bazel_sha,
                    upstream=str(work / "upstream/rattle"), repositoryCache=str(repo_caches[0])),
     ))
     driver = work / "engine-tests"
