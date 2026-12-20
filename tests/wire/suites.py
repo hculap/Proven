@@ -266,13 +266,22 @@ def network(log: Log, elf: Artifact, fixture: Artifact | None) -> dict:
 
 
 def extension_vectors(log: Log, elf: Artifact) -> dict:
+    from .t13 import boundaries
+
     cases = list(c.eligibility())
     with log.server(elf) as server:
         read_both(server, INITIAL, "initial")
         for case in cases:
             server.exchange(case)
             read_both(server, case.stock, case.name)
-    return {"queryVectors": len(cases) - 1}
+    extra = list(boundaries())
+    with log.server(elf) as server:
+        read_both(server, INITIAL, "boundaries-initial")
+        for case in extra:
+            server.exchange(case)
+            read_both(server, case.stock, case.name)
+    queries = sum(case.operation != "reserve" for case in cases + extra)
+    return {"queryVectors": queries}
 
 
 def trace(log: Log, instrumented: Artifact, oas: bytes, extension: bool) -> dict:
