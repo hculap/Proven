@@ -8,7 +8,7 @@ from pathlib import Path
 
 REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
-from toolchain.cli.prepare import WORK, put, require, sha, snapshot
+from toolchain.cli.prepare import WORK, put, read, require, sha, snapshot
 from toolchain.decision_controls.subject import Subject, save
 
 ROOT = WORK / "evidence/decision"
@@ -39,6 +39,11 @@ GROUPS = {
     "decision": ("report", "strict"),
     "observations": ("describe", "contracts", "goals", "report", "explain"),
     "writes": ("check", "prove", "test", "mutate"),
+    "late": ("test", "mutate"),
+}
+LATE = {
+    "test": (("authorize", 2), ("prove", 2)),
+    "mutate": tuple(("authorize", n) for n in range(2, 7)) + (("prove", 2),),
 }
 
 
@@ -47,9 +52,12 @@ def group(name):
     require(
         (
             transport == "cli"
-            and cohort in ("inputs", "proof", "dev", "actions", "decision")
+            and cohort in ("inputs", "proof", "dev", "actions", "decision", "late")
         )
-        or (transport in ("modern", "legacy") and cohort in ("observations", "writes")),
+        or (
+            transport in ("modern", "legacy")
+            and cohort in ("observations", "writes", "late")
+        ),
         "unknown client group",
     )
     return transport, GROUPS[cohort]
@@ -108,6 +116,27 @@ def exercise(subject, transport, name):
     subject.call(op, run, transport=transport)
 
 
+def late(subject, transport, name):
+    """Lose a later grant after the earlier checker calls genuinely succeeded."""
+    for phase, ordinal in (("positive", 1), *LATE[name], ("positive", 1)):
+        run = prepare_operation(subject, name, transport)
+        used = subject.call(
+            name, run, phase=phase, ordinal=ordinal, transport=transport
+        )
+        require(used == run, "lost the target operation identity")
+        # A previous test result is a prerequisite of a mutation. It remains
+        # valid when a later mutation grant is refused. No incomplete action
+        # may be promoted to either of the two completed statuses.
+        state = read(subject.app / "out" / run / "state.json")
+        allowed = phase == "positive"
+        require(
+            state["runId"] == run
+            and state["verifiedTests"] is (name == "mutate" or allowed)
+            and state["verifiedMutations"] is (name == "mutate" and allowed),
+            "unexpected completed action",
+        )
+
+
 def diagnostic_subject(subject):
     # Same independently specified body fault as the MCP open-goal control.
     import json
@@ -140,6 +169,7 @@ def diagnostic_subject(subject):
 def main(name):
     os.umask(0o077)
     transport, cases = group(name)
+    supplemental = name.endswith("-late")
     require(
         Path.cwd() == WORK and os.geteuid() and os.statvfs(REPO).f_flag & os.ST_RDONLY,
         "expected the isolated operator guest",
@@ -149,7 +179,7 @@ def main(name):
         ROOT / "plan.json",
         {
             "group": name,
-            "cases": {k: STEPS[k] for k in cases},
+            "cases": {k: (LATE if supplemental else STEPS)[k] for k in cases},
             "runner": (WORK / "evidence/runner.txt").read_text().splitlines(),
             "runId": (WORK / "evidence/run-id").read_text().strip(),
         },
@@ -161,7 +191,7 @@ def main(name):
         try:
             if project == "inventory":
                 diagnostic_subject(subject)
-            exercise(subject, transport, case)
+            (late if supplemental else exercise)(subject, transport, case)
             outcomes[case] = "OBSERVED"
         except (
             ValueError,
