@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 15:50 UTC
+
+**M5 selection in progress.** At 7f090af519eeb7ba6835760a05e86a2742fb61bc the product has the verified historical reader experiment, independent binding for long schemas and corrected cleanup for replay and timeout. [Paired member observations](evidence/membernames/README.md) verified 29 requests per executable with only the four intended changes. The [cleanup reproducer](reviews/r7-scratch.md) retained zero of 32 private roots after repair. Recheck both changes at the exact release revision.
+
+The R6c protected check 156221112239 succeeded. Acquisition of run 50628268612 and the separate consumer probe 50646157696 are in progress. Standalone R6c failed, so it remains a diagnostic record. Unsigned reference 50643487957 has a verified build and pending installed checks. CLI 50642704429 covers an intermediate reader.
+
+Next review the exact SI03 proposal against a0003a2, freeze the corrected source with one complete consumer roster and launch native, SDK and protected qualification. Recheck signatures, distribution, trials, B15 authorization, T13, T14 and the release proof on the selected inputs.
+
 ### 20 December 2026, 15:37 UTC
 
 **M5 remains open.** Reference e25f326aa7e0a60bca18f5851b8498389140790f passed fresh native M3 (50643487973) and samples (50643487984). The owner and independent technical review approved [member names](reviews/r7-member-names.md) before the correction. Both 10,206-byte fixture builds failed on Rattle's single constant proof limit, with no wire observation. Preserve both, implement chunked schema projection and separate verification, repeat both original and corrected reader controls. R6c standalone 50628242810 failed at final capture on a residual link. Investigate private cleanup without relaxing the rejection. The approved release inputs for R7 have yet to be selected.
