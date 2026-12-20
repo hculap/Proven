@@ -158,6 +158,8 @@ query = { tone = { optional = "Band" } }
 
 For `/channels/3/sound?tone=high`, the generated record contains `channel: u32` and `tone: Option<Band>` with values `3` and `Some(Band::Band_1)`. Omitting `tone` gives `None`. A declared body adds a separate `r` field.
 
+The root path `/` has zero segments. Other routes use nonempty segments. For a typed dispatch test, the captured value in the input record must agree with the corresponding path bytes. A record with `channel = 3` cannot be used with the segment `4`, even though both values fit the scalar range. Signed decimal zero has one permitted spelling, `0`.
+
 ### What reaches the handler
 
 | Access | Signature pattern for operation `OP` | Result and effect |
@@ -467,6 +469,8 @@ The generated `G.Conforms` predicate walks the logical shape and the packed valu
 
 The generator defines `g7-pack-model-Name` for a model named `Name`. `G.value-exact` relates its executable-style value test to conformance. For the request as a whole, `G.Typed` combines path, query and body. Path fields follow template order. Query fields use sorted name order. Use the generated types to resolve the exact products in a diagnostic.
 
+When a proof term has more components than the expected product, check each component's type. A nested product needs its own tuple. For example, an argument of type `(A × B) × C` takes `((a, b), c)`. To use `refl` in an ordinary proof module, import it there with `from std.Path use refl`. A name imported into the specifications has a different scope.
+
 ### Discharge actual verification obligations
 
 **Project source** · `proofs/Lib.antt`
@@ -528,6 +532,8 @@ fn response() {
 ```
 
 The SDK places these tests in the `witnesses` module with the application names in scope. Use `#[test]` on a function and register the exact qualified name under `//app:CRATE_test`. The test constructs `Command::Call_tune` and checks the public fields of the typed `Transition`. The second call uses the actual state returned by the first.
+
+For an independently reviewed project, put an explicit `assert!`, `assert_eq!` or `assert_ne!` inside each registered test. Helpers can construct inputs or run a sequence. Check the returned values or state transitions in the test itself so each named test can be linked to a specific decision during review.
 
 `Effect::Ran_tune` records both the input and result, including a refusal. A typed input that fails the generated argument predicate instead returns `Effect::NoCall`, the original state and `commit = false`. Inputs that cannot even be decoded into typed arguments stop earlier. A transition sets `commit = true` exactly when it returns the success constructor. Test reads, refusals and invalid inputs for absence of unintended effects.
 
