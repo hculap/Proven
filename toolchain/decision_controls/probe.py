@@ -55,21 +55,26 @@ def group(name):
     return transport, GROUPS[cohort]
 
 
-def prepare_operation(subject, name):
+def prepare_operation(subject, name, transport):
     """Issue a fresh proof and only the prerequisites the operation actually needs."""
     if name == "new":
         require(snapshot(subject.app) == subject.plan["reviewed"], "changed starter")
         subject.app.rename(subject.app.parent / ("retained-" + str(subject.seq)))
         return None
-    if name in ("goals", "explain"):
+    if name == "explain":
         return subject.call("check", setup=True)
+    if name == "goals":
+        return subject.call("check")
     if name not in ("use", "test", "mutate", "strict", "report"):
         return None
     identity = subject.call("certify")
-    if name in ("mutate", "strict"):
+    complete = name == "report" and transport != "cli"
+    if name in ("mutate", "strict") or complete:
         subject.call("test", identity)
-    if name == "strict":
+    if name == "strict" or complete:
         subject.call("mutate", identity)
+    if complete:
+        subject.call("strict", identity)
     require(identity, "no completed publication")
     return None if name == "use" else identity
 
@@ -78,10 +83,10 @@ def exercise(subject, transport, name):
     # Every fault is isolated. Previous reservations remain intact, including
     # at least one valid positive. Fresh prior runs avoid erasing a refusal.
     op = "dev" if name == "use" else name
-    run = prepare_operation(subject, name)
+    run = prepare_operation(subject, name, transport)
     subject.call(op, run, transport=transport)
     if name == "new":
-        run = prepare_operation(subject, name)
+        run = prepare_operation(subject, name, transport)
     subject.faults(op, run, transport=transport)
     # A previous dev command marks a latest publication. Test the cold path
     # in a separate fresh operator workspace, never by changing that marker.
@@ -96,10 +101,10 @@ def exercise(subject, transport, name):
                 isolated.save_capture()
             continue
         if name != "new":
-            run = prepare_operation(subject, name)
+            run = prepare_operation(subject, name, transport)
         subject.call(op, run, phase=phase, ordinal=ordinal, transport=transport)
     if name not in ("new", "dev"):
-        run = prepare_operation(subject, name)
+        run = prepare_operation(subject, name, transport)
     subject.call(op, run, transport=transport)
 
 
@@ -151,7 +156,7 @@ def main(name):
     )
     outcomes = {}
     for case in cases:
-        project = "inventory" if case in ("goals", "explain") else "hello"
+        project = "inventory" if case == "explain" else "hello"
         subject = Subject(ROOT / case, case, project)
         try:
             if project == "inventory":

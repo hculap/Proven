@@ -291,8 +291,21 @@ class Subject:
         if op == "dev" and not expected:
             require(code == -signal.SIGINT, "dev shutdown")
             code = 0
+        log = b""
+        if op == "check" and not expected:
+            rules = read(self.bundle / self.plan["rules"])
+            line = (
+                f"INFO: Running command line: bazel-bin/app/{rules['publication']}.dev"
+            )
+            for attempt in doc["data"]["development"]["attempts"]:
+                path = (
+                    self.app / "out" / doc["runId"] / "check/link" / attempt["logRef"]
+                )
+                if line.encode() in path.read_bytes().splitlines():
+                    log += (line + "\n").encode()
         require(
-            doc["exit"] == code and not (root / "stderr").read_bytes(), "command output"
+            doc["exit"] == code and (root / "stderr").read_bytes() == log,
+            "command output",
         )
         codes = [item["code"] for item in doc["diagnostics"]]
         require(

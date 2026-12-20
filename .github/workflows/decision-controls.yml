@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [cli-inputs, cli-proof, cli-dev, cli-actions, cli-decision]
+        group: [cli-inputs, cli-proof, cli-dev, cli-actions, cli-decision, modern-observations, legacy-observations, modern-writes, legacy-writes]
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 345
