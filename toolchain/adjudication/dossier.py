@@ -55,8 +55,7 @@ def validate(record, name, rows):
         and record["status"] == "VERIFIED"
         and record["gaps"] == []
         and all(text(record[k]) for k in ("reason", "reviewer", "revision", "runId"))
-        and record["runId"] not in (".", "..")
-        and re.fullmatch(r"[a-zA-Z0-9._-]{1,160}", record["runId"])
+        and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}", record["runId"])
         and all(
             type(record[k]) is list and record[k] and all(map(text, record[k]))
             for k in ("command", "locations")

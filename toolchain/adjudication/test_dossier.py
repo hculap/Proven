@@ -84,6 +84,14 @@ class Packaging(unittest.TestCase):
             self.assertEqual(len(payload["files"]), count + 6)
             self.assertEqual(self.check(), payload)
 
+    def test_report_id_boundaries(self):
+        row = decode((self.root / "records/G2.json").read_bytes())
+        for value in ("0", "7._-" + "x" * 124):
+            d.validate(row | {"runId": value}, "G2", self.rows)
+        for value in ("", "-", ".invalid", "_test", "x" * 129, "x/1", "ê"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                d.validate(row | {"runId": value}, "G2", self.rows)
+
     def test_wrong_criterion(self):
         altered = [
             ("id", "T14"),
