@@ -335,6 +335,42 @@ class Observer(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.measured_tools(private, {"image": "self-check@sha256:" + capture.sha(private)}, tools)
 
+    def test_completed_trial_launches_with_concurrent_exits(self):
+        executable = "/usr/bin/python3"
+        trace = self.scratch / "completed"
+        program = """
+import concurrent.futures, subprocess, sys
+def trial(i):
+    try:
+        subprocess.run(["/nonexistent-proven-observer-target"], check=True, env={})
+    except FileNotFoundError:
+        pass
+    else:
+        raise RuntimeError("expected failed launch")
+    subprocess.run(["/usr/bin/true"], check=True, env={})
+    child = subprocess.Popen([sys.executable, "-IB", "-c",
+        "import os, threading, time; [threading.Thread(target=time.sleep,args=(60,),daemon=True).start() for _ in range(12)]; os.kill(os.getpid(),9)"],
+        env={})
+    assert child.wait(timeout=10) == -9
+with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    list(pool.map(trial, range(16)))
+"""
+        subprocess.run(
+            [*capture.observer_argv(trace, "trial"), executable, "-IB", "-c", program],
+            env=capture.BASE_ENV, stdin=subprocess.DEVNULL, check=True, timeout=60,
+        )
+        count, launches = capture.observe(trace, [], launcher=executable)
+        self.assertEqual(count, 32)
+        self.assertEqual(sum(r["path"] == "/usr/bin/true" for r in launches), 16)
+        self.assertEqual(trace.read_text().count("ENOENT"), 16)
+        for stage in ("preflight", "report", "test"):
+            self.assertFalse(any("status=" in a for a in capture.observer_argv(trace, stage)))
+        # A supplied unresolved event remains inadmissible in any trace.
+        with trace.open("a") as out:
+            out.write("777 ???( <detached ...>\n")
+        with self.assertRaises(ValueError):
+            capture.observe(trace, [], launcher=executable)
+
     def test_real_process_trace(self):
         executable = "/usr/bin/python3"
         for code, count, checkers in (

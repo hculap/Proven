@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=294fe1080243a99e14aac9137fb447ab623c02a166d4891951e25926c01d0fdc
+proposal=7cc13fb39fbce8baf43abf050bffd0008ad69d91e7199a11aafe43a1923c4fd4
+freeze=995be11e4784eca65a95da93188ac6f5ddbdcdc116b34e5c46786d6e5ae0ccc6
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742059199232147
+review=I checked the voting-api draft proposal against the offline verified r2 manifest and lock, frozen public brief, private controls and ad0d7e2 admission rules. The isolated project starts empty. No supplemental code, MCP grant or execution policy accompanies it. The selectors cover reviewed general declarations and local source modules for diagnostics only. Keep the independent cases private, authenticate every issued snapshot and require a new exact review before full verification, application execution or judging the submitted service. This decision covers only the proposed pre-start scope.

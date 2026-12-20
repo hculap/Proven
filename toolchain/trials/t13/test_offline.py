@@ -194,6 +194,10 @@ class Projection(unittest.TestCase):
         app, _ = op.project(REPO, B, w)
         bundle = op.reviewed(REPO, B, w, app, {})
         rule = op.load(bundle[op.RULES])
+        parent = op.load(REPO[op.INPUTS + "reviews/inventory-ci.json"])
+        self.assertEqual(rule["project"], parent["project"])
+        self.assertNotEqual(rule["profile"], parent["profile"])
+        self.assertNotEqual(op.ID, rule["project"])
         self.assertEqual(rule["parents"], [op.BASE])
         self.assertEqual(rule["added"], ["can_reserve"])
         self.assertFalse(rule["b15"])
@@ -223,6 +227,7 @@ class Projection(unittest.TestCase):
         for path in B:
             self.assertEqual(sealed[op.BASE + "/" + path], inspection[op.BASE + "/" + path])
         rule = op.load(sealed["reviews/inventory-base.json"])
+        self.assertEqual(rule["project"], op.load(REPO[op.INPUTS + "reviews/inventory-ci.json"])["project"])
         self.assertEqual(rule["profile"], "base")
         self.assertEqual(rule["writable"], [])
         self.assertEqual(op.load(sealed[rule["tests"]]), op.load(REPO[op.INPUTS + "checks/inventory.json"]))
@@ -364,6 +369,25 @@ class Custody(unittest.TestCase):
         (app / "bodies/reserve.rt").unlink()
         with self.assertRaisesRegex(REJECT, "sealed"):
             adapter.checked_outputs(app, B, allow_output=True)
+
+    def test_replay_preserves_all_grant_inputs_with_a_fresh_receipt(self):
+        source = op.pins(B)
+        policy = dict(sdkRevision="x", image="i", subject=dict(cliSha256="a" * 64))
+        stable = dict(projectionSha256=op.sha(op.json_bytes(source)), grantFiles=source)
+        bundle = {**B, "operator/t13-issuance.json": op.json_bytes(stable)}
+        first = SimpleNamespace(out=self.root / "original", mode="issue", trial_id="d" * 32, start_ns=1)
+        c1 = adapter.plan(first, policy, source, bundle, False)
+        r1 = adapter.issuance(first, stable, "f" * 64, c1)
+        second = SimpleNamespace(out=self.root / "second", mode="replay", trial_id="e" * 32,
+                                 start_ns=2, original_sha256=op.sha(r1))
+        c2 = adapter.plan(second, policy, source, bundle, False)
+        r2 = adapter.issuance(second, stable, "a" * 64, c2)
+        self.assertNotEqual(c1, c2)
+        self.assertEqual(op.load(c1)["bundleFiles"], op.load(c2)["bundleFiles"])
+        self.assertEqual(op.load(r2)["originalSha256"], op.sha(r1))
+        self.assertEqual(op.load(r2)["authoritySha256"], op.sha(c2))
+        self.assertNotEqual(op.load(r1)["trialId"], op.load(r2)["trialId"])
+        self.assertTrue(set(stable).isdisjoint({"mode", "trialId", "startNs", "inspectionSha256"}))
 
     def test_observed_sdk_lock(self):
         if not ARGS.lock:

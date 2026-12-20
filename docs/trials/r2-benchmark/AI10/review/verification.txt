@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=f13fe4a60efd95980c545be0bd8621eb2997c4f5963ae475f0a37b5086525300
+proposal=3e79c47cf6e0f5f526e7d0f395a413a012ba343a448effddccb8e2d592ded55f
+freeze=bdd1e2fca9302f3b20e9bb9ae338921bb3fc50e7d2c13051c02358566294192c
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=exact
+mode=supplied
+reviewedAtNs=1797742185661597790
+review=I approve the exact unedited ready-api reproduction scope. I checked the single empty state, fixed true value and typed witness in the original declaration, proof imports, native assertion, reference, assumptions, HTTP tests, mutation controls and clean-comparison rubric. Require independent clean workspaces, the same SDK and immutable project, complete equality of generated trees, separately identified schemas, claims and decisions, and original and reproduced executable hashes with review of any difference. No edit, fabricated result or reuse of the reference run is authorized.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

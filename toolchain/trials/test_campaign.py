@@ -34,6 +34,14 @@ def schedule():
 
 
 class Safety(unittest.TestCase):
+    def test_written_assessments_use_only_the_frozen_rubric(self):
+        data = {"criteria.json": b"api", "evidence/rubric.json": b"written"}
+        for task in study.tasks("benchmark") + study.tasks("voting"):
+            key = "evidence/rubric.json" if task in ("AI03", "AI07") else "criteria.json"
+            self.assertEqual(study.assessment(task, data), study.digest(data[key]))
+            with self.assertRaises(Refusal):
+                study.assessment(task, {k: v for k, v in data.items() if k != key})
+
     def test_paired_batches(self):
         record = schedule()
         order = [

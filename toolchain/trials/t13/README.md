@@ -157,8 +157,12 @@ to the agent.
   its separate `out/`. The immutable `grant/bundle/` includes the SDK
   share, exact application and predecessor, independent contract and
   test inputs, and `operator/t13-issuance.json` linking the approval,
-  projection, trial and inspection.
-* `grant/authority.json` is measured in `receipt.json`. The last marker
+  projection, inspector scope, training, issuer and grant. Every input
+  hash in this record has to match on clean replay.
+* `receipt.json` binds those same inputs to the trial, clock, inspection
+  output and `grant/authority.json`. A replay also pins the original
+  receipt. These per-execution identities stay outside the program input
+  bundle so a new trial cannot change the measured proof inputs. The last marker
   is `grant/authority.sha256`. Keep `grant/private/` private to the worker.
   A repeat on exactly the same identity checks the controls again and
   preserves prior evidence. A snapshot change requires a fresh output.

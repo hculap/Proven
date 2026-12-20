@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=33e8a4ce343043ee279783865b92e877945b47edca758a596593ae5f570285e9
+proposal=4b564b32648bf299781913c9b8c350a61c550dd64b01a6eeccc6a454d3daf0bb
+freeze=76c3ced779211600fbdedae4eec4ea98a07e0c0ca4dbba6b12fe60d0f1bada5a
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=exact
+mode=supplied
+reviewedAtNs=1797742090895945841
+review=I matched controls-api against the signed r2 starter and traced its standalone reference, clause and mutation bytes to the SDK lock. The grant has no editable selectors or MCP execution capabilities. My ad0d7e2 parser checks confined the exercise to the assigned read, discovery and deliberate unavailable requests, including the C-only MCP pair. Only the exact original may pass static issuance. Preserve raw refusal layers and require complete restoration. No change, proof, build or application run is approved for the active exercise.

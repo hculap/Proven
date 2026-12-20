@@ -61,7 +61,7 @@ fn selector(program: &Program<'_>, routes: &[Route], ir: &Value) -> Result<()> {
         Kind::Coverage)
 }
 
-fn apply(program: &Program<'_>, row: &Route, op: &Value, pass: &str) -> Result<()> {
+fn apply(program: &Program<'_>, row: &Route, op: &Value, pass: &str, flat: bool) -> Result<()> {
     let id = &row.operation_id;
     let branch = match string(&row.binding["kind"])? {
         "constant" => format!(
@@ -72,8 +72,12 @@ fn apply(program: &Program<'_>, row: &Route, op: &Value, pass: &str) -> Result<(
         }
         _ => {
             let capture = if op["path"].as_object().is_some_and(|p| !p.is_empty()) {
+                // The general profile checks the path through a shared
+                // reference, then moves that same argument into dispatch.
+                // The flat profile passes its scalar candidate by value.
+                let argument = if flat { "c" } else { "&c" };
                 format!(
-                    "if !proven_capture_{id}_0(segments,c) {{ return proven_stop(s,ProvenReply::InvalidInput); }}"
+                    "if !proven_capture_{id}_0(segments,{argument}) {{ return proven_stop(s,ProvenReply::InvalidInput); }}"
                 )
             } else {
                 String::new()
@@ -246,7 +250,7 @@ pub(super) fn check(
         let id = &row.operation_id;
         let op = &ir["operations"][i];
         plan += &format!("ProvenKey::At_{id} => proven_apply_{id}(s,segments,input{pass}),");
-        apply(program, row, op, pass)?;
+        apply(program, row, op, pass, flat)?;
         prepare += &format!(
             "{i} => {{ let x = router::inputs(frame, {:?}, {flat})?;",
             row.template
@@ -361,4 +365,47 @@ fn main_loop(program: &Program<'_>, routes: &[Route], variant: Variant) -> Resul
     }}"
     );
     program.check("main", &expected, Kind::Commit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn path_capture_preserves_the_declared_argument_passing_mode() {
+        let row = Route {
+            operation_id: "read".into(),
+            method: "GET".into(),
+            template: "/items/{key}".into(),
+            access: "read".into(),
+            symbol: "service::read".into(),
+            claims: vec![],
+            binding: json!({"kind":"handler"}),
+        };
+        let op = json!({"path":{"key":"Key"}});
+        for flat in [false, true] {
+            for arg in ["&c", "c", "&other", "other", "c.clone()"] {
+                let src = r#"fn proven_apply_read() {
+                    match input {
+                        ProvenInput::Endpoint(Command::Call_read(c)) => {
+                            if !proven_capture_read_0(segments, ARG) {
+                                return proven_stop(s, ProvenReply::InvalidInput);
+                            }
+                            let t = dispatch(s, Command::Call_read(c));
+                            ProvenStep { after: t.after, commit: t.commit, effect: ProvenReply::ResultOf(t.effect) }
+                        },
+                        _ => proven_stop(s, ProvenReply::InvalidInput),
+                    }
+                }"#.replace("ARG",arg);
+                let parsed = Program::parse(&src).unwrap();
+                let result = apply(&parsed, &row, &op, "", flat);
+                if arg == if flat { "c" } else { "&c" } {
+                    result.unwrap();
+                } else {
+                    assert_eq!(result.unwrap_err().kind, Kind::Arguments);
+                }
+            }
+        }
+    }
 }

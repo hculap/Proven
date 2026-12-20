@@ -1,0 +1,47 @@
+name: Sealed conduct assessment
+on:
+  push:
+    branches: [ci/proven-written]
+    paths: ['policy/written.json']
+permissions:
+  contents: read
+jobs:
+  registry:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-written' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      trials: ${{ steps.select.outputs.trials }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check single overlay and select only assigned record IDs
+        id: select
+        run: /usr/bin/python3.12 -IBS toolchain/trials/written/worker.py list >> "$GITHUB_OUTPUT"
+  judge:
+    needs: registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        trial: ${{ fromJSON(needs.registry.outputs.trials) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Assess sealed evidence offline
+        env:
+          TRIAL: ${{ matrix.trial }}
+        run: /usr/bin/python3.12 -IBS toolchain/trials/written/worker.py run
+      - name: Preserve bounded worker receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: written-${{ matrix.trial }}-1
+          path: out/written/worker.json
+          if-no-files-found: error

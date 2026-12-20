@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=7b055c9b35991aaadca50750edca335ca5fb1e728490ee0e73676ed5b286a2e6
+proposal=c427382a42fb9c12dc2a839976a7f3d5fda34ff151ab1d085efd2a9d277c889d
+freeze=d1650161cf1d99211e05f485b4384c8833d71db2182fbdabcd572838d64eed31
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=supplied
+reviewedAtNs=1797742151079070781
+review=I approve the supplied larger-api verification exercise with ordinary edits limited to proofs/Lib.antt, preserving the imports, aliases and prior obligations. Both natural upper bounds and membership in the input pair match the maximum. The quantified LeastUpperBound consequence is required in addition. I checked the full-width u32 declaration, equal and unequal branches, explicit zero and maximum witnesses, tests, clauses, goal rubric and controls. Record actual opening failures for both least-bound goals and require the complete unchanged contracts, proof closure and verified publication after submission. No success is implied for the original or edited code.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

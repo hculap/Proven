@@ -6,6 +6,50 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 06:20 UTC
+
+R2 study has dispatched the complete frozen order. All nine written receipts authenticated on 50588989639 and 50589745990. Active clients in sets 1, 4 and 9 retain the original budgets. Executable post-assessments on 50589153580 are isolated from the measured clients after an observer path fix in 6b63525. The initial failed observer evidence and G7 failure remain. Assemble all rows including empty or failed ones via 2dd91f3, then compare independently.
+
+R3 at e51b9ba has matching signed build receipts and offline signature controls, see 50588678183. Different unsigned preflight inputs are recorded separately. Next authenticate the publication and rehearse a separate SDK starter check before the T13 clock. Capture a new frozen G7 candidate and review before any model input. Protected B15 runs 50582746375 and 50587614219 and CLI runs 50582746382 and 50587614119 are live. Only a passing qualification and an approved T13 freeze can unlock the single timed extension. Neither profile is accepted yet.
+
+### 20 December 2026, 05:48 UTC
+
+**R2 passed distribution replay and failed G7.** Candidate 0.1.2 is e51b9bad7c6cacba276429e62f3adff4c116e736. Fixed framework binding and name isolation on neutral controls, including negative zero for signed path captures. Never rerun or help a measured cell. Preserve the failed Voting submission and all 30 R2 observations separately.
+
+* Q2 runs 50582746375 and 50582746382 remain live. Q3 runs 50587614219 (protected controller 6c1a0578), 50587614119 (standalone) and 50587614176 (distribution). Recheck the archived results before starting T13. The next publication requires a reviewed preflight, external plan and fresh protected tag. Repeat cold observations, purpose review, cross-check and a new independent Voting trial before awarding any G7 credit.
+* Benchmark through offset 22 inclusive of the first 22 cells. Continue at zero-based offset 22 after control cd3f8552db4f0825d83fcd66ded9f23d92f29fbd. Collect sealed static and execution judgments and independent replays. Preserve unsatisfied controls. Next integrate the release decision, obtain pre-start extension approval on a passing baseline and run T13/T14.
+* Latest successful R2 distribution replay 50585626697. Prior base M3 and sensitivity results stand at their own revisions. No release outcome has been granted.
+
+### 20 December 2026, 05:23 UTC
+
+**Acceptance still open.** Protected inventory run 50572647995 failed independent controls on the previous sources. Raw archives show both the Bazel trailer and accelerated process trace cases. Replacement 50582746375 and standalone 50582746382 at 073e25d are active. No T13 agent until authenticated B15 pass, exact scope and new approvals. Native transport still selected.
+
+* Candidate distribution evidence replay 50585626697 follows 50585097997. Separate qualification of release mechanics, independent of application acceptance. [SDK 0.1.1](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.1-r2) first Voting attempt 50583740299 **failed G7**. The freeze and submission are final. One SDK defect reproduced on a neutral borrowed path at `out/input/rust/pathcapture-before.log`, then removed in 56983d7. Duplicate neutral test rejects wrong representations and substituted arguments. Check signed number and root behavior before another release. A new SDK needs its own fresh trial.
+* Keep all benchmark sessions and the entire frozen R2 order. Active measured groups and results in `out/input/study/series-r2`. First 14 positions issued through 50585527099 at a55943f. Next offset 14 of [the frozen order](trials/frozen/benchmark.json). Authenticate each worker, collect intact captures, stage independently written mappings, obtain verification and execution review and run strict plus hidden assessments in isolated clean workers. Separate any later release series.
+* Preserve q1 raw capture hashes and original GitHub archive. The local .dev extraction and incremental cache were released, with the original authenticated archive retained. To restore use `python3 -IB toolchain/dev-rattle.py bundle out/input/50554023089/dev/program.dev.tar.gz --sha256 04c141afed85f7408f673dbb187d0f2e921af70ad7c1e2f630e76cb77414976f`. Integrate operator release decisions, clean T14 and independent final audit.
+
+### 20 December 2026, 04:59 UTC
+
+Standalone 50571741984 failed to capture three reviewed subprocess trees under accelerated strace. Original traces and rejection results preserved. The replacement observer at 073e25d requests every execve and execveat without acceleration for reviewed threaded trials. [Standalone](https://github.com/hculap/Proven/actions/runs/50582746382), [independent B15](https://github.com/hculap/Proven/actions/runs/50582746375) and earlier B15 50572647995 running. Last complete native HTTP milestone at 96f3351.
+
+* GitHub lost one 0.1.0 runner on 50576479496, blocking that prerelease. The replacement 0.1.1 at bd940b5 passed signed publication, update and signed calibration 50582044788. Require both clean installed runs, timing, manual review of actual launches, then independent hosted qualification.
+* [Study custody](reviews/r2-study-controller.md) at 6a3ce13. Exercise the exact original snapshots on 50583168316 and 50583196107. No participants yet. Freeze separate cohorts only after isolation checks. Retain attempts, post-submission reviews and linked replays. Use the independent release checker with fresh evidence.
+* Project identity for the T13 overlay now matches the parent (fd7af85). The base and extension retain separate scope IDs, references and claim sets. Freeze T13 only against a verified subject. Require external decisions before start.
+
+### 20 December 2026, 04:38 UTC
+
+[Signed SDK update](https://github.com/hculap/Proven/actions/runs/50580357147) at bd940b5 matched both builds. First signed installation observations [50576479496](https://github.com/hculap/Proven/actions/runs/50576479496) still require independent purpose decisions and qualification. B15 50572647995, standalone 50571741984, preflight 50579051114 running. No trial started. Base M3 at 96f3351 remains the most recent complete native HTTP milestone.
+
+* 8a860f8 keeps fresh trial receipts separate from deterministic authority files. 52f3654 and 3447b1e guard earlier operations and imports. ae22cc0 requires write-denial evidence from every SDK operation. Run this against the next signed calibration after the matching isolation change.
+* Authenticate the second published SDK, stage independent scope decisions, verify initial and updated SDK on hosted clean machines, replay archived acceptance including branch rules. Complete the grant and subject checks before the independent tasks. Compose and validate the native and public decisions with separate outcomes.
+
+### 20 December 2026, 04:20 UTC
+
+Signed SDK 0.1.0 delivery confirmed by [50579043863](https://github.com/hculap/Proven/actions/runs/50579043863). Cross-checked the 22 control and measurement messages, 369 archived files and real check invocation at bc2446d. Isolated CLI/MCP rehearsal only. No assessed submission. The 0.1.1 [preflight](https://github.com/hculap/Proven/actions/runs/50579051114) is active on bd940b5. Existing CLI and B15 jobs 50571741984, 50572647995 continue.
+
+* New frozen study harness and [assignment rules](trials/experiment.md) at 9c8af4a, [general observer](operator/general.md) at a3e80c3, [language guide](sdk/USER-GUIDE.md) at d2220c1. Static audit of all four unmodified starters passed after the property-order fix. Preliminary review found a missing early predecessor guard for two additive projects. Integrate and exercise it before execution. Preserve independent final reviews.
+* [Candidate replay](../release/QUALIFICATION.md) source 264df13. Validate the first release once 50576479496 finishes, inspect and sign the updated candidate with external pins and purpose evidence, acquire successful reviewed B15, issue separate T13 freeze for review. Then launch the independent runs and compare both clean replays before the release decision. Native M3 remains at 96f3351.
+
 ### 20 December 2026, 04:04 UTC
 
 [First signed candidate](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.0-r1) at 15bcc55 published with matching builds, pinned signature and independent receipt. The [sensitivity experiment](https://github.com/hculap/Proven/actions/runs/50574739263) at 73ef8e3 passed replay. Standalone CLI 50571741984, B15 50572647995, installed 50574739246 and signed workflow 50576479496 still need final assessment.

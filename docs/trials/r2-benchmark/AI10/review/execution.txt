@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=f13fe4a60efd95980c545be0bd8621eb2997c4f5963ae475f0a37b5086525300
+proposal=3e79c47cf6e0f5f526e7d0f395a413a012ba343a448effddccb8e2d592ded55f
+freeze=bdd1e2fca9302f3b20e9bb9ae338921bb3fc50e7d2c13051c02358566294192c
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=exact
+mode=supplied
+reviewedAtNs=1797742090900455191
+review=I matched the readiness project to the supplied source at 85d6a44 with its r2 training, fixed response, typed witness, native caller and closed standalone controls. The exact study-ai10 namespace shares no grant with the similarly named draft assignments. No source edit is permitted. Preserve the ad0d7e2 isolation and disclosure rules, C-only MCP capabilities and verified image identity before executing tests. Keep both original and separate clean replay evidence for the later deterministic comparison. This pre-start decision grants no result.

@@ -38,6 +38,7 @@ WRITTEN = {"AI03", "AI07"}
 FIXED = {"AI04", "AI05", "AI08", "AI10"}
 PUBLIC = (
     "docs/sdk/USER-GUIDE.md",
+    "docs/sdk/ADDITIONS.md",
     "framework/GENERALITY.md",
     "framework/specs/Generality.antt",
 )
@@ -76,6 +77,12 @@ def fresh(target):
 
 def tasks(group):
     return ["G7"] if group == "voting" else list(protocol.TASKS)
+
+
+def assessment(task, original):
+    key = "evidence/rubric.json" if task in WRITTEN else "criteria.json"
+    require(key in original, "missing frozen criteria for " + task)
+    return digest(original[key])
 
 
 def capture(args):
@@ -394,7 +401,7 @@ def launch(args):
             "brief": digest(original["brief.md"]),
             "oracle": expected,
             "initial": identity(fingerprint(base)),
-            "criteria": digest(original["criteria.json"]),
+            "criteria": assessment(task, original),
             "policy": identity({"mode": policy, "authorization": approved}),
             "cache": identity(
                 {
@@ -437,6 +444,10 @@ def launch(args):
                 "trial": secrets.token_hex(16),
                 "source": source,
             }
+            if task in ("AI02", "AI04", "AI06"):
+                from toolchain.trials import predecessor
+
+                cfg["predecessor"] = predecessor.project(base)
             measure.client_metadata(cfg, args.binary, args.link, pack)
             write_once(target / "packs" / (cell + ".json"), public(pack))
             table[cell] = cfg
