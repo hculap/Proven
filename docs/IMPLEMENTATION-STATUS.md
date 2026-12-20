@@ -6,6 +6,18 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 08:31 UTC
+
+**SDK01–06 and SI04–05 verified for R4.** The [installation record](evidence/sdk-r4/README.md) links the signed source, separate owner trust delivery, original unsuccessful purpose-index exits, authenticated purpose replay and raw timings. [Qualification](https://github.com/hculap/Proven/actions/runs/50600716542) matched both installations with unchanged inventory. Delivery is distinct from the pending public decision.
+
+Voting received both independent reviews and the [sealed assessment](https://github.com/hculap/Proven/actions/runs/50601356638) has started. R4 set 6 joined the ordered study on 50601679349. [First conduct batch](https://github.com/hculap/Proven/actions/runs/50601949369) passed six checks. Continue collecting at the end of each closed session. R2 scoring completed at exit 5 with missing observations. Publish R2 separately with its original attempt records and denominator notes. Keep q4 protected qualification and the independent extension prerequisites separate.
+
+### 20 December 2026, 08:16 UTC
+
+**Acceptance still open.** Last product subject b74b546, signed SDK R4. Earlier q2 and standalone q3 refused independent controls, per the ledger. Protected q3 (50587614219), q4 (50594270667) and q4 CLI (50594270485) continue. Inspect the raw verifier captures, preserve failure layers and require a clean protected result before T13. The R4 inventory cross-check completed on 50599705219. The signed install jobs retained their initial failed automatic purpose decisions. External review submitted under controller ebe85cfb195049490816bd39f7425a0c9d6fa3d3 on 50600716542.
+
+Voting R4 has closed unassisted. The sealed submission and independent reference proposal are under `out/input/study/series-r4/vote`. Await the second technical decision before authorizing the untouched application in primary and replay workers. R4 benchmark sets 1 through 5 have started in the precommitted order on 50598952704, 50599029095, 50599485217, 50600508612, 50600826450. Process closed trials only. Keep the R2 ledger, technical decisions, failed trials and partial transcripts separate, finish independent conduct review, then publish the outcome with any missing evidence explicitly identified.
+
 ### 20 December 2026, 07:51 UTC
 
 R4 is now a [signed prerelease](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.3-r4), immutable subject b74b54673819aca898c15fd008427fe68ecacf2f. I verified the public acquisition and independent [calibration](https://github.com/hculap/Proven/actions/runs/50597273675) including the witness test. The update succeeded. Two installed runs and cold timing are outstanding in 50595370600. Reconcile all observed process purposes including the diagnostic sibling before distribution qualification. Protected Q2, Q3, Q4 and the Q3 and Q4 standalone CLI work remain in progress. T13 remains unissued pending protected success and its subsequent reviews.
