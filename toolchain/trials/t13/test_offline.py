@@ -194,6 +194,10 @@ class Projection(unittest.TestCase):
         app, _ = op.project(REPO, B, w)
         bundle = op.reviewed(REPO, B, w, app, {})
         rule = op.load(bundle[op.RULES])
+        parent = op.load(REPO[op.INPUTS + "reviews/inventory-ci.json"])
+        self.assertEqual(rule["project"], parent["project"])
+        self.assertNotEqual(rule["profile"], parent["profile"])
+        self.assertNotEqual(op.ID, rule["project"])
         self.assertEqual(rule["parents"], [op.BASE])
         self.assertEqual(rule["added"], ["can_reserve"])
         self.assertFalse(rule["b15"])
@@ -223,6 +227,7 @@ class Projection(unittest.TestCase):
         for path in B:
             self.assertEqual(sealed[op.BASE + "/" + path], inspection[op.BASE + "/" + path])
         rule = op.load(sealed["reviews/inventory-base.json"])
+        self.assertEqual(rule["project"], op.load(REPO[op.INPUTS + "reviews/inventory-ci.json"])["project"])
         self.assertEqual(rule["profile"], "base")
         self.assertEqual(rule["writable"], [])
         self.assertEqual(op.load(sealed[rule["tests"]]), op.load(REPO[op.INPUTS + "checks/inventory.json"]))

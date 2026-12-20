@@ -9,6 +9,7 @@ from admission import BODY, MODEL, NOTES, PREDICATE, TERMS, TEST, WITNESSES, ins
 PRD = "Proven-PRD.md"
 OP = "can_reserve"
 ID = "inventory-t13"
+PROJECT = "inventory"
 BASE = "examples/inventory"
 NEW = f"examples/{ID}"
 RULES = f"reviews/{ID}.json"
@@ -182,7 +183,7 @@ def reviewed(repo, base, candidate, app, share):
     """Build the exact supplemental package inspected by the installed Rust helper."""
     roster = repo[HERE + "probes.json"]
     rule = {
-        "project": ID,
+        "project": PROJECT,
         "profile": "extension",
         "baseline": NEW,
         "publication": "inventory",
@@ -298,7 +299,7 @@ def base_package(repo, base, *, inspect_only):
     else:
         cases = load(repo[INPUTS + "checks/inventory.json"])["cases"]
     rule = {
-        "project": key,
+        "project": PROJECT,
         "profile": "base",
         "baseline": BASE,
         "publication": "inventory",
