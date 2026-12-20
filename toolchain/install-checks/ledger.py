@@ -245,8 +245,8 @@ def request(directory, remote_run, scope, generated, bundle, name):
     return workspace, link, sources
 
 
-def verify_run(directory, remote_run, scope, state, bundle, elf, goal, seen):
-    name = "hello"
+def verify_run(directory, remote_run, scope, state, bundle, elf, goal, seen, *, name="hello"):
+    token(name)
     build = directory / "build"
     link = build / "link"
     generated = state["generated"]
