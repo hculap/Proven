@@ -39,7 +39,7 @@ printf '127.0.0.1 localhost\n::1 localhost\n' > "$root/etc/hosts"
 printf 'hosts: files\npasswd: files\ngroup: files\n' > "$root/etc/nsswitch.conf"
 printf 'root:x:0:0:root:/root:/bin/sh\ntester:x:%d:%d:tester:/work/guest/home:/bin/sh\n' "$uid" "$gid" > "$root/etc/passwd"
 printf 'root:x:0:\ntester:x:%d:\n' "$gid" > "$root/etc/group"
-for name in bash sh env awk cat chmod cmp cp cut dirname echo find flock grep head id ls mkdir mv nproc pwd readlink \
+for name in bash sh env awk cat chmod cmp cp cut dirname echo find flock grep head id kill ls mkdir mv nproc pwd readlink \
     realpath rm sed sha256sum sort tail test touch tr uname wc xargs; do
     install -m755 "/usr/bin/$name" "$root/usr/bin/$name"
 done
