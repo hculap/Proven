@@ -24,6 +24,15 @@ impl Scratch {
         let path = std::mem::take(&mut self.0);
         remove_scratch(&path).map_err(tool)
     }
+
+    // The mutation suite recognizes a single intentional TIMEOUT. A second
+    // error must disqualify that control while preserving the original cause.
+    fn rejected(self, mut issues: Vec<Diagnostic>) -> Vec<Diagnostic> {
+        if let Err(other) = self.finish() {
+            issues.extend(other);
+        }
+        issues
+    }
 }
 
 // Bazel seals some directories read-only. Pin each directory while changing
@@ -579,7 +588,7 @@ impl Driver<'_> {
             {
                 deadline_log(&run.directory, rel, log, &mut issues);
             }
-            return Err(issues);
+            return Err(staging.rejected(issues));
         }
         match result {
             Ok(ok) => {
@@ -593,7 +602,7 @@ impl Driver<'_> {
                 {
                     let issues = diagnostics::project(ctx, run, rel, &original)?;
                     if !issues.is_empty() {
-                        return Err(issues);
+                        return Err(staging.rejected(issues));
                     }
                 }
                 let log = e
@@ -621,7 +630,7 @@ impl Driver<'_> {
                     format!("stage {:?}", e.stage),
                     format!("status {:?}", e.exit_code),
                 ]);
-                Err(vec![d])
+                Err(staging.rejected(vec![d]))
             }
         }
     }
@@ -771,6 +780,7 @@ impl Context {
                 "Changed test action record",
             )?;
         }
+        scratch.finish()?;
         Ok((program, receipt))
     }
 
@@ -1048,6 +1058,12 @@ mod tests {
         let alias = parent.join("alias");
         symlink(&outside, &alias).unwrap();
         assert!(remove_scratch(&alias).is_err());
+        let issues = Scratch(alias.clone()).rejected(vec![Diagnostic::error(
+            6, "build", "TIMEOUT", "timeout", "inspect",
+        )]);
+        assert_eq!(issues.len(), 2);
+        assert_eq!(issues[0].code, "TIMEOUT");
+        assert_eq!(issues[1].code, "HOST_ERROR");
         assert!(alias.is_symlink());
         assert_eq!(
             fs::metadata(&outside).unwrap().permissions().mode() & 0o777,
