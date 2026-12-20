@@ -2,15 +2,39 @@ use super::{
     Build, DevAttempt, DevDiagnostic, DevKind, diagnostics, fs, invoke::CommandResult, io, tools,
 };
 use crate::engine::{bad, require};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 // A completed Bazel build here creates the upstream trial *script*. Its
 // success alone tells us nothing about the theorem process that follows.
-fn script(directory: &Path, workspace: &Path, invocation: &str, name: &str) -> io::Result<()> {
+fn script(
+    directory: &Path,
+    workspace: &Path,
+    cmd: &CommandResult,
+    name: &str,
+    only: Option<&str>,
+) -> io::Result<()> {
     let events = fs::File::open(directory.join("events.jsonl"))?;
     let label = format!("//app:{name}.dev");
+    // Bazel redacts run arguments after the target, both on stderr and
+    // in the canonical BEP residual. Check the real argv in memory too.
+    let mut tail = vec![label.clone()];
+    let residual = match only {
+        Some(prefix) => {
+            require(super::valid_prefix(prefix), "invalid trial prefix")?;
+            tail.extend(["--".into(), "--only".into(), prefix.into()]);
+            json!([label, "REDACTED"])
+        }
+        None => json!([label]),
+    };
+    require(
+        cmd.argv.ends_with(&tail)
+            && cmd.argv.iter().filter(|s| **s == label).count() == 1
+            && cmd.argv.iter().filter(|s| *s == "--").count() == usize::from(only.is_some()),
+        "different trial argv",
+    )?;
+    let mut canonical = false;
     let (mut started, mut target, mut finished, mut last) = (false, false, false, false);
     for line in BufReader::new(events).lines() {
         let event: Value = serde_json::from_str(&line?)?;
@@ -22,7 +46,7 @@ fn script(directory: &Path, workspace: &Path, invocation: &str, name: &str) -> i
             let path = tools::path(workspace)?;
             require(
                 !started
-                    && start["uuid"] == invocation
+                    && start["uuid"] == cmd.invocation
                     && start["command"] == "run"
                     && start["workspaceDirectory"] == path
                     && start["workingDirectory"] == path
@@ -31,6 +55,28 @@ fn script(directory: &Path, workspace: &Path, invocation: &str, name: &str) -> i
                 "different development invocation",
             )?;
             started = true;
+        }
+        let line = &event["structuredCommandLine"];
+        let id = &event["id"]["structuredCommandLine"]["commandLineLabel"];
+        if id == "canonical" || line["commandLineLabel"] == "canonical" {
+            require(
+                !canonical && id == "canonical" && line["commandLineLabel"] == "canonical",
+                "inconsistent development command",
+            )?;
+            let sections = line["sections"]
+                .as_array()
+                .ok_or_else(|| bad("missing command sections"))?;
+            for (key, expected) in [("command", &json!(["run"])), ("residual", &residual)] {
+                let mut entries = sections.iter().filter(|s| s["sectionLabel"] == key);
+                require(
+                    entries
+                        .next()
+                        .is_some_and(|s| s["chunkList"]["chunk"] == *expected)
+                        && entries.next().is_none(),
+                    "different development target or argument shape",
+                )?;
+            }
+            canonical = true;
         }
         if let Some(done) = event.get("completed") {
             require(
@@ -55,10 +101,18 @@ fn script(directory: &Path, workspace: &Path, invocation: &str, name: &str) -> i
         }
         last = event["lastMessage"] == true;
     }
-    require(last && finished, "incomplete development event log")
+    require(
+        last && finished && canonical,
+        "incomplete development event log",
+    )
 }
 
-fn observe(build: &Build<'_>, cmd: &CommandResult, attempt: &mut DevAttempt) -> io::Result<()> {
+fn observe(
+    build: &Build<'_>,
+    cmd: &CommandResult,
+    attempt: &mut DevAttempt,
+    measured_workspace: &Path,
+) -> io::Result<()> {
     let folder = build
         .evidence
         .join(cmd.log.parent().ok_or_else(|| bad("missing trial log"))?);
@@ -67,19 +121,32 @@ fn observe(build: &Build<'_>, cmd: &CommandResult, attempt: &mut DevAttempt) -> 
         matches!(cmd.code, 0 | 1),
         format!("abnormal development exit {}", cmd.code),
     )?;
-    script(&folder, build.workspace, &cmd.invocation, build.name)?;
+    script(
+        &folder,
+        measured_workspace,
+        cmd,
+        build.name,
+        attempt.only.as_deref(),
+    )?;
     let stdout = fs::read_to_string(folder.join("stdout"))?;
     let log = fs::read_to_string(build.evidence.join(&cmd.log))?;
     let args = attempt
         .only
         .as_deref()
         .map_or_else(String::new, |p| format!(" --only {p}"));
+    let shown = if attempt.only.is_some() {
+        " <args omitted>"
+    } else {
+        ""
+    };
     let marker = format!(
-        "INFO: Running command line: bazel-bin/app/{}.dev{args}",
+        "INFO: Running command line: bazel-bin/app/{}.dev{shown}",
         build.name
     );
     require(
-        log.lines().filter(|s| *s == marker).count() == 1
+        log.lines()
+            .filter(|s| s.starts_with("INFO: Running command line:"))
+            .eq([&marker[..]])
             && log.contains("INFO: Build completed successfully")
             && !log
                 .lines()
@@ -117,6 +184,15 @@ fn observe(build: &Build<'_>, cmd: &CommandResult, attempt: &mut DevAttempt) -> 
 }
 
 pub(super) fn read(build: &Build<'_>, cmd: &CommandResult, only: Option<&str>) -> DevAttempt {
+    read_at(build, cmd, only, build.workspace)
+}
+
+fn read_at(
+    build: &Build<'_>,
+    cmd: &CommandResult,
+    only: Option<&str>,
+    measured_workspace: &Path,
+) -> DevAttempt {
     let mut attempt = DevAttempt {
         invocation_id: cmd.invocation.clone(),
         only: only.map(String::from),
@@ -129,7 +205,7 @@ pub(super) fn read(build: &Build<'_>, cmd: &CommandResult, only: Option<&str>) -
         truncated: false,
         diagnostics: vec![],
     };
-    if let Err(e) = observe(build, cmd, &mut attempt) {
+    if let Err(e) = observe(build, cmd, &mut attempt, measured_workspace) {
         attempt.diagnostics.push(DevDiagnostic::new(
             DevKind::ToolFailure,
             e.to_string(),
@@ -137,4 +213,80 @@ pub(super) fn read(build: &Build<'_>, cmd: &CommandResult, only: Option<&str>) -
         ));
     }
     attempt
+}
+
+#[test]
+#[ignore = "uses the authenticated 50560709832 development captures"]
+fn hosted_trial_messages() {
+    use crate::engine::{Development, Tools, tests::dev_capture};
+    for (name, kind) in [
+        ("clean", None),
+        ("filtered", None),
+        ("missing", Some(DevKind::NoMatchingFunction)),
+        ("term", Some(DevKind::RejectedProof)),
+        ("record", Some(DevKind::RejectedProof)),
+        ("open", Some(DevKind::OpenGoal)),
+        ("unrecognized", Some(DevKind::Unrecognized)),
+        ("truncated", Some(DevKind::OpenGoal)),
+    ] {
+        let (dir, request, mut command) = dev_capture(name);
+        let inputs =
+            serde_json::from_slice(&fs::read(dir.join("link/inputs.json")).unwrap()).unwrap();
+        let build = Build {
+            workspace: &dir.join("input"),
+            home: &dir,
+            evidence: &dir.join("link"),
+            tools: Tools::Installed {
+                sdk: &dir,
+                manifest_sha256: "",
+            },
+            name: request["name"].as_str().unwrap(),
+            compiler_sha256: request["compilerSha256"].as_str().unwrap(),
+            library_lock: b"",
+            cache_archive_sha256: None,
+            inputs: &inputs,
+        };
+        let observed = Path::new(request["workspace"].as_str().unwrap());
+        let only = request["only"].as_str();
+        let entry = read_at(&build, &command, only, observed);
+        let messages = &entry.diagnostics;
+        assert_eq!(
+            messages.first().map(|d| d.kind),
+            kind,
+            "{name} {:?}",
+            messages.first()
+        );
+        assert!(messages.iter().all(|d| Some(d.kind) == kind));
+        println!(
+            "50560709832 {name} {:?} printed {} of {:?}",
+            kind, entry.emitted, entry.reported
+        );
+        if name == "truncated" {
+            assert!(entry.truncated);
+            assert_eq!(entry.reported, Some(101));
+            assert_eq!(entry.emitted, 100);
+            let uncovered: Vec<_> = super::candidates(&build, only)
+                .unwrap()
+                .into_iter()
+                .filter(|id| !messages.iter().any(|d| d.function.as_ref() == Some(id)))
+                .collect();
+            assert_eq!(uncovered, ["fragile_100"]);
+        } else {
+            assert!(!entry.truncated);
+            let result = Development::finish(only, vec![], messages.clone(), 0);
+            assert_eq!(request["expected"], result.exit_code());
+        }
+        let failure = |cmd: &CommandResult, prefix| {
+            assert_eq!(
+                read_at(&build, cmd, prefix, observed).diagnostics[0].kind,
+                DevKind::ToolFailure
+            );
+        };
+        failure(&command, Some("wrong_prefix"));
+        command.timeout = true;
+        failure(&command, only);
+        command.timeout = false;
+        command.invocation.push('0');
+        failure(&command, only);
+    }
 }

@@ -1,6 +1,7 @@
 //! Validate the completed standard-library invocation. Bazel expands
 //! @rattle in BEP target labels but preserves the user's residual argv.
 use super::{BTreeMap, CommandResult, Deserialize, Invocation, Path, bad, fs, io, require};
+use crate::action::progress::{Progress, ProgressId, Stream};
 use crate::engine::{invoke::TARGETS, tools::path};
 use std::collections::BTreeSet;
 use std::io::{BufRead, BufReader};
@@ -176,19 +177,6 @@ struct Completed {
     success: bool,
 }
 #[derive(Deserialize)]
-struct Progress {
-    #[serde(default)]
-    stderr: String,
-    #[serde(default)]
-    stdout: String,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct ProgressId {
-    #[serde(default)]
-    opaque_count: usize,
-}
-#[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Id {
     target_completed: Option<Target>,
@@ -207,6 +195,8 @@ struct LineId {
 #[serde(rename_all = "camelCase")]
 struct Event {
     id: Id,
+    #[serde(default)]
+    children: Vec<Id>,
     started: Option<Start>,
     finished: Option<Finish>,
     progress: Option<Progress>,
@@ -229,8 +219,7 @@ pub(super) fn read(
         "@@rattle+//bazel:checked_linux_logic",
     ]);
     let (mut begin, mut end, mut last, mut canonical_seen) = (None, None, false, false);
-    let mut progress = String::new();
-    let mut next = 0;
+    let mut stream = Stream::default();
     for line in BufReader::new(fs::File::open(dir.join("events.jsonl"))?).lines() {
         let e: Event = serde_json::from_str(&line?)?;
         require(
@@ -264,14 +253,12 @@ pub(super) fn read(
             canonical(line, command)?;
             canonical_seen = true;
         }
-        if let (Some(id), Some(output)) = (e.id.progress, e.progress) {
-            require(
-                id.opaque_count == next && output.stdout.is_empty(),
-                "inconsistent upstream output",
-            )?;
-            progress.push_str(&output.stderr);
-            next += 1;
-        }
+        stream.observe(
+            e.id.started.is_some(),
+            e.id.progress,
+            e.progress,
+            e.children.iter().filter_map(|child| child.progress),
+        )?;
         if let (Some(target), Some(done)) = (e.id.target_completed, e.completed) {
             require(
                 begin.is_some()
@@ -305,6 +292,8 @@ pub(super) fn read(
             && stamp(&finish.finish_time)? <= stamp(&command.end)?,
         "different or incomplete upstream invocation",
     )?;
+    let (progress, stdout) = stream.finish()?;
+    require(stdout.is_empty(), "unexpected upstream stdout")?;
     let raw = fs::read_to_string(dir.join("upstream.log"))?;
     let prefix = raw
         .strip_suffix("INFO: Build Event Protocol files produced successfully.\n")

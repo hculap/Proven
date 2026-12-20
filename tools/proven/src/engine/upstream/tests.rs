@@ -170,3 +170,47 @@ fn cold_projection() {
     let pin = ledger.verify(LOCK, &compiler).unwrap();
     println!("cold M0 {pin}");
 }
+
+#[test]
+#[ignore = "uses the authenticated 50560709832 development captures"]
+fn reordered_bep_requires_unique_complete_successors() {
+    let (dir, request, cmd) = crate::engine::tests::dev_capture("syntax");
+    let workspace = Path::new(request["workspace"].as_str().unwrap());
+    let checksum = "060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2";
+    let raw = dir.join("link/upstream");
+    let invocation = events::read(&raw, workspace, &cmd, checksum).unwrap();
+    assert_eq!(invocation.invocation_id, cmd.invocation);
+    let original = fs::read_to_string(raw.join("events.jsonl")).unwrap();
+    let lines: Vec<_> = original.lines().collect();
+    let find = |n| {
+        lines
+            .iter()
+            .position(|line| {
+                line.starts_with(&format!(r#"{{"id":{{"progress":{{"opaqueCount":{n}}}"#))
+            })
+            .unwrap()
+    };
+    let (a, b) = (find(20), find(21));
+    assert!(a > b);
+    println!(
+        "50560709832 upstream {} event 21 before 20",
+        invocation.invocation_id
+    );
+    let tmp = Scratch::new();
+    fs::copy(raw.join("upstream.log"), tmp.0.join("upstream.log")).unwrap();
+    for edit in ["missing", "extra", "wrong child"] {
+        let mut tampered: Vec<_> = lines.iter().map(|line| line.to_string()).collect();
+        match edit {
+            "missing" => {
+                tampered.remove(b);
+            }
+            "extra" => tampered.insert(b, lines[b].to_string()),
+            _ => tampered[a] = lines[a].replace(r#""opaqueCount":21"#, r#""opaqueCount":22"#),
+        }
+        fs::write(tmp.0.join("events.jsonl"), tampered.join("\n")).unwrap();
+        assert!(
+            events::read(&tmp.0, workspace, &cmd, checksum).is_err(),
+            "{edit}"
+        );
+    }
+}

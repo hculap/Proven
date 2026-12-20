@@ -16,11 +16,13 @@
 //! [audit_linked_tests] and [audit_linked_failure].
 
 mod archive;
+pub mod binding;
 mod execution;
 mod failure;
 mod graph;
 mod linked;
 mod plan;
+pub(crate) mod progress;
 
 pub use archive::{Binding, Invocation, audit};
 pub use execution::{Executed, Execution, Metrics, Projection};

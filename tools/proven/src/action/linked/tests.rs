@@ -590,7 +590,23 @@ fn negative_tests(
     let event = fs::read_to_string(folder.join("events.jsonl")).unwrap();
     let log = fs::read_to_string(folder.join("launch.log")).unwrap();
     fs::write(copy.join("launch.log"), &log).unwrap();
+    fs::write(
+        copy.join("events.jsonl"),
+        crate::action::progress::exchanged(&event),
+    )
+    .unwrap();
+    events::audit(
+        copy,
+        &tests.invocation,
+        &mut audit(fresh()).unwrap(),
+        expected,
+    )
+    .unwrap();
     for (pattern, change) in [
+        (
+            r#""children":[{"progress":{"opaqueCount":1}}"#,
+            r#""children":[{"progress":{"opaqueCount":2}}"#,
+        ),
         ("\"status\":\"PASSED\"", "\"status\":\"FAILED\""),
         (
             "\"status\":\"PASSED\"",

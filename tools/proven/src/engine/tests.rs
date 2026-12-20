@@ -401,3 +401,50 @@ fn guest_run(development: bool) {
         actual.invocation.invocation_id
     );
 }
+
+// Replay the retained raw input, invocation and event files only. The
+// guest failed before collecting the final syntax and recovery trials.
+pub(super) fn dev_capture(name: &str) -> (PathBuf, serde_json::Value, invoke::CommandResult) {
+    let root = Path::new("../../out/input/replay-checks/dev-50560709832");
+    let list = fs::read_to_string(root.join("checksums.txt")).unwrap();
+    assert_eq!(
+        digest(list.as_bytes()),
+        "c5ff8ca2ddb6bd8c2aa52309dec7c2ac55ecfe191189109ca5c8c1861852c190"
+    );
+    for entry in list.lines() {
+        let (hash, file) = entry.split_once("  ").unwrap();
+        if file.starts_with(&format!("{name}/")) {
+            assert_eq!(file_digest(&root.join(file)).unwrap(), hash);
+        }
+    }
+    let dir = root.join(name);
+    let load = |path: &str| -> serde_json::Value {
+        serde_json::from_slice(&fs::read(dir.join(path)).unwrap()).unwrap()
+    };
+    let (stage, prefix) = if name == "syntax" {
+        (Stage::Upstream, "upstream/upstream")
+    } else {
+        (Stage::Development, "dev/0/launch")
+    };
+    let info = load(&format!("link/{prefix}.command.json"));
+    let metrics = load(&format!("link/{prefix}.metrics.json"));
+    let request = load("request.json");
+    assert_eq!(info["cwd"], request["workspace"]);
+    let argv: Vec<String> = serde_json::from_value(info["argv"].clone()).unwrap();
+    let invocation = argv
+        .iter()
+        .find_map(|s| s.strip_prefix("--invocation_id="))
+        .unwrap()
+        .to_owned();
+    let cmd = invoke::CommandResult {
+        stage,
+        log: format!("{prefix}.log").into(),
+        code: serde_json::from_value(metrics["exitCode"].clone()).unwrap(),
+        timeout: metrics["timeout"].as_bool().unwrap(),
+        invocation,
+        argv,
+        start: metrics["start"].as_str().unwrap().into(),
+        end: metrics["end"].as_str().unwrap().into(),
+    };
+    (dir, request, cmd)
+}

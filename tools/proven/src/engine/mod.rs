@@ -18,7 +18,7 @@ use crate::action::{
 use crate::integrity::{digest, file_digest};
 pub use dev::{
     DevAttempt, DevDiagnostic, DevGoal, DevKind, DevPhase, DevSpan, DevStatus, Development,
-    develop, valid_prefix,
+    develop, develop_controlled, valid_prefix,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -33,6 +33,18 @@ pub use upstream::Upstream;
 pub type Inputs = BTreeMap<String, Digests>;
 /// Exact Bazel test label -> expected fully qualified Rattle test names.
 pub type Suites = BTreeMap<String, BTreeSet<String>>;
+
+/// Caller-owned cancellation or deadline check. Return Interrupted for a
+/// cancellation or TimedOut for a deadline. Must be quick and non-panicking.
+pub type Poll<'a> = &'a dyn Fn() -> io::Result<()>;
+
+fn check_control(stage: Stage, poll: Poll<'_>) -> Result<(), BuildError> {
+    poll().map_err(|error| {
+        let mut failure = stage.error(&error);
+        failure.timeout = error.kind() == io::ErrorKind::TimedOut;
+        failure
+    })
+}
 
 /// Installed releases have an externally approved manifest. In the operator
 /// layout, `bazel` is the pinned Bazel ELF, `upstream` ends in rattle, and
@@ -295,13 +307,14 @@ fn graph(
     build: &Build<'_>,
     profile: &LinkedProfile,
     tests: bool,
+    poll: Poll<'_>,
 ) -> Result<action::LinkedPlan, BuildError> {
     let stage = if tests {
         Stage::TestsGraph
     } else {
         Stage::ProgramGraph
     };
-    let path = invoke::analyze(build, profile, stage)?;
+    let path = invoke::analyze(build, profile, stage, poll)?;
     fs::read(&path)
         .and_then(|data| profile.plan(&data, tests))
         .and_then(|plan| {
@@ -364,8 +377,9 @@ fn library(
     build: &Build<'_>,
     profile: &LinkedProfile,
     plan: &action::LinkedPlan,
+    poll: Poll<'_>,
 ) -> Result<Upstream, BuildError> {
-    let library = invoke::launch(build, profile, Stage::Upstream)?;
+    let library = invoke::launch(build, profile, Stage::Upstream, poll)?;
     library.success()?;
     let upstream = upstream::audit(build, plan, &library).map_err(|err| library.error(err))?;
     write_json(&build.evidence.join("upstream/receipt.json"), &upstream)
@@ -379,13 +393,14 @@ fn drive(
     request: Request<'_>,
     base: &LinkedProfile,
     profile: &LinkedProfile,
+    poll: Poll<'_>,
 ) -> Result<Run, BuildError> {
-    let plan = graph(build, profile, false)?;
+    let plan = graph(build, profile, false, poll)?;
     if matches!(request, Request::Tests(_)) {
-        graph(build, profile, true)?;
+        graph(build, profile, true, poll)?;
     }
-    let upstream = library(build, profile, &plan)?;
-    let command = invoke::launch(build, profile, Stage::Program)?;
+    let upstream = library(build, profile, &plan, poll)?;
+    let command = invoke::launch(build, profile, Stage::Program, poll)?;
     build.recheck(profile).map_err(|err| command.error(err))?;
     if command.code == 1 && !command.timeout && matches!(request, Request::Mutation { .. }) {
         tools::no_program(build).map_err(|err| command.error(err))?;
@@ -400,7 +415,7 @@ fn drive(
     let program = action::audit_linked(build.workspace, build.evidence, profile, None)
         .map_err(|err| command.error(err))?;
     let tests = if let Request::Tests(required) = request {
-        let command = invoke::launch(build, profile, Stage::Tests)?;
+        let command = invoke::launch(build, profile, Stage::Tests, poll)?;
         command.success()?;
         tools::archive_tests(build, profile)
             .and_then(|()| build.recheck(profile))
@@ -430,8 +445,20 @@ fn drive(
 /// and externally seal the receipt and actual bytes before any consumer.
 /// A successful mutation build goes through the normal program audit.
 pub fn compile(build: &Build<'_>, request: Request<'_>) -> Result<Run, BuildError> {
+    compile_controlled(build, request, &|| Ok(()))
+}
+
+/// As [compile], with cancellation checks at preflight, before every child
+/// launch, during child execution and before sealing the local receipt.
+pub fn compile_controlled(
+    build: &Build<'_>,
+    request: Request<'_>,
+    poll: Poll<'_>,
+) -> Result<Run, BuildError> {
+    check_control(Stage::Preflight, poll)?;
     let (base, profile) = prepare(build, request).map_err(|err| Stage::Preflight.error(err))?;
-    let result = drive(build, request, &base, &profile).and_then(|run| {
+    let result = drive(build, request, &base, &profile, poll).and_then(|run| {
+        check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build))

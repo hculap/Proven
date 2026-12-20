@@ -244,6 +244,28 @@ fn hosted_positive_and_repeat_preserve_binding() {
 
 #[test]
 #[ignore = "requires pinned M0 review archive"]
+fn hosted_failure_reordered_progress() {
+    let f = Fixture::load("faulty");
+    let file = f.bundle.join("events.jsonl");
+    let original = fs::read_to_string(&file).unwrap();
+    fs::write(&file, crate::action::progress::exchanged(&original)).unwrap();
+    let result = f.run(&f.expected(false)).unwrap();
+    assert_eq!(result.goal.as_deref(), Some(GOAL));
+    assert_eq!(result.class, FailureClass::Eligible);
+    f.replace(
+        "events.jsonl",
+        r#""children":[{"progress":{"opaqueCount":1}}"#,
+        r#""children":[{"progress":{"opaqueCount":2}}"#,
+    );
+    let error = f.run(&f.expected(false)).unwrap_err();
+    assert!(
+        error.to_string().contains("broken progress chain"),
+        "{error}"
+    );
+}
+
+#[test]
+#[ignore = "requires pinned M0 review archive"]
 fn hosted_altered_or_incomplete_captures() {
     for (file, before, after, reason) in [
         (

@@ -1,8 +1,8 @@
 //! Launch the actual pinned Bazel ELF, record its unmodified output and
 //! measure the child process group without inheriting the caller environment.
 use super::{
-    Build, BuildError, LinkedProfile, Path, PathBuf, Stage, Tools, bad, create, directory,
-    file_digest, fs, io, tools::path, write_json,
+    Build, BuildError, LinkedProfile, Path, PathBuf, Poll, Stage, Tools, bad, check_control,
+    create, directory, file_digest, fs, io, tools::path, write_json,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -141,6 +141,7 @@ mod tests {
             Duration::from_millis(100),
             &mut output,
             &mut stats,
+            &|| Ok(()),
         )
         .unwrap();
         assert_eq!(status, (124, true));
@@ -231,8 +232,10 @@ fn wait(
     limit: Duration,
     output: &mut fs::File,
     stats: &mut Measurements,
+    poll: Poll<'_>,
 ) -> io::Result<(i32, bool)> {
     loop {
+        poll()?;
         let elapsed = begin.elapsed();
         if elapsed >= limit {
             terminate(child)?;
@@ -290,6 +293,7 @@ fn run(
     argv: Vec<String>,
     invocation: String,
     separate_stdout: Option<&Path>,
+    poll: Poll<'_>,
 ) -> io::Result<CommandResult> {
     let file = |suffix: &str| build.evidence.join(format!("{prefix}.{suffix}"));
     let env = env_for(build)?;
@@ -339,14 +343,19 @@ fn run(
             Duration::from_secs(seconds),
             &mut samples,
             &mut stats,
+            poll,
         ) {
             Ok(status) => status,
             Err(error) => {
                 if proc.try_wait()?.is_none() {
                     terminate(proc)?;
                 }
-                writeln!(log, "Build measurement error {error}")?;
-                (125, false)
+                writeln!(log, "Verification interrupted ({:?}) {error}", error.kind())?;
+                if error.kind() == io::ErrorKind::TimedOut {
+                    (124, true)
+                } else {
+                    (125, false)
+                }
             }
         },
         Err(error) => {
@@ -412,7 +421,9 @@ pub(super) fn analyze(
     build: &Build<'_>,
     profile: &LinkedProfile,
     stage: Stage,
+    poll: Poll<'_>,
 ) -> Result<PathBuf, BuildError> {
+    check_control(stage, poll)?;
     let (name, expr) = if stage == Stage::TestsGraph {
         (
             "tests",
@@ -440,6 +451,7 @@ pub(super) fn analyze(
         argv,
         String::new(),
         Some(&dest),
+        poll,
     )
     .map_err(|err| stage.error(err))?
     .success()?;
@@ -450,7 +462,9 @@ pub(super) fn launch(
     build: &Build<'_>,
     profile: &LinkedProfile,
     stage: Stage,
+    poll: Poll<'_>,
 ) -> Result<CommandResult, BuildError> {
+    check_control(stage, poll)?;
     let launch = || -> io::Result<CommandResult> {
         let (name, mode, targets) = match stage {
             Stage::Upstream => ("upstream", "build", TARGETS.map(str::to_owned).to_vec()),
@@ -485,7 +499,7 @@ pub(super) fn launch(
         } else {
             format!("{name}/launch")
         };
-        run(build, stage, &prefix, argv, id, None)
+        run(build, stage, &prefix, argv, id, None, poll)
     };
     launch().map_err(|err| stage.error(err))
 }
@@ -497,6 +511,7 @@ pub(super) fn trial(
     profile: &LinkedProfile,
     index: usize,
     only: Option<&str>,
+    poll: Poll<'_>,
 ) -> io::Result<CommandResult> {
     let prefix = format!("dev/{index}");
     let folder = build.evidence.join(&prefix);
@@ -532,5 +547,6 @@ pub(super) fn trial(
         argv,
         id,
         Some(&folder.join("stdout")),
+        poll,
     )
 }

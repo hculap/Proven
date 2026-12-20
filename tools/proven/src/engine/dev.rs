@@ -8,8 +8,8 @@ mod tests;
 mod trial;
 
 use super::{
-    Build, BuildError, LinkedProfile, Request, Stage, directory, fs, graph, invoke, io, library,
-    prepare, tools, write_json,
+    Build, BuildError, LinkedProfile, Poll, Request, Stage, check_control, directory, fs, graph,
+    invoke, io, library, prepare, tools, write_json,
 };
 use serde::Serialize;
 use std::collections::BTreeSet;
@@ -195,9 +195,11 @@ fn attempt(
     profile: &LinkedProfile,
     index: usize,
     only: Option<&str>,
+    poll: Poll<'_>,
 ) -> Result<DevAttempt, BuildError> {
-    let cmd =
-        invoke::trial(build, profile, index, only).map_err(|e| Stage::Development.error(e))?;
+    check_control(Stage::Development, poll)?;
+    let cmd = invoke::trial(build, profile, index, only, poll)
+        .map_err(|e| Stage::Development.error(e))?;
     build
         .recheck(profile)
         .and_then(|()| tools::no_program(build))
@@ -258,11 +260,12 @@ fn drive(
     build: &Build<'_>,
     profile: &LinkedProfile,
     only: Option<&str>,
+    poll: Poll<'_>,
 ) -> Result<Development, BuildError> {
-    let plan = graph(build, profile, false)?;
-    library(build, profile, &plan)?;
+    let plan = graph(build, profile, false, poll)?;
+    library(build, profile, &plan, poll)?;
     directory(&build.evidence.join("dev")).map_err(|e| Stage::Development.error(e))?;
-    let first = attempt(build, profile, 0, only)?;
+    let first = attempt(build, profile, 0, only, poll)?;
     let total = first.reported;
     let mut diagnostics = first.diagnostics.clone();
     let mut attempts = vec![first];
@@ -279,7 +282,7 @@ fn drive(
                 if covered.contains(&name) {
                     continue;
                 }
-                let check = attempt(build, profile, attempts.len(), Some(&name))?;
+                let check = attempt(build, profile, attempts.len(), Some(&name), poll)?;
                 let added = recover(&check, &name, &mut diagnostics);
                 attempts.push(check);
                 if added {
@@ -340,6 +343,17 @@ fn recover(check: &DevAttempt, name: &str, list: &mut Vec<DevDiagnostic>) -> boo
 /// Invalid prefix syntax is rejected before touching the workspace. A
 /// launch or evidence failure may also return a stage-specific BuildError.
 pub fn develop(build: &Build<'_>, only: Option<&str>) -> Result<Development, BuildError> {
+    develop_controlled(build, only, &|| Ok(()))
+}
+
+/// A diagnostic trial with the same cooperative cancellation semantics as
+/// [super::compile_controlled], including any filtered rechecks.
+pub fn develop_controlled(
+    build: &Build<'_>,
+    only: Option<&str>,
+    poll: Poll<'_>,
+) -> Result<Development, BuildError> {
+    check_control(Stage::Preflight, poll)?;
     if only.is_some_and(|p| !valid_prefix(p)) {
         return Ok(Development::finish(
             only,
@@ -353,7 +367,8 @@ pub fn develop(build: &Build<'_>, only: Option<&str>) -> Result<Development, Bui
         ));
     }
     let (_, profile) = prepare(build, Request::Program).map_err(|e| Stage::Preflight.error(e))?;
-    let result = drive(build, &profile, only).and_then(|trial| {
+    let result = drive(build, &profile, only, poll).and_then(|trial| {
+        check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build))

@@ -1,6 +1,7 @@
 //! Check Bazel's failed action identities and correlate the compiler output
 //! rendered in the Build Event Protocol stream with the measured process log.
 use super::{ExpectedDiagnostic, FailureAction, FailureExpectation, Invocation, single_line};
+use crate::action::progress::{Progress, ProgressId, Stream};
 use crate::action::{Action, archive::utc, bad, check, direct_file};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -51,26 +52,12 @@ struct ActionId {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ProgressId {
-    #[serde(default)]
-    opaque_count: usize,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct EventId {
+    started: Option<serde::de::IgnoredAny>,
     progress: Option<ProgressId>,
     action_completed: Option<ActionId>,
     target_completed: Option<serde::de::IgnoredAny>,
     build_finished: Option<serde::de::IgnoredAny>,
-}
-
-#[derive(Deserialize)]
-struct Progress {
-    #[serde(default)]
-    stderr: String,
-    #[serde(default)]
-    stdout: String,
 }
 
 #[derive(Deserialize)]
@@ -167,8 +154,7 @@ fn stream(
     let mut causes = BTreeMap::<String, (ActionId, Detail)>::new();
     let mut target: Option<Detail> = None;
     let mut finished = false;
-    let mut stderr = String::new();
-    let mut counter = 0;
+    let mut stream = Stream::default();
     for line in BufReader::new(direct_file(&bundle.join("events.jsonl"))?).lines() {
         let event: Event = serde_json::from_str(&line?)?;
         check(
@@ -189,14 +175,12 @@ fn stream(
                     <= 1,
             "ambiguous or aborted failure event",
         )?;
-        if let (Some(id), Some(data)) = (event.id.progress, event.progress) {
-            check(
-                id.opaque_count == counter && data.stdout.is_empty(),
-                "ambiguous progress stream",
-            )?;
-            counter += 1;
-            stderr.push_str(&data.stderr);
-        }
+        stream.observe(
+            event.id.started.is_some(),
+            event.id.progress,
+            event.progress,
+            event.children.iter().filter_map(|child| child.progress),
+        )?;
         if let (Some(id), Some(observed)) = (event.id.action_completed, event.action) {
             check(target.is_none(), "late failed action")?;
             let key = id.primary_output.clone();
@@ -250,6 +234,8 @@ fn stream(
         finished && causes.len() == actions.iter().filter(|a| a.exit_code != 0).count(),
         "incomplete failure events",
     )?;
+    let (stderr, stdout) = stream.finish()?;
+    check(stdout.is_empty(), "unexpected failure stdout")?;
     let mut process = String::new();
     direct_file(&bundle.join(plan.logfile))?.read_to_string(&mut process)?;
     let before = process

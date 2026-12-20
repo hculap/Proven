@@ -3,6 +3,7 @@ use super::{
     grammar::{TEST_CONFIGURATION, TESTLOGS},
     io,
 };
+use crate::action::progress::{Progress, ProgressId, Stream};
 use crate::action::{archive::utc, direct_file};
 use serde::Deserialize;
 use std::io::{BufRead, BufReader, Read};
@@ -23,27 +24,13 @@ struct TestId {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ProgressId {
-    #[serde(default)]
-    opaque_count: usize,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct Id {
+    started: Option<serde::de::IgnoredAny>,
     target_completed: Option<TestId>,
     test_result: Option<TestId>,
     test_summary: Option<TestId>,
     progress: Option<ProgressId>,
     action_completed: Option<serde::de::IgnoredAny>,
-}
-
-#[derive(Deserialize)]
-struct Progress {
-    #[serde(default)]
-    stdout: String,
-    #[serde(default)]
-    stderr: String,
 }
 
 #[derive(Deserialize)]
@@ -213,9 +200,7 @@ pub(super) fn audit(
     suites: &mut BTreeMap<String, TestReceipt>,
     expected: &BTreeMap<String, BTreeSet<String>>,
 ) -> io::Result<()> {
-    let mut stdout = String::new();
-    let mut process = String::new();
-    let mut progress_count = 0;
+    let mut stream = Stream::default();
     let mut announced = BTreeMap::new();
     let mut results = BTreeMap::new();
     let mut summaries = BTreeSet::new();
@@ -239,6 +224,12 @@ pub(super) fn audit(
                 && event.action.is_none()
                 && event.id.action_completed.is_none(),
             "inconsistent or failed linked build event",
+        )?;
+        stream.observe(
+            event.id.started.is_some(),
+            event.id.progress,
+            event.progress,
+            event.children.iter().filter_map(|child| child.progress),
         )?;
         if let Some(target) = event.id.target_completed
             && !suites.is_empty()
@@ -268,16 +259,6 @@ pub(super) fn audit(
                     .all(|c| c.test_result.is_none() && c.test_summary.is_none()),
                 "unexpected test result announcement",
             )?;
-        }
-        if let (Some(id), Some(progress)) = (event.id.progress, event.progress) {
-            check(
-                id.opaque_count == progress_count,
-                "discontinuous build output",
-            )?;
-            progress_count += 1;
-            process.push_str(&progress.stderr);
-            process.push_str(&progress.stdout);
-            stdout.push_str(&progress.stdout);
         }
         if let (Some(id), Some(observed)) = (event.id.test_result, event.test_result) {
             check(
@@ -320,6 +301,7 @@ pub(super) fn audit(
         announced.is_empty() && results.len() == suites.len() && summaries.len() == suites.len(),
         "incomplete test event coverage",
     )?;
+    let (process, stdout) = stream.finish()?;
     let mut log = String::new();
     direct_file(&folder.join("launch.log"))?.read_to_string(&mut log)?;
     let prefix = log
