@@ -1,0 +1,29 @@
+-- Independent SI02 propositions. Each row uses the actual Run relation.
+-- An observation records the submitted fields, typed result and both stocks.
+abbrev pub EligibilityObservation : Stock → ℕ → ℕ → EligibilityResult → Command × Transition
+EligibilityObservation s i q r =
+  (Call_can_reserve record { closed = true; path_id = Number i; query_quantity = Number q },
+   record { after = s; commit = false; effect = Ran_can_reserve i q r })
+
+abbrev pub EligibilityAnswer : ℕ → Bool → EligibilityResult
+EligibilityAnswer i b = Eligible record { can_reserve = b; id = i }
+
+abbrev pub EligibilityCases : Type 0
+EligibilityCases =
+    ValidStock Seed
+  × Run Seed (EligibilityObservation Seed 1 9 (EligibilityAnswer 1 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 1 10 (EligibilityAnswer 1 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 1 11 (EligibilityAnswer 1 false) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 3 (EligibilityAnswer 2 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 4 (EligibilityAnswer 2 true) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 2 5 (EligibilityAnswer 2 false) ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 3 1 EligibilityUnknownProduct ∷ []) Seed
+  × Run Seed (EligibilityObservation Seed 65535 1000000 EligibilityUnknownProduct ∷ []) Seed
+  × Run Seed (offer 1 10 (purchase 1 10 0) (stock_of 0 4) true ∷
+      EligibilityObservation (stock_of 0 4) 1 1 (EligibilityAnswer 1 false) ∷ []) (stock_of 0 4)
+  × Run Seed (offer 2 4 (purchase 2 4 0) (stock_of 10 0) true ∷
+      EligibilityObservation (stock_of 10 0) 2 1 (EligibilityAnswer 2 false) ∷ []) (stock_of 10 0)
+  × Run Seed ((Call_can_reserve record { closed = true; path_id = Number 3; query_quantity = Number 0 },
+      record { after = Seed; commit = false; effect = NoCall }) ∷ []) Seed
+  × Run Seed ((Call_can_reserve record { closed = true; path_id = Number 1; query_quantity = Missing },
+      record { after = Seed; commit = false; effect = NoCall }) ∷ []) Seed

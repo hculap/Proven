@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-coordinator
+target=ea41cbccd0b05eb89b1f0a79d2ac04e72560e30c0c9473ab879daa420ed6bd57
+sdk=9ecf759489bf6a5859dae68895f4a7044130372d6f350b607bbec3b8a7a019c0
+fixture=a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035
+reviewedAtNs=1797736597678041792
+decision=APPROVE
+
+This approval covers the isolated greeting-draft diagnostic exercise in /work/guest/studio. All five keys in this scope are exactly the edited fields in the pinned fixture. I compared each before hash with the original Git blob and sealed application, and each edited byte string with the installed edited baseline. Only that edit is authorized here. The proof-hole and all other changes are excluded. The bounded preparation policy and observer must refuse promotion to full proof and keep MCP execution off. No project execution is authorized by this draft.
+
+Execution review of the controller at e1b20fd and frozen targets at 517940c. GitHub run 50572984497, assembly job 156048970094, succeeded at bcb6623b558a0eaee6429f8696c4fe3384a8ca29. I checked the assembly receipt and SDK inventory against sdk.json. The build remains unsigned. Execution depends on authenticating the unexpired hosted ZIP, archive, CLI, preparation operator, compiler and checker before launch. The operator runs apart from the candidate in a fresh hosted environment. I checked the review scopes, measurement bindings, isolated guest, grant digest, negative admission probes, separate read tracing and untraced live observer. Preserve all failures. These decisions rely on the CI account, immutable input comparison and host isolation. They do not approve a release, a semantic change, a measured agent submission or a different SDK.

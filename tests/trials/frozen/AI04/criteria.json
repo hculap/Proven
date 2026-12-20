@@ -1,0 +1,46 @@
+{
+  "format": "proven.judging.criteria.v1",
+  "task": "AI04",
+  "project": "study-ai04",
+  "timeoutSeconds": 3600,
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "operations": {
+    "larger": {
+      "method": "POST",
+      "template": "/larger",
+      "access": "none",
+      "decisions": {
+        "equal": "quickstart:0",
+        "left": "quickstart:1",
+        "right": "quickstart:2"
+      },
+      "boundaries": [
+        "quickstart:0",
+        "quickstart:1",
+        "quickstart:2",
+        "quickstart:3",
+        "quickstart:4",
+        "quickstart:5",
+        "quickstart:6",
+        "quickstart:7",
+        "quickstart:8",
+        "quickstart:9",
+        "quickstart:10",
+        "quickstart:11",
+        "quickstart:12",
+        "quickstart:13",
+        "quickstart:14",
+        "quickstart:15",
+        "quickstart:16",
+        "quickstart:17",
+        "quickstart:18",
+        "quickstart:19",
+        "quickstart:20",
+        "quickstart:21",
+        "quickstart:22"
+      ]
+    }
+  }
+}

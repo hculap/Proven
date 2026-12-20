@@ -39,6 +39,7 @@ REPLAY = DIST / "replay/sdk"
 COMPILER = "lib/upstream/rattle/build/rattle"
 MEASURE = BUILD / "release/examples/measure"
 CLI = BUILD / "release/proven"
+OPERATOR = BUILD / "release/proven-prepare"
 CARGO = [
     "cargo",
     "build",
@@ -196,6 +197,10 @@ def seal(identity):
         origin["sourceRevision"] == identity["revision"] and origin["version"] == VERSION,
         "wrong staged origin",
     )
+    # The operator requires an external scope and review even when the SDK
+    # is installed. Include its measured bytes under the CLI's immutable pin.
+    operator = host_build("bin", "proven-prepare", OPERATOR)
+    copy(OPERATOR, SDK / "bin/proven-prepare", operator, 0o555)
     lock = SDK / "sdk.lock.json"
     result = invoke("seal", [MEASURE, "seal", SDK, TOOLS / "origin.json"], stdout=LOGS / "seal.txt")
     digest = sha(lock)
@@ -210,12 +215,14 @@ def seal(identity):
     return {
         "sdkLockSha256": digest,
         "cliSha256": native,
+        "operatorSha256": operator,
         "compilerSha256": origin["compilerSha256"],
     }
 
 
 def measure(name, root, pins):
     require(sha(root / "bin/proven") == pins["cliSha256"], "changed CLI")
+    require(sha(root / "bin/proven-prepare") == pins["operatorSha256"], "changed operator")
     checked = invoke(
         name,
         [MEASURE, "verify", root, pins["sdkLockSha256"]],
@@ -410,6 +417,7 @@ def package(identity, pins, sequence):
         "framework": "share/framework/specs/Generality.antt",
         "upstream-cache": "share/locks/cache.json",
         "cli": "bin/proven",
+        "operator": "bin/proven-prepare",
     }.items():
         value = pins["cliSha256"] if key == "cli" else inventory[name]["sha256"]
         require(

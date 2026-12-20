@@ -1,0 +1,64 @@
+role=verificationReviewer
+reviewer=toolchain-review
+target=ea41cbccd0b05eb89b1f0a79d2ac04e72560e30c0c9473ab879daa420ed6bd57
+sdk=9ecf759489bf6a5859dae68895f4a7044130372d6f350b607bbec3b8a7a019c0
+fixture=a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035
+reviewedAtNs=1797736708891222670
+decision=APPROVE
+
+Technical review of diagnostic calibration for /work/guest/studio
+
+I approve this bounded development scope only for the exact isolated edit in
+this qualification. I did not author the starter, fixture or operator. I
+contributed framework proofs, generated dispatch support and SDK assembly.
+This review is independent of the application author and confined to the
+intent, selected source and access boundary. It gives no independent audit
+of those framework components, owner decision or execution authorization.
+
+I compared docs/reviews/intent-v1.md at the owner's recorded
+5a6e00d2efa708ff7462b4469e13e8ed6258f393 with docs/reviews/sdk-controls.md,
+the unedited examples/hello inputs and toolchain/cli/hello-control.json
+at bcb6623b558a0eaee6429f8696c4fe3384a8ca29. The separate policy permits
+an isolated greeting change only. I independently checked every preimage
+and compared the replacement text byte for byte with the original after
+substitution of the greeting or its decimal UTF-8 byte sequence.
+
+The exact five edits change policy/bindings.json, policy/documentation.json,
+specs/Contract.antt, specs/Witnesses.antt and tests/caller.rt to agree on
+"Hello, Proven!". I compared both full measured starter file sets against
+source, including materials mapped by toolchain/cli/materials.py, and the
+installed edited reference and clause against toolchain/cli/inputs. There
+are no further changes. The proof is intact. I exclude the separate open
+goal variant. The declaration remains a stateless fieldless GET /hello
+and technical GET /openapi.json. EmptyState, ValidState, Seed, the crate
+hello, operation hello, symbol hello::hello, ExactResponse and its result
+clause stay fixed. Only the literal in g7-fixed-hello changes. The expected
+example is the same new string in the Greeting message field. The initial
+example still uses Coverage and witnesses. No added assumption or weakened
+clause is authorized.
+
+I inspected src/bin/prepare/{package,policy,draft,grant}.rs and
+src/host/workflow.rs under tools/proven. The new project identity
+greeting-draft is separate from the installed hello. It has no supplementary
+bundle or MCP execution rights. Development derives a candidate reference
+and claims from this snapshot. Neither these projections nor the witness
+establish an independent proof or observational result. Require the exact
+fixture comparison against installed hello-edited and a frozen source as
+in toolchain/operator/exercise.py. The path selector alone does not bind
+the replacement bytes. Preserve the separate installed original, read-only
+control data and project isolation. Limit this exercise to creation, reads,
+development check and ordinary OpenAPI output against the edited reference.
+No strict proof, testing as acceptance, mutation, publication or server
+execution is authorized for this draft. Reject any other source or use.
+
+I checked GitHub distribution job 156048970094 for that source, measurement
+artifact 17345290591 with its checksum inventory, both Rust build receipts
+and log digests, the SDK lock and assembly result, and the metadata for
+unsigned-sdk-1 artifact 17345096363. Reviewed sdk.json SHA-256 is
+b7d4369bcb53274f18ccea89dcef801f1fe197aadd7aab8eeb565399b5a13319.
+Authentication of actual archive contents, tool identities and isolation
+remain the responsibility of the separate operator. A01 still depends on
+the recorded human intent. A02 through A05 remain verifier, build, host
+and attribution assumptions. A06 live integration is unevaluated here.
+No proof, wire behavior, handling of a proof failure, trial, signed release
+or final acceptance follows from this decision.

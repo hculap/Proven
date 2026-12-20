@@ -89,6 +89,24 @@ class Isolation(unittest.TestCase):
             "high",
         )
         self.assertEqual("pass", s.probe()["isolation"])
+        self.assertIn("hostSha256", s.verified)
+        subprocess.run(
+            s._client()
+            + [
+                "sandbox",
+                "-P",
+                "study",
+                "--",
+                "/usr/bin/test",
+                "-x",
+                "/client/codex-code-mode-host",
+            ],
+            env={},
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=20,
+            check=True,
+        )
         agent = "Endpoint delivery practice sentinel q41."
         (self.work / "AGENTS.md").write_text(agent)
         skill = "proven-harness-example"

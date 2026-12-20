@@ -1,0 +1,63 @@
+{
+  "format": "proven.judging.map.v1",
+  "sourceFiles": {
+    ".agents/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    ".agents/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    ".agents/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    ".agents/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    ".agents/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    ".claude/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    ".claude/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    ".claude/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    ".claude/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    ".claude/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "AGENTS.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "CLAUDE.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "api.toml": "c53355946647f628f15cdfc5a45fa2add35f001c6b70502c419f2710d9c66384",
+    "bodies/spend.rt": "8139441507f6ffde8e26e6a13ccbf42b5b76ffb76cd46502f4c3dd792e65e09f",
+    "policy/bindings.json": "a8115a4e362943fd0b551dd5dbb46a67c21a0955c2ece7f7ae1bf9111d53305b",
+    "policy/catalogue.json": "5b707e28725392e3a4bb5f431f942b436684ec8ad93b36fff61db801b28503d7",
+    "policy/documentation.json": "829c88e5d6fe7cce1fca0c2c22c08680b898f7524afff0f802a8f612eab2ce03",
+    "policy/unit.json": "bcfb350f7de64bc25c1b0f1f5080045a07712ec49b9aab470683b66a5d0a4af5",
+    "proofs/Lib.antt": "b8feb66ea5e4707767e59e0ad4b5138800f623762f81e144e8e2e333e7d5c8a7",
+    "skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "skills/proven-endpoint/SKILL.md": "dd51ec4cd53180965a299651acad59d947d73ff8d86cb45bcd10d389f901c04b",
+    "skills/proven-endpoint/references/application.md": "628c94a6bcf72a2690f49178a5fca0a95209ca24ce5f04c3de18c891c33e9357",
+    "skills/proven-endpoint/references/diagnostics.md": "2b2254a05e50648698ce491d9f26c8f3e798d8f896c198e1f05758a8576d5800",
+    "skills/proven-endpoint/references/languages.md": "1780820ae64913177d95b9dfc231c4219daee853ebad8f032a05ddf3dd295321",
+    "skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "specs/Contract.antt": "3fcb0d40dd408098678b6a0ff05f8c7e79c042dc8943f894bbe2352392d06295",
+    "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+    "specs/Models.antt": "88016b3bc281e1258015c0bd6d23af3f45fba2e76f349dac4f78e39336b61c4c",
+    "specs/Preservation.antt": "afd92beaddafe4376e5be18aaec5a4059a9827386db87b95f094942c7b2639ba",
+    "specs/Witnesses.antt": "82bb498ba574367f34ebadfbee44f9ee9dc0dda96a276c04bd8e391dcd31441a",
+    "state/Credits.rt": "88e6e01417c5a8aa2afea6747dcdc60ff278d6d5d01bf676ee3da7290f4fdb2a",
+    "tests/caller.rt": "78a0d4238b93620f95cfec5509bd4b0526d069bd5b223589935cfe2cfc77dba2"
+  },
+  "unitSha256": "78a0d4238b93620f95cfec5509bd4b0526d069bd5b223589935cfe2cfc77dba2",
+  "initial": {
+    "file": "specs/Witnesses.antt",
+    "anchor": "ValidState Seed"
+  },
+  "operations": {
+    "spend": {
+      "operationId": "spend",
+      "units": [
+        "credits::witnesses::response"
+      ],
+      "decisions": {
+        "success": {
+          "file": "specs/Witnesses.antt",
+          "anchor": "Rule_spend Seed no_fields"
+        },
+        "empty": {
+          "file": "specs/Witnesses.antt",
+          "anchor": "Rule_spend (credits_at 0) no_fields"
+        }
+      }
+    }
+  }
+}

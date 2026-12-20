@@ -1,0 +1,3 @@
+from Prim.Native.Nat use ◌-◌
+from native.Bool use eqb, leb
+from std.Bool use cond

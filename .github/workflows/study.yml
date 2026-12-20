@@ -1,0 +1,91 @@
+name: Reviewed isolated SDK study
+on:
+  push:
+    branches: [ci/proven-studies]
+    paths: ['policy/assessments.json']
+permissions:
+  contents: read
+jobs:
+  registry:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-studies' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      trials: ${{ steps.select.outputs.trials }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require only externally assigned subject IDs
+        id: select
+        run: |
+          set -euo pipefail
+          doc=policy/assessments.json
+          base=$(jq -er '.source | select(test("^[a-f0-9]{40}$"))' "$doc")
+          git show -s --format=%P HEAD | tr ' ' '\n' | grep -Fx "$base"
+          test "$(git diff --name-status "$base" HEAD)" = "$(printf 'A\t%s' "$doc")"
+          ids=$(jq -cer 'select(.format=="proven.trials.v1")|.trials|keys|select(length>0 and length<=12 and all(.[];test("^[0-9a-f]{32}$")))' "$doc")
+          echo "trials=$ids" >> "$GITHUB_OUTPUT"
+  session:
+    needs: registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        trial: ${{ fromJSON(needs.registry.outputs.trials) }}
+    permissions:
+      contents: write
+      actions: read
+    env:
+      TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Authenticate independent build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/study/evidence
+          git ls-files -z | xargs -0 sha256sum >out/study/evidence/inputs.sha256
+          python3 -IB toolchain/trials/worker.py fetch
+      - name: Run reviewed commands in offline guests with a separate data transport
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/trials/worker.py run
+          sha256sum --strict --quiet -c out/study/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Preserve session inputs, process observations and original outputs
+        run: |
+          set -euo pipefail
+          mkdir -p out/study/evidence
+          cd out/study
+          df -B1 .
+          list="$PWD/members"
+          find evidence -type f -print0 >"$list"
+          if test -d state; then
+            find state -type f \
+              ! -path 'state/tmp/*' ! -path 'state/guest/cache/*' \
+              ! -path '*/home/.cache/bazel/*' ! -path '*/home/.cache/bazelisk/*' \
+              -print0 >>"$list"
+          fi
+          sort -zu "$list" | xargs -0 -r sha256sum >checksums.txt
+          printf 'checksums.txt\0' >>"$list"
+          tar --zstd -cf session.tar.zst --no-recursion --null -T "$list"
+          sha256sum session.tar.zst
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: trial-${{ matrix.trial }}-${{ github.run_attempt }}
+          path: out/study/session.tar.zst
+          if-no-files-found: error
+          compression-level: 0

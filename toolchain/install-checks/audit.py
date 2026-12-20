@@ -126,7 +126,8 @@ def authenticate(out, assets, receipt_pin, fixture_pin, record):
     release = package.identify(assets, out / "build.json", receipt_pin, signed)
     archive = release["archive"]["sha256"]
     source = release["source"]["revision"]
-    identity = read(out / "build.json", receipt_pin)["identity"]
+    build = read(out / "build.json", receipt_pin)
+    identity = build["identity"]
     require(
         release == read(out / "manifest.json", sha(assets / (release["package"] + ".manifest.json")))
         and sha(out / "sbom.json") == release["sbom"]["sha256"]
@@ -148,6 +149,7 @@ def authenticate(out, assets, receipt_pin, fixture_pin, record):
             "missing signed installation evidence",
         )
     entries = package.locks(release, out / "sdk.lock.json")
+    package.operator_binding(build, entries=entries)
     require(
         read(out / "installed-after.json")
         == read(out / "installed.json")

@@ -1,0 +1,17 @@
+#[test]
+fn response() {
+    for value in [0u32, 1, 98, 99] {
+        let a = Args_advance { r: Counter { value } };
+        match dispatch(initial(), Command::Call_advance(a)).effect {
+            Effect::Ran_advance(_, IncrementResult::ReturnedIncrement(v)) => {
+                assert!(v.value == value + 1);
+            }
+            _ => assert!(false),
+        }
+    }
+    let bad = Args_advance { r: Counter { value: 100 } };
+    match dispatch(initial(), Command::Call_advance(bad)).effect {
+        Effect::NoCall => (),
+        _ => assert!(false),
+    }
+}

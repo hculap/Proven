@@ -101,7 +101,7 @@ shell_snapshot = false
 command = "/sdk/bin/proven"
 args = ["mcp"]
 required = true
-startup_timeout_sec = 45
+startup_timeout_sec = 180
 tool_timeout_sec = 5400
 """
     return result
@@ -117,6 +117,8 @@ def direct(path):
 class Session:
     def __init__(self, client, work, public, private, effort, *, mcp=False):
         self.binary = direct(client)
+        helper = self.binary.with_name("codex-code-mode-host")
+        self.host = direct(helper) if helper.is_file() else None
         self.work = direct(work)
         self.public = direct(public)
         self.private = direct(private)
@@ -199,6 +201,8 @@ class Session:
             "--chdir",
             "/work",
         ]
+        if self.host:
+            args += ["--ro-bind", str(self.host), "/client/codex-code-mode-host"]
         if auth is None:
             args += ["--ro-bind", str(self.operator / "opaque"), "/operator/auth.json"]
         else:
@@ -242,6 +246,8 @@ class Session:
         if result != {"isolation": "pass", "cwd": "/work", "network": "denied"}:
             raise ValueError("permission mismatch")
         result.update(clientSha256=sha(self.binary), profileSha256=sha(self.settings))
+        if self.host:
+            result.update(hostSha256=sha(self.host))
         self.verified = result
         return result
 

@@ -182,7 +182,7 @@ verify_tree() {
     LC_ALL=C sort "$scratch/layout" >"$scratch/expected"
     disk_layout "$sdk" >"$scratch/actual" || refuse 'extracted tree metadata'
     cmp -s "$scratch/expected" "$scratch/actual" || refuse 'archive and extracted tree differ'
-    for file in sdk.lock.json bin/proven bin/bazel lib/upstream/rattle/build/rattle; do
+    for file in sdk.lock.json bin/proven bin/proven-prepare bin/bazel lib/upstream/rattle/build/rattle; do
         [[ -f $sdk/$file && ! -L $sdk/$file ]] || refuse "missing or indirect $file"
     done
     [[ $(hash_file "$lock") == "$(jq -er .sdkLockSha256 "$manifest")" ]] || refuse 'SDK inventory digest'
@@ -211,7 +211,7 @@ verify_tree() {
     cmp -s "$scratch/locked" "$scratch/expected" || refuse 'SDK inventory membership or links'
     awk -F '\t' '$1=="x" || $1=="f" {print $3 "  " $2}' "$scratch/inventory" >"$scratch/checksums"
     (cd -- "$sdk" && sha256sum --strict --quiet -c "$scratch/checksums") || refuse 'installed file digest'
-    [[ -x $sdk/bin/proven && -x $sdk/bin/bazel && -x $sdk/lib/upstream/rattle/build/rattle ]] ||
+    [[ -x $sdk/bin/proven && -x $sdk/bin/proven-prepare && -x $sdk/bin/bazel && -x $sdk/lib/upstream/rattle/build/rattle ]] ||
         refuse 'missing executable permission'
 }
 
@@ -338,7 +338,7 @@ main() {
     tar --zstd --extract --file "$archive" --directory "$scratch/candidate/sdk" --keep-old-files \
         --no-same-owner --same-permissions --no-acls --no-xattrs --no-selinux || refuse 'archive extraction'
     verify_tree "$scratch/candidate/sdk"
-    check_abi "$scratch/candidate/sdk/"{bin/proven,bin/bazel,lib/upstream/rattle/build/rattle}
+    check_abi "$scratch/candidate/sdk/"{bin/proven,bin/proven-prepare,bin/bazel,lib/upstream/rattle/build/rattle}
     printf '%s\n' "$(hash_file "$policy")" >"$scratch/candidate/policy.sha256"
     activate "$mode" "$prefix"
     printf '%s\n' "$prefix/current/bin/proven"

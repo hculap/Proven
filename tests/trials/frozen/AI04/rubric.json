@@ -1,0 +1,15 @@
+{
+  "operationId": "larger",
+  "propertyId": "LeastUpperBound",
+  "clause": "least",
+  "initialOpenGoals": [
+    "returns-then-x-y-clause-least",
+    "returns-clause-least"
+  ],
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "finalOpenGoals": [],
+  "fullProgram": true,
+  "verdict": "PROVED"
+}

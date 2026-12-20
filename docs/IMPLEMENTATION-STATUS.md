@@ -6,6 +6,49 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 04:38 UTC
+
+[Signed SDK update](https://github.com/hculap/Proven/actions/runs/50580357147) at bd940b5 matched both builds. First signed installation observations [50576479496](https://github.com/hculap/Proven/actions/runs/50576479496) still require independent purpose decisions and qualification. B15 50572647995, standalone 50571741984, preflight 50579051114 running. No trial started. Base M3 at 96f3351 remains the most recent complete native HTTP milestone.
+
+* 8a860f8 keeps fresh trial receipts separate from deterministic authority files. 52f3654 and 3447b1e guard earlier operations and imports. ae22cc0 requires write-denial evidence from every SDK operation. Run this against the next signed calibration after the matching isolation change.
+* Authenticate the second published SDK, stage independent scope decisions, verify initial and updated SDK on hosted clean machines, replay archived acceptance including branch rules. Complete the grant and subject checks before the independent tasks. Compose and validate the native and public decisions with separate outcomes.
+
+### 20 December 2026, 04:20 UTC
+
+Signed SDK 0.1.0 delivery confirmed by [50579043863](https://github.com/hculap/Proven/actions/runs/50579043863). Cross-checked the 22 control and measurement messages, 369 archived files and real check invocation at bc2446d. Isolated CLI/MCP rehearsal only. No assessed submission. The 0.1.1 [preflight](https://github.com/hculap/Proven/actions/runs/50579051114) is active on bd940b5. Existing CLI and B15 jobs 50571741984, 50572647995 continue.
+
+* New frozen study harness and [assignment rules](trials/experiment.md) at 9c8af4a, [general observer](operator/general.md) at a3e80c3, [language guide](sdk/USER-GUIDE.md) at d2220c1. Static audit of all four unmodified starters passed after the property-order fix. Preliminary review found a missing early predecessor guard for two additive projects. Integrate and exercise it before execution. Preserve independent final reviews.
+* [Candidate replay](../release/QUALIFICATION.md) source 264df13. Validate the first release once 50576479496 finishes, inspect and sign the updated candidate with external pins and purpose evidence, acquire successful reviewed B15, issue separate T13 freeze for review. Then launch the independent runs and compare both clean replays before the release decision. Native M3 remains at 96f3351.
+
+### 20 December 2026, 04:04 UTC
+
+[First signed candidate](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.0-r1) at 15bcc55 published with matching builds, pinned signature and independent receipt. The [sensitivity experiment](https://github.com/hculap/Proven/actions/runs/50574739263) at 73ef8e3 passed replay. Standalone CLI 50571741984, B15 50572647995, installed 50574739246 and signed workflow 50576479496 still need final assessment.
+
+* The unmeasured client calibration at ec0bbfd (50578010027) succeeded after recording a missing tool-host failure (50577653378). No T13, G7 or benchmark attempt yet. The four supplied apps at 85d6a44 have real development diagnostics and MIR. AI04 exposes only the two least-bound obligations, AI05 the intended equality witness. Briefs staged at 62444b2, authorization pending.
+* Candidate correction 2b6631d canonicalizes claim order, with duplicate refusal unchanged. Recheck real generated projections, review and package public language guide, update SDK semver, launch signed update after release preflight. Collect launch-purpose reviews, inspect T11–12 and acquire the independent B15 prerequisites. Freeze scopes, run agents, independently adjudicate and replay, then link and verify all gates. No gate upgrade from calibrations.
+
+### 20 December 2026, 03:44 UTC
+
+[MCP](https://github.com/hculap/Proven/actions/runs/50572592275) at ead050a and [installed operator](https://github.com/hculap/Proven/actions/runs/50575197787) at 398b8ff succeeded on their preflight snapshots. Native HTTP at 96f3351 remains the accepted M3 baseline. The first signed SDK candidate is under [review](https://github.com/hculap/Proven/actions/runs/50576479496) at 15bcc55. Qualification only. No signed acceptance or trial verdict yet.
+
+* External check acquisition fd9574a, T13 grant control f0690f0. Check B15 50572647995 and standalone CLI 50571741984, sensitivity 50574739263 and attention to installed timing 50574739246. Earlier installed run 50572374495 reached separate launch-purpose review. Evaluate all results and preserve failures.
+* Working on independent benchmark starters, authenticated published SDK import and metered client. Local diagnostics use a typed-only projection for QEMU under `out/input/study/diagnose`, without TCP dependencies. The full hosted application always requires independent verification and execution. QEMU coverage is incomplete.
+* Before a second tag, address developmental access to the state preservation input, review the candidate results, verify the new per-file registry notice mappings and update the CLI version and lock. Start measured sessions only after preconditions, policy, approvals and physical isolation. All three studies are unstarted.
+
+### 20 December 2026, 03:26 UTC
+
+Hosted rehearsal [50574872097](https://github.com/hculap/Proven/actions/runs/50574872097) at 3cfc7b4 succeeded using SDK from bcb6623. Observed all eight CLI and MCP exchanges through a fresh GitHub runner. The unmeasured calibration and the inert T13 scope tests leave all trials pending. M0–M3 is still the latest accepted base milestone.
+
+* Running B15 controller 50572647995, standalone 50571741984, sensitivity 50574739263, MCP 50572592275, SDK 50574739246 and operator 50575197787. See matrix for earlier failures and exact material locations.
+* Next bind hosted qualification to policy, reconcile refused attempts in both observers, build benchmark starters and run the review step for T13 admission. Freeze independent briefs, isolated projects, SDK, measurement policy and approvals before starting each applicable trial. Public signed installation and clean replay still required.
+
+### 20 December 2026, 02:54 UTC
+
+Base M0–M3 remains the last reviewed native milestone at 96f3351. M4 has a working external refusal. GitHub [ruleset 30019232](https://github.com/hculap/Proven/rules/30019232) requires the Actions check on main. [Inert self-approval](https://github.com/hculap/Proven/actions/runs/50572591868) rejected the commit before checkout and published failure. See the ledger for the preceding URL normalization failure and independent gate observations. No release decision yet.
+
+* Running [B15 qualification](https://github.com/hculap/Proven/actions/runs/50572647995) with subject `56e9dc3f4de69cd6395b61840df5b816b8b9e1e7`, external controller `b4fdb25247a99f35fa53a520228e08bef26dbf54`. Local admission, canonical check link and retained T01–02 tests passed. Standalone [CLI](https://github.com/hculap/Proven/actions/runs/50571741984), [negative controls](https://github.com/hculap/Proven/actions/runs/50571631514), [MCP](https://github.com/hculap/Proven/actions/runs/50572592275) and [unsigned installed SDK](https://github.com/hculap/Proven/actions/runs/50572374495) are calibration runs. Inspect each raw result and replay successes before promotion.
+* Next integrate the installed operator and authenticated distribution, T13 preapproval and independent measurement harness. Require pre-trial success and review at the actual frozen inputs. No T13, Voting or benchmark attempt has started. The recorded Claude Code demonstration exhausted the planned demonstration work. Do not spend again.
+
 ### 20 December 2026, 02:23 UTC
 
 [Unsigned split preflight](https://github.com/hculap/Proven/actions/runs/50568272083) completed its assembly and unpack stage. Checked public samples matched the complete installed tree. Both [client observations](observations/ag03-50568272083) demonstrate skill discovery and real use of the creation guide. One billed Claude Code call reported US$0.000654815 against the authorized US$1 total, with an invocation limit of US$0.50. The offline checks used no credentials. These demonstrations have no benchmark role.

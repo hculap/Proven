@@ -22,6 +22,38 @@ from common import (
 )
 
 
+def operator_binding(record, *, refs=None, entries=None):
+    """Reconcile the operator with the measured build, SDK inventory and component bill."""
+    steps = [s["name"] for s in record["steps"]]
+    required = ("compile-proven-prepare", "abi-proven-prepare", "seal", "compile-proven")
+    key = "bin/proven-prepare"
+    if (
+        record["mode"] == "preflight"
+        and "operatorSha256" not in record
+        and "operator" not in (refs or {})
+        and key not in (entries or {})
+        and not set(steps).intersection(required[:2])
+    ):
+        return  # Historical unsigned rehearsal before this component existed.
+    pin = checksum(record.get("operatorSha256"))
+    require(
+        tuple(step for step in steps if step in required) == required
+        and pin not in (record["cliSha256"], record["compilerSha256"]),
+        "unbound operator build",
+    )
+    if refs is not None:
+        require(
+            refs.get("operator", {}).get("hashes") == [{"alg": "SHA-256", "content": pin}],
+            "unbound operator bill",
+        )
+    if entries is not None:
+        row = entries.get(key, {})
+        require(
+            row == {"kind": "file", "executable": True, "sha256": pin} and row["executable"] is True,
+            "unbound operator installation",
+        )
+
+
 def metadata(assets, receipt, pin, signed):
     """Validate the independently acquired build record, manifest and SBOM only."""
     record = read(receipt, pin)
@@ -135,6 +167,7 @@ def metadata(assets, receipt, pin, signed):
     )
     for key, value in (("cli", record["cliSha256"]), ("rattle", compiler["compilerSha256"])):
         require(refs[key]["hashes"] == [{"alg": "SHA-256", "content": value}], "unbound SBOM identity")
+    operator_binding(record, refs=refs)
     return release
 
 
@@ -204,6 +237,10 @@ def install(args):
     )
     sdk = direct(installation / "sdk", True)
     shutil.copyfile(direct(sdk / "sdk.lock.json"), args.out / "sdk.lock.json")
+    operator_binding(
+        read(args.out / "build.json", args.receipt_sha256),
+        entries=read(args.out / "sdk.lock.json", release["sdkLockSha256"])["entries"],
+    )
     return sdk, release
 
 

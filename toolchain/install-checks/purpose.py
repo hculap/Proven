@@ -117,6 +117,7 @@ def verified(out, receipt_pin, bazel):
         "unrelated release",
     )
     entries = package.locks(manifest, out / "sdk.lock.json")
+    package.operator_binding(build, entries=entries)
     require(entries["bin/bazel"]["sha256"] == origin["bazelSha256"], "different installed Bazel")
     inventory = embedded(bazel, origin["bazelSha256"])
     sources = {name: source_bytes(source, name) for name in SOURCE_NAMES}
