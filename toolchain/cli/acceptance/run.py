@@ -2,6 +2,10 @@
 
 Run from out/build immediately after test and mutate on a sealed primary.
 Use python3 -IB <repo>/toolchain/cli/acceptance/run.py inventory <run-id>.
+For B15, use this invocation on the protected grant before strict reporting.
+python3 -IB <repo>/toolchain/cli/acceptance/run.py inventory-ci <run-id>
+The primary keeps all twelve roles. Only the diagnostic copies use the
+standalone schedule. The outer controller handles T01 and T02 separately.
 Preserve <private>/outside/<run-id> before moving the prepared grant.
 The raw archives include commands, separated streams, grants, snapshots,
 launch traces, independent verifier responses and the trusted input hashes.
@@ -39,6 +43,7 @@ from capture import (
     key,
     measured_tools,
     put,
+    qualification,
     read,
     require,
     save,
@@ -159,6 +164,7 @@ class Operator:
         self.parent_id = identifier(parent)
         self.project = identifier(project)
         self.parent, self.template, self.state, self.anchor = baseline(project, parent)
+        self.qualification = qualification(project, self.template, self.state, self.anchor)
         measured_tools(WORK / "evidence/guest-image.jsonl", self.template, {STRACE, ZSTD})
         self.outside = self.parent / "private/outside" / parent
         self.root = WORK / "qualify" / self.project / parent
@@ -183,6 +189,8 @@ class Operator:
             "controllerSha256": sha(WORK / "evidence/proven.sha256"),
             "trialReviewSha256": digest(review),
         }
+        if self.qualification is not None:
+            self.inputs["qualification"] = self.qualification
         require(
             read(Path(self.template["bundle"]) / key(self.template["rules"]))["profile"] == profile,
             "parent workflow profile does not match the grant",
@@ -262,7 +270,8 @@ class Operator:
         self.scores["T12"] = self.call("T12-verifier", w.verify)
         again = baseline(self.project, self.parent_id)
         require(
-            again == (self.parent, self.template, self.state, self.anchor),
+            again == (self.parent, self.template, self.state, self.anchor)
+            and qualification(self.project, *again[1:]) == self.qualification,
             "the primary review or evidence changed",
         )
         return not self.errors and all(self.scores.get(t) for t in ("T11", "T12"))

@@ -7,6 +7,7 @@ Optional --link and --generated refer to authentic prior build artifacts.
 from __future__ import annotations
 
 import argparse
+import copy
 import os
 import shutil
 import subprocess
@@ -114,6 +115,159 @@ class Observer(unittest.TestCase):
                 if role not in {"open", "unknown"}:
                     self.assertEqual(post, capture.snapshot(bundle / rules["baseline"]))
         self.assertEqual(original, capture.snapshot(ROOT, skip=("out",)))
+
+    def test_b15_private_projection(self):
+        """Real protected definitions and pilot control code, no product invocation."""
+        primary = self.scratch / "primary"
+        for name in capture.B15_INSPECT:
+            capture.copy(INPUT / name, primary / name)
+        before = capture.snapshot(primary)
+        rows, local = capture.inventory_rosters(primary)
+        self.assertEqual(len(rows), 12)
+        self.assertEqual([x["key"] for x in local], list(range(1001, 1009)))
+        self.assertEqual([x["id"] for x in local], [f"T{x:02}" for x in range(3, 11)])
+        op = SimpleNamespace(
+            root=self.scratch,
+            records=self.scratch / "observations",
+            parent_id="offline",
+            template={
+                "rules": capture.B15_RULES,
+                "bundle": str(primary),
+                "application": str(ROOT),
+                "bundleFiles": before,
+                "reviewed": capture.snapshot(ROOT, skip=("out",)),
+                "revision": "parser-control",
+            },
+            qualification={
+                "pilotRoles": local,
+                "pilotScope": "STANDALONE",
+                "externalRoles": ["T01", "T02", "T11", "T12"],
+            },
+        )
+        for role in ("normal", "open", "survived"):
+            p = pilots.Pilot(op, role, role, "example")
+            with self.subTest(role=role), p.fresh():
+                capture.check_pilot(p)
+                self.assertEqual(
+                    capture.read(p.bundle / capture.B15_TESTS), capture.read(primary / capture.LOCAL_TESTS)
+                )
+                self.assertEqual(capture.snapshot(primary), before)
+                p.diff["externalRoles"] = ["T11", "T12"]
+                with self.assertRaisesRegex(ValueError, "diagnostic scope"):
+                    capture.check_pilot(p)
+                p.diff["externalRoles"] = op.qualification["externalRoles"]
+        standalone = dict(op.template, rules=capture.LOCAL_RULES)
+        self.assertIsNone(capture.qualification("inventory", standalone, {}, {}))
+        with self.assertRaisesRegex(ValueError, "B15 grant"):
+            capture.qualification("inventory-ci", standalone, {}, {})
+        with self.assertRaisesRegex(ValueError, "wrong slot"):
+            capture.qualification("inventory", op.template, {}, {})
+        capture.check_pilot(SimpleNamespace())  # SI03 capture-only client
+        self.assertEqual(capture.snapshot(primary), before)
+        rows[10]["kind"] = "wire"
+        pilots.replace_json(primary / capture.B15_TESTS, {"cases": rows})
+        with self.assertRaisesRegex(ValueError, "protected test schedule"):
+            capture.inventory_rosters(primary)
+
+    def test_b15_parent_rows(self):
+        """Synthetic row parser controls. No sealed state, verdict or executable."""
+        rows, _ = capture.inventory_rosters(INPUT)
+        probes = capture.read(INPUT / "mutations/inventory.json")["cases"]
+        anchor = {
+            "inputsSha256": "inputs",
+            "files": {
+                "receipt": "file",
+                "evidence": "file",
+                "tests/counts/link/products/inventory": "counts",
+                "mutations/observations.json": "results",
+            },
+        }
+
+        def row(label, **detail):
+            return {
+                "id": label,
+                "runId": "parent",
+                "passed": True,
+                "complete": True,
+                "evidence": ["evidence"],
+                "inputSha256": "inputs",
+                "detail": detail,
+            }
+
+        tests = {f"T{i:02}": row(f"T{i:02}", executedSha256="prod") for i in (4, 5, 6, 7, 9)}
+        tests.update(
+            T03=row("T03", checkedSha256="prod"),
+            T08=row("T08", probeSha256="counts"),
+            T10=row("T10", baseline="prod", mutationsSha256="results"),
+        )
+        statuses = {
+            "M-UNCHANGED": "PASSED",
+            "M-EXACT": "KILLED",
+            "M-DEADLINE": "ERROR",
+            "M-BIND": "REJECTED",
+            "M-GUARD": "REJECTED",
+            "M-SYNTAX": "INVALID",
+        }
+        mutants = {p["id"]: row(p["id"], kind=p["kind"], status=statuses[p["id"]]) for p in probes}
+        mutants["M-UNCHANGED"]["detail"]["controlSha256"] = "prod"
+        goal = next(p["edit"]["goal"] for p in probes if p["id"] == "M-EXACT")
+        mutants["M-EXACT"]["detail"].update(
+            operationId="reserve", propertyId="V03", goal=goal["goal"], witness=goal["witness"]
+        )
+        state = {
+            "runId": "parent",
+            "proof": {"identity": "prod", "name": "inventory", "receipt": "receipt"},
+            "tests": tests,
+            "mutations": mutants,
+        }
+        capture.b15_rows(state, anchor, rows, probes)
+        # Test the distinction between the inventory-ci slot and the
+        # inventory application in the grant, state and private anchor.
+        pins = {k: capture.sha(INPUT / k) for k in capture.B15_INSPECT}
+        app = str(self.scratch / "operator/cli/inventory-ci/work/project")
+        plan = {
+            "bundle": str(INPUT),
+            "application": app,
+            "rules": capture.B15_RULES,
+            "bundleFiles": pins,
+            "reviewed": {"api.toml": "source"},
+            "revision": "rev",
+            "cliSha256": "cli",
+        }
+        source_id = capture.digest(
+            capture.compact(["inventory", "base", plan["reviewed"], pins, "rev", "cli"])
+        )
+        private_id = capture.digest(capture.compact([app, "inventory", "base", pins, "rev"]))
+        inputs = {"toolchain/cli": "cli", **{"authority/" + k: v for k, v in pins.items()}}
+        anchor.update(project="inventory", sourceId=source_id, privateId=private_id)
+        state.update(project="inventory", profile="base", sourceId=source_id, inputs=inputs)
+        scope = capture.qualification("inventory-ci", plan, state, anchor)
+        self.assertEqual(scope["parentScope"], "B15")
+        self.assertEqual(scope["externalRoles"], ["T01", "T02", "T11", "T12"])
+        self.assertEqual(scope["project"], "inventory")
+        self.assertEqual(scope["controllerInputs"], pins)
+        with self.assertRaisesRegex(ValueError, "different B15 application"):
+            capture.qualification("inventory-ci", plan, state, dict(anchor, privateId="other"))
+        with self.assertRaisesRegex(ValueError, "different B15 application"):
+            capture.qualification("inventory-ci", plan, dict(state, project="inventory-ci"), anchor)
+        altered = inputs | {"authority/" + capture.B15_TESTS: "different"}
+        with self.assertRaisesRegex(ValueError, "input closure"):
+            capture.qualification("inventory-ci", plan, dict(state, inputs=altered), anchor)
+        for alter, reason in [
+            (lambda s: s["tests"].pop("T04"), "local test"),
+            (lambda s: s["tests"].update(T11=row("T11")), "recursive"),
+            (lambda s: s["tests"]["T05"].update(runId="foreign"), "unbound"),
+            (lambda s: s["tests"]["T08"]["detail"].update(probeSha256="prod"), "instrumentation"),
+            (lambda s: s["tests"]["T09"].update(evidence=["missing"]), "unbound"),
+            (lambda s: s["mutations"].pop("M-SYNTAX"), "mutation roster"),
+            (lambda s: s["mutations"]["M-EXACT"]["detail"].update(status="INVALID"), "classification"),
+            (lambda s: s["mutations"]["M-EXACT"]["detail"].update(witness={}), "witness"),
+            (lambda s: s["mutations"]["M-UNCHANGED"]["detail"].update(controlSha256="counts"), "unchanged"),
+        ]:
+            changed = copy.deepcopy(state)
+            alter(changed)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                capture.b15_rows(changed, anchor, rows, probes)
 
     def test_archive(self):
         source = self.scratch / "logs"

@@ -28,6 +28,20 @@ VALIDATOR = WORK / "validator/bin/python"
 BASE_ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
 PILOTS = "3d99b97a63312e99c0b1735e2485fba9cc23d5c8877e132225dbfa17798dc256"
 REVIEW = REPO / "docs/reviews/cli-pilots.md"
+B15_SLOT = "inventory-ci"
+B15_RULES = "reviews/inventory-ci.json"
+B15_TESTS = "checks/inventory-ci.json"
+LOCAL_RULES = "reviews/inventory.json"
+LOCAL_TESTS = "checks/inventory.json"
+B15_INSPECT = (B15_RULES, B15_TESTS, LOCAL_RULES, LOCAL_TESTS, "mutations/inventory.json")
+MUTATION_RESULTS = {
+    "UNCHANGED": "PASSED",
+    "SEMANTIC": "KILLED",
+    "SYNTAX": "INVALID",
+    "BINDING": "REJECTED",
+    "GUARD": "REJECTED",
+    "INFRASTRUCTURE": "ERROR",
+}
 
 
 def require(ok, why):
@@ -176,6 +190,159 @@ def issued(root):
     return plan
 
 
+def inventory_rosters(bundle):
+    """Compare the two protected schedules before issuing private diagnostic grants."""
+    rules, local = read(bundle / B15_RULES), read(bundle / LOCAL_RULES)
+    kinds = ("outside", "outside", "unit", *("wire",) * 6, "mutation", "outside", "outside")
+    schedule = [{"id": f"T{n:02}", "kind": kind, "key": n} for n, kind in enumerate(kinds, 1)]
+    projected = [
+        dict(row, key=n) for n, row in enumerate((r for r in schedule if r["kind"] != "outside"), 1001)
+    ]
+    require(
+        rules["project"] == rules["publication"] == "inventory"
+        and rules["profile"] == "base"
+        and rules["baseline"] == "examples/inventory"
+        and rules["mutations"] == "mutations/inventory.json"
+        and local["b15"] is False
+        and local["tests"] == LOCAL_TESTS
+        and local["required"] == [r["key"] for r in projected]
+        and compact(rules) == compact(local | {"b15": True, "required": [], "tests": B15_TESTS}),
+        "different B15 and standalone application policies",
+    )
+    for path, rows in ((B15_TESTS, schedule), (LOCAL_TESTS, projected)):
+        require(compact(read(bundle / path)) == compact({"cases": rows}), "wrong protected test schedule")
+    return schedule, projected
+
+
+def b15_rows(state, anchor, roster, probes):
+    """The pre-report parent must cover all local roles on its own publication."""
+    tests, mutations = state["tests"], state["mutations"]
+    wanted = {row["id"] for row in roster if row["kind"] != "outside"}
+    require(set(tests) == wanted, "missing local test or recursive outside record")
+    require(
+        len(probes) == len(mutations)
+        and {case["id"] for case in probes} == mutations.keys()
+        and {case["kind"] for case in probes} == MUTATION_RESULTS.keys(),
+        "incomplete B15 mutation roster",
+    )
+    for group in (tests, mutations):
+        for label, row in group.items():
+            logs = row["evidence"]
+            require(
+                row["id"] == label
+                and row["runId"] == state["runId"]
+                and row["inputSha256"] == anchor["inputsSha256"]
+                and row["passed"] is True
+                and row["complete"] is True
+                and isinstance(logs, list)
+                and logs
+                and len(logs) == len(set(logs))
+                and all(key(path) in anchor["files"] for path in logs),
+                f"unbound B15 record {label}",
+            )
+    proof = state["proof"]
+    elf = proof["identity"]
+    program = key(proof["name"])
+    counted = anchor["files"][f"tests/counts/link/products/{program}"]
+    results = anchor["files"]["mutations/observations.json"]
+    require(
+        proof["receipt"] in anchor["files"]
+        and program == "inventory"
+        and tests["T03"]["detail"]["checkedSha256"] == elf
+        and all(
+            tests[label]["detail"]["executedSha256"] == elf for label in ("T04", "T05", "T06", "T07", "T09")
+        )
+        and counted != elf
+        and tests["T08"]["detail"]["probeSha256"] == counted
+        and tests["T10"]["detail"]["mutationsSha256"] == results
+        and tests["T10"]["detail"]["baseline"] == elf,
+        "wrong B15 publication, instrumentation or trial observation",
+    )
+    for item in probes:
+        detail = mutations[item["id"]]["detail"]
+        kind = item["kind"]
+        require(
+            detail["kind"] == kind and detail["status"] == MUTATION_RESULTS[kind],
+            "wrong B15 mutation classification",
+        )
+        if kind == "UNCHANGED":
+            require(detail["controlSha256"] == elf, "different unchanged publication")
+        if kind == "SEMANTIC":
+            edit = item["edit"]
+            goal = edit["goal"]
+            require(
+                detail["goal"] == goal["goal"]
+                and detail["operationId"] == edit["operationId"]
+                and detail["propertyId"] == edit["propertyId"]
+                and compact(detail["witness"]) == compact(goal["witness"]),
+                "wrong B15 mutation goal or witness",
+            )
+
+
+def qualification(slot, plan, state, anchor):
+    """Keep the original protected slot separate from its bounded subtrials."""
+    bundle = Path(plan["bundle"])
+    if slot != B15_SLOT:
+        require(read(bundle / key(plan["rules"]))["b15"] is False, "wrong slot for a protected grant")
+        return None
+    require(plan["rules"] == B15_RULES, "protected qualification needs a B15 grant")
+    schedule, projected = inventory_rosters(bundle)
+    project = "inventory"
+    closure = [project, "base", plan["reviewed"], plan["bundleFiles"], plan["revision"], plan["cliSha256"]]
+    private = [plan["application"], project, "base", plan["bundleFiles"], plan["revision"]]
+    require(
+        state["profile"] == "base"
+        and state["project"] == anchor["project"] == project
+        and state["sourceId"] == anchor["sourceId"] == digest(compact(closure))
+        and anchor["privateId"] == digest(compact(private))
+        and state["inputs"]["toolchain/cli"] == plan["cliSha256"],
+        "different B15 application, grant or authority",
+    )
+    pins = {}
+    for name in B15_INSPECT:
+        pins[name] = sha(bundle / name)
+        require(
+            pins[name] == plan["bundleFiles"][name] == state["inputs"]["authority/" + name],
+            "B15 review outside the accepted input closure",
+        )
+    b15_rows(state, anchor, schedule, read(bundle / "mutations/inventory.json")["cases"])
+    return {
+        "slot": slot,
+        "project": project,
+        "parentScope": "B15",
+        "sourceId": state["sourceId"],
+        "controllerInputs": pins,
+        "primary": schedule,
+        "externalRoles": [c["id"] for c in schedule if c["kind"] == "outside"],
+        "pilotScope": "STANDALONE",
+        "pilotRoles": projected,
+    }
+
+
+def check_pilot(profile):
+    """Verify the actual private projection before observing each command."""
+    # SI03 reuses the process observer with its own authority and no
+    # qualification operator. Only T11/T12 pilots carry a parent here.
+    if not hasattr(profile, "op"):
+        return
+    scope = profile.op.qualification
+    if scope is None:
+        return
+    pilot = profile.bundle
+    source = Path(profile.op.template["bundle"])
+    rules = read(source / LOCAL_RULES) | {"tests": B15_TESTS}
+    require(
+        pilot != source
+        and profile.plan["rules"] == B15_RULES
+        and compact(read(pilot / B15_RULES)) == compact(rules)
+        and compact(read(pilot / B15_TESTS)) == compact({"cases": scope["pilotRoles"]})
+        and profile.diff["scope"] == scope["pilotScope"]
+        and profile.diff["externalRoles"] == scope["externalRoles"]
+        and profile.diff["parent"] == profile.op.parent_id,
+        "recursive or unrelated B15 diagnostic scope",
+    )
+
+
 def baseline(project, run_id):
     require(
         Path.cwd() == WORK
@@ -205,12 +372,19 @@ def baseline(project, run_id):
         REPO / "docs/reviews/cli-pilots.md",
         REPO / "schemas/report-v1.json",
     ]
+    if project == B15_SLOT:
+        paths.extend(REPO / "toolchain/cli/inputs" / name for name in B15_INSPECT)
     for path in paths:
         require(
             pinned.get(path.relative_to(REPO).as_posix()) == sha(path), f"unmeasured acceptance input {path}"
         )
     root = WORK / "cli" / identifier(project)
     plan = issued(root)
+    if project == B15_SLOT:
+        require(
+            all(plan["bundleFiles"][k] == pinned["toolchain/cli/inputs/" + k] for k in B15_INSPECT),
+            "B15 roster differs from the measured checkout",
+        )
     name = identifier(run_id)
     live = root / "work/project/out" / name
     anchor = read(root / "private/records" / (name + ".json"))
@@ -348,6 +522,7 @@ def live(process, app, run, expected):
 
 def invoke(profile, cmd, raw, *, stage=None, trace=False, server=None):
     """Capture original streams on disk before decoding or evaluating them."""
+    check_pilot(profile)
     raw.mkdir(parents=True)
     record, env = capture_argv(
         cmd["argv"], cmd["cwd"], cmd["envRunId"], profile.authority, profile.authority_sha
