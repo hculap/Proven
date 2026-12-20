@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 05:48 UTC
+
+**R2 passed distribution replay and failed G7.** Candidate 0.1.2 is e51b9bad7c6cacba276429e62f3adff4c116e736. Fixed framework binding and name isolation on neutral controls, including negative zero for signed path captures. Never rerun or help a measured cell. Preserve the failed Voting submission and all 30 R2 observations separately.
+
+* Q2 runs 50582746375 and 50582746382 remain live. Q3 runs 50587614219 (protected controller 6c1a0578), 50587614119 (standalone) and 50587614176 (distribution). Recheck the archived results before starting T13. The next publication requires a reviewed preflight, external plan and fresh protected tag. Repeat cold observations, purpose review, cross-check and a new independent Voting trial before awarding any G7 credit.
+* Benchmark through offset 22 inclusive of the first 22 cells. Continue at zero-based offset 22 after control cd3f8552db4f0825d83fcd66ded9f23d92f29fbd. Collect sealed static and execution judgments and independent replays. Preserve unsatisfied controls. Next integrate the release decision, obtain pre-start extension approval on a passing baseline and run T13/T14.
+* Latest successful R2 distribution replay 50585626697. Prior base M3 and sensitivity results stand at their own revisions. No release outcome has been granted.
+
 ### 20 December 2026, 05:23 UTC
 
 **Acceptance still open.** Protected inventory run 50572647995 failed independent controls on the previous sources. Raw archives show both the Bazel trailer and accelerated process trace cases. Replacement 50582746375 and standalone 50582746382 at 073e25d are active. No T13 agent until authenticated B15 pass, exact scope and new approvals. Native transport still selected.
