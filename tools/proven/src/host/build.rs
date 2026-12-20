@@ -373,13 +373,27 @@ pub struct Driver<'a> {
 // A caller deadline can expire while the engine is sealing its own timeout.
 // The interface owns the rejection, but the child may already have a log.
 fn deadline_log(root: &Path, job: &str, log: &Path, issues: &mut [Diagnostic]) {
+    use std::io::{BufReader, Read};
     let Some(name) = log.to_str() else { return };
     let relative = format!("{job}/link/{name}");
-    if checked_file(root, &relative).is_ok() {
-        for issue in issues {
-            if issue.code == "TIMEOUT" && issue.log_ref.is_none() {
-                issue.log_ref = Some(relative.clone());
-            }
+    let Ok(path) = checked_file(root, &relative) else {
+        return;
+    };
+    let Ok(file) = fs::File::open(path) else {
+        return;
+    };
+    // The launcher opens the log before any bytes arrive. An interrupted
+    // command can leave that file empty. Keep the inline diagnostic then.
+    let recorded = BufReader::new(file)
+        .bytes()
+        .map_while(Result::ok)
+        .any(|byte| !byte.is_ascii_whitespace() && byte != 0x0b);
+    if !recorded {
+        return;
+    }
+    for issue in issues {
+        if issue.code == "TIMEOUT" && issue.log_ref.is_none() {
+            issue.log_ref = Some(relative.clone());
         }
     }
 }
@@ -946,6 +960,8 @@ mod tests {
         fresh(&root).unwrap();
         let dir = mkdirs(&root, "build/link").unwrap();
         write(&dir, "graph.log", b"interrupted").unwrap();
+        write(&dir, "empty.log", b"").unwrap();
+        write(&dir, "blank.log", b"\n \x0b\t\r").unwrap();
         std::os::unix::fs::symlink("graph.log", dir.join("alias.log")).unwrap();
         let mut errors = [
             Diagnostic::error(6, "interface", "TIMEOUT", "timeout", "inspect"),
@@ -953,6 +969,8 @@ mod tests {
         ];
         for name in [
             "missing.log",
+            "empty.log",
+            "blank.log",
             "../link/graph.log",
             "/graph.log",
             "alias.log",
