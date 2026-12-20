@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M4 verified on the base, M5 and expanded scope in progress
+## 20 December 2026 · M0–M4 verified on R6, R7 checks and M5 outstanding
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 20 December 2026, 14:57 UTC
+
+[Independent G7 review](reviews/r6/general.md) confirmed the [Voting session and replay](evidence/voting-r6/README.md) at b2647b4. Both jobs of 50633371064 matched the actual trial sources and returned the same ELF. The same review identified two general-v1 defects outside that trial. R6 is superseded for final selection. The most recent verified base remains 33b8dca on 50617985259. Runs [50628242810](https://github.com/hculap/Proven/actions/runs/50628242810) and [50628268612](https://github.com/hculap/Proven/actions/runs/50628268612) at e622f4cd are still in flight. Authenticate and preserve their logs. Neither is the new base. The [acceptance review](reviews/r6/acceptance.md) records real controls still needed before the decision operator can issue anything.
+
+Corrected the capture-order audit at c50d74e. The red then green reproducer and safe deadline-log link at b44c5c9 are under out/input/ci/paths7. SDK 0.1.6 version reserved at feb381a. The [technical recommendation on field names](reviews/r6/MEMBER-NAMES.md) needs the independent owner decision. Finish the separate path-order native exercise, freeze the corrected sources, re-establish SI03 and publish and authenticate the signed candidate. Repeat all product-dependent checks under that candidate including B15, G7 and the full G8 series. The [matrix](REQUIREMENTS-MATRIX.md) reopens those rows. T13 remains unstarted. Issue the policy proposal only after fresh qualification, then obtain the three reviews and allow one session. Acquire an independent T14 checkout of the same source and replay the recorded extension without another model. No release authorization yet.
 
 ### 20 December 2026, 14:24 UTC
 

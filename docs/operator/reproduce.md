@@ -1,5 +1,7 @@
 # Reproducing the native candidate
 
+> Historical rehearsal for R6. The [independent review](../reviews/r6/general.md) supersedes this candidate for release selection. No T13 or T14 authorization was issued for it.
+
 Use the [signed installation procedure](../evidence/sdk-r6/README.md) for a new application, the [Inventory walkthrough](../INVENTORY.md) for the service and the [Rattle bootstrap procedure](../../toolchain/README.md) to rebuild the compiler. This page covers the separate protected qualification and clean reproduction required by [T14](../../Proven-PRD.md#151-mutations-and-sensitivity-of-the-checks). It grants no permissions or results.
 
 ## Start in a second checkout
