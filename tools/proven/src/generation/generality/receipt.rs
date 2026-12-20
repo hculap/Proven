@@ -200,7 +200,17 @@ impl Row<'_> {
     }
 }
 
-pub(super) fn emit(project: &Project, parts: &mut Parts) {
+pub(super) fn emit(project: &Project, parts: &mut Parts, changes: bool) {
+    let extra = if changes {
+        "\n  pub extensions : G7Changes s"
+    } else {
+        ""
+    };
+    let proofs = if changes {
+        " extensions = g7-changes s;"
+    } else {
+        ""
+    };
     let out = &mut parts.spec;
     let inv = &project.registry.invariant;
     effect(project, out);
@@ -226,7 +236,7 @@ pub(super) fn emit(project: &Project, parts: &mut Parts) {
     writeln!(out,r#"
 pub record G7Receipt (s : G7State) (m : G.Bytes) (p : G.Segments)
     (c : ProvenInput) (o : ProvenStep) : Type 0 where
-  pub instance : G7Instance s
+  pub instance : G7Instance s{extra}
   pub selected : D.Scan g7-slot (g7-scan-0 m p) (G.select D.plan m p) (G.allow D.plan p)
   pub exact : g7-return s o (g7-meaning s m p c)
   pub follows : G.Step g7-app (g7-spec s) D.keys s (g7-command m p c) (g7-meaning s m p c)
@@ -244,7 +254,7 @@ g7-certified s m p c o v ok found applied =
     let exact = subst (λ pick. g7-return s o (g7-from s m p c pick)) scan.selection h in
     let rule = certificate.composition.refines-step s ok (g7-command m p c) in
     record {{
-      instance = certificate; selected = selected; exact = exact; follows = rule;
+      instance = certificate;{proofs} selected = selected; exact = exact; follows = rule;
       safe = g7-back {inv} exact.1.0
         (certificate.composition.preserves-step s ok (g7-command m p c) (g7-meaning s m p c) rule);
     }}"#).unwrap();

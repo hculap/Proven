@@ -4,6 +4,7 @@ mod capture;
 mod declare;
 mod dispatch;
 mod general;
+mod historical;
 mod inputs;
 mod local;
 mod model;
@@ -34,18 +35,12 @@ pub(super) struct Prior<'a> {
     pub(super) typed: &'a str,
 }
 
-pub(super) fn generate(
-    project: &Project,
-    typed: &str,
-    trace: bool,
-    prior: &[Prior<'_>],
-) -> Checks<Parts> {
+fn definitions(project: &Project) -> Checks<Parts> {
     let mut parts = Parts {
         spec_prefix: "pub mod Generality\npub mod G7Declaration\n".into(),
         ..Parts::default()
     };
     let declaration = declare::emit(project)?;
-    let declaration_hash = digest(declaration.as_bytes());
     parts
         .files
         .insert("specs/G7Declaration.antt".into(), declaration);
@@ -57,9 +52,22 @@ pub(super) fn generate(
     capture::emit(project, &mut parts);
     inputs::emit(project, &mut parts);
     local::emit(project, &mut parts)?;
-    initial(project, &mut parts);
+    Ok(parts)
+}
+
+pub(super) fn generate(
+    project: &Project,
+    typed: &str,
+    trace: bool,
+    prior: &[Prior<'_>],
+) -> Checks<Parts> {
+    let mut parts = definitions(project)?;
+    let declaration_hash = digest(parts.files["specs/G7Declaration.antt"].as_bytes());
+    let predecessors = historical::emit(project, prior, &mut parts, trace)?;
+    let changes = !predecessors.is_empty();
+    initial(project, &mut parts, changes);
     dispatch::emit(project, &mut parts, trace);
-    receipt::emit(project, &mut parts);
+    receipt::emit(project, &mut parts, changes);
     dispatch::entry(project, &mut parts, trace);
     let links=model::Row::all(project).enumerate().map(|(index,row)|{
         let id=row.id;
@@ -86,28 +94,39 @@ pub(super) fn generate(
         }
         data
     }).collect::<Vec<_>>();
-    let predecessors=prior.iter().map(|p|json!({
-        "typed":digest(p.typed.as_bytes()),
-        "operations":p.project.ir().operations.iter().map(|o|o.operation_id.as_str()).collect::<Vec<_>>(),
-    })).collect::<Vec<_>>();
+    let mut shared = vec!["U01", "U02", "U03"];
+    if changes {
+        shared.push("U04")
+    }
     parts.bindings = json!({
         "declaration":declaration_hash, "typed":digest(typed.as_bytes()), "trace":trace,
         "predecessors":predecessors,"operations":links,
         "entry":"proven_initial","selection":"proven_select","dispatch":"proven_dispatch",
-        "coverage":"g7-instantiated","shared":["U01","U02","U03"],
+        "coverage":"g7-instantiated","shared":shared,
     });
     Ok(parts)
 }
 
-fn initial(project: &Project, parts: &mut Parts) {
+fn initial(project: &Project, parts: &mut Parts, changes: bool) {
+    let extension = if changes {
+        "\n    ensures extensions { specs.G7Changes result }"
+    } else {
+        ""
+    };
     let state = project.ir().state.as_deref().unwrap_or("EmptyState");
     let inv = &project.registry.invariant;
-    writeln!(parts.rt,"\n#[total]\npub fn proven_initial() -> {state}\n    ensures valid {{ specs.{inv} result }}\n    ensures instance {{ specs.G7Instance result }}\n{{\n    initial()\n}}").unwrap();
+    writeln!(parts.rt,"\n#[total]\npub fn proven_initial() -> {state}\n    ensures valid {{ specs.{inv} result }}\n    ensures instance {{ specs.G7Instance result }}{extension}\n{{\n    initial()\n}}").unwrap();
     parts.proofs.push_str(r#"
 pub proven_initial-returns-clause-instance {𝓁} : needs.proven_initial-returns-clause-instance-goal {𝓁}
 proven_initial-returns-clause-instance known =
     specs.g7-instantiated _ known.initial.ensures.valid
 "#);
+    if changes {
+        parts.proofs.push_str(r#"
+pub proven_initial-returns-clause-extensions {𝓁} : needs.proven_initial-returns-clause-extensions-goal {𝓁}
+proven_initial-returns-clause-extensions known = specs.g7-changes _
+"#);
+    }
 }
 
 fn bytes(s: &str) -> String {
@@ -143,7 +162,16 @@ mod tests {
         let base = path("PROVEN_G7_OUTPUT");
         fs::create_dir(&base).unwrap();
         if env::var_os("PROVEN_G7_NATIVE").is_some() {
-            let tree = project.server(super::super::Variant::Production).unwrap();
+            let paths = env::var_os("PROVEN_G7_PRIOR")
+                .map(|v| env::split_paths(&v).collect::<Vec<_>>())
+                .unwrap_or_default();
+            let priors = paths
+                .iter()
+                .map(|p| Project::load(p, p).unwrap())
+                .collect::<Vec<_>>();
+            let tree = project
+                .extending(super::super::Variant::Production, &priors)
+                .unwrap();
             tree.write(&base).unwrap();
             return;
         }
