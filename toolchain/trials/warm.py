@@ -228,6 +228,7 @@ def check_preparation(out, result, bound):
     link = out / "link"
     summary = decode((link / "development.json").read_bytes())
     observed = decode((out / "calls/1/client.metrics.json").read_bytes())
+    cost = decode((out / "calls/1/cost.json").read_bytes())
     require(
         doc["result"] == "CHECKED"
         and doc["freshness"] == "CURRENT"
@@ -242,6 +243,8 @@ def check_preparation(out, result, bound):
         observed["timeout"] is False
         and type(observed["exit"]) is int and observed["exit"] == 0
         and type(observed["elapsedNs"]) is type(doc["elapsedMs"]) is int
+        and type(cost["elapsedNs"]) is int
+        and observed["elapsedNs"] <= cost["elapsedNs"]
         and 0 < doc["elapsedMs"] * 1_000_000 <= observed["elapsedNs"] <= bound * 10**9,
         "starter exceeded its command window",
     )
@@ -262,7 +265,13 @@ def check_preparation(out, result, bound):
             "inconsistent starter compiler attempt",
         )
         elapsed += metrics["elapsedSeconds"]
-    require(elapsed * 10**9 <= observed["elapsedNs"], "inconsistent preparation clocks")
+    # The CLI floors elapsed milliseconds. Both sequential compiler calls
+    # must fit inside the CLI clock, even when the operator waited longer.
+    require(
+        elapsed * 10**9 <= observed["elapsedNs"]
+        and elapsed * 1000 < doc["elapsedMs"] + 1,
+        "inconsistent preparation clocks",
+    )
 
 
 def prepare(config, sdk, base, dispatch):
