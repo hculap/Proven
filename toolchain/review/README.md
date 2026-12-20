@@ -1,5 +1,9 @@
 # Specification comparison for SI01 and SI03
 
+For the R4 generation changes use the [framework supplement](FRAMEWORK.md)
+with the historical inputs below. It retains the original pins and requires
+an additional digest from an independent operator.
+
 [The owner reviewed the intent](../../docs/reviews/owner-decisions.md#expanded-operation-intent)
 at `5a6e00d2efa708ff7462b4469e13e8ed6258f393`. [The independent
 technical review](../../docs/reviews/intent-technical.md) describes the

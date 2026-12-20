@@ -359,7 +359,7 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
             [*capture.observer_argv(trace, "trial"), executable, "-IB", "-c", program],
             env=capture.BASE_ENV, stdin=subprocess.DEVNULL, check=True, timeout=60,
         )
-        count, launches = capture.observe(trace, [], launcher=executable)
+        count, launches = capture.observe(trace, [], launcher=executable, stage="trial")
         self.assertEqual(count, 32)
         self.assertEqual(sum(r["path"] == "/usr/bin/true" for r in launches), 16)
         self.assertEqual(trace.read_text().count("ENOENT"), 16)
@@ -369,7 +369,38 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
         with trace.open("a") as out:
             out.write("777 ???( <detached ...>\n")
         with self.assertRaises(ValueError):
-            capture.observe(trace, [], launcher=executable)
+            capture.observe(trace, [], launcher=executable, stage="trial")
+
+    def test_require_corroborated_thread_death(self):
+        trace = self.scratch / "worker.trace"
+        starter = '41 execve("/usr/bin/true", [], NULL) = 0\n'
+        flags = "CLONE_VM|CLONE_SIGHAND|CLONE_THREAD"
+        creation = f"41 clone3({{flags={flags}, exit_signal=0}}, 88) = 78\n"
+        end = "78 ???( <detached ...>\n"
+        begin = f"41 clone(child_stack=NULL, flags={flags} <unfinished ...>\n"
+        resume = "41 <... clone resumed>) = 78\n"
+        for sample in [creation + end, begin + end + resume]:
+            trace.write_text(starter + sample)
+            for stage in (None, "preflight", "report", "test"):
+                with self.assertRaises(ValueError):
+                    capture.observe(trace, [], launcher="/usr/bin/true", stage=stage)
+            count, launches = capture.observe(trace, [], launcher="/usr/bin/true", stage="trial")
+            self.assertEqual((count, len(launches)), (0, 1))
+        for sample in (
+            end + creation,
+            creation + end + "78 clone(child_stack=NULL, flags=0) = 42\n",
+            creation + end + end,
+            creation.replace("THREAD", "PARENT") + end,
+            creation.replace("= 78", "= -1 ENOENT") + end,
+            creation + end.replace("78", "77"),
+            creation + '78 execve("/bin/x", [], NULL) = 0\n' + end,
+            creation + '78 execve("/bin/x", [] <unfinished ...>\n' + end,
+            begin + end + resume.replace("clone", "execve"),
+            begin + end,
+        ):
+            trace.write_text(starter + sample)
+            with self.subTest(sample=sample), self.assertRaises(ValueError):
+                capture.observe(trace, [], launcher="/usr/bin/true", stage="trial")
 
     def test_real_process_trace(self):
         executable = "/usr/bin/python3"

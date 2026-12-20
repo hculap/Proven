@@ -589,3 +589,43 @@ fn observed_witness_failures() {
         assert!(rejection::with_witnesses(primary, another).is_err());
     }
 }
+
+#[test]
+#[ignore = "requires authenticated assessment fixture, see docs/operator/diagnostics.md"]
+fn validation_only_capture() {
+    let dir = Path::new(
+        "../../out/input/study/ai06-validation/state/guest/credits-api/out/p-b83e1863c3353172113c596c86c54461",
+    );
+    let inputs: Inputs =
+        serde_json::from_slice(&fs::read(dir.join("build/link/inputs.json")).unwrap()).unwrap();
+    let tmp = Scratch::new();
+    let build = Build {
+        workspace: &dir.join("generated"),
+        ..fixture(&tmp, &inputs)
+    };
+    let sites = inputs["app"]
+        .iter()
+        .map(|(p, sha)| (format!("app/{p}"), sha.clone()))
+        .collect();
+    let log = fs::read_to_string(dir.join("build/link/program/launch.log")).unwrap();
+    let raw = &log[log.find("\nerror: ").unwrap() + 1
+        ..log.find("\nfound 3 errors\n").unwrap() + "\nfound 3 errors\n".len()];
+    let diagnostics = rejection::parse(&build, raw, &sites, false, true).unwrap();
+    assert_eq!(diagnostics.len(), 3);
+    for error in diagnostics {
+        assert_eq!(error.kind, DevKind::OpenGoal);
+        assert!(error.function.unwrap().starts_with("witnesses-"));
+        assert!(!error.goals.is_empty());
+    }
+    assert!(rejection::parse(&build, raw, &sites, true, true).is_err());
+    assert!(
+        rejection::parse(
+            &build,
+            &raw.replace("found 3", "found 2"),
+            &sites,
+            false,
+            true
+        )
+        .is_err()
+    );
+}

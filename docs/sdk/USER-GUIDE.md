@@ -535,6 +535,10 @@ The SDK places these tests in the `witnesses` module with the application names 
 
 For an independently reviewed project, put an explicit `assert!`, `assert_eq!` or `assert_ne!` inside each registered test. Helpers can construct inputs or run a sequence. Check the returned values or state transitions in the test itself so each named test can be linked to a specific decision during review.
 
+AnTT verifies the native tests too. Helper functions are checked for every input allowed by their own signatures. Their callers may only rely on the stated postconditions. A valid initial state at a call site alone cannot establish that an arbitrary state parameter satisfies the invariant inside a helper. Check the preconditions of every dispatch and the facts available about its returned state. Preserve the approved invariant.
+
+An unfiltered `proven check` checks the application first. When that passes, the SDK also requests the upstream test trial. Look for `validationAttempts` in the development record and use the exact `witnesses-` goal prefix to isolate a test. Both trials are diagnostic. A successful strict proof still requires the complete program and test theorems. A failed build that wrote a temporary executable has no usable publication.
+
 `Effect::Ran_tune` records both the input and result, including a refusal. A typed input that fails the generated argument predicate instead returns `Effect::NoCall`, the original state and `commit = false`. Inputs that cannot even be decoded into typed arguments stop earlier. A transition sets `commit = true` exactly when it returns the success constructor. Test reads, refusals and invalid inputs for absence of unintended effects.
 
 ### Exercise the reviewed panel over HTTP

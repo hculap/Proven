@@ -1,10 +1,69 @@
 # Hosted replay of a signed SDK candidate
 
 Use this procedure after the [candidate workflow](RELEASE.md) finishes.
-It runs the tagged collector and reviewer on a clean hosted machine.
+An ordinary replay runs the tagged collector and reviewer on a clean
+hosted machine. The separate timing path below keeps the tagged
+collector and requires a separately reviewed controller to combine the
+two sets of evidence.
 The [workflow](../.github/workflows/sdk-qualification.yml) has read access
 to actions and contents only. It cannot grant an application capability,
 approve a release, sign, publish, or set a protected PR status.
+
+## A transfer interrupted before timing
+
+The [timing controller](../.github/workflows/sdk-timing.yml) permits one
+separately attributed observation when the original timing worker reports
+curl exit 56 with a connection reset during the first transport half.
+It requires the original dedicated timing job, the three completed metadata
+downloads and the exact six-file capture without any installation or
+measurement. The original failure and transfer time remain evidence.
+An installer error, different failure or incomplete measurement after
+installation is ineligible.
+
+An operator independently reviews the controller and fixes its exact
+source revision. Use the same signed descriptor, descriptor hash and
+external authority as for the original candidate. Use absolute paths.
+This preparation reads authenticated public release records and writes
+only a local ticket commit and the named record.
+
+~~~bash
+set -euo pipefail
+python3 -IB toolchain/release/supplement.py prepare \
+  --source "$SOURCE" --trust "$TRUST" \
+  --sdk "$SDK" --sdk-sha256 "$SDK_PIN" --out "$TIMING"
+sha256sum "$TIMING"
+git diff --name-status "$SOURCE" "$(jq -er .control "$TIMING")"
+~~~
+
+Verify that only `policy/timing-supplement.json` was added. Check its
+failure identity and archive digest against the original job. After review
+the authorized operator submits the new commit to its dedicated branch.
+
+~~~bash
+git push origin "$(jq -er .control "$TIMING"):refs/heads/ci/proven-timing"
+~~~
+
+The new hosted worker authenticates both records again, downloads the
+same signed package anonymously and runs the unchanged measurement tool
+and installer from the exact signer checkout. No credentials enter those
+steps. Retain the full supplemental job, raw `timing-supplement-1` ZIP,
+new run ID and ticket. This job cannot change the original verdict.
+
+The capture may start while unrelated jobs are still in flight. Wait for
+both workflows to finish before preparing the inventory. Verify that the
+supplemental run has exactly one successful job and a fresh worker. Keep
+the timing branch reachable for both replay phases. A fresh qualification
+checkout must have the complete signed tag, timing ticket commit, reviewed
+controller and prior qualification history available. The ticket SHA-256
+and supplementary run number are external operator inputs.
+
+~~~bash
+set -euo pipefail
+echo "$TIMING_SHA256  $TIMING" | sha256sum --strict -c -
+TIMING_CONTROL=$(jq -er .control "$TIMING")
+git fetch --no-tags origin refs/heads/ci/proven-timing
+test "$(git rev-parse FETCH_HEAD)" = "$TIMING_CONTROL"
+~~~
 
 ## Before either submission
 
@@ -53,9 +112,13 @@ previous=()
 if [[ -n ${PREVIOUS:-} ]]; then
     previous=(--previous "$PREVIOUS")
 fi
+extra=()
+if [[ -n ${TIMING_CONTROL:-} || -n ${TIMING_RUN:-} ]]; then
+    extra=(--timing-control "${TIMING_CONTROL:?}" --timing-run "${TIMING_RUN:?}")
+fi
 python3 -IB toolchain/release/qualification.py prepare \
   --source "$SOURCE" --trust "$TRUST" --sdk "$SDK" --sdk-sha256 "$SDK_PIN" \
-  --out "$INSPECTION" "${previous[@]}"
+  --out "$INSPECTION" "${previous[@]}" "${extra[@]}"
 sha256sum "$INSPECTION"
 git diff --name-status "$SOURCE" "$(jq -er .control "$INSPECTION")"
 ```
@@ -77,7 +140,7 @@ Only the GitHub record retrieval step receives a read token. A separate
 step checks the reviewed installer and downloader against the original
 tag, refreshes the pinned public trust material, and downloads both
 public copies anonymously. The runner disconnects networking, drops
-privileges and replays the original tag in a clean detached worktree.
+privileges and opens the original tag in a clean detached worktree.
 Two independent offline signature checks bind the current package and
 an update also verifies the previous signature. All review scripts run
 without access to the API token.
@@ -133,8 +196,35 @@ git push origin "$(jq -er .control "$FINAL"):refs/heads/ci/proven-qualification"
 ```
 
 The new clean machine repeats the download and collection and checks
-the index digest before invoking the tagged reviewer. No stage edits an
+the index digest before accepting a review. No stage edits an
 observation, overwrites a job status or treats a failed launch as a pass.
+
+### Reading a supplemental inventory
+
+The inventory ticket pins both complete API snapshots. The runner checks
+the separate timing ticket, exact SDK, original failure, workflow bytes,
+job, artifact ID, SHA-256, size and schedule again before and after the
+transfer. The offline checks bind the operator's signed-source checkout,
+original ZIP and extra ZIP, nested archives and complete file inventories.
+The [controller](../toolchain/release/recovery.py) rechecks the timing
+command and source closure against the signed tree. It requires the same
+CLI, archive, signature, lock, manifest, SBOM, build receipt and fixture,
+and a separate authentic controller, run, boot and session.
+
+* `observations.timing` remains failed in `replay/inventory.json`.
+  `first/timing/evidence` retains the incomplete transfer.
+* `observations.supplementalTiming` identifies the new successful job.
+  `first/supplement/evidence` holds its original measurement.
+  `timingSupplement` records the separate controller and authenticated
+  job, archive, inventory and result references.
+* `first/timings.json` includes the interruption and both clock sources.
+  It preserves the original application measurements and rechecks the
+  diagnostic replay, proof events, cache refusals, CLI/MCP parity, repair,
+  launch and timing checks using the unchanged measurement functions.
+
+The signed release, original attempt and interrupted transfer remain
+separate from this decision. Inspect all three before supplying the
+normal inventory review. The second pass cannot select a new timing run.
 
 ## Read the result
 
@@ -159,4 +249,6 @@ two-version update and every other candidate check are required for
 ```bash
 PROVEN_SIGNED_SDK="$SDK" PROVEN_SIGNED_SDK_SHA256="$SDK_PIN" \
   python3 -IB toolchain/release/test_qualification.py -v
+python3 -IB toolchain/release/test_supplement.py -v
+python3 -IB toolchain/release/test_recovery.py -v
 ```

@@ -36,6 +36,7 @@ from authority import (
 from changes import REQUIRED
 from qualify import WORK, capture, negative
 from report import record
+import refresh
 
 # The old job failed at a later test stage. Only its archived configuration
 # is read for this denial fixture. Neither its results nor its checker
@@ -60,7 +61,8 @@ def rehearsal(args):
         capture.VALIDATOR.resolve(strict=True) == Path("/usr/bin/python3").resolve(strict=True),
         "expected the isolated system validator",
     )
-    base = pinned(HERE / "baselines/inventory.json", INVENTORY)
+    original = pinned(HERE / "baselines/inventory.json", INVENTORY)
+    base, selected = refresh.select(original, INVENTORY, args.supplement, args.supplement_sha256)
     sources = snapshot(REPO / "examples/inventory")
     trusted = {
         "application": sources,
@@ -77,7 +79,7 @@ def rehearsal(args):
         ),
         "the earlier reviewed source does not match or build tools are reachable",
     )
-    control = record(INVENTORY, base, trusted, trusted, args.revision, "local-unchanged")
+    control = record(selected, base, trusted, trusted, args.revision, "local-unchanged")
     require(control["decision"] == "UNCHANGED", "stale baseline")
     lock = parse(read(REPO / "toolchain/cycle/acceptance.lock.json"))
     checks = {"program": lock["programSha256"], "binding.json": lock["bindingSha256"]}
@@ -127,10 +129,21 @@ def rehearsal(args):
     }
     out = args.out
     out.mkdir(mode=0o700)
+    if args.supplement is not None:
+        subject["framework"] = refresh.evidence(
+            original,
+            INVENTORY,
+            args.supplement,
+            args.supplement_sha256,
+            trusted,
+            args.revision,
+            subject["runId"],
+            out / "framework",
+        )
     save(out / "scope.json", subject)
     cases = {}
     for name in REQUIRED:
-        case = negative(name, out / name, plan, trusted, base, INVENTORY, subject)
+        case = negative(name, out / name, plan, trusted, base, selected, subject)
         save(out / name / "result.json", case)
         cases[name] = digest(read(out / name / "result.json"))
         print(name, case["status"], case["exit"], "children", case["childExecutions"], flush=True)
@@ -153,6 +166,8 @@ if __name__ == "__main__":
     for name in ("checker", "template", "generated", "out"):
         parser.add_argument("--" + name, type=lambda s: Path(os.path.abspath(s)), required=True)
     parser.add_argument("--revision", required=True)
+    parser.add_argument("--supplement", type=lambda s: Path(os.path.abspath(s)))
+    parser.add_argument("--supplement-sha256")
     args = parser.parse_args()
     start = time.monotonic_ns()
     report = rehearsal(args)

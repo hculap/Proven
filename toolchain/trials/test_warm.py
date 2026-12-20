@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).absolute().parents[2]))
 from toolchain.trials import archive, warm
-from toolchain.trials.channel import Refusal, canonical, identity
+from toolchain.trials.channel import Refusal, canonical, decode, identity
 
 
 class Warmup(unittest.TestCase):
@@ -70,7 +70,7 @@ class Warmup(unittest.TestCase):
             ):
                 target = p / filename
                 original = target.read_bytes()
-                target.write_bytes(canonical(archive.read(target) | correction))
+                target.write_bytes(canonical(decode(original) | correction))
                 with self.subTest(file=filename), self.assertRaises(Refusal):
                     warm.verify(cfg, root, ready, archive.command)
                 target.write_bytes(original)

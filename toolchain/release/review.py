@@ -145,16 +145,16 @@ def download(folder, public, stem, prior=False):
     return sizes
 
 
-def check_release(root):
+def check_release(root, *, signer=REPO):
     anchor, review, verified = (root / key for key in ("anchor", "review", "verified-release"))
     info = read(anchor / "anchor.json")
     anchor_hash = sha(anchor / "anchor.json")
     context = {k: info[k] for k in ("runId", "revision", "ref", "workflowSha256")}
     require(
-        context["workflowSha256"] == sha(REPO / trust.WORKFLOW)
-        and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+        context["workflowSha256"] == sha(signer / trust.WORKFLOW)
+        and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=signer, text=True).strip()
         == context["revision"]
-        and not subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO),
+        and not subprocess.check_output(["git", "status", "--porcelain"], cwd=signer),
         "replay requires a clean checkout at the signer revision",
     )
     profile = trust.verify(anchor, anchor_hash, context=context)
@@ -219,7 +219,7 @@ def families(upgrade):
         yield "update", "update"
 
 
-def capture_set(root, data):
+def capture_set(root, data, link=None):
     jobs = read(root / "jobs.json")
     number, attempt = map(int, data.source["runId"].split("-")[1:])
     require(
@@ -244,6 +244,23 @@ def capture_set(root, data):
     collected = {}
     seen = set()
     for name, path in families(data.old is not None):
+        role = name
+        workload, controller, session = jobs, data.source["revision"], data.source["runId"]
+        if name == "timing" and link is not None:
+            import recovery
+
+            failure = link.interruption
+            require(
+                indexed[name]["conclusion"] == "failure"
+                and failure["job"]["id"] == indexed[name]["id"]
+                and failure["inventorySha256"] == originals(local(root, path))
+                and failure["host"] not in seen,
+                "reused runner or different pre-install failure",
+            )
+            seen.add(failure["host"])
+            collected[name] = failure
+            role, path = "supplementalTiming", recovery.EXTRA
+            workload, controller, session = link.jobs, link.identity["controller"], link.identity["runId"]
         at = local(root, path)
         pin = originals(at)
         raw = at / "evidence"
@@ -261,18 +278,18 @@ def capture_set(root, data):
         else:
             worker = read(raw / "host.json")
         job = worker["job"]
-        scheduled = times.scheduling(jobs, job)
+        scheduled = times.scheduling(workload, job)
         host = checksum(worker["runnerBootSha256"])
         require(
             job["job"] == name
-            and job["controller"] == data.source["revision"]
-            and job["runId"] == data.source["runId"]
+            and job["controller"] == controller
+            and job["runId"] == session
             and worker["source"] == data.source
             and host not in seen,
             "reused runner or foreign session",
         )
         seen.add(host)
-        collected[name] = {"inventorySha256": pin, "host": host, "job": scheduled}
+        collected[role] = {"inventorySha256": pin, "host": host, "job": scheduled}
         if name in products.LANES:
             continue
         result = read(raw / "result.json")
@@ -280,7 +297,7 @@ def capture_set(root, data):
         require(
             result_job["timeNs"] >= job["timeNs"]
             and all(result_job[k] == v for k, v in job.items() if k != "timeNs")
-            and result["session"] == token(data.source["runId"] + "-" + name),
+            and result["session"] == token(session + "-" + name),
             "different observed session",
         )
         pending = (
@@ -296,7 +313,17 @@ def capture_set(root, data):
             ),
             "capture failed or host job disagrees",
         )
-        collected[name].update(resultSha256=sha(raw / "result.json"), session=result["session"])
+        collected[role].update(resultSha256=sha(raw / "result.json"), session=result["session"])
+        if name == "timing" and link is not None:
+            require(
+                worker["ticketSha256"] == link.identity["ticketSha256"]
+                and pin == link.identity["inventorySha256"]
+                and collected[role]["resultSha256"] == link.identity["resultSha256"]
+                and scheduled["id"] == link.identity["jobId"]
+                and scheduled["conclusion"] == "success",
+                "unbound supplemental measurement",
+            )
+            recovery.check_commands(raw, link.signer)
         if name in {"installed", "second", "timing", "update"}:
             sizes = download(raw, data.profile, data.manifest["package"])
             assets = read(root / "publication/published.json")["assets"]
@@ -322,13 +349,14 @@ def capture_set(root, data):
     return collected
 
 
-def overview(root):
+def overview(root, link=None):
     import collect
 
-    data = check_release(root)
+    signer = link.signer if link else REPO
+    data = check_release(root, signer=signer)
     _, number, attempt = data.source["runId"].split("-")
     imported = read(root / "imports.json")
-    expected = dict(collect.inputs(root, int(number), int(attempt)))
+    expected = dict(collect.inputs(root, int(number), int(attempt), signer=signer))
     require(set(imported) == set(expected), "wrong capture inventory")
     for key, expected_row in expected.items():
         actual = imported[key]
@@ -339,7 +367,7 @@ def overview(root):
                 and sha(local(root, expected_row["path"]) / "checksums.txt") == actual["inventorySha256"],
                 "changed imported record",
             )
-    observations = capture_set(root, data)
+    observations = capture_set(root, data, link)
     result = {
         "format": "proven.release.inventory.v1",
         "source": data.source,
@@ -353,6 +381,8 @@ def overview(root):
         "artifactsSha256": sha(root / "artifacts.json"),
         "observations": observations,
     }
+    if link:
+        result["timingSupplement"] = link.identity
     if data.old:
         result["upgrade"] = updates.history(root, data, signature)
     return data, result
@@ -366,7 +396,7 @@ def purpose(directory, job, approvals):
     return key, approvals[job]
 
 
-def launch(root, data, authority):
+def launch(root, data, authority, link=None):
     import observe
 
     indices = {}
@@ -395,16 +425,21 @@ def launch(root, data, authority):
         checks[lane] = write(directory / "audit-result.json", reviewed)
         reproduce.index(SimpleNamespace(root=directory, assets="assets", audit_sha256=checks[lane]))
         indices[folder] = sha(directory / "comparison.json")
-    timing = times.summarize(
-        SimpleNamespace(
-            root=root / "first",
-            timing="timing/evidence",
-            jobs=root / "jobs.json",
-            jobs_sha256=sha(root / "jobs.json"),
-            audit_sha256=checks["build"],
-            timing_sha256=sha(root / "first/timing/evidence/result.json"),
+    if link is not None:
+        import recovery
+
+        timing = recovery.summary(root, checks["build"], link)
+    else:
+        timing = times.summarize(
+            SimpleNamespace(
+                root=root / "first",
+                timing="timing/evidence",
+                jobs=root / "jobs.json",
+                jobs_sha256=sha(root / "jobs.json"),
+                audit_sha256=checks["build"],
+                timing_sha256=sha(root / "first/timing/evidence/result.json"),
+            )
         )
-    )
     clock = write(root / "first/timings.json", timing)
     explanation = authority.get("applicationDifference")
     compare = reproduce.compare(
@@ -431,11 +466,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--review-sha256", type=checksum)
+    parser.add_argument("--timing-control")
     args = parser.parse_args()
     os.umask(0o077)
     try:
         root = direct(args.root, True)
-        data, summary = overview(root)
+        link = None
+        if args.timing_control is not None:
+            import recovery
+
+            link = recovery.admitted(root, args.timing_control, args.review_sha256)
+        data, summary = overview(root, link)
         file = root / "inventory.json"
         if args.review_sha256 is None:
             print("Observation inventory, no reviewer assessment", write(file, summary))
@@ -450,7 +491,9 @@ def main():
             and (root / "review.txt").read_text().strip(),
             "need an authenticated signature, input and operator evidence review",
         )
-        record = launch(root, data, decision)
+        record = launch(root, data, decision, link)
+        if link:
+            record.update(timingSupplement=link.identity, interruptedTransfer=link.interruption)
         record.update(
             format="proven.release.result.v1",
             source=data.source,
