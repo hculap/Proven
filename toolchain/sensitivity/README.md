@@ -22,7 +22,11 @@ The operator checks every cache entry against the cold archive. Each case takes 
 
 Each profile has a positive `unchanged` directory. The production engine proves and publishes the application and runs its native tests. A second process checks source binding, executed proof actions, verdict, publication and test evidence. The driver starts a private executable copy only when its digest agrees with the published ELF and the verdict. The loopback client verifies the process identity and the responses. These observations establish tested HTTP behavior.
 
-Each negative directory contains `expectation.json`, `input/`, `change.diff`, `candidate.json`, `before.report.json` and the full `link/` capture. The trusted comparison must identify the expected refusal. The pre-authorized isolated edit then goes through the full verifier, without launching its program. Each rejection needs a successful body and an authenticated failure of the correct theorem. Paired validation failures must have equal diagnostics. The observed message and goal are preserved under `link/program/diagnostics.json` and separately via the API in `link/observed.json`. Syntax errors, timeouts, missing actions and unclassified failures fail the check. These observations never award mutation kills.
+Each negative directory contains `expectation.json`, `input/`, `change.diff`, `candidate.json`, `before.report.json` and the full `link/` capture. The trusted comparison must identify the expected refusal. The pre-authorized isolated edit then goes through the full verifier, without launching its program. Each rejection needs a successful body and an authenticated failure of the correct theorem. The observed messages and goals are preserved under `link/program/diagnostics.json` and separately via the API in `link/observed.json`. Syntax errors, timeouts, missing actions and unclassified failures fail the check. These observations never award mutation kills.
+
+The program and paired validation actions must agree byte for byte on the main diagnostic. For `contradiction` and `equality`, a rejected validation action must additionally report the exact obligations for the direct calls in `witnesses-domain_checks`. The two cases have seven and three affected calls respectively, as enumerated in [diagnostics.py](diagnostics.py). The checker matches each goal, source location, request and applicable stock in order. It compares the complete one-error and two-error transcripts separately with their respective theorem producers. Other paired diagnostics must match in full.
+
+The shared theorem case checks the full type mismatch between `G7Instance init` and `ValidStock init` at the edited term. The witness hole renders the entire normalized `Coverage` type. Its digest in [diagnostics.py](diagnostics.py) is over the UTF-8 bytes between the header backticks, without a trailing newline. The calibration input is `inventory/witness-link/link/observed.json`, field `[0].goals[0].statement`, from failed hosted run `50568272073`. The checker also requires the proof location, owning clause, context and matching unabridged message. The failed run provides renderer samples only. Acceptance requires a new complete successful measurement.
 
 | Cases | What is checked |
 | --- | --- |
@@ -52,8 +56,11 @@ The second command is offline. It verifies all archive digests, reconstructs the
 ```sh
 python3 -IB toolchain/sensitivity/test_offline.py -v
 python3 -IB toolchain/sensitivity/test_recheck.py -v
+python3 -IB toolchain/sensitivity/test_diagnostics.py -v --archive "$RETAINED/sensitivity.tar.zst"
 python3 -IB toolchain/sensitivity/test_recheck.py --history "$REVIEW/evidence/history"
 python3 -IB toolchain/sensitivity/test_offline.py --binding-only "$ENGINE_TESTS" "$FRESH_DIRECTORY"
 ```
 
 The optional history test compares shared, unchanged requests from a retained prior history run and rejects mismatched records. The binding rehearsal takes a locked Rust libtest driver built from `tools/proven/Cargo.toml`, using `cargo test --locked --offline --lib --no-run`. It regenerates both applications and compares every isolated edit without invoking Bazel, AnTT or an application.
+
+The optional diagnostic parser test reads retained compiler text. For an older failed run it reconstructs the missing paired records in memory and checks that an unrecognized shared term fails before checking its renderer shape. This test never changes the archive or supplies evidence to the operator.

@@ -295,14 +295,19 @@ pub(super) fn read(
     let (progress, stdout) = stream.finish()?;
     require(stdout.is_empty(), "unexpected upstream stdout")?;
     let raw = fs::read_to_string(dir.join("upstream.log"))?;
-    let prefix = raw
-        .strip_suffix("INFO: Build Event Protocol files produced successfully.\n")
-        .and_then(|s| s.strip_suffix(&progress))
+    // The pinned Bazel emits its file receipt after closing the BEP
+    // transports. Run 50571631514 also emitted one empty INFO line in
+    // this interval. Match all actual events and the complete JVM prefix
+    // byte-for-byte before considering either observed footer.
+    let vm = "OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\n";
+    let tail = raw
+        .strip_prefix(vm)
+        .unwrap_or(&raw)
+        .strip_prefix(&progress)
+        .and_then(|s| s.strip_suffix("INFO: Build Event Protocol files produced successfully.\n"))
         .ok_or_else(|| bad("upstream process and events disagree"))?;
     require(
-        (prefix.is_empty()
-            || prefix.starts_with("OpenJDK 64-Bit Server VM warning: ")
-                && prefix.lines().count() == 1)
+        (tail.is_empty() || (tail == "INFO: \n" && progress.ends_with("INFO: \n")))
             && progress.contains("INFO: Build completed successfully")
             && !progress
                 .lines()

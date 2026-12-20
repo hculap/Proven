@@ -214,3 +214,55 @@ fn reordered_bep_requires_unique_complete_successors() {
         );
     }
 }
+
+#[test]
+#[ignore = "uses the retained 50571631514 upstream progress records"]
+fn upstream_closed_stream() {
+    let dir = Path::new(
+        "../../out/input/50571631514-failure/evidence/sensitivity/inventory/route/link/upstream",
+    );
+    let metrics = read_json(&dir.join("upstream.metrics.json"));
+    let cmd = read_json(&dir.join("upstream.command.json"));
+    let workspace = Path::new(cmd["cwd"].as_str().unwrap());
+    let checksum = "060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2";
+    assert_eq!(
+        file_digest(&dir.join("events.jsonl")).unwrap(),
+        "654260abbe58cee6d9470c187db97c01af3a502465877c0022df080faf1f41fb"
+    );
+    assert_eq!(
+        file_digest(&dir.join("upstream.log")).unwrap(),
+        "ea163ace569601e29a5e75de429a4122c8dfae5e2b27c0884fbdb5b882309bf3"
+    );
+    let command = CommandResult {
+        stage: Stage::Upstream,
+        log: "upstream/upstream.log".into(),
+        code: 0,
+        timeout: false,
+        invocation: "ed995654-56f4-43d6-8d9c-239437f94e2b".into(),
+        argv: serde_json::from_value(cmd["argv"].clone()).unwrap(),
+        start: metrics["start"].as_str().unwrap().into(),
+        end: metrics["end"].as_str().unwrap().into(),
+    };
+    let observed = events::read(dir, workspace, &command, checksum).unwrap();
+    assert_eq!(observed.invocation_id, command.invocation);
+    let sample = fs::read_to_string(dir.join("upstream.log")).unwrap();
+    let scratch = Scratch::new();
+    fs::copy(dir.join("events.jsonl"), scratch.0.join("events.jsonl")).unwrap();
+    let trailer = "INFO: \nINFO: \nINFO: Build Event Protocol";
+    assert!(sample.contains(trailer));
+    for (change, valid) in [
+        ("INFO: \n", true),
+        ("", false),
+        ("INFO: \nINFO: \nINFO: \n", false),
+        ("INFO: \nINFO: altered\n", false),
+        ("INFO: \nerror: changed\n", false),
+    ] {
+        let text = sample.replace(trailer, &format!("{change}INFO: Build Event Protocol"));
+        fs::write(scratch.0.join("upstream.log"), text).unwrap();
+        assert_eq!(
+            events::read(&scratch.0, workspace, &command, checksum).is_ok(),
+            valid,
+            "{change:?}"
+        );
+    }
+}
