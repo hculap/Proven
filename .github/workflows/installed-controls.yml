@@ -1,0 +1,62 @@
+name: Installed SDK checker controls
+on:
+  push:
+    branches: [ci/proven-installed-controls]
+    paths: ['toolchain/install-checks/decision/request.json']
+permissions:
+  contents: read
+jobs:
+  installed:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-installed-controls' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the reviewed control and record the clean checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p out/installed-controls/evidence
+          git ls-files -z | xargs -0 sha256sum > out/installed-controls/evidence/inputs.sha256
+          python3 -IBS toolchain/install-checks/decision/test_offline.py
+          toolchain/swap.sh
+      - name: Authenticate published candidate and download public assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IBS toolchain/install-checks/decision/hosted.py fetch
+      - name: Verify signature offline and exercise read-only installation views
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/install-checks/decision/hosted.py run
+          sha256sum --strict --quiet -c out/installed-controls/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Preserve raw calls, requests, refusals and partial records
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p out/installed-controls/{evidence,state}
+          cd out/installed-controls
+          printf '%s %s %s %s\n' "$GITHUB_SHA" "$GITHUB_JOB" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/archive-identity.txt
+          df -B1 . > evidence/free-space.txt
+          find evidence -type f -print0 > members
+          find state -type f ! -path 'state/tmp/*' ! -path 'state/guest/home/*' \
+              ! -path '*/home/.cache/bazel/*' ! -path '*/home/.cache/bazelisk/*' -print0 >> members
+          sort -zu members | xargs -0 -r sha256sum > checksums.txt
+          printf 'checksums.txt\0' >> members
+          tar --hard-dereference --zstd -cf installed-controls.tar.zst --no-recursion --null -T members
+          sha256sum installed-controls.tar.zst
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: installed-controls-${{ github.run_attempt }}
+          path: out/installed-controls/installed-controls.tar.zst
+          if-no-files-found: error
+          compression-level: 0
