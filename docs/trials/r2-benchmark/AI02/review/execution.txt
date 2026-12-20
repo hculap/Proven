@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=8ebc9dd862d10b1e8afab10b4fc97e6978b81106b53e0d7f426f71020a1e01bb
+proposal=8e7c1a97cd966cdde7546d73f0bd05df082ad922a894faabb46fe1f06d6368a6
+freeze=34f3a12c4db9e840cfa801f78445a969630b0efd19604ad62b93a83f6ad5918c
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742059207903085
+review=I checked draft isolation, r2 identity and the supplied ready-api files at 85d6a44 with the matching installed instruction files. I exercised ad0d7e2 predecessor checks in memory across the three arms. Original declaration, contract and witness changes were refused. Use this policy with those predecessor controls at each call and final submission, keeping the prior operations and tests protected. Scope allows diagnostics only and check via MCP only in C. Require a separate exact extension review and U04 assessment before judging the new operation.

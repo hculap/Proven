@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=18b4aeedd03c76edd20f5703fe49f02e17f3da722a504094e978d646bc27fd4a
+proposal=ee5c5d1838df91f3bab0f00f83c704b86cccc828dbd9325fc9f6cd367c380b51
+freeze=fb42e8415546baaca5e1703268d54ec061a86bc1a0365ff6d0cf6d90527d3959
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742184975009883
+review=I approve the bounded diagnostic-only grade-api scope. The assignment starts empty, requires an independent application with no copied starter operation and permits no execution or proof by this draft. The independent probes require a canonical unsigned required score, endpoints 0 and 100, a boolean threshold at 60 with both immediate neighbors, and 422 for absent, duplicate, malformed and out-of-range fields. Require exact typed and wire behavior for GET /grade, no state effects and review of the submission's own predicates, witness cases and proof dependencies.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

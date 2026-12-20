@@ -247,7 +247,16 @@ def observe(args):
     )
     remote_run = Path(plan["projectPath"]) / "out" / args.run.name
     result = audit.inspect_run(
-        args.run, remote_run, release, bundle, plan["sourceFiles"], rules, policy, args.elf_sha256
+        args.run,
+        remote_run,
+        release,
+        bundle,
+        plan["sourceFiles"],
+        rules,
+        policy,
+        args.elf_sha256,
+        read(args.issued / "authority.json", args.authority_sha256),
+        args.authority_sha256,
     )
     report = read(args.run / "report.json")
     require(

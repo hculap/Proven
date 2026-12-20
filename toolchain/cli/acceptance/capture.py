@@ -433,6 +433,22 @@ def capture_argv(argv, cwd, env_id, grant, grant_sha):
     return {"argv": list(argv), "cwd": str(direct(Path(cwd), True)), "envRunId": env_id}, env
 
 
+def observer_argv(path, stage):
+    """Keep all completed exec results, including denied launches.
+
+    Only the explicitly reviewed trial may start Bazel. On threaded workloads
+    strace 6.8 with seccomp acceleration also emits undecoded task detach
+    notices when a sibling exits. Use the complete syscall observation path
+    for these tasks. The parser still rejects every ambiguous trace.
+    """
+    return [
+        str(STRACE), "-f",
+        *([] if stage == "trial" else ["--seccomp-bpf"]),
+        "-qq", "-s", "512", "-e", "trace=execve,execveat",
+        "-o", str(path),
+    ]
+
+
 def observe(trace, processes, *, launcher=BIN):
     """Count successful candidate, build-system or verifier launches.
 
@@ -533,19 +549,9 @@ def invoke(profile, cmd, raw, *, stage=None, trace=False, server=None):
         require(server is None, "listener cannot be traced")
         requests = profile.private / "checker/requests"
         before = set(requests.glob("*/process.json"))
-        argv = [
-            str(STRACE),
-            "-f",
-            "--seccomp-bpf",
-            "-qq",
-            "-s",
-            "512",
-            "-e",
-            "trace=execve,execveat",
-            "-o",
-            str(raw / "launch.trace"),
-            *argv,
-        ]
+        observer = observer_argv(raw / "launch.trace", stage)
+        save(raw / "observer.json", {"stage": stage, "argv": observer, "sha256": sha(STRACE)})
+        argv = [*observer, *argv]
     start = time.monotonic_ns()
     with (
         (raw / "stdout").open("xb") as out,
