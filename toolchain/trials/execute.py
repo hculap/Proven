@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import os
 import re
@@ -9,6 +10,7 @@ import select
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -16,6 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
 from toolchain.trials.channel import (
+    PIN,
     Refusal,
     canonical,
     decode,
@@ -300,20 +303,21 @@ def capture_generated(app, key):
     return destination
 
 
-def response(config, packet, files):
+def prepare(config, envelope):
+    """Issue or deny without launching any submitted application."""
+    packet, files = envelope["call"], envelope["files"]
     arm, project = config["arm"], config["project"]
     name = instruction(packet, files, config)
-    request = packet["request"]
-    args = request.get("argv")
-    raw = None if args is not None else request
-    argv = [TOOLS / "proven", *(args if args is not None else ["mcp"])]
-    help_only = args and "--help" in args
+    require(project not in ("home", "cache"), "reserved guest directory")
+    help_only = "--help" in packet["request"].get("argv", [])
+    mode = "plain"
     app = DATA / "guest" / project
     env = ENV
     source = None
     starter = snapshot(SDK / "share/templates/hello")
     if name == "new" and not help_only:
         require(not app.exists() and config["start"] == "empty", "creation scope")
+        mode = "new"
     elif name != "discovery" and not help_only:
         if config["profile"] in ("t13", "t13-replay"):
             from toolchain.trials.endpoint import admit
@@ -324,7 +328,10 @@ def response(config, packet, files):
             if denied is not None:
                 return denied
             app, source = target
+            record = read(OP / "issued" / source / "receipt.json")
+            mode = "base" if record["readOnlyBase"] else "t13"
         else:
+            mode = config["profile"]
             files = supplement(files, arm, starter)
             if config["profile"] == "starter":
                 require(files == starter, "unchanged starter only")
@@ -343,16 +350,221 @@ def response(config, packet, files):
         name != "dev" or help_only,
         "interactive session cannot hold a listener; use build and the independent execution step",
     )
+    if source and mode != "base":
+        (app / "out").mkdir(mode=0o700, exist_ok=True)
+    handoff = {
+        "mode": mode,
+        "messageSha256": identity(envelope),
+        "source": source,
+        "applicationSha256": identity(fingerprint(files)) if source else None,
+        "authoritySha256": env.get("PROVEN_AUTHORITY_SHA256"),
+    }
+    emit("handoff.json", handoff)
+    write_once(OUT / "mounts", selection(mode, project, source))
+
+
+def selection(mode, project, source):
+    return f"{mode}\n{project}\n{source or '-'}\n".encode("ascii")
+
+
+def readonly(path):
+    require(
+        path.resolve(strict=True) == path and os.statvfs(path).f_flag & os.ST_RDONLY,
+        f"expected direct read-only mount for {path}",
+    )
+
+
+def denied(path):
+    """Check mount flags independently from permissions. Never truncate a file."""
+    readonly(path)
+    flags = os.O_WRONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
+    if path.is_dir():
+        flags |= os.O_CREAT | os.O_EXCL
+        path = path / (".proven-deny-" + os.urandom(16).hex())
+    else:
+        require(path.is_file(), "missing protected record")
+    try:
+        fd = os.open(path, flags, 0o600)
+    except OSError as error:
+        if error.errno in (errno.EROFS, errno.EACCES):
+            return errno.errorcode[error.errno]
+        raise
+    else:
+        os.close(fd)
+        if flags & os.O_CREAT:
+            path.unlink()
+        raise RuntimeError(f"write succeeded on protected input {path}")
+
+
+def writable(path):
+    require(
+        path.resolve(strict=True) == path
+        and path.is_dir()
+        and not os.statvfs(path).f_flag & os.ST_RDONLY,
+        f"expected direct writable mount for {path}",
+    )
+    with tempfile.NamedTemporaryFile(dir=path) as stream:
+        stream.write(b"probe")
+        stream.flush()
+        stream.seek(0)
+        require(stream.read() == b"probe", "scratch write/read failed")
+
+
+def isolation(config, envelope):
+    """Reconstruct exact paths only from the frozen assignment and sealed handoff."""
+    handoff = read(OUT / "handoff.json")
+    project = config["project"]
+    packet = envelope["call"]
+    name = instruction(packet, envelope["files"], config)
+    mode = handoff["mode"]
+    source = handoff["source"]
+    grant = handoff["authoritySha256"]
+    has_project = name != "discovery" and "--help" not in packet["request"].get(
+        "argv", []
+    )
+    expected = config["profile"] if has_project else "plain"
+    if has_project and name == "new":
+        expected = "new"
+    if expected in ("t13", "t13-replay"):
+        expected = "base" if mode == "base" else "t13"
+    active = mode not in ("new", "plain")
+    authorized = mode in ("operator", "t13", "base")
+    require(
+        project not in ("cache", "home")
+        and mode == expected
+        and handoff["messageSha256"] == identity(envelope)
+        and (bool(source and PIN.fullmatch(source)) if active else source is None)
+        and (bool(grant and PIN.fullmatch(grant)) if authorized else grant is None)
+        and (OUT / "mounts").read_bytes() == selection(mode, project, source),
+        "unrelated or changed mount handoff",
+    )
+    protected = [
+        DATA,
+        OP,
+        FIXED,
+        FIXED / "config.json",
+        REPO,
+        SDK,
+        TOOLS / "proven",
+        TOOLS / "proven-prepare",
+        SDK / "sdk.lock.json",
+    ]
+    protected += [OUT / k for k in ("message.json", "handoff.json", "mounts")]
+    guest = DATA / "guest"
+    outputs = [HOME, guest / "cache", Path("/tmp")]
+    if mode == "new":
+        require(
+            {p.name for p in guest.iterdir()} == {"home", "cache"},
+            "creation needs an empty guest parent",
+        )
+        outputs.append(guest)
+    else:
+        protected.append(guest)
+    app = guest / project
+    auth = None
+    if active:
+        if mode in ("t13", "base"):
+            issued = OP / "issued" / source
+            app = issued / "project"
+            protected += [issued, issued / "scope", issued / "receipt.json"]
+            require(
+                read(issued / "receipt.json")["readOnlyBase"] is (mode == "base"),
+                "projection permissions changed",
+            )
+        protected += [app, app / "api.toml"]
+        if mode != "base":
+            outputs.append(app / "out")
+        files = snapshot(app, operator_outputs=True)
+        for key in files:
+            readonly(app / key)
+        verified = fingerprint(files)
+        require(
+            handoff["applicationSha256"] == identity(verified)
+            and (mode in ("t13", "base") or source == identity(verified)),
+            "changed approved source",
+        )
+    if authorized:
+        issued = OP / "issued" / source
+        root = issued if mode == "operator" else issued / "grant"
+        auth = root / "authority.json"
+        marker = root / "authority.sha256"
+        plan = read(auth)
+        require(
+            sha(auth) == grant
+            and marker.read_bytes() == (grant + "\n").encode()
+            and plan["application"] == str(app)
+            and plan["reviewed"] == verified
+            and plan["private"] == str(root / "private")
+            and plan["bundle"] == str(root / "bundle"),
+            "different mounted authority",
+        )
+        bundle = root / "bundle"
+        for key in plan["bundleFiles"]:
+            require(
+                not Path(key).is_absolute() and ".." not in Path(key).parts,
+                "indirect bundle path",
+            )
+            readonly(bundle / key)
+        protected += [root, bundle, auth, marker]
+        if mode == "operator":
+            protected += [
+                FIXED / "scope",
+                FIXED / "review",
+                bundle / "operator/issuance.json",
+            ]
+        else:
+            protected += [
+                OP / "policy",
+                OP / "review",
+                bundle / "operator/t13-issuance.json",
+            ]
+        protected += [
+            OUT / ("issue." + k)
+            for k in ("command.json", "metrics.json", "stdout", "stderr")
+        ]
+        outputs.append(root / "private")
+    evidence = {
+        "format": "proven.trial.isolation.v1",
+        **handoff,
+        "uid": os.geteuid(),
+        "sdkLockSha256": config["sdk"]["sdkLockSha256"],
+        "application": str(app) if active else None,
+        "authority": str(auth) if auth else None,
+        "denied": {str(p): denied(p) for p in protected},
+        "writable": [str(p) for p in outputs],
+    }
+    for path in outputs:
+        writable(path)
+    return evidence
+
+
+def client(config, envelope, stage):
+    source = stage["source"]
+    arm = config["arm"]
+    app = Path(stage["application"]) if source else DATA / "guest" / config["project"]
+    env = ENV
+    if stage["authority"]:
+        env = dict(
+            ENV,
+            PROVEN_AUTHORITY=stage["authority"],
+            PROVEN_AUTHORITY_SHA256=stage["authoritySha256"],
+        )
+    request = envelope["call"]["request"]
+    args = request.get("argv")
+    raw = None if args is not None else request
+    argv = [TOOLS / "proven", *(args if args is not None else ["mcp"])]
     folder = app if source else DATA / "guest"
     answer = launch("client", argv, folder, env, config["commandSeconds"], request=raw)
     result = {"layer": "sdk", "answer": answer, "source": source}
-    if name == "new" and not help_only and answer["code"] == 0:
+    if stage["mode"] == "new" and answer["code"] == 0:
         created = snapshot(app)
+        starter = snapshot(SDK / "share/templates/hello")
         require(created == starter, "different starter output")
         result["created"] = visible(created, arm)
     elif source:
         require(
-            snapshot(app, operator_outputs=True) == files,
+            identity(fingerprint(snapshot(app, operator_outputs=True)))
+            == stage["applicationSha256"],
             "application drift during worker call",
         )
         if raw or "--json" in args:
@@ -382,14 +594,28 @@ def main():
         ("bin/proven-prepare", "operatorSha256"),
     ]:
         require(sha(SDK / path) == config["sdk"][key], "different installed SDK")
+    phase = sys.argv[1]
+    if phase == "probe":
+        emit("isolation.json", isolation(config, envelope))
+        return
+    require(phase in ("prepare", "client"), "unknown worker phase")
+    if phase == "client":
+        readonly(OUT / "isolation.json")
+        stage = isolation(config, envelope)
+        require(stage == read(OUT / "isolation.json"), "different isolation evidence")
     try:
-        result = response(config, envelope["call"], envelope["files"])
+        result = (
+            prepare(config, envelope)
+            if phase == "prepare"
+            else client(config, envelope, stage)
+        )
     except Refusal as error:
         result = {
             "layer": "operator",
             "answer": {"code": 3, "stdout": "", "stderr": str(error) + "\n"},
         }
-    write_once(OUT / "result.json", public(result))
+    if result is not None:
+        write_once(OUT / "result.json", public(result))
 
 
 if __name__ == "__main__":
