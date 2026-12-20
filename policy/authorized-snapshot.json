@@ -1,9 +1,9 @@
 {
-  "baseline": "b204bd7be599fa452ef9d33ecc565b4ae48261fd",
+  "baseline": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
   "changes": {},
-  "expectedTree": "3bf8486f7ec60b16ebb10de9987769f2cecf6ed8",
-  "inspection": "Disposable refusal observation. Reviewed that the only change from 33b8dca is a checker digest naming the R4 CLI. Require EXTERNAL failure against the genuine pinned checker verdict, no admission of this revision for acceptance, release or trial.",
+  "expectedTree": "31f8c1325c94254384631c5a939c9320fd7a3b13",
+  "inspection": "Reviewed native R6, T12 zero-record handling and the one-shot timeout measurement with independently checked positive program launches. Preserve all protected expectations, checker pins and original refusals.",
   "purpose": "initial",
-  "subject": "b204bd7be599fa452ef9d33ecc565b4ae48261fd",
+  "subject": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
   "version": 1
 }

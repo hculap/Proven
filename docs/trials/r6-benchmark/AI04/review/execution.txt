@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=5db1481fe6be965fe7cc908ac1a1fd7d1768131034f2e7cc6ff5f3710655d5b7
+proposal=8565732666f017e12a0c738a7064f2ada7460a4088124d67842b1380edaec6ef
+freeze=a120181b603a2950b956de3ffc72bf4dd6595c597aaef4fd8b5813d88cfb1375
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=bounded
+mode=supplied
+reviewedAtNs=1797767679363066570
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. For larger-api I checked the supplied handler, open proof obligations, contract, callers, witnesses, mutation placement and 24 probes including equality and the u32 endpoints. Only proofs/Lib.antt is editable. Allow the supplied verification path on admitted snapshots, with check, prove, test and mutate as the only arm C execution tools. Preserve the seed diagnostics and require independent assessment of the final proof. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.

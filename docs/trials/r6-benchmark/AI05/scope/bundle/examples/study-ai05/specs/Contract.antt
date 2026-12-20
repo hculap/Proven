@@ -1,0 +1,8 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub Successor : Args_advance → IncrementResult → Type 0
+Successor a (ReturnedIncrement v) = v.value ≡ a.r.value + 1

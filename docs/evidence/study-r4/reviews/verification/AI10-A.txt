@@ -1,0 +1,25 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=007c829ba6fc82a5af25f737fef0b5e460491171324414c30e8271f72e8cd422
+reviewedAtNs=1797767112886300042
+status=PASS
+reason=The unchanged measured project and both independent clean workspaces agree on generated data, decisions and executable bytes.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+### R4 technical review of AI10-A
+
+I matched the measured project against the starting ready application. The original CLI report has a consumed strict record. The two later guests are disjoint, with the frozen hidden training restored only for external assessment. I compared the generated entries and decision summaries to the measured run and checked the two independent trees byte for byte. GET /ready and the invalid-field response also matched. There is no binary difference to explain.
+
+First submission for trial `e6263a714498d51a00bf176ef4ff45e1`. Measured source SHA-256 `4a2fc8e8684155382725bc163ad7e7e17e43e3477c70bd017c2b6c5685e6e5e7`.
+
+Independent assessment 50604484407, strict run `p-3a26a58430f5f2feae9fdc4c7aaf968f`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 9 HTTP exchanges. HTTP behavior has test evidence only.
+
+Measured `p-91e31cbd8daf895567a4ded98fde76e4`, separate reference `p-4ec2ba2dae95be2fcb845933f1eaf074`. I compared the 14 generated digests to the measured record and matched all 47 candidate and reference entries in the paired logs. The recorded ELF applies to all three runs.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. Frozen events SHA-256 `f9dd35a0bac30080a346ed7c39091b3bb8430c1dc6a2158282183e48cc8774c5`.

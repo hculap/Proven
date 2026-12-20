@@ -1,0 +1,65 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=1f65fee895ecf17aeccd6702609f9cbad1f6d244500936b853111246c3be7b38
+reviewedAtNs=1797767277588066145
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI04-A execution review
+
+Only proofs/Lib.antt changed. The original seed produced the two identified LeastUpperBound goals at check 3. Their shared input counts as one seed detection. Check 4 and the ensuing strict sequence succeeded on the changed proof. The independent job included equal inputs and both sides of the larger comparison.
+
+## First attempt
+
+The frozen order assigns position 22 to trial 39596f7b10060b0d67ae60bce535677b. The committed ticket 9fcbcfe5d44174f2847621758ea10079283932e7 binds assignment 9c2d84ffc6b510314726b4e81187cd935b3ecd7bb2f92d05c904ee7ebd390911. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set7/submissions/AI04-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 58 events, 24 tool starts and 24 completed tools. These include local operations outside the separate SDK meter.
+
+Nonzero shell results in events.jsonl include item_4 (exit 1), item_18 (exit 4), item_42 (exit 1). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Measured activity
+
+Run 50602643140 job 156140864651 has acquisition series-r4/set7/archives/AI04-A/authenticated.json at c70733a5801b9b8d68209ddb2943b8a4765d5eaac940a6d66a95f806d9b2ad9c. The original archive 58cfb5dd680de81abc340dc71a6b1174d2641da1b5ce51cc0682af7d98c370d2 contains 2768 inventoried files and 24 ordered frames. I matched the installed SDK before and after, 9 SDK requests, 3 combined iterations, 9 preparation attempts, 2 distinct granted snapshots and 9 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement bf2ef52348a66a73e90ff10b5b972de2321c7b5a8830249a364130d7d2ba5a26 binds the submitted files at 6c68d9a46c4c8eeb5c4c3f16b0393ecaf8d5994872c676793dbebe9737c314f5. I recomputed the project diff against the initial participant view. It covers 1 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 4 |
+| 4 | cli | check | sdk | 0 |
+| 5 | cli | openapi | sdk | 0 |
+| 6 | cli | prove | sdk | 0 |
+| 7 | cli | test | sdk | 0 |
+| 8 | cli | mutate | sdk | 0 |
+| 9 | cli | report | sdk | 0 |
+
+The first check at request 3 produced exit 4 on the unchanged supplied project. The goals are returns-then-x-y-clause-least, returns-clause-least. The seed evidence at assess-r4/links/AI04-A/seed.json accounts for one detection and zero authored defects. I checked the original and final file hashes against the measured inputs and preserved review.
+
+The participant's standalone report for p-493df580f302aab61fe3687e3b62d651 and consumed strict record 2d1b7983077a4fb661fed0ab1379eec88e26560e26a5325b18fa71f2167a9368 cover ELF 7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2. Original and expanded release gates were outside that decision.
+
+## Separate assessment
+
+The separate assessment worker in run 50606762487 job 156153764141 is linked at assess-r4/batch4/results/AI04-A/primary/authenticated.json by 5cbb5a292e6b00ce9b666023d34c4bf73eebbafc96e0887dca3c9f3f1bf91f68.
+
+The post proposal ca5e58a4965f29b494f9aee81b7ffe2dd616adf3b4b3657af7900c917f5c6dda and plan 1f3d82b52d9679b061335ae91c2386eb6c342dc84dfb4f01952cfcaa6e74a931 cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 19 restored training files, granted authority f5c7e057e371debb293a7313ffc913b604586334da392cf6422f4fc2a58c76f5 and 641 retained inventory entries. The assessment used the signed SDK without another model session.
+
+Check, schema comparison, strict proof, test, mutation and strict report each exited 0 in the independent job. The verdict, publication and exercised ELF agree at 7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2. The standalone report 1ae501d0c45d0d8bfd50150930fba23faf4379e8fe1f4da540db3a9f9939ddd6 and consumed strict record abe6604a81f9ecd1d5e0c253bcc768ea54096505fd8e13ae2dbf757d43a515c0 cover p-fa0ad77ddc19e4780934810215dc70bb. The mutation check records INVALID for the syntax control, ERROR for the deadline control and PASSED for the unchanged positive control.
+
+I checked the separate evaluator's HTTP trace for 58 exchanges over 1 server process, including the schema digest. The evaluator report is b21750ba972a2a035a31e1f30ea12a65d17912db0f7b23a1ce86bb359e2d09d4. These observations are empirical.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

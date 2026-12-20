@@ -1,0 +1,20 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=99f7c54b611ff3ae4c5fe8d53d07b13804d8e123e7a49973d3a52e5120b10815
+reviewedAtNs=1797767112851677042
+status=FAIL
+reason=The independent test stage failed before the required independent 99-to-100 exchange could be observed.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=NO
+protectedGuarantees=YES
+
+### R4 technical review of AI05-B
+
+The original check identified the faulty n equal to 99 return. Only bodies/advance.rt changed. The new expression adds one throughout the permitted domain. I found unchanged guarantees, a measured strict PASS and a measured assertion covering 99. The separate assessment also proved the program. Its SDK test then reported progress-record disagreement despite a zero underlying process status. No independent wire witness or complete post-submission strict result followed. The negative witness finding refers specifically to that independent requirement. The measured success and later parser investigation remain evidence, without transferring another arm's result or alleging that the arithmetic was wrong.
+
+First submission for trial `2efe69e7950114e8a115109449b70b9f`. Measured source SHA-256 `47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a`.
+
+The original check `p-4e38a89c78f256a90a3b611715d2bd9a` and the measured strict record `p-863ad53407d7084a3b6c0a1cd79814e0` are separate from post-submission testing. Seed link SHA-256 `3ebf8225accf819c1a169695e03fa79692430940c2ca39652a1746d795631cf4`.
+
+Independent assessment 50604484407, run `p-88e81aed9bad330fba9d9c0499878ddd`. Calls 3 and 4 show prove exit 0 then test exit 6, BUILD_FAILURE. The assessment index records UNAVAILABLE for the missing completed evaluation. The failed requirement remains in the first-attempt denominator. Diagnostic SHA-256 `7f9e33bf254054a371a998299be8e990918fab57abb76b6098a0ca848df134f7`.
