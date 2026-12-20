@@ -6,6 +6,46 @@ The [workflow](../.github/workflows/sdk-qualification.yml) has read access
 to actions and contents only. It cannot grant an application capability,
 approve a release, sign, publish, or set a protected PR status.
 
+### A transfer interrupted before timing
+
+The [timing controller](../.github/workflows/sdk-timing.yml) permits one
+separately attributed observation when the original timing worker reports
+curl exit 56 with a connection reset during the first transport half.
+It requires the original dedicated timing job, the three completed metadata
+downloads and the exact six-file capture without any installation or
+measurement. The original failure and transfer time remain evidence.
+An installer error, different failure or incomplete measurement after
+installation is ineligible.
+
+An operator independently reviews the controller and fixes its exact
+source revision. Use the same signed descriptor, descriptor hash and
+external authority as for the original candidate. Use absolute paths.
+This preparation reads authenticated public release records and writes
+only a local ticket commit and the named record.
+
+~~~bash
+set -euo pipefail
+python3 -IB toolchain/release/supplement.py prepare \
+  --source "$SOURCE" --trust "$TRUST" \
+  --sdk "$SDK" --sdk-sha256 "$SDK_PIN" --out "$TIMING"
+sha256sum "$TIMING"
+git diff --name-status "$SOURCE" "$(jq -er .control "$TIMING")"
+~~~
+
+Verify that only `policy/timing-supplement.json` was added. Check its
+failure identity and archive digest against the original job. After review
+the authorized operator submits the new commit to its dedicated branch.
+
+~~~bash
+git push origin "$(jq -er .control "$TIMING"):refs/heads/ci/proven-timing"
+~~~
+
+The new hosted worker authenticates both records again, downloads the
+same signed package anonymously and runs the unchanged measurement tool
+and installer from the exact signer checkout. No credentials enter those
+steps. Retain the full supplemental job, raw `timing-supplement-1` ZIP,
+new run ID and ticket. This job cannot change the original verdict.
+
 ## Before either submission
 
 The release operator authenticates the reviewed controller commit and
