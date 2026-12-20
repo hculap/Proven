@@ -15,6 +15,43 @@ from common import REPO, checksum, digest, parse, read, require, tree
 
 
 class Inputs(unittest.TestCase):
+    def test_operator_binding(self):
+        digest = "f" * 64
+        steps = [
+            {"name": s} for s in ("compile-proven-prepare", "abi-proven-prepare", "seal", "compile-proven")
+        ]
+        build = {
+            "mode": "release",
+            "operatorSha256": digest,
+            "steps": steps,
+            "cliSha256": "a" * 64,
+            "compilerSha256": "b" * 64,
+        }
+        refs = {"operator": {"hashes": [{"alg": "SHA-256", "content": digest}]}}
+        file = {"kind": "file", "executable": True, "sha256": digest}
+        entries = {"bin/proven-prepare": file}
+        package.operator_binding(build, refs=refs, entries=entries)
+        for key in ("executable", "sha256", "kind"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "installation"):
+                package.operator_binding(build, entries={"bin/proven-prepare": {**file, key: 1}})
+        with self.assertRaisesRegex(ValueError, "bill"):
+            package.operator_binding(build, refs={})
+        with self.assertRaisesRegex(ValueError, "installation"):
+            package.operator_binding(build, entries={})
+        with self.assertRaisesRegex(ValueError, "build"):
+            package.operator_binding({**build, "steps": steps[::-1]}, refs=refs, entries=entries)
+        with self.assertRaisesRegex(ValueError, "build"):
+            package.operator_binding({**build, "operatorSha256": build["cliSha256"]}, refs=refs)
+        old = {"mode": "preflight", "steps": steps[2:]}
+        package.operator_binding(old, entries={}, refs={})
+        for record, files, bill in (
+            (old, entries, {}),
+            (old, {}, refs),
+            ({**old, "mode": "release"}, {}, {}),
+        ):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                package.operator_binding(record, entries=files, refs=bill)
+
     def test_controlled_edit(self):
         changes = read(REPO / "toolchain/cli/hello-control.json")
         package.fixture(REPO / "examples/hello", changes)
@@ -45,6 +82,7 @@ def metadata(folder, pin):
     src = folder / "result.json"
     manifest = package.metadata(folder, src, pin, False)
     entries = package.locks(manifest, folder / "sdk.lock.json")
+    package.operator_binding(read(src, pin), entries=entries)
     share = ledger.share({"entries": entries})
     packaged = ledger.sub(share, "examples/hello/")
     require(packaged == ledger.sub(share, "templates/hello/"), "starter/template drift")
