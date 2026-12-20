@@ -1,0 +1,1 @@
+{"command":["check","--json"],"format":"proven.study.preparation.v1","phase":"before-ready","sharedOutputs":[],"source":"share/templates/hello","targets":["//app:hello.dev","//app:hello.tests.dev"],"timeoutSeconds":1200,"userCache":"empty"}

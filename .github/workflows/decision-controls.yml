@@ -5,15 +5,36 @@ on:
     paths:
       - '.github/workflows/decision-controls.yml'
       - 'toolchain/decision_controls/attempt.txt'
+      - 'toolchain/decision_controls/groups.json'
 permissions:
   contents: read
   actions: read
 jobs:
+  roster:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      groups: ${{ steps.selection.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: selection
+        run: |
+          set -eu
+          groups=$(jq -sce '
+            if length == 1 and (.[0] | type == "array" and length > 0 and length == (unique | length) and
+              all(.[]; type == "string" and test("^(cli-(inputs|proof|dev|actions|decision|late)|(modern|legacy)-(observations|writes|late))$")))
+            then .[0] else error("Invalid reviewed groups") end
+          ' toolchain/decision_controls/groups.json)
+          printf 'groups=%s\n' "$groups" >>"$GITHUB_OUTPUT"
   decisions:
+    needs: roster
     strategy:
       fail-fast: false
       matrix:
-        group: [cli-inputs, cli-proof, cli-dev, cli-actions, cli-decision]
+        group: ${{ fromJSON(needs.roster.outputs.groups) }}
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 345

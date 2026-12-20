@@ -234,11 +234,16 @@ def collect(root, doc, schedule_pin, packs, ledger):
                     ("archive", worker["archiveSha256"]),
                     ("session", item["links"]["session"]),
                 ]
+                if "preparation" in worker:
+                    unique.append(("run", worker["preparation"]["runId"]))
             if item["oracle"]:
                 unique.append(("run", item["oracle"]["runId"]))
             elif item["proof"]:
                 unique.append(("run", item["proof"]["runId"]))
-            require(not (set(unique) & seen), "reused worker, artifact, client or output run")
+            require(
+                len(set(unique)) == len(unique) and not (set(unique) & seen),
+                "reused worker, artifact, client or output run",
+            )
             seen.update(unique)
             observations[name] = item
         except (ValueError, KeyError, TypeError, IndexError, OSError, AttributeError) as error:

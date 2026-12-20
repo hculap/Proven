@@ -1,4 +1,4 @@
-"""T13 host preparation, separate from the measured application and clock.
+"""T13 and signed study host preparation, outside the application clock.
 
 Load the authenticated compiler and check only the SDK's immutable Hello
 starter. Do not copy any application or compiler outputs to the trial.
@@ -24,6 +24,10 @@ from toolchain.trials.files import fingerprint, snapshot
 
 NAME = "warmup"
 COMMAND = ["check", "--json"]
+MARKER = "toolchain/trials/preparation.json"
+POLICY = "d582f365aaee402c544cc53f4b736e9445ab5b7e3f0271fd144d120a5ec5097e"
+HISTORICAL = {f"sdk-v0.1.{i - 1}-r{i}" for i in range(1, 5)}
+TARGETS = ["//app:hello.dev", "//app:hello.tests.dev"]
 LINKS = (
     "development.json",
     "dev/0/attempt.json",
@@ -37,17 +41,108 @@ LINKS = (
 )
 
 
+def policy():
+    return {"warmup": True, "preparationSha256": POLICY}
+
+
+def controller(repo):
+    marker = repo / MARKER
+    require(
+        marker.resolve(strict=True) == marker and artifacts.digest(marker) == POLICY,
+        "untrusted preparation controller",
+    )
+    return POLICY
+
+
+def enabled(config, marker):
+    """Derive the requirement from the tracked controller, never a request flag."""
+    task, profile, arm = config["task"], config["profile"], config["arm"]
+    signed = config["sdk"].get("signed") is True
+    flags = set(config).intersection(policy())
+    if marker is not None:
+        require(marker == POLICY, "unknown preparation policy")
+    if task == "T13":
+        require(
+            signed
+            and arm == "T13"
+            and not flags
+            and profile in ("t13", "t13-freeze", "t13-replay"),
+            "unexpected extension preparation",
+        )
+        return profile == "t13"
+    calibration = task == arm == "calibration" and profile == "starter"
+    if not signed:
+        require(calibration and not flags, "unverified preparation release")
+        return False
+    if marker is None:
+        require(
+            config["sdk"].get("release", {}).get("tag") in HISTORICAL
+            and (
+                not flags
+                or (calibration and flags == {"warmup"} and config["warmup"] is True)
+            ),
+            "missing signed study preparation policy",
+        )
+        return bool(flags)
+    require(
+        config.get("warmup") is True and config.get("preparationSha256") == POLICY,
+        "signed study requires the exact preparation",
+    )
+    if not calibration:
+        require(
+            (
+                task == arm == "G7"
+                or (re.fullmatch(r"AI(?:0[1-9]|10)", task) and arm in ("A", "B", "C"))
+            )
+            and profile == ("starter" if task in ("AI03", "AI07") else "operator")
+            and (
+                config.get("format") == "proven.study.cell.v1"
+                or (
+                    config.get("format") == "proven.operator.exercise.v1"
+                    and config.get("exercise") == "starter"
+                    and profile == "operator"
+                )
+            ),
+            "unrecognized preparation subject",
+        )
+    return True
+
+
+def empty_workspace(base):
+    """Measure the application workspace separately, before and after preparation."""
+    guest = base / "state/guest"
+    require(
+        {p.name for p in guest.iterdir()} == {"cache", "home"},
+        "application already present before ready",
+    )
+    for path in (guest / "cache", guest / "home", base / "state/tmp"):
+        require(
+            path == path.resolve(strict=True)
+            and path.is_dir()
+            and not any(path.iterdir()),
+            "application cache or temporary directory is not empty",
+        )
+
+
+def header(config, starter):
+    if "preparationSha256" not in config:
+        return {"format": "proven.warmup.v1"}
+    require(
+        starter == config["sdk"]["release"]["starterSha256"],
+        "unrelated signed Hello template",
+    )
+    return {
+        "format": "proven.warmup.v2",
+        "preparationSha256": POLICY,
+        "targets": TARGETS,
+        "userCacheBefore": "empty",
+        "userCacheAfter": "empty",
+    }
+
+
 def subject(config):
     require(
-        config["sdk"]["signed"] is True
-        and (
-            (config["task"] == "T13" and config["profile"] == "t13")
-            or (
-                config["task"] == config["arm"] == "calibration"
-                and config["profile"] == "starter"
-                and config["warmup"] is True
-            )
-        ),
+        enabled(config, config.get("preparationSha256")),
         "unauthorized warmup",
     )
     return {
@@ -77,9 +172,9 @@ def evidence(folder, *, validation):
     )
     ids = set()
     files = {"development.json": artifacts.digest(folder / "development.json")}
-    runs = [("attempts", "//app:hello.dev")]
+    runs = [("attempts", TARGETS[0])]
     if validation or "validationAttempts" in summary:
-        runs.append(("validationAttempts", "//app:hello.tests.dev"))
+        runs.append(("validationAttempts", TARGETS[1]))
     for index, (field, target) in enumerate(runs):
         prefix = f"dev/{index}/"
         attempt = read(prefix + "attempt.json")
@@ -129,6 +224,13 @@ def result_call(data):
 
 def prepare(config, sdk, base, dispatch):
     cfg = subject(config)
+    if "preparationSha256" in config:
+        empty_workspace(base)
+        require(
+            not (base / "evidence/started.json").exists()
+            and not (base / "state/operator/active.json").exists(),
+            "application clock already running",
+        )
     root = base / "preparation"
     out = base / "evidence/warmup"
     controls, state = root / "controls", root / "state"
@@ -149,6 +251,7 @@ def prepare(config, sdk, base, dispatch):
     (state / "tmp").chmod(0o1777)
     write_once(controls / "config.json", canonical(cfg))
     initial = snapshot(sdk / "share/templates/hello")
+    descriptor = header(config, identity(fingerprint(initial)))
     packet = {
         "id": secrets.token_hex(16),
         "cwd": "/work/" + NAME,
@@ -168,11 +271,13 @@ def prepare(config, sdk, base, dispatch):
         and not (base / "evidence/started.json").exists(),
         "changed or late preparation",
     )
+    if "preparationSha256" in config:
+        empty_workspace(base)
     write_once(
         out / "receipt.json",
         canonical(
             {
-                "format": "proven.warmup.v1",
+                **descriptor,
                 "start": start,
                 "end": time.time_ns(),
                 "assignment": identity(config),
@@ -207,18 +312,29 @@ def verify(config, root, ready, command):
         for k, v in lock["entries"].items()
         if k.startswith(prefix) and v["kind"] == "file"
     }
+    descriptor = header(config, identity(starter))
     require(
-        0 < receipt["start"] <= receipt["end"] <= ready
+        set(files) == {"configSha256", "files", "call"}
+        and set(action) == {"id", "cwd", "request"}
+        and re.fullmatch("[0-9a-f]{32}", action["id"]),
+        "unrecognized preparation call",
+    )
+    require(
+        type(receipt["start"]) is type(receipt["end"]) is type(ready) is int
+        and 0 < receipt["start"] <= receipt["end"] <= ready
         and receipt
         == {
-            "format": "proven.warmup.v1",
+            **descriptor,
             "start": receipt["start"],
             "end": receipt["end"],
             "assignment": identity(config),
             "toolchain": identity(cfg),
             "starter": identity(starter),
             "runId": result_call(response),
-            "records": evidence(out / "link", validation=config["profile"] == "t13"),
+            "records": evidence(
+                out / "link",
+                validation=config["profile"] == "t13" or "preparationSha256" in config,
+            ),
             "sharedOutputs": [],
         }
         and files["configSha256"] == identity(cfg)
