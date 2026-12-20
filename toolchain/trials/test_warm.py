@@ -59,6 +59,52 @@ class Warmup(unittest.TestCase):
             shutil.copyfile(
                 review / "evidence/sdk.lock.json", p.parent / "sdk.lock.json"
             )
+            result = archive.read(p / "calls/1/result.json")
+            answer = result["answer"]
+            original_response = decode(answer["stdout"].encode())
+            bound = warm.subject(cfg)["commandSeconds"]
+            self.assertEqual(bound, 1200)
+            warm.check_preparation(p, result, bound)
+            for key, wrong in (
+                ("result", "REJECTED"),
+                ("freshness", "STALE"),
+                ("proof", "PROVED"),
+                ("elf", "not-a-program"),
+                ("sha256", "0" * 64),
+                ("decision", "FULL"),
+                ("exit", False),
+                ("data", {"development": {"only": "filtered"}}),
+                ("elapsedMs", 1_200_001),
+            ):
+                body = canonical(original_response | {key: wrong}).decode()
+                forged = result | {"answer": answer | {"stdout": body}}
+                with self.subTest(field=key), self.assertRaises(Refusal):
+                    warm.check_preparation(p, forged, bound)
+            for filename, correction in (
+                ("calls/1/client.metrics.json", {"elapsedNs": 1_200_000_000_001}),
+                ("calls/1/client.metrics.json", {"elapsedNs": 1}),
+                ("link/dev/0/launch.metrics.json", {"elapsedSeconds": 1201}),
+                ("link/dev/1/launch.metrics.json", {"stdoutSha256": "a" * 64}),
+            ):
+                target = p / filename
+                original = target.read_bytes()
+                target.write_bytes(canonical(decode(original) | correction))
+                with self.subTest(file=filename, change=correction), self.assertRaises(Refusal):
+                    warm.check_preparation(p, result, bound)
+                target.write_bytes(original)
+            top = p / "link/development.json"
+            original = top.read_bytes()
+            for key, wrong in (("truncated", True), ("emitted", 1), ("reported", 1)):
+                summary = decode(original)
+                summary["validationAttempts"][0][key] = wrong
+                top.write_bytes(canonical(summary))
+                data = original_response["data"] | {"development": summary}
+                body = canonical(original_response | {"data": data}).decode()
+                forged = result | {"answer": answer | {"stdout": body}}
+                with self.subTest(attempt=key), self.assertRaises(Refusal):
+                    warm.check_preparation(p, forged, bound)
+                top.write_bytes(original)
+            warm.check_preparation(p, result, bound)
             for filename, correction in (
                 ("receipt.json", {"sharedOutputs": ["cache"]}),
                 ("calls/1/message.json", {"files": {"api.toml": "x"}}),
