@@ -84,7 +84,7 @@ bind_ro() {
     mount --bind "$src" "$dest"
     mount -o remount,bind,ro,nosuid "$dest"
 }
-for dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /proc /sys/devices/system/cpu /sys/fs/cgroup; do
+for dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib/locale/C.utf8 /proc /sys/devices/system/cpu /sys/fs/cgroup; do
     bind_ro "$dir" "$dir"
 done
 for dir in bin lib lib64; do ln -s "usr/$dir" "$image/$dir"; done

@@ -8,7 +8,8 @@ update evidence separately from [SDK05](../docs/POC-SDK-SCOPE.md) and T14.
 ## Install from a trusted release notice
 
 Use a regular unprivileged user on Linux x86-64-v3 with AVX2, glibc
-hardware-capability support, Bash, GNU coreutils, findutils, tar, cmp,
+hardware-capability support, a working `C.UTF-8` locale, `locale`,
+Bash, GNU coreutils, findutils, tar, cmp,
 awk, grep, sed, flock, procps, jq, zstd and curl. In particular, keep
 `nproc` and `flock` for development checks, `mktemp`, `od`, `timeout`,
 `whoami`, `date`, `ps`, `pgrep` and `sleep` for the pinned Rattle and

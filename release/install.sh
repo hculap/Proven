@@ -285,10 +285,12 @@ main() {
     fi
     local mode=$1 approved=$2 public_roots=$3 downloads=$4 prefix=$5 parent archive bill bundle result
     [[ -x /usr/bin/kill ]] || unavailable "required host tool /usr/bin/kill"
-    for cmd in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort \
+    for cmd in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort locale \
         cat chmod cp cut date dirname grep ln mkdir mktemp mv od pgrep ps rm sed sleep stat timeout tr whoami; do
         command -v "$cmd" >/dev/null || unavailable "required host tool $cmd"
     done
+    [[ $(env -i LC_ALL=C.UTF-8 PATH=/usr/bin:/bin locale charmap) == UTF-8 ]] ||
+        unavailable 'the development verifier requires glibc locale C.UTF-8'
     [[ $prefix == /* && $prefix != / && $(realpath -m -- "$prefix") == "$prefix" ]] ||
         refuse 'use an absolute physical prefix'
     parent=$(dirname -- "$prefix")

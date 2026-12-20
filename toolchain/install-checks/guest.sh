@@ -22,7 +22,7 @@ bind_ro() {
     mount --bind "$src" "$dest"
     mount -o remount,bind,ro,nosuid "$dest"
 }
-for d in /usr/lib/x86_64-linux-gnu /usr/lib64 /proc /sys/devices/system/cpu /sys/fs/cgroup; do
+for d in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib/locale/C.utf8 /proc /sys/devices/system/cpu /sys/fs/cgroup; do
     bind_ro "$d" "$d"
 done
 for d in lib lib64 bin; do ln -s "usr/$d" "$root/$d"; done
