@@ -1,0 +1,42 @@
+{
+  "controller": {
+    "tools/proven/Cargo.lock": {
+      "after": "74bdec6d3e5166ced9fa89386c1b2ca25ce6959fce4045d33de6c853a141c365",
+      "before": "167901931337bc6a544563c5093c5f6e5bbf1e27817815a1f4038a52f7d5ca63"
+    },
+    "tools/proven/Cargo.toml": {
+      "after": "03bec8b7ce5df72f177fc6960638d0cbd3fa40325c4714c5356e3e2e03c714bd",
+      "before": "217ad497106f98656f25114f73d57e096100c167351d2b86544c6d3937bb0719"
+    }
+  },
+  "predecessor": {
+    "referenceRevision": "a7323d854651f4a87a89dfca94da26d17fab1bab",
+    "sourceRevision": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
+    "supplementSha256": "76f17e830d9de69f4b8f1236861e0c19612c22f8f35b9fac147f151234e713e3"
+  },
+  "projects": {
+    "echo": {
+      "baselineSha256": "07b3c396f7dd1f919c5313053d4a47b5a2db1a7aa4e982ad0ec67ee467d6e30c",
+      "generatedSha256": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb",
+      "r5BaselineSha256": "7f252f5b368e04409d9e3de6b97124fd88511b9ff6400163e26be8a4458e057b"
+    },
+    "hello": {
+      "baselineSha256": "246df98dd05ae785f83293a0a25add5ec852fcc0d2eda31a1bc4ff83261be5af",
+      "generatedSha256": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2",
+      "r5BaselineSha256": "3906702125062f4ce9518d1346d1f074337871beab7fc7821ea24dbed6c38f14"
+    },
+    "inventory": {
+      "baselineSha256": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+      "generatedSha256": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417",
+      "r5BaselineSha256": "99b8621ddead77d61cb6232979e19a391c98f629044c61b5e4e9935d6f36afad"
+    }
+  },
+  "referenceRevision": "9f7a2e821550cd5d8ebe0cd1b4ba716eb8d9608a",
+  "schemaVersion": 3,
+  "sourceRevision": "de28c482d2ff1cc4a87f7ca0156a68032f4d671f",
+  "version": {
+    "after": "0.1.5",
+    "before": "0.1.4",
+    "package": "proven"
+  }
+}
