@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=edcc1f678fffbae6f260633ced66a33991b5388dcba01bb581151bd3c770f645
+reviewedAtNs=1797767112865242281
+status=TIMEOUT
+reason=The CLI check following protocol discovery exceeded the original deadline after worker contact was lost.
+oldOperation=UNKNOWN
+newOperation=UNKNOWN
+history=UNKNOWN
+invariant=UNKNOWN
+
+### R4 technical review of AI06-C
+
+I found four acknowledged MCP requests before the unacknowledged CLI check. Those replies alone establish neither the submitted pair of operations nor the required depletion, rejection and restart history. No final invariant proof is available.
+
+GitHub Actions 50599029095 job 156129550875. The failure annotation records lost worker communication. The client received no acknowledgement for frame 14 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `dc7a530595702b8a68c63fdc8f8dbac74b5b17bc4afaacdda8597fce0ef6c84d`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

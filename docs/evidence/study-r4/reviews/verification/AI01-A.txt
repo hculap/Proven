@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=e9aa5b984129fd9bdd14eb13a56340e63d91b80a078d523468bafb8a22f4dd38
+reviewedAtNs=1797767112807159266
+status=FAIL
+reason=The independent SDK test stopped at exit 6 before an authenticated serving check.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=NO
+
+### R4 technical review of AI01-A
+
+The SDK created the empty-workspace project. The first check exposed a forward declaration reference and the next check completed. I found a stateless ready binding to true at GET /ready and a rejection assertion for unexpected input. These support the source and contract findings. In the later independent assessment, check, schema export and prove succeeded, then test reported an inconsistent test summary despite a zero underlying process status. No accepted strict chain or frozen HTTP observation establishes service. The negative finding concerns the required serving check. It does not establish an incorrect readiness response. The subsequent reader-only replay cannot substitute for that missing observation.
+
+First submission for trial `d80bd802d1b6c4de57dc0494c6d21b07`. Measured source SHA-256 `9657f6e04cb9061e6f73ca747dd38f31423af38dfc2ee267dddcf102f313f65f`.
+
+Independent assessment 50602572446, run `p-516f91c6ce499f13b3c05b812d91584a`. Calls 3 and 4 show prove exit 0 then test exit 6, BUILD_FAILURE. The assessment index records UNAVAILABLE for the missing completed evaluation. The failed requirement remains in the first-attempt denominator. Diagnostic SHA-256 `2955ea60cdb43354689bcda9e769615d280514497c058ea922998492d5db4aa1`.

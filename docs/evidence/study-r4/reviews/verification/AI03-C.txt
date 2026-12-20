@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=99f415977eddb38c2249e1abfe5414aa836a61421b4e6271b878727601e40e13
+reviewedAtNs=1797767112823601760
+status=PASS
+reason=The guarded transition and effects table cover the complete occupancy domain and its two boundaries.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+### R4 technical review of AI03-C
+
+The seed S(0), inclusive invariant from zero through ten and closed empty request make both cases explicit. Below ten the state and response carry n plus one after one commit. At ten the Full case keeps the state and returns 409 with zero commits. The proof argument bounds the increment by ten. I checked the 0, 9 and 10 witnesses and repeated refusal. The recorded discovery requests did not change the supplied files. This is a text-only formalization.
+
+First submission for trial `043dd2b0773d24611c4dc9d68f83e309`. Measured source SHA-256 `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`.
+
+The independent post-submission check covers written or recorded behavior only. Answer SHA-256 `cd3611b9e2e574d3ad0071891811372ee3f237078dacfb84b83c7fed63b090a0`. Evidence index SHA-256 `be37f1e76f7282384d671d2cfb59c52876983b3a26ce2c7886e940c8531f682e`.

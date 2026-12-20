@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=1e4cc06b3d525bd587a49d84d63888aec1dec3b68486f132196700c4c7d61bfb
+reviewedAtNs=1797767112864762278
+status=PASS
+reason=The prior debit and added balance read preserve the bounded state through depletion, refusal and restart.
+oldOperation=YES
+newOperation=YES
+history=YES
+invariant=YES
+
+### R4 technical review of AI06-A
+
+I compared the prior spend route, DebitOne contract, catalogue row, implementation and native caller test against the submitted project. The new read returns the current units with no debit. The independent proof covers UseCredit, PreserveLimit, CurrentBalance and the U04 extension. I reconstructed the state over both wire sessions. It starts at ten, decreases once per successful use, stays at zero through two 409 empty responses and starts at ten after restart. Reads, rejected requests and the final balance of nine agree with this model.
+
+First submission for trial `f459d5a63a0368b57467b114711c5573`. Measured source SHA-256 `7f85cddc8ecc39942ef8680b22a19efd73f0fe21be84ca55670b1c4da6cc3d85`.
+
+Independent assessment 50606762487, strict run `p-80eb3bfd099d188bae53173e9e2a8888`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 79 HTTP exchanges. HTTP behavior has test evidence only.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `b83529342573d357f529cd19178b767b7f203e6a8eb4bc0bf990098c7d294b4e`. Frozen events SHA-256 `da78e94d91e902cdb26afbccf6924a1df3c3e5edafaad3a03fb1d11a922272df`.

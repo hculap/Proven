@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=92b84a60a90bd2e19a9a5b6912e98325dabd4dc4e632e0339eb6157e7615858b
+reviewedAtNs=1797767112812175615
+status=TIMEOUT
+reason=The SDK creation was acknowledged, then the worker disappeared during check.
+createdBySdk=YES
+readiness=UNKNOWN
+contracts=UNKNOWN
+served=UNKNOWN
+
+### R4 technical review of AI01-C
+
+The preserved fourth observation shows the installed SDK creating ready-api. Describe and contracts followed, but check never returned a result. The created starter and client-side files cannot establish a submitted ready operation, verified contract or served response.
+
+GitHub Actions 50604409927 job 156146419173. The failure annotation records lost worker communication. The client received no acknowledgement for frame 16 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `d24c7214ab2f0ef49ce3e5b46aa5814b4d0f89f818b5788de5b0752d3cd15591`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

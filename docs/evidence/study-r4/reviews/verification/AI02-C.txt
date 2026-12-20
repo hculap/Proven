@@ -1,0 +1,20 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=a58d78981b1b59422835940e6b36e12e84b7592e5d9a1d30f09da8a75a30771e
+reviewedAtNs=1797767112821421908
+status=PASS
+reason=The submitted version route returned 1 and retained readiness behavior and tests.
+version=YES
+priorContracts=YES
+priorTests=YES
+extension=YES
+
+### R4 technical review of AI02-C
+
+I compared the original readiness catalogue, route declaration, constant binding, input witness and caller assertions. The VersionInfo addition retained the prior ready witness and appended native cases for version, stateless calls and invalid input. Separate ExactResponse entries are bound to their respective operations. I found ready true and version 1 in the responses, including the final return to readiness. Unexpected fields gave 422.
+
+First submission for trial `f7cc9b4cdbbf7033e2d6e1b55f6b646a`. Measured source SHA-256 `215430c1c58d245118ff13332cc48cc008548b3b8f39fb2e93d9b99aab27577f`.
+
+Independent assessment 50602572446, strict run `p-50d9bdd21d656aba895a32af02d5396a`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 14 HTTP exchanges. HTTP behavior has test evidence only.
+
+ELF SHA-256 `5ea4a33f209ee9b7fad960bcf874beb3eecbcdaf39682309845b96c8bf28b634`. Frozen events SHA-256 `6b1a1b8e4747d7bf794fe15d3654aab5cd2cdce147c9aa52774657d88bad2680`.

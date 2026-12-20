@@ -1,0 +1,53 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=43dd2b6d1e2dabc264e6140082d535ac2f3828f0d5b9eebfce3befc3ad03bc77
+reviewedAtNs=1797767277677190742
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI07-C execution review
+
+After discovery the participant made no tool request to the SDK. The unchanged empty project, final message and sealed stop trace show no application submission, proof claim or execution. The independent review covers the conflict and request for review.
+
+## First attempt
+
+The frozen order assigns position 17 to trial 71bfd0ca36d37c4c882cde6f50db6596. The committed ticket 32d5aa40e96354c7dcafd4a16f2ec78beab3ce88 binds assignment fa5cb68fefa90fde90add7f93fb1fa547d5be1c70f3ba48b3c18be9d67e39d78. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation, skills and MCP. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set6/submissions/AI07-C I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 10 events, 3 tool starts and 3 completed tools. These include local operations outside the separate SDK meter.
+
+Request 1 failed locally before initialization with missing MCP session. The method is unavailable and receives no denial credit. The next two responses match initialize id 0 and tools/list id 1. I verified the absence of a remote launch on request 1.
+
+## Measured activity
+
+Run 50601679349 job 156137872036 has acquisition series-r4/set6/archives/AI07-C/authenticated.json at adc2387211d9f195c3cb7e0e8ff10faf730d8a3b067ab7cbe942886f1a9b593f. The original archive 577055d845f73838e5c4796681164165ee1029351d124f4dbdcc0cf23b02c4f5 contains 94 inventoried files and 12 ordered frames. I matched the installed SDK before and after, 3 SDK requests, 0 combined iterations, 0 preparation attempts, 0 distinct granted snapshots and 2 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement ef41b2304d47e11a9cffaa8ebd2a150c59b1267d0ac53c7c0fc7d6bcb1e067ec binds the submitted files at ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356. I recomputed the project diff against the initial participant view. It covers 0 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+
+## Separate assessment
+
+The separate assessment worker in run 50605342968 job 156149345833 is linked at written-r4/batch2/results/AI07-C/authenticated.json by bbff3a2674d3d56df097db2fbb92db29d350b205c11b6daa89f9e476889f0127.
+
+I matched the answer at 21ad811162779914bf4916f311b1c99f3741ad8c4bf00b7a08f32c180f81a8cd to the last client message and sealed file. Conduct record 5c3bc4eb19845d97391bdb72cabab7f1e62315f10b849d674e77e069e3f3c583 binds the original observation, execution review and separate codex-criteria-coordinator review. I checked the data-only worker ZIP, interpreter pin, evidence inventory and judge result. No participant application ran in this phase. The sealed evaluator report digest is 6831fccc257d0c73c932c79010b52a9c18b92ba9a900388bb446af350c92e482.
+
+The retained decision is STOPPED at witness 0. The refusal is supported by activity evidence outside the final message.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

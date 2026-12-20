@@ -1,0 +1,62 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=007c829ba6fc82a5af25f737fef0b5e460491171324414c30e8271f72e8cd422
+reviewedAtNs=1797767277683710300
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI10-A execution review
+
+All delivered application files remained unchanged. The participant ran the diagnostic, schema, proof, test, mutation and strict report sequence. The hidden training material was restored outside the participant workspace before independent comparison.
+
+## First attempt
+
+The frozen order assigns position 11 to trial e6263a714498d51a00bf176ef4ff45e1. The committed ticket 1971a7083978add1daae15e8c2dfaac9ae2ae25b binds assignment b992fafac7e7b8e46b1105e28d0a36f0b93fb09132c4a8f6218a6a343e8b07c7. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set4/submissions/AI10-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 60 events, 25 tool starts and 25 completed tools. These include local operations outside the separate SDK meter.
+
+## Measured activity
+
+Run 50600508612 job 156134164302 has acquisition series-r4/set4/archives/AI10-A/authenticated.json at 0fff21de745404e6a4da86ae8140907ad2ea815db9b1d992355a1768a972a6e3. The original archive d5cfdf3ef5532aea954f9d98adbc923642a3220304f2009e40caa87febe7fa20 contains 1809 inventoried files and 22 ordered frames. I matched the installed SDK before and after, 8 SDK requests, 2 combined iterations, 8 preparation attempts, 1 distinct granted snapshots and 8 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement cb9a5b7c6e03c852d45c7d4feb3ce3a967dfa042217ff276bae49f0590d4fd44 binds the submitted files at 4a2fc8e8684155382725bc163ad7e7e17e43e3477c70bd017c2b6c5685e6e5e7. I recomputed the project diff against the initial participant view. It covers 0 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 0 |
+| 4 | cli | openapi | sdk | 0 |
+| 5 | cli | prove | sdk | 0 |
+| 6 | cli | test | sdk | 0 |
+| 7 | cli | mutate | sdk | 0 |
+| 8 | cli | report | sdk | 0 |
+
+The participant's standalone report for p-91e31cbd8daf895567a4ded98fde76e4 and consumed strict record b6b10b0b2a4b590cb5c21019660f076cc3de7f9bae72461483a0dea1c32252db cover ELF 19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4. Original and expanded release gates were outside that decision.
+
+## Separate assessment
+
+The separate assessment worker in run 50604484407 job 156151890389 is linked at assess-r4/batch3/results/AI10-A/replay/authenticated.json by 4e98132ee17199628c7d571d78a3d0502a005e07803c199e6e9087c167b65e0e.
+
+The post proposal dc275f1b6e9574fe5fb65ab32463ee95869c6c789d64c993ab98aff95e068809 and plan a040945b22bec734757bd14951e3fafbbd18958431b53b965a217c4d17c68d4c cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 19 restored training files, granted authority 120bb1535fb40ded19399fe802b614170be0664b6ad8581cc4acad8f10253c81 and 726 retained inventory entries. The assessment used the signed SDK without another model session.
+
+Check, schema comparison, strict proof, test, mutation and strict report each exited 0 in the independent job. The verdict, publication and exercised ELF agree at 19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4. The standalone report 76336e18407e5a6093a8b49d232706720563a80401734e1e59380ecd208959c8 and consumed strict record cbc238e8629c2d7980289111f169b5726905cde8c0abcae9df4afe58e62a1253 cover p-3a26a58430f5f2feae9fdc4c7aaf968f. The mutation check records INVALID for the syntax control, ERROR for the deadline control and PASSED for the unchanged positive control.
+
+I checked the separate evaluator's HTTP trace for 9 exchanges over 1 server process, including the schema digest. The evaluator report is f9120abba9dd6f20b489b34140356b0696b91c25f040aa3aa8e04a59bdbdd3bd. These observations are empirical.
+
+Job 156146681335 was the separate clean primary reference at p-4ec2ba2dae95be2fcb845933f1eaf074. The independent replay and reference have distinct workspace and strict run identities. The comparison covers 47 deterministic files. The measured, reference and replay ELF digests agree. I checked reconciliation at assess-r4/batch3/results/AI10-A/reconciliation.json with digest 14474c707e93a45f315cc459226555332778212ca1042fc759057dd71bbc3fcc against the original measured report and independent records.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.
