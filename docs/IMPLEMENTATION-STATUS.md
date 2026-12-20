@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 10:54 UTC
+
+**M4 remains open.** Candidate 64916fd78fb5caae1594e6f947affdd383a748bf (R6, version 0.1.5) passed the [distribution stage](https://github.com/hculap/Proven/actions/runs/50614497375/job/156178106012). The 1,652 input paths match. Technical review, protected registration, tag, independent signed builds and fresh qualification still required. The [R6 protected evaluation](https://github.com/hculap/Proven/actions/runs/50614553733) started on that revision. The isolated checker-substitution [negative](https://github.com/hculap/Proven/actions/runs/50614660832) refused as required. Preserve the secondary cleanup error. See f74e114 for Begin pins and 8591de2 for the related sample, history, MCP and sensitivity repeats. Standalone CLI 50613417596 and AG05 groups 50613417610 and 50614691905 are active. All seven retained prerequisite checks passed and all three specification tamper probes stopped before a child.
+
+**Other evidence in flight.** Signed R5 update, timing and model-free rehearsal passed. The nine initial R5 CLI/MCP groups passed independent byte replay. Wait for 50610477243, 50612504448 and both R5 installations. Retain the R5 protected run 50608239894 and both standalone traces including 50605484948. Finish R4 incident records after clients stop on their original clocks. Score all thirty assignments, publish the reports and preserve all attempts. No T13 agent has started. Its prerequisites are a successful protected evaluation, authenticated release, separate scope reviews and an approved policy.
+
 ### 20 December 2026, 10:35 UTC
 
 **M4 remains open.** Last signed candidate [R5 at e3e2d4e](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.4-r5) has two matching archives, an independently authenticated descriptor and an actual successful signed Hello calibration. Keep R5 installation and timing review open. The R4 strict failure was traced to an unsupported event for PID 207634 in the survived case. Its missing capture affected both T11 and T12. The R4 benchmark still has five live clients. The timeout incidents for AI06-C and AI04-B are recorded, with incomplete projections preserved. No new measured series yet.
