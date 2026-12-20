@@ -1,0 +1,62 @@
+-- SI02. All ordinary examples start from Seed independently. One
+-- additional run demonstrates the read after a debit. The maximum-stock
+-- example uses an arbitrary invariant state, with no reachability claim.
+abbrev pub stock_of : ℕ → ℕ → Stock
+stock_of a b = record { a = a; b = b }
+
+abbrev pub Seed : Stock
+Seed = stock_of 10 4
+
+abbrev pub request_of : ℕ → ℕ → Request
+request_of id q = record { id = id; quantity = q }
+
+abbrev pub purchase : ℕ → ℕ → ℕ → Reservation
+purchase id q left = Reserved record { id = id; reserved = q; available = left }
+
+abbrev pub offer : ℕ → ℕ → Reservation → Stock → Bool → Command × Transition
+offer id q decision next commit =
+  (Call_reserve record { closed = true; body_id = Number id; body_quantity = Number q },
+   record { after = next; commit = commit;
+       effect = Ran_reserve (request_of id q) record { decision = decision; next = next } })
+
+abbrev pub lookup : Stock → ℕ → Lookup → Command × Transition
+lookup s id answer =
+  (Call_get_inventory record { closed = true; path_id = Number id },
+   record { after = s; commit = false; effect = Ran_get_inventory id answer })
+
+abbrev pub found : ℕ → ℕ → Lookup
+found id available = Found record { id = id; available = available }
+
+abbrev pub RefusedField : Command × Transition
+RefusedField =
+  (Call_reserve record { closed = true; body_id = Number 3; body_quantity = Number 0 },
+   record { after = Seed; commit = false; effect = NoCall })
+
+abbrev pub RefusedLookup : Command × Transition
+RefusedLookup =
+  (Call_get_inventory record { closed = true; path_id = Number 65536 },
+   record { after = Seed; commit = false; effect = NoCall })
+
+abbrev pub Coverage : Type 0
+Coverage =
+    ValidStock Seed
+  × Run Seed (offer 1 3 (purchase 1 3 7) (stock_of 7 4) true ∷
+      lookup (stock_of 7 4) 1 (found 1 7) ∷ []) (stock_of 7 4)
+  × Run Seed (offer 1 9 (purchase 1 9 1) (stock_of 1 4) true ∷ []) (stock_of 1 4)
+  × Run Seed (offer 1 10 (purchase 1 10 0) (stock_of 0 4) true ∷
+      lookup (stock_of 0 4) 1 (found 1 0) ∷ []) (stock_of 0 4)
+  × Run Seed (offer 1 11 InsufficientStock Seed false ∷ []) Seed
+  × Run Seed (offer 2 3 (purchase 2 3 1) (stock_of 10 1) true ∷ []) (stock_of 10 1)
+  × Run Seed (offer 2 4 (purchase 2 4 0) (stock_of 10 0) true ∷ []) (stock_of 10 0)
+  × Run Seed (offer 2 5 InsufficientStock Seed false ∷ []) Seed
+  × Run Seed (offer 3 1 UnknownProduct Seed false ∷ []) Seed
+  × Run Seed (lookup Seed 2 (found 2 4) ∷ []) Seed
+  × Run Seed (lookup Seed 65535 MissingProduct ∷ []) Seed
+  × Run Seed (RefusedField ∷ []) Seed
+  × Run Seed (RefusedLookup ∷ []) Seed
+  × ValidStock (stock_of 0 1000000)
+  × Run (stock_of 0 1000000)
+      (offer 2 1000000 (purchase 2 1000000 0) (stock_of 0 0) true ∷ []) (stock_of 0 0)
+
+pub witnesses : Coverage
+witnesses = grind_qf

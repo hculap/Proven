@@ -2,6 +2,7 @@
 pub mod action;
 pub mod checker;
 pub mod diagnostic;
+pub mod engine;
 pub mod generation;
 pub mod integrity;
 pub mod manifest;

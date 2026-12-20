@@ -39,9 +39,17 @@ jobs:
         run: |
           env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
           env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+          for variant in counts pressure; do
+            mkdir -m 700 "$variant"
+            cp -R upstream-cache "$variant/upstream-cache"
+          done
       - name: Measure isolated system, prepare and authenticate upstream library
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Install and verify locked independent test tools offline
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" install'
       - name: Compile the locked generation adapter
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" inspect'

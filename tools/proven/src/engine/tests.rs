@@ -1,0 +1,374 @@
+use super::*;
+use serde::Deserialize;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+pub(super) struct Scratch(pub(super) PathBuf);
+impl Scratch {
+    pub(super) fn new() -> Self {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "engine-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        directory(&path).unwrap();
+        Self(path)
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+#[test]
+fn append_free_capture() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("log");
+    write_json(&path, &"original").unwrap();
+    assert!(write_json(&path, &"replacement").is_err());
+    assert_eq!(fs::read_to_string(path).unwrap(), "\"original\"\n");
+}
+
+// These fixture trees do not contain a compiler or executable. Tests below
+// exercise only the checks which must run before any authorized launch.
+struct Case {
+    tmp: Scratch,
+    workspace: PathBuf,
+    home: PathBuf,
+    evidence: PathBuf,
+    upstream: PathBuf,
+    repository: PathBuf,
+    inputs: Inputs,
+    compiler: String,
+}
+
+impl Case {
+    fn new() -> Self {
+        let tmp = Scratch::new();
+        let workspace = tmp.0.join("workspace");
+        let home = tmp.0.join("home");
+        let evidence = tmp.0.join("evidence");
+        let upstream = tmp.0.join("upstream/rattle");
+        let repository = tmp.0.join("repos");
+        for dir in [&workspace, &upstream, &repository] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        fs::write(
+            workspace.join(".bazelversion"),
+            include_bytes!("../../../../.bazelversion"),
+        )
+        .unwrap();
+        fs::write(
+            workspace.join("MODULE.bazel.lock"),
+            include_bytes!("../../../../MODULE.bazel.lock"),
+        )
+        .unwrap();
+        fs::write(
+            workspace.join("MODULE.bazel"),
+            include_str!("../../../../MODULE.bazel")
+                .replace("upstream/rattle", "../upstream/rattle"),
+        )
+        .unwrap();
+        let mut inputs = Inputs::new();
+        for (pkg, main) in [("app", "src/main.rt"), ("runtime", "src/lib.rt")] {
+            fs::create_dir_all(workspace.join(pkg).join("src")).unwrap();
+            let mut rows = Digests::new();
+            for (file, contents) in [(main, "first\nold\n"), ("BUILD.bazel", "unused\n")] {
+                fs::write(workspace.join(pkg).join(file), contents).unwrap();
+                rows.insert(file.to_owned(), digest(contents.as_bytes()));
+            }
+            inputs.insert(pkg.to_owned(), rows);
+        }
+        let lock: serde_json::Value =
+            serde_json::from_slice(include_bytes!("../../../../toolchain/compiler.lock.json"))
+                .unwrap();
+        let compiler = lock["compilerSha256"].as_str().unwrap().to_owned();
+        Self {
+            tmp,
+            workspace,
+            home,
+            evidence,
+            upstream,
+            repository,
+            inputs,
+            compiler,
+        }
+    }
+
+    fn setup(&self) -> Build<'_> {
+        let lock = include_bytes!("../../../../toolchain/library.lock.json");
+        Build {
+            workspace: &self.workspace,
+            home: &self.home,
+            evidence: &self.evidence,
+            tools: Tools::Prepared {
+                bazel: Path::new("/no-tools/bazel"),
+                bazel_sha256: "unknown",
+                upstream: &self.upstream,
+                repository_cache: &self.repository,
+            },
+            name: "case",
+            compiler_sha256: &self.compiler,
+            library_lock: lock,
+            cache_archive_sha256: None,
+            inputs: &self.inputs,
+        }
+    }
+}
+
+#[test]
+fn offline_configuration_and_tool_substitution_precede_execution() {
+    let c = Case::new();
+    let mut b = c.setup();
+    let prepared = bazelrc(&b).unwrap();
+    assert!(prepared.contains("common --repository_disable_download\n"));
+    assert!(!prepared.contains("repo_env=CC"));
+    fs::write(b.workspace.join(".bazelrc"), &prepared).unwrap();
+    tools::verify_workspace(&b).unwrap();
+    let error = compile(&b, Request::Program).unwrap_err();
+    assert_eq!(error.stage, Stage::Preflight);
+    assert!(
+        error.message.contains("unexpected prepared Bazel"),
+        "{error}"
+    );
+    assert!(!b.home.exists() && !b.evidence.exists());
+    fs::write(b.workspace.join("user.bazelrc"), []).unwrap();
+    assert!(tools::verify_workspace(&b).is_err());
+    fs::remove_file(b.workspace.join("user.bazelrc")).unwrap();
+    fs::write(
+        b.workspace.join(".bazelrc"),
+        prepared.replace("checked=off", "checked=on"),
+    )
+    .unwrap();
+    assert!(tools::verify_workspace(&b).is_err());
+    fs::write(b.workspace.join(".bazelrc"), prepared).unwrap();
+    fs::write(b.workspace.join("MODULE.bazel.lock"), []).unwrap();
+    assert!(tools::verify_workspace(&b).is_err());
+    b.tools = Tools::Installed {
+        sdk: &c.tmp.0,
+        manifest_sha256: "untrusted",
+    };
+    let installed = bazelrc(&b).unwrap();
+    assert!(installed.contains(&format!(
+        "common --repo_env=CC={}/bin/cc",
+        c.tmp.0.display()
+    )));
+    assert!(installed.contains(&format!(
+        "common --repository_cache={}/lib/repos",
+        c.tmp.0.display()
+    )));
+    assert!(tools::verify_tools(&b).is_err());
+    b.home = Path::new("/private/dir\ncommon --unsafe");
+    assert!(bazelrc(&b).is_err());
+}
+
+#[test]
+fn controlled_edit_has_exact_closed_input_diff() {
+    let c = Case::new();
+    let b = c.setup();
+    let mut variant = b.inputs.clone();
+    let after = "first\nchanged\n";
+    fs::write(b.workspace.join("app/src/main.rt"), after).unwrap();
+    variant
+        .get_mut("app")
+        .unwrap()
+        .insert("src/main.rt".into(), digest(after.as_bytes()));
+    let edit = PlannedEdit {
+        path: "app/src/main.rt",
+        line: 2,
+        before: "old",
+        after: "changed",
+    };
+    let check = |inputs, edit| {
+        mutation(
+            &b,
+            Request::Mutation {
+                inputs,
+                operation_id: "op",
+                property_id: "prop",
+                edit,
+                diagnostics: &[ExpectedDiagnostic::Syntax {
+                    column: 1,
+                    message: "expected an expression",
+                }],
+            },
+        )
+    };
+    check(&variant, edit).unwrap();
+    assert!(check(&variant, PlannedEdit { line: 1, ..edit }).is_err());
+    let err = check(
+        &variant,
+        PlannedEdit {
+            path: "app/src/../../outside.rt",
+            ..edit
+        },
+    )
+    .unwrap_err();
+    assert!(err.to_string().contains("unknown mutation file"), "{err}");
+    let mut other = variant.clone();
+    other
+        .get_mut("runtime")
+        .unwrap()
+        .insert("src/lib.rt".into(), digest(b"unapproved"));
+    assert!(check(&other, edit).is_err());
+    fs::write(
+        b.workspace.join("app/src/main.rt"),
+        "first\nchanged\nextra\n",
+    )
+    .unwrap();
+    assert!(check(&variant, edit).is_err());
+}
+
+#[test]
+fn stale_products_and_testlogs_are_ineligible() {
+    use std::os::unix::fs::symlink;
+    let c = Case::new();
+    let b = c.setup();
+    directory(b.evidence).unwrap();
+    let p = b.profile(b.inputs).unwrap();
+    for (name, leaf) in [("bazel-bin", "bin"), ("bazel-testlogs", "testlogs")] {
+        let stale = c
+            .tmp
+            .0
+            .join("old/.cache/bazel/previous/execroot/_main/bazel-out/k8-fastbuild")
+            .join(leaf);
+        fs::create_dir_all(&stale).unwrap();
+        symlink(stale, b.workspace.join(name)).unwrap();
+    }
+    let err = tools::archive_program(&b).unwrap_err();
+    assert!(err.to_string().contains("outside this build"), "{err}");
+    let err = tools::archive_tests(&b, &p).unwrap_err();
+    assert!(err.to_string().contains("outside this build"), "{err}");
+    assert!(fs::read_dir(b.evidence).unwrap().next().is_none());
+}
+
+#[derive(Deserialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+enum GuestTools {
+    Prepared {
+        bazel: PathBuf,
+        bazel_sha256: String,
+        upstream: PathBuf,
+        repository_cache: PathBuf,
+    },
+    Installed {
+        sdk: PathBuf,
+        manifest_sha256: String,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Guest {
+    workspace: PathBuf,
+    home: PathBuf,
+    evidence: PathBuf,
+    compiler_sha256: String,
+    library_lock: PathBuf,
+    cache_archive_sha256: Option<String>,
+    name: String,
+    inputs: PathBuf,
+    tests: PathBuf,
+    tools: GuestTools,
+}
+
+fn approved(file: &Path) -> Vec<u8> {
+    assert!(file.is_absolute() && file.symlink_metadata().unwrap().is_file());
+    assert_eq!(file.canonicalize().unwrap(), file);
+    fs::read(file).unwrap()
+}
+
+// Host-only integration test. The test binary runs on separately authorized
+// guest files. No product binary reads a build request from the environment.
+#[test]
+#[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
+fn authorized_guest() {
+    let request = std::env::var_os("PROVEN_ENGINE_REQUEST").expect("missing operator request");
+    let bytes = approved(Path::new(&request));
+    let guest: Guest = serde_json::from_slice(&bytes).unwrap();
+    let lock = approved(&guest.library_lock);
+    let input_bytes = approved(&guest.inputs);
+    let suite_bytes = approved(&guest.tests);
+    let inputs: Inputs = serde_json::from_slice(&input_bytes).unwrap();
+    let tests: Suites = serde_json::from_slice(&suite_bytes).unwrap();
+    let tools = match &guest.tools {
+        GuestTools::Prepared {
+            bazel,
+            bazel_sha256,
+            upstream,
+            repository_cache,
+        } => Tools::Prepared {
+            bazel,
+            bazel_sha256,
+            upstream,
+            repository_cache,
+        },
+        GuestTools::Installed {
+            sdk,
+            manifest_sha256,
+        } => Tools::Installed {
+            sdk,
+            manifest_sha256,
+        },
+    };
+    let build = Build {
+        workspace: &guest.workspace,
+        home: &guest.home,
+        evidence: &guest.evidence,
+        tools,
+        name: &guest.name,
+        compiler_sha256: &guest.compiler_sha256,
+        library_lock: &lock,
+        cache_archive_sha256: guest.cache_archive_sha256.as_deref(),
+        inputs: &inputs,
+    };
+    let path = build.workspace.join(".bazelrc");
+    let wanted = bazelrc(&build).unwrap();
+    assert!(
+        build.workspace.is_absolute() && build.workspace.canonicalize().unwrap() == build.workspace
+    );
+    match path.symlink_metadata() {
+        Ok(_) => assert_eq!(approved(&path), wanted.as_bytes()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            create(&path).unwrap().write_all(wanted.as_bytes()).unwrap()
+        }
+        Err(e) => panic!("checking trusted rc {e}"),
+    }
+    println!(
+        "authorized request {} inputs {} suites {} library {}",
+        digest(&bytes),
+        digest(&input_bytes),
+        digest(&suite_bytes),
+        digest(&lock)
+    );
+    let Run::Built {
+        program,
+        tests: Some(actual),
+        upstream,
+    } = compile(&build, Request::Tests(&tests)).unwrap()
+    else {
+        panic!("no verified application and both suites");
+    };
+    assert_eq!(
+        program.archived_sha256,
+        file_digest(&build.evidence.join("products").join(build.name)).unwrap()
+    );
+    for (label, names) in tests {
+        assert_eq!(actual.suites[&label].passed, names);
+    }
+    println!(
+        "upstream {} executed {} reused {} program {} sha256 {} tests {}",
+        upstream.invocation.invocation_id,
+        upstream.executed,
+        upstream.reused,
+        program.invocation.invocation_id,
+        program.archived_sha256,
+        actual.invocation.invocation_id
+    );
+}

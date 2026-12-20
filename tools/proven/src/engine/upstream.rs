@@ -1,0 +1,302 @@
+//! Verify the dedicated library-only invocation before spending any of
+//! its products. The projection below covers all commands, environment,
+//! listed outputs, and every measured input and output including cache
+//! tree bytes. Timing and execution origin are verified separately.
+mod events;
+#[cfg(test)]
+mod tests;
+
+use super::{
+    BTreeMap, Build, Digests, Path, Serialize, bad, digest, file_digest, fs, invoke::CommandResult,
+    io, require,
+};
+use crate::action::{Invocation, LinkedPlan, Metrics};
+use crate::integrity::is_digest;
+use serde::Deserialize;
+use std::io::BufReader;
+
+// Independently retained cold library and logic-hash executions from
+// 50549998132, compared to the isolated 50554661517 disk restore. The
+// ignored replay tests recompute this value from both archives.
+const PIN: &str = "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa";
+const COMPILER: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/rattle";
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Upstream {
+    pub invocation: Invocation,
+    pub library_lock_sha256: String,
+    pub compiler_sha256: String,
+    pub cache_archive_sha256: Option<String>,
+    pub projection_sha256: String,
+    /// Counts include the compiler copy and four library hashing actions.
+    pub executed: usize,
+    pub reused: usize,
+    pub actions: BTreeMap<String, Step>,
+    pub logs: Digests,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Step {
+    pub target: String,
+    pub mnemonic: String,
+    pub runner: String,
+    pub cache_hit: bool,
+    pub start_time: String,
+    pub inputs: usize,
+    pub outputs: usize,
+    pub sha256: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct FileDigest {
+    hash: String,
+    hash_function_name: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Artifact {
+    path: String,
+    digest: FileDigest,
+    symlink_target_path: String,
+}
+
+#[derive(Deserialize)]
+struct Var {
+    name: String,
+    value: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Row {
+    target_label: String,
+    mnemonic: String,
+    command_args: Vec<String>,
+    environment_variables: Vec<Var>,
+    listed_outputs: Vec<String>,
+    inputs: Vec<Artifact>,
+    actual_outputs: Vec<Artifact>,
+    cache_hit: bool,
+    runner: String,
+    exit_code: i32,
+    status: String,
+    metrics: Metrics,
+}
+
+fn files(rows: Vec<Artifact>) -> io::Result<Digests> {
+    let mut result = Digests::new();
+    for row in rows {
+        require(
+            row.symlink_target_path.is_empty()
+                && row.digest.hash_function_name == "SHA-256"
+                && is_digest(&row.digest.hash)
+                && result.insert(row.path, row.digest.hash).is_none(),
+            "duplicate, indirect or invalid upstream artifact",
+        )?;
+    }
+    Ok(result)
+}
+
+#[derive(Default)]
+struct Ledger {
+    records: BTreeMap<String, Step>,
+    products: Digests,
+}
+
+impl Ledger {
+    fn add(
+        &mut self,
+        mut row: Row,
+        plan: &LinkedPlan,
+        compiler: &str,
+        cache: bool,
+        invocation: &Invocation,
+    ) -> io::Result<()> {
+        require(
+            row.target_label.starts_with("@@rattle+//")
+                && row.exit_code == 0
+                && row.status.is_empty(),
+            "foreign or failed upstream step",
+        )?;
+        if row.cache_hit {
+            require(
+                cache && row.runner == "disk cache hit",
+                "unapproved upstream reuse",
+            )?;
+            // A hit can contain the original build's timestamp.
+            events::stamp(&row.metrics.start_time)?;
+        } else {
+            let now = events::stamp(&row.metrics.start_time)?;
+            require(
+                matches!(
+                    row.runner.as_str(),
+                    "processwrapper-sandbox" | "linux-sandbox"
+                ) && events::stamp(&invocation.start)? <= now
+                    && now <= events::stamp(&invocation.finish)?,
+                "nonlocal or stale upstream execution",
+            )?;
+        }
+        row.listed_outputs.sort();
+        let label = row
+            .listed_outputs
+            .first()
+            .ok_or_else(|| bad("empty upstream action"))?;
+        let inputs = files(row.inputs)?;
+        let outputs = files(row.actual_outputs)?;
+        if row.mnemonic.starts_with("Rattle") {
+            let node = row
+                .listed_outputs
+                .iter()
+                .find_map(|name| plan.actions.get(name))
+                .ok_or_else(|| bad(format!("upstream action outside plan {label}")))?;
+            require(
+                row.mnemonic == node.mnemonic
+                    && row.target_label == node.owner
+                    && row.command_args == node.arguments
+                    && node.outputs.keys().eq(row.listed_outputs.iter())
+                    && inputs.get(COMPILER).is_some_and(|sha| sha == compiler),
+                format!("changed upstream producer {label}"),
+            )?;
+        } else {
+            require(
+                matches!(row.mnemonic.as_str(), "Action" | "Genrule"),
+                "unapproved upstream utility",
+            )?;
+        }
+        let mut env = BTreeMap::new();
+        for item in row.environment_variables {
+            require(
+                env.insert(item.name, item.value).is_none(),
+                "repeated upstream environment key",
+            )?;
+        }
+        let normalized = (
+            &row.target_label,
+            &row.mnemonic,
+            &row.command_args,
+            &env,
+            &row.listed_outputs,
+            &inputs,
+            &outputs,
+        );
+        let sha256 = digest(&serde_json::to_vec(&normalized)?);
+        let record = Step {
+            target: row.target_label,
+            mnemonic: row.mnemonic,
+            runner: row.runner,
+            cache_hit: row.cache_hit,
+            start_time: row.metrics.start_time,
+            inputs: inputs.len(),
+            outputs: outputs.len(),
+            sha256,
+        };
+        require(
+            self.records.insert(label.clone(), record).is_none(),
+            "repeated upstream execution",
+        )?;
+        for (path, hash) in outputs {
+            require(
+                self.products.insert(path, hash).is_none(),
+                "multiple upstream producers",
+            )?;
+        }
+        Ok(())
+    }
+
+    fn read(
+        &mut self,
+        log: &Path,
+        plan: &LinkedPlan,
+        compiler: &str,
+        cache: bool,
+        invocation: &Invocation,
+    ) -> io::Result<()> {
+        let rows = serde_json::Deserializer::from_reader(BufReader::new(fs::File::open(log)?))
+            .into_iter::<Row>();
+        for row in rows {
+            self.add(row?, plan, compiler, cache, invocation)?;
+        }
+        Ok(())
+    }
+
+    fn verify(&self, lock: &[u8], compiler: &str) -> io::Result<String> {
+        #[derive(Deserialize)]
+        struct Lock {
+            library: Library,
+        }
+        #[derive(Deserialize)]
+        struct Library {
+            #[serde(rename = "proof-products.json")]
+            products: Digests,
+        }
+        let item: Lock = serde_json::from_slice(lock)?;
+        require(
+            self.products
+                .get(COMPILER)
+                .is_some_and(|sha| sha == compiler)
+                && item
+                    .library
+                    .products
+                    .iter()
+                    .all(|(p, s)| self.products.get(p) == Some(s)),
+            "missing or altered cold library product",
+        )?;
+        let normalized: BTreeMap<_, _> = self
+            .records
+            .iter()
+            .map(|(name, row)| (name, &row.sha256))
+            .collect();
+        let observed = digest(&serde_json::to_vec(&normalized)?);
+        require(
+            observed == PIN,
+            format!("unrecognized upstream projection {observed}"),
+        )?;
+        Ok(observed)
+    }
+}
+
+pub(super) fn audit(
+    build: &Build<'_>,
+    plan: &LinkedPlan,
+    command: &CommandResult,
+) -> io::Result<Upstream> {
+    let dir = build.evidence.join("upstream");
+    let mut logs = Digests::new();
+    for file in [
+        "upstream.command.json",
+        "upstream.metrics.json",
+        "upstream.exit",
+        "upstream.samples",
+        "upstream.log",
+        "events.jsonl",
+        "spawns.json",
+    ] {
+        logs.insert(format!("upstream/{file}"), file_digest(&dir.join(file))?);
+    }
+    let invocation = events::read(&dir, build.workspace, command, &plan.checksum)?;
+    let mut ledger = Ledger::default();
+    ledger.read(
+        &dir.join("spawns.json"),
+        plan,
+        build.compiler_sha256,
+        build.cache_archive_sha256.is_some(),
+        &invocation,
+    )?;
+    let projection_sha256 = ledger.verify(build.library_lock, build.compiler_sha256)?;
+    let reused = ledger.records.values().filter(|row| row.cache_hit).count();
+    Ok(Upstream {
+        invocation,
+        library_lock_sha256: digest(build.library_lock),
+        compiler_sha256: build.compiler_sha256.to_owned(),
+        cache_archive_sha256: build.cache_archive_sha256.map(str::to_owned),
+        projection_sha256,
+        executed: ledger.records.len() - reused,
+        reused,
+        actions: ledger.records,
+        logs,
+    })
+}

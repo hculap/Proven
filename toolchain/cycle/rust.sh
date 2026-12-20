@@ -31,8 +31,11 @@ case "$1" in
     sha256sum "$(rustup which rustc)" "$(rustup which cargo)" Cargo.lock
     cargo tree --locked --offline
     cargo build --locked --offline --bin proven-inspect --bin proven-audit
+    cargo test --locked --offline --lib --no-run --message-format=json > "$work/evidence/engine-build.jsonl"
     cd "$work"
-    sha256sum rust-build/debug/{proven-inspect,proven-audit} > evidence/inspect.sha256
+    driver=$(jq -ser '[.[] | select(.reason=="compiler-artifact" and .target.kind==["lib"] and .target.name=="proven" and .executable!=null) | .executable] | if length==1 then .[0] else error("ambiguous test driver") end' evidence/engine-build.jsonl)
+    install -m 0500 "$driver" engine-tests
+    sha256sum rust-build/debug/{proven-inspect,proven-audit} engine-tests > evidence/inspect.sha256
     ;;
   *) exit 2 ;;
 esac

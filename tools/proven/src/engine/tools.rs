@@ -1,0 +1,259 @@
+use super::{
+    Build, LinkedProfile, Path, PathBuf, Tools, bad, create, digest, directory, file_digest, fs,
+    io, require,
+};
+use crate::integrity::{BAZEL, Manifest, check_elf};
+use std::os::unix::fs::DirBuilderExt;
+
+const RC: &str = include_str!("../../../../.bazelrc");
+const MODULE: &str = include_str!("../../../../MODULE.bazel");
+const LOCK: &[u8] = include_bytes!("../../../../MODULE.bazel.lock");
+const VERSION: &str = include_str!("../../../../.bazelversion");
+
+/// Never interpolate a path with shell or rc option syntax into the rc.
+pub(super) fn path(path: &Path) -> io::Result<&str> {
+    let text = path.to_str().ok_or_else(|| bad("non-UTF-8 build path"))?;
+    require(
+        path.is_absolute()
+            && !text.chars().any(|c| {
+                c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '\\' | '#' | ':')
+            }),
+        format!("invalid absolute Bazel path {text:?}"),
+    )?;
+    Ok(text)
+}
+
+fn direct(dir: &Path) -> io::Result<()> {
+    path(dir)?;
+    require(
+        dir.symlink_metadata()?.is_dir() && dir.canonicalize()? == dir,
+        format!("indirect build path {}", dir.display()),
+    )
+}
+
+fn absent(name: &Path) -> io::Result<()> {
+    match name.symlink_metadata() {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e),
+        Ok(_) => Err(bad(format!(
+            "unexpected existing artifact {}",
+            name.display()
+        ))),
+    }
+}
+
+impl Tools<'_> {
+    pub(super) fn bazel(self) -> PathBuf {
+        match self {
+            Self::Installed { sdk, .. } => sdk.join(BAZEL),
+            Self::Prepared { bazel, .. } => bazel.into(),
+        }
+    }
+    fn upstream(self) -> PathBuf {
+        match self {
+            Self::Installed { sdk, .. } => sdk.join("lib/upstream/rattle"),
+            Self::Prepared { upstream, .. } => upstream.into(),
+        }
+    }
+    fn repositories(self) -> PathBuf {
+        match self {
+            Self::Installed { sdk, .. } => sdk.join("lib/repos"),
+            Self::Prepared {
+                repository_cache, ..
+            } => repository_cache.into(),
+        }
+    }
+}
+
+/// Generate this exact file in the approved workspace. The caller supplies
+/// the same absolute home and SDK/repository paths for the subsequent build.
+pub fn bazelrc(build: &Build<'_>) -> io::Result<String> {
+    let mut text = RC.to_owned();
+    if let Tools::Installed { sdk, .. } = build.tools {
+        text.push_str(&format!("common --repo_env=CC={}/bin/cc\n", path(sdk)?));
+    }
+    text.push_str(&format!(
+        "common --repository_cache={}\ncommon --repo_contents_cache={}/repos\ncommon --repository_disable_download\n",
+        path(&build.tools.repositories())?,path(build.home)?));
+    Ok(text)
+}
+
+pub(super) fn verify_workspace(build: &Build<'_>) -> io::Result<()> {
+    let cwd = build.workspace;
+    direct(cwd)?;
+    for (name, expected) in [
+        (".bazelrc", digest(bazelrc(build)?.as_bytes())),
+        (".bazelversion", digest(VERSION.as_bytes())),
+        ("MODULE.bazel.lock", digest(LOCK)),
+    ] {
+        require(
+            file_digest(&cwd.join(name))? == expected,
+            format!("changed workspace {name}"),
+        )?;
+    }
+    absent(&cwd.join("user.bazelrc"))?;
+    let module = cwd.join("MODULE.bazel");
+    require(
+        module.symlink_metadata()?.is_file(),
+        "indirect MODULE.bazel",
+    )?;
+    let contents = fs::read_to_string(module)?;
+    let (begin, end) = MODULE
+        .split_once("upstream/rattle")
+        .ok_or_else(|| bad("missing module template"))?;
+    let target = contents
+        .strip_prefix(begin)
+        .and_then(|s| s.strip_suffix(end))
+        .ok_or_else(|| bad("unexpected module declaration"))?;
+    require(
+        !target.contains(['"', '\\', '\n', '\r'])
+            && cwd.join(target).canonicalize()? == build.tools.upstream(),
+        "module override differs from authenticated Rattle source",
+    )
+}
+
+pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
+    let pin = include_str!("../../../../toolchain/pins.env")
+        .lines()
+        .find_map(|s| s.strip_prefix("BAZEL_SHA256="))
+        .ok_or_else(|| bad("missing Bazel pin"))?;
+    match build.tools {
+        Tools::Installed {
+            sdk,
+            manifest_sha256,
+        } => {
+            direct(sdk)?;
+            let manifest = Manifest::verify(sdk, manifest_sha256)?;
+            require(
+                manifest.origin.bazel_sha256 == pin
+                    && manifest.origin.compiler_sha256 == build.compiler_sha256,
+                "SDK and build tool pins disagree",
+            )?;
+        }
+        Tools::Prepared { bazel_sha256, .. } => {
+            require(bazel_sha256 == pin, "unexpected prepared Bazel")?
+        }
+    }
+    let upstream = build.tools.upstream();
+    direct(&upstream)?;
+    direct(&upstream.join("build"))?;
+    direct(&build.tools.repositories())?;
+    direct(
+        &build
+            .tools
+            .repositories()
+            .join("content_addressable/sha256"),
+    )?;
+    for (program, wanted) in [
+        (build.tools.bazel(), pin),
+        (upstream.join("build/rattle"), build.compiler_sha256),
+    ] {
+        path(&program)?;
+        check_elf(&program)?;
+        require(
+            program.canonicalize()? == program && file_digest(&program)? == wanted,
+            format!("untrusted tool {}", program.display()),
+        )?;
+    }
+    Ok(())
+}
+
+pub(super) fn preflight(build: &Build<'_>) -> io::Result<()> {
+    verify_workspace(build)?;
+    verify_tools(build)?;
+    let cache = build.cache()?;
+    if let Some(dir) = &cache {
+        direct(dir)?;
+    }
+    let mut roots = vec![
+        build.workspace.to_owned(),
+        build.tools.upstream(),
+        build.tools.repositories(),
+    ];
+    if let Tools::Installed { sdk, .. } = build.tools {
+        roots.push(sdk.to_owned());
+    }
+    for dir in [build.home, build.evidence] {
+        path(dir)?;
+        direct(dir.parent().ok_or_else(|| bad("invalid output parent"))?)?;
+        absent(dir)?;
+    }
+    for dir in [Some(build.home), Some(build.evidence), cache.as_deref()]
+        .into_iter()
+        .flatten()
+    {
+        require(
+            !roots
+                .iter()
+                .any(|p| p.starts_with(dir) || dir.starts_with(p)),
+            "overlapping workspace, SDK, home, evidence or cache",
+        )?;
+        roots.push(dir.to_owned());
+    }
+    Ok(())
+}
+
+// Bazel owns convenience links. Follow one only into the new HOME's
+// private output tree, then read a direct file at its expected location.
+fn output(build: &Build<'_>, link: &str, suffix: &str) -> io::Result<PathBuf> {
+    let target = build.workspace.join(link).canonicalize()?;
+    require(
+        target.starts_with(build.home.join(".cache/bazel"))
+            && target.ends_with(format!("execroot/_main/bazel-out/k8-fastbuild/{suffix}")),
+        "Bazel output outside this build",
+    )?;
+    Ok(target)
+}
+
+fn copy(source: &Path, to: &Path) -> io::Result<()> {
+    require(
+        source.symlink_metadata()?.is_file() && source.canonicalize()? == source,
+        "indirect published file",
+    )?;
+    let mut input = fs::File::open(source)?;
+    let mut target = create(to)?;
+    io::copy(&mut input, &mut target)?;
+    target.sync_data()
+}
+
+pub(super) fn no_program(build: &Build<'_>) -> io::Result<()> {
+    for suffix in ["", ".verdict", ".verdict.axioms"] {
+        absent(
+            &build
+                .workspace
+                .join("bazel-bin/app")
+                .join(format!("{}{suffix}", build.name)),
+        )?;
+    }
+    Ok(())
+}
+
+pub(super) fn archive_program(build: &Build<'_>) -> io::Result<()> {
+    let source = output(build, "bazel-bin", "bin")?.join("app");
+    let folder = build.evidence.join("products");
+    directory(&folder)?;
+    absent(&source.join(format!("{}.verdict.axioms", build.name)))?;
+    for suffix in ["", ".verdict"] {
+        let name = format!("{}{suffix}", build.name);
+        copy(&source.join(&name), &folder.join(&name))?;
+    }
+    Ok(())
+}
+
+pub(super) fn archive_tests(build: &Build<'_>, profile: &LinkedProfile) -> io::Result<()> {
+    let source = output(build, "bazel-testlogs", "testlogs")?;
+    let folder = build.evidence.join("testlogs");
+    directory(&folder)?;
+    for label in profile.test_targets() {
+        let package = label.trim_start_matches("//").replace(':', "/");
+        let destination = folder.join(&package);
+        fs::DirBuilder::new()
+            .mode(0o700)
+            .recursive(true)
+            .create(&destination)?;
+        for name in ["test.log", "test.xml"] {
+            copy(&source.join(&package).join(name), &destination.join(name))?;
+        }
+    }
+    Ok(())
+}

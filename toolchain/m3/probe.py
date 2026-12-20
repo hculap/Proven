@@ -97,13 +97,8 @@ def probe():
     require(sha(source / "openapi.json") == sha(REPO / "tests/contract/reference/base.openapi.json"),
             "reference mismatch")
     binary, digest = record_program(root, work, record, source, app)
-    success(run(work, record, "wire", [
-        sys.executable, "-IB", REPO / "tests/wire/run.py",
-        "--run-id", run_id, "--logs", record / "wire", "--elf", binary,
-        "--sha256", digest, "--openapi", source / "openapi.json",
-        "--suite", "T04", "--suite", "T05", "--suite", "T09",
-    ], stdout=record / "wire.json", seconds=900, env={}))
-    require(sha(binary) == digest, "changed measured executable")
+    from toolchain.m3.variants import exercise
+    exercise(work, record, run_id, app, source, binary, digest)
 
 
 if __name__ == "__main__":

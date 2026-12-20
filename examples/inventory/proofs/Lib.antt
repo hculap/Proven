@@ -7,3 +7,6 @@ use Rattle.inventory.specs as specs
 
 pub initial-returns-clause-history {𝓁} : needs.initial-returns-clause-history-goal {𝓁}
 initial-returns-clause-history known = specs.history
+
+pub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}
+initial-returns-clause-examples known = specs.witnesses

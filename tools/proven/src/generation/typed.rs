@@ -533,6 +533,7 @@ history s t (pair ∷ xs) valid chain = history pair.1.after t xs (preserves s p
         }
         self.dispatcher();
         self.preservation()?;
+        self.append_file("specs/Witnesses.antt", true)?;
         Ok(())
     }
 

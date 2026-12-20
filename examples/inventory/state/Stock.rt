@@ -4,6 +4,8 @@ pub struct Stock { pub a: u32, pub b: u32 }
 #[total]
 pub fn initial() -> Stock
     ensures valid { specs.ValidStock result }
+    ensures sample_seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
     ensures history { specs.History }
     ensures seed { result.a ≡ 10 × result.b ≡ 4 }
 {
