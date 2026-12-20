@@ -6,6 +6,11 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** The most recent independently replayed proof-to-program milestone is the small generated dispatcher [gh-50558184756-1](https://github.com/hculap/Proven/actions/runs/50558184756) at `073e6f61330a09fd63cc2acfc32b583adc966c8b`. Its verdict, launch and two rejected controls are recorded in the ledger. No release gate has a complete verdict.
 
+### 20 December 2026, 00:38 UTC
+
+* Native [pilot](https://github.com/hculap/Proven/actions/runs/50558744811) at `15c5ac1` passed the production proof, T02, checked unit suites, T04, production T05 and T09. Local offline Rust audit reproduces its exact receipts. A later run at `6b4b72b` reached the first instrumented preflight and rejected a relative Bazel path. [Rerun](https://github.com/hculap/Proven/actions/runs/50560254864) at `38bebf5` is running with a corrected absolute path and digest check. Inspect both variants and complete T04–09. M-BIND and M-GUARD must also run on the bound assembly.
+* The [controller exercise](https://github.com/hculap/Proven/actions/runs/50559339909) passed. See the [independent review](reviews/checker-verification.md) for missing consumer evidence. Integrate the Rust driver, complete general profile and checked selectors, policy, reports and interfaces. Suspend measured trials until their baselines and protections are established. Release status remains unaccepted.
+
 ### 20 December 2026, 00:22 UTC
 
 * M3 pilot [50558744811](https://github.com/hculap/Proven/actions/runs/50558744811) at `15c5ac1` is running. It links the application and runtime and checks the linked actions with [the Rust auditor](../tools/proven/src/action/README.md) at `d6eedeb`. Recheck output and correct any failures before testing the pressure and counter copies and completing the independent T04–09 suite. Keep input checks and executable identity for all three variants.
