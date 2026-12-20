@@ -68,6 +68,10 @@ pub struct Reply {
     pub artifacts: Vec<Artifact>,
     pub limitations: Vec<String>,
     pub diagnostics: Vec<Diagnostic>,
+    /// Goal and explanation lookups preserve the original diagnostic exit
+    /// without treating a successful lookup as a failing verification.
+    #[serde(skip)]
+    pub recorded: Vec<Diagnostic>,
     /// Additional command data. It cannot replace typed fields.
     pub data: Map<String, Value>,
 }
@@ -102,6 +106,12 @@ impl Reply {
 
     pub fn document(&self, command: &str, elapsed: Duration) -> Value {
         let mut value = json!(self);
+        if matches!(command, "goals" | "explain")
+            && self.result == "READ"
+            && self.diagnostics.is_empty()
+        {
+            value["diagnostics"] = json!(self.recorded);
+        }
         value["schemaVersion"] = json!(SCHEMA_VERSION);
         value["command"] = json!(command);
         value["exit"] = json!(self.exit_code());

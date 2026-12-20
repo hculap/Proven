@@ -64,6 +64,18 @@ fn hash_tree(tree: &Tree) -> Checks<Map> {
         .collect()
 }
 
+// Only the entry-counting test variant adds this typed parameter. Match
+// the whole protected declaration, including every contract clause, against
+// that exact ABI. The canonical policy and published function stay unchanged.
+fn bound_formula(formula: String, operation: &str, mode: Variant) -> String {
+    let prefix = format!("#[total]\npub fn {operation}(");
+    if mode == Variant::Counts && formula.starts_with(&prefix) {
+        formula.replacen(") -> ", ", counters: &mut EntryCounts) -> ", 1)
+    } else {
+        formula
+    }
+}
+
 impl Context {
     pub fn sources_tree(&self, input: &Path, mode: Variant) -> Checks<Tree> {
         let project = Project::load(input, &self.baseline)?;
@@ -109,9 +121,9 @@ impl Context {
         let app_spec = String::from_utf8(read(root, "app/specs/Lib.antt")?).map_err(tool)?;
         let app_body = String::from_utf8(read(root, "app/src/main.rt")?).map_err(tool)?;
         for c in self.catalogue()?.properties {
-            let formula = c.formula(self)?.formula;
+            let formula = bound_formula(c.formula(self)?.formula, &c.operation_id, mode);
             require(
-                app_spec.matches(&formula).count() == 1 || app_body.matches(&formula).count() == 1,
+                app_spec.matches(&formula).count() + app_body.matches(&formula).count() == 1,
                 "CLAUSE_DRIFT",
                 format!("No unique reviewed formula for {}", c.key()),
             )?;
@@ -899,5 +911,32 @@ impl Driver<'_> {
         json(&run.directory, "bin/publication.json", &proof)?;
         run.state.proof = Some(proof);
         Ok(checked)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_entry_probe_changes_the_reviewed_formals() {
+        let declaration =
+            "#[total]\npub fn f(s: S, x: X) -> Y\n    ensures valid { specs.Safe result }";
+        let probe = "#[total]\npub fn f(s: S, x: X, counters: &mut EntryCounts) -> Y\n    ensures valid { specs.Safe result }";
+        for variant in [Variant::Production, Variant::Pressure] {
+            assert_eq!(bound_formula(declaration.into(), "f", variant), declaration);
+        }
+        assert_eq!(
+            bound_formula(declaration.into(), "f", Variant::Counts),
+            probe
+        );
+        assert_eq!(
+            bound_formula(declaration.into(), "g", Variant::Counts),
+            declaration
+        );
+        assert_ne!(
+            bound_formula(declaration.into(), "f", Variant::Counts),
+            probe.replace("Safe", "Other")
+        );
     }
 }

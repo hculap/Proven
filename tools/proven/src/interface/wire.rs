@@ -234,7 +234,7 @@ fn valid_output(reply: &Reply) -> bool {
                         && !c.chars().any(char::is_control)
                 })
         })
-        && reply.diagnostics.iter().all(|d| {
+        && reply.diagnostics.iter().chain(&reply.recorded).all(|d| {
             matches!(d.exit, 0 | 2..=6)
                 && d.source_span.as_ref().is_none_or(span)
                 && d.generated_span.as_ref().is_none_or(span)

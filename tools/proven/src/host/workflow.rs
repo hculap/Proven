@@ -84,16 +84,22 @@ fn display(ctx: &Context, r: &Request, control: &Control) -> Checks<Reply> {
         Command::Goals { .. } | Command::Explain { .. } | Command::ReadReport { .. } => {
             let run = Run::open(ctx, id)?;
             reply.run_id = Some(id.into());
-            reply.freshness = Freshness::Current;
+            reply.freshness = if run.state.subset.is_some() {
+                Freshness::Incomplete
+            } else {
+                Freshness::Current
+            };
+            links(&run, &mut reply, false)?;
             match &r.command {
                 Command::Goals { .. } => {
-                    let visible = run
+                    reply.recorded = run
                         .state
                         .diagnostics
                         .iter()
                         .filter(|d| d.goal.is_some() || d.phase == "proof")
-                        .collect::<Vec<_>>();
-                    reply.data.insert("goals".into(), json!(visible));
+                        .cloned()
+                        .collect();
+                    reply.data.insert("goals".into(), json!(&reply.recorded));
                 }
                 Command::Explain { index, .. } => {
                     let d = run
@@ -101,11 +107,17 @@ fn display(ctx: &Context, r: &Request, control: &Control) -> Checks<Reply> {
                         .diagnostics
                         .get(*index)
                         .ok_or_else(|| usage("No diagnostic at this index"))?;
+                    reply.recorded.push(d.clone());
                     reply.data.insert("diagnostic".into(), json!(d));
                 }
                 _ => {
                     let v: Value = data(&run.directory, "report.json")?;
                     require(v["run"]["runId"] == id, "REPORT_SCOPE", "Wrong report")?;
+                    let status = v["run"]["status"]
+                        .as_str()
+                        .ok_or_else(|| deny("REPORT_SCOPE", "Missing report decision"))?;
+                    reply.decision = Some(status.to_owned());
+                    reply.complete = Some(status == "PASS");
                     reply.data.insert("report".into(), v);
                 }
             }
@@ -116,17 +128,31 @@ fn display(ctx: &Context, r: &Request, control: &Control) -> Checks<Reply> {
     Ok(reply)
 }
 
-fn links(run: &Run, reply: &mut Reply) -> Checks<()> {
+fn links(run: &Run, reply: &mut Reply, development: bool) -> Checks<()> {
     reply.run_id = Some(run.id().into());
     let mut links = vec![
         "diagnostics.jsonl",
-        "state.json",
         "bindings.json",
+        "ir.json",
+        "instance.json",
+        "sources.json",
         "openapi.json",
         "inputs.json",
         "report.json",
         "report.md",
     ];
+    if development {
+        // State contains unique invocation, timestamp and checker identities.
+        // Return its link separately from deterministic development outputs.
+        reply.data.insert(
+            "runRecord".into(),
+            json!({
+                "path": "state.json", "sha256": one(&run.directory, "state.json")?
+            }),
+        );
+    } else {
+        links.push("state.json");
+    }
     if let Some(proof) = &run.state.proof {
         reply.elf = Some(format!("out/{}/{}", run.id(), proof.executable));
         reply.sha256 = Some(proof.identity.clone());
@@ -404,7 +430,7 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
     } else {
         Freshness::Current
     };
-    links(&run, &mut reply)?;
+    links(&run, &mut reply, matches!(r.command, Command::Check { .. }))?;
     if reply.exit_code() == 0 && matches!(r.command, Command::Build | Command::Prove | Command::Dev)
     {
         ctx.mark_latest(&run)?;
