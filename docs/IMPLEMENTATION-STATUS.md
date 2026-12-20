@@ -6,6 +6,13 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 03:26 UTC
+
+Hosted rehearsal [50574872097](https://github.com/hculap/Proven/actions/runs/50574872097) at 3cfc7b4 succeeded using SDK from bcb6623. Observed all eight CLI and MCP exchanges through a fresh GitHub runner. The unmeasured calibration and the inert T13 scope tests leave all trials pending. M0–M3 is still the latest accepted base milestone.
+
+* Running B15 controller 50572647995, standalone 50571741984, sensitivity 50574739263, MCP 50572592275, SDK 50574739246 and operator 50575197787. See matrix for earlier failures and exact material locations.
+* Next bind hosted qualification to policy, reconcile refused attempts in both observers, build benchmark starters and run the review step for T13 admission. Freeze independent briefs, isolated projects, SDK, measurement policy and approvals before starting each applicable trial. Public signed installation and clean replay still required.
+
 ### 20 December 2026, 02:54 UTC
 
 Base M0–M3 remains the last reviewed native milestone at 96f3351. M4 has a working external refusal. GitHub [ruleset 30019232](https://github.com/hculap/Proven/rules/30019232) requires the Actions check on main. [Inert self-approval](https://github.com/hculap/Proven/actions/runs/50572591868) rejected the commit before checkout and published failure. See the ledger for the preceding URL normalization failure and independent gate observations. No release decision yet.
