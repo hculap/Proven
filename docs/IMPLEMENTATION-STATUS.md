@@ -6,6 +6,13 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 02:14 UTC
+
+Current pilot 38459761c2bf0295fb66a8717e3517d707e82b2c. Two CLI attempts failed safely. The first detected a missing execute bit at publication, the second proved and served the earlier M3 ELF, then rejected the counter-variant signature after both checked Rattle test targets passed. The [ledger](REQUIREMENTS-MATRIX.md) lists both failures and fixes. Two unsigned SDK preflights assembled the checked compiler, rejected a substituted compiler and created starters. Archive sizes exceed the individual release-asset limit. Verify the rejoined archive before extracting any part.
+
+* Running [CLI pilot three](https://github.com/hculap/Proven/actions/runs/50569141981), [sensitivity](https://github.com/hculap/Proven/actions/runs/50567660145), [sensitivity repeat](https://github.com/hculap/Proven/actions/runs/50568272073) and [split SDK plus installed client](https://github.com/hculap/Proven/actions/runs/50568272083). Recheck the archives, classifications, observed processes and reports. The latest base verification remains 96f3351.
+* Next, drive both independent MCP clients and demonstrate installed skills using only public material. Implement trusted external acceptance, the actual GitHub check and release signing and review the trials' isolated execution channel. No T13, G7 vote, G8 benchmark or T14 started. No release or owner sign-off inferred from these technical calibrations.
+
 ### 20 December 2026, 01:43 UTC
 
 Current implementation `2c550594798ad4f1b746d27728b65fe41a6c403d`. HTTP replay on the native base and unrelated Echo and Hello checks passed at `96f3351`. Production ELF `b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3`. Further [history replay](https://github.com/hculap/Proven/actions/runs/50564500617) at `9116aeb` and [development diagnostics](https://github.com/hculap/Proven/actions/runs/50563089658) passed. Full artifact locations and limitations are in the ledger. Compressed originals are retained for these runs. Use `python3 -IB toolchain/cycle/measurement.py --help` for fresh extractions.

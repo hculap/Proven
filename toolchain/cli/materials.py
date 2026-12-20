@@ -23,7 +23,7 @@ COMMON = {
 
 
 def entries():
-    files = {"AGENTS.md": "skills/project.md", "CLAUDE.md": "skills/project.md"}
+    files = {"AGENTS.md": "APPLICATION.md", "CLAUDE.md": "APPLICATION.md"}
     files.update({name: name for name in sorted(COMMON)})
     for name in NAMES:
         origin = "skills/" + name + "/SKILL.md"
