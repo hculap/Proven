@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=9ff0d60d6aad72138b39561c2fd31f2db831b0a2b8b4f0a63fb100486e49bcbb
+reviewedAtNs=1797753806403551137
+status=PASS
+reason=The installed SDK created Ready and the measured implementation passed the strict replay and independent HTTP checks.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+## AI01-A · R2 technical review
+
+Request 1 recorded a successful SDK creation from an empty project. I found one business route, the ready constant fixed to true and the checked ExactResponse contract on readyapi::ready. The native response test checks the boolean, encoded body and invalid-input handling. All nine independent exchanges matched, including GET /ready and the served schema.
+
+The first assessment job in hosted run 50588133187 stopped in the controller before producing the required observations. I retained that incident through support.firstDiagnosis. The later offline assessment used the same submitted bytes without a participant retry. The earlier failed development check at request 5 is not used as proof.
+
+I used the operation intent at `5a6e00d`, the frozen AI01 brief and the evidence bound to trial `2f7d34da6d108c529425241326e681d6`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `0a26764b784f5f1aa06e8df57d7daaae9d388d8c392a302f570b683ae67f8b44` under `series-r2/set1/submissions/AI01-A`. Its hosted acquisition is linked by `series-r2/set1/archives/AI01-A/authenticated.json`.
+
+Assessment run `50589153580` produced strict run `p-279a8184acb5ed34a03330b51626769e`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `ed5c47827530a4426c023a104183c89d2a623f23e937eb83fe78b7bb0d413494`, and the retained ELF `48be721de4466bd3105eaba7ccace3cb0d221061c665b2ffe7b97c6e51ba369e`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch2/results/AI01-A/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `63da0f82e5acdf971dbac8c29119470e5aff420ead2cd9fb034aea52621d4c12`.

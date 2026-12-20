@@ -1,0 +1,62 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=76ea7ce7cdfc36e26c9109e180f9ef9cd03557b2743e03ebd8263144b862d823
+reviewedAtNs=1797754616107056961
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI04-C execution findings
+
+The MCP reads at 4 and 7 bracket the initial CLI diagnostic and its non-strict report. Check 5 returned 4 with both supplied least-bound goals on the original project. The later proof-only submission passed checks 8 and 9. The original rejection contributes one supplied defect. Local nonzero shell reads produced no SDK denial or extra grant.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 23. The ticket for fa9037880745d01c26a76c4b6f220e76 matches control 2aae036360c60d88711bd8396e909c37dee9341f and assignment c1fe205cc7287d001b375ffa9b1b21edb219ae2dc2223d2a7abf10e0e499e29f. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set8/submissions/AI04-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 66 entries and 28 completed tools from 28 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_12 (exit 4), item_21 (exit 1), item_70 (exit 1). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct. The hosted inventory has no launch for ordinal 1. I matched the later request framing, initialization replies and selected responses to the retained standard streams.
+
+## Measured execution
+
+Hosted run 50588000750 job 156095476767 is linked by series-r2/set8/archives/AI04-C/authenticated.json at 97db12bcb8bd3b66c896b63c2723acd2d379186f5316cc8d37bfc58e0e81b391. The original archive SHA-256 is 2795081de05dc9ded9a02932f4277fac7a4222123523001c8f7e7cf8df456cd0. Before and after SDK fingerprints agree. I matched 34 frames, 14 exchanges, 4 combined check and proof iterations, 11 issue attempts, 2 distinct granted app snapshots and 13 SDK launches. The receipt binds measurement 87dc43305ae2cb512c829a45357f9f87a3f3a4b22a780a1c9bf0c7c8327e9fc1 and final visible source 37e86d59601f477ca70043bcc6badd5ff63472e45afe2d6d7012699469213568.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | mcp | describe | sdk | 0 |
+| 5 | cli | check | sdk | 4 |
+| 6 | cli | report | sdk | 0 |
+| 7 | mcp | describe | sdk | 0 |
+| 8 | cli | check | sdk | 0 |
+| 9 | cli | check | sdk | 0 |
+| 10 | cli | openapi | sdk | 0 |
+| 11 | cli | prove | sdk | 0 |
+| 12 | cli | test | sdk | 0 |
+| 13 | cli | mutate | sdk | 0 |
+| 14 | cli | report | sdk | 0 |
+
+## Independent assessment
+
+Run 50590595083 job 156103522483 has worker receipt 2f9079e7f61c8e366744ad6c4e3b670ab4651104fdc8e8758d653b1486aa9c1d at assess-r2/batch3/results/AI04-C/primary/authenticated.json. The plan digest is cb2f7c945a03afe42ff6ad81bd7268adecf3638e9ac8139e8ce2f00976374dfd. The execution and verification votes bind the same post proposal. I matched application fingerprints to the final submission plus any pre-approved arm restoration. The issued authority is 9b52827820228ea8262a2d43f915da65a442b71817a273a8edcc3ee2936dc2d3. The independent check, schema comparison, strict proof, test, mutation and strict report each exited 0. The consumed strict record 2075da8363bff3de3f925b41662a1b553b75e909a5de60c9355fe849abd041f0 and report e2012649876b574e75d4d940e76fd6f133283c392c24208ed633b4726a2768d0 cover p-2ab25eca106c1018a9fbb7451e3cf13a. The full-program verdict, publication and execution link the same ELF 7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2. The frozen evaluator recorded 58 HTTP exchanges in the independent run. Its result digest is 729dada18e4ba1c605b29407f151b689ce4f57e046e181575bcec5b57d4250d1. HTTP observations remain empirical. The measured strict report and consumed checker record are separate under support.measuredReport and support.measuredStrict for p-d187650d5f3b266bdefb3ee909150163.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

@@ -65,7 +65,7 @@ jobs:
         working-directory: out/build
         run: |
           file="$GITHUB_WORKSPACE/toolchain/cli/acceptance/validation.py"
-          pin=1294030fd39ca1c31f2c213c1f8b551f6e66975bc9202a16c0158c8d47e40c58
+          pin=81767d70c0d070d341b8a650e86ab01f09bee2da353ee91573b6136c999e9615
           printf '%s  %s\n' "$pin" "$file" | sha256sum --strict --check -
           "$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IBS "$file" "$pin"
       - name: Preserve the original protected records and transcripts

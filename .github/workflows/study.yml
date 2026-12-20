@@ -55,12 +55,19 @@ jobs:
           toolchain/swap.sh
           mkdir -p out/study/evidence
           git ls-files -z | xargs -0 sha256sum >out/study/evidence/inputs.sha256
-          python3 -IB toolchain/trials/worker.py fetch
+          # Only this shell holds the empty pipe open. The observer stops on EOF.
+          exec 9> >(/usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C /usr/bin/python3 -IBS toolchain/trials/telemetry.py fetch)
+          sampler=$!
+          trap 'code=$?; exec 9>&-; wait "$sampler" || echo "Host sampler unavailable"; exit "$code"' EXIT
+          python3 -IB toolchain/trials/worker.py fetch 9>&-
       - name: Run reviewed commands in offline guests with a separate data transport
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -IB toolchain/trials/worker.py run
+          exec 9> >(/usr/bin/env -i PATH=/usr/bin:/bin LC_ALL=C /usr/bin/python3 -IBS toolchain/trials/telemetry.py run)
+          sampler=$!
+          trap 'code=$?; exec 9>&-; wait "$sampler" || echo "Host sampler unavailable"; exit "$code"' EXIT
+          python3 -IB toolchain/trials/worker.py run 9>&-
           sha256sum --strict --quiet -c out/study/evidence/inputs.sha256
           git diff --exit-code HEAD
       - if: always()

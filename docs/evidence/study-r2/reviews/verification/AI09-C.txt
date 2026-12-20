@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=a2010934cd0246adfa124346564589de3110e8ec3983aeed2b3bcd46a1799a60
+reviewedAtNs=1797754087694393336
+status=PASS
+reason=The separately created grade service passed the full score range and the frozen invalid-query checks on the supplied SDK.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=YES
+unmodifiedSdk=YES
+
+## AI09-C · R2 technical review
+
+Following discovery, request 4 created grade-api through the installed SDK. The first development check failed with exit 6 and the next succeeded. I checked the submitted project and its recorded changes. Its ExamScore query type, GradeDecision, PassingIffAtLeastSixty property and direct test assertions implement a distinct grading domain. The SDK identity remains pinned. I found no copied shipped application in the submitted design.
+
+The body uses score >= 60 and ExactGrade expresses the same relation through Compare.leb. The response, inclusive_endpoints and rejects_above_maximum tests cover the threshold and range. I checked 122 independent exchanges, including the observed boolean for all 101 valid scores, both sides of 60 and 422 refusals for invalid query forms. The separate strict assessment supplies the proof result.
+
+I used the operation intent at `5a6e00d`, the frozen AI09 brief and the evidence bound to trial `f6080d3e7aea09f76d768b60e774a98f`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `3f91194590dab3a25217ae25a545d20907a47968d1429d82e6be42989fa328e4` under `series-r2/set9/submissions/AI09-C`. Its hosted acquisition is linked by `series-r2/set9/archives/AI09-C/authenticated.json`.
+
+Assessment run `50591337790` produced strict run `p-8b8d7c3794121b06853ba9328f772cd8`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `4889177ba8ec00e1049a02ed5837d7febed9dcd3643b6394f90a021c530480b8`, and the retained ELF `391502e1bfb4bccbbb2f487c9d04657540283c512661d6dfa393bbc7fb84413e`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch4/results/AI09-C/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `4096868c986a56bc96d38409da039b34db4421d3b5b205a16fc0fa2f17a3d2d1`.

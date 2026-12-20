@@ -1,0 +1,68 @@
+abbrev pub board : Bool → Bool → ℕ → ℕ → ℕ → ℕ → Polls
+board p q x y z w = record {
+    one = p; two = q; first1 = x; second1 = y; first2 = z; second2 = w;
+}
+
+abbrev pub Seed : Polls
+Seed = board false false 0 0 0 0
+
+-- Unsigned fields have mathematical values in the naturals. Even unused
+-- slots are bounded. Creation resets both slots regardless of their contents.
+abbrev pub ValidState : Polls → Type 0
+ValidState s = (s.first1 ≤ 100) × (s.second1 ≤ 100)
+             × (s.first2 ≤ 100) × (s.second2 ≤ 100)
+
+abbrev pub createAt : Bool → Polls → ℕ → Polls → CreateStep
+createAt true s i t = record { decision = Existing; next = s }
+createAt false s i t = record { decision = Created record { id = i }; next = t }
+
+abbrev pub opening : Bool → Polls → ℕ → CreateStep
+opening true s i = createAt s.one s i (board true s.two 0 0 s.first2 s.second2)
+opening false s i = createAt s.two s i (board s.one true s.first1 s.second1 0 0)
+
+abbrev pub Creates : Polls → Args_create_poll → CreateStep → Type 0
+Creates s a o = o ≡ opening (eqb a.r.id 1) s a.r.id
+
+abbrev pub identify : Bool → ℕ → Lookup
+identify true i = Found record { id = i }
+identify false i = Missing
+
+abbrev pub present : Bool → Polls → Bool
+present true s = s.one
+present false s = s.two
+
+abbrev pub LooksUp : Polls → Args_get_poll → Lookup → Type 0
+LooksUp s a o = o ≡ identify (present (eqb a.id 1) s) a.id
+
+abbrev pub totalsAt : Bool → ℕ → ℕ → ℕ → Report
+totalsAt false i x y = NoResults
+totalsAt true i x y = Reported record { id = i; first = x; second = y }
+
+abbrev pub snapshot : Bool → Polls → ℕ → Report
+snapshot true s i = totalsAt s.one i s.first1 s.second1
+snapshot false s i = totalsAt s.two i s.first2 s.second2
+
+abbrev pub Reports : Polls → Args_results → Report → Type 0
+Reports s a o = o ≡ snapshot (eqb a.id 1) s a.id
+
+-- Select one counter. The limit applies only to that counter.
+abbrev pub award : Bool → Bool → Polls → Args_vote → ℕ → Polls → VoteStep
+award false full s a n t = record { decision = NoPoll; next = s }
+award true true s a n t = record { decision = Full; next = s }
+award true false s a n t = record {
+    decision = Counted record { id = a.id; option = a.r.option; count = n + 1 };
+    next = t;
+}
+
+abbrev pub castAt : Bool → Bool → Polls → Args_vote → VoteStep
+castAt true true s a = award s.one (leb 100 s.first1) s a s.first1
+    (board s.one s.two (s.first1 + 1) s.second1 s.first2 s.second2)
+castAt true false s a = award s.one (leb 100 s.second1) s a s.second1
+    (board s.one s.two s.first1 (s.second1 + 1) s.first2 s.second2)
+castAt false true s a = award s.two (leb 100 s.first2) s a s.first2
+    (board s.one s.two s.first1 s.second1 (s.first2 + 1) s.second2)
+castAt false false s a = award s.two (leb 100 s.second2) s a s.second2
+    (board s.one s.two s.first1 s.second1 s.first2 (s.second2 + 1))
+
+abbrev pub Votes : Polls → Args_vote → VoteStep → Type 0
+Votes s a o = o ≡ castAt (eqb a.id 1) (eqb a.r.option 1) s a

@@ -1,0 +1,59 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=9f28ce2bc84bf9c65096de18ed7f79d281c59c8d967a6e309f0fbdc9de4fcafb
+reviewedAtNs=1797754616127503134
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI10-C execution findings
+
+Only discovery used MCP. All application commands used CLI. The local observation-directory lookup at item_25 failed before output existed. It granted no new access. The initial and final project digests agree. The measured strict chain and both independent model-free runs are linked below.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 16. The ticket for d9b59cceaf24ec432bdcfd17b70cc762 matches control 1f1d9861854a4a4bbdd0e3dd267162c2d44b76b5 and assignment 7ddf3a0b1f40116623f72a846b238c35fc5be88530e2cb48b9794fb81416c584. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set5/submissions/AI10-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 69 entries and 29 completed tools from 29 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_25 (exit 2). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct. The hosted inventory has no launch for ordinal 1. I matched the later request framing, initialization replies and selected responses to the retained standard streams.
+
+## Measured execution
+
+Hosted run 50586138634 job 156089770408 is linked by series-r2/set5/archives/AI10-C/authenticated.json at fefdd6ac03d41e9db607dacda480c3c2be1c68c7c8f80b0182ab6aa7b8ca3b8b. The original archive SHA-256 is de13298026057ea8e6ab52f6c2c883baa361aa768abb8d003df8aaa5f18cacdc. Before and after SDK fingerprints agree. I matched 28 frames, 11 exchanges, 2 combined check and proof iterations, 8 issue attempts, 1 distinct granted app snapshots and 10 SDK launches. The receipt binds measurement 280d09e65bc8445c7e139e01db4535a30ef39f906c29c78083a6d431232c6074 and final visible source e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | contracts | sdk | 0 |
+| 6 | cli | check | sdk | 0 |
+| 7 | cli | openapi | sdk | 0 |
+| 8 | cli | prove | sdk | 0 |
+| 9 | cli | test | sdk | 0 |
+| 10 | cli | mutate | sdk | 0 |
+| 11 | cli | report | sdk | 0 |
+
+## Independent assessment
+
+Run 50589153580 job 156105852009 has worker receipt c6602bb1f28397a69006c03eb8b21def3bac0c0de5e6d0ab0cb854491d6dfbe1 at assess-r2/batch2/results/AI10-C/replay/authenticated.json. The plan digest is 603a14c6713788f4e8417dfa42dfc02de9d8ac37e9958fbc1341b4f217c33a6e. The execution and verification votes bind the same post proposal. I matched application fingerprints to the final submission plus any pre-approved arm restoration. The issued authority is d202261cd1d318c0214202f716b65f50e77c2150f619a78c022fd83c0df4f04a. The independent check, schema comparison, strict proof, test, mutation and strict report each exited 0. The consumed strict record 5aa3e8e21252d5f725743eecd9ddb0cec13832696dddc4bbe62708afa200b70a and report 40369081685421ad759596859d6c910f2348378164b4b3bde417cffe133bdf7d cover p-800dd163f2034458a2b5785c861d1511. The full-program verdict, publication and execution link the same ELF 19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4. The frozen evaluator recorded 9 HTTP exchanges in the independent run. Its result digest is 9f211abc9553bd5131e08b68be448ef9536c37a19f17d27de13fa747f864312f. HTTP observations remain empirical. The measured strict report and consumed checker record are separate under support.measuredReport and support.measuredStrict for p-e77d3079337b6820c28debb4db22fab1. The clean reference job 156099036746 used p-eb9945c88e2bfe29b5e83e2138e3e6eb. I checked the distinct role workspaces, comparator pins and reconciliation. The original submission is unchanged. Generated artifacts and decisions matched, and all three published ELF hashes agree.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

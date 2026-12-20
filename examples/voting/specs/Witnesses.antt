@@ -1,0 +1,124 @@
+abbrev pub newPoll : ℕ → Args_create_poll
+newPoll i = record { r = record { id = i } }
+
+abbrev pub lookupPoll : ℕ → Args_get_poll
+lookupPoll i = record { id = i }
+
+abbrev pub showPoll : ℕ → Args_results
+showPoll i = record { id = i }
+
+abbrev pub ballotFor : ℕ → ℕ → Args_vote
+ballotFor i j = record { id = i; r = record { option = j } }
+
+abbrev pub firstOpen : Polls
+firstOpen = board true false 0 0 0 0
+
+abbrev pub firstCast : Polls
+firstCast = board true false 0 1 0 0
+
+abbrev pub bothOpen : Polls
+bothOpen = board true true 0 1 0 0
+
+-- An arbitrary valid boundary example, independent of the creation trace.
+abbrev pub nearLimit : Polls
+nearLimit = board true true 7 11 99 100
+
+abbrev pub atLimit : Polls
+atLimit = board true true 7 11 100 100
+
+pub seedBounds : ValidState Seed
+seedBounds = grind_qf
+
+pub nearBounds : ValidState nearLimit
+nearBounds = grind_qf
+
+pub fullBounds : ValidState atLimit
+fullBounds = grind_qf
+
+abbrev pub openingTrace : List (Command × Transition)
+openingTrace = [
+    (Call_create_poll (newPoll 1), record {
+        effect = Ran_create_poll (newPoll 1) record {
+            decision = Created record { id = 1 }; next = firstOpen };
+        after = firstOpen; commit = true }),
+    (Call_vote (ballotFor 1 2), record {
+        effect = Ran_vote (ballotFor 1 2) record {
+            decision = Counted record { id = 1; option = 2; count = 1 }; next = firstCast };
+        after = firstCast; commit = true }),
+    (Call_create_poll (newPoll 2), record {
+        effect = Ran_create_poll (newPoll 2) record {
+            decision = Created record { id = 2 }; next = bothOpen };
+        after = bothOpen; commit = true }) ]
+
+pub reached : Run Seed openingTrace bothOpen
+reached = (
+    ((refl, (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (newPoll 1))).0 refl), refl, refl, refl),
+    (((refl, (G.request-exact g7-app D.key_vote (g7-pack-vote (ballotFor 1 2))).0 refl), refl, refl, refl),
+    (((refl, (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (newPoll 2))).0 refl), refl, refl, refl),
+    refl)))
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × Run Seed openingTrace bothOpen
+    × ValidState bothOpen
+    × (ValidArgs_vote (ballotFor 1 0) → ⊥)
+    × (ValidArgs_vote (ballotFor 2 3) → ⊥)
+    × (ValidArgs_create_poll (newPoll 0) → ⊥)
+    × (ValidArgs_get_poll (lookupPoll 3) → ⊥)
+    × ValidArgs_create_poll (newPoll 1)
+    × ValidArgs_create_poll (newPoll 2)
+    × ValidArgs_get_poll (lookupPoll 1)
+    × ValidArgs_get_poll (lookupPoll 2)
+    × ValidArgs_results (showPoll 1)
+    × ValidArgs_results (showPoll 2)
+    × ValidArgs_vote (ballotFor 1 1)
+    × ValidArgs_vote (ballotFor 1 2)
+    × ValidArgs_vote (ballotFor 2 1)
+    × ValidArgs_vote (ballotFor 2 2)
+    × ValidState nearLimit
+    × ValidState atLimit
+    × Rule_get_poll Seed (lookupPoll 2) Missing
+    × Rule_results Seed (showPoll 1) NoResults
+    × Rule_vote Seed (ballotFor 1 1) record { decision = NoPoll; next = Seed }
+    × Rule_create_poll Seed (newPoll 1) record { decision = Created record { id = 1 }; next = firstOpen }
+    × Rule_get_poll firstOpen (lookupPoll 1) (Found record { id = 1 })
+    × Rule_vote firstOpen (ballotFor 1 2) record { decision = Counted record { id = 1; option = 2; count = 1 }; next = firstCast }
+    × Rule_create_poll firstCast (newPoll 1) record { decision = Existing; next = firstCast }
+    × Rule_create_poll firstCast (newPoll 2) record { decision = Created record { id = 2 }; next = bothOpen }
+    × Rule_results bothOpen (showPoll 1) (Reported record { id = 1; first = 0; second = 1 })
+    × Rule_vote nearLimit (ballotFor 2 2) record { decision = Full; next = nearLimit }
+    × Rule_vote nearLimit (ballotFor 2 1) record { decision = Counted record { id = 2; option = 1; count = 100 }; next = atLimit }
+    × Rule_vote atLimit (ballotFor 2 1) record { decision = Full; next = atLimit }
+    × Rule_results atLimit (showPoll 2) (Reported record { id = 2; first = 100; second = 100 })
+
+pub witnesses : Coverage
+witnesses = (seedBounds, reached, history Seed bothOpen openingTrace seedBounds reached,
+    g7-argument-law-vote (ballotFor 1 0) false refl,
+    g7-argument-law-vote (ballotFor 2 3) false refl,
+    g7-argument-law-create_poll (newPoll 0) false refl,
+    g7-argument-law-get_poll (lookupPoll 3) false refl,
+    (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (newPoll 1))).0 refl,
+    (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (newPoll 2))).0 refl,
+    (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll (lookupPoll 1))).0 refl,
+    (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll (lookupPoll 2))).0 refl,
+    (G.request-exact g7-app D.key_results (g7-pack-results (showPoll 1))).0 refl,
+    (G.request-exact g7-app D.key_results (g7-pack-results (showPoll 2))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (ballotFor 1 1))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (ballotFor 1 2))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (ballotFor 2 1))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (ballotFor 2 2))).0 refl,
+    nearBounds,
+    fullBounds,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl,
+    refl)

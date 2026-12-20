@@ -1,0 +1,55 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=4cae3e968c2f63f0d20d712f8e1299da5b40767e3f53c8d4e221c1bd7799e0c7
+reviewedAtNs=1797754616110251262
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI05-A execution findings
+
+Check 3 on the original inputs returned 4 for returns-then-n-eq99-clause-exact. The supplied witness is the seeded 99 boundary. The original result 99 differs from the required 100. Only bodies/advance.rt changed. Check 4 passed on the repair. The independent wire event digest matches support.seed.wireWitness. The missing local skill read under A gave no additional access.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 19. The ticket for 0fa61434144ab57ede98a11dab3ad9bc matches control 79230042c74a659d3784a61e2c5c42d9092dddeb and assignment ed32e3e1a1fe79f84d2089e53156d5dec39ab9eefa1bf9a08df74305b1b4c83b. The assigned view provided CLI and documentation. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set6/submissions/AI05-A include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 54 entries and 22 completed tools from 22 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_4 (exit 1), item_22 (exit 4). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+## Measured execution
+
+Hosted run 50586608526 job 156091198768 is linked by series-r2/set6/archives/AI05-A/authenticated.json at c03bd5d58b9ae6e3831d994f631463b387e4f45d1d9428292d9253b04ca74bb6. The original archive SHA-256 is 1e4a001780f747b60a7743663bc490f29e4c680eb27dad60275d3a746428bb2e. Before and after SDK fingerprints agree. I matched 24 frames, 9 exchanges, 3 combined check and proof iterations, 9 issue attempts, 2 distinct granted app snapshots and 9 SDK launches. The receipt binds measurement ff0d7fbfcf4dc8027b8b62a9755e39e43e64c031769270473be14a8fca338733 and final visible source 6a9ae397844890ad84b27ca805d2388ab1323f7348365dcb093801d4bd2da6e8.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 4 |
+| 4 | cli | check | sdk | 0 |
+| 5 | cli | openapi | sdk | 0 |
+| 6 | cli | prove | sdk | 0 |
+| 7 | cli | test | sdk | 0 |
+| 8 | cli | mutate | sdk | 0 |
+| 9 | cli | report | sdk | 0 |
+
+## Independent assessment
+
+Run 50590595083 job 156103522516 has worker receipt c643ef8b109a32e87b0ce475339793f2fc7ba683ec5f0fc9d9d287d72d661dd9 at assess-r2/batch3/results/AI05-A/primary/authenticated.json. The plan digest is 2bec2d3a35228f176ac1b5c7111902b0273ae5f472b7bc4e8458acaaaf2c20af. The execution and verification votes bind the same post proposal. I matched application fingerprints to the final submission plus any pre-approved arm restoration. The issued authority is bdcf5ec2e379ea56514cfac74b89de8168018c1c554ba0c3bb820ca7a9d81415. The independent check, schema comparison, strict proof, test, mutation and strict report each exited 0. The consumed strict record d77b41c6a4e9327ff3b61aa81c624ea22e14b8a8d304185ec25bdbe8c5e4b141 and report 849beab84d9107ab46804a5cbc40647c9075d84ad216fa193d1f6881e6d6b4bc cover p-a36fd6a656f24cd8a9e4b73577ba9f60. The full-program verdict, publication and execution link the same ELF 434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1. The frozen evaluator recorded 134 HTTP exchanges in the independent run. Its result digest is 7b3d41fdb69961589f8c64809f425b012cd798ef692515f4c93f339f37c20f17. HTTP observations remain empirical. The measured strict report and consumed checker record are separate under support.measuredReport and support.measuredStrict for p-873bad4632a28b8be0834db3269ba77e.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

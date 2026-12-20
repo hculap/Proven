@@ -1,0 +1,52 @@
+{
+  "attempts": {
+    "negative": {
+      "artifact": 17356972295,
+      "base": "b74b54673819aca898c15fd008427fe68ecacf2f",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "417c0bb742866c13c7e675d6a860a59ca618d3e3",
+      "expectedConclusion": "failure",
+      "final": "2f27dbfd0d1ec50d440e972006f468391f89c14ab637566ef01aebb82f989812",
+      "job": 156146311061,
+      "run": 50604360626,
+      "start": "0a29781882505b19fbd19397ba295ddb2a6e02269fe9051790b19771f0de0084",
+      "subject": "fdd9f10ed3f305131453bb494755eadb11a93f94",
+      "ticket": "a5091807677d536b95f4f30a05e957d7cbca5bc25d9af52a4826c62239d1fb50",
+      "zipSha256": "fc428ff6d36da759e661d7e416e3378ca696cb6f086f8ba7deef0f57420a7283"
+    },
+    "negative5": {
+      "artifact": 17358383427,
+      "base": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "51839fc8246458151ef47d4a39c9eaf63ecbf41b",
+      "expectedConclusion": "failure",
+      "final": "b7ec6bc1a4eeb67f55f35825ee8f429bc5a497d64587b3864d8223a998d87bbc",
+      "job": 156158861287,
+      "run": 50608340301,
+      "start": "ef4d751d12e973de46bc98fd2750ac15c8ba32aabe5ed2216e572460aad06203",
+      "subject": "29f57f8b4f23cc0c3b40ab3742f7d6208c84f640",
+      "ticket": "e7d5a9a92c714e92d96cba37ba6d9b38dd6fc69f9c7250b28579f3bb446e7f0d",
+      "zipSha256": "90ed3459205dad425565e21d4280db253f1d318baf1e5150a307aa7aa92fb73d"
+    },
+    "r4": {
+      "control": "a6bd83cbb92fc28df41dd961cc6b9c0b355a3767",
+      "expectedConclusion": "success",
+      "job": 156114822231,
+      "run": 50594270667,
+      "start": "00829785290c18bf8115c6c4f3389838c190a15470c86f3da062906e7a4f956c",
+      "subject": "b74b54673819aca898c15fd008427fe68ecacf2f",
+      "ticket": "9e0c8fe320addf218e11ad9a4886edd72aff8dc1db20abad600d92f891c268b4"
+    },
+    "r5": {
+      "control": "88ecbecd61c62683e1e14c12b4a569dfe7eda754",
+      "expectedConclusion": "success",
+      "job": 156158514884,
+      "run": 50608239894,
+      "start": "fb0d01948e13ccd10df836dae6949c415fe8f82418c87a617299a632cebad3e8",
+      "subject": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
+      "ticket": "1dd8936782270842c6239aae5ae96d5a784321852e078e4d71b1b00e3b122670"
+    }
+  },
+  "negative": "negative5",
+  "primary": "r5"
+}

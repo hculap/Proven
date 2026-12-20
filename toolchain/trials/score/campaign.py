@@ -6,6 +6,7 @@ import sys
 import time
 from pathlib import Path
 
+import preparation
 from inputs import (
     decode,
     digest,
@@ -67,6 +68,19 @@ def git(*args):
 
 def stored(commit, name):
     return git("cat-file", "blob", pin(commit, 40) + ":" + name)
+
+
+def preparation_method(source, sdk):
+    """Only historical signed campaigns may have no controller marker."""
+    path = preparation.MARKER
+    entry = git("ls-tree", "-z", pin(source, 40), "--", path)
+    if not entry:
+        return preparation.method(None, sdk)
+    require(
+        entry.startswith(b"100644 blob ") and entry.endswith(b"\t" + path.encode() + b"\0"),
+        "non-regular preparation marker",
+    )
+    return preparation.method(digest(stored(source, path)), sdk)
 
 
 def visible(files, arm):
@@ -220,6 +234,7 @@ def validate(schedule, expected, prepared):
     doc = read(schedule, expected, True)
     client, sdk = common(doc)
     source = doc["source"]
+    method = preparation_method(source, sdk)
     meta = read(prepared / "proposals.json", canonical=True)
     require(
         meta["group"] == "benchmark"
@@ -293,7 +308,7 @@ def validate(schedule, expected, prepared):
                 and fingerprint(pack["application"]) == base,
                 "unmatched prompt, documentation or source",
             )
-            extra = {}
+            extra = {"warmup": True, **method} if method else {}
             if task in {"AI02", "AI04", "AI06"}:
                 extra["predecessor"] = doc["cells"][task + "-A"]["predecessor"]
                 predecessor = fields(extra["predecessor"], "format files prefixes shape guard")
@@ -331,7 +346,7 @@ def validate(schedule, expected, prepared):
             "criteria": original["evidence/rubric.json" if task in WRITTEN else "criteria.json"],
             "policy": identity({"mode": mode, "authorization": approved}),
             "cache": identity(
-                {"sdk": identity(sdk), "userCache": "empty", "job": "new-github-hosted-x64"}
+                {"sdk": identity(sdk), "userCache": "empty", "job": "new-github-hosted-x64", **method}
             ),
             "instructions": identity(
                 {
