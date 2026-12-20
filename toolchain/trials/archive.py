@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO))
 from toolchain import artifacts
 from toolchain.cycle.measurement import tracked
 from toolchain.m0 import library
+from toolchain.trials.disclosure import view
 from toolchain.trials.channel import (
     TRIAL,
     OID,
@@ -315,6 +316,12 @@ def bind(config, evidence, client, run):
             and record["layer"] == answer["layer"],
             "different result",
         )
+        if config.get("client") and config["task"] != "calibration":
+            shown = view(packet.get("call"), answer)
+            require(
+                shown == read(folder / "display.json"),
+                "different model-visible response",
+            )
     require(
         iterations == receipt["iterations"] <= budget["iterations"], "iteration limit"
     )
@@ -407,6 +414,8 @@ def main():
     cli.add_argument("--run", type=int, required=True)
     cli.add_argument("--trial", required=True)
     cli.add_argument("--session", type=Path)
+    cli.add_argument("--schedule", type=Path)
+    cli.add_argument("--schedule-sha256")
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--retain-expanded", action="store_true")
     args = cli.parse_args()
@@ -425,6 +434,12 @@ def main():
         review = (target if args.retain_expanded else Path(scratch)) / "review"
         library.unpack(archive, review, {"checksums.txt", "state", "evidence"})
         result = check(review, ticket, cfg, info, args.session)
+        if cfg.get("client") is not None and cfg["task"] != "calibration":
+            from toolchain.trials.client_receipt import verify
+
+            result["client"] = verify(
+                args.schedule, args.schedule_sha256, cfg, args.session
+            )
     result["archiveSha256"] = artifacts.digest(archive)
     write_once(target / "authenticated.json", canonical(result))
     print(identity(result))

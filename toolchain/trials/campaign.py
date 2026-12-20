@@ -38,6 +38,7 @@ WRITTEN = {"AI03", "AI07"}
 FIXED = {"AI04", "AI05", "AI08", "AI10"}
 PUBLIC = (
     "docs/sdk/USER-GUIDE.md",
+    "docs/sdk/ADDITIONS.md",
     "framework/GENERALITY.md",
     "framework/specs/Generality.antt",
 )
@@ -437,6 +438,10 @@ def launch(args):
                 "trial": secrets.token_hex(16),
                 "source": source,
             }
+            if task in ("AI02", "AI04", "AI06"):
+                from toolchain.trials import predecessor
+
+                cfg["predecessor"] = predecessor.project(base)
             measure.client_metadata(cfg, args.binary, args.link, pack)
             write_once(target / "packs" / (cell + ".json"), public(pack))
             table[cell] = cfg

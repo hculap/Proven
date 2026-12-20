@@ -40,7 +40,14 @@ EVIDENCE = BASE / "evidence"
 STATE = BASE / "state"
 CONTROLS = BASE / "controls"
 POLICY = "policy/assessments.json"
-GUEST = ("channel.py", "files.py", "limits.py", "execute.py", "endpoint.py")
+GUEST = (
+    "channel.py",
+    "files.py",
+    "limits.py",
+    "execute.py",
+    "endpoint.py",
+    "predecessor.py",
+)
 ROOTS = ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_ARCH")
 NAMES = ("sdkLockSha256", "cliSha256", "compilerSha256", "operatorSha256")
 
