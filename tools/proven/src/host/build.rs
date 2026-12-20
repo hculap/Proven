@@ -17,25 +17,74 @@ impl Scratch {
         fresh(&dir)?;
         Ok(Self(dir))
     }
+
+    // A successful host operation must finish disposing of its private tree.
+    // Earlier failures retain their original diagnostic through Drop.
+    fn finish(mut self) -> Checks<()> {
+        let path = std::mem::take(&mut self.0);
+        remove_scratch(&path).map_err(tool)
+    }
 }
-impl Drop for Scratch {
-    fn drop(&mut self) {
-        // Bazel may seal repository directories read-only. Change only private
-        // directories in this disposable root, never file or symlink targets.
-        fn writable(path: &Path) -> std::io::Result<()> {
-            if !path.symlink_metadata()?.is_dir() {
-                return Err(std::io::ErrorKind::InvalidInput.into());
-            }
-            fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
-            for entry in fs::read_dir(path)? {
-                let entry = entry?;
-                if entry.file_type()?.is_dir() {
-                    writable(&entry.path())?;
-                }
+
+// Bazel seals some directories read-only. Pin each directory while changing
+// its mode and walking it, without chmod on a path or a symlink target.
+fn unseal(path: &Path) -> std::io::Result<()> {
+    use std::os::fd::AsRawFd;
+    use std::os::unix::fs::MetadataExt;
+    let before = path.symlink_metadata()?;
+    if !before.is_dir() {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    let directory = fs::File::open(path)?;
+    let current = directory.metadata()?;
+    if (before.dev(), before.ino()) != (current.dev(), current.ino()) {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    if current.mode() & 0o777 != 0o700 {
+        directory.set_permissions(fs::Permissions::from_mode(0o700))?;
+    }
+    let pinned = format!("/proc/self/fd/{}", directory.as_raw_fd());
+    for entry in fs::read_dir(pinned)? {
+        let descend = || -> std::io::Result<()> {
+            let entry = entry?;
+            if entry.file_type()?.is_dir() {
+                unseal(&entry.path())?;
             }
             Ok(())
+        };
+        // A stopped action can still be releasing its working directories.
+        if let Err(e) = descend()
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(e);
         }
-        if let Err(e) = writable(&self.0).and_then(|_| fs::remove_dir_all(&self.0)) {
+    }
+    Ok(())
+}
+
+fn remove_scratch(path: &Path) -> std::io::Result<()> {
+    use std::io::ErrorKind::{DirectoryNotEmpty, NotFound};
+    let mut retries = [10, 20, 40, 80, 160, 320].into_iter();
+    loop {
+        match unseal(path).and_then(|()| fs::remove_dir_all(path)) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == NotFound && !path.try_exists()? && !path.is_symlink() => {
+                return Ok(());
+            }
+            Err(e) if matches!(e.kind(), NotFound | DirectoryNotEmpty) => {
+                let delay = retries.next().ok_or(e)?;
+                std::thread::sleep(Duration::from_millis(delay));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        if !self.0.as_os_str().is_empty()
+            && let Err(e) = remove_scratch(&self.0)
+        {
             eprintln!("Scratch cleanup failed: {e}");
         }
     }
@@ -155,6 +204,7 @@ impl Context {
             prior
                 .check_history(&history.iter().collect::<Vec<_>>())
                 .map_err(|e| deny("HISTORICAL_BINDING", e.to_string()))?;
+            scratch.finish()?;
             parents.push(project);
             history.push(prior);
         }
@@ -192,6 +242,7 @@ impl Context {
             "SCHEMA_MISMATCH",
             "Independent OpenAPI reference, generated document and embedded source must agree",
         )?;
+        workspace.finish()?;
         Ok(candidate)
     }
 
@@ -531,7 +582,10 @@ impl Driver<'_> {
             return Err(issues);
         }
         match result {
-            Ok(ok) => Ok(ok),
+            Ok(ok) => {
+                staging.finish()?;
+                Ok(ok)
+            }
             Err(e) => {
                 json(&directory, "rejection.json", &e)?;
                 if matches!(job, Activity::Program | Activity::Tests)
@@ -953,6 +1007,55 @@ impl Driver<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interrupted_build_discards_private_tree_even_as_actions_disappear() {
+        use std::os::unix::fs::symlink;
+        use std::sync::{Arc, Barrier};
+        let parent = std::env::temp_dir().join(unique().unwrap());
+        fresh(&parent).unwrap();
+        let outside = mkdirs(&parent, "external").unwrap();
+        write(&outside, "sentinel", b"unchanged").unwrap();
+        fs::set_permissions(&outside, fs::Permissions::from_mode(0o750)).unwrap();
+        for i in 0..8 {
+            let root = mkdirs(&parent, &format!("staged-{i}")).unwrap();
+            let scratch = Scratch(root.clone());
+            let module = mkdirs(&root, "module").unwrap();
+            symlink(&outside, module.join("bazel-testlogs")).unwrap();
+            fs::set_permissions(&module, fs::Permissions::from_mode(0o555)).unwrap();
+            let jobs = mkdirs(&root, "workers").unwrap();
+            for n in 0..256 {
+                fs::create_dir(jobs.join(n.to_string())).unwrap();
+            }
+            let start = Arc::new(Barrier::new(2));
+            let gate = Arc::clone(&start);
+            let worker = std::thread::spawn(move || {
+                gate.wait();
+                for n in 0..256 {
+                    let _ = fs::remove_dir(jobs.join(n.to_string()));
+                }
+            });
+            start.wait();
+            if i % 2 == 0 {
+                scratch.finish().unwrap()
+            } else {
+                drop(scratch)
+            }
+            worker.join().unwrap();
+            assert!(!root.try_exists().unwrap());
+            remove_scratch(&root).unwrap();
+        }
+        let alias = parent.join("alias");
+        symlink(&outside, &alias).unwrap();
+        assert!(remove_scratch(&alias).is_err());
+        assert!(alias.is_symlink());
+        assert_eq!(
+            fs::metadata(&outside).unwrap().permissions().mode() & 0o777,
+            0o750
+        );
+        assert_eq!(fs::read(outside.join("sentinel")).unwrap(), b"unchanged");
+        fs::remove_dir_all(parent).unwrap();
+    }
 
     #[test]
     fn deadline_refers_only_to_a_captured_private_log() {
