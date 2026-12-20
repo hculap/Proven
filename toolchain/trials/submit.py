@@ -9,10 +9,12 @@ REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
 from toolchain.ci.admission import git, inventory, object_id
 from toolchain.ci.ticket import overlay
+from toolchain.trials import warm
 from toolchain.trials.channel import (
     TRIAL,
     canonical,
     decode,
+    digest,
     identity,
     require,
     write_once,
@@ -24,6 +26,7 @@ POLICY = "policy/assessments.json"
 def rehearsal(sdk):
     require(sdk["format"] == "proven.operator.sdk.v1", "expected measured SDK package")
     return {
+        **(warm.policy() if sdk.get("signed") is True else {}),
         "arm": "calibration",
         "task": "calibration",
         "project": "rehearsal",
@@ -38,7 +41,13 @@ def rehearsal(sdk):
 def register(revision, previous, projects):
     revision = object_id(revision)
     parent = object_id(previous) if previous else revision
-    require(POLICY not in inventory(revision), "source cannot authorize its own trial")
+    tracked = inventory(revision)
+    require(POLICY not in tracked, "source cannot authorize its own trial")
+    marker = None
+    if warm.MARKER in tracked:
+        mode, blob = tracked[warm.MARKER]
+        require(mode == "100644", "unexpected preparation marker mode")
+        marker = digest(git("cat-file", "blob", blob))
     trials = {}
     for project in projects:
         trial = project.get("trial", secrets.token_hex(16))
@@ -47,6 +56,7 @@ def register(revision, previous, projects):
             project.get("source", revision) == revision, "unreviewed controller source"
         )
         trials[trial] = {**project, "trial": trial, "source": revision}
+        warm.enabled(trials[trial], marker)
     require(1 <= len(trials) <= 12, "job count")
     spec = {"format": "proven.trials.v1", "source": revision, "trials": trials}
     raw = canonical(spec)

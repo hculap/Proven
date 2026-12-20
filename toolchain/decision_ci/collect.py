@@ -59,9 +59,7 @@ def expected():
             "parent",
         )
     )
-    ledger.update(
-        ("missing-report", "swapped-elf", "prove-replayed", "all-receipts-dropped")
-    )
+    ledger.update(("swapped-elf", "prove-replayed", "all-receipts-dropped"))
     groups = {
         "prepare.checker": {
             "checker-absent",
@@ -72,6 +70,7 @@ def expected():
         },
         "probe.admission": {"disposable-ticket"},
         "probe.review_report/anchor": {"missing-ledger"},
+        "probe.review_report/report": {"missing-report"},
         "probe.review_report/authority": {"missing-grant", "changed-grant"},
         "prepare.read": {"missing-command-result"},
         "probe.review_report/command": {

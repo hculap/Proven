@@ -197,7 +197,18 @@ def controls(positive):
             (directory, files),
         )
 
-    yield protected("missing-report", directory / "report.json", None)
+    # review_report reads the report before it compares the directory ledger.
+    # Require that exact read to fail, and still measure the one missing entry.
+    report = directory / "report.json"
+    yield run_case(
+        "missing-report",
+        "probe.review_report/report",
+        review,
+        accepted,
+        {report: None},
+        report,
+        (directory, files),
+    )
     yield protected("swapped-elf", primary, program)
     traces = positive["sessions"]
     by_key = {row["file"]: (directory / row["file"]).parent for row in traces}

@@ -11,6 +11,7 @@ REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
 
 from toolchain.adjudication.transport import scan
+from toolchain.ci import probe
 from toolchain.ci.admission import Rejected
 from toolchain.cli.prepare import checker
 from toolchain.decision_ci import collect, controls, identity, publication
@@ -81,7 +82,8 @@ class Captures(unittest.TestCase):
     def test_roster_frozen(self):
         cases = collect.expected()
         self.assertEqual(len(cases), 61)
-        self.assertEqual(list(cases.values()).count("probe.review_report/ledger"), 33)
+        self.assertEqual(cases["missing-report"], "probe.review_report/report")
+        self.assertEqual(list(cases.values()).count("probe.review_report/ledger"), 32)
         self.assertEqual(list(cases.values()).count("records.strict"), 16)
         self.assertEqual(list(cases.values()).count("prepare.checker"), 5)
 
@@ -145,6 +147,21 @@ class Custody(unittest.TestCase):
             controls.refusal(lambda: read(self.source), controls.MIXED, self.root)
         with self.assertRaisesRegex(AssertionError, "qualifying"):
             controls.refusal(lambda: sha(self.source), controls.MIXED, self.root)
+
+    def test_missing_report_precedes_ledger_review(self):
+        directory = self.root / "out" / "incomplete"
+        directory.mkdir(parents=True)
+        (directory / "state.json").write_bytes(b"{}")
+        report = directory / "report.json"
+
+        def inspect():
+            return probe.review_report(self.root, "incomplete", None, None, None)
+
+        result = controls.refusal(inspect, report, self.root)
+        self.assertEqual(result["error"], "FileNotFoundError")
+        self.assertEqual(result["missing"], "out/incomplete/report.json")
+        with self.assertRaisesRegex(Rejected, "unrelated missing file"):
+            controls.refusal(inspect, controls.MIXED, self.root)
 
     def test_archive_full_hash_even_when_unselected(self):
         for contents, error in ((b"wrong", "manifest differ"), (b"fixed", None)):

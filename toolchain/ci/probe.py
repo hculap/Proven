@@ -19,8 +19,8 @@ from toolchain.invoke import run, write
 
 PROFILE = "inventory-ci"
 SI_PIN = "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf"
-SI_FRAMEWORK = "76f17e830d9de69f4b8f1236861e0c19612c22f8f35b9fac147f151234e713e3"
-SI_REVISION = "a7323d854651f4a87a89dfca94da26d17fab1bab"
+SI_FRAMEWORK = "8e26612a110afdec839befb7dd41ef4a28bec1240c6d51ea991e10f68d7b72f4"
+SI_REVISION = "9f7a2e821550cd5d8ebe0cd1b4ba716eb8d9608a"
 TESTS = [f"T{i:02d}" for i in range(1, 13)]
 MUTANTS = {
     "M-UNCHANGED": "PASSED",
@@ -305,7 +305,7 @@ def exercise():
             "full proof and publication",
         )
         baseline = REPO / "toolchain/review/baselines/inventory.json"
-        supplement = baseline.with_name("supplement-r5.json")
+        supplement = baseline.with_name("supplement-r6.json")
         require(sha(baseline) == SI_PIN, "different SI03 baseline")
         require(sha(supplement) == SI_FRAMEWORK, "different SI03 framework reference")
         semantic = audit(

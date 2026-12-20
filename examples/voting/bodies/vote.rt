@@ -1,0 +1,55 @@
+{
+    let poll_num = a.id;
+    let option = a.r.option;
+    if poll_num == 1 {
+        if !s.one {
+            return VoteStep { decision: VoteDecision::NoPoll, next: s };
+        }
+        if option == 1 {
+            if s.first1 >= 100 {
+                return VoteStep { decision: VoteDecision::Full, next: s };
+            }
+            let count = s.first1 + 1;
+            return VoteStep {
+                decision: VoteDecision::Counted(Receipt { id: poll_num, option, count }),
+                next: Polls { one: s.one, two: s.two,
+                              first1: count, second1: s.second1, first2: s.first2, second2: s.second2 },
+            };
+        } else {
+            if s.second1 >= 100 {
+                return VoteStep { decision: VoteDecision::Full, next: s };
+            }
+            let count = s.second1 + 1;
+            return VoteStep {
+                decision: VoteDecision::Counted(Receipt { id: poll_num, option, count }),
+                next: Polls { one: s.one, two: s.two,
+                              first1: s.first1, second1: count, first2: s.first2, second2: s.second2 },
+            };
+        }
+    } else {
+        if !s.two {
+            return VoteStep { decision: VoteDecision::NoPoll, next: s };
+        }
+        if option == 1 {
+            if s.first2 >= 100 {
+                return VoteStep { decision: VoteDecision::Full, next: s };
+            }
+            let count = s.first2 + 1;
+            return VoteStep {
+                decision: VoteDecision::Counted(Receipt { id: poll_num, option, count }),
+                next: Polls { one: s.one, two: s.two,
+                              first1: s.first1, second1: s.second1, first2: count, second2: s.second2 },
+            };
+        } else {
+            if s.second2 >= 100 {
+                return VoteStep { decision: VoteDecision::Full, next: s };
+            }
+            let count = s.second2 + 1;
+            return VoteStep {
+                decision: VoteDecision::Counted(Receipt { id: poll_num, option, count }),
+                next: Polls { one: s.one, two: s.two,
+                              first1: s.first1, second1: s.second1, first2: s.first2, second2: count },
+            };
+        }
+    }
+}
