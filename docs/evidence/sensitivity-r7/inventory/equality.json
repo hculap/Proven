@@ -1,0 +1,35 @@
+{
+  "before": "a1a9e0d6b7c194b62b9a3af8e3f90b778572fd3506e99af7cb2e9dcdd71947e8",
+  "case": "equality",
+  "diagnostics": "8916b9b6e917280d2af83d33edcc10edd4c9a1df9f3d4eb9cae8ad05a23d708f",
+  "goals": [
+    {
+      "id": "reserve-o-requires-clause-arg_r",
+      "line": 188,
+      "statement": "\u27e6specs.ValidRequest r \u00d7 (r.id \u2261 1 \u2192 r.quantity \u2262 s.a) \u00d7 (r.id \u2261 2 \u2192 r.quantity \u2262 s.b)\u27e7 where s = args.s, r = in-Accept_reserve.field-0"
+    }
+  ],
+  "inputs": "503213c6f4297a944ca9582cb5ab8b720392938e5baedc3dd749b5eeabaec8eb",
+  "invocation": "21b909d2-d4df-492f-a04a-c45ea68c51d8",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/src/main.rt": 124
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "theorem",
+    "line": null,
+    "message": "stale typed prefix or incomplete instance metadata",
+    "operationId": null,
+    "path": "instance.json"
+  }
+}

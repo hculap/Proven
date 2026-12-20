@@ -1,12 +1,12 @@
 # Reproducing the native candidate
 
-> Historical rehearsal for R6. The [independent review](../reviews/r6/general.md) supersedes this candidate for release selection. No T13 or T14 authorization was issued for it.
+Use these steps for R7. The [R6 review](../reviews/r6/general.md) explains why that earlier rehearsal cannot serve as one member of the pair.
 
-Use the [signed installation procedure](../evidence/sdk-r6/README.md) for a new application, the [Inventory walkthrough](../INVENTORY.md) for the service and the [Rattle bootstrap procedure](../../toolchain/README.md) to rebuild the compiler. This page covers the separate protected qualification and clean reproduction required by [T14](../../Proven-PRD.md#151-mutations-and-sensitivity-of-the-checks). It grants no permissions or results.
+Use the [signed installation procedure](../evidence/sdk-r7/README.md) for a new application, the [Inventory walkthrough](../INVENTORY.md) for the service and the [Rattle bootstrap procedure](../../toolchain/README.md) to rebuild the compiler. This page covers the separate protected qualification and clean reproduction required by [T14](../../Proven-PRD.md#151-mutations-and-sensitivity-of-the-checks). It grants no permissions or results.
 
 ## Start in a second checkout
 
-Use a new private directory for each pass. Keep the first directory or its authenticated archive separately. The selected subject here is `e622f4cd`. Both base runs and the T13 prerequisite must bind that exact commit. The earlier [33b8dca run](../evidence/qualification-r6b/README.md) records the first protected success. It cannot serve as one member of this pair.
+Use a new private directory for each pass. Keep the first directory or its authenticated archive separately. The selected subject here is `7401ad6e`. Both base runs and the T13 prerequisite must bind that exact commit. The earlier [33b8dca run](../evidence/qualification-r6b/README.md) records the first protected success. It cannot serve as one member of this pair.
 
 Work from a reviewed machine with Git, Python 3.12, jq, zstd, coreutils and an authenticated GitHub reader. The connected operator reads GitHub artifacts and checks. Only the isolated x86-64-v3 workers with AVX2 execute application builds and tests. They fetch the pinned compiler, library and checker before offline execution. Never use a developer cache or send model credentials to a test. Keep every output outside the checkout.
 
@@ -17,21 +17,20 @@ umask 077
 D=$(mktemp -d)
 git clone --no-checkout https://github.com/hculap/Proven.git "$D/source"
 cd "$D/source"
-S=e622f4cd2a2f13959a33a4510a006a1796a455c6
+S=7401ad6ebaa7fc51324fbec66a004ba59309ebcb
 git switch --detach "$S"
 test "$(git rev-parse HEAD)" = "$S"
-test "$(git rev-parse HEAD^{tree})" = 31f8c1325c94254384631c5a939c9320fd7a3b13
+test "$(git rev-parse HEAD^{tree})" = de36f94637edd057f76b9dbf5d2eb14c0efff0d8
 test -z "$(git status --porcelain --untracked-files=all)"
 git fsck --connectivity-only --no-dangling
-git diff --exit-code 64916fd78fb5caae1594e6f947affdd383a748bf "$S" -- \
-  framework runtime examples/inventory examples/hello examples/echo tools/proven/src
-git show 48cd6923c68a8f6a7d1e931d53d01f441ac27161:policy/assessments.json \
+test "$(git rev-parse 'refs/tags/sdk-v0.1.6-r7^{commit}')" = "$S"
+git show 6ad3cbe2b63500c1a8485f717619990c171a4707:policy/assessments.json \
   | jq -cS '.trials[] | .sdk' >"$D/sdk.json"
-echo "bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb  $D/sdk.json" \
+echo "88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024  $D/sdk.json" \
   | sha256sum --strict -c -
 ```
 
-The controller record supplies the public SDK descriptor. Its digest must also agree with the [independently reviewed R6 inputs](../reviews/r6-study-controller.md). Source comparison above is intentionally limited to the named trees. Record the distinct repository revisions, guest identity, development host CLI, installed SDK CLI, controller, review tools and application hashes separately.
+The controller record supplies the public SDK descriptor. Its digest must also agree with the [independently reviewed R7 inputs](../evidence/sdk-r7/README.md). The tag and the base qualification point to the same Git commit. Record the distinct repository revisions, guest identity, development host CLI, installed SDK CLI, controller, review tools and application hashes separately.
 
 ## Issue a new base qualification
 
@@ -64,7 +63,7 @@ gh run list --repo hculap/Proven --branch ci/proven-acceptance --commit "$C" \
   --json databaseId,headSha,workflowName,status,conclusion
 ```
 
-Record the independent workflow ID as `RUN`, the evaluation job ID and the external check ID. The [workflow](https://github.com/hculap/Proven/blob/e622f4cd2a2f13959a33a4510a006a1796a455c6/.github/workflows/qualification.yml) admits the immutable snapshot, opens the check, uses a clean hosted checkout, records all tracked digests, builds the real host, executes the PR profile and preserves both success and failure evidence. Check each outcome including publication of the required status. An evaluation failure cannot earn release credit.
+Record the independent workflow ID as `RUN`, the evaluation job ID and the external check ID. The [workflow](https://github.com/hculap/Proven/blob/7401ad6ebaa7fc51324fbec66a004ba59309ebcb/.github/workflows/qualification.yml) admits the immutable snapshot, opens the check, uses a clean hosted checkout, records all tracked digests, builds the real host, executes the PR profile and preserves both success and failure evidence. Check each outcome including publication of the required status. An evaluation failure cannot earn release credit.
 
 ## Authenticate a successful run
 
@@ -89,7 +88,7 @@ jq -r '.checks.checkerReceipt' "$P/report.json"
 sha256sum "$P"/{inputs,ir,openapi,bindings,report}.json "$P/report.md" "$P/bin/inventory"
 ```
 
-Inspect the strict checker record in the same directory as the referenced receipt, including its consumed status. Read T11 and T12 transcripts, actual verifier verdict and publication, action logs, measured socket list, restart, framing limits, invalid-input behavior and independent state history. Check the original [control classifications](../evidence/qualification-r6b/README.md). A timeout, malformed proof or syntax error cannot kill M-EXACT. Review [dependencies and assumptions](../ASSUMPTIONS.md), [license](../../LICENSE), [notices](../../NOTICE) and [distribution evidence](../evidence/sdk-r6/README.md).
+Inspect the strict checker record in the same directory as the referenced receipt, including its consumed status. Read T11 and T12 transcripts, actual verifier verdict and publication, action logs, measured socket list, restart, framing limits, invalid-input behavior and independent state history. Check the original [control classifications](../evidence/qualification-r6b/README.md). A timeout, malformed proof or syntax error cannot kill M-EXACT. Review [dependencies and assumptions](../ASSUMPTIONS.md), [license](../../LICENSE), [notices](../../NOTICE) and [distribution evidence](../evidence/sdk-r7/README.md).
 
 ## Replay the extension and compare
 

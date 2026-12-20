@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 16:43 UTC
+
+**R7 published as a prerelease.** [Candidate](evidence/sdk-r7/README.md) at 7401ad6ebaa7fc51324fbec66a004ba59309ebcb has two equal build outputs, independent signature and publication checks, and verified trust kit 11e29f5b5622eb720cab5787b033f3cedf893cc7f16f3768fb6be891ea8c8c4a. Both the release operator and the independent reviewer reconstructed [the descriptor](evidence/sdk-r7/descriptor.json) 88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024. The unsigned install command 50646451923 exited 6 after the quickstart because one compiler path remained unclassified. Preserve that finding. The signed update passed, including nine negative cases. The separate signed install pair, timing and technical purpose audit remain open under 50648173839.
+
+The [native sensitivity study](evidence/sensitivity-r7/README.md) passed 16 linked checks. The [R7 study registration](https://github.com/hculap/Proven/commit/811603be525efdde633c4bcaf483c54d6192af98) binds nine independently reviewed scopes. Model-free calibration 50650339449 passed on the signed release, with [initial diagnostic controls](https://github.com/hculap/Proven/actions/runs/50651187020) running. MCP 50646451912 passed on the source candidate and the transcript review is in progress. AG05 50646451915 and installed observations 50650343600 are active. Protected base 50646508453 and standalone CLI 50646451944 are still running. A second checkout has verified the [R7 reproduction procedure](operator/reproduce.md) through acquisition and descriptor recovery only.
+
+Next authenticate both initial diagnostics, publish the fixed independent schedules and exercise G7 and G8. Complete CI, installation, timing and decision replay. Use only a successful authenticated base for T13 preparation and owner review. Preserve all earlier outcomes separately. No T13 participant has been admitted and neither release gate set has passed.
+
 ### 20 December 2026, 16:18 UTC
 
 **R7 selected.** The product subject is 7401ad6ebaa7fc51324fbec66a004ba59309ebcb with tree de36f94637edd057f76b9dbf5d2eb14c0efff0d8. SI03 [release review](../toolchain/review/RELEASE-016.md) and preflight build 50646451923 match the unsigned archive inputs. The protected tag sdk-v0.1.6-r7 started [two independent builds](https://github.com/hculap/Proven/actions/runs/50648173839). Anchor 45b73c6c8fb7610abba2e3de5d2f1764e49bba5a62b9aa91a9f26bf652c0c038 agrees with both local reconstructions. Signing, clean installs and qualification remain open.

@@ -1,0 +1,36 @@
+{
+  "before": "922b7b68f0417befb01edef60a5017ca2bf979bf66413f2edb356aa53d417780",
+  "case": "induction",
+  "diagnostics": "3d8bd122f2afa7588f6c189c85534a880aa653b0db45cfdd944d8f0ef5ed1c8d",
+  "goals": [
+    {
+      "id": "returns-clause-history",
+      "line": 14,
+      "statement": "\u27e6specs.History\u27e7 where result = { a = 10; b = 4; }"
+    }
+  ],
+  "inputs": "7c2f655961ff2aa41ff53f5b55aff646b8f3d6b8917d376d692dacd7f0becb9a",
+  "invocation": "ffbb4a2a-1f8d-44c5-8143-49335dab744e",
+  "message": "`initial` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/proofs/Lib.antt": 8,
+    "app/specs/Lib.antt": 227
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 7,
+    "line": 7,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "integrity",
+    "line": null,
+    "message": "bytes differ from trusted regeneration",
+    "operationId": null,
+    "path": "app/proofs/Lib.antt"
+  }
+}

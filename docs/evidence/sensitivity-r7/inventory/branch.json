@@ -1,0 +1,35 @@
+{
+  "before": "b9856781e44820c5b660b2d9275a46699557e586079b457f515f852c85db9ee9",
+  "case": "branch",
+  "diagnostics": "b1f80f6fc94e78c44d0fdc30f7b057017c8ec5ceb11e67236e4e077de997e09c",
+  "goals": [
+    {
+      "id": "returns-clause-decision",
+      "line": 154,
+      "statement": "\u27e6specs.Decision s r result\u27e7 where s = args.s, r = args.r, result = { decision = Reservation-make-InsufficientStock; next = args.s; }"
+    }
+  ],
+  "inputs": "8f709cb850760d152f2ac0605d2074af5c2ec3195ed429d94f099d5d74ee287b",
+  "invocation": "271afbd9-bfb7-4cb1-b70a-2c5a1ae245ae",
+  "message": "`reserve` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/src/main.rt": 154
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 122,
+    "line": 122,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "source",
+    "line": null,
+    "message": "wrong assembled body, header or source span",
+    "operationId": "reserve",
+    "path": null
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "before": "4da6c83229d6ca3814c24f1bf7af7249703e947148dc76a4980124063108252d",
+  "case": "argument",
+  "diagnostics": "d8fed30c7c73fc94a2021dc191b12d8f6f3d02d9f67e1efb1cf67f4aecce6821",
+  "goals": [
+    {
+      "id": "returns-clause-step",
+      "line": 196,
+      "statement": "\u27e6specs.Step s cmd result\u27e7 where s = args.s, cmd = args.cmd, result = match-cmd.value"
+    }
+  ],
+  "inputs": "126319270d910fa41e6c2de17e61f8c29d4f88df9df9fc8be0ade34a8339c4aa",
+  "invocation": "681280f8-4067-4301-a5fe-3a5b210ceb03",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/src/main.rt": 181
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "arguments",
+    "line": 181,
+    "message": "expected unchanged arguments (s, id)",
+    "operationId": "get_inventory",
+    "path": "app/src/main.rt"
+  }
+}
