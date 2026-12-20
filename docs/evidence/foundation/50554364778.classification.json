@@ -1,0 +1,69 @@
+{
+  "baseline": "PASS",
+  "checksumsSha256": "7e6098ee1b7c40d652de9b0a47a71d7097c1c09708fe491095151f737f806034",
+  "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "control": "PASS",
+  "executable": "bfdf8745a1454b05cc639d2cbe8c5cac51b3c3c94b860fb93805839bb3f2a038",
+  "goal": "returns-then-id-eq1-clause-balance",
+  "invocations": {
+    "app": "ffe8dfc4-7a04-4b1e-ad52-c75099632303",
+    "faulty": "0e8f0f72-a348-482c-924e-26f0595cf1be",
+    "repeat": "e7a3d9c5-be80-4585-aaed-3d8e807faa0d"
+  },
+  "mutant": "M-EXACT",
+  "operationId": "reserve",
+  "propertyId": "V03",
+  "revision": "fde5d63ec13358d0ff4ce4d8be118d2374dbebdd",
+  "runId": "gh-50554364778-1",
+  "statement": "⟦specs.Balance s r result⟧ where s = args.s, r = args.r, result = { decision = Reservation-make-Reserved { id = args.r.id; reserved = args.r.quantity; available = args.s.a; }; next = { a = args.s.a; b = args.s.b; }; }",
+  "status": "KILLED",
+  "verifierExample": {
+    "expectedStock": [
+      0,
+      0
+    ],
+    "id": 1,
+    "mutantStock": [
+      1,
+      0
+    ],
+    "quantity": 1,
+    "stock": [
+      1,
+      0
+    ]
+  },
+  "witness": {
+    "before": [
+      10,
+      4
+    ],
+    "expected": {
+      "body": {
+        "available": 7,
+        "id": 1,
+        "reserved": 3
+      },
+      "entered": true,
+      "status": 200,
+      "stock": [
+        7,
+        4
+      ]
+    },
+    "mutantStock": [
+      10,
+      4
+    ],
+    "propertyId": "V03",
+    "request": {
+      "id": 1,
+      "quantity": 3
+    },
+    "source": "Proven-PRD.md §15.1",
+    "violatedEquality": {
+      "left": 13,
+      "right": 10
+    }
+  }
+}
