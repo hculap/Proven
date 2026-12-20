@@ -186,6 +186,28 @@ def exercise(config):
 
 
 def main():
+    if sys.argv[1:] == ["qualify"]:
+        summary = read(ROOT / "summary.json")
+        require(summary["status"] == "PASS", "expected a successful primary run")
+        command = [
+            sys.executable, "-IB", REPO / "toolchain/cli/acceptance/run.py",
+            PROJECT, summary["application"],
+        ]
+        result = run(WORK, ROOT, "acceptance", command, seconds=14400, env={})
+        if result.timed_out:
+            subprocess.run([*command, "--collect-failure"], check=False, env={})
+        require(result.code == 0 and not result.timed_out, "T11 or T12 failed")
+        return
+    if sys.argv[1:] == ["collect"]:
+        area = WORK / "cli" / PROJECT
+        if area.is_dir():
+            area.chmod(0o700)
+            for item in ["work", "private", "authority.json", "authority.sha256"]:
+                source = area / item
+                if source.exists():
+                    shutil.move(source, ROOT / item)
+        return
+    require(len(sys.argv) == 1, "unknown operator action")
     ROOT.mkdir()
     try:
         config = prepare(PROJECT)
@@ -194,14 +216,6 @@ def main():
     except Exception:
         (ROOT / "failure.log").write_text(traceback.format_exc())
         raise
-    finally:
-        area = WORK / "cli" / PROJECT
-        if area.is_dir():
-            area.chmod(0o700)
-            for item in ["work", "private", "authority.json", "authority.sha256"]:
-                source = area / item
-                if source.exists():
-                    shutil.move(source, ROOT / item)
 
 
 if __name__ == "__main__":

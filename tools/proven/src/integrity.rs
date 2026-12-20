@@ -171,6 +171,14 @@ pub fn check_elf(path: &Path) -> io::Result<()> {
     if !meta.is_file() || meta.permissions().mode() & 0o111 == 0 {
         return Err(bad(format!("executable missing at {}", path.display())));
     }
+    check_elf_header(path)
+}
+
+/// Validate staged bytes before their owner grants execute permission.
+pub fn check_elf_header(path: &Path) -> io::Result<()> {
+    if !path.symlink_metadata()?.is_file() {
+        return Err(bad(format!("not a regular file at {}", path.display())));
+    }
     let mut head = [0; 20];
     File::open(path)?.read_exact(&mut head)?;
     if !head.starts_with(b"\x7fELF\x02\x01\x01") || !matches!(head[16..20], [2 | 3, 0, 62, 0]) {

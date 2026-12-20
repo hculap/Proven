@@ -25,6 +25,12 @@ case "$1" in
   inspect|cli)
     exec > >(tee evidence/inspect.log) 2>&1
     [[ $CARGO_NET_OFFLINE == true ]]
+    if [[ $1 == cli ]]; then
+      # The CLI repeatedly hashes and audits complete action inventories.
+      # Keep debug assertions and checked arithmetic on the operator host.
+      export CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_DEV_DEBUG=0
+      echo "dev opt-level=2 debug=0 debug-assertions=true overflow-checks=true"
+    fi
     cd "$repo/tools/proven"
     rustc -vV
     cargo -V

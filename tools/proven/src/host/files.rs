@@ -162,8 +162,9 @@ pub fn unique() -> Checks<String> {
 }
 
 pub fn executable(file: &Path) -> Checks<()> {
-    integrity::check_elf(file).map_err(tool)?;
-    fs::set_permissions(file, fs::Permissions::from_mode(0o500)).map_err(tool)
+    integrity::check_elf_header(file).map_err(tool)?;
+    fs::set_permissions(file, fs::Permissions::from_mode(0o500)).map_err(tool)?;
+    integrity::check_elf(file).map_err(tool)
 }
 
 fn list(path: &Path, prefix: &str, ignore: &[&str], out: &mut Map) -> Checks<()> {
@@ -261,4 +262,32 @@ pub fn prefix(result: &mut Map, name: &str, items: &Map) -> Checks<()> {
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn verify_bytes_before_enabling_publication() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        let image = root.join("image");
+        write(&root, "image", b"unrelated file").unwrap();
+        assert!(executable(&image).is_err());
+        assert_eq!(image.metadata().unwrap().permissions().mode() & 0o111, 0);
+        // Only exercise the header/mode gate here. Actual publication also
+        // requires the full program digest and positive checker receipt.
+        let mut header = [0; 20];
+        header[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
+        header[16..].copy_from_slice(&[2, 0, 62, 0]);
+        fs::write(&image, header).unwrap();
+        assert!(integrity::check_elf(&image).is_err());
+        executable(&image).unwrap();
+        assert_eq!(
+            image.metadata().unwrap().permissions().mode() & 0o777,
+            0o500
+        );
+        integrity::check_elf(&image).unwrap();
+        fs::remove_dir_all(&root).unwrap();
+    }
 }

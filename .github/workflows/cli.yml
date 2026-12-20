@@ -13,7 +13,7 @@ jobs:
   cli:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -55,6 +55,13 @@ jobs:
       - name: Consume the checked operator decision at each CLI stage
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" cli'
+      - name: Independently assess T11 and T12
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IB "$GITHUB_WORKSPACE/toolchain/cli/probe.py" qualify'
+      - name: Preserve the original protected records and transcripts
+        if: always()
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IB "$GITHUB_WORKSPACE/toolchain/cli/probe.py" collect'
       - name: Seal results including failure observations
         if: always()
         run: |

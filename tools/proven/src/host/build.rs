@@ -20,7 +20,22 @@ impl Scratch {
 }
 impl Drop for Scratch {
     fn drop(&mut self) {
-        if let Err(e) = fs::remove_dir_all(&self.0) {
+        // Bazel may seal repository directories read-only. Change only private
+        // directories in this disposable root, never file or symlink targets.
+        fn writable(path: &Path) -> std::io::Result<()> {
+            if !path.symlink_metadata()?.is_dir() {
+                return Err(std::io::ErrorKind::InvalidInput.into());
+            }
+            fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
+            for entry in fs::read_dir(path)? {
+                let entry = entry?;
+                if entry.file_type()?.is_dir() {
+                    writable(&entry.path())?;
+                }
+            }
+            Ok(())
+        }
+        if let Err(e) = writable(&self.0).and_then(|_| fs::remove_dir_all(&self.0)) {
             eprintln!("Scratch cleanup failed: {e}");
         }
     }
