@@ -20,6 +20,7 @@ from toolchain.trials.judge.records import checksum, direct, read, sha, sub, tre
 from . import ticket
 
 JOB = "release-controls"
+WORKFLOW = "Non-release decision observations"
 ARTIFACT = "non-release-observations-1"
 MEMBER = "release-controls.tar.zst"
 
@@ -30,6 +31,7 @@ def selected(number, control, raw):
         run["id"] == sources.positive(number)
         and run["head_sha"] == control
         and run["path"] == ticket.FLOW
+        and run["name"] == WORKFLOW
         and run["head_branch"] == ticket.BRANCH
         and run["event"] == "push"
         and run["status"] == "completed"
@@ -56,6 +58,11 @@ def selected(number, control, raw):
     require(
         job["name"] == JOB
         and job["head_sha"] == control
+        and job["head_branch"] == ticket.BRANCH
+        and job["workflow_name"] == WORKFLOW
+        and job["runner_group_name"] == "GitHub Actions"
+        and type(job["runner_group_id"]) is int
+        and job["runner_group_id"] == 0
         and job["run_id"] == number
         and job["status"] == "completed"
         and job["conclusion"] == run["conclusion"]
@@ -67,20 +74,29 @@ def selected(number, control, raw):
         "unrelated exercise job",
     )
     steps = {v["name"]: v for v in job["steps"]}
+    acquisition = "Acquire authenticated original records"
     exercise = "Observe isolated non-release commands"
+    expected = {}
+    failed = None
+    if job["conclusion"] == "failure":
+        if steps[acquisition]["conclusion"] == "failure":
+            failed = acquisition
+            expected = {acquisition: "failure", exercise: "skipped"}
+        else:
+            failed = exercise
+            expected = {exercise: "failure"}
     require(
         len(steps) == len(job["steps"])
         and steps["Authenticate controller and host"]["number"]
-        < steps["Acquire authenticated original records"]["number"]
+        < steps[acquisition]["number"]
         < steps[exercise]["number"]
         < steps["Seal non-release records"]["number"]
         < steps["Preserve non-release records"]["number"]
         and all(
-            v["status"] == "completed"
-            and v["conclusion"] == (run["conclusion"] if k == exercise else "success")
+            v["status"] == "completed" and v["conclusion"] == expected.get(k, "success")
             for k, v in steps.items()
         ),
-        "incomplete observation or failure outside the exercise",
+        "unexpected step disposition or unsealed observations",
     )
     (obj,) = artifacts_page["artifacts"]
     linked = obj["workflow_run"]
@@ -106,6 +122,7 @@ def selected(number, control, raw):
         "attempt": 1,
         "artifact": info,
         "conclusion": job["conclusion"],
+        "failedStep": failed,
         "url": job["html_url"],
         "workflow": ticket.FLOW,
         "ref": "refs/heads/" + ticket.BRANCH,

@@ -113,9 +113,11 @@ python3 -IBS toolchain/release_controls/collect.py \
 The collector checks the run, actor, job, attempt, workflow, archive, manifests
 and all control records. It saves the original ZIP and tar, hosted metadata,
 `observations/`, `origin.json` and `capture.json`. A successful comparison exits
-zero. A failed exercise with intact upload is INCOMPLETE with exit 3. Other
-errors fail closed without a positive capture. Preserve every original
-failure and log independently. An incorrect stage, a missed loss window,
+zero. An acquisition or exercise failure with intact upload is INCOMPLETE
+with exit 3 and the exact `failedStep`. Acquisition failure requires a skipped
+exercise. Other errors fail closed without a positive capture. Preserve every
+original failure and log independently, especially any job that never sealed
+an archive or could not be collected. An incorrect stage, a missed loss window,
 a timeout or an unexpected refusal cannot substitute for a match.
 
 ## Isolation and retained evidence

@@ -186,6 +186,119 @@ class ScopeTests(unittest.TestCase):
         self.assertNotIn("G8", additional)
 
 
+class FailedJobs(unittest.TestCase):
+    """Only hosted metadata. No accepted run, archive, grant or actor."""
+
+    def setUp(self):
+        self.ctrl = "1" * 40
+        location = {
+            "id": 123,
+            "head_sha": self.ctrl,
+            "head_branch": "ci/proven-release-controls",
+        }
+        repo = {"id": 1503483368, "full_name": "hculap/Proven"}
+        actor = {"id": 2321124, "login": "hculap"}
+        workflow = "Non-release decision observations"
+        run = dict(
+            location,
+            name=workflow,
+            path=".github/workflows/release-controls.yml",
+            event="push",
+            status="completed",
+            run_attempt=1,
+            conclusion="failure",
+            repository=repo,
+            head_repository=repo,
+            actor=actor,
+            triggering_actor=actor,
+        )
+        steps = [
+            {
+                "number": i,
+                "name": step,
+                "status": "completed",
+                "conclusion": "failure" if i == 3 else "success",
+            }
+            for i, step in enumerate(
+                (
+                    "Authenticate controller and host",
+                    "Acquire authenticated original records",
+                    "Observe isolated non-release commands",
+                    "Seal non-release records",
+                    "Preserve non-release records",
+                ),
+                1,
+            )
+        ]
+        self.job = {
+            "id": 456,
+            "name": "release-controls",
+            "run_id": 123,
+            "head_sha": self.ctrl,
+            "steps": steps,
+            "html_url": "https://github.com/hculap/Proven/actions/runs/123/job/456",
+            "head_branch": location["head_branch"],
+            "workflow_name": workflow,
+            "runner_group_name": "GitHub Actions",
+            "runner_group_id": 0,
+            "labels": ["ubuntu-24.04"],
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "failure",
+            "started_at": "2000-01-01T10:00:00Z",
+            "completed_at": "2000-01-01T10:01:00Z",
+        }
+        artifact = {
+            "id": 789,
+            "expired": False,
+            "digest": "sha256:" + "2" * 64,
+            "name": "non-release-observations-1",
+            "size_in_bytes": 3,
+            "created_at": "2000-01-01T10:00:30Z",
+            "workflow_run": dict(
+                location, repository_id=repo["id"], head_repository_id=repo["id"]
+            ),
+        }
+        self.data = {
+            "run": run,
+            "jobs": {"total_count": 1, "jobs": [self.job]},
+            "artifacts": {"total_count": 1, "artifacts": [artifact]},
+        }
+
+    def test_conflicting_runner_or_job(self):
+        for field, value in (
+            ("runner_group_name", "Private fleet"),
+            ("runner_group_id", 3),
+            ("runner_group_id", False),
+            ("head_branch", "ci/proven-adjudication"),
+            ("workflow_name", "Production adjudication"),
+            ("run_attempt", 2),
+        ):
+            data = copy.deepcopy(self.data)
+            data["jobs"]["jobs"][0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                collect.selected(123, self.ctrl, data)
+        self.data["run"]["name"] = self.job["workflow_name"] = "Production adjudication"
+        with self.assertRaises(ValueError):
+            collect.selected(123, self.ctrl, self.data)
+
+    def test_disjoint_failure_points(self):
+        found = collect.selected(123, self.ctrl, self.data)
+        self.assertEqual(found["conclusion"], "failure")
+        self.assertEqual(found["failedStep"], "Observe isolated non-release commands")
+        rows = self.job["steps"]
+        rows[1]["conclusion"] = "failure"
+        with self.assertRaises(ValueError):
+            collect.selected(123, self.ctrl, self.data)
+        rows[2]["conclusion"] = "skipped"
+        found = collect.selected(123, self.ctrl, self.data)
+        self.assertEqual(found["conclusion"], "failure")
+        self.assertEqual(found["failedStep"], "Acquire authenticated original records")
+        self.job["conclusion"] = self.data["run"]["conclusion"] = "success"
+        with self.assertRaises(ValueError):
+            collect.selected(123, self.ctrl, self.data)
+
+
 class Denials(unittest.TestCase):
     def test_real_reason_required(self):
         reasons = {
