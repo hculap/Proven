@@ -1,0 +1,87 @@
+{
+  "command": [
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "project",
+    "--model",
+    "haiku",
+    "--max-budget-usd",
+    "0.50",
+    "--tools",
+    "",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "-p",
+    "/proven-create-app Using the invoked local skill as your only source and without executing anything, give the three initial commands for the sample app, the exact loopback URL and JSON you expect, and the next build command. State that you did not run them. No other commentary."
+  ],
+  "sha256": "c0a351036fc325af165946ea617f801764388bfa24adf211f778fcbcefb5b75c",
+  "status": 0,
+  "skills": [
+    "proven-add-endpoint",
+    "proven-create-app",
+    "proven-debug",
+    "proven-fix-proof",
+    "proven-write-contract",
+    "proven-add-endpoint",
+    "proven-create-app",
+    "proven-debug",
+    "proven-fix-proof",
+    "proven-write-contract"
+  ],
+  "tools": [],
+  "cost": 0.000654815,
+  "types": [
+    [
+      "system",
+      "init"
+    ],
+    [
+      "system",
+      "thinking_tokens"
+    ],
+    [
+      "system",
+      "thinking_tokens"
+    ],
+    [
+      "assistant",
+      null
+    ],
+    [
+      "assistant",
+      null
+    ],
+    [
+      "result",
+      "success"
+    ]
+  ],
+  "sample": "c381f148bde2dd38d6544801905f36846fa4020b396cf213657b70b680006e0a",
+  "model": "claude-haiku-5-5",
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 3881,
+    "cache_read_input_tokens": 649,
+    "output_tokens": 326,
+    "output_tokens_details": {
+      "thinking_tokens": 220
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 3881
+    },
+    "inference_geo": "global",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "isError": false,
+  "result": "1. `proven new my-api`\n2. `cd my-api`\n3. `proven dev`\n\nExpected request: `curl --fail http://127.0.0.1:8080/hello`\nExpected response: HTTP 200 with `{\"message\":\"Hello, world!\"}`\n\nNext build command: `proven build`\n\nI did not run them."
+}

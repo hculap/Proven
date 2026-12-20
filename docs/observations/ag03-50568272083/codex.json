@@ -1,0 +1,51 @@
+{
+  "probe": {
+    "isolation": "pass",
+    "network": "denied",
+    "cwd": "/work",
+    "clientSha256": "ee3d5dc0b4aa3dd3ad758d580b91dac0e88a464d24e49c4e506d965969bbf6ac",
+    "profileSha256": "5d542d6919523c66d67d802eff6ea5973af5fbd6b3af1565ecdbf1ea180be07b"
+  },
+  "command": [
+    "exec",
+    "--ephemeral",
+    "--json",
+    "--no-subagents",
+    "--skip-git-repo-check",
+    "-"
+  ],
+  "status": 0,
+  "prompt": "$proven-create-app Using the invoked local skill as your only source and without executing anything, give the three initial commands for the sample app, the exact loopback URL and JSON you expect, and the next build command. State that you did not run them. No other commentary.",
+  "skills": [
+    "proven-debug",
+    "proven-write-contract",
+    "proven-create-app",
+    "proven-fix-proof",
+    "proven-add-endpoint"
+  ],
+  "sample": "c381f148bde2dd38d6544801905f36846fa4020b396cf213657b70b680006e0a",
+  "public": [
+    {
+      "id": "item_3",
+      "type": "agent_message",
+      "text": "I’m using the supplied `proven-create-app` skill.",
+      "phase": "commentary"
+    },
+    {
+      "id": "item_4",
+      "type": "agent_message",
+      "text": "```bash\nproven new my-api\ncd my-api\nproven dev\n```\n\n**URL:** `http://127.0.0.1:8080/hello`\n\n**Expected HTTP 200 JSON:**\n```json\n{\"message\":\"Hello, world!\"}\n```\n\n**Next build command after stopping the server:**\n```bash\nproven build\n```\n\nI did not run any commands.",
+      "phase": "final_answer"
+    }
+  ],
+  "usage": [
+    {
+      "input_tokens": 8242,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 109,
+      "reasoning_output_tokens": 0
+    }
+  ],
+  "count": 8
+}

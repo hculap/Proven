@@ -6,6 +6,13 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 02:23 UTC
+
+[Unsigned split preflight](https://github.com/hculap/Proven/actions/runs/50568272083) completed its assembly and unpack stage. Checked public samples matched the complete installed tree. Both [client observations](observations/ag03-50568272083) demonstrate skill discovery and real use of the creation guide. One billed Claude Code call reported US$0.000654815 against the authorized US$1 total, with an invocation limit of US$0.50. The offline checks used no credentials. These demonstrations have no benchmark role.
+
+* Running [MCP qualification](https://github.com/hculap/Proven/actions/runs/50569549198) at 391ff76 and [installation and timing](https://github.com/hculap/Proven/actions/runs/50569900505) at dda32d3 alongside previous CLI, installation and sensitivity jobs. Compare negative reasons and preserve installation modes for independent audit.
+* Active work is the B15 trusted admission controller, including independent T01–T03 evidence, PR policy and GitHub enforcement. The two profiles first separated at 155e3b1. Last fully replayed base HTTP result remains 96f3351. No release or measured trial yet.
+
 ### 20 December 2026, 02:14 UTC
 
 Current pilot 38459761c2bf0295fb66a8717e3517d707e82b2c. Two CLI attempts failed safely. The first detected a missing execute bit at publication, the second proved and served the earlier M3 ELF, then rejected the counter-variant signature after both checked Rattle test targets passed. The [ledger](REQUIREMENTS-MATRIX.md) lists both failures and fixes. Two unsigned SDK preflights assembled the checked compiler, rejected a substituted compiler and created starters. Archive sizes exceed the individual release-asset limit. Verify the rejoined archive before extracting any part.
@@ -64,7 +71,7 @@ Current implementation `2c550594798ad4f1b746d27728b65fe41a6c403d`. HTTP replay o
   applications and benchmark briefs. This leaves approval of the concrete
   overlay and technical reviews separate. The owner authorized up to US$1
   total for a Claude Code demonstration using only public instructions and
-  a disposable project. No billed demonstration has been attempted.
+  a disposable project. At this checkpoint there had been no billed demonstration. See the 02:23 UTC observation.
 
 ### Estimate after M1
 
