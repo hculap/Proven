@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-coordinator
+target=941112ef4c291d00582789563364e67daef5b3cd5dab4b24772a11f66329e3a4
+sdk=9ecf759489bf6a5859dae68895f4a7044130372d6f350b607bbec3b8a7a019c0
+fixture=a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035
+reviewedAtNs=1797736597677758470
+decision=APPROVE
+
+This approval covers the exact installed Hello with no writable source and no MCP execution. The fresh starter's ten application files match the Git objects at the SDK revision and the locked starter entries. I inspected the restricted commands phase, which must supply the measured operator plan to check and prove. The separate live phase requires the same measured publication and matching checks. The request to exercise the loopback Hello and schema on the verified file is within the original operation intent.
+
+Execution review of the controller at e1b20fd and frozen targets at 517940c. GitHub run 50572984497, assembly job 156048970094, succeeded at bcb6623b558a0eaee6429f8696c4fe3384a8ca29. I checked the assembly receipt and SDK inventory against sdk.json. The build remains unsigned. Execution depends on authenticating the unexpired hosted ZIP, archive, CLI, preparation operator, compiler and checker before launch. The operator runs apart from the candidate in a fresh hosted environment. I checked the review scopes, measurement bindings, isolated guest, grant digest, negative admission probes, separate read tracing and untraced live observer. Preserve all failures. These decisions rely on the CI account, immutable input comparison and host isolation. They do not approve a release, a semantic change, a measured agent submission or a different SDK.
