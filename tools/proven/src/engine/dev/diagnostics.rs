@@ -1,5 +1,6 @@
 use super::{Build, DevAttempt, DevDiagnostic, DevGoal, DevKind, DevSpan, fs, io, valid_prefix};
 use crate::engine::{bad, require};
+use std::path::Path;
 
 // Pinned compiler/limits/src/lib.rt and cli/src/render.rt. More than
 // this many reported errors must trigger attribution recovery or ERROR.
@@ -98,14 +99,41 @@ fn proof_record(header: &str) -> Option<String> {
     None
 }
 
-fn block(build: &Build<'_>, attempt: &DevAttempt, body: &str) -> DevDiagnostic {
+// See compiler/proving/prover/src/generated.rt::limit_in. A tactic or
+// elaborator limit is inconclusive, including inside a goal's explanation.
+// Ignore the quoted source line so comments cannot create a tool failure.
+pub(super) fn tool_failure(header: &str, body: &str) -> bool {
+    let text = std::iter::once(header)
+        .chain(body.lines().skip(5))
+        .collect::<Vec<_>>()
+        .join("\n")
+        .to_ascii_lowercase();
+    [
+        "step limit",
+        "memory limit",
+        "met a limit",
+        "deep recursion",
+        "nests too deeply",
+        "timed out",
+        "compiler bug:",
+        "internal error:",
+        "out of memory",
+    ]
+    .iter()
+    .any(|marker| text.contains(marker))
+        || text
+            .split(|c: char| !c.is_ascii_alphanumeric() && !matches!(c, '_' | '-'))
+            .any(|token| token == "timeout")
+}
+
+fn block(build: &Build<'_>, only: Option<&str>, log: &Path, body: &str) -> DevDiagnostic {
     let (header, rest) = body.split_once('\n').unwrap_or((body, ""));
     let site = excerpt(build, rest);
     let location = site.as_ref().map_or("", |s| s.path.as_str());
     let mut kind = DevKind::Unrecognized;
     let mut name = None;
     let mut goals = vec![];
-    if attempt.only.as_ref().is_some_and(|p| {
+    if only.is_some_and(|p| {
         header == format!("no function's name starts with `{p}`") && rest.trim().is_empty()
     }) {
         kind = DevKind::NoMatchingFunction;
@@ -146,7 +174,12 @@ fn block(build: &Build<'_>, attempt: &DevAttempt, body: &str) -> DevDiagnostic {
             kind = DevKind::RejectedProof;
         }
     }
-    let mut diagnostic = DevDiagnostic::new(kind, header, Some(attempt.log_ref.clone()));
+    if matches!(kind, DevKind::OpenGoal | DevKind::RejectedProof) && tool_failure(header, body) {
+        kind = DevKind::ToolFailure;
+        name = None;
+        goals.clear();
+    }
+    let mut diagnostic = DevDiagnostic::new(kind, header, Some(log.to_owned()));
     diagnostic.details = format!("error: {body}");
     diagnostic.generated_span = site;
     diagnostic.function = name;
@@ -154,7 +187,12 @@ fn block(build: &Build<'_>, attempt: &DevAttempt, body: &str) -> DevDiagnostic {
     diagnostic
 }
 
-pub(super) fn parse(build: &Build<'_>, stream: &str, attempt: &mut DevAttempt) -> io::Result<()> {
+pub(super) fn renderer(
+    build: &Build<'_>,
+    stream: &str,
+    only: Option<&str>,
+    log: &Path,
+) -> io::Result<(Vec<DevDiagnostic>, Option<usize>)> {
     // Split only at column zero, never at an untrusted message, quote,
     // comment or source line inside an indented compiler excerpt.
     let data = stream
@@ -164,16 +202,26 @@ pub(super) fn parse(build: &Build<'_>, stream: &str, attempt: &mut DevAttempt) -
         .strip_suffix('\n')
         .and_then(|s| s.rsplit_once('\n'))
         .unwrap_or((data, ""));
-    attempt.reported = summary(trailer);
-    for message in data.split("\nerror: ") {
-        attempt.diagnostics.push(block(build, attempt, message));
-    }
+    let entries = data
+        .split("\nerror: ")
+        .map(|m| block(build, only, log, m))
+        .collect();
+    Ok((entries, summary(trailer)))
+}
+
+pub(super) fn count_matches(total: usize, emitted: usize) -> bool {
+    emitted == total.min(DISPLAY_LIMIT)
+}
+
+pub(super) fn parse(build: &Build<'_>, stream: &str, attempt: &mut DevAttempt) -> io::Result<()> {
+    (attempt.diagnostics, attempt.reported) =
+        renderer(build, stream, attempt.only.as_deref(), &attempt.log_ref)?;
     attempt.emitted = attempt.diagnostics.len();
     let total = attempt
         .reported
         .ok_or_else(|| bad("missing Rattle error count"))?;
     require(
-        attempt.emitted == total.min(DISPLAY_LIMIT),
+        count_matches(total, attempt.emitted),
         "inconsistent Rattle error count",
     )?;
     attempt.truncated = total > attempt.emitted;

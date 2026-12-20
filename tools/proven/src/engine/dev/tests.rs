@@ -176,6 +176,29 @@ fn no_attribution_to_unknown_goal_or_mixed_source() {
 }
 
 #[test]
+fn limits_are_inconclusive_even_when_the_goal_was_printed() {
+    let tmp = Scratch::new();
+    let inputs = input(&tmp, "src/main.rt", "first\n");
+    let build = fixture(&tmp, &inputs);
+    for reason in [
+        "stopped at the step limit",
+        "outgrew the memory limit",
+        "deep recursion",
+        "antt met a limit",
+        "timed out",
+        "timeout",
+    ] {
+        let body = open("f").replace("a ≡ b", &format!("a ≡ b\n      -- {reason}"));
+        let mut trial = attempt_record(None);
+        diagnostics::parse(&build, &(body + "found 1 error\n"), &mut trial).unwrap();
+        let item = &trial.diagnostics[0];
+        assert_eq!(item.kind, DevKind::ToolFailure);
+        assert!(item.details.contains(reason));
+        assert!(item.goals.is_empty() && item.function.is_none());
+    }
+}
+
+#[test]
 fn scan_only_authorized_function_candidates() {
     let tmp = Scratch::new();
     let inputs = input(
@@ -254,6 +277,96 @@ fn archived_compiler_messages() {
         assert_eq!(d.kind, expected, "source {log}");
         assert_eq!(d.goals.first().map(|g| g.id.as_str()), goal);
         assert!(d.generated_span.is_some());
+        let sites = [(format!("app/{relative}"), inputs["app"][relative].clone())].into();
+        let ordinary = rejection::parse(
+            &fixture(&tmp, &inputs),
+            &stream,
+            &sites,
+            expected == DevKind::Syntax,
+            expected != DevKind::OpenGoal,
+        )
+        .unwrap();
+        assert_eq!(ordinary.len(), 1);
+        assert_eq!(ordinary[0].details, d.details);
+        assert_eq!(
+            ordinary[0].log_ref.as_deref(),
+            Some(Path::new("program/launch.log"))
+        );
         println!("renderer {run} {log} {:?} {:?}", d.kind, goal);
+    }
+}
+
+// Renderer tests only. A .dev transcript can never create a strict failure
+// or a mutation decision through the public engine API.
+#[test]
+#[ignore = "requires retained 50560709832 raw compiler trials"]
+fn hosted_ordinary_parser() {
+    for (name, kind) in [
+        ("open", DevKind::OpenGoal),
+        ("term", DevKind::RejectedProof),
+        ("record", DevKind::RejectedProof),
+        ("truncated", DevKind::OpenGoal),
+        ("unrecognized", DevKind::Unrecognized),
+    ] {
+        let (dir, _, _) = crate::engine::tests::dev_capture(name);
+        let inputs: Inputs =
+            serde_json::from_slice(&fs::read(dir.join("link/inputs.json")).unwrap()).unwrap();
+        let tmp = Scratch::new();
+        let build = Build {
+            workspace: &dir.join("input"),
+            ..fixture(&tmp, &inputs)
+        };
+        let sites = inputs["app"]
+            .iter()
+            .map(|(path, hash)| (format!("app/{path}"), hash.clone()))
+            .collect();
+        let log = fs::read_to_string(dir.join("link/dev/0/launch.log")).unwrap();
+        let raw = &log[log.find("\nerror: ").unwrap() + 1..];
+        let validation = kind == DevKind::RejectedProof;
+        let parse = |text: &str| rejection::parse(&build, text, &sites, false, validation);
+        if kind == DevKind::Unrecognized {
+            let unknown = parse(raw).unwrap();
+            assert_eq!(unknown[0].kind, DevKind::Unrecognized);
+            assert!(unknown[0].function.is_none() && unknown[0].goals.is_empty());
+            continue;
+        }
+        let entries = parse(raw).unwrap();
+        assert_eq!(entries[0].kind, kind);
+        assert!(rejection::parse(&build, raw, &sites, true, true).is_err());
+        assert!(rejection::parse(&build, raw, &Default::default(), false, validation).is_err());
+        if name == "truncated" {
+            assert_eq!(entries.len(), 101);
+            assert_eq!(entries.last().unwrap().kind, DevKind::Incomplete);
+            assert!(parse(&raw.replace("found 101", "found 99")).is_err());
+        } else {
+            assert_eq!(entries.len(), 1);
+            let (block, tail) = raw.split_once("found 1 error").unwrap();
+            assert!(parse(&format!("{block}{block}found 2 errors{tail}")).is_err());
+        }
+        if name == "open" {
+            let first = raw.split_once("found 1 error").unwrap().0;
+            let unknown = raw
+                .replace("has goals that", "unknown wording")
+                .replace("found 1 error", "found 2 errors");
+            let mixed = parse(&format!("{first}{unknown}")).unwrap();
+            assert_eq!(mixed.len(), 2);
+            assert_eq!(mixed[0].kind, DevKind::OpenGoal);
+            assert_eq!(mixed[1].kind, DevKind::Unrecognized);
+            assert!(parse(&raw.replacen("`round_trip`", "`other`", 1)).is_err());
+            assert!(parse(&raw.replace("line 7 :", "line 999 :")).is_err());
+            assert!(parse(&raw.replace("does not follow.", "step limit reached.")).is_err());
+        }
+        if name == "record" {
+            let duplicate =
+                raw.replacen("`returns-clause-unchanged`", "`unchanged`, `unchanged`", 1);
+            assert!(parse(&duplicate).is_err());
+            assert!(parse(&raw.replacen("`missing_field`", "`mismatched_id`", 1)).is_err());
+            assert!(rejection::parse(&build, raw, &sites, false, false).is_err());
+        }
+        println!(
+            "50560709832 parser {name} {:?} entries {}",
+            entries[0].kind,
+            entries.len()
+        );
     }
 }

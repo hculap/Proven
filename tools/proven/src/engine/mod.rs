@@ -16,6 +16,7 @@ use crate::action::{
     LinkedTests, PlannedEdit, Rejection,
 };
 use crate::integrity::{digest, file_digest};
+pub use dev::rejection::program_diagnostics;
 pub use dev::{
     DevAttempt, DevDiagnostic, DevGoal, DevKind, DevPhase, DevSpan, DevStatus, Development,
     develop, develop_controlled, valid_prefix,
@@ -130,6 +131,8 @@ pub struct BuildError {
     /// Path relative to Build.evidence when a process was captured.
     pub log: Option<PathBuf>,
     pub message: String,
+    #[serde(skip)]
+    rejection: Option<Box<dev::rejection::Record>>,
 }
 
 impl std::fmt::Display for BuildError {
@@ -148,6 +151,7 @@ impl Stage {
             timeout: false,
             log: None,
             message: err.to_string(),
+            rejection: None,
         }
     }
 }
@@ -409,6 +413,16 @@ fn drive(
             rejection: Box::new(rejection),
             upstream,
         });
+    }
+    if command.code == 1 && !command.timeout {
+        check_control(Stage::Program, poll)?;
+        let mut failure = command.error("Bazel process exited with status 1");
+        match dev::rejection::record(build, profile, &command, &upstream) {
+            Ok(record) => failure.rejection = Some(Box::new(record)),
+            Err(e) => failure.message = format!("Unattributed program failure ({e})"),
+        }
+        check_control(Stage::Program, poll)?;
+        return Err(failure);
     }
     command.success()?;
     tools::archive_program(build).map_err(|err| command.error(err))?;

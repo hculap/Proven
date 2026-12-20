@@ -91,7 +91,11 @@ fn product_namespace() {
     let tmp = Scratch::new();
     let link = &tmp.0;
     assert_eq!(products_dir(link, "app").unwrap(), "");
+    // Both failed and successful program builds have a library receipt.
+    fs::create_dir(link.join("upstream")).unwrap();
+    assert_eq!(products_dir(link, "upstream").unwrap(), "products/");
     fs::create_dir(link.join("products")).unwrap();
+    assert_eq!(products_dir(link, "upstream").unwrap(), "products/");
     for name in ["program", "tests", "testlogs"] {
         fs::create_dir(link.join(name)).unwrap();
         assert_eq!(products_dir(link, name).unwrap(), "products/");
@@ -342,6 +346,11 @@ fn hosted_proof_record() {
     let dir = link.join("record");
     let log = dir.join("spawns.json");
     // This is inadequate as a standalone release rejection.
+    let ordinary = execute::failed_program(&log, &cap, &p).err().unwrap();
+    assert!(
+        ordinary.to_string().contains("missing linked execution"),
+        "{ordinary}"
+    );
     let rejected = execute::observe(&log, &cap, &p, None, Some(&expected.diagnostic))
         .err()
         .unwrap();
@@ -402,6 +411,45 @@ fn hosted_proof_record() {
     println!(
         "record {:?} {} {}",
         result.class, result.invocation.invocation_id, result.logs["record/launch.log"]
+    );
+    // Reuse only the authenticated observations to calibrate attribution
+    // of an ordinary error. The source of a valid mutation decision stays
+    // the separate, expectation-driven check above.
+    let ordinary = crate::action::failure::ordinary(
+        &dir,
+        expected.target,
+        &p.compiler,
+        FailedBuild {
+            actions: result.actions,
+            invocation: result.invocation,
+            logs: result.logs,
+            sources: result.sources,
+            graph: &cap.graph.actions,
+            checksum: &cap.graph.checksum,
+            logfile: "launch.log",
+        },
+    )
+    .unwrap();
+    assert!(!ordinary.body_failed && ordinary.validation_failed);
+    // The operator probe used the successful program as the preceding
+    // invocation. Check the same workspace and timestamp constraints.
+    let prior = &program.invocation;
+    let actual = &ordinary.invocation;
+    ordinary
+        .check_invocation(prior, &actual.invocation_id, &actual.start, &actual.finish)
+        .unwrap();
+    for (id, start, end) in [
+        (&prior.invocation_id, &actual.start, &actual.finish),
+        (&actual.invocation_id, &prior.start, &actual.finish),
+        (&actual.invocation_id, &actual.start, &actual.start),
+    ] {
+        assert!(ordinary.check_invocation(prior, id, start, end).is_err());
+    }
+    assert!(ordinary.sites.contains_key("record/proofs/Lib.antt"));
+    assert!(
+        ordinary
+            .transcript
+            .starts_with("error: `missing_field` is not a field")
     );
 }
 

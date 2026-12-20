@@ -118,6 +118,18 @@ impl Case {
 }
 
 #[test]
+fn ordinary_failure_requires_the_actual_failed_command() {
+    let c = Case::new();
+    let b = c.setup();
+    let mut failure = Stage::Program.error("Bazel process exited with status 1");
+    failure.exit_code = Some(1);
+    failure.log = Some("program/launch.log".into());
+    fs::create_dir(b.evidence).unwrap();
+    write_json(&b.evidence.join("engine.error.json"), &failure).unwrap();
+    assert!(program_diagnostics(&b, &failure).is_none());
+}
+
+#[test]
 fn controlled_preflight_observes_cancellation_before_workspace_or_tools() {
     let c = Case::new();
     let b = c.setup();

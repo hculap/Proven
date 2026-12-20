@@ -160,6 +160,46 @@ impl Fixture {
         )
     }
 
+    // This single-package job predates the linked profile. Replay its
+    // independently sealed action evidence through the shared BEP reader.
+    fn ordinary(&self, syntax: bool) -> io::Result<ProgramFailure> {
+        let archive::Build {
+            plan,
+            invocation,
+            logs,
+            sources,
+        } = archive::build(
+            &self.work,
+            &self.bundle,
+            &self.target,
+            &self.lock.compiler_sha256,
+            Some((&Path::new(WORKER).join("external"), &self.original)),
+            archive::Outcome::Failure,
+        )?;
+        let actions = execution::rejected(
+            &plan,
+            &self.bundle,
+            &sources,
+            &self.expected(syntax),
+            &invocation,
+        )?;
+        let failed = FailedBuild {
+            actions,
+            invocation,
+            logs,
+            sources,
+            graph: plan.actions(),
+            checksum: plan.configuration_sha256(),
+            logfile: "build.log",
+        };
+        ordinary(
+            &self.bundle,
+            &self.target,
+            &self.lock.compiler_sha256,
+            failed,
+        )
+    }
+
     fn replace(&self, file: &str, before: &str, after: &str) {
         let path = self.bundle.join(file);
         let contents = fs::read_to_string(&path).unwrap();
@@ -173,6 +213,32 @@ impl Fixture {
         self.replace("build.log", before, after);
         self.replace("events.jsonl", before, after);
         self.replace("build.metrics.json", &sha, &file_digest(&log).unwrap());
+    }
+}
+
+#[test]
+#[ignore = "requires pinned M0 review archive"]
+fn hosted_ordinary_diagnostics() {
+    for (name, syntax, header) in [
+        ("faulty", false, "error: `larger` has goals"),
+        ("syntax", true, "error: expected an expression"),
+    ] {
+        let f = Fixture::load(name);
+        let observed = f.ordinary(syntax).unwrap();
+        assert_eq!(observed.body_failed, syntax);
+        assert_eq!(observed.validation_failed, syntax);
+        assert!(observed.transcript.starts_with(header));
+        assert!(observed.transcript.ends_with("\n\nfound 1 error\n"));
+        assert!(observed.sites.contains_key(&f.path));
+        if syntax {
+            f.alter_diagnostic("expected an expression", "expected a type");
+            let err = f.ordinary(syntax).unwrap_err();
+            assert!(err.to_string().contains("conflicting ordinary"), "{err}");
+        } else {
+            f.replace("events.jsonl", GOAL, "different-goal");
+            let err = f.ordinary(syntax).unwrap_err();
+            assert!(err.to_string().contains("measured log differs"), "{err}");
+        }
     }
 }
 
@@ -381,6 +447,16 @@ fn hosted_edited_compiler_diagnostics() {
         (
             "the goal does not follow.",
             "step limit reached.",
+            "ambiguous proof failure",
+        ),
+        (
+            "the goal does not follow.",
+            "outgrew the memory limit.",
+            "ambiguous proof failure",
+        ),
+        (
+            "the goal does not follow.",
+            "deep recursion.",
             "ambiguous proof failure",
         ),
         (

@@ -257,7 +257,7 @@ fn stream(
     ))
 }
 
-fn compiler_block<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Result<&'a str> {
+fn compiler_tail<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Result<&'a str> {
     let phase = if node.mnemonic == "RattleBodies" {
         "Running the bodies step"
     } else {
@@ -279,6 +279,11 @@ fn compiler_block<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Re
             && block.starts_with("error: "),
         "ambiguous compiler failure context",
     )?;
+    Ok(block)
+}
+
+fn compiler_block<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Result<&'a str> {
+    let block = compiler_tail(stderr, node, detail)?;
     let (diagnostic, _) = block
         .split_once("\n\nfound 1 error\n")
         .ok_or_else(|| bad("incomplete compiler failure"))?;
@@ -289,6 +294,53 @@ fn compiler_block<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Re
         "ambiguous compiler error count",
     )?;
     Ok(diagnostic)
+}
+
+/// Ordinary diagnostics may contain several renderer errors. Preserve
+/// their order and the actual total. A single shared failure reported
+/// by more than one producer is accepted only with byte-identical text.
+/// The separate mutation reader still requires a single expected error.
+pub(super) fn ordinary(
+    bundle: &Path,
+    plan: &EventPlan<'_>,
+    invocation: &Invocation,
+    actions: &[FailureAction],
+) -> io::Result<String> {
+    let (stderr, causes) = stream(bundle, plan, invocation, actions)?;
+    let count = causes.len();
+    let occurrences = |prefix: &str| stderr.lines().filter(|s| s.starts_with(prefix)).count();
+    check(
+        count > 0
+            && occurrences("ERROR: ") == count + 1
+            && occurrences("found ") == count
+            && occurrences("ERROR: Build did NOT complete successfully") == 1
+            && occurrences(&format!("Target {} failed to build", plan.target)) == 1,
+        "unrelated or missing ordinary build failure",
+    )?;
+    let mut transcript = None;
+    for (key, detail) in causes {
+        let block = compiler_tail(&stderr, &plan.actions[&key], &detail)?;
+        let (prefix, rest) = block
+            .split_once("\n\nfound ")
+            .ok_or_else(|| bad("missing compiler count"))?;
+        let (summary, _) = rest
+            .split_once('\n')
+            .ok_or_else(|| bad("truncated compiler count"))?;
+        let text = &block[..prefix.len() + "\n\nfound ".len() + summary.len() + 1];
+        check(
+            !prefix
+                .lines()
+                .any(|line| line.starts_with("ERROR: ") || line.starts_with("found "))
+                && transcript.replace(text).is_none_or(|prior| prior == text),
+            "conflicting ordinary compiler diagnostics",
+        )?;
+    }
+    let text = transcript.ok_or_else(|| bad("missing ordinary compiler output"))?;
+    check(
+        occurrences("error: ") == count * text.lines().filter(|s| s.starts_with("error: ")).count(),
+        "unattributed compiler diagnostic",
+    )?;
+    Ok(text.to_owned())
 }
 
 fn verify_diagnostic(
@@ -413,6 +465,10 @@ fn verify_diagnostic(
                     && lines.all(|s| s.starts_with("    "))
                     && ![
                         "step limit",
+                        "memory limit",
+                        "met a limit",
+                        "deep recursion",
+                        "nests too deeply",
                         "timed out",
                         "timeout",
                         "compiler bug:",

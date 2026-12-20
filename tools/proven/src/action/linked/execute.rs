@@ -79,12 +79,48 @@ pub(super) struct Observed {
     pub edges: BTreeMap<String, Digests>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Success,
+    ExpectedGoal,
+    ExpectedSyntax,
+    ExpectedRecord,
+    OrdinaryFailure,
+}
+
 pub(super) fn observe(
     log: &Path,
     capture: &Capture,
     profile: &LinkedProfile,
     previous: Option<&Digests>,
     rejection: Option<&ExpectedDiagnostic<'_>>,
+) -> io::Result<Observed> {
+    let mode = match rejection {
+        None => Mode::Success,
+        Some(ExpectedDiagnostic::Goal { .. }) => Mode::ExpectedGoal,
+        Some(ExpectedDiagnostic::Syntax { .. }) => Mode::ExpectedSyntax,
+        Some(ExpectedDiagnostic::ProofRecord { .. }) => Mode::ExpectedRecord,
+    };
+    measured(log, capture, profile, previous, mode)
+}
+
+/// Ordinary failed builds have no predeclared mutant or witness. Only
+/// the three local compiler actions can fail, and the caller must check
+/// the resulting pattern against the actual BEP and compiler transcripts.
+pub(super) fn failed_program(
+    log: &Path,
+    capture: &Capture,
+    profile: &LinkedProfile,
+) -> io::Result<Observed> {
+    measured(log, capture, profile, None, Mode::OrdinaryFailure)
+}
+
+fn measured(
+    log: &Path,
+    capture: &Capture,
+    profile: &LinkedProfile,
+    previous: Option<&Digests>,
+    mode: Mode,
 ) -> io::Result<Observed> {
     let mut actions = Vec::new();
     let mut products = Digests::new();
@@ -120,16 +156,16 @@ pub(super) fn observe(
             })?
             .clone();
         let node = &capture.graph.actions[&output];
-        let failed = rejection.is_some()
-            && (output == format!("{binary}.theorem")
-                || (matches!(
-                    rejection,
-                    Some(
-                        ExpectedDiagnostic::Syntax { .. } | ExpectedDiagnostic::ProofRecord { .. }
-                    )
-                ) && output == format!("{binary}.tests.theorem"))
-                || (matches!(rejection, Some(ExpectedDiagnostic::Syntax { .. }))
-                    && output == format!("{binary}.rtb")));
+        let main = output == format!("{binary}.theorem");
+        let tests = output == format!("{binary}.tests.theorem");
+        let bodies = output == format!("{binary}.rtb");
+        let failed = match mode {
+            Mode::Success => false,
+            Mode::ExpectedGoal => main,
+            Mode::ExpectedRecord => main || tests,
+            Mode::ExpectedSyntax => main || tests || bodies,
+            Mode::OrdinaryFailure => main || ((tests || bodies) && row.exit_code == 1),
+        };
         let instant = check_spawn(node, &row, &profile.compiler, failed)?;
         check(
             lower <= instant
@@ -187,7 +223,7 @@ pub(super) fn observe(
             metrics: row.metrics.ok_or_else(|| bad("missing metrics"))?,
         });
     }
-    if rejection.is_some() {
+    if mode != Mode::Success {
         check(
             remaining.remove(binary) && remaining.remove(&format!("{binary}.verdict")),
             "failed build produced a verdict or publication",

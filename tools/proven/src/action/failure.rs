@@ -332,3 +332,105 @@ pub(super) fn attribute(
         logs,
     })
 }
+
+/// Measured ordinary failure. Unlike Rejection, this carries no claim,
+/// operation, mutation identity or eligibility for semantic detection.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ProgramFailure {
+    target: String,
+    compiler_sha256: String,
+    pub invocation: Invocation,
+    actions: Vec<FailureAction>,
+    sources: Digests,
+    pub logs: Digests,
+    /// Exact inputs consumed by every failing compiler action.
+    pub sites: Digests,
+    pub body_failed: bool,
+    pub validation_failed: bool,
+    pub transcript: String,
+}
+
+impl ProgramFailure {
+    /// Require the same trusted workspace and the live program command,
+    /// ordered after this build's separate library invocation.
+    pub(crate) fn check_invocation(
+        &self,
+        upstream: &Invocation,
+        id: &str,
+        start: &str,
+        end: &str,
+    ) -> io::Result<()> {
+        let current = &self.invocation;
+        check(
+            id == current.invocation_id
+                && id != upstream.invocation_id
+                && current.workspace == upstream.workspace
+                && current.bazel == upstream.bazel
+                && archive::utc(&upstream.finish)? <= archive::utc(start)?
+                && archive::utc(start)? <= archive::utc(&current.start)?
+                && archive::utc(&current.finish)? <= archive::utc(end)?,
+            "failure from another invocation",
+        )
+    }
+}
+
+pub(super) fn ordinary(
+    bundle: &Path,
+    target: &str,
+    compiler: &str,
+    build: FailedBuild<'_>,
+) -> io::Result<ProgramFailure> {
+    let plan = events::EventPlan {
+        target,
+        checksum: build.checksum,
+        actions: build.graph,
+        logfile: build.logfile,
+    };
+    let transcript = events::ordinary(bundle, &plan, &build.invocation, &build.actions)?;
+    let roles: Vec<_> = build.actions.iter().filter(|a| a.exit_code != 0).collect();
+    let mut sites = build.sources.clone();
+    let validation = format!("{target}.tests");
+    let (mut main, mut body, mut tests) = (false, false, false);
+    for row in roles {
+        let role = match (row.mnemonic.as_str(), row.target.as_str()) {
+            ("RattleTheorem", label) if label == target => &mut main,
+            ("RattleTheorem", label) if label == validation => &mut tests,
+            ("RattleBodies", label) if label == target => &mut body,
+            _ => return Err(bad("unrelated failed action")),
+        };
+        check(
+            !*role && row.exit_code == 1,
+            "duplicate or abnormal failure",
+        )?;
+        *role = true;
+        let node = build
+            .graph
+            .get(&row.output)
+            .ok_or_else(|| bad("missing failed producer"))?;
+        sites.retain(|file, _| {
+            node.inputs.get(file) == Some(&false)
+                && (file.ends_with(".rt")
+                    || file.ends_with(".antt")
+                        && node.mnemonic == "RattleTheorem"
+                        && super::flags(&node.arguments, "--antt")
+                            .any(|arg| arg.split_once('=').is_some_and(|(_, path)| path == file)))
+        });
+    }
+    check(
+        main && (!body || tests) && !sites.is_empty(),
+        "incomplete ordinary compiler failure",
+    )?;
+    Ok(ProgramFailure {
+        target: target.to_owned(),
+        compiler_sha256: compiler.to_owned(),
+        invocation: build.invocation,
+        actions: build.actions,
+        sources: build.sources,
+        logs: build.logs,
+        sites,
+        body_failed: body,
+        validation_failed: tests,
+        transcript,
+    })
+}

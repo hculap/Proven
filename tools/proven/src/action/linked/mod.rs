@@ -26,7 +26,10 @@ use serde::Serialize;
 /// Keep application names such as "program" distinct from log directories.
 /// The calibration archive placed both ELF files directly under link/.
 fn products_dir(link: &Path, name: &str) -> io::Result<&'static str> {
-    let reserved = matches!(name, "program" | "tests" | "products" | "testlogs");
+    let reserved = matches!(
+        name,
+        "program" | "tests" | "products" | "testlogs" | "upstream"
+    );
     match link.join("products").symlink_metadata() {
         Ok(meta) => check(meta.is_dir(), "indirect linked product directory")?,
         Err(e) if e.kind() == io::ErrorKind::NotFound && !reserved => return Ok(""),
@@ -326,4 +329,39 @@ pub fn audit_linked_failure(
         logfile: "launch.log",
     };
     attribute(root, &program, expected, failed)
+}
+
+impl LinkedProfile {
+    /// Ordinary failed program. Unlike the controlled mutation reader
+    /// this requires exact equality to all preflight inputs, including
+    /// every application proof and handler.
+    pub(crate) fn failed_program(
+        &self,
+        root: &Path,
+        link: &Path,
+    ) -> io::Result<crate::action::failure::ProgramFailure> {
+        use crate::action::failure::{FailedBuild, ordinary};
+        self.verify_inputs(root, link)?;
+        let capture = capture::capture(root, link, self, None, false, Outcome::Failure)?;
+        check(
+            capture.sources == self.sources(),
+            "ordinary rejection input drift",
+        )?;
+        let folder = products_dir(link, &self.name)?;
+        for suffix in ["", ".verdict", ".verdict.axioms"] {
+            check_absent(link, &format!("{folder}{}{suffix}", self.name))?;
+        }
+        let program = link.join("program");
+        let observed = execute::failed_program(&program.join("spawns.json"), &capture, self)?;
+        let failed = FailedBuild {
+            actions: observed.actions,
+            invocation: capture.invocation,
+            logs: capture.logs,
+            sources: capture.sources,
+            graph: &capture.graph.actions,
+            checksum: &capture.graph.checksum,
+            logfile: "launch.log",
+        };
+        ordinary(&program, &self.target(), &self.compiler, failed)
+    }
 }

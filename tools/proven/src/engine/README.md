@@ -71,6 +71,29 @@ All other failures return `BuildError` with stage, message and any measured
 exit code, timeout and relative log path. Preflight can fail before the
 evidence directory exists. The caller must retain the error in that case.
 
+For an ordinary program failure in `Request::Program` or `Request::Tests`,
+call `engine::program_diagnostics(&build, &error)` before moving the evidence
+or removing the workspace or home. The error must come from this live call.
+The engine checks the exact authorized sources, tool pins, program command,
+prior library receipt, timestamps, configured actions, actual spawns,
+compiler output in both the process log and Bazel events, and the absence
+of a program or verdict. All failed producers must report the same errors.
+The renderer checks source excerpts against the bytes consumed by each
+failing action. Keep `program/diagnostics.json` with `engine.error.json`
+and the complete evidence tree. The JSON files alone cannot recreate
+the private association between the error and the failed command.
+
+The returned entries use the same `DevDiagnostic` structure as the
+development API below. Preserve every error and map its reported goals
+and source positions through the reviewed bindings. Located syntax
+errors have exit code 2. Open obligations and rejected proof terms or
+records have exit code 4. An unknown block, unresolved truncation or
+`None` requires exit code 6. A truncated renderer list retains all
+observed errors and includes `Incomplete` with the reported total.
+Keep the original strict evidence if doing authorized filtered checks
+to recover the missing attribution. No ordinary diagnostic contributes
+a positive verdict or a mutation decision.
+
 The driver runs the program query, optional test query, upstream-only build,
 full program build and optional explicit test command. The first build
 targets `@rattle//library/std` and `@rattle//bazel:checked_linux_logic`.
@@ -227,6 +250,19 @@ out/input/rust/dev cargo test --offline --locked --lib \
   engine::dev::tests::archived_compiler_messages -- --ignored --exact --nocapture
 out/input/rust/dev cargo test --offline --locked --lib -- \
   engine::dev::trial::hosted_trial_messages \
+  engine::dev::tests::hosted_ordinary_parser \
   engine::upstream::tests::reordered_bep_requires_unique_complete_successors \
   --ignored --nocapture
+```
+
+The ordinary renderer controls use raw primary diagnostics as parser
+inputs. Separate action replays require the sealed M0 and malformed-record
+archives at `out/input/50549998132/review` and `out/input/50556451951/review`.
+Neither replay substitutes for a fresh failed two-package build in the
+authorized guest.
+
+```bash
+out/input/rust/dev cargo test --offline --locked --lib -- \
+  action::failure::tests::hosted_ordinary_diagnostics \
+  action::linked::tests::hosted_proof_record --ignored --nocapture
 ```

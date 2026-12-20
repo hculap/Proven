@@ -28,6 +28,25 @@ pub(super) struct CommandResult {
 }
 
 impl CommandResult {
+    /// The archive audit verifies argv independently. Bind its envelope
+    /// to the current process including the launcher's exact environment.
+    pub(super) fn program_envelope(&self, build: &Build<'_>) -> io::Result<Vec<u8>> {
+        super::require(
+            self.stage == Stage::Program && self.code == 1 && !self.timeout,
+            "not a failed program command",
+        )?;
+        let mut bytes = serde_json::to_vec(&Envelope {
+            argv: &self.argv,
+            executable: &build.tools.bazel(),
+            cwd: build.workspace,
+            timeout_seconds: MAXIMUM,
+            stdin_sha256: None,
+            environment: &env_for(build)?,
+        })?;
+        bytes.push(b'\n');
+        Ok(bytes)
+    }
+
     pub fn success(&self) -> Result<(), BuildError> {
         if self.code == 0 && !self.timeout {
             Ok(())
@@ -43,6 +62,7 @@ impl CommandResult {
             exit_code: Some(self.code),
             timeout: self.timeout,
             message: reason.to_string(),
+            rejection: None,
         }
     }
 }
