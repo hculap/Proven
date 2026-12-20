@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 11:36 UTC
+
+Signed candidate [R6](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.5-r6) is published from `64916fd78fb5caae1594e6f947affdd383a748bf`. The independent verification package SHA-256 `c2965108a70089f71e654fca29b279c603c4c72e122b9d5c96949120d833771e` went to the owner outside the release. The upgrade evidence passed independent inspection. [R5 findings](evidence/sdk-r5/README.md) preserve two failed initial classifications and the separate failed loss tests. R6 product remains under review.
+
+The [MCP run](https://github.com/hculap/Proven/actions/runs/50614989756) refused PID 23055 on the first observation before any request to it. Both production hash and listener remain mandatory. No unobserved request or retry gets credit. The [separate observation](https://github.com/hculap/Proven/actions/runs/50619920740) retains those checks. R4 subjects sealed for two independent reviewers. Seven lost workers retained. Model-free R6 calibration sent eight successful commands in 50619077449.
+
+Next authenticate calibration, the [installed controls](https://github.com/hculap/Proven/actions/runs/50619066562), all primary and late decision groups and both signed installation observations. Inspect standalones 50617944565 and baseline 50617985259 before authorizing any T13 session. R4 assessment, R6 sensitivity and cold qualification remain separate. No trial of T13 or final-release authorization yet.
+
 ### 20 December 2026, 11:17 UTC
 
 **M4 is open.** Last reviewed base 33b8dca9e389ad17a91be17f26c852e53cca5742 has the same Rattle, AnTT, Rust CLI, contracts, checker and framework as R6 at 64916fd. The original signed R5 distribution qualified at [50617034595](https://github.com/hculap/Proven/actions/runs/50617034595), including independent review of both original installation refusals. Its checker-loss attribution failures remain failures. R6 is [building at its protected tag](https://github.com/hculap/Proven/actions/runs/50616100686) with two matching archives. Recheck signing and the public installation, issue a separate trust package, run the signed model-free rehearsal and new installed controls.
