@@ -186,20 +186,26 @@ def protection():
 def log_bytes(job):
     """Keep the original job bytes in a pipe. Never echo log text to a terminal."""
     require(type(job) is int and job > 0, "job identity")
-    help_text = subprocess.check_output(
-        ["gh", "api", "--help"], stdin=subprocess.DEVNULL, timeout=15
-    )
-    args = ["gh", "api"]
-    # Newer gh releases reject ANSI log bytes even on a private pipe.
-    # Only use this option on a raw log request, never on a displayed response.
-    if b"--allow-escape-sequences" in help_text.split():
-        args.append("--allow-escape-sequences")
-    return subprocess.check_output(
-        [*args, f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
-        stdin=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        timeout=100,
-    )
+
+    def receive(*flags):
+        return subprocess.check_output(
+            ["gh", "api", *flags, f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            timeout=100,
+        )
+
+    try:
+        return receive()
+    except subprocess.CalledProcessError as error:
+        # Some gh releases reject ANSI bytes even in a pipe. Their installed
+        # --help can omit the option. Retry only on that exact refusal.
+        if error.returncode != 1 or (error.stderr or b"").strip() != (
+            b"the response contains terminal escape sequences; "
+            b"pass --allow-escape-sequences to output it anyway"
+        ):
+            raise
+        return receive("--allow-escape-sequences")
 
 
 def causes(host_data):

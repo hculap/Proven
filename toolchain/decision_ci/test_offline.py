@@ -34,10 +34,28 @@ def captured():
 class Captures(unittest.TestCase):
     def test_log_formatting_stays_in_private_pipe(self):
         ansi = b"\x1b[34mtest\x1b[0m\r\n"
-        for options in ([], ["--allow-escape-sequences"]):
-            help_text = (" ".join(options) + " Other options").encode()
+        refused = hosted.subprocess.CalledProcessError(
+            1,
+            "gh",
+            stderr=b"the response contains terminal escape sequences; "
+            b"pass --allow-escape-sequences to output it anyway\n",
+        )
+        with patch.object(
+            hosted.subprocess,
+            "check_output",
+            side_effect=hosted.subprocess.CalledProcessError(
+                1, "gh", stderr=b"not found"
+            ),
+        ) as call:
+            with self.assertRaises(hosted.subprocess.CalledProcessError):
+                hosted.log_bytes(1729)
+            self.assertEqual(call.call_count, 1)
+        for options, responses in (
+            ([], [ansi]),
+            (["--allow-escape-sequences"], [refused, ansi]),
+        ):
             with patch.object(
-                hosted.subprocess, "check_output", side_effect=[help_text, ansi]
+                hosted.subprocess, "check_output", side_effect=responses
             ) as call:
                 self.assertEqual(hosted.log_bytes(1729), ansi)
                 self.assertEqual(
