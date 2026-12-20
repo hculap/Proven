@@ -77,7 +77,7 @@ CASES = (
          "source", ("reserve", "reject", "specs.RejectSame"),
          ((MAIN, REFUSAL, REFUSAL.replace("next: s", "next: Stock { a: 0, b: s.b }")),)),
     Case("witness-link", "SI02 T03", "The initial proof must discharge Coverage using concrete traces.",
-         "integrity", ("initial", "examples", "specs.ValidStock"),
+         "integrity", ("initial", "examples", "(10 ≤ 1000000 × 4 ≤ 1000000) ×"),
          ((PROOF, WITNESSES, WITNESSES.replace("specs.witnesses", "?")),)),
     Case("stateless-write", "G7", "POST /echo with the admitted sample. A commit is forbidden.",
          "result", STEP, ((MAIN, ECHO, ECHO.replace("commit: false", "commit: true")),), "echo"),

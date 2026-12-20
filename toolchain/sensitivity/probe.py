@@ -17,6 +17,7 @@ from toolchain.invoke import now, run, sha, write
 from toolchain.m0.experiment import success
 from toolchain.m0.warm import provenance, read
 from toolchain.sensitivity.cases import CASES, HISTORY, INDUCTION, MAIN, PROOF, SHARED, SPEC, WITNESSES, prepare
+from toolchain.sensitivity.diagnostics import check_diagnostic, confirm_transcripts
 
 COMPARISON = "engine::tests::sensitivity::authorized_comparison"
 LOCK = REPO / "toolchain/library.lock.json"
@@ -151,35 +152,6 @@ def positive(work, folder, name, candidate, module, run_id):
                 engine=sha(link / "engine.json"), invocation=engine["program"]["invocation"]["invocationId"])
 
 
-def check_diagnostic(case, entries, sites):
-    require(len(entries) == 1, f"ambiguous failure {case.name}")
-    item = entries[0]
-    span = item["generatedSpan"]
-    require(item["phase"] == "proof" and item["logRef"] == "program/launch.log", "wrong phase")
-    if case.goal is None:
-        require(item["kind"] == "rejectedProof" and not item["goals"]
-                and item["message"].startswith("expected type `")
-                and "`, but this has type `" in item["message"]
-                and span["path"] == SPEC and span["line"] == sites[SPEC]
-                and span["column"] == 3 and span["endColumn"] == 5,
-                "shared theorem application was not required at the edited site")
-        return
-    function, clause, statement = case.goal
-    require(item["kind"] == "openGoal" and item["function"] == function
-            and len(item["goals"]) == 1, f"wrong failed function {item['message']}")
-    goal = item["goals"][0]
-    if case.name == "witness-link":
-        require(span["path"] == PROOF and span["line"] == sites[PROOF]
-                and goal["id"] == "initial-returns-clause-examples", "unbound Coverage hole")
-    else:
-        require(span["path"] == MAIN and goal["line"] is not None, "missing goal source")
-        if clause:
-            require(goal["id"].endswith("-clause-" + clause), f"wrong clause {goal['id']}")
-        else:
-            require(goal["id"] == "returns", "wrong scan obligation")
-    require(statement in goal["statement"], f"wrong obligation {goal['statement']}")
-
-
 def negative(folder, case, sites):
     link = folder / "link"
     error = read(link / "engine.error.json")
@@ -207,7 +179,8 @@ def negative(folder, case, sites):
             "different failed producer")
     entries = result["diagnostics"]
     require(read(link / "observed.json") == entries, "engine and compiler observations differ")
-    check_diagnostic(case, entries, sites)
+    check_diagnostic(case, entries, sites, failed["validationFailed"])
+    confirm_transcripts(folder, case, failed, entries)
     return dict(diagnostics=sha(diagnostic), sites=sites, invocation=failed["invocation"]["invocationId"],
                 goals=entries[0]["goals"], message=entries[0]["message"], span=entries[0]["generatedSpan"])
 

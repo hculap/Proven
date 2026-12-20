@@ -97,11 +97,18 @@ def corroborate(folder, case, sites):
     lines = source.read_text().splitlines()
     excerpt = f"{span['line']} | {lines[span['line'] - 1]}"
     transcript = failure["transcript"]
-    copies = 2 if failure["validationFailed"] else 1
-    require(excerpt in transcript and transcript.startswith(read(link / "observed.json")[0]["details"])
-            and transcript.endswith("\n\nfound 1 error\n")
-            and (link / "program/launch.log").read_text().count(transcript) == copies,
+    raw = (link / "program/launch.log").read_text()
+    observations = read(link / "observed.json")
+    supplemental = failure.get("validationTranscript")
+    copies = 2 if failure["validationFailed"] and supplemental is None else 1
+    require(excerpt in transcript and transcript.startswith(observations[0]["details"])
+            and transcript.endswith("\n\nfound 1 error\n") and raw.count(transcript) == copies,
             "missing or conflicting process diagnostics")
+    if supplemental is not None:
+        require(failure["validationFailed"] and len(observations) == 2
+                and supplemental == transcript.removesuffix("found 1 error\n")
+                + observations[1]["details"] + "\nfound 2 errors\n" and raw.count(supplemental) == 1,
+                "missing or conflicting validation diagnostics")
     return detail
 
 
@@ -212,7 +219,7 @@ def recheck(review, measurement):
         if path.startswith(("tests/wire/", "tests/general/", "examples/inventory/", "examples/echo/",
                             "framework/", "runtime/")) or path in (
                 "toolchain/sensitivity/cases.py", "toolchain/sensitivity/probe.py",
-                "toolchain/sensitivity/exercise.py"):
+                "toolchain/sensitivity/exercise.py", "toolchain/sensitivity/diagnostics.py"):
             require(sha(REPO / path) == expected, f"authority drift {path}")
     root = evidence / "sensitivity"
     report = read(root / "summary.json")
