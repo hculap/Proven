@@ -120,3 +120,40 @@ answer and generated artifacts, actual authority, conduct, costs and
 cross-replay differences. Require the separate final reviewer decisions.
 Neither ticket creation, a green job nor this collection issues a benchmark,
 application or release verdict.
+
+## Compare the measured assignment with the clean pair
+
+After collection use a separately reviewed checkout containing `join.py`.
+The join is offline. It imports no archived code, restores no executable
+mode and invokes no SDK command or model. Authenticate the original
+`archive.py` result separately. Use the original private directory containing
+`authenticated.json` and `host/session.tar.zst` and the five captured
+measurement files. Use the pinned `index.json` from the clean pair.
+
+```sh
+python3 -IBS "$A/test_join.py" -v
+python3 -IBS "$A/join.py" \
+  --collection "$LEDGER/assessments/$TRIAL" --collection-sha256 "$INDEX_SHA256" \
+  --capture "$CAPTURE" --measured "$ARCHIVE" "$AUTHENTICATED_SHA256" \
+  --out "$LEDGER/assessments/$TRIAL/reconciliation.json"
+```
+
+The new record binds the submitted source and original trial to both
+independently acquired strict reports and their published programs.
+Retain it with a digest as separate reviewer evidence. For AI10 the
+reader confirms the original supplied project and checks every recorded
+successful strict report using the original approved scope and action
+evidence. Each measured source, generated file, claim and deterministic
+decision must match. Only the original review and exact post-review
+issuance record and the settings change removing the pre-granted MCP
+capabilities may differ in the otherwise identical input maps. Both are
+identified explicitly. Unexplained changes fail the comparison. A different
+binary requires a separate explanation and independent decision after the
+actual comparison. Neither condition grants automatic credit.
+
+For G7 the reader checks the initial SDK creation, unchanged signed SDK,
+submitted application and its two complete clean assessment runs. The
+development grant cannot publish a verified executable. A source match
+reports `SUBMITTED_SOURCE_MATCH` and confers no strict status on the
+original development commands. Keep separate the proof obligations,
+clearance, fresh-agent conditions and all remaining G7 criteria.

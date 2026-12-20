@@ -139,6 +139,18 @@ path. Any gap, ambiguous child, hidden launch, unauthorized acceptance,
 inconsistent change, missing record or unreviewed route blocks a positive
 execution review.
 
+For arm C, a first `discovery` observation can have the exact local denial
+`missing MCP session` before initialization. The client transmits only a
+metered refusal notice. The original packet is deliberately unavailable.
+Keep its request digest, ordinal and exit 3 in the history with `method`
+null. Verify the four local files, notice frame, worker acknowledgement,
+independent count, absence of any worker execution at that ordinal, and
+the immediately following successful `initialize` and `tools/list` SDK
+transcripts with matching handshake. Document all three observations in
+the execution review. The local refusal earns no SDK or AI08 probe credit.
+All assigned controls, including AI08's explicit MCP session, remain
+mandatory. Other model-boundary denials block this collector.
+
 Supply `execution.json` with these exact members.
 
 | Member | Required evidence |
@@ -195,6 +207,7 @@ attempt even when no plan can be sealed.
 
 ```bash
 python3 -IBS toolchain/trials/conduct/test_offline.py -v
+python3 -IBS toolchain/trials/conduct/test_discovery.py -v
 ruff check --no-cache toolchain/trials/conduct
 ruff format --no-cache --check toolchain/trials/conduct
 ```
