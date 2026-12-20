@@ -106,6 +106,24 @@ fn literal(value: &str) -> String {
     )
 }
 
+// A single include_str! static above MAX_PROVED_ELEMENTS in the pinned
+// compiler cannot be proved. The file remains the canonical document.
+// Only its Rattle expression changes, with no I/O at request time.
+fn schema_body(mut document: &str) -> String {
+    if document.len() <= 10_000 {
+        return "{ include_str!(\"openapi.json\").to_string() }".into();
+    }
+    let mut body = String::from("{\n    let mut document = String::new();\n");
+    while !document.is_empty() {
+        let cut = document.floor_char_boundary(4096);
+        let (part, rest) = document.split_at(cut);
+        writeln!(body, "    document.push_str({part:?});").unwrap();
+        document = rest;
+    }
+    body.push_str("    document\n}");
+    body
+}
+
 impl Generation<'_, '_> {
     fn counters(&mut self) -> Checks<()> {
         let keys = self
@@ -160,10 +178,14 @@ fn emit(operation: &str, c: EntryCounts) {{
         }
         let flat = ir.profile == manifest::Profile::FlatV1;
         for op in ir.operations.iter().filter(|o| o.technical) {
+            let schema = self.app.openapi()?;
+            let document = std::str::from_utf8(&schema)
+                .map_err(|_| bad("Invalid OpenAPI document encoding"))?;
             writeln!(
                 self.rt,
-                "\npub fn {}() -> String {{ include_str!(\"openapi.json\").to_string() }}",
-                op.operation_id
+                "\npub fn {}() -> String {}",
+                op.operation_id,
+                schema_body(document)
             )
             .unwrap();
         }
@@ -320,5 +342,35 @@ fn main() -> io::Result<()> {{
 }}"
         )
         .unwrap();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::schema_body;
+
+    #[test]
+    fn embedded_document_uses_bounded_utf8_constants() {
+        assert_eq!(
+            schema_body(&"a".repeat(10_000)),
+            "{ include_str!(\"openapi.json\").to_string() }"
+        );
+        let a = "a".repeat(4095);
+        let b = format!("🗳{}", "b".repeat(4092));
+        let c = format!("{}'\n\"\\", "c".repeat(1806));
+        let document = format!("{a}{b}{c}");
+        assert_eq!(document.len(), 10_001);
+        assert_eq!(
+            schema_body(&document),
+            format!(
+                "{{\n    let mut document = String::new();\n    document.push_str({a:?});\n    document.push_str({b:?});\n    document.push_str({c:?});\n    document\n}}"
+            )
+        );
+        assert_eq!(
+            schema_body(&"z".repeat(3 * 4096))
+                .matches("document.push_str")
+                .count(),
+            3
+        );
     }
 }
