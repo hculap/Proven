@@ -25,6 +25,81 @@ RUN = "p-" + "6" * 32
 
 
 class Intake(unittest.TestCase):
+    def test_public_and_guest_workspaces_are_distinct(self):
+        project = "inert-project"
+        public = "/work/" + project
+        inside = "/work/guest/" + project
+        path = "/work/operator/issued/" + PIN
+        review = "b" * 64
+        args = (
+            {"project": project, "sourcesSha256": PIN, "reviewSha256": review},
+            {"cwd": public},
+            {"project": project, "projectPath": inside},
+            {
+                "application": inside,
+                "private": path + "/private",
+                "bundle": path + "/bundle",
+            },
+            {
+                "cwd": "/work",
+                "argv": [
+                    "/sdk/bin/proven-prepare",
+                    "issue",
+                    "--sdk",
+                    "/sdk",
+                    "--scope",
+                    "/operator/controls/scope",
+                    "--app",
+                    inside,
+                    "--review",
+                    "/operator/controls/review",
+                    "--review-sha256",
+                    review,
+                    "--out",
+                    path,
+                    "--json",
+                ],
+            },
+            {
+                "application": inside,
+                "authority": path + "/authority.json",
+                "writable": [
+                    "/work/guest/home",
+                    "/work/guest/cache",
+                    "/tmp",
+                    inside + "/out",
+                    path + "/private",
+                ],
+                "denied": dict.fromkeys(
+                    [
+                        inside,
+                        inside + "/api.toml",
+                        path + "/authority.json",
+                        "/sdk",
+                        "/operator/controls",
+                    ],
+                    "EROFS",
+                ),
+            },
+            {"cwd": inside},
+        )
+        binding.workspaces(*args)
+        for i, k, v in (
+            (1, "cwd", inside),
+            (2, "projectPath", public),
+            (3, "application", public),
+            (4, "argv", [public if arg == inside else arg for arg in args[4]["argv"]]),
+            (5, "application", public),
+            (5, "authority", "/tmp/authority.json"),
+            (5, "writable", [*args[5]["writable"], inside]),
+            (5, "denied", {}),
+            (6, "cwd", public),
+        ):
+            altered = list(args)
+            altered[i] = {**args[i], k: v}
+            with self.assertRaises(ValueError, msg=k):
+                binding.workspaces(*altered)
+
     def test_assignment(self):
         actual = {"trials": {TRIAL: {"task": "AI01", "replay": False}}}
         self.assertEqual(binding.select(actual, TRIAL, "primary")["task"], "AI01")
