@@ -370,6 +370,20 @@ pub struct Driver<'a> {
     pub control: &'a Control,
 }
 
+// A caller deadline can expire while the engine is sealing its own timeout.
+// The interface owns the rejection, but the child may already have a log.
+fn deadline_log(root: &Path, job: &str, log: &Path, issues: &mut [Diagnostic]) {
+    let Some(name) = log.to_str() else { return };
+    let relative = format!("{job}/link/{name}");
+    if checked_file(root, &relative).is_ok() {
+        for issue in issues {
+            if issue.code == "TIMEOUT" && issue.log_ref.is_none() {
+                issue.log_ref = Some(relative.clone());
+            }
+        }
+    }
+}
+
 impl Driver<'_> {
     pub fn drive(
         &self,
@@ -493,7 +507,15 @@ impl Driver<'_> {
             "after.json",
             &json!({"runId":run.id(),"inputs":sha(&rechecked)?, "source":source_hash}),
         )?;
-        self.control.check()?;
+        if let Err(mut issues) = self.control.check() {
+            if let Err(e) = &result
+                && e.timeout
+                && let Some(log) = &e.log
+            {
+                deadline_log(&run.directory, rel, log, &mut issues);
+            }
+            return Err(issues);
+        }
         match result {
             Ok(ok) => Ok(ok),
             Err(e) => {
@@ -917,6 +939,33 @@ impl Driver<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn deadline_refers_only_to_a_captured_private_log() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        let dir = mkdirs(&root, "build/link").unwrap();
+        write(&dir, "graph.log", b"interrupted").unwrap();
+        std::os::unix::fs::symlink("graph.log", dir.join("alias.log")).unwrap();
+        let mut errors = [
+            Diagnostic::error(6, "interface", "TIMEOUT", "timeout", "inspect"),
+            Diagnostic::error(6, "interface", "CANCELLED", "cancelled", "inspect"),
+        ];
+        for name in [
+            "missing.log",
+            "../link/graph.log",
+            "/graph.log",
+            "alias.log",
+        ] {
+            deadline_log(&root, "build", Path::new(name), &mut errors);
+            assert!(errors.iter().all(|d| d.log_ref.is_none()));
+        }
+        deadline_log(&root, "build", Path::new("graph.log"), &mut errors);
+        assert_eq!(errors[0].log_ref.as_deref(), Some("build/link/graph.log"));
+        assert_eq!(errors[0].exit, 6);
+        assert!(errors[1].log_ref.is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn only_entry_probe_changes_the_reviewed_formals() {
