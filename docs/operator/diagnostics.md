@@ -33,3 +33,32 @@ execution, byte-identical verdict and published output in the spawns, and
 matching proof errors and source spans. The product cannot be used from
 the failed build. The separate mutator still requires the specified
 failed main action and a matching witness. No assessment is rescored.
+
+## Replaying a Bazel test receipt
+
+A Bazel 9.3.1 test summary reports the strategy start plus the locally
+measured process duration. Its last stop time can precede process startup
+if scheduling takes longer than the process. See the [strategy
+start](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/exec/StandaloneTestStrategy.java#L324-L335),
+[wall time](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/exec/StandaloneTestStrategy.java#L723-L740),
+[aggregation](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/runtime/TestResultAggregator.java#L246),
+[summary](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/runtime/TestSummary.java#L271-L275)
+and [event encoding](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/analysis/test/TestAttempt.java#L254-L261).
+
+In [R4 AI01-A](https://github.com/hculap/Proven/actions/runs/50602572446),
+the readiness test began at 08:45:20.846 UTC, ran for 21 ms and reported a
+summary end at .867, while the actual process began at .881. The verifier
+checks the UTC and epoch fields against one another, both encodings of
+each duration, the wall metric, spawn order and invocation bounds.
+
+[R4 AI05-B](https://github.com/hculap/Proven/actions/runs/50604484407/job/156146681316)
+recorded one extra blank INFO refresh after the complete progress chain
+and before the [BEP receipt](https://github.com/bazelbuild/bazel/blob/9.3.1/src/main/java/com/google/devtools/build/lib/buildeventservice/BuildEventServiceModule.java#L665-L678).
+The reader permits exactly one there if the final stderr line from the
+linked events was the same blank refresh. It checks stdout independently.
+Any changed program bytes, warnings at that boundary, extra lines or
+broken links fail the comparison. Replaying the captures with a later
+reader leaves both original R4 failures intact.
+
+Run the fixture and tamper checks from tools/proven with
+`cargo test --locked --offline --lib action::linked::events::timing`.
