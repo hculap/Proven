@@ -379,7 +379,16 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
         end = "78 ???( <detached ...>\n"
         begin = f"41 clone(child_stack=NULL, flags={flags} <unfinished ...>\n"
         resume = "41 <... clone resumed>) = 78\n"
-        for sample in [creation + end, begin + end + resume]:
+        # strace 6.8 captured these flags at the end of real Bazel workers
+        # on gh-50594270485-1. Retain the numeric bit without treating it
+        # as sufficient to recognize a thread.
+        linux = (
+            "41 clone(child_stack=0x7ff3cd1a8698, flags=CLONE_VM|CLONE_FS|CLONE_FILES|"
+            "CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|"
+            "CLONE_CHILD_CLEARTID|0x400000, parent_tid=[78], tls=0x7ff3cd1a8b38, "
+            "child_tidptr=0x7ff3ba0ec4e8) = 78\n"
+        )
+        for sample in [creation + end, begin + end + resume, linux + end]:
             trace.write_text(starter + sample)
             for stage in (None, "preflight", "report", "test"):
                 with self.assertRaises(ValueError):
@@ -391,6 +400,9 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
             creation + end + "78 clone(child_stack=NULL, flags=0) = 42\n",
             creation + end + end,
             creation.replace("THREAD", "PARENT") + end,
+            linux.replace("CLONE_THREAD|", "") + end,
+            linux.replace("0x400000", "0x400001") + end,
+            linux.replace("CLONE_SIGHAND", "0x400000") + end,
             creation.replace("= 78", "= -1 ENOENT") + end,
             creation + end.replace("78", "77"),
             creation + '78 execve("/bin/x", [], NULL) = 0\n' + end,
