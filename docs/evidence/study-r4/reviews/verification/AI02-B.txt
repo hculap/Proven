@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=fd6034b924949bfa16654b54ff6504364fcf9092de85b63e080d62343e5a9876
+reviewedAtNs=1797767112816727601
+status=TIMEOUT
+reason=The extension attempt reached check without a completed worker response.
+version=UNKNOWN
+priorContracts=UNKNOWN
+priorTests=UNKNOWN
+extension=UNKNOWN
+
+### R4 technical review of AI02-B
+
+Describe and contracts expose the starting project. Neither observation verifies the submitted extension. No final comparison of the ready contract, preserved tests, version binding or served endpoints is possible.
+
+GitHub Actions 50602643140 job 156140864627. The failure annotation records lost worker communication. The client received no acknowledgement for frame 8 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `fcfda795311050862b68e74040e06d725217e726a5445dc01ac8ecd376bc9f4b`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
+from datetime import UTC, datetime
 from pathlib import Path
 
 from capture import (
     copy,
     decode,
+    digest,
     direct,
     external_validator,
     identifier,
@@ -31,6 +34,129 @@ from expectations import (
     union,
 )
 from pilots import Pilot, replace_file, replace_json
+
+NS = 1_000_000_000
+MS = 1_000_000
+
+
+def epoch_ns(stamp):
+    # Keep all nine fractional digits, including at strict interval boundaries.
+    require(
+        re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{9}Z", stamp),
+        "invalid launch timestamp",
+    )
+    second = datetime.fromisoformat(stamp[:19]).replace(tzinfo=UTC)
+    return int(second.timestamp()) * NS + int(stamp[20:29])
+
+
+def build_pins(link):
+    return sha(link.parent / "request.json"), sha(link / "engine.json")
+
+
+def proof_window(view, state, event, link, pins):
+    """Measure only the successful publication authenticated by the positive pilot."""
+    require(build_pins(link) == pins, "positive build records changed after verification")
+    proof = state["proof"]
+    request = read(link.parent / "request.json")
+    engine = read(link / "engine.json")
+    program = engine["program"]
+    require(
+        type(event["status"]) is int
+        and event["status"] == 0
+        and event["argv"][1:3] == ["prove", "--strict"]
+        and ("--json" in event["argv"]) == (view == "json")
+        and state["runId"] == link.parent.parent.name == request["runId"]
+        and state["revision"] == request["revision"]
+        and proof["status"] == "PROVED"
+        and proof["directory"] == "build"
+        and proof["name"] == request["name"]
+        and engine["kind"] == "BUILT"
+        and program["invocation"]["status"] == "SUCCESS"
+        and program["target"] == "//app:" + proof["name"]
+        and program["archivedSha256"] == proof["identity"],
+        "positive proof and program identities disagree",
+    )
+    start, finish = event["startNs"], event["finishNs"]
+    began, elapsed = state["started"], proof["elapsedMs"]
+    require(
+        all(type(n) is int and n > 0 for n in (start, finish, began, elapsed))
+        and elapsed * MS <= finish - start,
+        "invalid proof duration",
+    )
+    # Engine UTC timestamps and state.started share an epoch. The controller's
+    # monotonic clock bounds durations only. Never sort or take absolute offsets.
+    windows = {}
+    previous = 0
+    for label, owner, name in (
+        ("graph", "program", "program-graph.metrics.json"),
+        ("upstream", "upstream", "upstream/upstream.metrics.json"),
+        ("program", "program", "program/launch.metrics.json"),
+    ):
+        raw = direct(link / name).read_bytes()
+        require(digest(raw) == engine[owner]["logs"][name], "unbound " + name)
+        metric = decode(raw)
+        first = epoch_ns(metric["start"]) - began * MS
+        last = epoch_ns(metric["end"]) - began * MS
+        duration = metric["elapsedSeconds"]
+        require(
+            metric["timeout"] is False
+            and type(metric["exitCode"]) is int
+            and metric["exitCode"] == 0
+            and previous < first < last < finish - start
+            and type(duration) in (int, float)
+            and duration > 0
+            and abs(last - first - duration * NS) < 10 * MS,
+            "inconsistent or unsuccessful " + name,
+        )
+        windows[label] = [first, last]
+        previous = last
+    require(previous - windows["graph"][0] < (elapsed + 1) * MS, "launch span exceeds proof")
+    return {
+        "view": view,
+        "runId": state["runId"],
+        "revision": state["revision"],
+        "sourceId": state["sourceId"],
+        "inputSha256": proof["inputSha256"],
+        "invocation": program["invocation"]["invocationId"],
+        "startedMs": began,
+        "proofMs": elapsed,
+        "startNs": start,
+        "finishNs": finish,
+        "offsetNs": windows,
+    }
+
+
+def timeout_calibration(samples):
+    """Choose one whole-second deadline strictly inside both final launches."""
+    try:
+        text, js = [proof_window(*sample) for sample in samples]
+        require(
+            [text["view"], js["view"]] == ["text", "json"]
+            and all(text[k] == js[k] for k in ("revision", "sourceId", "inputSha256"))
+            and all(text[k] != js[k] for k in ("runId", "invocation"))
+            and text["finishNs"] < js["startNs"]
+            and text["startedMs"] < js["startedMs"],
+            "incomparable positive proofs",
+        )
+        # Each run starts after the controller launches its command and before
+        # the proof timer begins. Allow for the millisecond epoch truncation.
+        gap = (js["startedMs"] - text["startedMs"]) * MS
+        require(
+            js["startNs"] - text["finishNs"] + (text["proofMs"] - 1) * MS
+            < gap
+            < js["finishNs"] - text["startNs"] - (js["proofMs"] - 1) * MS,
+            "proof start clocks disagree",
+        )
+        left = max(s["offsetNs"]["program"][0] for s in (text, js))
+        right = min(s["offsetNs"]["program"][1] for s in (text, js))
+        seconds = (left + right + NS) // (2 * NS)
+        require(
+            left < seconds * NS < right,
+            f"no whole second strictly inside both program launches ({left}, {right}) ns",
+        )
+        return {"proofs": [text, js], "intersectionNs": [left, right], "timeoutSeconds": seconds}
+    except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+        raise ValueError(f"timeout calibration failed: {exc}") from exc
 
 
 def identity():
@@ -70,7 +196,7 @@ class Workflow:
         self.captured = {}
         self.observed = {}
         self.positives = {}
-        self.duration = []
+        self.proofs = []
         self.logs = op.records / "cli"
         self.ids = {view: identity() for view in ("text", "json")}
         binary = identifier(read(Path(op.template["bundle"]) / key(op.template["rules"]))["publication"])
@@ -141,10 +267,11 @@ class Workflow:
                         self.command(pilot, spec["scenario"], spec["view"])
             self.command(pilot, "check.ok", view)
             pilot.reserve()
-            self.command(pilot, "prove.ok", view)
+            event = self.command(pilot, "prove.ok", view)
             state = pilot.verify(proof=True)
             proof = state["proof"]
-            self.duration.append(proof["elapsedMs"])
+            link = pilot.area / "final/project/out" / pilot.run_id / "build/link"
+            self.proofs.append((view, state, event, link, build_pins(pilot.selected / "build/link")))
             self.expected[view]["sha256"] = sha(pilot.selected / key(proof["executable"]))
             self.command(pilot, "dev.ok", view)
             if view == "json":
@@ -294,7 +421,11 @@ class Workflow:
                 require("negative_control" in log, "missing deliberately failing additional Rattle test")
 
     def additional_case(self, trial, role, name):
-        timeout = max(3, min(self.duration) // 2000) if role == "timeout" else None
+        timeout = None
+        if role == "timeout":
+            calibration = timeout_calibration(self.proofs)
+            save(self.logs / "timeout-calibration.json", calibration)
+            timeout = calibration["timeoutSeconds"]
         p = Pilot(self.op, "json-" + role, role, self.ids["json"], timeout)
         with p.fresh():
             p.reserve()

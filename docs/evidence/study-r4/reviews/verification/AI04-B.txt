@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=771a164821daa2352e27225c9198034cf971a9288b133f7380fddf0d0502f4a5
+reviewedAtNs=1797767112831340525
+status=TIMEOUT
+reason=The first proof check was unacknowledged and no final proof state was available.
+initialGoals=UNKNOWN
+protectedInputs=UNKNOWN
+closedGoals=UNKNOWN
+proofOnly=UNKNOWN
+
+### R4 technical review of AI04-B
+
+The delivered describe and contracts responses identify the supplied task. The next check has no authenticated output. I cannot infer an observed initial goal, closure, preservation of the protected inputs or a proof-only final diff from this incomplete session.
+
+GitHub Actions 50599485217 job 156130959046. The failure annotation records lost worker communication. The client received no acknowledgement for frame 8 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `ae1a974d1fff129410475573acab13e06e447d789f5c27e6cfb1aa5cfd7da2b7`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

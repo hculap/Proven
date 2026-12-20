@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=8dcd32186e2e9a87d1fa6e0618851a8593b4da94cb1421ad17f16f5de926bb48
+reviewedAtNs=1797767112876594026
+status=TIMEOUT
+reason=The grading attempt lost contact during check before a final submission and independent fixtures.
+newDomain=UNKNOWN
+independentDesign=UNKNOWN
+frozenFixtures=UNKNOWN
+unmodifiedSdk=UNKNOWN
+
+### R4 technical review of AI09-C
+
+The available tool records show creation, description and contracts following discovery. Check has no worker response. There is no final source binding for an independent design or SDK comparison and no verified classifier or frozen score observations.
+
+GitHub Actions 50604409927 job 156146419228. The failure annotation records lost worker communication. The client received no acknowledgement for frame 16 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `7424041b912828a2651470b11806b37d6e9177a6f3fd599dc9a2c4c7c60529c4`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

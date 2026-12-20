@@ -1,0 +1,56 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=e9aa5b984129fd9bdd14eb13a56340e63d91b80a078d523468bafb8a22f4dd38
+reviewedAtNs=1797767277564762730
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=1
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI01-A execution review
+
+The installed new command created the project on request 1. Check 4 rejected the authored witness referring to g7-fixed-ready before its declaration. The native diagnostic identifies the use at app/specs/Lib.antt line 85 and declaration at 210. UNKNOWN_DIAGNOSTIC exit 6 still provides a concrete compiler finding against that snapshot. The changed witness passed diagnostic check 5. This accounts for one invalid input and one detection. The later SDK assessment failure has a separate cause.
+
+## First attempt
+
+The frozen order assigns position 10 to trial d80bd802d1b6c4de57dc0494c6d21b07. The committed ticket 568e0668de3e41f8c4b1b0f0fca2684deb618865 binds assignment 23ccb63365540ef82f803ed1d8246a0970bca9037afb1d6ca7943d2a65260252. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set3/submissions/AI01-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 41 events, 17 tool starts and 17 completed tools. These include local operations outside the separate SDK meter.
+
+Nonzero shell results in events.jsonl include item_4 (exit 1), item_24 (exit 6). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Measured activity
+
+Run 50599485217 job 156130959040 has acquisition series-r4/set3/archives/AI01-A/authenticated.json at e8f3ec90996381a3512b370a79647a60f8b0365b756556bc8cea74da92d97ab4. The original archive f23a369b192f260b3de8568b423c09e7fcc23c8e0bfc42e9b66faa9b046e90fb contains 2716 inventoried files and 18 ordered frames. I matched the installed SDK before and after, 6 SDK requests, 2 combined iterations, 5 preparation attempts, 3 distinct granted snapshots and 6 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement 0c6f4ca5e910bf7fa61443f9e4df7a1987fd7c7f464d75b6fd7a7be52c99b3ac binds the submitted files at 9657f6e04cb9061e6f73ca747dd38f31423af38dfc2ee267dddcf102f313f65f. I recomputed the project diff against the initial participant view. It covers 12 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | new | sdk | 0 |
+| 2 | cli | describe | sdk | 0 |
+| 3 | cli | contracts | sdk | 0 |
+| 4 | cli | check | sdk | 6 |
+| 5 | cli | check | sdk | 0 |
+| 6 | cli | contracts | sdk | 0 |
+
+## Separate assessment
+
+The separate assessment worker in run 50602572446 job 156140669766 is linked at assess-r4/batch2/results/AI01-A/primary/authenticated.json by abe3dfe75c53b09b9f50636ab2769dae27a210625fcdcb0a396d65376763d6e6.
+
+The post proposal 49b8f77e318fa7c3121b8cde39a59e9ea8fcb6138b5e15e412fc07fded89cafd and plan 2a14c8dedef5248b7c33a420f498dd1b12058a6880ce4ae37f26d5c12516a95c cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 19 restored training files, granted authority 91eb94f165f7c3557f6d9ed0cb6fe8180bb1f652f667faacd0184434ebbd76c8 and 459 retained inventory entries. The assessment used the signed SDK without another model session.
+
+The independent worker completed check, schema comparison and proof, then stopped on test for p-516f91c6ce499f13b3c05b812d91584a with BUILD_FAILURE exit 6. The retained SDK diagnostic says “incomplete, duplicated or inconsistent test summary” with underlying build status 0. See sdkDiagnostic at 2955ea60cdb43354689bcda9e769615d280514497c058ea922998492d5db4aa1 and testLog at d23b2c3a62a28b14672f289f6c6ef16c4d9619cc04132b862958f4012730873d. No successful assessment, strict report or wire observation follows. The retained reviewCapture and later readerReplay document separate diagnostic investigation. They do not change the R4 outcome or count as an authored defect.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

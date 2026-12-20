@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).absolute().parents[2]))
 from toolchain.trials import limits, measure
@@ -13,6 +14,39 @@ from toolchain.trials.channel import Refusal, canonical, decode
 
 
 class Recording(unittest.TestCase):
+    def test_t13_empty_read_only_docs_mount_exists_before_probe(self):
+        # Stop at the probe boundary. This checks only the staged bytes,
+        # with no permission decision, credential, SDK or model process.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            link = root / "inert"
+            link.write_text("not a client\n")
+            link.chmod(0o500)
+            harness = {"reasoning": "high", "link": measure.isolation.sha(link)}
+            pack = {
+                "instructions": {"AGENTS.md": "instructions\n"},
+                "application": {"api.toml": "inert\n"},
+                "docs": {},
+            }
+            cfg = {"arm": "T13", "project": "inventory"}
+            with (
+                patch.object(measure, "client_metadata", return_value=harness),
+                patch.object(
+                    measure.isolation.Session, "probe", side_effect=InterruptedError
+                ) as probe,
+                self.assertRaises(InterruptedError),
+            ):
+                measure.stage(root, cfg, link, link, pack)
+            probe.assert_called_once_with()
+            docs = root / "sdk/docs"
+            self.assertTrue(docs.is_dir() and docs.resolve() == docs)
+            self.assertEqual(list(docs.iterdir()), [])
+            self.assertEqual(measure.snapshot(root / "sdk/docs"), {})
+            self.assertEqual(
+                measure.snapshot(root / "work"),
+                {"AGENTS.md": "instructions\n", "inventory/api.toml": "inert\n"},
+            )
+
     def test_written_sessions_have_no_execution(self):
         for task in ("AI03", "AI07"):
             cfg = {"project": "written-api", "arm": "C", "task": task, "start": "empty"}

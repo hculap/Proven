@@ -1,0 +1,50 @@
+{
+  "cellDigests": {
+    "G7": "fdb1239f635d969c4fe7603e3574dcbb0394c79a069de4165a64ee1e0beb7acb"
+  },
+  "chart": {
+    "order": [
+      {
+        "arm": "G7",
+        "id": "G7",
+        "task": "G7"
+      }
+    ],
+    "protocolSha256": "90ffe76ed20ac335c061e7bea01b440520068502565421c2c86c4f02b197e6a3"
+  },
+  "group": "voting",
+  "protocol": {
+    "budget": {
+      "activeSeconds": 15900,
+      "iterations": 65,
+      "toolCalls": 400
+    },
+    "fixed": {
+      "client": "51cc8a7e7b0e404aaf1802648072cd9a73137cd5050b030397fffa900a56977d",
+      "controller": "b09a272ce77433a6190a396f29b054c4fddb1201c38258dad2ac209d26926c5c",
+      "interruptionRules": "57d1d3f9ff4e11398577fe188f73066319b7111a7894fe75e6dce199fc58c2bd",
+      "model": "gpt-6.3-astra",
+      "permissions": "1ea254629f8b7b379799dd0d7d34c7ded1e488989acb3a9b91a987ed2067158d",
+      "protocol": "28c8cc24825acfe4b10bed7a2b96e13453e40a95c02cb8f05ced28710c94801c",
+      "reasoning": "high",
+      "sdk": "bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb"
+    },
+    "format": 1,
+    "repetitions": 1,
+    "seed": "f2d51564390af43678abaff0230e8d10324f72870a80f2b6f93def5e5b01be68",
+    "tasks": {
+      "G7": {
+        "brief": "a10b127601dd9e71f5f0d5a2e560cb67591788181d98c345cba8b66078a5e57b",
+        "cache": "3290c6571c60b645067c31a7b135abac800edfa72c5032cd7711eecf1489bb12",
+        "criteria": "5ff5319ee4b4b2663708a9ec24f152ab00e1b9d8683d52b1310fa0d7f9c29ac7",
+        "initial": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "instructions": "90cd35351450c616c0bc95f11b60f4e2fead6a8a577b334adc6fc19ad91d0ecc",
+        "oracle": "cb9ac0110e5bc850597dfdc5668dd130d959610a327432d49607f8337982173e",
+        "policy": "f2ee971a5521e1d8a47a44dbdb704d26d8a0699252f4556a809c55114f30487c",
+        "review": "e5f8b14d40f43ca29ef2f302a7fa0644d3de71034b970598c6f64be4f2754878"
+      }
+    }
+  },
+  "scheduleSha256": "d3629edb5c815cd4947422b8148bbd4b7bbf3734b9d07ed6d787acbbe641f353",
+  "source": "7acba27e85293a798b12a393cac711c4a8069ef1"
+}

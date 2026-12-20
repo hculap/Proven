@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=886041aa257e60143d7de909ea810d031dbc19678ee159d7a48b92148379bc2b
+reviewedAtNs=1797767112864999479
+status=TIMEOUT
+reason=The worker was lost during check before an independently assessable extension was submitted.
+oldOperation=UNKNOWN
+newOperation=UNKNOWN
+history=UNKNOWN
+invariant=UNKNOWN
+
+### R4 technical review of AI06-B
+
+The available describe and contracts responses concern the supplied credits application. No final verified attachment establishes preservation of spend, addition of remaining, the debit history or the state invariant. The stalled request is not an observed business rejection.
+
+GitHub Actions 50601679349 job 156137872411. The failure annotation records lost worker communication. The client received no acknowledgement for frame 8 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `163dc9cc37cb2c6014afdeee0a55083ce6d4c4a5c07905376892b57712b75ef6`. The indexed annotations, process, request and unacknowledged marker are the supporting records.
