@@ -1,1 +1,1 @@
-{"content":{"deadline":1797768702371246848,"start":1797766302371246848},"control":"e669cc33d45ee8a03cee59d27f886a7a44f764494567c9cb728ef75f234006f8","previous":"d49b070857ffc24d5f4254d4b7e4575eed59361d","sequence":2,"trial":"0dd91df5bb17980997377ba789affbf1","version":1,"worker":false}
+{"content":{"running":"0dd91df5bb17980997377ba789affbf1"},"control":"e669cc33d45ee8a03cee59d27f886a7a44f764494567c9cb728ef75f234006f8","previous":"75c29ac49474d6994ab55e84c1192f77d2914697","sequence":3,"trial":"0dd91df5bb17980997377ba789affbf1","version":1,"worker":true}
