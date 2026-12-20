@@ -351,6 +351,18 @@ class Offline(unittest.TestCase):
         rendered = report.markdown(score, table)
         self.assertIn(b"incomplete or negative", rendered)
         self.assertEqual(rendered.count(b" | UNAVAILABLE |"), 30)
+        self.assertIn(b"Queue + install", rendered)
+        self.assertNotIn(b"Ready wait", rendered)
+        prepared = copy.deepcopy(doc)
+        for config in prepared["cells"].values():
+            config["preparationSha256"] = "1" * 64
+        annotated = report.summarize(prepared, pins, samples, results, table)
+        self.assertEqual(annotated["cells"], score["cells"])
+        self.assertEqual(annotated["strictInputs"], score["strictInputs"])
+        note = report.markdown(annotated, table)
+        self.assertIn(b"| Ready wait |", note)
+        self.assertIn(b"separate signed Hello preparation", note)
+        self.assertNotIn(b"Queue + install", note)
         for bad in ("ledgerSha256", "scheduleSha256", "subjectsSha256"):
             with self.assertRaises(ValueError):
                 decisions.join(doc, samples, self.root, {**source, bad: "0" * 64}, pins)

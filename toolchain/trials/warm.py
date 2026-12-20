@@ -222,6 +222,58 @@ def result_call(data):
     return run
 
 
+def check_preparation(out, result, bound):
+    """Reconcile the v2 response with both compiler calls before opening a session."""
+    doc = decode(result["answer"]["stdout"].encode())
+    link = out / "link"
+    summary = decode((link / "development.json").read_bytes())
+    observed = decode((out / "calls/1/client.metrics.json").read_bytes())
+    cost = decode((out / "calls/1/cost.json").read_bytes())
+    require(
+        doc["result"] == "CHECKED"
+        and doc["freshness"] == "CURRENT"
+        and all(doc[key] is None for key in ("proof", "elf", "sha256", "decision"))
+        and type(doc["exit"]) is type(result["answer"]["code"]) is int
+        and canonical(doc["data"]["development"]) == canonical(summary)
+        and type(summary["recovered"]) is int
+        and summary["recovered"] == 0,
+        "inconsistent signed starter response",
+    )
+    require(
+        observed["timeout"] is False
+        and type(observed["exit"]) is int and observed["exit"] == 0
+        and type(observed["elapsedNs"]) is type(doc["elapsedMs"]) is int
+        and type(cost["elapsedNs"]) is int
+        and observed["elapsedNs"] <= cost["elapsedNs"]
+        and 0 < doc["elapsedMs"] * 1_000_000 <= observed["elapsedNs"] <= bound * 10**9,
+        "starter exceeded its command window",
+    )
+    elapsed = 0
+    for i, stage in enumerate(("attempts", "validationAttempts")):
+        prefix = f"dev/{i}/"
+        attempt = summary[stage][0]
+        metrics = decode((link / prefix / "launch.metrics.json").read_bytes())
+        require(
+            attempt["truncated"] is False
+            and type(attempt["emitted"]) is type(attempt["reported"]) is int
+            and attempt["reported"] == attempt["emitted"] == 0
+            and type(attempt["exitCode"]) is type(metrics["exitCode"]) is int
+            and attempt["stdoutRef"] == prefix + "stdout"
+            and metrics["stdoutSha256"] == artifacts.digest(link / prefix / "stdout")
+            and type(metrics["elapsedSeconds"]) in (int, float)
+            and 0 < metrics["elapsedSeconds"] <= bound,
+            "inconsistent starter compiler attempt",
+        )
+        elapsed += metrics["elapsedSeconds"]
+    # The CLI floors elapsed milliseconds. Both sequential compiler calls
+    # must fit inside the CLI clock, even when the operator waited longer.
+    require(
+        elapsed * 10**9 <= observed["elapsedNs"]
+        and elapsed * 1000 < doc["elapsedMs"] + 1,
+        "inconsistent preparation clocks",
+    )
+
+
 def prepare(config, sdk, base, dispatch):
     cfg = subject(config)
     if "preparationSha256" in config:
@@ -272,6 +324,7 @@ def prepare(config, sdk, base, dispatch):
         "changed or late preparation",
     )
     if "preparationSha256" in config:
+        check_preparation(out, result, cfg["commandSeconds"])
         empty_workspace(base)
     write_once(
         out / "receipt.json",
@@ -347,4 +400,6 @@ def verify(config, root, ready, command):
         "unverified or late SDK preparation",
     )
     command(cfg, call, action["request"], response["answer"])
+    if "preparationSha256" in config:
+        check_preparation(out, response, cfg["commandSeconds"])
     return receipt
