@@ -1,0 +1,35 @@
+{
+  "before": "a1a9e0d6b7c194b62b9a3af8e3f90b778572fd3506e99af7cb2e9dcdd71947e8",
+  "case": "contradiction",
+  "diagnostics": "31845a886e432b542a54347b98620cc45b5363bbbc863f074053861414b35d7a",
+  "goals": [
+    {
+      "id": "reserve-o-requires-clause-arg_r",
+      "line": 188,
+      "statement": "\u27e6specs.ValidRequest r \u00d7 (r.quantity \u2264 0)\u27e7 where r = in-Accept_reserve.field-0"
+    }
+  ],
+  "inputs": "fc13479af6d6675693613b0c9c069c435b9790f8f26f19c8fb66c9662f17fc7a",
+  "invocation": "3fad33ef-ee8a-4028-a6f6-1ac57afd2990",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/src/main.rt": 124
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "theorem",
+    "line": null,
+    "message": "stale typed prefix or incomplete instance metadata",
+    "operationId": null,
+    "path": "instance.json"
+  }
+}
