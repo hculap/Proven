@@ -228,6 +228,27 @@ pub(super) fn no_program(build: &Build<'_>) -> io::Result<()> {
     Ok(())
 }
 
+/// Only ordinary failure diagnostics use this check. A successful sibling
+/// of a failed validation target stays in the disposable private Bazel
+/// workspace. Never archive, launch or promote it to a Proven artifact.
+pub(super) fn failed_outputs(build: &Build<'_>, sibling: Option<&str>) -> io::Result<()> {
+    let Some(expected) = sibling else {
+        return no_program(build);
+    };
+    let dir = output(build, "bazel-bin", "bin")?.join("app");
+    direct(&dir)?;
+    absent(&dir.join(format!("{}.verdict.axioms", build.name)))?;
+    for suffix in ["", ".verdict"] {
+        let file = dir.join(format!("{}{suffix}", build.name));
+        crate::integrity::check_elf_header(&file)?;
+        require(
+            file_digest(&file)? == expected,
+            "private sibling differs from its verified action",
+        )?;
+    }
+    Ok(())
+}
+
 pub(super) fn archive_program(build: &Build<'_>) -> io::Result<()> {
     let source = output(build, "bazel-bin", "bin")?.join("app");
     let folder = build.evidence.join("products");
