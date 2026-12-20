@@ -1,9 +1,9 @@
 {
-  "baseline": "b74b54673819aca898c15fd008427fe68ecacf2f",
+  "baseline": "fdd9f10ed3f305131453bb494755eadb11a93f94",
   "changes": {},
-  "expectedTree": "585dab39bba0ec60165f7c48bb967c8d7bd52609",
-  "inspection": "Reviewed R4 construction, native inventory, locked bootstraps, authority, original protected oracles and controls. Independent comparison supplement e1bd108 retained de28 and verified preimages, no application-rule edits. Thread corroboration applies only to positively observed build trials. No application exception or semantic change.",
+  "expectedTree": "a7238f09d32486fc60e33895c830dc6399e9d1e3",
+  "inspection": "Reviewed disposable negative only. Original R4 code with sole wrong checker program digest. Expect wrong verdict before candidate build. Never release or merge.",
   "purpose": "initial",
-  "subject": "b74b54673819aca898c15fd008427fe68ecacf2f",
+  "subject": "fdd9f10ed3f305131453bb494755eadb11a93f94",
   "version": 1
 }
