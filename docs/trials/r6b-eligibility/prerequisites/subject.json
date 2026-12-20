@@ -1,0 +1,43 @@
+{
+  "b16": {
+    "APPLICATION.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "skills/proven-endpoint/SKILL.md": "dd51ec4cd53180965a299651acad59d947d73ff8d86cb45bcd10d389f901c04b",
+    "skills/proven-endpoint/references/application.md": "628c94a6bcf72a2690f49178a5fca0a95209ca24ce5f04c3de18c891c33e9357",
+    "skills/proven-endpoint/references/diagnostics.md": "2b2254a05e50648698ce491d9f26c8f3e798d8f896c198e1f05758a8576d5800",
+    "skills/proven-endpoint/references/languages.md": "1780820ae64913177d95b9dfc231c4219daee853ebad8f032a05ddf3dd295321",
+    "skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f"
+  },
+  "base": {
+    "api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+    "bodies/get_inventory.rt": "3741f2a8bd0de2a0a43b8c44f9cfa941f2a5933d5c243e5acee684f6792ed807",
+    "bodies/reserve.rt": "e71f17b183d9063257a8f0369d34c804415dcdc2d28cea29765a3adc6ad9a37e",
+    "policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+    "policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+    "policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+    "policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+    "proofs/Lib.antt": "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502",
+    "specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+    "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+    "specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+    "specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+    "specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+    "state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+    "tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+    "tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b"
+  },
+  "cliSha256": "da8dbb441143f9e4e26e4778d870b640e3296cd9fc2ae0eab7f3a973b158c77b",
+  "files": {
+    "check.json": "e61a7eea97bf169980ed6fae6e2fc2f313ca557b44f12372ae8cda9744d42df1",
+    "decision.json": "a0681a7534b11ec72085a2fbb1a03d7682a218c46351205773a261777b558c54",
+    "qualification.json": "9a8604f9ba5f1e25a692ca0f7856acd99022abe1fe1462fcea447f4c743d3018",
+    "ticket.json": "1aaf819ab60e6bc1be3d5e1b448794f33a441945819fa6e8b80fb9fbae73e471"
+  },
+  "format": "proven.t13.prerequisites.v1",
+  "operatorSha256": "e0de6c7926a9e74510365ae3544b6f040a02c6c25a23c2f6bcbf867d4ef818d2",
+  "revision": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+  "sdkLockSha256": "a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695"
+}
