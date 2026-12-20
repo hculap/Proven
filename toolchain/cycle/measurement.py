@@ -66,17 +66,28 @@ def capture(run, commit, dest, workflow):
     )
     for path, digest in library.controller_inputs().items():
         require(inputs.get(path) == digest, "lock drift " + path)
-    for pin in ("compiler.lock.json", "library.lock.json"):
+    if workflow == "controller":
+        item = library.read(HERE / "acceptance.lock.json")
+        require(inputs["toolchain/cycle/acceptance.lock.json"] == sha(HERE / "acceptance.lock.json"),
+                "checker lock changed")
+        worker = library.WORK / "checker"
+        require((evidence / "checker.sha256").read_text().splitlines() ==
+                [item[k] + "  " + str(worker / file) for k, file in [
+                    ("programSha256", "program"), ("bindingSha256", "binding.json")]],
+                "different program")
+        reused = dict(counts=None)
+    else:
+        for pin in ("compiler.lock.json", "library.lock.json"):
+            require(
+                hashes[pin] == inputs["toolchain/" + pin] == sha(REPO / "toolchain" / pin),
+                "different " + pin,
+            )
+        item = library.read(evidence / "library.lock.json")
+        reused = warm.provenance(item, evidence / "upstream/spawns.json")
+        reused["lockSha256"] = hashes["library.lock.json"]
         require(
-            hashes[pin] == inputs["toolchain/" + pin] == sha(REPO / "toolchain" / pin),
-            "different " + pin,
+            reused == library.read(evidence / "upstream/reuse.json"), "unexpected reuse"
         )
-    item = library.read(evidence / "library.lock.json")
-    reused = warm.provenance(item, evidence / "upstream/spawns.json")
-    reused["lockSha256"] = hashes["library.lock.json"]
-    require(
-        reused == library.read(evidence / "upstream/reuse.json"), "unexpected reuse"
-    )
     return dict(
         **meta,
         runId=run_id,
@@ -91,7 +102,7 @@ def capture(run, commit, dest, workflow):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("workflow", choices=("m1", "link", "acceptance", "m2", "m3"))
+    parser.add_argument("workflow", choices=("m1", "link", "acceptance", "m2", "m3", "controller"))
     parser.add_argument("run", type=int)
     parser.add_argument("commit")
     parser.add_argument("dest", type=Path)

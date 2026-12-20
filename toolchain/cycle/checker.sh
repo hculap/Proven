@@ -27,5 +27,10 @@ mkdir -m 700 "$PROVEN_CHECKER_TRACE"
   cargo test --offline --locked --lib checker:: -- --test-threads=2
   cargo test --offline --locked --lib checker::tests::verified_controller -- --ignored --exact --nocapture
 )
+run_id=$(cat evidence/run-id)
+python3 -IB "$repo/tests/decision/protocol.py" run --run-id "$run_id" --binary "$PROVEN_CHECKER_ELF" \
+  --sha256 "$(get_pin programSha256)" --out "$work/evidence/decision"
+python3 -IB "$repo/tests/decision/protocol.py" replay --run-id "$run_id" \
+  --sha256 "$(get_pin programSha256)" --out "$work/evidence/decision"
 sha256sum --strict -c evidence/checker.sha256
 (cd "$repo" && sha256sum --strict --quiet -c "$work/evidence/proven.sha256")
