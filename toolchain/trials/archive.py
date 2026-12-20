@@ -7,6 +7,8 @@ It cannot award an application, formal proof, or benchmark verdict.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import sys
@@ -39,6 +41,24 @@ def read(path):
     raw = path.read_bytes()
     doc = decode(raw)
     require(canonical(doc) == raw, "noncanonical record " + str(path))
+    return doc
+
+
+def t13_receipt(path, expected):
+    """Verify the original bytes sealed by the T13 issuer, outside the compact channel."""
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == expected, "different T13 receipt digest")
+    doc = decode(raw)
+    require(
+        type(doc) is dict
+        and doc.get("format") == "proven.t13.receipt.v1"
+        and raw
+        == json.dumps(
+            doc, sort_keys=True, indent=2, allow_nan=False, ensure_ascii=False
+        ).encode()
+        + b"\n",
+        "noncanonical T13 receipt",
+    )
     return doc
 
 
@@ -200,12 +220,22 @@ def isolation(config, remote, executed):
         mode = "new"
     elif mode in ("t13", "t13-replay"):
         require(PIN.fullmatch(source), "missing trial projection")
-        receipt = read(
-            remote.parents[2] / "state/operator/issued" / source / "receipt.json"
+        issuer = decode((remote / "issue.stdout").read_bytes())
+        receipt = t13_receipt(
+            remote.parents[2] / "state/operator/issued" / source / "receipt.json",
+            issuer["receiptSha256"],
         )
         mode = "base" if receipt["readOnlyBase"] is True else "t13"
         require(
-            receipt["authoritySha256"] == executed["authority"]
+            issuer["decision"] == "ISSUED"
+            and type(issuer["exit"]) is int
+            and issuer["exit"] == 0
+            and type(receipt["readOnlyBase"]) is bool
+            and issuer["readOnlyBase"] is receipt["readOnlyBase"]
+            and receipt["scopeSha256"] == issuer["scopeSha256"]
+            and receipt["authoritySha256"]
+            == issuer["grant"]["authoritySha256"]
+            == executed["authority"]
             and receipt["trialId"] == config["trial"]
             and receipt["policySha256"] == config["policySha256"]
             and receipt["reviewSha256"] == config["reviewSha256"]
