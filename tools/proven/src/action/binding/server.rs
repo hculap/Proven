@@ -179,7 +179,7 @@ fn response(row: &Route, op: &Value) -> Result<String> {
 // Reconstruct from the separately hashed file, independently of generation.
 // Checking the whole body prevents inserting, dropping or reordering chunks.
 fn schema_definition(document: &str) -> String {
-    if document.len() <= 10_000 {
+    if document.len() <= 8192 {
         return "{ include_str!(\"openapi.json\").to_string() }".into();
     }
     let mut expected = String::from("{ let mut document = String::new();");

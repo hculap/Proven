@@ -110,7 +110,8 @@ fn literal(value: &str) -> String {
 // compiler cannot be proved. The file remains the canonical document.
 // Only its Rattle expression changes, with no I/O at request time.
 fn schema_body(mut document: &str) -> String {
-    if document.len() <= 10_000 {
+    // The limit counts static references as well as payload bytes.
+    if document.len() <= 8192 {
         return "{ include_str!(\"openapi.json\").to_string() }".into();
     }
     let mut body = String::from("{\n    let mut document = String::new();\n");
@@ -352,9 +353,17 @@ mod tests {
     #[test]
     fn embedded_document_uses_bounded_utf8_constants() {
         assert_eq!(
-            schema_body(&"a".repeat(10_000)),
+            schema_body(&"a".repeat(8192)),
             "{ include_str!(\"openapi.json\").to_string() }"
         );
+        for bytes in [8193, 9999, 10_000] {
+            assert_eq!(
+                schema_body(&"a".repeat(bytes))
+                    .matches("document.push_str")
+                    .count(),
+                3
+            );
+        }
         let a = "a".repeat(4095);
         let b = format!("🗳{}", "b".repeat(4092));
         let c = format!("{}'\n\"\\", "c".repeat(1806));
