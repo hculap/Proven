@@ -6,10 +6,28 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries the detailed acceptanc
 
 **Native transport selected.** Both clean compiler bootstraps passed, with matching stage 1 and final compiler hashes. The most recent independently replayed proof-to-program milestone is [gh-50554364778-1](https://github.com/hculap/Proven/actions/runs/50554364778) at `fde5d63ec13358d0ff4ce4d8be118d2374dbebdd`. The [ledger](REQUIREMENTS-MATRIX.md) records the call sites, checked executable, faulty update and unchanged control. No four-route application or release gate is verified yet.
 
-### Active jobs
+### 20 December 2026, 00:09 UTC
 
-* All bootstrap, qualification and M1 hosted jobs are complete. [50554023089](https://github.com/hculap/Proven/actions/runs/50554023089) at `ce7f4383257cf9fe618cfccbbe157ac843ffb8c7` imported the pinned upstream cache. Its new external proof and executable match clean qualification. Attempt 50553763180 failed during preparation with a missing compiler directory, fixed by creating it on install. M1 hit only the upstream cache during initialization. The first application action group rebuilt all upstream proofs.
-* B07 starts with the approved inventory declaration, separate project policy and the general schema profile. In parallel, the checked acceptance procedure, linked action audit and developer diagnostics are in progress. Waiting for the separate SI01 additional intent review and approval for a paid Claude client test. Neither is needed to implement the base application.
+* M2 in progress. Protected catalogues and typed generator are in
+  `tools/proven/src/{manifest,generation}`. The first 103 parser and assembly
+  controls passed, complete T02 still open. Native proof diagnostics for
+  the generated caller are queued after the runtime tests. Fix any open
+  goals, run full B08–09 verification and T02, then connect B10–B12.
+* No hosted jobs running. Linked two-crate success and malformed proof
+  failure at [50556451951](https://github.com/hculap/Proven/actions/runs/50556451951)
+  supply genuine inputs for Rust replays. The SDK resolution-only job
+  [50556452042](https://github.com/hculap/Proven/actions/runs/50556452042)
+  passed with the revised lock. Rebuild and install the full SDK later.
+* Native acceptance checker at `20fba450a6ca98df2703015e5ff583c78a00befc`
+  passed its whole-program proof and engineering tests. The
+  [replay command and evidence](REQUIREMENTS-MATRIX.md) identify 178 cases.
+  Its Rust controller and independent review remain open. No original
+  or additional gate has a complete release verdict yet.
+* The owner approved [intent](reviews/owner-decisions.md) for all listed
+  applications and benchmark briefs. This leaves approval of the concrete
+  overlay and technical reviews separate. The owner authorized up to US$1
+  total for a Claude Code demonstration using only public instructions and
+  a disposable project. No billed demonstration has been attempted.
 
 ### Estimate after M1
 

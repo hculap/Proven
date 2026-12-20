@@ -42,3 +42,19 @@ and [NOTICE](../../NOTICE).
 
 These decisions do not certify a source revision, approve an extension
 overlay, replace technical tests or grant release acceptance.
+
+## Expanded operation intent
+
+On 20 December 2026 the owner explicitly approved “the operation intent
+in 5a6e00d”. The reviewed text was [intent-v1.md](intent-v1.md) at
+`5a6e00d2efa708ff7462b4469e13e8ed6258f393`, SHA-256
+`c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561`.
+It covers the stated rules of the base, isolated eligibility read, starter,
+echo, voting and benchmark tasks. The [technical review](intent-technical.md)
+is separate. In particular the general profile shares the HTTP framing
+and commit semantics and has its own JSON schema. The original flat
+profile remains mandatory for Inventory.
+
+This decision covers semantics only. Still require independent checks of
+the exact formula, dependencies and source maps for every application.
+No baseline, agent diff, release or trial outcome is approved here.
