@@ -1,0 +1,11 @@
+#[derive(Clone, Copy)]
+pub struct Credits { pub units: u32 }
+
+#[total]
+pub fn initial() -> Credits
+    ensures valid { specs.ValidState result }
+    ensures seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
+{
+    Credits { units: 10 }
+}

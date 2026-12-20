@@ -1,0 +1,7 @@
+pub keeps_limit : (s t : Credits) (d : Debit) → ValidState s → DebitRule s t d → ValidState t
+keeps_limit s t (Spent v) bounds step = grind_qf
+keeps_limit s t Empty bounds step = subst ValidState (sym step.1) bounds
+
+pub preserves_spend : (s : Credits) (a : Args_spend) (o : UseResult)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a o → ValidState o.next
+preserves_spend s a o bounds valid rule = keeps_limit s o.next o.decision bounds rule

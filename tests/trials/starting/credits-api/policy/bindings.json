@@ -1,0 +1,66 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "spend": {
+      "kind": "handler",
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "decision": "Debit",
+      "success": "Spent",
+      "errors": {
+        "empty": "Empty"
+      },
+      "outcome": "UseResult",
+      "clauses": [
+        {
+          "id": "use_credit",
+          "predicate": "UseCredit",
+          "args": [
+            "s",
+            "result"
+          ],
+          "properties": [
+            "UseCredit"
+          ]
+        },
+        {
+          "id": "valid",
+          "predicate": "ValidNext",
+          "args": [
+            "result"
+          ],
+          "properties": [
+            "PreserveLimit"
+          ],
+          "consequence": true
+        }
+      ]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "spend"
+  ]
+}

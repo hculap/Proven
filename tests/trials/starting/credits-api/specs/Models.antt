@@ -1,0 +1,42 @@
+abbrev pub debit_at : Debit → Credits → UseResult
+debit_at d s = record { decision = d; next = s }
+
+abbrev pub spent_at : ℕ → Debit
+spent_at n = Spent record { remaining = n }
+
+abbrev pub model_spend : Credits → Args_spend → UseResult
+model_spend s a =
+    let n = s.units - 1 in
+    cond (eqb s.units 0) (debit_at Empty s) (debit_at (spent_at n) (credits_at n))
+
+pub model_rule_spend : (s : Credits) (a : Args_spend)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a (model_spend s a)
+model_rule_spend s a bounds valid = grind_qf
+
+pub debit_unique : (s : Credits) (a : Args_spend) (d : Debit) (t : Credits)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a (debit_at d t)
+    → debit_at d t ≡ model_spend s a
+debit_unique s a (Spent v) t bounds valid rule = grind_qf
+debit_unique s a Empty t bounds valid rule = grind_qf
+
+pub model_unique_spend : (s : Credits) (a : Args_spend) (o : UseResult)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a o → o ≡ model_spend s a
+model_unique_spend s a o = debit_unique s a o.decision o.next
+
+pub debit_reply : (s : Credits) (a : Args_spend) (d : Debit) (t : Credits)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a (debit_at d t) → Reply_spend d
+debit_reply s a (Spent v) t bounds valid rule = grind_qf
+debit_reply s a Empty t bounds valid rule = tt
+
+pub model_reply_spend : (s : Credits) (a : Args_spend) (o : UseResult)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a o → Reply_spend o.decision
+model_reply_spend s a o = debit_reply s a o.decision o.next
+
+pub debit_refusal : (s t : Credits) (d : Debit)
+    → DebitRule s t d → Unchanged_spend s t d
+debit_refusal s t (Spent v) rule = tt
+debit_refusal s t Empty rule = rule.1
+
+pub model_refusal_spend : (s : Credits) (a : Args_spend) (o : UseResult)
+    → ValidState s → ValidArgs_spend a → Rule_spend s a o → Unchanged_spend s o.next o.decision
+model_refusal_spend s a o bounds valid rule = debit_refusal s o.next o.decision rule
