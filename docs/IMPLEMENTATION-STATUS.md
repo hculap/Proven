@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 12:58 UTC
+
+[Signed SDK](evidence/sdk-r6/README.md) install instructions checked. [MCP 50619920740](https://github.com/hculap/Proven/actions/runs/50619920740) passed, including original PID guard. [Timeout calibration](reviews/timeout-calibration.md) reviewed and tested offline. Next run a fresh protected pair with the revised measurement. Keep the four prior standalone and protected evaluations 50613417596, 50614553733, 50617944565 and 50617985259 separate.
+
+All R6 study sessions issued. Written grading matched eight closed sessions. Voting assessment 50626503625 and project assessments 50626666571, 50628105525 active. Capture the remaining sessions, complete independent reviews and grade without participant intervention. No T13 enrollment before the protected baseline succeeds. No final release conclusion yet.
+
 ### 20 December 2026, 12:26 UTC
 
 [Signed SDK R6](evidence/sdk-r6/README.md) independently cross-checked including the two original classifier failures. [CLI and MCP controls](https://github.com/hculap/Proven/actions/runs/50613417610) matched in all 12 groups tied to 33b8dca. Review controller 7acba27 and public frozen schedule d5655e9 govern [Voting](https://github.com/hculap/Proven/actions/runs/50622185019) and the separate AI study. Voting closed and authenticated. Provisional external binding maps first lacked three example parameters and then the submitted property identifiers. Both rejected drafts remain in the private review. No participant bytes, criteria or budgets changed. Two independent post-submission reviews must precede grading.

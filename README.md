@@ -2,7 +2,7 @@
 
 Proven builds loopback APIs in Rattle. AnTT checks typed handlers against rules controlled by the domain owner. A native Rust CLI generates the service, runs verification and links reports to the executable.
 
-**Release acceptance is in progress.** The [latest checks](docs/IMPLEMENTATION-STATUS.md) cover a native TCP inventory service, its full-program proofs and independent HTTP tests. Two clean installations of the [signed R4 candidate](docs/evidence/sdk-r4/README.md) passed independent distribution review. The [acceptance ledger](docs/REQUIREMENTS-MATRIX.md) tracks the remaining protected CI and application trials.
+**Release acceptance is in progress.** The [latest checks](docs/IMPLEMENTATION-STATUS.md) cover a native TCP inventory service, its full-program proofs and independent HTTP tests. Two clean installations of the [signed R6 candidate](docs/evidence/sdk-r6/README.md) passed independent distribution review. The [acceptance ledger](docs/REQUIREMENTS-MATRIX.md) tracks the protected CI and application trials.
 
 Explore the [inventory walkthrough](docs/INVENTORY.md), [Hello starter](examples/hello), [Echo example](examples/echo) and [portable procedure](skills/proven-endpoint/SKILL.md). The [PRD](Proven-PRD.md), [backlog](Proven-Backlog.yaml) and [approved additions](docs/POC-SDK-SCOPE.md) define the acceptance criteria.
 
@@ -25,4 +25,4 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 
 ## Where to start
 
-For a new project, use the [trusted installation procedure](docs/evidence/sdk-r4/README.md#trusted-installation) and the [Hello quickstart](docs/sdk/USER-GUIDE.md#run-hello). For source verification, follow the [backlog](./Proven-Backlog.yaml), [agent instructions](./AGENTS.md) and [qualification procedure](docs/operator/qualification.md). Keep the experiment isolated and listen only on loopback.
+For a new project, use the [trusted installation procedure](docs/evidence/sdk-r6/README.md#trusted-installation) and the [Hello quickstart](docs/sdk/USER-GUIDE.md#run-hello). For source verification, follow the [backlog](./Proven-Backlog.yaml), [agent instructions](./AGENTS.md) and [qualification procedure](docs/operator/qualification.md). Keep the experiment isolated and listen only on loopback.

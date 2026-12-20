@@ -15,6 +15,25 @@ Use the [signed installation procedure](../../../release/README.md) with the mat
 | Original Hello ELF, `p-d2cc90f90473513fb69b9b1149ad8519` | `14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e` |
 | Repaired Hello ELF, `p-cc6a06ace0276cd1959f6b8c9c9dc5c1` | `7faf329e005130d910dc0a21f6b13db30a26ca2bb2aa31762795d11eebed0588` |
 
+## Trusted installation
+
+Use an isolated Linux x86-64-v3 host with AVX2. Check the [host and tool prerequisites](../../../release/README.md#install-from-a-trusted-release-notice) first. The installation includes the development toolchain.
+
+The operator supplied the project owner with `proven-trust-r6.tar` through the authenticated project conversation. The bundle contains the policy, public Sigstore roots, installer, downloader, instructions and checksums for [this signed revision](https://github.com/hculap/Proven/tree/64916fd78fb5caae1594e6f947affdd383a748bf). Its SHA-256 is `c2965108a70089f71e654fca29b279c603c4c72e122b9d5c96949120d833771e`, recorded separately from the [release authorization archive](https://github.com/hculap/Proven/actions/runs/50616100686/artifacts/17362127005).
+
+Start in an empty private directory with the trusted tar. Set `NOTICE_SHA256` from the independent authenticated notice. Stop if that notice or the expected revision is missing.
+
+```bash
+set -euo pipefail
+umask 077
+printf '%s  %s\n' "$NOTICE_SHA256" proven-trust-r6.tar | sha256sum --strict -c -
+tar -xf proven-trust-r6.tar
+TRUST="$PWD/proven-trust-r6"
+(cd "$TRUST" && sha256sum --strict -c SHA256SUMS)
+```
+
+Follow the [installation commands](../../../release/README.md#install-from-a-trusted-release-notice) in the verified bundle. Download without credentials and install offline. The [versioned quickstart](https://github.com/hculap/Proven/blob/64916fd78fb5caae1594e6f947affdd383a748bf/docs/sdk/USER-GUIDE.md#run-hello) covers the loopback request, shutdown, checked build and standalone application. Recheck the trust inputs for each release.
+
 ## Measured intervals
 
 The installation and diagnostic jobs use separate clean environments. The table shows single observations in seconds, rounded from [the raw clocks](timings.json). The first proof is included in project creation through the first correct response. Compiler bootstrap is recorded separately.
