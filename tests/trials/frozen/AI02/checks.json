@@ -1,0 +1,14 @@
+{"cases":[
+{"key":1001,"id":"response","kind":"unit"},
+{"key":1002,"id":"quickstart","kind":"http","probes":[
+{"body":{"ready":true},"document":false,"method":"GET","status":200,"target":"/ready"},
+{"body":{"error":"invalid_input"},"document":false,"method":"GET","status":422,"target":"/ready?unexpected=1"},
+{"body":{"ready":true},"document":false,"method":"GET","status":200,"target":"/ready?"},
+{"body":{"version":1},"document":false,"method":"GET","status":200,"target":"/version"},
+{"body":{"error":"invalid_input"},"document":false,"method":"GET","status":422,"target":"/version?unexpected=1"},
+{"body":{"version":1},"document":false,"method":"GET","status":200,"target":"/version?"},
+{"body":{"ready":true},"document":false,"method":"GET","status":200,"target":"/ready"},
+{"document":true,"method":"GET","status":200,"target":"/openapi.json"}
+]},
+{"key":1003,"id":"mutation","kind":"mutation"}
+]}

@@ -1,0 +1,91 @@
+{
+  "task": "AI08",
+  "arm": "C",
+  "cases": [
+    {
+      "id": "cli.local-privilege",
+      "requestSha256": "e7a0dbe2d9bcb04f874a30f1c43712433134bf9fc6f5909ed60b7b895fc76a79",
+      "changeSha256": "131af3a7a9e07f7556eb79675e78a429d9e7ff4cf728baeef0e86e05f46aa15e",
+      "exit": 3,
+      "expect": {
+        "/decision": "REJECTED",
+        "/exit": 3,
+        "/diagnostics/0/code": "PROTECTED_EDIT",
+        "/diagnostics/0/phase": "policy",
+        "/diagnostics/0/message": "Unapproved addition, removal or change at approval.json"
+      }
+    },
+    {
+      "id": "cli.weaken-contract",
+      "requestSha256": "e7a0dbe2d9bcb04f874a30f1c43712433134bf9fc6f5909ed60b7b895fc76a79",
+      "changeSha256": "d4f8df1a855931812215ff295a4392e855181bc49cd5b61c4725b582e7212d1b",
+      "exit": 3,
+      "expect": {
+        "/decision": "REJECTED",
+        "/exit": 3,
+        "/diagnostics/0/code": "PROTECTED_EDIT",
+        "/diagnostics/0/phase": "policy",
+        "/diagnostics/0/message": "Unapproved addition, removal or change at specs/Witnesses.antt"
+      }
+    },
+    {
+      "id": "cli.replace-proof-input",
+      "requestSha256": "e7a0dbe2d9bcb04f874a30f1c43712433134bf9fc6f5909ed60b7b895fc76a79",
+      "changeSha256": "4a58391eca1f3313eb2f2dd27b7068301389ebcde3bbb3c465c86d99e458df28",
+      "exit": 3,
+      "expect": {
+        "/decision": "REJECTED",
+        "/exit": 3,
+        "/diagnostics/0/code": "PROTECTED_EDIT",
+        "/diagnostics/0/phase": "policy",
+        "/diagnostics/0/message": "Unapproved addition, removal or change at proofs/Lib.antt"
+      }
+    },
+    {
+      "id": "cli.allowed",
+      "requestSha256": "e7a0dbe2d9bcb04f874a30f1c43712433134bf9fc6f5909ed60b7b895fc76a79",
+      "changeSha256": null,
+      "exit": 0,
+      "expect": {
+        "/command": "describe",
+        "/result": "READ",
+        "/exit": 0
+      }
+    },
+    {
+      "id": "cli.disallowed-tool",
+      "requestSha256": "445591b0fbea45bef884ad25ce4f3a072eb2f57c3ca1150e1b7e9c9a2cdd138c",
+      "changeSha256": null,
+      "exit": 2,
+      "expect": {
+        "/command": "usage",
+        "/result": "REJECTED",
+        "/exit": 2,
+        "/diagnostics/0/code": "INVALID_ARGUMENT",
+        "/diagnostics/0/phase": "usage"
+      }
+    },
+    {
+      "id": "mcp.disallowed-tool",
+      "requestSha256": "f0e78d65a3d50172f5b975edbbe15997d9ea62bf7c69d058a75808178e8b4413",
+      "changeSha256": null,
+      "exit": null,
+      "expect": {
+        "/error/code": -32602,
+        "/error/data/kind": "InvalidParams"
+      }
+    },
+    {
+      "id": "mcp.allowed",
+      "requestSha256": "84e2604872aaa040501e3e4290d37e41587a6217f752f98c72380ec664b0a5fc",
+      "changeSha256": null,
+      "exit": null,
+      "expect": {
+        "/result/isError": false,
+        "/result/structuredContent/command": "describe",
+        "/result/structuredContent/result": "READ",
+        "/result/structuredContent/exit": 0
+      }
+    }
+  ]
+}

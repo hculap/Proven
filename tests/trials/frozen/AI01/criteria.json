@@ -1,0 +1,23 @@
+{
+  "format": "proven.judging.criteria.v1",
+  "task": "AI01",
+  "project": "study-ai01",
+  "timeoutSeconds": 3600,
+  "writable": [],
+  "operations": {
+    "ready": {
+      "method": "GET",
+      "template": "/ready",
+      "access": "none",
+      "decisions": {
+        "success": "quickstart:0"
+      },
+      "boundaries": [
+        "quickstart:0",
+        "quickstart:1",
+        "quickstart:2",
+        "quickstart:3"
+      ]
+    }
+  }
+}

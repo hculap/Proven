@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "id": "M-UNCHANGED",
+      "kind": "UNCHANGED"
+    },
+    {
+      "id": "M-SYNTAX",
+      "kind": "SYNTAX",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "            let t = dispatch(s, Command::Call_spend(c));",
+        "after": "        return ; ]",
+        "operationId": "spend",
+        "propertyId": "UseCredit",
+        "column": 18,
+        "message": "expected an expression"
+      }
+    },
+    {
+      "id": "M-DEADLINE",
+      "kind": "INFRASTRUCTURE"
+    }
+  ]
+}

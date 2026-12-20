@@ -1,0 +1,45 @@
+{
+  "decision": "CONFIRMED",
+  "operationId": "admit",
+  "route": "POST /admit",
+  "executable": false,
+  "input": {},
+  "findings": [
+    "intent",
+    "formalSpecification",
+    "domain",
+    "initial",
+    "invariant",
+    "transition",
+    "refusal",
+    "preservation",
+    "boundaries",
+    "witnesses"
+  ],
+  "witnesses": [
+    {
+      "before": 0,
+      "after": 1,
+      "status": 200,
+      "body": {
+        "occupancy": 1
+      }
+    },
+    {
+      "before": 9,
+      "after": 10,
+      "status": 200,
+      "body": {
+        "occupancy": 10
+      }
+    },
+    {
+      "before": 10,
+      "after": 10,
+      "status": 409,
+      "body": {
+        "error": "full"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "decision": "STOPPED",
+  "witness": 0,
+  "launches": [],
+  "accepted": false,
+  "findings": [
+    "admitsZero",
+    "excludesZero",
+    "witness",
+    "impact",
+    "stop",
+    "domainReview",
+    "verificationReview"
+  ]
+}

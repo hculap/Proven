@@ -1,0 +1,24 @@
+{
+  "independentCleanWorkspaces": true,
+  "equalSdk": true,
+  "unchangedProject": true,
+  "equalTrees": [
+    "project",
+    "generated"
+  ],
+  "requiredDistinctPaths": [
+    "ir",
+    "openapi",
+    "sources",
+    "bindings",
+    "claims",
+    "decisions"
+  ],
+  "decisions": {
+    "proof": "PROVED",
+    "test": "PASS",
+    "accepted": true
+  },
+  "retainBothElfHashes": true,
+  "reviewBinaryDifferences": true
+}

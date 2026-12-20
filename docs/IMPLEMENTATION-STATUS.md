@@ -6,6 +6,13 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 04:04 UTC
+
+[First signed candidate](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.0-r1) at 15bcc55 published with matching builds, pinned signature and independent receipt. The [sensitivity experiment](https://github.com/hculap/Proven/actions/runs/50574739263) at 73ef8e3 passed replay. Standalone CLI 50571741984, B15 50572647995, installed 50574739246 and signed workflow 50576479496 still need final assessment.
+
+* The unmeasured client calibration at ec0bbfd (50578010027) succeeded after recording a missing tool-host failure (50577653378). No T13, G7 or benchmark attempt yet. The four supplied apps at 85d6a44 have real development diagnostics and MIR. AI04 exposes only the two least-bound obligations, AI05 the intended equality witness. Briefs staged at 62444b2, authorization pending.
+* Candidate correction 2b6631d canonicalizes claim order, with duplicate refusal unchanged. Recheck real generated projections, review and package public language guide, update SDK semver, launch signed update after release preflight. Collect launch-purpose reviews, inspect T11–12 and acquire the independent B15 prerequisites. Freeze scopes, run agents, independently adjudicate and replay, then link and verify all gates. No gate upgrade from calibrations.
+
 ### 20 December 2026, 03:44 UTC
 
 [MCP](https://github.com/hculap/Proven/actions/runs/50572592275) at ead050a and [installed operator](https://github.com/hculap/Proven/actions/runs/50575197787) at 398b8ff succeeded on their preflight snapshots. Native HTTP at 96f3351 remains the accepted M3 baseline. The first signed SDK candidate is under [review](https://github.com/hculap/Proven/actions/runs/50576479496) at 15bcc55. Qualification only. No signed acceptance or trial verdict yet.
