@@ -1,0 +1,281 @@
+//! Syntax always outranks a general profile violation. Keep scanning after
+//! an inadmissible value, with an explicit stack instead of input recursion.
+use super::Value;
+
+struct Reader<'a> {
+    raw: &'a [u8],
+    at: usize,
+    flat: bool,
+    violation: bool,
+}
+
+struct Container {
+    object: bool,
+    key: String,
+    fields: Vec<(String, Value)>,
+    elements: Vec<Value>,
+}
+
+impl Container {
+    fn new(object: bool) -> Container {
+        Container { object, key: String::new(), fields: Vec::new(), elements: Vec::new() }
+    }
+
+    fn end(&self) -> u8 {
+        if self.object { b'}' } else { b']' }
+    }
+
+    fn add(&mut self, value: Value) -> bool {
+        if self.object {
+            for (key, _) in &self.fields {
+                if key.as_str() == self.key.as_str() {
+                    return false;
+                }
+            }
+            self.fields.push((std::mem::take(&mut self.key), value));
+        } else {
+            if self.elements.len() >= 64 {
+                return false;
+            }
+            self.elements.push(value);
+        }
+        true
+    }
+
+    fn finish(self) -> Value {
+        if self.object { Value::Object(self.fields) } else { Value::Array(self.elements) }
+    }
+}
+
+pub(super) fn read(raw: &[u8], flat: bool) -> Option<(Value, bool)> {
+    let mut reader = Reader { raw, at: 0, flat, violation: false };
+    let value = reader.document()?;
+    reader.space();
+    if reader.at != raw.len() {
+        return None;
+    }
+    Some((value, reader.violation))
+}
+
+impl<'a> Reader<'a> {
+    fn peek(&self) -> Option<u8> {
+        self.raw.get(self.at).copied()
+    }
+
+    fn byte(&mut self) -> Option<u8> {
+        let b = self.peek()?;
+        self.at += 1;
+        Some(b)
+    }
+
+    fn eat(&mut self, b: u8) -> bool {
+        if self.peek() == Some(b) {
+            self.at += 1;
+            return true;
+        }
+        false
+    }
+
+    fn word(&mut self, bytes: &[u8]) -> bool {
+        if self.raw[self.at..].starts_with(bytes) {
+            self.at += bytes.len();
+            return true;
+        }
+        false
+    }
+
+    fn space(&mut self) {
+        while let Some(b) = self.peek() {
+            if b != b' ' && b != b'\r' && b != b'\n' && b != b'\t' {
+                break;
+            }
+            self.at += 1;
+        }
+    }
+
+    fn key(&mut self, parent: &mut Container) -> Option<()> {
+        if parent.object {
+            self.space();
+            parent.key = self.string()?;
+            self.space();
+            if !self.eat(b':') {
+                return None;
+            }
+        }
+        Some(())
+    }
+
+    fn document(&mut self) -> Option<Value> {
+        let mut stack: Vec<Container> = Vec::new();
+        let mut ready = None;
+        loop {
+            self.space();
+            if let Some(value) = ready.take() {
+                let Some(mut parent) = stack.pop() else {
+                    return Some(value);
+                };
+                // On an invalid input keep only the parsing state. This also
+                // bounds destruction depth for excessively nested documents.
+                if !self.violation && !parent.add(value) {
+                    self.violation = true;
+                }
+                if self.eat(parent.end()) {
+                    ready = Some(parent.finish());
+                } else {
+                    if !self.eat(b',') {
+                        return None;
+                    }
+                    self.key(&mut parent)?;
+                    stack.push(parent);
+                }
+                continue;
+            }
+
+            let next = self.peek()?;
+            if next != b'{' && next != b'[' {
+                ready = Some(self.scalar()?);
+                continue;
+            }
+            if self.flat && (next == b'[' || !stack.is_empty()) {
+                return None;
+            }
+            if stack.len() >= 8 {
+                self.violation = true;
+            }
+            self.at += 1;
+            self.space();
+            let mut group = Container::new(next == b'{');
+            if self.eat(group.end()) {
+                ready = Some(group.finish());
+            } else {
+                self.key(&mut group)?;
+                stack.push(group);
+            }
+        }
+    }
+
+    fn scalar(&mut self) -> Option<Value> {
+        if !self.flat {
+            if self.peek() == Some(b'"') {
+                return Some(Value::Text(self.string()?));
+            }
+            if self.word(b"true") {
+                return Some(Value::Boolean(true));
+            }
+            if self.word(b"false") {
+                return Some(Value::Boolean(false));
+            }
+            if self.word(b"null") {
+                self.violation = true;
+                return Some(Value::Absent);
+            }
+        }
+        self.number()
+    }
+
+    fn digits(&mut self) -> Option<()> {
+        let start = self.at;
+        while let Some(b) = self.peek() {
+            if !b.is_ascii_digit() {
+                break;
+            }
+            self.at += 1;
+        }
+        if start == self.at { None } else { Some(()) }
+    }
+
+    fn number(&mut self) -> Option<Value> {
+        let start = self.at;
+        self.eat(b'-');
+        if !self.eat(b'0') {
+            self.digits()?;
+        }
+        // A second digit after an initial zero is left to the mandatory
+        // delimiter check. Never stop lexing a number on machine overflow.
+        if self.eat(b'.') {
+            self.violation = true;
+            self.digits()?;
+        }
+        if self.eat(b'e') || self.eat(b'E') {
+            self.violation = true;
+            if !self.eat(b'+') {
+                self.eat(b'-');
+            }
+            self.digits()?;
+        }
+        let token = std::str::from_utf8(&self.raw[start..self.at]).ok()?;
+        Some(Value::Number(token.to_string()))
+    }
+
+    fn string(&mut self) -> Option<String> {
+        if !self.eat(b'"') {
+            return None;
+        }
+        let mut text = Vec::new();
+        loop {
+            let b = self.byte()?;
+            if b == b'"' {
+                break;
+            }
+            if b < 0x20 {
+                return None;
+            }
+            if b == b'\\' {
+                if self.flat {
+                    return None;
+                }
+                self.escape(&mut text)?;
+            } else {
+                text.push(b);
+            }
+        }
+        if !self.flat && text.len() > 256 {
+            self.violation = true;
+        }
+        String::from_utf8(text).ok()
+    }
+
+    fn escape(&mut self, text: &mut Vec<u8>) -> Option<()> {
+        let b = self.byte()?;
+        match b {
+            b'"' | b'/' | b'\\' => text.push(b),
+            b'b' => text.push(8),
+            b'f' => text.push(12),
+            b'n' => text.push(b'\n'),
+            b'r' => text.push(b'\r'),
+            b't' => text.push(b'\t'),
+            b'u' => {
+                let ch = self.unicode()?;
+                let mut encoded = [0u8; 4];
+                text.extend_from_slice(ch.encode_utf8(&mut encoded).as_bytes());
+            }
+            _ => return None,
+        }
+        Some(())
+    }
+
+    fn hex4(&mut self) -> Option<u32> {
+        let mut value = 0u32;
+        for _ in 0..4 {
+            value = value * 16 + (self.byte()? as char).to_digit(16)?;
+        }
+        Some(value)
+    }
+
+    fn unicode(&mut self) -> Option<char> {
+        let mut code = self.hex4()?;
+        if code >= 0xd800 && code <= 0xdbff && self.word(b"\\u") {
+            let low = self.hex4()?;
+            if low >= 0xdc00 && low <= 0xdfff {
+                code = 0x10000 + (code - 0xd800) * 1024 + (low - 0xdc00);
+            }
+        }
+        if let Some(ch) = std::char::from_u32(code) {
+            return Some(ch);
+        }
+        // An unpaired surrogate escape has JSON syntax but no scalar value.
+        // The placeholder is discarded because the entire input must fail.
+        self.violation = true;
+        Some('?')
+    }
+}

@@ -1,0 +1,6 @@
+from RattleGenerated.Prelude use None, Option, Some, cond, leb, ℕ, ◌+◌
+
+-- A complete header includes its final blank line. The two limits apply
+-- independently, even when the sum fits the receive buffer.
+abbrev pub extent : ℕ → ℕ → Option ℕ
+extent head body = cond (leb head 8192) (cond (leb body 1024) (Some (head + body)) None) None

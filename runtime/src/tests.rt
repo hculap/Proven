@@ -1,0 +1,253 @@
+//! These tests exercise the pure production boundary. Real socket timing,
+//! process lifetime and call counts belong to the separate wire runs.
+#![dialect(Rust)]
+
+use crate::core::{Frame, ok};
+use crate::http::framing::{Decoder, encode};
+use crate::{frame_extent, json, router, schema};
+
+fn decode(raw: &[u8]) -> Frame {
+    Decoder::new().inspect(raw).unwrap()
+}
+
+fn rejected(raw: &[u8], status: u16) {
+    let frame = decode(raw);
+    let response = router::select(&frame, &[]).err().unwrap();
+    assert_eq!(response.status, status);
+}
+
+fn bad_json(raw: &[u8], flat: bool, status: u16) {
+    let response = json::parse(raw, flat).err().unwrap();
+    assert_eq!(response.status, status);
+}
+
+#[test]
+fn separate_limits_and_arithmetic() {
+    assert_eq!(frame_extent(8192, 1024), Some(9216));
+    assert_eq!(frame_extent(8193, 0), None);
+    assert_eq!(frame_extent(0, 1025), None);
+    assert_eq!(frame_extent(usize::MAX, usize::MAX), None);
+}
+
+#[test]
+fn every_fragment_and_extra_frame() {
+    let raw = b"POST /x HTTP/1.1\r\nHost: x\r\nContent-Length: 7\r\nContent-Type: application/json\r\n\r\n{\"n\":1}";
+    for i in 0..raw.len() {
+        let mut reader = Decoder::new();
+        assert!(reader.inspect(&raw[..i]).is_none());
+        let frame = reader.inspect(raw).unwrap();
+        assert_eq!(frame.body.as_slice(), b"{\"n\":1}");
+    }
+    let mut pipelined = raw.to_vec();
+    pipelined.extend_from_slice(b"GET / HTTP/1.1\r\nHost: y\r\n\r\n");
+    let frame = decode(&pipelined);
+    assert_eq!(frame.method.as_str(), "POST");
+    assert_eq!(frame.body.as_slice(), b"{\"n\":1}");
+}
+
+#[test]
+fn simultaneous_wire_limits() {
+    let mut raw = b"POST /x HTTP/1.1\r\nhOsT: h\r\ncontent-length: \t001024 \t\r\nContent-Type: APPLICATION/JSON; charset=UTF-8\r\nX: ".to_vec();
+    raw.resize(8188, b'a');
+    let mut oversized = raw.clone();
+    oversized.extend_from_slice(b"a\r\n\r\n");
+    rejected(&oversized, 431);
+    raw.extend_from_slice(b"\r\n\r\n{}");
+    raw.resize(9216, b' ');
+    let mut reader = Decoder::new();
+    for i in 0..raw.len() {
+        assert!(reader.inspect(&raw[..i]).is_none());
+    }
+    let frame = reader.inspect(&raw).unwrap();
+    assert_eq!(frame.body.len(), 1024);
+    let fields = router::inputs(&frame, "/x", true).ok().unwrap();
+    assert!(fields.body.closed(&[]));
+}
+
+#[test]
+fn framing_rejection_precedes_routing() {
+    rejected(b"GET / HTTP/1.1\r\n\r\n", 400);
+    rejected(b"GET / HTTP/1.1\r\nHost: \t\r\n\r\n", 400);
+    rejected(b"GET / HTTP/1.1\r\nHost: x\r\nhOst: y\r\n\r\n", 400);
+    rejected(b"GET / HTTP/1.1\nHost: x\n\n", 400);
+    rejected(b"GET / HTTP/1.1\r\nHost: x\r\n Fold: y\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\nContent-length: 2\r\n\r\n{}", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Type: a\r\nContent-type: a\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nExpect: a\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: a\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: +1\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 999999999999999999999x\r\n\r\n", 400);
+    rejected(b"GET / HTTP/1.1\r\nHost: x\r\nContent-Length: 1025\r\n\r\n", 400);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\n\r\n", 411);
+    rejected(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 999999999999999999999\r\n\r\n", 413);
+}
+
+#[test]
+fn selection_captures_and_allow() {
+    let routes = [("GET", "/"), ("POST", "/x/{key}"), ("GET", "/x/{key}")];
+    let frame = decode(b"GET /x/8?n=3 HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert_eq!(router::select(&frame, &routes).ok(), Some(2));
+    let input = router::inputs(&frame, "/x/{key}", true).ok().unwrap();
+    assert!(input.body.is_absent());
+    assert_eq!(schema::field_u32(&input.path, "key"), Some(Some(8)));
+    assert_eq!(schema::field_u32(&input.query, "n"), Some(Some(3)));
+    let head = decode(b"HEAD /x/8 HTTP/1.1\r\nHost: x\r\n\r\n");
+    let reply = router::select(&head, &routes).err().unwrap();
+    assert_eq!(reply.status, 405);
+    let wire = String::from_utf8(encode(true, &reply, false)).ok().unwrap();
+    assert!(wire.contains("Allow: GET, POST\r\n"));
+    assert!(!wire.contains("Content-Length"));
+    assert!(wire.ends_with("\r\n\r\n"));
+    let empty = decode(b"GET /x/ HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert_eq!(router::select(&empty, &routes).err().unwrap().status, 404);
+    let root = decode(b"GET /? HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert_eq!(router::select(&root, &routes).ok(), Some(0));
+    assert!(router::inputs(&root, "/", true).ok().unwrap().query.closed(&[]));
+}
+
+#[test]
+fn media_and_field_errors_keep_selected_route() {
+    let table = [("POST", "/x"), ("GET", "/x/{key}")];
+    let frame = decode(b"POST /x HTTP/1.1\r\nHost: x\r\nContent-Length: 1\r\n\r\n!");
+    assert_eq!(router::select(&frame, &table).ok(), Some(0));
+    assert_eq!(router::inputs(&frame, "/x", true).err().unwrap().status, 415);
+    let frame = decode(b"GET /x/%31 HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert_eq!(router::select(&frame, &table).ok(), Some(1));
+    assert_eq!(router::inputs(&frame, "/x/{key}", true).err().unwrap().status, 422);
+    rejected(b"GET /%78 HTTP/1.1\r\nHost: x\r\n\r\n", 422);
+    let frame = decode(b"GET /x/2?n=1&n=2 HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert!(router::inputs(&frame, "/x/{key}", true).is_err());
+    let frame = decode(b"GET /x/02?n=+2 HTTP/1.1\r\nHost: x\r\n\r\n");
+    let input = router::inputs(&frame, "/x/{key}", true).ok().unwrap();
+    assert_eq!(schema::field_u32(&input.path, "key"), Some(None));
+    assert_eq!(schema::field_u32(&input.query, "n"), Some(None));
+}
+
+#[test]
+fn escapes_and_conflicting_headers_in_both_profiles() {
+    let routes = [("POST", "/x/{key}"), ("GET", "/x")];
+    let literal = decode(b"GET /%78 HTTP/1.1\r\nHost: x\r\n\r\n");
+    let path = decode(b"POST /x/%31 HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\nContent-Type: application/json\r\n\r\n{}");
+    let query = decode(b"GET /x?n=%31 HTTP/1.1\r\nHost: x\r\n\r\n");
+    assert_eq!(router::select(&literal, &routes).err().unwrap().status, 422);
+    assert_eq!(router::select(&path, &routes).ok(), Some(0));
+    assert_eq!(router::select(&query, &routes).ok(), Some(1));
+    for flat in [false, true] {
+        assert_eq!(router::inputs(&path, "/x/{key}", flat).err().unwrap().status, 422);
+        assert_eq!(router::inputs(&query, "/x", flat).err().unwrap().status, 422);
+    }
+    // Missing length, excessive declared length and media checks all lose
+    // to malformed framing. A genuine header overflow takes priority.
+    rejected(b"POST /x HTTP/1.1\r\nHost: x\r\nContent-Type: a\r\nContent-Type: a\r\n\r\n", 400);
+    rejected(b"POST /x HTTP/1.1\r\nHost: x\r\nContent-Length: 1025\r\nExpect: a\r\n\r\n", 400);
+    rejected(b"GET /x HTTP/1.1\r\nHost: x\r\nContent-Length: 1025\r\n\r\n", 400);
+    let mut huge = b"POST /x HTTP/1.1\r\nHost: x\r\nHost: y\r\nX: ".to_vec();
+    huge.resize(8192, b'x');
+    huge.extend_from_slice(b"\r\n\r\n");
+    rejected(&huge, 431);
+}
+
+#[test]
+fn flat_shape_and_numeric_candidates() {
+    let value = json::parse(b" { \"b\" : -1, \"a\" : 4294967295, \"c\" : 999999999999999999999 } ", true).ok().unwrap();
+    assert!(value.closed(&["a", "b", "c", "d"]));
+    assert!(!value.closed(&["a", "b"]));
+    assert_eq!(schema::field_u32(&value, "a"), Some(Some(u32::MAX)));
+    assert_eq!(schema::field_u32(&value, "b"), Some(None));
+    assert_eq!(schema::field_u32(&value, "c"), Some(None));
+    assert_eq!(schema::field_u32(&value, "d"), None);
+    bad_json(b"{\"a\":1,\"a\":2}", true, 400);
+    bad_json(b"{\"\\u0061\":2}", true, 400);
+    bad_json(b"{\"a\":999999999999999999999}x", true, 400);
+    bad_json(b"{\"a\":true}", true, 400);
+    bad_json(b"{\"a\":\"2\"}", true, 400);
+    bad_json(b"{\"a\":{}}", true, 400);
+    bad_json(b"{\"a\":1e2}", true, 400);
+    bad_json(b"{\"a\":01}", true, 400);
+    bad_json(b"{\"a\":null}", true, 400);
+    bad_json(b"[]", true, 400);
+    bad_json(b"", true, 400);
+}
+
+#[test]
+fn general_numbers_are_exact_and_typed() {
+    let raw = b"[-2147483648,2147483648,-9223372036854775808,9223372036854775808,18446744073709551615,18446744073709551616,-0,true,\"7\"]";
+    let value = json::parse(raw, false).ok().unwrap();
+    let list = value.items().unwrap();
+    assert_eq!(schema::as_i32(&list[0]), Some(i32::MIN));
+    assert_eq!(schema::as_i32(&list[1]), None);
+    assert_eq!(schema::as_u32(&list[1]), Some(2147483648));
+    assert_eq!(schema::as_i64(&list[2]), Some(i64::MIN));
+    assert_eq!(schema::as_i64(&list[3]), None);
+    assert_eq!(schema::as_u64(&list[4]), Some(u64::MAX));
+    assert_eq!(schema::as_u64(&list[5]), None);
+    assert_eq!(schema::as_i64(&list[6]), Some(0));
+    assert_eq!(schema::as_bool(&list[7]), Some(true));
+    assert!(schema::as_bool(&list[6]).is_none());
+    assert!(schema::as_u32(&list[8]).is_none());
+}
+
+#[test]
+fn general_syntax_precedes_profile_checks() {
+    bad_json(b"{\"a\":null}", false, 422);
+    bad_json(b"{\"a\":null}!", false, 400);
+    bad_json(b"{\"a\":1,\"\\u0061\":2}", false, 422);
+    bad_json(b"{\"n\":3.0}", false, 422);
+    bad_json(b"[1e+1]", false, 422);
+    bad_json(b"[01]", false, 400);
+    bad_json(b"[+1]", false, 400);
+    bad_json(b"[1e+]", false, 400);
+    bad_json(b"[1,]", false, 400);
+    bad_json(b"\"\\ud800\"", false, 422);
+    bad_json(b"\"\\udc00\"", false, 422);
+    bad_json(b"\"\\uD800\\u00xx\"", false, 400);
+    bad_json(b"\"\xed\xa0\x80\"", false, 400);
+    bad_json(b"\"\n\"", false, 400);
+}
+
+#[test]
+fn general_utf8_and_escaping() {
+    let raw = b"{\"nested\":{\"\\u0061\":[\"\\uD834\\uDD1E\\u0000\\b\\f\\n\\r\\t\\\"\\\\\\/\"]}}";
+    let root = json::parse(raw, false).ok().unwrap();
+    let inner = root.field("nested").unwrap();
+    assert!(inner.field("absent").is_none());
+    let item = &inner.field("a").unwrap().items().unwrap()[0];
+    let text = schema::as_string(item).unwrap();
+    assert_eq!(text.as_str(), "\u{1D11E}\0\x08\x0c\n\r\t\"\\/");
+    let quoted = json::quote(text.as_str());
+    let again = json::parse(quoted.as_bytes(), false).ok().unwrap();
+    assert_eq!(schema::as_string(&again).unwrap(), text);
+    let reply = ok(json::quote("\u{e9}"));
+    let wire = String::from_utf8(encode(false, &reply, false)).ok().unwrap();
+    assert!(wire.contains("Content-Length: 4\r\n\r\n"));
+    assert!(wire.ends_with("\"\u{e9}\""));
+}
+
+#[test]
+fn general_limits_and_nonrecursive_rejection() {
+    let mut text = vec![b'"'];
+    for _ in 0..128 {
+        text.extend_from_slice(b"\xc3\xa9");
+    }
+    text.push(b'"');
+    assert!(json::parse(&text, false).is_ok());
+    text.pop();
+    text.extend_from_slice(b"x\"");
+    bad_json(&text, false, 422);
+    let mut list = b"[0".to_vec();
+    for _ in 1..64 {
+        list.extend_from_slice(b",1");
+    }
+    list.push(b']');
+    assert!(json::parse(&list, false).is_ok());
+    list.pop();
+    list.extend_from_slice(b",2]");
+    bad_json(&list, false, 422);
+    assert!(json::parse(b"[[[[[[[[]]]]]]]]", false).is_ok());
+    bad_json(b"[[[[[[[[[]]]]]]]]]", false, 422);
+    let mut deep = vec![b'['; 512];
+    deep.resize(1024, b']');
+    bad_json(&deep, false, 422);
+    deep.pop();
+    bad_json(&deep, false, 400);
+}

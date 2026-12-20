@@ -1,0 +1,54 @@
+//! Owned wire data. No socket or state reference crosses this interface.
+#![dialect(Rust)]
+
+use crate::json;
+
+pub struct Frame {
+    pub method: String,
+    pub segments: Vec<String>,
+    pub(crate) query: String,
+    pub(crate) media: bool,
+    pub(crate) body: Vec<u8>,
+    pub(crate) failure: u16,
+}
+
+impl Frame {
+    pub(crate) fn rejected(status: u16, head: bool) -> Frame {
+        Frame {
+            method: if head { "HEAD".to_string() } else { String::new() },
+            segments: Vec::new(),
+            query: String::new(),
+            media: false,
+            body: Vec::new(),
+            failure: status,
+        }
+    }
+}
+
+pub struct Response {
+    pub status: u16,
+    pub body: String,
+    pub(crate) allow: &'static str,
+}
+
+pub fn ok(body: String) -> Response {
+    Response { status: 200, body, allow: "" }
+}
+
+pub fn error(status: u16, code: &str) -> Response {
+    let body = format!("{{\"error\":{}}}", json::quote(code));
+    Response { status, body, allow: "" }
+}
+
+pub fn invalid() -> Response {
+    error(422, "invalid_input")
+}
+
+pub(crate) fn framing_error(status: u16) -> Response {
+    match status {
+        411 => error(411, "length_required"),
+        413 => error(413, "body_too_large"),
+        431 => error(431, "headers_too_large"),
+        _ => error(400, "bad_request"),
+    }
+}

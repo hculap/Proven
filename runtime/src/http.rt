@@ -1,0 +1,168 @@
+//! The only module that owns sockets or reads a clock. The caller drops
+//! each accepted stream before accepting the next one.
+#![dialect(Rust)]
+
+pub(crate) mod framing;
+
+use crate::BUFFER_SIZE;
+use crate::core::{Frame, Response};
+use std::io::{self, ErrorKind, Read, Write};
+use std::net::{Ipv4Addr, Shutdown, TcpListener, TcpStream};
+use std::os::{fd::AsRawFd, linux};
+use std::time::{Duration, Instant};
+
+#[unconfined]
+pub fn listen() -> io::Result<TcpListener> {
+    let mut args = std::env::args();
+    args.next_bytes();
+    let port = port_number(args.next_bytes(), args.next_bytes());
+    if port.is_none() || args.next_bytes().is_some() {
+        return Err(io::Error::from(ErrorKind::InvalidInput));
+    }
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port.unwrap()))?;
+    let mut out = io::stdout();
+    writeln!(out, "{}", listener.local_addr()?)?;
+    out.flush()?;
+    Ok(listener)
+}
+
+fn port_number(first: Option<&[u8]>, second: Option<&[u8]>) -> Option<u16> {
+    let Some(arg) = first else {
+        return Some(8080);
+    };
+    let digits = if arg == b"--port" {
+        second?
+    } else {
+        if second.is_some() {
+            return None;
+        }
+        arg
+    };
+    for &b in digits {
+        if !b.is_ascii_digit() {
+            return None;
+        }
+    }
+    std::str::from_utf8(digits).ok()?.parse::<u16>().ok()
+}
+
+#[unconfined]
+fn remaining(start: Instant) -> io::Result<Duration> {
+    let elapsed = Instant::try_now()?.duration_since(start);
+    Ok(Duration::from_secs(5).saturating_sub(elapsed))
+}
+
+fn retry(kind: ErrorKind) -> bool {
+    kind == ErrorKind::Interrupted || kind == ErrorKind::WouldBlock || kind == ErrorKind::TimedOut
+}
+
+#[unconfined]
+pub fn receive(client: &mut TcpStream) -> Option<Frame> {
+    let start = Instant::try_now().ok()?;
+    let mut bytes = vec![0u8; BUFFER_SIZE];
+    let mut used = 0usize;
+    let mut decoder = framing::Decoder::new();
+    while used < bytes.len() {
+        let left = remaining(start).ok()?;
+        if left.is_zero() {
+            return None;
+        }
+        client.set_read_timeout(Some(left)).ok()?;
+        match client.read(&mut bytes[used..]) {
+            Ok(0) => return None,
+            Ok(n) => {
+                // A kernel timeout can round up. A last byte received too
+                // late must never create a command.
+                if remaining(start).ok()?.is_zero() {
+                    return None;
+                }
+                used += n;
+                if let Some(frame) = decoder.inspect(&bytes[..used]) {
+                    return Some(frame);
+                }
+            }
+            Err(e) => {
+                if !retry(e.kind()) {
+                    return None;
+                }
+            }
+        }
+    }
+    None
+}
+
+#[unconfined]
+pub fn send(client: &mut TcpStream, frame: &Frame, response: &Response, pressure: bool) {
+    let Ok(start) = Instant::try_now() else {
+        return;
+    };
+    let diagnostic = pressure && frame.method.as_str() == "POST" && response.status == 200;
+    if diagnostic && !restrict_queue(client) {
+        return;
+    }
+    let bytes = framing::encode(frame.method.as_str() == "HEAD", response, diagnostic);
+    if let Ok(Some((sent, short))) = write_until(client, &bytes, start) {
+        if diagnostic {
+            let _ = writeln!(io::stderr(), "PROVEN_PRESSURE {} {} {} timeout", sent, bytes.len(), short);
+        }
+    }
+    // A client may have pipelined more than fits the input buffer. End the
+    // write side explicitly before dropping a socket with unread data.
+    let _ = client.shutdown(Shutdown::Write);
+}
+
+// Both the production response and the pressure fixture take this path.
+// Only an actual deadline returns counts; disconnects are separate errors.
+#[unconfined]
+fn write_until(
+    client: &mut TcpStream,
+    bytes: &[u8],
+    start: Instant,
+) -> io::Result<Option<(usize, usize)>> {
+    let mut sent = 0usize;
+    let mut short = 0usize;
+    while sent < bytes.len() {
+        let left = remaining(start)?;
+        if left.is_zero() {
+            return Ok(Some((sent, short)));
+        }
+        client.set_write_timeout(Some(left))?;
+        let rest = &bytes[sent..];
+        match client.write(rest) {
+            Ok(0) => return Err(io::Error::from(ErrorKind::WriteZero)),
+            Ok(n) => {
+                if n < rest.len() {
+                    short += 1;
+                }
+                sent += n;
+            }
+            Err(e) => {
+                if !retry(e.kind()) {
+                    return Err(e);
+                }
+            }
+        }
+    }
+    Ok(None)
+}
+
+#[unconfined]
+fn restrict_queue(client: &TcpStream) -> bool {
+    let fd = client.as_raw_fd();
+    if fd < 0 {
+        return false;
+    }
+    // Linux x86-64 SOL_SOCKET / SO_SNDBUF, through the pinned std wrapper.
+    linux::setsockopt_sndbuf(fd as u32, 1, 7, Some(&4096u32.to_le_bytes()), 4) == 0
+}
+
+#[test]
+fn command_line_accepts_only_a_port() {
+    assert_eq!(port_number(None, None), Some(8080));
+    assert_eq!(port_number(Some(b"0"), None), Some(0));
+    assert_eq!(port_number(Some(b"--port"), Some(b"65535")), Some(65535));
+    assert!(port_number(Some(b"65536"), None).is_none());
+    assert!(port_number(Some(b"+1"), None).is_none());
+    assert!(port_number(Some(b"--port"), None).is_none());
+    assert!(port_number(Some(b"8080"), Some(b"0")).is_none());
+}

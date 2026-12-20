@@ -1,0 +1,71 @@
+//! Lossless primitive conversion. Application constraints and required
+//! fields are checked by the generated typed validator.
+#![dialect(Rust)]
+
+use crate::json::Value;
+
+// A JSON string is never a number. Only raw URI components and JSON
+// integer tokens may reach the pinned standard library radix parser.
+fn integer(value: &Value, signed: bool) -> Option<&str> {
+    let raw = match value {
+        Value::Number(s) => s.as_str(),
+        Value::Bare(s) => s.as_str(),
+        _ => return None,
+    };
+    let digits = if signed { raw.strip_prefix('-').unwrap_or(raw) } else { raw };
+    if digits.is_empty() || (digits.len() > 1 && digits.starts_with('0')) {
+        return None;
+    }
+    for &b in digits.as_bytes() {
+        if !b.is_ascii_digit() {
+            return None;
+        }
+    }
+    Some(raw)
+}
+
+pub fn as_u32(value: &Value) -> Option<u32> {
+    u32::from_str_radix(integer(value, false)?, 10).ok()
+}
+
+pub fn as_u64(value: &Value) -> Option<u64> {
+    u64::from_str_radix(integer(value, false)?, 10).ok()
+}
+
+pub fn as_i32(value: &Value) -> Option<i32> {
+    i32::from_str_radix(integer(value, true)?, 10).ok()
+}
+
+pub fn as_i64(value: &Value) -> Option<i64> {
+    i64::from_str_radix(integer(value, true)?, 10).ok()
+}
+
+pub fn as_bool(value: &Value) -> Option<bool> {
+    match value {
+        Value::Boolean(flag) => Some(*flag),
+        Value::Bare(raw) => match raw.as_str() {
+            "true" => Some(true),
+            "false" => Some(false),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+pub fn as_string(value: &Value) -> Option<String> {
+    let text = match value {
+        Value::Text(s) => s.as_str(),
+        Value::Bare(s) => s.as_str(),
+        _ => return None,
+    };
+    if text.len() > 256 {
+        return None;
+    }
+    Some(text.to_string())
+}
+
+// None means missing. Some(None) means present but not a u32. In particular
+// an overflowing literal never becomes zero or any other substitute value.
+pub fn field_u32(record: &Value, name: &str) -> Option<Option<u32>> {
+    Some(as_u32(record.field(name)?))
+}

@@ -1,0 +1,99 @@
+//! Decode one complete JSON document. The flat grammar accepts an ASCII
+//! object of unescaped keys and integer tokens. The general grammar retains
+//! decoded strings, integers, booleans, objects and ordered arrays.
+#![dialect(Rust)]
+
+mod reader;
+
+use crate::core::{Response, error, invalid};
+
+pub enum Value {
+    Absent,
+    Bare(String),
+    Number(String),
+    Text(String),
+    Boolean(bool),
+    Object(Vec<(String, Value)>),
+    Array(Vec<Value>),
+}
+
+impl Value {
+    pub fn is_absent(&self) -> bool {
+        matches!(self, Value::Absent)
+    }
+
+    pub fn field<'a>(&'a self, name: &str) -> Option<&'a Value> {
+        if let Value::Object(fields) = self {
+            for (key, value) in fields {
+                if key.as_str() == name {
+                    return Some(value);
+                }
+            }
+        }
+        None
+    }
+
+    // Membership only. Preserve the difference between a missing field and
+    // a present invalid value for the caller's typed candidate.
+    pub fn closed(&self, names: &[&str]) -> bool {
+        let Value::Object(fields) = self else {
+            return false;
+        };
+        for (key, _) in fields {
+            if !names.contains(&key.as_str()) {
+                return false;
+            }
+        }
+        true
+    }
+
+    pub fn items<'a>(&'a self) -> Option<&'a [Value]> {
+        match self {
+            Value::Array(values) => Some(values.as_slice()),
+            _ => None,
+        }
+    }
+}
+
+pub fn parse(bytes: &[u8], flat: bool) -> Result<Value, Response> {
+    if bytes.len() > crate::BODY_LIMIT {
+        return Err(error(413, "body_too_large"));
+    }
+    let malformed = "invalid_json_profile";
+    if (flat && !bytes.is_ascii()) || std::str::from_utf8(bytes).is_err() {
+        return Err(error(400, malformed));
+    }
+    let Some((value, violation)) = reader::read(bytes, flat) else {
+        return Err(error(400, malformed));
+    };
+    if flat && (violation || !matches!(&value, Value::Object(_))) {
+        return Err(error(400, malformed));
+    }
+    if violation {
+        return Err(invalid());
+    }
+    Ok(value)
+}
+
+pub fn quote(text: &str) -> String {
+    let mut out = String::new();
+    out.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            _ => {
+                if ch < ' ' {
+                    out.push_str(&format!("\\u{:04x}", ch as u32));
+                } else {
+                    out.push(ch);
+                }
+            }
+        }
+    }
+    out.push('"');
+    out
+}

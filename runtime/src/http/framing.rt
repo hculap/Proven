@@ -1,0 +1,224 @@
+//! Incremental framing over one fixed receive buffer. Only complete bodies
+//! become eligible for routing. Never reserve memory from Content-Length.
+use crate::core::{Frame, Response};
+use crate::{BODY_LIMIT, HEADER_LIMIT, frame_extent};
+
+pub(crate) struct Decoder {
+    scanned: usize,
+    extent: usize,
+    pending: Option<Frame>,
+}
+
+impl Decoder {
+    pub(crate) fn new() -> Decoder {
+        Decoder { scanned: 0, extent: 0, pending: None }
+    }
+
+    // The caller supplies the growing prefix of the same buffer, and stops
+    // after the first Some. Bytes beyond the first frame are never parsed.
+    pub(crate) fn inspect(&mut self, bytes: &[u8]) -> Option<Frame> {
+        while self.pending.is_none() {
+            let b = *bytes.get(self.scanned)?;
+            self.scanned += 1;
+            if self.scanned > HEADER_LIMIT {
+                return Some(reject(bytes, 431));
+            }
+            if b != b'\n' {
+                continue;
+            }
+            let prefix = &bytes[..self.scanned];
+            if prefix.ends_with(b"\r\n\r\n") {
+                let (frame, length) = match parse(&prefix[..prefix.len() - 4]) {
+                    Ok(parts) => parts,
+                    Err(status) => return Some(reject(bytes, status)),
+                };
+                let Some(end) = frame_extent(self.scanned, length) else {
+                    return Some(reject(bytes, 413));
+                };
+                self.pending = Some(frame);
+                self.extent = end;
+            } else if prefix.ends_with(b"\n\n") || prefix.ends_with(b"\n\r\n") {
+                return Some(reject(bytes, 400));
+            }
+        }
+        let body = bytes.get(self.scanned..self.extent)?;
+        let mut frame = self.pending.take()?;
+        frame.body.extend_from_slice(body);
+        Some(frame)
+    }
+}
+
+fn reject(raw: &[u8], status: u16) -> Frame {
+    Frame::rejected(status, raw.starts_with(b"HEAD "))
+}
+
+fn parse(raw: &[u8]) -> Result<(Frame, usize), u16> {
+    let text = std::str::from_utf8(raw).map_err(|_| 400u16)?;
+    let mut lines = text.split("\r\n");
+    let line = lines.next().ok_or(400u16)?;
+    let (method, tail) = line.split_once(' ').ok_or(400u16)?;
+    let (target, version) = tail.split_once(' ').ok_or(400u16)?;
+    if !token(method) || !origin_form(target) || version != "HTTP/1.1" {
+        return Err(400);
+    }
+    let mut headers = Headers { host: false, length: None, media: None };
+    for field in lines {
+        headers.add(field)?;
+    }
+    if !headers.host {
+        return Err(400);
+    }
+    let length = headers.length.unwrap_or(0);
+    if method == "GET" && length > 0 {
+        return Err(400);
+    }
+    if method == "POST" && headers.length.is_none() {
+        return Err(411);
+    }
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let mut segments = Vec::new();
+    if path != "/" {
+        for part in path[1..].split('/') {
+            segments.push(part.to_string());
+        }
+    }
+    let frame = Frame {
+        method: method.to_string(),
+        segments,
+        query: query.to_string(),
+        media: headers.media.unwrap_or(false),
+        body: Vec::new(),
+        failure: 0,
+    };
+    Ok((frame, length))
+}
+
+struct Headers {
+    host: bool,
+    length: Option<usize>,
+    media: Option<bool>,
+}
+
+impl Headers {
+    fn add(&mut self, field: &str) -> Result<(), u16> {
+        let (name, raw) = field.split_once(':').ok_or(400u16)?;
+        if !token(name) {
+            return Err(400);
+        }
+        for &b in raw.as_bytes() {
+            if b != b'\t' && b.is_ascii_control() {
+                return Err(400);
+            }
+        }
+        // Only SP and HTAB can remain as whitespace after the control check.
+        let value = raw.trim_ascii();
+        if name.eq_ignore_ascii_case("host") {
+            if self.host || value.is_empty() {
+                return Err(400);
+            }
+            self.host = true;
+        } else if name.eq_ignore_ascii_case("content-length") {
+            if self.length.is_some() {
+                return Err(400);
+            }
+            self.length = Some(content_length(value).ok_or(400u16)?);
+        } else if name.eq_ignore_ascii_case("content-type") {
+            if self.media.is_some() {
+                return Err(400);
+            }
+            self.media = Some(json_media(value));
+        } else if name.eq_ignore_ascii_case("transfer-encoding") || name.eq_ignore_ascii_case("expect") {
+            return Err(400);
+        }
+        Ok(())
+    }
+}
+
+fn token(text: &str) -> bool {
+    for &b in text.as_bytes() {
+        if !b.is_ascii_alphanumeric() && !b"!#$%&'*+-.^_\x60|~".contains(&b) {
+            return false;
+        }
+    }
+    !text.is_empty()
+}
+
+fn origin_form(target: &str) -> bool {
+    for &b in target.as_bytes() {
+        if !b.is_ascii_graphic() || b == b'#' {
+            return false;
+        }
+    }
+    target.starts_with('/')
+}
+
+fn content_length(text: &str) -> Option<usize> {
+    if text.is_empty() {
+        return None;
+    }
+    let mut n = 0usize;
+    for &b in text.as_bytes() {
+        if !b.is_ascii_digit() {
+            return None;
+        }
+        // One oversized prefix is enough for the size decision. Still scan
+        // every remaining byte so malformed framing takes precedence.
+        if n <= BODY_LIMIT {
+            n = n * 10 + (b - b'0') as usize;
+        }
+    }
+    Some(n)
+}
+
+fn json_media(value: &str) -> bool {
+    let Some((kind, parameter)) = value.split_once(';') else {
+        return value.eq_ignore_ascii_case("application/json");
+    };
+    let Some((key, raw)) = parameter.split_once('=') else {
+        return false;
+    };
+    let charset = raw.trim_ascii();
+    kind.trim_ascii().eq_ignore_ascii_case("application/json")
+        && key.trim_ascii().eq_ignore_ascii_case("charset")
+        && (charset.eq_ignore_ascii_case("utf-8") || charset.eq_ignore_ascii_case("\"utf-8\""))
+}
+
+pub(crate) fn encode(head: bool, response: &Response, pressure: bool) -> Vec<u8> {
+    let reason = match response.status {
+        200 => "OK",
+        400 => "Bad Request",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        409 => "Conflict",
+        411 => "Length Required",
+        413 => "Content Too Large",
+        415 => "Unsupported Media Type",
+        422 => "Unprocessable Content",
+        431 => "Request Header Fields Too Large",
+        _ => "Error",
+    };
+    let mut header = format!("HTTP/1.1 {} {}\r\n", response.status, reason);
+    header.push_str("Content-Type: application/json\r\nConnection: close\r\n");
+    if !response.allow.is_empty() {
+        header.push_str("Allow: ");
+        header.push_str(response.allow);
+        header.push_str("\r\n");
+    }
+    if head {
+        header.push_str("\r\n");
+        return header.into_bytes();
+    }
+    let mut length = response.body.len();
+    if pressure {
+        // Legal trailing JSON whitespace creates a real blocked write.
+        length = length.max(1024 * 1024);
+    }
+    header.push_str(&format!("Content-Length: {}\r\n\r\n", length));
+    let mut bytes = header.into_bytes();
+    let total = bytes.len() + length;
+    bytes.extend_from_slice(response.body.as_bytes());
+    if pressure {
+        bytes.resize(total, b' ');
+    }
+    bytes
+}

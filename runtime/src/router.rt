@@ -1,0 +1,124 @@
+//! Match only a declarative, ordered list of (HTTP method, path template).
+//! The position is the generated binding index. There are no callbacks.
+#![dialect(Rust)]
+
+use crate::core::{Frame, Response, error, framing_error, invalid};
+use crate::json::{self, Value};
+
+pub struct Inputs {
+    pub path: Value,
+    pub query: Value,
+    pub body: Value,
+}
+
+pub fn select(frame: &Frame, routes: &[(&str, &str)]) -> Result<usize, Response> {
+    if frame.failure != 0 {
+        return Err(framing_error(frame.failure));
+    }
+    let mut get = false;
+    let mut post = false;
+    for (index, &(method, template)) in routes.iter().enumerate() {
+        if captures(&frame.segments, template).is_none() {
+            continue;
+        }
+        if method == frame.method.as_str() {
+            return Ok(index);
+        }
+        get = get || method == "GET";
+        post = post || method == "POST";
+    }
+    if escaped(&frame.segments) {
+        return Err(invalid());
+    }
+    if !get && !post {
+        return Err(error(404, "route_not_found"));
+    }
+    let mut reply = error(405, "method_not_allowed");
+    reply.allow = if get && post { "GET, POST" } else if get { "GET" } else { "POST" };
+    Err(reply)
+}
+
+// The caller retains the selected index on all errors below. Check the
+// complete POST lexical profile before testing query or field membership.
+pub fn inputs(frame: &Frame, template: &str, flat: bool) -> Result<Inputs, Response> {
+    if frame.failure != 0 {
+        return Err(framing_error(frame.failure));
+    }
+    let body = if frame.method.as_str() == "POST" {
+        if !frame.media {
+            return Err(error(415, "unsupported_media_type"));
+        }
+        json::parse(&frame.body, flat)?
+    } else {
+        Value::Absent
+    };
+    if escaped(&frame.segments) {
+        return Err(invalid());
+    }
+    let Some(path) = captures(&frame.segments, template) else {
+        return Err(invalid());
+    };
+    let Some(query) = parameters(frame.query.as_str()) else {
+        return Err(invalid());
+    };
+    Ok(Inputs { path, query, body })
+}
+
+fn escaped(segments: &[String]) -> bool {
+    for segment in segments {
+        if segment.as_bytes().contains(&b'%') {
+            return true;
+        }
+    }
+    false
+}
+
+fn captures(segments: &[String], template: &str) -> Option<Value> {
+    let mut fields = Vec::new();
+    if template == "/" {
+        if segments.is_empty() {
+            return Some(Value::Object(fields));
+        }
+        return None;
+    }
+    let mut parts = segments.iter();
+    for token in template.strip_prefix('/')?.split('/') {
+        let actual = parts.next()?.as_str();
+        if actual.is_empty() {
+            return None;
+        }
+        if let Some(name) = token.strip_prefix('{') {
+            let key = name.strip_suffix('}')?;
+            fields.push((key.to_string(), Value::Bare(actual.to_string())));
+        } else if token != actual {
+            return None;
+        }
+    }
+    if parts.next().is_some() {
+        return None;
+    }
+    Some(Value::Object(fields))
+}
+
+fn parameters(query: &str) -> Option<Value> {
+    let mut fields: Vec<(String, Value)> = Vec::new();
+    if query.is_empty() {
+        return Some(Value::Object(fields));
+    }
+    if query.as_bytes().contains(&b'%') {
+        return None;
+    }
+    for pair in query.split('&') {
+        let (key, value) = pair.split_once('=')?;
+        if key.is_empty() {
+            return None;
+        }
+        for (previous, _) in &fields {
+            if previous.as_str() == key {
+                return None;
+            }
+        }
+        fields.push((key.to_string(), Value::Bare(value.to_string())));
+    }
+    Some(Value::Object(fields))
+}
