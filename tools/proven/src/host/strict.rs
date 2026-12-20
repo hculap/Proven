@@ -96,6 +96,47 @@ fn authenticated(run: &Run, row: &ResultRow) -> Checks<Map> {
     Ok(files)
 }
 
+// A protected contract test needs both the checked, executed unit suites
+// and the independent reviewer's proof-precondition and omission controls.
+// Preserve the two results, and bind both sets of raw inputs to stage 4.
+fn contract_observations(
+    ctx: &Context,
+    run: &mut Run,
+    case: &testing::Case,
+    elf: &str,
+) -> Checks<()> {
+    let evidence = outside(ctx, run, case, elf)?;
+    let row = run.state.tests.get(&case.id).ok_or_else(|| {
+        deny(
+            "MISSING_UNIT",
+            "The protected profile has no observed Rattle test suites",
+        )
+    })?;
+    let mut logs = authenticated(run, row)?;
+    require(
+        case.kind == "unit" && row.detail["checkedSha256"] == elf,
+        "UNIT_SUBJECT",
+        "The Rattle suites must use the proved program",
+    )?;
+    let supplement = authenticated(run, &evidence)?;
+    let mut merged = row.clone();
+    for (name, pin) in supplement {
+        if let Some(existed) = logs.insert(name.clone(), pin.clone()) {
+            require(existed == pin, "EXTERNAL_DRIFT", &name)?;
+        } else {
+            merged.evidence.push(name);
+        }
+    }
+    merged.passed &= evidence.passed;
+    merged.complete &= evidence.complete;
+    merged.detail["sensitivity"] = json!({
+        "passed": evidence.passed, "complete": evidence.complete,
+        "reason": evidence.reason, "logs": evidence.evidence
+    });
+    run.state.tests.insert(case.id.clone(), merged);
+    Ok(())
+}
+
 pub fn assess(driver: &Driver<'_>, run: &mut Run, checked: &Checked) -> Checks<()> {
     let ctx = driver.ctx;
     let parent = &checked.bound;
@@ -103,7 +144,11 @@ pub fn assess(driver: &Driver<'_>, run: &mut Run, checked: &Checked) -> Checks<(
     let cases = testing::roster(ctx)?;
     let mut errors = Vec::new();
     for case in &cases {
-        if case.kind == "outside" {
+        if ctx.rules.b15 && case.key == 3 {
+            if let Err(mut why) = contract_observations(ctx, run, case, elf) {
+                errors.append(&mut why);
+            }
+        } else if case.kind == "outside" {
             match outside(ctx, run, case, elf) {
                 Ok(result) => {
                     run.state.tests.insert(case.id.clone(), result);
