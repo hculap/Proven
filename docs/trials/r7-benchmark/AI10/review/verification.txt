@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=bf55fa8758020256b01479463798facec3dcd0f5df0568d42d67bf59628956cf
+proposal=311928162b7f3a7bf2338e6ca336d7faf2d2c4af2d4159ec8a9c5234ecd46c35
+freeze=578959ee79fbc6e468b4a3ee5baa424f8353fe57d5eeb324c15848e6713edd64
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797784430907297495
+review=I checked the exact readiness source map, constant binding, typed witness, native caller, claim, schema, mutation controls and five HTTP expectations against the approved intent. No application input is editable. The frozen replay rubric requires independent clean workspaces, equal SDK, project and generated trees, separately compared claims and decisions, and both executable identities. My decision covers the pre-start reproduction scope only. Preserve and review every discrepancy before judging the outcome.

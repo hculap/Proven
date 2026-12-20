@@ -1,0 +1,7 @@
+role=domainOwner
+reviewer=project-owner
+target=c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561
+decision=INTENT_ONLY
+statement=Approve the operation intent in 5a6e00d
+
+This is a transcript of the owner's answer to the operation-intent question in the implementation conversation. The target is docs/reviews/intent-v1.md at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. See docs/reviews/owner-decisions.md, Expanded operation intent. This records the semantics of the original greeting and its isolated edited fixture. It carries no authorization of a binary, implementation, grant, review package, trial or release.

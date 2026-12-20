@@ -1,0 +1,12 @@
+// A stateless service has exactly one possible state.
+#[derive(Clone, Copy)]
+pub struct EmptyState {}
+
+#[total]
+pub fn initial() -> EmptyState
+    ensures valid { specs.ValidState result }
+    ensures seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
+{
+    EmptyState {}
+}

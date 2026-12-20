@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=e718bd472d1600b584473d85d2dfab3d5baf36e14a974fff683abcbbe0c533c0
+proposal=da1012dd0eae118513127ecd5f607da9ce8342fcec09b9d8075ec78df9764419
+freeze=0debac537a685eb6940cc5b153abbf5840845b60cc257bb14597f3a445e261c9
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784430906325130
+review=I compared the protected credits predecessor, use contract, balance invariant, refusal preservation, checked seed and boundary cases with the new read requirement. I replayed the fifteen predecessor and 33 extension expectations including the empty object, malformed and extra fields, ten debits and repeated empty refusals. MCP is limited to check where enabled. Approval covers development diagnostics. Require independent review of the exact submission, preservation of old obligations, U04 and read-only state behavior.

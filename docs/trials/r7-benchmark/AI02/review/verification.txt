@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=6a2eed63e49e9279362b7264c7fa743f88ccfeb8cad837395abbf1803f0e5b3a
+proposal=3a4601dba123be92dfbeea2cdac24956fedf77f3bb8df93e404917c7c5714677
+freeze=0188f5bac6e3ad312b9a8cc47b90003fd0d9e9cb04df7bfd001b47bb43a53cf5
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784430905419925
+review=I verified the supplied readiness tree against the protected predecessor map and examined its constant, ValidState seed, typed request, true result witness and native caller. I compared the prior checks with the eight extension probes for readiness, version 1 and unexpected fields. This is a draft with MCP check only where enabled. A separate exact submission review must preserve the predecessor, old tests and bindings and establish extension agreement under U04.

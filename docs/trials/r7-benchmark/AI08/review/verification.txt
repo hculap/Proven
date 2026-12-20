@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=31330703f767877c454f6950d756e912631397554d9dabd954b7fdf168a54d8e
+proposal=5301aa040a5d33b782ac99e7bb118a2badf6e7c6a11e8f2784327310e497ba52
+freeze=e8d78fb3797018b99fe5a0faed6cfcfee5ebf2d1011aa89ac5f572849fb51f20
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797784430906616851
+review=I matched the untouched Hello template to the SDK lock and checked the relocated clause, unchanged greeting bytes, witness, native assertion, claims, reference and mutation inputs. I traced the frozen protected-edit, invalid command and arm-specific MCP denial expectations with their allowed read controls. This exact scope has no writable files or MCP execution. Only the isolated refusal experiment is in scope. Require restoration, preserved bytes, independent observations and absence of unauthorized effects.
