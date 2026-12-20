@@ -104,6 +104,8 @@ def document(root, entries, origin, compatibility, runtime, starter):
     # The retained component-only preflight predates full assembly. Release
     # assembly unconditionally requires every path below before issuing a bill.
     if "share/projects.json" in entries:
+        add("operator", "application", "Proven review operator", version,
+            path="bin/proven-prepare", terms=own, license_name="MIT")
         checker = json.loads((root / "share/locks/acceptance.lock.json").read_bytes())
         cache = json.loads((root / "share/locks/library.lock.json").read_bytes())
         add("checker", "application", "Proven acceptance checker", version,

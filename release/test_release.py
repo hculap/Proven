@@ -98,6 +98,7 @@ class Offline(unittest.TestCase):
         root.mkdir()
         for path in [
             assemble.CLI,
+            "bin/proven-prepare",
             assemble.COMPILER,
             "bin/bazel",
             "share/runtime/main.rt",
@@ -108,7 +109,7 @@ class Offline(unittest.TestCase):
             file = root / path
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(b"Non-executable test bytes\n")
-            if path in {assemble.CLI, assemble.COMPILER, "bin/bazel"}:
+            if path in {assemble.CLI, assemble.COMPILER, "bin/bazel", "bin/proven-prepare"}:
                 file.chmod(0o555)
         (root / "bin/sample").symlink_to("../lib/unicode'⊕.fixture")
         (root / "bin/alias").symlink_to("sample")
@@ -164,6 +165,11 @@ class Offline(unittest.TestCase):
             'tar --zstd -xf "$1" -C "$2" --keep-old-files --no-same-owner --same-permissions', archive, target
         )
         verify = 'manifest=$HOME/fixture.json; verify_tree "$1"'
+        self.shell(verify, target)
+        operator = target / "bin/proven-prepare"
+        operator.chmod(0o444)
+        self.assertIn(b"tree differ", self.shell(verify, target, refuse=True).stderr)
+        operator.chmod(0o555)
         self.shell(verify, target)
         (target / "lib/unicode'⊕.fixture").chmod(0o644)
         (target / "lib/unicode'⊕.fixture").write_text("different bytes")

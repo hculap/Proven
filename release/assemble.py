@@ -316,7 +316,7 @@ def snapshot(opts):
         and bootstrap["compilerSha256"] == origin["compilerSha256"],
         "inconsistent bootstrap provenance",
     )
-    for path in (CLI, COMPILER, "bin/bazel", "lib/zig/zig", "lib/llvm/bin/llvm-ar"):
+    for path in (CLI, COMPILER, "bin/proven-prepare", "bin/bazel", "lib/zig/zig", "lib/llvm/bin/llvm-ar"):
         require(entries[path]["kind"] == "file" and entries[path]["executable"], f"missing executable {path}")
         elf(root / path)
     for path in (opts.runtime, opts.starter):
