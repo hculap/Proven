@@ -4,7 +4,15 @@
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** Most recent independently replayed HTTP milestone [gh-50560254864-1](https://github.com/hculap/Proven/actions/runs/50560254864) at `38bebf5d99138d268c8bf8b1ba15b45763538c72`. No release gate has a complete verdict.
+**Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 20 December 2026, 01:43 UTC
+
+Current implementation `2c550594798ad4f1b746d27728b65fe41a6c403d`. HTTP replay on the native base and unrelated Echo and Hello checks passed at `96f3351`. Production ELF `b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3`. Further [history replay](https://github.com/hculap/Proven/actions/runs/50564500617) at `9116aeb` and [development diagnostics](https://github.com/hculap/Proven/actions/runs/50563089658) passed. Full artifact locations and limitations are in the ledger. Compressed originals are retained for these runs. Use `python3 -IB toolchain/cycle/measurement.py --help` for fresh extractions.
+
+* In progress on separate free runners are [CLI calibration](https://github.com/hculap/Proven/actions/runs/50565748233) and [unsigned SDK preflight](https://github.com/hculap/Proven/actions/runs/50566276243). Neither is a release verdict.
+* Next, inspect CLI receipts, classifications and report schema. Run the separate protected diagnostic pilots, generality controls, installed edit and failed-proof controls and MCP parity. Require the reviewed application check on GitHub and test refusal against the independent base. Secure owner permission for the T13 baseline and review the new bindings separately. No independent measured trial has started.
+* No model demonstration has used the authorized billing cap. Signing, independent installation and update, benchmarks and reproduction remain open.
 
 ### 20 December 2026, 01:20 UTC
 
