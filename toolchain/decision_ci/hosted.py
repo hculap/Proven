@@ -183,6 +183,25 @@ def protection():
     return {"mainProtected": True, "id": RULE, "effective": active}
 
 
+def log_bytes(job):
+    """Keep the original job bytes in a pipe. Never echo log text to a terminal."""
+    require(type(job) is int and job > 0, "job identity")
+    help_text = subprocess.check_output(
+        ["gh", "api", "--help"], stdin=subprocess.DEVNULL, timeout=15
+    )
+    args = ["gh", "api"]
+    # Newer gh releases reject ANSI log bytes even on a private pipe.
+    # Only use this option on a raw log request, never on a displayed response.
+    if b"--allow-escape-sequences" in help_text.split():
+        args.append("--allow-escape-sequences")
+    return subprocess.check_output(
+        [*args, f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
+        stdin=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        timeout=100,
+    )
+
+
 def causes(host_data):
     """Only keep bounded literal landmarks, and a hash of each original job log."""
     output = {}
@@ -201,11 +220,7 @@ def causes(host_data):
         ],
     }.items():
         job = host_data["jobs"][name]["id"]
-        raw = subprocess.check_output(
-            ["gh", "api", f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
-            stdin=subprocess.DEVNULL,
-            timeout=100,
-        )
+        raw = log_bytes(job)
         lines = raw.decode("utf8").splitlines()
         records = []
         last = 0
