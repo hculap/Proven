@@ -49,7 +49,11 @@ fn port_number(first: Option<&[u8]>, second: Option<&[u8]>) -> Option<u16> {
 #[unconfined]
 fn remaining(start: Instant) -> io::Result<Duration> {
     let elapsed = Instant::try_now()?.duration_since(start);
-    Ok(Duration::from_secs(5).saturating_sub(elapsed))
+    let left = Duration::from_secs(5).saturating_sub(elapsed);
+    // Bound the kernel timer's rounding error. Each wake-up recomputes
+    // the same absolute phase deadline, including after a partial read.
+    let quantum = Duration::from_millis(100);
+    Ok(if left < quantum { left } else { quantum })
 }
 
 fn retry(kind: ErrorKind) -> bool {

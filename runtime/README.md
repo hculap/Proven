@@ -116,7 +116,9 @@ URI fields remain undecoded. Use a single nonempty segment per capture.
 Query fields use `name=value` separated by `&`. An empty query has no
 fields. A repeated name or percent encoding gives 422. Decimal URI
 numbers reject leading plus and redundant zeros. A minus sign is legal
-only for signed integers, including signed zero. Integer conversion uses
+only for signed integers. Primitive parsing accepts signed zero. The
+general-v1 dispatcher uses `canonical_i32` and `canonical_i64` to reject
+the spelling `-0` with 422, including nested array items. Integer conversion uses
 the pinned standard library's checked decimal parser. A JSON string
 never converts to an integer, and a boolean never converts to a number.
 

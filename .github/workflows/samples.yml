@@ -4,6 +4,7 @@ on:
     branches: [feat/proven-native]
     paths:
       - 'toolchain/samples/**'
+      - 'runtime/**'
       - '.github/workflows/samples.yml'
 permissions:
   contents: read

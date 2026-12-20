@@ -233,6 +233,9 @@ fn decode_value(ir: &Ir, shape: &Shape, token: &str, depth: usize) -> Checks<Str
             s.push_str("    n\n}");
             s
         }
+        Shape::Name(name) if matches!(name.as_str(), "i32" | "i64") => {
+            format!("runtime::schema::canonical_{name}({token})?")
+        }
         Shape::Name(name) => format!("runtime::schema::as_{name}({token})?"),
         Shape::List { list, max } => {
             let elem = decode_value(ir, list, &format!("item{depth}"), depth + 1)?;

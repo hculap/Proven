@@ -4,6 +4,7 @@ on:
     branches: [feat/proven-native]
     paths:
       - 'toolchain/m3/**'
+      - 'runtime/**'
       - '.github/workflows/m3.yml'
 permissions:
   contents: read

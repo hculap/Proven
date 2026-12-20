@@ -40,6 +40,24 @@ pub fn as_i64(value: &Value) -> Option<i64> {
     i64::from_str_radix(integer(value, true)?, 10).ok()
 }
 
+// Primitive conversion accepts the JSON spelling -0. General-v1 requires
+// one canonical decimal spelling for each input, even inside a list.
+pub fn canonical_i32(value: &Value) -> Option<i32> {
+    let number = as_i32(value)?;
+    if number == 0 && integer(value, true)? != "0" {
+        return None;
+    }
+    Some(number)
+}
+
+pub fn canonical_i64(value: &Value) -> Option<i64> {
+    let number = as_i64(value)?;
+    if number == 0 && integer(value, true)? != "0" {
+        return None;
+    }
+    Some(number)
+}
+
 pub fn as_bool(value: &Value) -> Option<bool> {
     match value {
         Value::Boolean(flag) => Some(*flag),
