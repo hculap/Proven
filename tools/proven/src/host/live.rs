@@ -116,7 +116,11 @@ pub fn exercise(
         "TEST_CASE",
         "Missing test examples",
     )?;
-    let dir = format!("tests/http/{id}");
+    let dir = if run.state.subset.is_some() {
+        format!("subset/http/{id}")
+    } else {
+        format!("tests/http/{id}")
+    };
     let root = mkdirs(&run.directory, &dir)?;
     let executable = checked_file(&run.directory, &proof.executable)?;
     let address = root.join("address");

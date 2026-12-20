@@ -1,0 +1,2 @@
+abbrev pub g7-fixed-hello : Greeting
+g7-fixed-hello = record { message = [ 72, 101, 108, 108, 111, 44, 32, 80, 114, 111, 118, 101, 110, 33 ]; }

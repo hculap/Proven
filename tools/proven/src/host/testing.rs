@@ -72,7 +72,11 @@ fn unchanged(
     checked: &Checked,
     case: &Case,
 ) -> Checks<ResultRow> {
-    let rel = "tests/unit";
+    let rel = if run.state.subset.is_some() {
+        "subset/unit"
+    } else {
+        "tests/unit"
+    };
     let generated = run.directory.join("generated");
     let engine::Run::Built {
         program,
@@ -121,8 +125,10 @@ fn unchanged(
     )
 }
 
-fn variant_label(mode: Variant) -> Checks<&'static str> {
+fn variant_label(run: &Run, mode: Variant) -> Checks<&'static str> {
     match mode {
+        Variant::Counts if run.state.subset.is_some() => Ok("subset/counts"),
+        Variant::Pressure if run.state.subset.is_some() => Ok("subset/pressure"),
         Variant::Counts => Ok("tests/counts"),
         Variant::Pressure => Ok("tests/pressure"),
         _ => Err(deny(
@@ -132,7 +138,7 @@ fn variant_label(mode: Variant) -> Checks<&'static str> {
     }
 }
 fn replay_variant(driver: &Driver<'_>, run: &mut Run, mode: Variant) -> Checks<(Checked, PathBuf)> {
-    let rel = variant_label(mode)?;
+    let rel = variant_label(run, mode)?;
     let generated = run.directory.join(rel).join("generated");
     let outputs = snapshot(&generated, &[])?;
     let (observed, receipt) = driver.ctx.replay(run, rel, &generated, mode)?;
@@ -153,7 +159,7 @@ pub fn replay_probe(driver: &Driver<'_>, run: &mut Run) -> Checks<Checked> {
 
 fn variant(driver: &Driver<'_>, run: &mut Run, mode: Variant) -> Checks<Value> {
     let ctx = driver.ctx;
-    let rel = variant_label(mode)?;
+    let rel = variant_label(run, mode)?;
     let source = run.directory.join("source");
     let tree = ctx.generate(&source, mode)?;
     let dest = mkdirs(&run.directory, &format!("{rel}/generated"))?;
@@ -272,7 +278,12 @@ fn independent(driver: &Driver<'_>, run: &mut Run, proof: &Proof, cases: &[&Case
             programs.insert(key, variant(driver, run, mode)?);
         }
     }
-    let dir = mkdirs(&run.directory, "tests/independent")?;
+    let prefix = if run.state.subset.is_some() {
+        "subset/independent"
+    } else {
+        "tests/independent"
+    };
+    let dir = mkdirs(&run.directory, prefix)?;
     let elf = checked_file(&run.directory, &proof.executable)?;
     let request = json!({"id":run.id(),"inputsSha256":sha(&run.state.inputs)?,"revision":driver.ctx.plan.revision,
         "suite":run.state.subset,"program":{"elf":elf,"sha256":proof.identity},"variants":programs,
@@ -283,7 +294,7 @@ fn independent(driver: &Driver<'_>, run: &mut Run, proof: &Proof, cases: &[&Case
     live::check_identity(&elf, &proof.identity)?;
     if !matches!(code, 0 | 5) {
         return Err(tool(format!(
-            "Independent suite exited {code}, inspect tests/independent/operator.stderr"
+            "Independent suite exited {code}, inspect {prefix}/operator.stderr"
         )));
     }
     let result: External = data(&dir, "result.json")?;
@@ -293,14 +304,18 @@ fn independent(driver: &Driver<'_>, run: &mut Run, proof: &Proof, cases: &[&Case
             && result.run_id == run.id()
             && result.inputs_sha256 == proof.input_sha256
             && result.elf_sha256 == proof.identity
-            && (code == 0) == result.results.values().all(|v| v.passed && v.complete),
+            && (code == 0)
+                == result
+                    .results
+                    .values()
+                    .all(|v| v.passed && v.complete == run.state.subset.is_none()),
         "EXTERNAL_RECORD",
         "Test invocation, scope or status mismatch",
     )?;
     for (key, row) in result.results {
         let mut files = vec![
-            "tests/independent/result.json".to_owned(),
-            "tests/independent/request.json".into(),
+            format!("{prefix}/result.json"),
+            format!("{prefix}/request.json"),
         ];
         require(
             !row.evidence.is_empty() && !row.reason.is_empty(),
@@ -309,7 +324,7 @@ fn independent(driver: &Driver<'_>, run: &mut Run, proof: &Proof, cases: &[&Case
         )?;
         for path in row.evidence {
             checked_file(&dir, &path)?;
-            files.push(format!("tests/independent/{path}"));
+            files.push(format!("{prefix}/{path}"));
         }
         if cases.iter().any(|c| c.id == key && c.kind == "wire") {
             if key == "T08" {
@@ -347,6 +362,24 @@ pub fn exercise(
 ) -> Checks<()> {
     let ctx = driver.ctx;
     let cases = roster(ctx)?;
+    // A diagnostic subset is never promoted into complete test evidence.
+    // Preserve its sealed inputs and raw files, then rerun the entire roster
+    // under the same unchanged publication in a disjoint directory.
+    if suite.is_none()
+        && let Some(previous) = &run.state.subset
+        && run.state.tests.len() == 1
+        && run
+            .state
+            .tests
+            .get(previous)
+            .is_some_and(|row| row.passed && !row.complete)
+        && run.state.diagnostics.is_empty()
+        && !run.state.verified_tests
+        && run.state.mutations.is_empty()
+    {
+        json(&run.directory, "subset/diagnostic.json", &run.state.tests)?;
+        run.state.tests.clear();
+    }
     require(
         run.state.tests.is_empty()
             && run.state.mutations.is_empty()

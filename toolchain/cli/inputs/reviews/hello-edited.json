@@ -1,0 +1,25 @@
+{
+  "project": "hello",
+  "profile": "general-v1",
+  "baseline": "examples/hello-edited",
+  "publication": "hello",
+  "reference": "references/hello-edited.json",
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "required": [
+    1001,
+    1002,
+    1003
+  ],
+  "b15": false,
+  "operator": null,
+  "tests": "checks/hello-edited.json",
+  "mutations": "mutations/hello.json",
+  "claims": "claims/hello-edited.json",
+  "approvedEdits": [
+    {
+      "proofs/Lib.antt": "0fce57b6347fd75c2f3300d5ee2b9a96e22c3aaa2a429b8a5a859fc8fd9f1b6f"
+    }
+  ]
+}

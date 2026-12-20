@@ -52,6 +52,8 @@ pub struct Review {
     pub publication: String,
     pub reference: String,
     pub writable: BTreeSet<String>,
+    #[serde(default)]
+    pub approved_edits: Vec<Map>,
     pub required: Vec<u64>,
     pub b15: bool,
     pub tests: String,
@@ -220,6 +222,27 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
         relative(&rule.baseline)?;
         let frozen = snapshot(&bundle.join(&rule.baseline), &[])?;
         let equal = frozen == actual;
+        // A pre-reviewed edit applies only to its own baseline. Even a
+        // partial match cannot carry an unrelated change into the grant.
+        for edit in &rule.approved_edits {
+            require(
+                !edit.is_empty()
+                    && edit
+                        .keys()
+                        .all(|k| rule.writable.contains(k) && frozen.contains_key(k)),
+                "INVALID_REVIEW",
+                "Only an explicitly writable file may be pre-reviewed",
+            )?;
+            let mut candidate = frozen.clone();
+            candidate.extend(edit.clone());
+            if candidate == actual {
+                selected = Some((name.clone(), candidate));
+                break;
+            }
+        }
+        if selected.as_ref().is_some_and(|(key, _)| key == name) {
+            break;
+        }
         if equal || rule.baseline == dist.starter && selected.is_none() {
             selected = Some((name.clone(), frozen));
         }

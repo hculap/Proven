@@ -1,0 +1,32 @@
+{
+  "edit": {
+    "policy/bindings.json": {
+      "before": "95715bbe19ab44d010f6ad8750b30303c47a5cdba07c995ae92aa999e60b6faf",
+      "text": "{\n  \"invariant\": \"ValidState\",\n  \"operations\": {\n    \"hello\": {\n      \"kind\":\"constant\",\n      \"value\":{\"message\":\"Hello, Proven!\"},\n      \"tests\":[\"response\",\"quickstart\"],\n      \"assumptions\":[\"A02\",\"A03\",\"A04\",\"A05\",\"A06\"]\n    },\n    \"openapi\": {\n      \"kind\":\"schema\",\n      \"tests\":[\"quickstart\"],\n      \"assumptions\":[\"A02\",\"A03\",\"A04\",\"A05\",\"A06\"]\n    }\n  },\n  \"evidenceOrder\":[]\n}\n"
+    },
+    "policy/documentation.json": {
+      "before": "5dfeb78d5087aed2216d430bb9fa2a15c3a70ebd797826fe83740db75e80df94",
+      "text": "{\"examples\":{\"Greeting\":{\"message\":\"Hello, Proven!\"}}}\n"
+    },
+    "tests/caller.rt": {
+      "before": "723a1747eeba6606c116ce2271a5925acb9cef5f9119e3ec6906936df0f1af9a",
+      "text": "#[test]\nfn response() {\n    assert!(hello().message.as_str() == \"Hello, Proven!\");\n}\n"
+    },
+    "specs/Contract.antt": {
+      "before": "72432bf441131b4ceb1e039a99fd1b7234e9eb795f2535073c4057d17727a77d",
+      "text": "abbrev pub Seed : EmptyState\nSeed = record {}\n\nabbrev pub ValidState : EmptyState → Type 0\nValidState state = state ≡ Seed\n\nabbrev pub Welcome : Greeting\nWelcome = record { message = [ 72, 101, 108, 108, 111, 44, 32, 80, 114, 111, 118, 101, 110, 33 ] }\n"
+    },
+    "specs/Witnesses.antt": {
+      "before": "70484ee6feba8644b0753d6e93e1c14ece5ad3bfe12dd88f5ddae9368ecc18f0",
+      "text": "abbrev pub Coverage : Type 0\nCoverage = ValidState Seed × (Welcome.message ≡ [ 72, 101, 108, 108, 111, 44, 32, 80, 114, 111, 118, 101, 110, 33 ])\n\npub witnesses : Coverage\nwitnesses = (refl, refl)\n"
+    }
+  },
+  "editedMessage": "Hello, Proven!",
+  "broken": {
+    "proofs/Lib.antt": {
+      "before": "21f39d5d925c9c8350e1c44590fef721605588a612c12e0801ddc62ecbd61c10",
+      "text": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\nuse Rattle.hello.crate.needs as needs\nuse Rattle.hello.specs as specs\n\npub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}\ninitial-returns-clause-examples known = ?\n"
+    }
+  },
+  "goal": "initial-returns-clause-examples"
+}

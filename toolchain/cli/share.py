@@ -1,5 +1,6 @@
 """Stage authenticated starter profiles in the disconnected SDK builder."""
 
+import hashlib
 import json
 import os
 import sys
@@ -16,9 +17,36 @@ from toolchain.cli.prepare import (
     read,
     relative,
     require,
+    sha,
     snapshot,
 )
 from toolchain.distribution.payload import projects, runner
+
+
+def alternate(destination, tracked):
+    """Apply the exact reviewed test edit. Ship no incomplete proof source."""
+    selector = "toolchain/cli/hello-control.json"
+    require(sha(REPO / selector) == tracked[selector], "changed control")
+    control = read(REPO / selector)
+    original = destination / "examples/hello"
+    edited = destination / "examples/hello-edited"
+    files = snapshot(original)
+    require(set(control["edit"]) <= files.keys(), "control changes starter layout")
+    for path, digest in files.items():
+        if path in control["edit"]:
+            change = control["edit"][path]
+            require(change["before"] == digest, "stale edit")
+            (edited / path).parent.mkdir(parents=True, exist_ok=True)
+            put(edited / path, change["text"].encode())
+        else:
+            copy(original / path, edited / path, digest)
+    rule = read(destination / "reviews/hello-edited.json")
+    allowed = {}
+    for path, change in control["broken"].items():
+        require(path in rule["writable"] and sha(edited / relative(path)) == change["before"],
+                "unreviewed or stale diagnostic fixture")
+        allowed[path] = hashlib.sha256(change["text"].encode()).hexdigest()
+    require(rule["approvedEdits"] == [allowed], "incorrect diagnostic inputs")
 
 
 def stage(destination, tracked, identity):
@@ -27,7 +55,7 @@ def stage(destination, tracked, identity):
         "revision": identity["revision"],
         "image": identity["image"],
         "starter": "examples/hello",
-        "policies": ["reviews/hello.json"],
+        "policies": ["reviews/hello.json", "reviews/hello-edited.json"],
     }
     sources = {}
     for key in registry["policies"]:
@@ -49,9 +77,11 @@ def stage(destination, tracked, identity):
                 sources[path] = INPUTS + path
     for target, source in sources.items():
         copy(REPO / source, destination / target, tracked[source])
+    alternate(destination, tracked)
     put(destination / "projects.json", json.dumps(registry, sort_keys=True).encode() + b"\n")
     files = snapshot(destination)
-    require(set(files) == {*sources, "projects.json"}, "unexpected SDK input")
+    expected = {"examples/hello-edited/" + path for path in snapshot(destination / "examples/hello")}
+    require(set(files) == {*sources, *expected, "projects.json"}, "unexpected SDK input")
     projects(destination, files, identity["revision"])
     return registry
 
