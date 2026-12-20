@@ -13,6 +13,20 @@ from toolchain.trials.channel import Refusal, canonical, decode
 
 
 class Recording(unittest.TestCase):
+    def test_written_sessions_have_no_execution(self):
+        for task in ("AI03", "AI07"):
+            cfg = {"project": "written-api", "arm": "C", "task": task, "start": "empty"}
+            packet = {"id": "a" * 32, "cwd": "/work", "request": {"argv": ["--help"]}}
+            self.assertEqual(limits.instruction(packet, {}, cfg), "help")
+            packet["request"]["argv"] = ["new", "written-api"]
+            with self.assertRaisesRegex(Refusal, "written task"):
+                limits.instruction(packet, {}, cfg)
+            packet["cwd"] = "/work/written-api"
+            for command in ["build", "check", "prove", "report"]:
+                packet["request"]["argv"] = [command]
+                with self.assertRaisesRegex(Refusal, "written task"):
+                    limits.instruction(packet, {"a": "x"}, cfg)
+
     def test_only_public_activity(self):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "events"
