@@ -175,14 +175,18 @@ pub fn routes(declaration: &[u8], catalogue: &[u8], policy: &[u8]) -> Result<Vec
     let mut rows = vec![];
     for (id, policy) in ops {
         let (method, template, access) = declared(&api, id, policy["kind"] == "schema")?;
+        // The catalogue is a set. Independently derive its canonical IR order,
+        // keeping duplicates so binding() can reject the invalid authority.
+        let mut claims: Vec<String> = serde_json::from_value(properties[id].clone())
+            .map_err(|e| fail(Kind::Authority, e))?;
+        claims.sort();
         let row = Route {
             operation_id: id.clone(),
             method,
             template,
             access,
             symbol: format!("{krate}::{id}"),
-            claims: serde_json::from_value(properties[id].clone())
-                .map_err(|e| fail(Kind::Authority, e))?,
+            claims,
             binding: policy.clone(),
         };
         binding(&row)?;

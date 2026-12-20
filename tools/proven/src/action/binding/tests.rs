@@ -55,6 +55,19 @@ access = "none""#;
         "spec":{"kind":"schema","tests":["b"],"assumptions":["env"]}
     }}"#;
     let rows = routes(declaration, cat, policy).unwrap();
+    let catalogue = |ids| {
+        let mut data: serde_json::Value = serde_json::from_slice(cat).unwrap();
+        data["properties"]["read"] = ids;
+        serde_json::to_vec(&data).unwrap()
+    };
+    let unordered = catalogue(serde_json::json!(["Z", "C", "A"]));
+    let projected = routes(declaration, &unordered, policy).unwrap();
+    assert_eq!(projected[0].claims, ["A", "C", "Z"]);
+    let duplicate = catalogue(serde_json::json!(["Z", "A", "Z"]));
+    assert_eq!(
+        routes(declaration, &duplicate, policy).unwrap_err().kind,
+        Kind::Authority
+    );
     let api = declaration::api(declaration).unwrap();
     assert_eq!(rows[1].symbol, "neutral::spec");
     assert_eq!(rows[1].template, "/spec.json");
