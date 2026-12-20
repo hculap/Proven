@@ -1,6 +1,5 @@
 """Observe independent stdio clients against production CLI and checker builds."""
 
-import json
 import os
 import shutil
 import sys
@@ -11,9 +10,16 @@ REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
 
 from toolchain.cli.prepare import (
-    WORK, prepare, put, read, require, sha, snapshot,
+    WORK,
+    prepare,
+    put,
+    read,
+    require,
+    sha,
+    snapshot,
 )
 from toolchain.invoke import run, write
+from toolchain.mcp import execution
 from toolchain.mcp.plan import MODES, attach_history, compact, control
 
 ROOT = WORK / "evidence/mcp"
@@ -77,19 +83,32 @@ def client(root, name, setup, path, mode):
     )
     trace = root / (name + ".exec.log")
     command = [
-        "/usr/bin/strace", "-f", "-qq", "-ttt", "-s", "512", "-o", trace,
-        "-e", "trace=execve,execveat", "--", *script, "--cli", cli, "--app", app,
+        *script, "--cli", cli, "--app", app,
         "--plan", path, "--plan-sha256", sha(path), "--out", root / name,
     ]
-    completed = run(WORK, root, name, command, env=env, seconds=14100 if mode == "execute" else 600)
+    if mode == "execute":
+        # A04 excludes a traced production server. The independently
+        # observed wire launches and the measured CLI both require TracerPid 0.
+        with execution.observe(cli, app, trace):
+            completed = run(WORK, root, name, command, env=env, seconds=14100)
+    else:
+        command = [
+            "/usr/bin/strace", "-f", "-qq", "-ttt", "-s", "512", "-o", trace,
+            "-e", "trace=execve,execveat", "--", *command,
+        ]
+        completed = run(WORK, root, name, command, env=env, seconds=600)
     output = root / name / "session.json"
     if output.is_file():
         session = read(output)
         print(mode, name, session.get("status"), session.get("reason", ""), flush=True)
     require(not completed.timed_out and completed.code == 0, "client failure " + mode + "-" + name)
     require(read(output)["status"] == "PASS", "incomplete client")
-    logs = trace.read_text()
-    require(str(cli) in logs and "execve(" in logs, "no product launches observed")
+    if mode == "execute":
+        record = execution.validate(trace, read(output), cli, app, read(path), plan)
+        write(root / (name + ".execution.json"), record)
+    else:
+        logs = trace.read_text()
+        require(str(cli) in logs and "execve(" in logs, "no product launches observed")
     if mode in {"read", "deny"}:
         require(
             not any(x in logs for x in ('/bin/bazel"', '/build/rattle"', '/bin/inventory"')),
@@ -100,7 +119,10 @@ def client(root, name, setup, path, mode):
         and sha(Path(env["PROVEN_AUTHORITY"])) == env["PROVEN_AUTHORITY_SHA256"],
         "post-client identity mismatch",
     )
-    return {"session": sha(output), "observer": sha(trace)}
+    observation = {"session": sha(output), "observer": sha(trace)}
+    if mode == "execute":
+        observation["execution"] = sha(root / (name + ".execution.json"))
+    return observation
 
 
 def exercise(root, mode):
