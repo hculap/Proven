@@ -1,4 +1,4 @@
-"""Reacquire the pinned R6 Hello exchanges and check each request and response."""
+"""Reacquire a pinned Hello worker and check every request and response."""
 
 import argparse
 import json
@@ -13,14 +13,17 @@ from toolchain.actions import require, sha
 from toolchain.cycle.measurement import tracked
 from toolchain.m0 import library
 
-RECORDS = ROOT / "docs/evidence/intent-r6"
-MEASUREMENT = "1f697def8d81a635975245d9bdea2bbd44380c806412e45d4add65a5ecba58f4"
-READER = ROOT / "tests/intent/hello.py"
+RELEASES = {
+    "r6": ("1f697def8d81a635975245d9bdea2bbd44380c806412e45d4add65a5ecba58f4", "hello.py"),
+    "r7": ("670fb6e8b220c4ff6769ca588e4bed4ce3eb070ab49d5a69a790e4300f521103", "hello_r7.py"),
+}
 
 
-def observe(dest):
-    path = RECORDS / "hello.json"
-    require(sha(path) == MEASUREMENT, "reviewed measurement changed")
+def observe(dest, release="r6"):
+    measurement, entry = RELEASES[release]
+    records = ROOT / "docs/evidence" / ("intent-" + release)
+    path = records / "hello.json"
+    require(sha(path) == measurement, "reviewed measurement changed")
     receipt = json.loads(path.read_bytes())
     commit, run = receipt["commit"], receipt["run"]
     info = artifacts.run_info(run, commit, "intent-wire")
@@ -58,12 +61,14 @@ def observe(dest):
     require(raw == path.read_bytes(), "reviewed evidence differs")
     require(
         (evidence / "observations.json").read_bytes()
-        == (RECORDS / "hello-observations.json").read_bytes(),
+        == (records / "hello-observations.json").read_bytes(),
         "reviewed observations differ",
     )
-    require(sha(READER) == inputs["tests/intent/hello.py"], "changed corpus or reader")
+    for name in {"tests/intent/hello.py", "tests/intent/" + entry, "tests/sdk/probes.py",
+                 "tests/wire/corpus.py", "tests/wire/response.py"}:
+        require(sha(ROOT / name) == inputs[name], "changed corpus or reader")
     subprocess.run(
-        [sys.executable, "-IBS", READER, "audit", evidence],
+        [sys.executable, "-IBS", ROOT / "tests/intent" / entry, "audit", evidence],
         cwd=ROOT,
         check=True,
     )
@@ -73,4 +78,6 @@ def observe(dest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("out", type=Path)
-    observe(parser.parse_args().out.absolute())
+    parser.add_argument("--release", choices=RELEASES, default="r6")
+    args = parser.parse_args()
+    observe(args.out.absolute(), args.release)

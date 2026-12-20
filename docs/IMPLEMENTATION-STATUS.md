@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 16:18 UTC
+
+**R7 selected.** The product subject is 7401ad6ebaa7fc51324fbec66a004ba59309ebcb with tree de36f94637edd057f76b9dbf5d2eb14c0efff0d8. SI03 [release review](../toolchain/review/RELEASE-016.md) and preflight build 50646451923 match the unsigned archive inputs. The protected tag sdk-v0.1.6-r7 started [two independent builds](https://github.com/hculap/Proven/actions/runs/50648173839). Anchor 45b73c6c8fb7610abba2e3de5d2f1764e49bba5a62b9aa91a9f26bf652c0c038 agrees with both local reconstructions. Signing, clean installs and qualification remain open.
+
+The R7 [native observations](evidence/intent-r7/README.md) include [M3](https://github.com/hculap/Proven/actions/runs/50646451880), samples 50646451865, history 50646451853, ordered captures 50646451889 and the [approved member-name comparison](evidence/membernames/README.md) 50646451882. A separate Hello observer at 3d19124 exercised the original sample ELF. Protected base qualification 50646508453, CLI 50646451944, MCP 50646451912, decision faults 50646451915 and linked sensitivity 50646451856 are running. The negative control 50646620245 published a failure on the deliberately substituted checker.
+
+After the independent archive and provenance checks, pin the installed R7 descriptor, register qualification, and obtain two reviews for the separate G7 and G8 studies. Authenticate the protected subject, audit the decision consumer and freeze the T13 extension scope for owner and technical review before measurement. No T13 participant or T14 reproduction has run. The earlier R6c base and its consumer 50646157696 have now been independently replayed and retained for diagnosis.
+
 ### 20 December 2026, 15:50 UTC
 
 **M5 selection in progress.** At 7f090af519eeb7ba6835760a05e86a2742fb61bc the product has the verified historical reader experiment, independent binding for long schemas and corrected cleanup for replay and timeout. [Paired member observations](evidence/membernames/README.md) verified 29 requests per executable with only the four intended changes. The [cleanup reproducer](reviews/r7-scratch.md) retained zero of 32 private roots after repair. Recheck both changes at the exact release revision.

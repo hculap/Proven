@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "d8a1ead293248fa1d1a17c3fae82d7e2e8a8effcd677e386b61ac2841bcc2845",
+  "artifact": {
+    "digest": "sha256:bca07460b817bc12522ff545f7afeeb822d5373ee26a429136c00973740560b1",
+    "id": 17375115143,
+    "name": "history-1",
+    "size_in_bytes": 19945802
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "b2974ca8bb515588a67e94cc6c7a2825fc0c61871ad31677b4de1acfbc1149f4",
+  "commit": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50646451853,
+  "runId": "gh-50646451853-1",
+  "workflow": ".github/workflows/history.yml"
+}
