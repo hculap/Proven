@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 18:00 UTC
+
+**R7 remains unqualified.** The [first standalone attempt](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/1) failed on an interrupted process trace during the deliberate timeout. The trace and both incomplete assessments remain in the ledger. [Attempt two](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/2) is a fresh full job on the same 7401ad6 source. No timeout or observer rule changed. The [protected baseline](https://github.com/hculap/Proven/actions/runs/50646508453) is still running. Authenticate it, record the independent CI observer and require a successful protected baseline before submitting a T13 policy for review.
+
+Both [R7 Voting assessments](https://github.com/hculap/Proven/actions/runs/50655606013) matched the submitted source and ELF. Independent review precedes publication of the example. All [prepared decision groups](https://github.com/hculap/Proven/actions/runs/50646451915) matched an independent full replay. Eight written benchmark decisions have authenticated results. The [last campaign group](https://github.com/hculap/Proven/actions/runs/50658766220) is in progress. Complete the remaining seals, hidden assessments and disclosure review before scoring. The catalogue packager has passed its offline controls and cannot award a release.
+
 ### 20 December 2026, 17:26 UTC
 
 **R7 distribution verified.** [Corrected qualification 50655972580](evidence/sdk-r7/README.md) at controller 1627c90 and signed source 7401ad6 passed. The independent [technical review](evidence/sdk-r7/REVIEW.md) covers SDK01–06, SI04 and SI05. Both original observer failures remain visible. Original ticket 50655760836 overstated the publication count. The corrected review separates twelve successful publications from two failed theorem builds, with the same unaltered technical evidence.

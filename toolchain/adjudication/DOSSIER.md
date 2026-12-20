@@ -48,6 +48,34 @@ In `differences` explain any observed executable mismatch under
 The Rust operator recomputes both comparisons and rejects unexplained
 or spurious differences.
 
+## Indexing the individual findings
+
+Use [catalogue.py](catalogue.py) to prepare the authored directory from
+external judgments. The file given to `--findings` has four keys. Set
+`format` to `proven.external.findings.v1`, `scope` to `native` or
+`public`, and `auditSha256` to the authenticated audit digest. The
+`records` object maps each ID to the complete finding described above.
+Include a distinct `T14-replay` finding for the extension replay.
+The [catalogue roster](catalogue.py) adds A01 through A06 to the operator
+roster. Public review also needs `G7 interface`, `G7 profile`, `G7 binding`
+and `G7 trial`. These entries let readers inspect the supporting
+claims separately. Reference all four authenticated acquisition records and use
+exactly the remaining files as the contents of `$SUPPORT`.
+
+```bash
+python3 -IBS toolchain/adjudication/catalogue.py \
+  --audit "$D/audit/authenticated.json" "$AUDIT_AUTH" \
+  --findings "$FINDINGS" "$FINDINGS_SHA" --support "$SUPPORT" \
+  --out "$AUTHORED"
+```
+
+Inspect the two generated `support/catalogue.*` views and all proposed
+records. The G6 record references both views. F15 and G7 also reference
+the evidence for their respective supporting claims. Authenticate the
+resulting record digests in the external review **after** this step. A
+missing judgment, unreferenced file, wrong audit or different run identity
+invalidates the proposal.
+
 ## Local check
 
 ```bash
