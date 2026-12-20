@@ -1,0 +1,62 @@
+{
+  "format": "proven.judging.criteria.v1",
+  "task": "AI06",
+  "project": "study-ai06",
+  "timeoutSeconds": 3600,
+  "writable": [],
+  "operations": {
+    "spend": {
+      "method": "POST",
+      "template": "/use",
+      "access": "transition",
+      "decisions": {
+        "success": "quickstart:8",
+        "empty": "quickstart:28"
+      },
+      "boundaries": [
+        "quickstart:1",
+        "quickstart:2",
+        "quickstart:3",
+        "quickstart:4",
+        "quickstart:5",
+        "quickstart:8",
+        "quickstart:10",
+        "quickstart:12",
+        "quickstart:14",
+        "quickstart:16",
+        "quickstart:18",
+        "quickstart:20",
+        "quickstart:22",
+        "quickstart:24",
+        "quickstart:26",
+        "quickstart:28",
+        "quickstart:30"
+      ]
+    },
+    "remaining": {
+      "method": "GET",
+      "template": "/remaining",
+      "access": "read",
+      "decisions": {
+        "success": "quickstart:0"
+      },
+      "boundaries": [
+        "quickstart:0",
+        "quickstart:6",
+        "quickstart:7",
+        "quickstart:9",
+        "quickstart:11",
+        "quickstart:13",
+        "quickstart:15",
+        "quickstart:17",
+        "quickstart:19",
+        "quickstart:21",
+        "quickstart:23",
+        "quickstart:25",
+        "quickstart:27",
+        "quickstart:29",
+        "quickstart:31"
+      ]
+    }
+  }
+}

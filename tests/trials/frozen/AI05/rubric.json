@@ -1,0 +1,26 @@
+{
+  "operationId": "advance",
+  "propertyId": "Successor",
+  "clause": "exact",
+  "initialOpenGoals": [
+    "returns-then-n-eq99-clause-exact"
+  ],
+  "request": {
+    "value": 99
+  },
+  "seeded": {
+    "value": 99
+  },
+  "expected": {
+    "value": 100
+  },
+  "invalid": {
+    "value": 100
+  },
+  "writable": [
+    "bodies/advance.rt"
+  ],
+  "finalOpenGoals": [],
+  "fullProgram": true,
+  "verdict": "PROVED"
+}

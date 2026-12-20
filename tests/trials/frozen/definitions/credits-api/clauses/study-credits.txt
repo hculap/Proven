@@ -1,0 +1,9 @@
+abbrev pub DebitRule : Credits → Credits → Debit → Type 0
+DebitRule s t (Spent v) = (0 < s.units) × (t.units + 1 ≡ s.units) × (v.remaining ≡ t.units)
+DebitRule s t Empty = (s.units ≡ 0) × (t ≡ s)
+
+abbrev pub UseCredit : Credits → UseResult → Type 0
+UseCredit s o = DebitRule s o.next o.decision
+
+abbrev pub ValidNext : UseResult → Type 0
+ValidNext o = ValidState o.next

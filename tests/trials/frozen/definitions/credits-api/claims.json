@@ -1,0 +1,102 @@
+{
+  "assumptions": [
+    {
+      "id": "A01",
+      "owner": "Domain owner",
+      "revision": "5a6e00d2efa708ff7462b4469e13e8ed6258f393",
+      "scope": "Intended operation, input domain, effects and samples",
+      "rationale": "Checking a predicate cannot establish that it captures intent.",
+      "control": "Compare each clause and premise with the reviewed intent. Require separate verification review and approval of any changed meaning."
+    },
+    {
+      "id": "A02",
+      "owner": "Toolchain owner",
+      "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "scope": "AnTT kernel, elaborator, MIR semantics, compiler frontend, libraries and caches",
+      "rationale": "The checked semantics and theorem elaboration are trusted.",
+      "control": "Pin the complete toolchain and imports. Review the executed verification actions, bootstrap assumptions, exclusions and axiom inventory."
+    },
+    {
+      "id": "A03",
+      "owner": "CI operator",
+      "revision": "@controller",
+      "scope": "Bootstrap, Rust driver, Bazel, compiler, musl, publisher and checker",
+      "rationale": "A substituted checker, action or publication could detach the claimed proof from the tested code.",
+      "control": "Use isolated builds, trusted roots and authenticated action, verdict, checker and ELF identities."
+    },
+    {
+      "id": "A04",
+      "owner": "Host operator",
+      "revision": "@guest",
+      "scope": "Linux x86-64-v3 with AVX2, Linux 6.18-like behavior and upstream execution assumptions",
+      "rationale": "Programs rely on available resources, descriptors 0 through 2, required syscalls and expected signal behavior.",
+      "control": "Measure the guest, kernel, ISA, limits and isolation. Enforce the upstream threat model, with no debugging or external memory modification."
+    },
+    {
+      "id": "A05",
+      "owner": "Framework owner",
+      "revision": "@controller",
+      "scope": "Trusted policy, generation, input projection, binding, diagnostics and evidence",
+      "rationale": "Incorrect projections can hide changed contracts, unverified paths or stale evidence.",
+      "control": "Compare exact source maps and bindings to a private baseline. Recheck obligation coverage, action identities and tamper controls."
+    },
+    {
+      "id": "A06",
+      "owner": "Integration operator",
+      "revision": "@controller",
+      "scope": "Sequential state ownership, loop, sockets, clock, clients and network behavior",
+      "rationale": "HTTP behavior is observed through tests outside the typed proof.",
+      "control": "Launch only the bound ELF and test its wire responses, schema bytes, restart and inputs before and after each run."
+    }
+  ],
+  "properties": [
+    {
+      "operationId": "spend",
+      "propertyId": "UseCredit",
+      "symbol": "credits::spend",
+      "clause": "use_credit",
+      "scope": "Typed inputs and results within the declared invariant. For 1 through 10 units return the new balance and consume exactly one credit. At zero return empty and keep the complete state.",
+      "source": "clauses/study-credits.txt",
+      "anchor": "abbrev pub UseCredit :",
+      "explanation": "For 1 through 10 units return the new balance and consume exactly one credit. At zero return empty and keep the complete state.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ]
+    },
+    {
+      "operationId": "spend",
+      "propertyId": "PreserveLimit",
+      "symbol": "credits::spend",
+      "clause": "valid",
+      "scope": "Typed inputs and results within the declared invariant. The proposed next state stays between zero and ten credits on every decision.",
+      "source": "clauses/study-credits.txt",
+      "anchor": "abbrev pub ValidNext :",
+      "explanation": "The proposed next state stays between zero and ten credits on every decision.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ]
+    }
+  ],
+  "limitations": [
+    "The formal properties apply to the typed domain. HTTP, JSON, validation at the byte boundary and serialization are tested.",
+    "One process on IPv4 loopback, sequential connections and no persistence or delivery guarantee."
+  ]
+}
