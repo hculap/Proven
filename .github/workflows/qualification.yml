@@ -1,0 +1,173 @@
+name: Independent snapshot qualification
+on:
+  push:
+    branches: [ci/proven-acceptance]
+    paths: ['policy/authorized-snapshot.json']
+permissions:
+  contents: read
+jobs:
+  admit:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-acceptance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      subject: ${{ steps.inspect.outputs.subject }}
+      decision: ${{ steps.inspect.outputs.decision }}
+      admitted: ${{ steps.inspect.outputs.admitted }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Inspect immutable Git objects without checking out the subject
+        id: inspect
+        run: python3 -IB toolchain/ci/admission.py --out "$RUNNER_TEMP/admission"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: admission-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/admission
+          if-no-files-found: error
+  begin:
+    needs: admit
+    if: always() && needs.admit.outputs.subject != '' && needs.admit.outputs.decision != ''
+    permissions:
+      contents: read
+      checks: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      id: ${{ steps.record.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record reviewed subject with a unique external ID
+        id: record
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBJECT: ${{ needs.admit.outputs.subject }}
+          DECISION: ${{ needs.admit.outputs.decision }}
+        run: python3 -IB toolchain/ci/publish.py begin
+  evaluate:
+    needs: [admit, begin]
+    if: needs.admit.result == 'success' && needs.admit.outputs.admitted == 'true' && needs.begin.result == 'success'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    outputs:
+      archive: ${{ steps.archive.outputs.artifact-digest }}
+      report: ${{ steps.result.outputs.report }}
+      elf: ${{ steps.result.outputs.elf }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: admission-${{ github.run_attempt }}
+          path: out/build/evidence/admission
+      - name: Record reviewed revision and start new workspace
+        env:
+          SUBJECT: ${{ needs.admit.outputs.subject }}
+          DECISION: ${{ needs.admit.outputs.decision }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git switch --detach "$SUBJECT"
+          test "$(git rev-parse HEAD)" = "$SUBJECT"
+          echo "$DECISION  out/build/evidence/admission/decision.json" | sha256sum --strict -c
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$SUBJECT" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Import only pinned upstream outputs from the original hosted runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming &
+          compiler=$!
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+          wait "$compiler"
+          python3 -IB toolchain/cycle/fetch_checker.py out/build/checker
+          python3 -IB toolchain/ci/fetch.py
+      - name: Fetch and authenticate tool inputs
+        working-directory: out/build
+        run: |
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+          cp -R upstream-cache cli-cache
+          cp -R upstream-cache sensitivity-cache
+      - name: Measure isolated system, prepare and authenticate upstream library
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Install and verify locked independent test tools offline
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" install'
+      - name: Build and measure the native Rust host
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" cli'
+      - name: Check the original PR profile including controls and strict decision
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" ci'
+      - id: result
+        env:
+          SUBJECT: ${{ needs.admit.outputs.subject }}
+        run: |
+          jq -er --arg head "$SUBJECT" --arg control "$GITHUB_SHA" '
+            select(.controller==$control and .subject==$head and .status=="PASS" and .scope=="PR") |
+            "report=\(.reportSha256)\nelf=\(.elf)"' out/build/evidence/cli/qualification.json >>"$GITHUB_OUTPUT"
+      - name: Preserve the original protected records and transcripts
+        if: always()
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IB "$GITHUB_WORKSPACE/toolchain/ci/probe.py" collect'
+      - name: Seal results including failure observations
+        if: always()
+        run: |
+          mkdir -p out/build/evidence
+          cd out/build
+          df -B1 .
+          changed=0
+          git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf qualification.tar.zst evidence checksums.txt
+          sha256sum qualification.tar.zst
+          exit "$changed"
+      - if: always()
+        id: archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: qualification-${{ github.run_attempt }}
+          path: out/build/qualification.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  finish:
+    needs: [admit, begin, evaluate]
+    if: always() && needs.begin.result == 'success'
+    permissions:
+      contents: read
+      checks: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Complete only the matching check on the original commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBJECT: ${{ needs.admit.outputs.subject }}
+          DECISION: ${{ needs.admit.outputs.decision }}
+          REVIEWED: ${{ needs.admit.outputs.admitted }}
+          ADMISSION: ${{ needs.admit.result }}
+          CHECK_ID: ${{ needs.begin.outputs.id }}
+          EVALUATION: ${{ needs.evaluate.result }}
+          REPORT: ${{ needs.evaluate.outputs.report }}
+          ELF: ${{ needs.evaluate.outputs.elf }}
+          ARCHIVE: ${{ needs.evaluate.outputs.archive }}
+        run: python3 -IB toolchain/ci/publish.py finish
