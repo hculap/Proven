@@ -22,6 +22,7 @@ from toolchain.trials.channel import (
     write_once,
 )
 from toolchain.trials.files import create, inbox, respond, snapshot
+from toolchain.trials.disclosure import view
 from toolchain.trials.limits import Meter, issue
 
 
@@ -144,7 +145,12 @@ class Client:
         if packet is None:
             return False
         result = self.exchange(packet, active=active)
-        respond(directory, packet["id"], result["answer"])
+        shown = view(packet, result)
+        write_once(
+            self.folder / f"observation-{self.meter.calls:04d}" / "display.json",
+            public(shown),
+        )
+        respond(directory, packet["id"], shown)
         return True
 
     def finish(self, outcome):

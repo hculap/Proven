@@ -196,6 +196,13 @@ def instruction(packet, files, config):
     )
     valid(files)
     help_only = "--help" in packet["request"].get("argv", [])
+    if task in ("AI03", "AI07"):
+        require(
+            name == "discovery" or help_only,
+            "written task permits documentation and discovery only",
+        )
+    if name == "new" and not help_only:
+        require(config["start"] == "empty", "no creation on a supplied project")
     if task == "AI08":
         require(
             name in ("describe", "discovery", "disallowed"), "AI08 read-only exercise"
@@ -214,6 +221,10 @@ def instruction(packet, files, config):
             )
     if name not in ("new", "discovery") and not help_only:
         require(files, "no application snapshot")
+        if task in ("AI02", "AI04", "AI06"):
+            from toolchain.trials import predecessor
+
+            predecessor.admit(config, files)
     else:
         require(not files, "unexpected attached source")
     return name

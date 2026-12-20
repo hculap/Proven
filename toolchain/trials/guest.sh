@@ -11,8 +11,8 @@ fi
 [[ $$ == 1 && $# == 8 && $1 == --inside && $2 != 0 && $3 != 0 ]]
 umask 022
 uid=$2 gid=$3 sdk=$4 controls=$5 data=$6 output=$7 source_root=$8
-for path in "$sdk" "$controls" "$data" "$output" "$source_root"; do
-    [[ -d $path && $path == "$(realpath "$path")" ]]
+for path in "$sdk" "$controls" "$data" "$output" "$source_root" "$data/tmp"; do
+    [[ -d $path && $path == "$(realpath -e -- "$path")" ]]
 done
 ip link set lo up
 root=/mnt
@@ -56,5 +56,70 @@ bind_ro "$source_root" /trusted
 mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"
 mount --bind "$output" "$root/result"
-exec /usr/bin/setpriv --no-new-privs /usr/sbin/chroot --userspec="$uid:$gid" --groups="$gid" \
-    "$root" "$py" -IBS /trusted/toolchain/trials/execute.py
+phase=(/usr/bin/setpriv --no-new-privs /usr/sbin/chroot --userspec="$uid:$gid" --groups="$gid"
+       "$root" "$py" -IBS /trusted/toolchain/trials/execute.py)
+
+# Preparation can only run the reviewed issuer and its static inspection.
+# On refusal return the original denial without starting a client.
+"${phase[@]}" prepare
+if [[ -f $output/result.json ]]; then
+    [[ ! -e $output/mounts && ! -e $output/handoff.json ]]
+    exit 0
+fi
+
+# No shell expressions, paths or mount flags come from the handoff. These
+# three tokens select fixed directories under /work. All mount operations
+# remain in this command's private namespace.
+seal_record() {
+    local file=$output/$1 dest=$root/result/$1
+    [[ -f $file && $file == "$(realpath -e -- "$file")" ]]
+    mount --bind "$file" "$dest"
+    mount -o remount,bind,ro,nosuid,nodev "$dest"
+}
+workspace() {
+    local dir=$data/$1 dest=$root/work/$1
+    [[ -d $dir && $dir == "$(realpath -e -- "$dir")" ]]
+    [[ -d $dest && $dest == "$(realpath -e -- "$dest")" ]]
+    mount --bind "$dir" "$dest"
+    mount -o remount,bind,rw,nosuid,nodev "$dest"
+}
+for record in message.json handoff.json mounts; do seal_record "$record"; done
+[[ $(stat --format=%s "$output/mounts") -le 160 ]]
+mapfile -t selection < "$output/mounts"
+[[ ${#selection[@]} == 3 ]]
+mode=${selection[0]} project=${selection[1]} source=${selection[2]}
+[[ $project =~ ^[a-z][a-z0-9_-]{0,63}$ && $project != home && $project != cache ]]
+mount -o remount,bind,ro,nosuid,nodev "$root/work"
+case "$mode" in
+    plain|new) [[ $source == - ]] ;;
+    starter|operator|t13|base) [[ $source =~ ^[a-f0-9]{64}$ ]] ;;
+    *) exit 6 ;;
+esac
+if [[ $mode == new ]]; then
+    # No application exists yet. The creation command needs the empty parent.
+    workspace guest
+else
+    workspace guest/home
+    workspace guest/cache
+fi
+case "$mode" in
+    starter|operator) workspace "guest/$project/out" ;;
+    t13) workspace "operator/issued/$source/project/out" ;;
+esac
+case "$mode" in
+    operator|t13|base)
+        for record in issue.command.json issue.metrics.json issue.stdout issue.stderr; do
+            seal_record "$record"
+        done
+        if [[ $mode == operator ]]; then
+            workspace "operator/issued/$source/private"
+        else
+            workspace "operator/issued/$source/grant/private"
+        fi
+        ;;
+esac
+# Preserve observed denials before any application code. The client
+# rechecks the handoff, the actual mounts and the sealed probe evidence.
+"${phase[@]}" probe
+seal_record isolation.json
+exec "${phase[@]}" client

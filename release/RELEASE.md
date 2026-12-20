@@ -122,6 +122,10 @@ checks.
 
 ## Replay on the trusted operator checkout
 
+The [read-only hosted procedure](QUALIFICATION.md) uses two operator
+submissions when a local operator lacks the space for both public copies.
+It preserves the original inventory and review checks below.
+
 Use the original authenticated source and Bash. Set `RUN` and `ATTEMPT`
 to the reviewed GitHub tag workflow and attempt. Set `INPUT` and `ROOT`
 to new absolute paths with existing private parents outside the checkout.

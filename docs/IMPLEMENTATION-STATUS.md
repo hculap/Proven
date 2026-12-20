@@ -6,6 +6,20 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 04:38 UTC
+
+[Signed SDK update](https://github.com/hculap/Proven/actions/runs/50580357147) at bd940b5 matched both builds. First signed installation observations [50576479496](https://github.com/hculap/Proven/actions/runs/50576479496) still require independent purpose decisions and qualification. B15 50572647995, standalone 50571741984, preflight 50579051114 running. No trial started. Base M3 at 96f3351 remains the most recent complete native HTTP milestone.
+
+* 8a860f8 keeps fresh trial receipts separate from deterministic authority files. 52f3654 and 3447b1e guard earlier operations and imports. ae22cc0 requires write-denial evidence from every SDK operation. Run this against the next signed calibration after the matching isolation change.
+* Authenticate the second published SDK, stage independent scope decisions, verify initial and updated SDK on hosted clean machines, replay archived acceptance including branch rules. Complete the grant and subject checks before the independent tasks. Compose and validate the native and public decisions with separate outcomes.
+
+### 20 December 2026, 04:20 UTC
+
+Signed SDK 0.1.0 delivery confirmed by [50579043863](https://github.com/hculap/Proven/actions/runs/50579043863). Cross-checked the 22 control and measurement messages, 369 archived files and real check invocation at bc2446d. Isolated CLI/MCP rehearsal only. No assessed submission. The 0.1.1 [preflight](https://github.com/hculap/Proven/actions/runs/50579051114) is active on bd940b5. Existing CLI and B15 jobs 50571741984, 50572647995 continue.
+
+* New frozen study harness and [assignment rules](trials/experiment.md) at 9c8af4a, [general observer](operator/general.md) at a3e80c3, [language guide](sdk/USER-GUIDE.md) at d2220c1. Static audit of all four unmodified starters passed after the property-order fix. Preliminary review found a missing early predecessor guard for two additive projects. Integrate and exercise it before execution. Preserve independent final reviews.
+* [Candidate replay](../release/QUALIFICATION.md) source 264df13. Validate the first release once 50576479496 finishes, inspect and sign the updated candidate with external pins and purpose evidence, acquire successful reviewed B15, issue separate T13 freeze for review. Then launch the independent runs and compare both clean replays before the release decision. Native M3 remains at 96f3351.
+
 ### 20 December 2026, 04:04 UTC
 
 [First signed candidate](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.0-r1) at 15bcc55 published with matching builds, pinned signature and independent receipt. The [sensitivity experiment](https://github.com/hculap/Proven/actions/runs/50574739263) at 73ef8e3 passed replay. Standalone CLI 50571741984, B15 50572647995, installed 50574739246 and signed workflow 50576479496 still need final assessment.
