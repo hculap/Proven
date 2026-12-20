@@ -6,6 +6,13 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 02:54 UTC
+
+Base M0–M3 remains the last reviewed native milestone at 96f3351. M4 has a working external refusal. GitHub [ruleset 30019232](https://github.com/hculap/Proven/rules/30019232) requires the Actions check on main. [Inert self-approval](https://github.com/hculap/Proven/actions/runs/50572591868) rejected the commit before checkout and published failure. See the ledger for the preceding URL normalization failure and independent gate observations. No release decision yet.
+
+* Running [B15 qualification](https://github.com/hculap/Proven/actions/runs/50572647995) with subject `56e9dc3f4de69cd6395b61840df5b816b8b9e1e7`, external controller `b4fdb25247a99f35fa53a520228e08bef26dbf54`. Local admission, canonical check link and retained T01–02 tests passed. Standalone [CLI](https://github.com/hculap/Proven/actions/runs/50571741984), [negative controls](https://github.com/hculap/Proven/actions/runs/50571631514), [MCP](https://github.com/hculap/Proven/actions/runs/50572592275) and [unsigned installed SDK](https://github.com/hculap/Proven/actions/runs/50572374495) are calibration runs. Inspect each raw result and replay successes before promotion.
+* Next integrate the installed operator and authenticated distribution, T13 preapproval and independent measurement harness. Require pre-trial success and review at the actual frozen inputs. No T13, Voting or benchmark attempt has started. The recorded Claude Code demonstration exhausted the planned demonstration work. Do not spend again.
+
 ### 20 December 2026, 02:23 UTC
 
 [Unsigned split preflight](https://github.com/hculap/Proven/actions/runs/50568272083) completed its assembly and unpack stage. Checked public samples matched the complete installed tree. Both [client observations](observations/ag03-50568272083) demonstrate skill discovery and real use of the creation guide. One billed Claude Code call reported US$0.000654815 against the authorized US$1 total, with an invocation limit of US$0.50. The offline checks used no credentials. These demonstrations have no benchmark role.
