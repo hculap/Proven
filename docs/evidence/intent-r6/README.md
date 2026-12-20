@@ -4,7 +4,7 @@ The [independent comparison](REVIEW.md) and its [operation map](input-output.jso
 
 ## Recheck the starter on loopback
 
-[Job 50635556971](https://github.com/hculap/Proven/actions/runs/50635556971) at `081a7124fed38fb768719a0a4abb4207e4197d2b` acquired the published Hello program from [50614989754](https://github.com/hculap/Proven/actions/runs/50614989754). The digest `14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e` matches the two signed SDK exercises in the [review](REVIEW.md). The [measurement](hello.json) pins the authenticated download and all member hashes. The [nine observations](hello-observations.json) include unknown and repeated fields, an empty query, wrong methods, an extra segment and the successful responses. This is execution evidence for HTTP.
+[Run 50635556971](https://github.com/hculap/Proven/actions/runs/50635556971) at `081a7124fed38fb768719a0a4abb4207e4197d2b` acquired the published Hello program from [50614989754](https://github.com/hculap/Proven/actions/runs/50614989754). The digest `14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e` matches the two signed SDK exercises in the [review](REVIEW.md). The [measurement](hello.json) pins the authenticated download and all member hashes. The [nine observations](hello-observations.json) include unknown and repeated fields, an empty query, wrong methods, an extra segment and the successful responses. This is execution evidence for HTTP.
 
 With GitHub read access and the above revision available in the local Git history, run these commands from the repository root.
 

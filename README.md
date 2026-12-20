@@ -25,4 +25,4 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 
 ## Where to start
 
-For a new project, use the [trusted installation procedure](docs/evidence/sdk-r6/README.md#trusted-installation) and the [Hello quickstart](docs/sdk/USER-GUIDE.md#run-hello). For source verification, follow the [backlog](./Proven-Backlog.yaml), [agent instructions](./AGENTS.md) and [qualification procedure](docs/operator/qualification.md). Keep the experiment isolated and listen only on loopback.
+For a new project, use the [trusted installation procedure](docs/evidence/sdk-r6/README.md#trusted-installation) and the [Hello quickstart](docs/sdk/USER-GUIDE.md#run-hello). For source verification, follow the [backlog](./Proven-Backlog.yaml), [agent instructions](./AGENTS.md), [installation checks](docs/operator/qualification.md) and [clean reproduction procedure](docs/operator/reproduce.md). Keep the experiment isolated and listen only on loopback.
