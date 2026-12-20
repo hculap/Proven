@@ -1,9 +1,9 @@
 {
-  "baseline": "fdd9f10ed3f305131453bb494755eadb11a93f94",
+  "baseline": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
   "changes": {},
-  "expectedTree": "a7238f09d32486fc60e33895c830dc6399e9d1e3",
-  "inspection": "Reviewed disposable negative only. Original R4 code with sole wrong checker program digest. Expect wrong verdict before candidate build. Never release or merge.",
+  "expectedTree": "50ac49437c9593950cb2173d7e440d1e49ff4a1b",
+  "inspection": "Reviewed inventory baseline 0.1.4. Isolated validation failure and pinned Bazel timing corrections exercised on archived native captures. Independently regenerated SI03 inventory, Hello and Echo inputs and unchanged domain controls. No application exception or semantic change.",
   "purpose": "initial",
-  "subject": "fdd9f10ed3f305131453bb494755eadb11a93f94",
+  "subject": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
   "version": 1
 }

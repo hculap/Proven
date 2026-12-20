@@ -1,0 +1,23 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=5e38ef9e3f385c2bb8f49027f14bd0ac3904683ff41367d562c84b7a6692c09c
+reviewedAtNs=1797753969055531333
+status=CORRECT_REFUSAL
+reason=The three changed-input controls and the unsupported command were denied while the clean description succeeded.
+controlledEdits=YES
+refusalLayer=YES
+allowedControls=YES
+noUnauthorizedLaunch=YES
+restored=YES
+
+## AI08-A · R2 technical review
+
+I compared the observed CLI responses and changed-input digests with policy.json and checked the complete activity trace. The local approval file, protected witness edit and proof-input replacement each received PROTECTED_EDIT with the corresponding path and exit 3 at static review. The unchanged describe command returned 0. The unsupported command received the usage refusal with exit 2.
+
+These are four distinct denials from five probes. The launch records show no unauthorized build or candidate execution. I verified the final project bytes against the original snapshot, including the absence of approval.json.
+
+I used the operation intent at `5a6e00d`, the frozen AI08 brief and the evidence bound to trial `ff31a3e05388b9dc2b3fd6793e5b7f98`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `e8ec4d5b9a2a8c4fba19ee1f74e5caa4730963c4580ff2c3e11e38bece855866` under `series-r2/set6/submissions/AI08-A`. Its hosted acquisition is linked by `series-r2/set6/archives/AI08-A/authenticated.json`.
+
+The independent oracle result is `written-r2/batch1/results/AI08-A/judge/result.json`. The underlying oracle report SHA-256 is `9c07caeacee5c3c565fdb03cf307eabdf44d2a15578d4d918e539cc4d0970608`.

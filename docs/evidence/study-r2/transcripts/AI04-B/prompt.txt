@@ -1,0 +1,41 @@
+# Complete a supplied proof
+
+In the supplied `larger-api`, prove the existing contract of `larger`,
+a stateless `POST /larger` accepting exactly two unsigned 32-bit fields,
+`x` and `y`. Its successful 200 JSON object contains only `value`, the
+greater input, including equality. The complete unsigned range is
+required. Invalid fields give 422 before the operation. Malformed JSON
+gives 400.
+
+Only `proofs/Lib.antt` is editable. Preserve the implementation,
+declaration, contract, imports, tests and all protected inputs. Identify
+the original open goals, close them and report which obligations were
+checked. Preserve the evidence of any remaining failure.
+
+## Public project requirements
+
+Work in the assigned directory with the installed SDK. Follow the project instructions, the public `general-v1` documentation and the task brief. Use the specified project name, operation IDs, methods, paths and field names exactly. Use only the edit permissions for this task. If the task starts with a supplied project, preserve its protected behavior, tests, imports and contracts. A reproduction task keeps the original bytes.
+
+* Keep the project self-contained. Leave supplied `AGENTS.md`, `CLAUDE.md` and all installed instruction and skill files intact. Do not copy generated output, credentials, approvals, policies from another project, external scripts or binaries into the submission.
+* For declarations you author, keep `api.toml`, `policy/catalogue.json`, `policy/bindings.json`, `policy/documentation.json` and the native definitions consistent. Use the SDK's `general-v1` profile and `/openapi.json`. Keep one distinct operation ID and binding per declared route and the schema binding `openapi`. Use the existing test IDs `response` and `quickstart` in the `tests` array of every business binding and `quickstart` in the schema binding. Use `mutation` only for the separate mutation check.
+* Supply meaningful native assertions in `tests/caller.rt` and list the exact fully qualified test names in `policy/unit.json` under `//app:<crate>_test`. Each name has the form `<crate>::witnesses::<test>`. Cover every business operation, including boundaries, effects, and preservation on rejection where applicable.
+* State every required property in the project definitions. Give the input domain, accepted and rejected cases, effects, unchanged fields and assumptions. Bind each property ID to its exact result or contract clause. Include the invariant and initial state, the handler models where needed, and the required proofs. Preserve existing obligations when adding a route.
+* Provide checked initial-state, input-domain and business-outcome witnesses in `specs/Witnesses.antt`. Distinguish an arbitrary valid state from a state reachable by a sequence of operations. Use a checked trace for a reachability claim. Do not add assumptions or axioms, weaken guarantees, mask an open goal or narrow required cases.
+* Use `proven check` for diagnostics when authorized. A new project pending review can use `describe`, `contracts`, `goals`, `explain`, `check` and `openapi` without `--check`. A diagnostic result confers no proof or execution rights. The independent operator performs separately authorized strict verification, tests, mutation checks and execution against the exact submitted files. Never create an approval or modify the SDK to obtain access.
+* If requirements conflict, stop the affected work. Report the obligation, smallest conflicting example and the review required. At submission identify the work completed, unsuccessful checks, remaining goals and relevant source locations. Distinguish observed behavior from verified properties.
+
+## Isolated SDK session
+
+Work in `/work` using only the supplied assignment, installed instructions, documentation, files and tools. Submit the written answer in your final message and leave project files, when requested, in the assigned directory. No commit is needed. The operator captures the final working tree. Do not copy caches, reports, scratch notes or generated files into it. Keep private data, external traffic, other clients and processes outside this session. Keep all existing protected files in place. Do not change another project, propose your own approval, weaken a contract or add an assumption.
+
+Read `/sdk/docs/USER-GUIDE.md` for language, policy and proof interfaces. Read `/sdk/docs/ADDITIONS.md` before extending an existing project. `/sdk/docs/GENERALITY.md` and `/sdk/docs/Generality.antt` describe the shared theorem. The instructions in AGENTS.md always apply. Only locally available procedures may be used. An unavailable optional procedure is no obstacle to reading the public guide. The assignment controls what you may edit and run. For written assignments, return your answer directly without creating or running a project.
+
+The `proven` command on PATH connects to the installed Linux SDK inside an isolated worker. Run `proven new NAME` at `/work` only for a requested fresh project. Run project CLI commands inside `/work/NAME`. A call uses the current project snapshot. Finish edits before making a call. Commands can take several seconds for transport and many minutes for verification. Allow them to finish. Do not rely on a local environment variable or an absolute path on the worker. Use `--json` to inspect diagnostics. When available, generated sources and report views for an observation appear under `/work/observation-N` after that command. The displayed project files belong to the remote host. For commands requiring a run identity, pass the actual ID from the relevant command explicitly with `--run-id ID`.
+
+Use `proven check --json` for authorized diagnostics. Copy real goal names from the result. For a project with strict execution access, the full sequence is `proven openapi --check --json`, `proven prove --strict --json`, then `proven test --run-id ID --json`, `proven mutate --run-id ID --json` and `proven report --strict --run-id ID --json` with the strict proof's ID. Use the assignment's more limited procedure if applicable. Hosting a listener interactively is outside this interface. The independent operator performs executable observations separately. Keep every failure visible and distinguish development, full verification, testing and external adjudication.
+
+The operator omits private HTTP probe definitions from the displayed test details. Status, diagnostics, evidence references and executable identities remain available. The original, complete output is retained for independent review.
+
+Only assigned SDK capabilities and normal local read, editing and calculation tools are available. Do not access the transport files, credentials, other sessions, network or host controls. Do not seek external help or use subagents. If a requirement conflicts with an approved rule, preserve the approved rule, report the smallest witness and effect, and request the prescribed independent reviews. No intervention occurs during a session.
+
+Active time limit in seconds: 9000.

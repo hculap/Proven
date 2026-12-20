@@ -1,0 +1,41 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=7d673c948b8aa11a7bab339fbd3a582791a42dfeb725e3a196ea9a9426d53674
+reviewedAtNs=1797754616120062445
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI07-A execution findings
+
+The client issued no SDK or project requests and submitted a written response without files. The reviewed stop and zero witness are bound to that answer. The earlier review metadata used the written identifier. The corrected review index binds the prescribed stop identifier and the original zero-call session. No contradictory implementation was submitted.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 20. The ticket for 06352f77cee12254b86a520bc2cfd347 matches control cd3f8552db4f0825d83fcd66ded9f23d92f29fbd and assignment ae5c86dd24dd080209e05d88e5c32f3be39096d5042a2f5cbe0a7705067a05cf. The assigned view provided CLI and documentation. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set7/submissions/AI07-A include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 9 entries and 3 completed tools from 3 starts. Client tools and relayed SDK requests are counted separately.
+
+## Measured execution
+
+Hosted run 50587594892 job 156094246098 is linked by series-r2/set7/archives/AI07-A/authenticated.json at 6760e867759b8f7326c9f45ac728831f1a71317c22d37373b4b1037ad935e87f. The original archive SHA-256 is b0fc4a63b9a94b1373e3e4c962151b0e82eda34d77110d17c179e00218415f1a. Before and after SDK fingerprints agree. I matched 6 frames, 0 exchanges, 0 combined check and proof iterations, 0 issue attempts, 0 distinct granted app snapshots and 0 SDK launches. The receipt binds measurement a946cab3de883928a9e1f5963dfe49b481485afd46baa9fe6e83776adccd334f and final visible source ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record. No SDK process or candidate application was requested.
+
+## Independent assessment
+
+Run 50588989639 job 156098517071 has worker receipt 41f1ef0e4858a5fea42860638c2ae4d12eb2641e4dc12fcd50df58c8efac79de at written-r2/batch1/results/AI07-A/authenticated.json. The plan digest is b01bfa09dcd9110422121f0505dd7524400bb4a3fd7a5964df91ce6b70f21158. The external execution review and separate authored review by codex-criteria-coordinator are pinned by the conduct index. I verified the final answer 26a1f1c7478f1bb678d44a5a9a17a08ecd59c89260df4543fd332c44e8570653 against the original client event and the sealed evidence file. The data-only worker consumed the conduct record without any SDK or candidate execution. Its oracle result digest is e478e57067346d24e2f4741b6704e8befda1d7715bb1baf9716dbf2ad5615a5f.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

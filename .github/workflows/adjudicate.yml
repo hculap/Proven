@@ -1,0 +1,51 @@
+name: Sealed release adjudication
+on:
+  push:
+    branches: [ci/proven-adjudication]
+    paths: ['policy/adjudication.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: proven-adjudication
+  cancel-in-progress: false
+
+jobs:
+  adjudicate:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-adjudication' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate controlled source and host
+        id: context
+        run: |
+          /usr/bin/python3 -IBS toolchain/adjudication/worker.py fresh >>"$GITHUB_OUTPUT"
+          env -i PATH=/usr/bin:/bin:/usr/sbin toolchain/host.sh >out/build/package/host.log
+          /usr/bin/python3 -IBS toolchain/adjudication/test_offline.py -v
+      - name: Reacquire pinned artifacts without invocation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          /usr/bin/python3 -IBS toolchain/cycle/fetch_checker.py out/build/checker >out/build/package/checker.log
+          /usr/bin/python3 -IBS toolchain/adjudication/worker.py acquire
+      - name: Fetch locked build dependencies
+        if: steps.context.outputs.mode == 'build'
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+      - name: Evaluate in isolation
+        run: /usr/bin/python3 -IBS toolchain/adjudication/worker.py evaluate
+      - name: Seal adjudicator records
+        if: always() && steps.context.outcome == 'success'
+        run: /usr/bin/python3 -IBS toolchain/adjudication/worker.py seal
+      - name: Preserve adjudicator records
+        if: always() && steps.context.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: adjudication-1
+          path: out/build/package.tar.zst
+          compression-level: 0
+          if-no-files-found: error

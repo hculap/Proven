@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=b26ce9154e3a53b245e50c2655b28d112143bafde0591a9d77b12352e701277a
+proposal=2549b628cba2b1042aed20c7f08bb98b9f673c81f260f8079adb9c4c709cc910
+freeze=3bb90c98c5dc45797d17c47e0e1f4f4971d4859676115f834f9ca45ac35fe1f6
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=supplied
+reviewedAtNs=1797752440199081344
+review=Reviewed R4 frozen brief, owner intent, criteria, complete proposed closure, signed SDK pins and operator access controls. Verified larger-api, fixed assertions, full-range witnesses and scope bundle. Only proofs/Lib.antt is editable, with the original goal intact. Require predecessor checks and exact post-review. Preserve all open goals. The four named MCP operations are limited to arm C. Use only the isolated offline worker with read-only trusted mounts and private state. This is a pre-start execution review, with no verdict or change to earlier outcomes.

@@ -123,6 +123,11 @@ fn validation_only_capture() {
     )
     .unwrap();
     assert!(result.validation_failed && !result.body_failed);
+    // The Verdict action has cached AnTT objects in addition to the one
+    // executable file. No cache leaf may replace the primary digest.
+    let sibling = result.sibling_digest("credits").unwrap().unwrap();
+    assert_eq!(sibling.len(), 64);
+    assert!(result.sibling_digest("other").is_err());
     assert_eq!(
         result.transcript.matches("\nerror: ").count()
             + usize::from(result.transcript.starts_with("error: ")),

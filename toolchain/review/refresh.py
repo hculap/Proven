@@ -50,6 +50,14 @@ FRAMEWORK = {
     "tools/proven/src/generation/generality/capture.rs": "6b39422457fc3970bc79a0759475839835552b4aaf196d8a45d601a70f8bf778",
 }
 OUTPUTS = {MAIN, "sources.json"}
+R4 = "b74b54673819aca898c15fd008427fe68ecacf2f"
+R4_PATH = HERE / "baselines/supplement-r4.json"
+R4_SHA = "27e659ef7ee211c9a0ab9f57485013cf2095e3a9d3f420d6f661913c0060af4b"
+R5 = "a7323d854651f4a87a89dfca94da26d17fab1bab"
+CARGO_014 = {
+    "tools/proven/Cargo.lock": "167901931337bc6a544563c5093c5f6e5bbf1e27817815a1f4038a52f7d5ca63",
+    "tools/proven/Cargo.toml": "217ad497106f98656f25114f73d57e096100c167351d2b86544c6d3937bb0719",
+}
 
 
 def baseline(project):
@@ -111,7 +119,53 @@ def historical_generation(current):
     return current | {MAIN: main, "sources.json": compact(locations | {"assembly": rows[:-2]}) + b"\n"}
 
 
+def version_packet():
+    """Only the fixed 0.1.3 to 0.1.4 transition. No editable paths or generation overrides."""
+    earlier = pinned(R4_PATH, R4_SHA)
+    projects = {}
+    for project, pin in PINS.items():
+        old = target(baseline(project), pin, earlier)
+        projects[project] = {
+            "baselineSha256": pin,
+            "generatedSha256": stamp(old["generated"]),
+            "r4BaselineSha256": stamp(old | {"revision": R4}),
+        }
+    return {
+        "schemaVersion": 2,
+        "sourceRevision": ORIGINAL,
+        "referenceRevision": R5,
+        "predecessor": {
+            "sourceRevision": R4,
+            "referenceRevision": REFERENCE,
+            "supplementSha256": R4_SHA,
+        },
+        "version": {"package": "proven", "before": "0.1.3", "after": "0.1.4"},
+        "controller": {
+            path: {"before": FRAMEWORK[path], "after": expected}
+            for path, expected in CARGO_014.items()
+        },
+        "projects": projects,
+    }
+
+
+def before_version(current):
+    files = dict(current["controller"])
+    line = b'name = "proven"\nversion = "0.1.4"\n'
+    for path, expected in CARGO_014.items():
+        raw = files[path]
+        require(digest(raw) == expected and raw.count(line) == 1, "wrong local package version")
+        files[path] = raw.replace(line, b'name = "proven"\nversion = "0.1.3"\n')
+        require(digest(files[path]) == FRAMEWORK[path], "wrong predecessor package metadata")
+    return current | {"controller": files}
+
+
 def target(base, pin, extension):
+    if extension.get("schemaVersion") == 2:
+        require(compact(extension) == compact(version_packet()), "unexpected R5 supplement")
+        old = target(base, pin, pinned(R4_PATH, R4_SHA))
+        active = old | {"revision": R5, "controller": old["controller"] | CARGO_014}
+        verify_pin(active, base["project"])
+        return active
     project = base["project"]
     require(
         pin == PINS[project]
@@ -150,6 +204,9 @@ def target(base, pin, extension):
 
 
 def recover(base, extension, current):
+    if extension.get("schemaVersion") == 2:
+        require(compact(extension) == compact(version_packet()), "unexpected R5 supplement")
+        return recover(base, pinned(R4_PATH, R4_SHA), before_version(current))
     historical = dict(current["controller"])
     for name, row in extension["controller"].items():
         require(digest(historical[name]) == FRAMEWORK[name], "different measured framework")
@@ -168,10 +225,15 @@ def audit(base, pin, extension, current, revision, run_id):
     for section in ("application", "generated", "controller"):
         require(hashes(current[section]) == active[section], f"unexpected supplemental {section}")
     prior = recover(base, extension, current)
+    changed = {("controller", path) for path in FRAMEWORK} | {("generated", path) for path in OUTPUTS}
+    return compare_pair(base, pin, prior, current, active, revision, run_id, changed, added_maps=True)
+
+
+def compare_pair(base, pin, prior, current, active, revision, run_id, changed, *, added_maps):
+    """Run the same conservative comparison for a framework or version-only change."""
     history = record(pin, base, prior, current, revision, run_id)
     update = record(stamp(active), active, current, current, revision, run_id)
     diff = history["comparison"]
-    changed = {("controller", path) for path in FRAMEWORK} | {("generated", path) for path in OUTPUTS}
     require(
         history["decision"] == "REJECTED"
         and update["decision"] == "UNCHANGED"
@@ -195,11 +257,27 @@ def audit(base, pin, extension, current, revision, run_id):
         "supplement changed an application contract, authority or reference",
     )
     old, new = diff["binding"]["old"], diff["binding"]["new"]
+    expected = new | {"sourceMap": new["sourceMap"][:-2]} if added_maps else new
     require(
-        old == new | {"sourceMap": new["sourceMap"][:-2]} and new == update["comparison"]["binding"]["new"],
+        old == expected and new == update["comparison"]["binding"]["new"],
         "supplement changed a binding",
     )
     return history, update
+
+
+def version_audit(base, pin, extension, current, revision, run_id):
+    active = target(base, pin, extension)
+    previous = target(base, pin, pinned(R4_PATH, R4_SHA)) | {"revision": R4}
+    older = before_version(current)
+    for section in ("application", "generated", "controller"):
+        require(
+            hashes(older[section]) == previous[section] and hashes(current[section]) == active[section],
+            f"unexpected version-only {section}",
+        )
+    changed = {("controller", path) for path in CARGO_014}
+    return compare_pair(
+        previous, stamp(previous), older, current, active, revision, run_id, changed, added_maps=False
+    )
 
 
 def evidence(base, pin, path, sha, current, revision, run_id, out):
@@ -209,7 +287,7 @@ def evidence(base, pin, path, sha, current, revision, run_id, out):
     chain = {
         "scope": "EXACT_FRAMEWORK_DELTA",
         "sourceRevision": ORIGINAL,
-        "referenceRevision": REFERENCE,
+        "referenceRevision": extension["referenceRevision"],
         "baselineSha256": pin,
         "supplementSha256": sha,
         "activeBaselineSha256": stamp(new["baseline"]),
@@ -221,6 +299,14 @@ def evidence(base, pin, path, sha, current, revision, run_id, out):
         "additionalMaps": new["comparison"]["binding"]["old"]["sourceMap"][-2:],
         "authority": "No approval or change to project rights. The protected framework delta requires external operator review.",
     }
+    if extension["schemaVersion"] == 2:
+        delta, unchanged = version_audit(base, pin, extension, current, revision, run_id)
+        require(unchanged == new, "different R5 comparison result")
+        chain["predecessor"] = evidence(
+            base, pin, R4_PATH, R4_SHA, before_version(current), R4, run_id, out / "r4"
+        )
+        chain["versionDelta"] = publish(out / "version", delta)
+        chain["versionSubjectSha256"] = delta["subjectSha256"]
     require(extension == pinned(path, sha), "changed supplement")
     return chain
 
@@ -278,15 +364,52 @@ def prepare(repo, previous, current):
     return packet
 
 
+def prepare_version(repo, previous, current, r4, r5):
+    """Reproduce the existing de28 comparison, both releases and the exact edge."""
+    disjoint(previous, current, r4, r5)
+    original = prepare(repo, previous, current)
+    require(original == pinned(R4_PATH, R4_SHA), "R4 supplement differs")
+    packet = version_packet()
+    for project, pin in PINS.items():
+        base = baseline(project)
+        old = target(base, pin, original) | {"revision": R4}
+        active = target(base, pin, packet)
+        for revision, outputs, expected in ((R4, r4, old), (R5, r5, active)):
+            require(
+                freeze(repo, revision, project, outputs / (project + "-A"), outputs / (project + "-B"))
+                == expected,
+                f"different measured version input {revision} {project}",
+            )
+        app, controller = committed(repo, R5, project)
+        subject = {
+            "application": app,
+            "controller": controller,
+            "generated": snapshot(r5 / (project + "-A")),
+        }
+        name = "version-audit-" + project
+        _, complete = audit(base, pin, packet, subject, R5, name)
+        _, edge = version_audit(base, pin, packet, subject, R5, name)
+        require(complete == edge, "inconsistent 0.1.4 comparison")
+    return packet
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ("repo", "previous", "current", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--r4", type=Path, help="paired 0.1.3 release exports")
+    parser.add_argument("--r5", type=Path, help="paired 0.1.4 release exports")
     args = parser.parse_args()
-    packet = prepare(args.repo.absolute(), args.previous.absolute(), args.current.absolute())
+    inputs = args.repo.absolute(), args.previous.absolute(), args.current.absolute()
+    require((args.r4 is None) == (args.r5 is None), "both release exports are required")
+    packet = (
+        prepare(*inputs)
+        if args.r5 is None
+        else prepare_version(*inputs, args.r4.absolute(), args.r5.absolute())
+    )
     raw = (json.dumps(packet, indent=2, sort_keys=True) + "\n").encode()
     write(args.output.absolute(), raw)
-    print("UNREVIEWED", REFERENCE, digest(raw))
+    print("UNREVIEWED", packet["referenceRevision"], digest(raw))
 
 
 if __name__ == "__main__":

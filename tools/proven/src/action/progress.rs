@@ -55,7 +55,14 @@ impl Stream {
 
     /// Return the combined process bytes and the stdout projection.
     pub(crate) fn finish(self) -> io::Result<(String, String)> {
+        let (combined, stdout, _) = self.projections()?;
+        Ok((combined, stdout))
+    }
+
+    /// Keep terminal stderr independent of interspersed test stdout.
+    pub(crate) fn projections(self) -> io::Result<(String, String, String)> {
         let count = self.chunks.len();
+        let mut stderr = String::new();
         check(self.started && count > 0, "missing progress stream")?;
         let (mut combined, mut stdout) = (String::new(), String::new());
         for (index, (id, (next, chunk))) in self.chunks.into_iter().enumerate() {
@@ -63,11 +70,12 @@ impl Stream {
                 id == index && next == (index + 1 < count).then_some(index + 1),
                 "broken progress chain",
             )?;
+            stderr.push_str(&chunk.stderr);
             combined.push_str(&chunk.stderr);
             combined.push_str(&chunk.stdout);
             stdout.push_str(&chunk.stdout);
         }
-        Ok((combined, stdout))
+        Ok((combined, stdout, stderr))
     }
 }
 

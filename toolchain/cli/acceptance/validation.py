@@ -28,7 +28,15 @@ GENERATED = "app/src/witnesses.rt"
 BASELINE = "examples/inventory/"
 HELPER = "check_outside_stock"
 GOAL = "dispatch-trial-requires-clause-stock"
-WITNESS = "      -- at `known.args.n` = `1000001`"
+# Captured verbatim in both native launches of gh-50594270485-1. The
+# assignment shares a line with the exact failing natural comparison.
+WITNESS = (
+    "      -- The hypotheses hold, and the goal fails, where it asks for "
+    "`Prim.Native.Nat.◌≤◌ known.args.n 1000000`, at `known.args.n` = `1000001`"
+)
+FORMULA = "⟦specs.ValidStock s⟧ where s = { a = args.n; b = 0; }"
+GUARD = "      if-n-gt1000001 : { is : args.n ≤ 1000001; }"
+NEED = f"      from Rattle.inventory.crate.needs use witnesses-{HELPER}-{GOAL}-goal"
 MESSAGE = "`witnesses-check_outside_stock` has goals that its tactic doesn't prove"
 ROSTER = [
     "inventory::witnesses::domain_witnesses",
@@ -421,6 +429,20 @@ def span(path, line):
     }
 
 
+def obligation(contract, generated_spec, main):
+    """Bind the witness directly to the protected definition and real callee."""
+    clause = "ValidStock s = (s.a ≤ 1000000) × (s.b ≤ 1000000)"
+    dispatch = "pub fn dispatch(s: Stock, cmd: Command) -> Transition"
+    require(
+        contract.splitlines().count(clause) == 1
+        and generated_spec.count(contract) == 1
+        and generated_spec.splitlines().count(clause) == 1
+        and main.splitlines().count(dispatch) == 1
+        and f"#[total]\n{dispatch}\n    requires stock {{ specs.ValidStock s }}\n" in main,
+        "unbound dispatcher stock precondition",
+    )
+
+
 def witness(diagnostic, log, caller, generated, ref):
     require(
         caller.endswith(APPEND.decode()) and generated.endswith(caller),
@@ -446,19 +468,30 @@ def witness(diagnostic, log, caller, generated, ref):
         "failure does not locate the added test-only precondition",
     )
     detail, formula = d["facts"]
+    # Native diagnostic gutters use the number of digits of the declaration.
+    margin = " " * len(str(declaration))
+    prefix = (
+        f"error: {MESSAGE}\n{margin}--> {GENERATED}:{declaration}:1\n"
+        f"{margin} |\n{declaration} | {generated.splitlines()[declaration - 1]}\n"
+        f"{margin} | ^\n"
+    )
     markers = [line for line in log.splitlines() if line.lstrip().startswith("goal ")]
     require(
-        formula.startswith("⟦specs.ValidStock s⟧ where ")
+        formula == FORMULA
         and markers == [f"    goal {GOAL}, line {call_line} : {formula}"]
         and [line for line in log.splitlines() if line.startswith("error:")]
         == ["error: " + MESSAGE]
-        and detail.startswith(f"error: {MESSAGE}\n  --> {GENERATED}:{declaration}:1\n")
+        and detail.startswith(prefix)
         and log.count(detail) == 1
-        and markers[0] in detail.splitlines()
-        and [line for line in detail.splitlines() if line.strip().startswith("-- at ")]
+        and f"{GUARD}\n{markers[0]}\n" in detail
+        and [
+            line
+            for line in log.splitlines()
+            if "`known.args." in line or "The hypotheses hold" in line
+        ]
         == [WITNESS]
-        and "Rattle.inventory.contracts.dispatch-requires-stock" in detail
-        and "the goal does not follow" in detail,
+        and f"the goal does not follow.\n{WITNESS}\n" in detail
+        and detail.splitlines().count(NEED) == 1,
         "missing or conflicting counterexample in native output",
     )
 
@@ -567,6 +600,11 @@ def verify(profile, command, record):
     )
     ref = "check/link/dev/1/launch.log" if dev else "build/link/program/launch.log"
     problem = captured[0]
+    obligation(
+        direct(directory / "source/specs/Contract.antt").read_text(),
+        direct(directory / "generated/app/specs/Lib.antt").read_text(),
+        direct(directory / "generated/app/src/main.rt").read_text(),
+    )
     witness(
         problem,
         direct(directory / ref).read_text(),

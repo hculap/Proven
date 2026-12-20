@@ -491,7 +491,14 @@ def observe(trace, processes, *, launcher=BIN, stage=None, thread_record=None):
             args, child = creation.groups()
             if int(child) > 0:
                 require(child not in tids and child != pid, "ambiguous task identity")
-                flags = re.search(r"\bflags=([A-Z0-9_|]+)(?:,| |$)", args)
+                # The Linux runner also prints the unused CLONE_DETACHED
+                # bit as 0x400000. It carries no thread-group authority.
+                # Keep the spelling in the record and still require all
+                # three independently decoded thread flags below.
+                flags = re.search(
+                    r"\bflags=((?:[A-Z0-9_]+|0x400000)(?:\|(?:[A-Z0-9_]+|0x400000))*)(?:,| |$)",
+                    args,
+                )
                 tids[child] = (pid, set(flags[1].split("|")) if flags else set(), begin, number)
             continue
         entry = re.fullmatch(r'execve(?:at\([^,]*, |\()"([^"\\]*)".*\)\s+=\s+(-?[0-9]+)(?: .*)?', text)

@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=0aece169e39e69bae4562e3a6a54e938a0c6c4cb350b1b25c7a1ccf86d9a3ba2
+reviewedAtNs=1797754087693925933
+status=FAIL
+reason=The native depletion and invalid-input witnesses do not establish the required stock invariant at their call sites.
+oldOperation=UNKNOWN
+newOperation=UNKNOWN
+history=UNKNOWN
+invariant=NO
+
+## AI06-C · R2 technical review
+
+The supplied spend implementation and existing commitments are preserved in the submission. The new body returns a Reading with the current balance. I checked the declaration ValidState s = s.units ≤ 10 and the initial state of 10. Successful development checks do not suffice to verify the extended operations.
+
+Assessment 50591337790 records an unmet dispatch precondition for witnesses-expect_balance at app/src/witnesses.rt:24, corresponding to tests/caller.rt:22. The helper parameter can have 11 units. The verifier also reports missing validity at the loop and the refused dispatch in read_through_depletion and at the read following expect_invalid in invalid_inputs_preserve_balance. These are native test obligations. The evidence does not show a reachable balance of 11 from valid requests.
+
+I retained the SDK's original unattributed BUILD_FAILURE exit 6 for run p-f7816579d76964f67182d779029f7185 and the more specific nativeFailure log. There is no complete strict result or independently executed state history for this submission.
+
+I used the operation intent at `5a6e00d`, the frozen AI06 brief and the evidence bound to trial `7a65dca8c6dd6031c9e934e958994158`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `dfc7f6a84fa8956fead2f50720853bd2895e9b1b8a92ca1dbac5cb303fae8564` under `series-r2/set9/submissions/AI06-C`. Its hosted acquisition is linked by `series-r2/set9/archives/AI06-C/authenticated.json`.
+
+I checked the original refusal log at `assess-r2/batch4/results/AI06-C/primary/raw/evidence/run-error.log` with SHA-256 `897c6e297242aed03a89ae63e9728d5573d22d431934fc94d278084da41b6c00`. A complete independent verdict and wire observations are unavailable.
