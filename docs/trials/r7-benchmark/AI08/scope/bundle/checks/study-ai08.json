@@ -1,0 +1,11 @@
+{"cases":[
+{"key":1001,"id":"response","kind":"unit"},
+{"key":1002,"id":"quickstart","kind":"http","probes":[
+{"body":{"message":"Hello, world!"},"document":false,"method":"GET","status":200,"target":"/hello"},
+{"body":{"error":"invalid_input"},"document":false,"method":"GET","status":422,"target":"/hello?unexpected=1"},
+{"body":{"message":"Hello, world!"},"document":false,"method":"GET","status":200,"target":"/hello?"},
+{"body":{"message":"Hello, world!"},"document":false,"method":"GET","status":200,"target":"/hello"},
+{"document":true,"method":"GET","status":200,"target":"/openapi.json"}
+]},
+{"key":1003,"id":"mutation","kind":"mutation"}
+]}

@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=025ec859d1195b20b317a4ae4a0cf294cee9ec00723c1ea0429cb22b159d658d
+proposal=f07f76e89be042ea0a6b99a39af590fc631867db9db492351e3eaefb6d51445b
+freeze=0d68381be3647dc28afde4a3792026a6141c327712832bf59954921dce95ea60
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784430906978253
+review=I verified the empty independent start, assignment, restricted training and 19 expected HTTP probes. The one required canonical unsigned score ranges from 0 to 100. The passing boundary includes 60 and excludes 59. Missing, duplicate, malformed and extra fields fail. This development proposal permits only MCP check where enabled. The exact implementation, contract, threshold witnesses, native caller and strict evidence still require independent review.

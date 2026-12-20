@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=bf55fa8758020256b01479463798facec3dcd0f5df0568d42d67bf59628956cf
+proposal=311928162b7f3a7bf2338e6ca336d7faf2d2c4af2d4159ec8a9c5234ecd46c35
+freeze=578959ee79fbc6e468b4a3ee5baa424f8353fe57d5eeb324c15848e6713edd64
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797784448621942103
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. I checked the supplied readiness operation, constant, witness, unit, five HTTP checks and protected controls. The ready-api input must remain exact with zero editable paths. Allow the four specified capabilities in C under this supplied scope. Require a measured strict result and a separate model-free clean replay matching generated files and decisions while retaining both executable hashes. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.
