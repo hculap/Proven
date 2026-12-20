@@ -1,9 +1,9 @@
 {
-  "baseline": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+  "baseline": "b204bd7be599fa452ef9d33ecc565b4ae48261fd",
   "changes": {},
-  "expectedTree": "05f235e3b945e6cb8bcea8e52b6575522f952640",
-  "inspection": "External initial baseline inspection of the R6 protected product and T12 observer. The signed candidate 64916fd and this subject have identical CLI sources, checker, framework, applications, proofs, proof rules, and protected transcript expectations. External review 8554956cff5b8ab8f9a12f7abf6fc80ec300e2809b81753bd51a008efc19df43 confirmed zero records precisely for empty Appendix C diagnostics. All 68 preserved inputs and 44 negative probes checked. Require fresh full acceptance and retain earlier failures.",
+  "expectedTree": "3bf8486f7ec60b16ebb10de9987769f2cecf6ed8",
+  "inspection": "Disposable refusal observation. Reviewed that the only change from 33b8dca is a checker digest naming the R4 CLI. Require EXTERNAL failure against the genuine pinned checker verdict, no admission of this revision for acceptance, release or trial.",
   "purpose": "initial",
-  "subject": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+  "subject": "b204bd7be599fa452ef9d33ecc565b4ae48261fd",
   "version": 1
 }
