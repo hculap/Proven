@@ -1,0 +1,10 @@
+{
+    if a.id == 1 {
+        if s.one {
+            return LookupResult::Found(Poll { id: a.id });
+        }
+    } else if s.two {
+        return LookupResult::Found(Poll { id: a.id });
+    }
+    LookupResult::NotFound
+}

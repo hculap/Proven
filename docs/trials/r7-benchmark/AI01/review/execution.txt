@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=4e6016f8a00764a2e4937fd7b8a281807d969e44fc211eb90e890b5e1afca811
+proposal=61dfefcad20f0ead628ea31723b1065255b6110cd6d7c61b3b8281cb1983a6e1
+freeze=d313397059d843b8badfb16bab702ee8d2795e3c7d78d211a2342428d7e244ef
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784448619630410
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The empty ready-api start contains no candidate or proof. The five checks cover the zero-field read, unexpected input, repeat and schema. Allow bounded diagnostics only. MCP may check in C. Require independent source, formula, witness and executable review after submission. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

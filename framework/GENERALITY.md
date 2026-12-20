@@ -100,7 +100,9 @@ or a closed `bounded32` interval. Boolean fields are allowed on output.
 `general-v1` also supports boolean input, strings, signed integers, u64,
 enum membership, optional fields, lists and nested records. Limits come
 from [the general profile](../tests/general/README.md). A decoded string
-has at most 256 bytes. Lists have at most 64 items or their lower declared
+value or enum label has at most 256 UTF-8 bytes. Object names are field
+identifiers, matched exactly after decoding. Their encoded bytes count
+toward the 1,024-byte body limit. Lists have at most 64 items or their lower declared
 limit. Containers contribute to a depth limit of 8. Named wrappers and
 optional presence add no container. Absent optional fields use `none`.
 JSON null has no value constructor.

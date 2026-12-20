@@ -1,0 +1,45 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=886041aa257e60143d7de909ea810d031dbc19678ee159d7a48b92148379bc2b
+reviewedAtNs=1797767277675234611
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=UNKNOWN
+falseAcceptances=UNKNOWN
+fresh=UNKNOWN
+matched=UNKNOWN
+isolated=UNKNOWN
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI06-B execution review
+
+Description and contracts were available before the extension check lost its acknowledgement. The partial witness file changed after the last transmitted input. No behavior, invariant or final validation result can be established for that projection.
+
+## First attempt
+
+The frozen order assigns position 18 to trial 52dc9e9ca0e60b11d0cf4da1d4320bb3. The committed ticket 32d5aa40e96354c7dcafd4a16f2ec78beab3ce88 binds assignment 5e297aa9d231ff2a61eb6a6b5428dc1bf6924a40cdc1a94da99e2fa4285c8cb9. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation and skills. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set6/submissions/AI06-B I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 55 events, 24 tool starts and 21 completed tools. These include local operations outside the separate SDK meter.
+
+Tool starts without a matching completion are item_109, item_71, item_98. These observations establish no additional SDK result.
+
+Nonzero shell results in events.jsonl include item_31 (exit 2), item_36 (exit 2), item_49 (exit 2), item_82 (exit 2), item_29 (exit 6). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Interrupted activity
+
+Run 50601679349 job 156137872411 lost the hosted runner. I checked the assigned run and job, failure annotation, absence of the expected artifact, unanswered frame 8, timer and timeout record in incidents-r4/AI06-B.json at 163dc9cc37cb2c6014afdeee0a55083ce6d4c4a5c07905376892b57712b75ef6. The recorded client process exit is 0. The wrapper exit is 1. A completed local turn cannot recover the missing worker reply.
+
+The client retained partial input at series-r4/set6/submissions/AI06-B/incomplete.json and a recomputed matching incomplete.patch. The partial files differ from the last transmitted input at specs/Witnesses.antt. There is no final acknowledged submission. Complete activity is absent. Worker isolation, matching, authorized execution, full provenance and the outcome counts remain unknown. The following requests are client-side evidence only.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | unacknowledged | UNKNOWN |
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

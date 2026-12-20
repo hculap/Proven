@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=1e0c6bf2f3b721c2c8ec10b0e0df9b3b4ad7cd7d0424acf663897445859e9159
+proposal=c01cbc2c0bd3d42e6a784e84157a62fc2e0b9c9659a972d958b7a2c281c8cda3
+freeze=6bc3565b80b4c86c9251be4f1747f48553aa5eba126b6198b41a983767193d09
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784276735116903
+review=I reviewed the empty voting-api start and study-g7-draft scope against owner intent 5a6e00d and the common general-v1 limits. I matched the R7 release 50648173839 descriptor, SDK lock, installed operator and checker, candidate source 7401ad6, immutable training, brief and frozen evaluator inputs. The public materials contain no poll implementation, proof or Inventory source. I checked the independent 490-probe roster including reads, duplicate creation, absent polls, both counters in both slots through 100, capacity and invalid cases. The scope has no bundled project, prior approval or MCP execution. I approve only bounded general-v1 diagnostics in the isolated non-root offline guest with read-only SDK, review and source snapshot, private outputs and no reviewer or oracle access. I contributed independent observations and test materials. This grants no solution review, full verification, publication or trial result. Require separate immutable post-submission reviews, theorem and wire evidence and clean replay.

@@ -1,0 +1,16 @@
+abbrev pub model_pair : Args_pair → PairResult
+model_pair x = Paired record { a = x.a; z = x.z }
+
+pub model_rule_pair : (x : Args_pair)
+    → ValidArgs_pair x → Rule_pair x (model_pair x)
+model_rule_pair x valid = refl
+
+pub model_unique_pair : (x : Args_pair) (o : PairResult)
+    → ValidArgs_pair x → Rule_pair x o → o ≡ model_pair x
+model_unique_pair x o valid rule = rule
+
+-- Path slots carry z followed by a. Model fields are ordered a then z.
+pub model_reply_pair : (x : Args_pair) (o : PairResult)
+    → ValidArgs_pair x → Rule_pair x o → Reply_pair o
+model_reply_pair x o valid rule =
+    subst Reply_pair (sym rule) (valid.0.1.0, (valid.0.0, tt))

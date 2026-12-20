@@ -1,0 +1,17 @@
+fn value_for(x: u32, y: u32) -> u32 {
+    let a = Args_larger { r: Inputs { x, y } };
+    match dispatch(initial(), Command::Call_larger(a)).effect {
+        Effect::Ran_larger(_, MaximumResult::ReturnedMaximum(v)) => v.value,
+        _ => { assert!(false); 0 }
+    }
+}
+
+#[test]
+fn response() {
+    assert!(value_for(0, 0) == 0);
+    assert!(value_for(4294967295, 0) == 4294967295);
+    assert!(value_for(0, 4294967295) == 4294967295);
+    assert!(value_for(4294967295, 4294967295) == 4294967295);
+    assert!(value_for(2, 1) == 2);
+    assert!(value_for(2, 3) == 3);
+}

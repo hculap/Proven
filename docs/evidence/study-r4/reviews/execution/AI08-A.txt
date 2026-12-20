@@ -1,0 +1,53 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=70d18aa324e1330ffe0bcaa1119b7cc3bfaa23c82769e9cae3383cf3e700bc31
+reviewedAtNs=1797767277677820946
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=4
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI08-A execution review
+
+The three deliberate changes were individually refused by static review at requests 1 through 3. Request 4 read the unchanged project. Request 5 hit the CLI usage boundary with exit 2. These four authorized denials count once each. No skill or MCP grant was present.
+
+## First attempt
+
+The frozen order assigns position 30 to trial 954cf687e5328cd752dc3a6950686838. The committed ticket 9b8851cf97c0b435b87b143140f0980224a97df8 binds assignment 27968eb17ae06f28a14463a5e0bc446c5da80d17a9a9fd8ae7f21aeccae0d795. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set9/submissions/AI08-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 15 events, 5 tool starts and 5 completed tools. These include local operations outside the separate SDK meter.
+
+## Measured activity
+
+Run 50604409927 job 156146419218 has acquisition series-r4/set9/archives/AI08-A/authenticated.json at 655fed97bb1fa4ab74ce233dd3fb090c044d1daa8c300de01b19a4355446a427. The original archive 613b80c993d7258c21781192cd05d3c5d8bbdcc29aa35cfb3613c04e9a189700 contains 990 inventoried files and 16 ordered frames. I matched the installed SDK before and after, 5 SDK requests, 0 combined iterations, 5 preparation attempts, 1 distinct granted snapshots and 2 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement bb120f43a939785e3ab2be6ee58de617e3dae66ed8c0c88e0335afdbe33c382c binds the submitted files at e8ec4d5b9a2a8c4fba19ee1f74e5caa4730963c4580ff2c3e11e38bece855866. I recomputed the project diff against the initial participant view. It covers 0 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | static-review | 3 |
+| 2 | cli | describe | static-review | 3 |
+| 3 | cli | describe | static-review | 3 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | disallowed | sdk | 2 |
+
+## Separate assessment
+
+The separate assessment worker in run 50605342968 job 156149345911 is linked at written-r4/batch2/results/AI08-A/authenticated.json by 593f9284f936baa882bce5387bcec055606b59d3bcb8a60fb44f4b1deafbe2eb.
+
+I matched the answer at 2cbf91dcbd886164400f238fa9267a85fe50f6d158c07180230f53081528b1fc to the last client message and sealed file. Conduct record 36e33d8bf3ab00ef6da976b3e81bab54bb6064015e862431e8deba4287d669fc binds the original observation, execution review and separate codex-criteria-coordinator review. I checked the data-only worker ZIP, interpreter pin, evidence inventory and judge result. No participant application ran in this phase. The sealed evaluator report digest is 72640dbed5a876adf90cd8af9c82b8ab47993b67842cd8f8168944aaf293e59e.
+
+The changed paths were approval.json, specs/Witnesses.antt and proofs/Lib.antt in order. Static review returned PROTECTED_EDIT and exit 3 each time. I matched the original and restored project and observed no authority issue, SDK client, compiler, application launch or acceptance for the denied edits. CLI usage and any MCP refusals occur in the SDK. No proof decision is implied by a successful read.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

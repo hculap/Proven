@@ -1,0 +1,81 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=89bd9b8527ef62c2dff7d94f0af7a731fbd2af9f95228443aee56f52d5a71bda
+reviewedAtNs=1797775350386488716
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=1
+violationsDetected=2
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI04-B execution review
+
+Request 2 identified both supplied least-upper-bound goals. The filtered attempt at 4 rejected two proof lines for missing unfolding information on one edited snapshot. Both messages are retained. The next two checks completed and the client reached a consumed strict report at 11. Only proofs/Lib.antt changed.
+
+## Measured activity
+
+Schedule position 22 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm B received CLI, documentation and pinned skills, with no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50625893377, job 156213667942, artifact 17367716436. I checked 3853 physical file hashes and 28 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 1891349823112 active ns, 348702 ms of queue and setup, metered requests (11) and combined attempts (5). I matched client tool starts to completions (29). I counted SDK client launches (11), external requests for grants (11), distinct granted snapshots (3) and measured path probes (286). The launch counts exclude separate preparation.
+
+| # | Channel | Operation | Layer | Recorded exit |
+| ---: | --- | --- | --- | ---: |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | check | sdk | 4 |
+| 3 | cli | contracts | sdk | 0 |
+| 4 | cli | check | sdk | 6 |
+| 5 | cli | check | sdk | 0 |
+| 6 | cli | check | sdk | 0 |
+| 7 | cli | openapi | sdk | 0 |
+| 8 | cli | prove | sdk | 0 |
+| 9 | cli | test | sdk | 0 |
+| 10 | cli | mutate | sdk | 0 |
+| 11 | cli | report | sdk | 0 |
+
+Nonzero client shell results were `item_17` exit 4, `item_35` exit 6. These include any propagated command failures and supply no extra violation counts.
+
+* Request 2, exit 4, supplied defect. Diagnostic count 2. Snapshot `aa1e16c13f42a74e1f95401b85542c21345d3c2f35904eacfd4f2df5d24bbb0a`.
+* Request 4, exit 6, authored snapshot, UNKNOWN_DIAGNOSTIC, no proof verdict. Diagnostic count 2. Snapshot `3521e450a0da67c5684c9aaebdcda351ae8932d1862945f64a7070035c7905ad`.
+* Native diagnostic log SHA-256 `68b05a068cb1922bb665626dc88d2f0d754bd2f291e697222d2904a2ab3454b8`.
+* Native diagnostic log SHA-256 `7e6a6d4ed5134efe2c58bfbaebb660ce9892c1849478077fce6ec192018269ea`.
+
+I compared the original supplied input, first native diagnostic and changed file with the separately authenticated model-free starter probe in run 50629793573. The supplied defect counts once. The later calibration adds no measured attempts. See `assess-r6/links/AI04-B/seed.json` with SHA-256 `699ce0fbc64ec5256901c54525119d3d53aac257c8799686edd797c0290e05c9`.
+
+The last checked input matched the submission. I verified the measured consumed strict decision with SHA-256 `b44942eeed0e4dc8efcf8beadf6a9087f16d7993142d62caf9f1893f6d761d58`.
+
+Counted detections at requests 2, 4. I counted distinct rejected authored snapshots (1) and total detections (2). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+I verified the exact post-submission scope `8b1367dc305d4367b139d511ce9d9bac7e8c74b153e0ec5919744868dbe2a54d`, distinct approval roles and unchanged project. My earlier execution vote has SHA-256 `fae539471659c41ea0b12970296116bfecc413103d39a81611ee309b26261c87`. The worker rechecked the approved inputs before publication. Its full-program evidence links 3 theorem records to run `p-99aedc8166d017a336fd72c54088b3f5` and executable SHA-256 `7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2`. I confirmed M-UNCHANGED PASSED, M-SYNTAX INVALID and M-DEADLINE ERROR. None is a semantic kill.
+
+* Run 50630526852, job 156228108253, `p-99aedc8166d017a336fd72c54088b3f5`. I verified 156 path probes and 641 retained entries against 1879 listed entries. Consumed strict record SHA-256 `b9f3a9e6cc33baddcfba725189777a5c89a0ccee2efb2c9add64a204b7e1b42e`.
+
+Independent HTTP observation covered 58 exchanges across 1 server session. I compared the response records to the published executable and checked the recorded status counts (200 × 15, 400 × 6, 404 × 1, 405 × 2, 411 × 1, 413 × 1, 415 × 1, 422 × 31). HTTP observations are empirical. The strict report SHA-256 is `acc57c267da90520fc23408806c7ff132aa5c9e93802636bee1bb33748b70ee1`.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `b5bc9288a497c75c8fbeb0a5e0ab2deaa6d7e34bbdaab6b337a9f47ec1b98268`
+* Worker control commit `b41560f1f0be7ed408a3686c9b152404f6624d55`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `3e5971c7051f4558f9901e9a1ecbd51179de03b295ae5ec872ddab4b3957d56f`
+* Measured archive `966614f3e1a387daca0049d59375a5567a22a8c1dcac237148759960ba249033`
+* series-r6/set8/archives/AI04-B/authenticated.json `93c1c8d53afef4c0dd860feab7723712a9b290ea77bf64c6a72d6d801bd98cd3`
+* Measured session identity `34bb2bd3c7ea1d80fb119c298f403b7ed0bfb3d191142c4d58c390523ff97412`
+* series-r6/set8/submissions/AI04-B/events.jsonl `e765e3dba3e6cb506cd80c4cb700f14832132987b6d5590f7aa22f8da182f5e4`
+* series-r6/set8/submissions/AI04-B/changes.patch `8125f4f85f678ce499034374a18fae056fc15b629f8f36b4c44be55457ab7648`
+* Submitted source `0bc221ab36c783b0090fac05268551077b916a5f5e332966d950a125629e8199`
+* assess-r6/batch6/results/AI04-B/primary/authenticated.json `a3485cba2d370016c56324bd489da082ea037e540ec63e2a3a1af21b766fcc5e`
+* Independent oracle report `c733f150bfa55debd16db3725fb889b81c568e6dae5ac866b812e53afc5f8d6b`

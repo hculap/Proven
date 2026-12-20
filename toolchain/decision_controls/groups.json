@@ -7,5 +7,8 @@
   "modern-observations",
   "legacy-observations",
   "modern-writes",
-  "legacy-writes"
+  "legacy-writes",
+  "cli-late",
+  "modern-late",
+  "legacy-late"
 ]

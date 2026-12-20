@@ -292,11 +292,17 @@ commit, use subagents, access external services or alter the installed
 instructions. Submit by leaving the files in place and giving the final
 answer. The controller captures the full diff and command results.
 
+For this trial, keep the supplied Inventory manifest at `format = 1`.
+Follow this assignment's command sequence and run-ID instructions where
+the general SDK examples differ. Only command arguments reach the worker.
+Exported shell variables stay local.
+
 Run the `proven` commands on PATH inside the project directory. They use
 the current visible snapshot on a separate isolated Linux worker. Allow
 long verifications to finish. Use `--json` for structured output. For
-`test`, `mutate` and `report`, supply `--run-id ID` with the actual ID
-returned by the full strict proof. Both `check` and `openapi --check`
+`test`, `mutate` and `report`, pass `--run-id` and the actual ID
+returned by the full strict proof as two separate arguments.
+Both `check` and `openapi --check`
 produce separate command IDs. Keep all receipts.
 When available, observation files are under `/work/observation-N`. They
 are outside the submission. Do not write to them. Never access the

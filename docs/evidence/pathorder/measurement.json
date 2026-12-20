@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "5dada62151feabe1046270e74b7d8847696b1878475f6ee6b6747747b4271944",
+  "artifact": {
+    "digest": "sha256:31c7a1fc82ce0005c516a174299ebbe200b50288d0983a15c2c3e09b46df3a4b",
+    "id": 17371613549,
+    "name": "pathorder-1",
+    "size_in_bytes": 12912514
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "3b690765a819b7deb0aee16869799d5fffed0d878a190468901aa0277b654c55",
+  "commit": "9572905a53ed41d2fe0d36bbabeab9daa5fdd388",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "f2977e5733253b8d4213b363b34b79d602e9d8d7bc011586c8b1b8ebefc076da",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50640784530,
+  "runId": "gh-50640784530-1",
+  "workflow": ".github/workflows/pathorder.yml"
+}

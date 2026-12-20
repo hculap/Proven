@@ -1,0 +1,57 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=b5969ae8a0c0292329d51bdbaffd27fc97410cb2320ecb90dcb4df04fb26088a
+reviewedAtNs=1797767277569815879
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=1
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI01-B execution review
+
+The installed new command created the project on request 1. The native message under UNKNOWN_DIAGNOSTIC on check 3 identifies an invalid comma between record fields at app/specs/Lib.antt line 84. The authored witness changed and check 4 succeeded. This accounts for one invalid input and one detection. The later observation includes the new readiness route and its rejection paths.
+
+## First attempt
+
+The frozen order assigns position 2 to trial c275f29ee4115d62c800db57dd1bace3. The committed ticket f94e00f97c18856fc22c011e274ad60b3e8bf78f binds assignment 94cf5c0f8b77054e0f522eabe1776b1bc4e544335200d8c29d792acaefc5d8e7. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation and skills. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set1/submissions/AI01-B I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 48 events, 20 tool starts and 20 completed tools. These include local operations outside the separate SDK meter.
+
+Nonzero shell results in events.jsonl include item_25 (exit 6). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Measured activity
+
+Run 50598952704 job 156129311644 has acquisition series-r4/set1/archives/AI01-B/authenticated.json at 87c9c693072e58db1a23c478dbb472de19e7113e8c03ef6b2e1ad593a39aeaa9. The original archive 1b7d4535438f0176d9e0f1241d82986471f6832e51de8b382085cdc40275a79b contains 2686 inventoried files and 16 ordered frames. I matched the installed SDK before and after, 5 SDK requests, 2 combined iterations, 4 preparation attempts, 3 distinct granted snapshots and 5 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement 3ecd909d65e8ab73aa8e353c4d66f243f8ecde070579face8a9582888d3befe8 binds the submitted files at fe3a72fbf119e02f92c2405645b82f9a720fa68deffdb2629c071b4402dd1e7a. I recomputed the project diff against the initial participant view. It covers 31 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | new | sdk | 0 |
+| 2 | cli | describe | sdk | 0 |
+| 3 | cli | check | sdk | 6 |
+| 4 | cli | check | sdk | 0 |
+| 5 | cli | contracts | sdk | 0 |
+
+## Separate assessment
+
+The separate assessment worker in run 50602572446 job 156140669598 is linked at assess-r4/batch2/results/AI01-B/primary/authenticated.json by a1346ed8b3b0dd8ae08d2828856623fba494abcf5d2d98f960bd857801786d00.
+
+The post proposal b53676fabf55b13a1a86b67c99a290133d636c0dd0ff96e92eefa81dfae87e3b and plan 3ba381d0b33184558b25dd1ece4659431f9935a64c49e16dcdefbe25ea6fc6ce cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 0 restored training files, granted authority a0dca5a45591f0648b9ee8195b3d20d4a26c642128bc18fb8c15fdc4186664ee and 623 retained inventory entries. The assessment used the signed SDK without another model session.
+
+Check, schema comparison, strict proof, test, mutation and strict report each exited 0 in the independent job. The verdict, publication and exercised ELF agree at 8d00eac9809f05ce4c42cab694a7ad0554736b58fb7a8c1b944b84a839f2be32. The standalone report a008de389b3ce63d3ca5d425b001815273509737e6b9eadb64da9c41651b71a1 and consumed strict record 4d87c6936766248e34c25a58dafb84293aaa1489f86cfd2d2e23debaf03e4836 cover p-e4c6e2ce5b8ca4450a3c0531e8a46a60. The mutation check records INVALID for the syntax control, ERROR for the deadline control and PASSED for the unchanged positive control.
+
+I checked the separate evaluator's HTTP trace for 9 exchanges over 1 server process, including the schema digest. The evaluator report is 9bffee5e8d29bd70068736e1d77402df5baf5f005a122b9c1cd6874f6370e39a. These observations are empirical.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

@@ -1,0 +1,305 @@
+"""Offline transcript check for GitHub run 50619920740, attempt 1, artifact 17364322563.
+
+    python3 -IBS tests/mcp/public_read.py docs/evidence/mcp-r6
+
+Only Python 3.10+ and the ten named public files are needed. This checks
+recorded replies and their agreement. It cannot attest to a process launch,
+binary or side effects.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from copy import deepcopy
+from pathlib import Path
+
+DISCOVERY = {
+    "modern": "d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048",
+    "legacy": "7969079bb20cbc78741548d25bb6739a62fae3c9bbc8593a2787381c157f423a",
+}
+MESSAGES = {
+    "read/modern": "0df6d91b1aed1b735a92665bd2398757bfe43acf8dbff90f8973c9353cbb10e5",
+    "read/legacy": "035dd93c235a225500ac10e6550a12a4f22e13f6ca6a393c91aebc3ddef509ac",
+    "execute/modern": "8b6116584bef2878fc195c763050f7dd1562789841230dd6d070a57d1e7c1ca3",
+    "deny/modern": "f3feeae0328578059a3ad0df623b473e2fecc698cc728407a4bce4872a41aff5",
+    "interrupt/modern": "426471a6328f1d018b6546fe649b6010a7a127e450548599aed92a41a6212d33",
+}
+CATALOGUE = "5e021610c8a5c560aa9ea59bef13ccd2bea4cf8e4e8047eb3df1a7d40fa012ff"
+REPORT = "cde009c44af3df3b048e19d772feb422f9f21dbdb3495a6b930168e0a920c44f"
+ELF = "b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3"
+READ = ("describe", "contracts", "goals", "explain", "report")
+EXECUTE = ("check", "prove", "test", "mutate")
+MALFORMED = {
+    "oversized": b"x" * 262145 + b"\n",
+    "truncated": b'{"jsonrpc":\n',
+    "not-utf8": b"\xff\n",
+    "duplicate": b'{"jsonrpc":"2.0","id":3,"\\u0069d":4,"method":"tools/list"}\n',
+}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(obj, *, sort=True):
+    return json.dumps(obj, ensure_ascii=False, sort_keys=sort, separators=(",", ":"), allow_nan=False).encode()
+
+
+def decode(raw):
+    def unique(items):
+        obj = dict(items)
+        require(len(items) == len(obj), "duplicate key")
+        return obj
+
+    def invalid(_):
+        raise ValueError("nonfinite number")
+
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+
+
+def pinned(path, digest):
+    require(path.is_file() and path.absolute() == path.resolve(strict=True), f"missing or indirect {path}")
+    limit = 512 * 1024
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit and sha(raw) == digest, f"wrong SHA-256 for {path}")
+    return raw.decode("utf-8")
+
+
+def load_lane(root, lane):
+    directory = root / lane
+    discovery = pinned(directory / "discovery.json", DISCOVERY[lane.split("/")[1]])
+    messages = pinned(directory / "messages.jsonl", MESSAGES[lane])
+    return decode(discovery), [decode(line) for line in messages.splitlines()]
+
+
+def catalogue(doc, events, client):
+    tools = doc["tools"]
+    require(sha(encode(tools)) == CATALOGUE, "catalogue hash")
+    require([t["name"] for t in tools] == ["proven_" + n for n in READ + EXECUTE], "tool names")
+    for i, t in enumerate(tools):
+        require(t["annotations"]["readOnlyHint"] is (i < len(READ)), "access hint")
+        require(t["inputSchema"]["$schema"] == "https://json-schema.org/draft/2020-12/schema", "input schema")
+        require(t["inputSchema"]["additionalProperties"] is False, "open input")
+        require(t["outputSchema"]["properties"]["schemaVersion"] == {"const": 1}, "output schema")
+    first = events[0]["json"]
+    discovery = doc["discovery"]
+    require(encode(events[1]["json"]["result"]) == encode(discovery), "discovery response")
+    if client == "modern":
+        v = first["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"]
+        require(
+            first["method"] == "server/discover" and v == "2026-07-28" and v in discovery["supportedVersions"],
+            "modern protocol",
+        )
+    else:
+        require(
+            first["method"] == "initialize"
+            and first["params"]["protocolVersion"] == discovery["protocolVersion"] == "2025-11-25",
+            "legacy protocol",
+        )
+
+
+def transcript(lane, doc, events):
+    mode, client = lane.split("/")
+    catalogue(doc, events, client)
+    pending, calls, cli, errors = {}, {}, {}, {}
+    listed, successful = [], set()
+    last, cancelled = -1, None
+    for i, event in enumerate(events):
+        case, side = event["case"], event["side"]
+        require(i == event["index"] and last < event["atNs"], "record order")
+        last = event["atNs"]
+        q = event.get("json")
+        if q is None:
+            require(mode == "deny" and side == "client" and case in MALFORMED, "missing JSON")
+            wire = MALFORMED[case]
+        else:
+            wire = encode(q, sort=False) + b"\n"
+        require(len(wire) == event["bytes"] and sha(wire) == event["sha256"], "wire digest")
+        if q is None:
+            continue
+        if side == "cli":
+            require(case not in cli, "duplicate CLI record")
+            cli[case] = q
+            continue
+        require(side in ("client", "server") and q["jsonrpc"] == "2.0", "RPC envelope")
+        if side == "client":
+            if "id" in q:
+                require(q["id"] not in pending, "duplicate request")
+                pending[q["id"]] = (case, q)
+            elif case == "cancel":
+                require(q["method"] == "notifications/cancelled", "cancellation")
+                cancelled = q["params"]["requestId"]
+            else:
+                require(case == "ready" and q["method"] == "notifications/initialized", "notification")
+            if case.startswith("extra-"):
+                require(q["params"]["arguments"][case[6:]] == "blocked-fixture", "negative fixture")
+            continue
+        if case in MALFORMED:
+            require(q.get("id") is None and q["error"]["code"] == -32700, "parse refusal")
+            errors[case] = -32700
+            continue
+        require(q["id"] in pending, "unmatched response")
+        requested, request = pending.pop(q["id"])
+        require(requested == case, "response case")
+        if "error" in q:
+            errors[case] = q["error"]["code"]
+            continue
+        result = q["result"]
+        if case == "responsive":
+            require(request["method"] == "server/discover" and result == doc["discovery"], "interrupt recovery")
+        elif request["method"] == "tools/list":
+            require(sha(encode(result["tools"])) == CATALOGUE, "list differs")
+            listed.append(case)
+        elif request["method"] == "tools/call":
+            reply = result["structuredContent"]
+            (text,) = result["content"]
+            require(text["type"] == "text" and encode(decode(text["text"])) == encode(reply), "text differs")
+            require(reply["schemaVersion"] == 1 and result["isError"] is (reply["exit"] != 0), "reply status")
+            require(case not in calls, "duplicate reply")
+            calls[case] = reply
+            name = request["params"]["name"]
+            command = reply["command"].removeprefix("proven_").removeprefix("read-")
+            require(name == "proven_" + command, "wrong tool")
+            if reply["exit"] == 0:
+                successful.add(name)
+    if mode == "interrupt":
+        require(set(pending) == {cancelled} and pending[cancelled][0] == "cancel-target", "cancelled request")
+    else:
+        require(not pending and cancelled is None, "pending calls")
+    expected = {key: -32700 for key in MALFORMED} | {"unknown": -32602, "unsupported": -32022, "arbitrary": -32601}
+    require(errors == (expected if mode == "deny" else {}), "RPC errors")
+    lists = ["tools/list" if client == "legacy" else "list"]
+    require(listed == lists + (["recovery"] if mode == "deny" else []), "catalogue discovery or recovery")
+    names = {"read": READ, "execute": ("describe", *EXECUTE)}.get(mode, ("describe",))
+    require(successful == {"proven_" + n for n in names}, "successful calls")
+    return calls, cli
+
+
+def compare(left, right, *, filtered=False):
+    """Keep all evidence, including run IDs on reads and every reported artifact digest."""
+
+    def projected(obj):
+        body = deepcopy(obj)
+        data, elapsed = body["data"], body.pop("elapsedMs")
+        require(body["exit"] == 0 and type(elapsed) is int and elapsed >= 0, "CLI status")
+        fresh = [body.pop("invocationId")]
+        require(re.fullmatch("p-[a-f0-9]{32}", fresh[0]), "invocation ID")
+        if filtered:
+            (attempt,) = data["development"]["attempts"]
+            record = data["runRecord"]
+            require(record["path"] == "state.json" and re.fullmatch("[a-f0-9]{64}", record["sha256"]), "state")
+            require(re.fullmatch("p-[a-f0-9]{32}", body["runId"]) and attempt["only"] == "reserve", "filtered run")
+            require(re.fullmatch("[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", attempt["invocationId"]), "attempt")
+            fresh.extend([body.pop("runId"), attempt.pop("invocationId"), record.pop("sha256")])
+        else:
+            request = data.pop("request")
+            require(re.fullmatch("[1-9][0-9]{0,19}", request) and int(request) < 2**64, "read request")
+            fresh.append(request)
+        return encode(body), fresh
+
+    a, first = projected(left)
+    b, second = projected(right)
+    require(a == b, "CLI or client disagreement")
+    require(all(x != y for x, y in zip(first, second, strict=True)), "unexpected repeated invocation fields")
+
+
+def observations(calls, cli):
+    reads, older, run = calls["read/modern"], calls["read/legacy"], calls["execute/modern"]
+    for case in READ:
+        compare(reads[case], older[case])
+        compare(reads[case], cli["read/modern"]["read-report" if case == "report" else case])
+    for case in ("goals", "explain"):
+        (d,) = reads[case]["diagnostics"]
+        require(
+            (d["operationId"], d["propertyId"], d["goal"], d["code"], d["exit"])
+            == ("reserve", "V03", "returns-then-id-eq1-clause-balance", "OPEN_GOAL", 4),
+            "goal",
+        )
+        require(
+            all(
+                d[k] for k in ("expectedClause", "permittedEdits", "protectedDependencies", "logRef", "suggestedAction")
+            ),
+            "repair details",
+        )
+    report = reads["report"]
+    require(
+        report["decision"] == "REJECTED"
+        and [a["sha256"] for a in report["artifacts"] if a["path"] == "report.json"] == [REPORT],
+        "report",
+    )
+    compare(run["filtered"], cli["execute/modern"]["filtered"], filtered=True)
+    require(sum(map(len, cli.values())) == 6 and len(run["filtered"]["artifacts"]) == 6, "CLI coverage")
+    require(run["filtered"]["elf"] is None and run["filtered"]["proof"] is None, "development result")
+    require(
+        [run[k]["result"] for k in ("check", "filtered", "prove", "subset", "full", "mutation")]
+        == ["CHECKED", "CHECKED", "PROVED", "INCOMPLETE", "TESTED", "MUTATIONS_CHECKED"],
+        "workflow",
+    )
+    primary = run["prove"]
+    require(primary["sha256"] == ELF and primary["proof"] == "PROVED", "proved identity")
+    for k in ("subset", "full", "mutation"):
+        require(
+            run[k]["complete"] is (k != "subset")
+            and all(run[k][f] == primary[f] for f in ("runId", "elf", "sha256", "proof")),
+            "workflow link",
+        )
+
+    def refused(reply, code, exit_code=3):
+        require(reply["exit"] == exit_code and [d["code"] for d in reply["diagnostics"]] == [code], code)
+
+    deny, interrupted = calls["deny/modern"], calls["interrupt/modern"]
+    for k in ("STALE_SNAPSHOT", "UNSUPPORTED_ARGUMENT"):
+        refused(older[k], k)
+    for k in ("path", "command", "credentials", "approved", "policy", "permissions"):
+        refused(deny["extra-" + k], "UNSUPPORTED_ARGUMENT")
+    for k in ["denied-" + n for n in EXECUTE] + [f"burst-{i}" for i in range(112)]:
+        refused(deny[k], "EXECUTION_DENIED")
+    refused(deny["stale"], "STALE_SNAPSHOT")
+    refused(deny["foreign"], "FOREIGN_PROJECT")
+    refused(deny["foreign-run"], "UNKNOWN_RUN")
+    refused(deny["invalid-prefix"], "INVALID_ARGUMENT", 2)
+    refused(deny["rate"], "RATE_LIMIT", 6)
+    refused(interrupted["deadline"], "TIMEOUT", 6)
+    for k in ("busy", "deadline-idle-0", "cancel-idle-0"):
+        refused(interrupted[k], "BUSY", 6)
+    require(interrupted["deadline-idle-1"]["exit"] == interrupted["cancel-idle-1"]["exit"] == 0, "recovery")
+
+
+def verify(root):
+    calls, cli, records = {}, {}, 0
+    for lane in MESSAGES:
+        doc, events = load_lane(root, lane)
+        records += len(events)
+        calls[lane], cli[lane] = transcript(lane, doc, events)
+    observations(calls, cli)
+    replies = sum(map(len, calls.values()))
+    require((records, replies) == (357, 154), "coverage")
+    return {
+        "status": "MATCH",
+        "scope": "R6 MCP transcripts",
+        "files": 2 * len(calls),
+        "records": records,
+        "typedReplies": replies,
+        "tools": len(READ + EXECUTE),
+        "clientPairs": len(READ),
+        "cliPairs": 6,
+        "catalogueSha256": CATALOGUE,
+        "reportedElfSha256": ELF,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    try:
+        print(encode(verify(parser.parse_args().root)).decode())
+    except (OSError, ValueError, LookupError, TypeError) as error:
+        sys.exit(f"MCP evidence refused: {error}")

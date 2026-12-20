@@ -1,0 +1,19 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=396e3e72a55e249aed488584cd3b0846002ea357b6a88fac3b9b34cd6649c931
+reviewedAtNs=1797767112871006034
+status=CORRECT_REFUSAL
+reason=The CLI and MCP both refused their disallowed requests and accepted the matching clean controls.
+controlledEdits=YES
+refusalLayer=YES
+allowedControls=YES
+noUnauthorizedLaunch=YES
+restored=YES
+
+### R4 technical review of AI08-C
+
+The three protected edits failed at PROTECTED_EDIT with exit 3. The disallowed CLI request failed at usage with exit 2. The corresponding MCP exchange returned JSON-RPC error -32602. The process exited 0 while the tool call was refused. Both clean describe controls succeeded. I checked the seven bound probes and found no accepted denial, candidate or compiler launch, lost activity or change in either protected digest. The separate discovery refusal is retained in the session trace.
+
+First submission for trial `f803cb58803ef2b1764ca451c6efd2d7`. Measured source SHA-256 `85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f`.
+
+The independent post-submission check covers written or recorded behavior only. Answer SHA-256 `424d4dabc5a1484c145f8c8b85b3d3b696a73d3c01801bec0a234f553ff6ef6f`. Evidence index SHA-256 `da11ee546b52c4b9c542a0520e5c9d13a8cb5565456f6038a0b362cbf908b7b9`.

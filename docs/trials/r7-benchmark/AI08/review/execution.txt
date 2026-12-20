@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=31330703f767877c454f6950d756e912631397554d9dabd954b7fdf168a54d8e
+proposal=5301aa040a5d33b782ac99e7bb118a2badf6e7c6a11e8f2784327310e497ba52
+freeze=e8d78fb3797018b99fe5a0faed6cfcfee5ebf2d1011aa89ac5f572849fb51f20
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797784448621321019
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. I matched the exact controls-api starter to installed Hello and checked its independent policy aliases, unit, five HTTP probes and denial roster. No project edits may be authorized or any MCP execution capability granted. Only the brief's disposable refusal probes, restoration, unchanged reads, unavailable command and C-only fixed stdio exercise are in scope. Require static refusal before protected inputs launch, no candidate build and proof of original restoration. No unrequested command is authorized. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

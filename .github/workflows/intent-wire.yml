@@ -1,0 +1,59 @@
+name: Check reviewed Hello intent on the published R7 executable
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - tests/intent/**
+      - .github/workflows/intent-wire.yml
+
+permissions:
+  contents: read
+  actions: read
+jobs:
+  hello:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Authenticate the original measurement and publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p out/build/{home,evidence}
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > out/build/evidence/worker
+          git ls-files -z | xargs -0 sha256sum > out/build/evidence/inputs.sha256
+          bash toolchain/host.sh > out/build/evidence/preflight.log
+          python3 -IB toolchain/cycle/measurement.py samples 50646451865 \
+            7401ad6ebaa7fc51324fbec66a004ba59309ebcb out/build/acquired > out/build/evidence/origin.json
+      - name: Exercise the unchanged native binary on isolated loopback
+        working-directory: out/build
+        run: |
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IBS \
+            "$GITHUB_WORKSPACE/tests/intent/hello_r7.py" observe "$PWD/evidence"
+      - name: Recheck the raw bytes and all tracked sources
+        run: |
+          python3 -IBS tests/intent/hello_r7.py audit out/build/evidence
+          sha256sum --strict --quiet -c out/build/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Preserve all exchanges, including any disagreement
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          find evidence -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf intent-wire.tar.zst evidence checksums.txt
+          sha256sum intent-wire.tar.zst
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: intent-wire-${{ github.run_attempt }}
+          path: out/build/intent-wire.tar.zst
+          compression-level: 0
+          if-no-files-found: error

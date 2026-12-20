@@ -1,0 +1,113 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "membernames"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "boundary": {
+      "kind": "handler",
+      "decision": "BoundaryResult",
+      "success": "BoundaryOk",
+      "clauses": [
+        {
+          "id": "exact",
+          "predicate": "BoundaryEqual",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "BoundaryExact"
+          ]
+        }
+      ],
+      "tests": [
+        "boundary",
+        "membernames"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "wider": {
+      "kind": "handler",
+      "decision": "WiderResult",
+      "success": "WiderOk",
+      "clauses": [
+        {
+          "id": "exact",
+          "predicate": "WiderEqual",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "WiderExact"
+          ]
+        }
+      ],
+      "tests": [
+        "wider",
+        "membernames"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "values": {
+      "kind": "handler",
+      "decision": "ValuesResult",
+      "success": "ValuesOk",
+      "clauses": [
+        {
+          "id": "exact",
+          "predicate": "ValuesEqual",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "ValuesExact"
+          ]
+        }
+      ],
+      "tests": [
+        "values",
+        "membernames"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "boundary",
+    "wider",
+    "values"
+  ]
+}

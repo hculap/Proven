@@ -1,0 +1,41 @@
+{
+  "attempt": 1,
+  "branch": "ci/proven-m0",
+  "commit": "6fbf62a3390e12e91ed4008f8485859f0c3c2282",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "evidence": {
+    "evidence-finish-1": {
+      "digest": "sha256:f66162912366da0113bdab0d776149da81bdb399137a74bcc540b58aa6fecb50",
+      "id": 17335947977,
+      "name": "evidence-finish-1",
+      "size_in_bytes": 37318
+    },
+    "evidence-first-1": {
+      "digest": "sha256:8ce26511854525a0b3997d2af3cfea4772ad3aa43b1a664f1ca5b0d3600b1872",
+      "id": 17333846243,
+      "name": "evidence-first-1",
+      "size_in_bytes": 29254
+    },
+    "evidence-resume-1": {
+      "digest": "sha256:581c20fa22f2dd1d2ecda8678db3b483815bbb21e927641734cb20129eabdcf2",
+      "id": 17333418208,
+      "name": "evidence-resume-1",
+      "size_in_bytes": 375
+    }
+  },
+  "handoffs": {
+    "finish": "030662fc829dc3e015d927884d23053044921d9daf118a3130fecf3718ed4f36",
+    "first": "b3147958e109c4a7ad481a42f1a98c7036d1ac95703071aeb28439cc69675fd5",
+    "resume": "b3147958e109c4a7ad481a42f1a98c7036d1ac95703071aeb28439cc69675fd5"
+  },
+  "product": {
+    "digest": "sha256:2d0ca565e9bfad2f8d9fef63b87cc3a3c417b4adeba0978a6482ead40789ab16",
+    "id": 17336187668,
+    "name": "handoff-finish",
+    "size_in_bytes": 46621490
+  },
+  "repository": "hculap/Proven",
+  "run": 50523829763,
+  "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "workflow": ".github/workflows/bootstrap.yml"
+}
