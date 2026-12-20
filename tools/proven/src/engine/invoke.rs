@@ -148,6 +148,72 @@ mod tests {
         assert!(child.try_wait().unwrap().is_some());
         assert!(stats.samples > 0);
     }
+
+    #[test]
+    fn cancellation_and_deadline_stop_the_running_group_and_preserve_logs() {
+        use std::{cell::Cell, io::ErrorKind};
+        for (kind, expected, timeout) in [
+            (ErrorKind::Interrupted, 125, false),
+            (ErrorKind::TimedOut, 124, true),
+        ] {
+            let scratch = Scratch::new();
+            let build = Build {
+                workspace: &scratch.0,
+                home: &scratch.0,
+                evidence: &scratch.0,
+                tools: Tools::Prepared {
+                    bazel: Path::new("/usr/bin/sleep"),
+                    bazel_sha256: "",
+                    upstream: &scratch.0,
+                    repository_cache: &scratch.0,
+                },
+                name: "no_build",
+                compiler_sha256: "",
+                library_lock: b"",
+                cache_archive_sha256: None,
+                inputs: &BTreeMap::new(),
+            };
+            let polls = Cell::new(0);
+            let begin = Instant::now();
+            // Exercise the real child lifecycle with a harmless system
+            // command. No workspace preflight or build is attempted.
+            let result = run(
+                &build,
+                Stage::Program,
+                "child",
+                vec!["sleep".into(), "10".into()],
+                String::new(),
+                None,
+                &|| {
+                    polls.set(polls.get() + 1);
+                    if polls.get() == 1 {
+                        Ok(())
+                    } else {
+                        Err(io::Error::new(kind, "operator interrupted"))
+                    }
+                },
+            )
+            .unwrap();
+            assert_eq!(polls.get(), 2);
+            assert!(begin.elapsed() < Duration::from_secs(8));
+            let err = result.success().unwrap_err();
+            assert_eq!(err.exit_code, Some(expected));
+            assert_eq!(err.timeout, timeout);
+            let log = scratch.0.join(result.log);
+            assert!(
+                fs::read_to_string(&log)
+                    .unwrap()
+                    .contains("operator interrupted")
+            );
+            let data: serde_json::Value =
+                serde_json::from_slice(&fs::read(scratch.0.join("child.metrics.json")).unwrap())
+                    .unwrap();
+            assert_eq!(data["exitCode"], expected);
+            assert_eq!(data["timeout"], timeout);
+            assert_eq!(data["logSha256"], file_digest(&log).unwrap());
+            assert_eq!(data["samples"], 1);
+        }
+    }
 }
 
 fn env_for(build: &Build<'_>) -> io::Result<BTreeMap<&'static str, String>> {

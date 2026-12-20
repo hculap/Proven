@@ -4,12 +4,14 @@
 //! from the candidate's own metadata. No program is launched here.
 mod declaration;
 mod dispatch;
+mod history;
 mod proof;
 mod server;
 mod source;
 
 use super::{Digests, LinkedProgram, component, digest, is_digest};
 pub use declaration::routes;
+pub use history::Predecessor;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -158,6 +160,9 @@ pub struct Receipt {
     pub declaration_sha256: String,
     pub routes_sha256: String,
     pub instance_sha256: String,
+    pub typed_sha256: String,
+    pub predecessors: Vec<Predecessor>,
+    pub projections: Digests,
     pub files: Digests,
     pub app_sources: Digests,
     pub operations: Vec<Edge>,
@@ -312,7 +317,7 @@ pub fn audit_variant(
         trusted.bodies,
         variant,
     )?;
-    proof::check(&tree, &instance, &ir, &routes, &source, variant)?;
+    let predecessors = proof::check(&tree, &instance, &ir, &routes, &source, variant)?;
     server::check(&source, &ir, &routes, &mut edges, variant)?;
     guard(
         tree.read("openapi.json")? == tree.read("app/src/openapi.json")?,
@@ -346,12 +351,24 @@ pub fn audit_variant(
         Kind::Coverage,
         "not exactly one call per declared route",
     )?;
+    let projections = routes
+        .iter()
+        .enumerate()
+        .map(|(i, row)| {
+            let hash = super::hash_json(&(&ir["operations"][i], &row.binding))
+                .map_err(|e| fail(Kind::Authority, e))?;
+            Ok((row.operation_id.clone(), hash))
+        })
+        .collect::<Result<Digests>>()?;
     Ok(Receipt {
         variant,
         target: format!("//app:{krate}"),
         declaration_sha256: digest(trusted.declaration),
         routes_sha256: super::hash_json(&routes).map_err(|e| fail(Kind::Authority, e))?,
         instance_sha256: tree.files[INSTANCE].clone(),
+        typed_sha256: string(&instance["typed"])?.into(),
+        predecessors,
+        projections,
         files: tree.files,
         app_sources,
         operations: edges,

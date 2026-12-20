@@ -1,6 +1,6 @@
 use super::{
-    BTreeSet, INSTANCE, Kind, Result, Route, SPEC, Tree, Value, Variant, digest, fail, guard,
-    is_digest, json, source::Program, string,
+    BTreeSet, INSTANCE, Kind, Result, Route, SPEC, Tree, Value, Variant, digest, fail, guard, json,
+    source::Program, string,
 };
 
 const DECL: &str = "app/specs/G7Declaration.antt";
@@ -27,7 +27,7 @@ fn atom(name: &str) -> String {
     }
 }
 
-fn one(lines: &str, expected: &str) -> Result<()> {
+pub(super) fn one(lines: &str, expected: &str) -> Result<()> {
     guard(
         lines.lines().filter(|s| *s == expected).count() == 1,
         Kind::Theorem,
@@ -35,7 +35,7 @@ fn one(lines: &str, expected: &str) -> Result<()> {
     )
 }
 
-fn concrete(decl: &str, spec: &str, row: &Route, op: &Value) -> Result<()> {
+pub(super) fn concrete(decl: &str, spec: &str, row: &Route, op: &Value) -> Result<()> {
     let id = &row.operation_id;
     let owner = bytes(id);
     let mut parts = vec![];
@@ -141,7 +141,7 @@ pub(super) fn check(
     routes: &[Route],
     program: &Program<'_>,
     variant: Variant,
-) -> Result<()> {
+) -> Result<Vec<super::Predecessor>> {
     let decl = tree.read(DECL)?;
     let spec = tree.read(SPEC)?;
     let proofs = tree.read("app/proofs/Lib.antt")?;
@@ -173,34 +173,7 @@ pub(super) fn check(
         "stale typed prefix or incomplete instance metadata",
     )
     .map_err(|e| e.file(INSTANCE))?;
-    let prior = instance["predecessors"]
-        .as_array()
-        .ok_or_else(|| fail(Kind::Theorem, "missing predecessor list"))?;
-    let required = if prior.is_empty() {
-        json!(["U01", "U02", "U03"])
-    } else {
-        json!(["U01", "U02", "U03", "U04"])
-    };
-    guard(
-        instance["shared"] == required,
-        Kind::Theorem,
-        "different theorem set",
-    )?;
     let ids: BTreeSet<_> = routes.iter().map(|r| r.operation_id.as_str()).collect();
-    for predecessor in prior {
-        let ops = predecessor["operations"]
-            .as_array()
-            .ok_or_else(|| fail(Kind::Theorem, "missing preceding routes"))?;
-        let subset: BTreeSet<_> = ops.iter().map(string).collect::<Result<_>>()?;
-        guard(
-            is_digest(string(&predecessor["typed"])?)
-                && subset.len() == ops.len()
-                && subset.len() < ids.len()
-                && subset.is_subset(&ids),
-            Kind::Theorem,
-            "invalid predecessor projection",
-        )?;
-    }
     let links = instance["operations"]
         .as_array()
         .ok_or_else(|| fail(Kind::Theorem, "missing instance operations"))?;
@@ -218,6 +191,19 @@ pub(super) fn check(
         )
         .map_err(|e| e.file(INSTANCE).at(row))?;
         concrete(decl, spec, row, op).map_err(|e| e.at(row))?;
+        if ir["format"] == 2 && row.binding["kind"] == "handler" {
+            let id = &row.operation_id;
+            for expected in [
+                format!(
+                    "g7-argument-test-{id} a = G.request-test g7-app D.key_{id} (g7-pack-{id} a)"
+                ),
+                format!("g7-classify-{id} a true = ValidArgs_{id} a"),
+                format!("g7-classify-{id} a false = ValidArgs_{id} a → ⊥"),
+            ] {
+                one(spec, &expected).map_err(|e| e.at(row))?;
+            }
+            one(proofs, &format!("    specs.g7-argument-law-{id} known.args.a.now _ known.proven_arguments_{id}.ensures.value")).map_err(|e| e.at(row))?;
+        }
     }
     for (name, prefix) in [("keys", "key"), ("plan", "entry")] {
         let keys = ids
@@ -263,5 +249,5 @@ pub(super) fn check(
         program.function("proven_dispatch")?.header,
         "    ensures certified { specs.G7Receipt s method.now segments.now input result }",
     )?;
-    Ok(())
+    super::history::check(tree, instance, ir, routes, program, krate)
 }

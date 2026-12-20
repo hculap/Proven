@@ -277,8 +277,13 @@ pub(super) fn check(
                 );
                 "Constant"
             };
+            let body = if row.method == "POST" {
+                "x.body.closed(&[])"
+            } else {
+                "x.body.is_absent()"
+            };
             prepare += &format!(
-                "if x.query.closed(&[]) && x.path.closed(&[]) && x.body.is_absent()
+                "if x.query.closed(&[]) && x.path.closed(&[]) && {body}
                 {{ Ok(ProvenInput::{choice}_{id}) }} else {{ Ok(ProvenInput::Invalid) }}"
             );
             edges.push(technical(program, row).map_err(|e| e.at(row))?);

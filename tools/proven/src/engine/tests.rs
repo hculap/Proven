@@ -118,6 +118,28 @@ impl Case {
 }
 
 #[test]
+fn controlled_preflight_observes_cancellation_before_workspace_or_tools() {
+    let c = Case::new();
+    let b = c.setup();
+    for (kind, timeout) in [
+        (io::ErrorKind::Interrupted, false),
+        (io::ErrorKind::TimedOut, true),
+    ] {
+        let stop = || Err(io::Error::new(kind, "already stopped"));
+        for failure in [
+            compile_controlled(&b, Request::Program, &stop).unwrap_err(),
+            develop_controlled(&b, Some("prefix"), &stop).unwrap_err(),
+        ] {
+            assert_eq!(failure.stage, Stage::Preflight);
+            assert_eq!(failure.exit_code, None);
+            assert_eq!(failure.timeout, timeout);
+            assert_eq!(failure.message, "already stopped");
+            assert!(!b.home.exists() && !b.evidence.exists());
+        }
+    }
+}
+
+#[test]
 fn offline_configuration_and_tool_substitution_precede_execution() {
     let c = Case::new();
     let mut b = c.setup();

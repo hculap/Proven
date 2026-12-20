@@ -143,7 +143,10 @@ impl Trial {
         )
     }
     fn edit(&self, before: &str, after: &str, reason: Kind) {
-        let file = self.path.join(MAIN);
+        self.edit_file(MAIN, before, after, reason);
+    }
+    fn edit_file(&self, name: &str, before: &str, after: &str, reason: Kind) {
+        let file = self.path.join(name);
         let text = fs::read_to_string(&file).unwrap();
         assert_eq!(text.matches(before).count(), 1, "{before}");
         fs::write(&file, text.replace(before, after)).unwrap();
@@ -230,7 +233,7 @@ fn archived_dispatch_substitutions() {
     trial.edit(
         "match validate_reserve(c)",
         "match validate_other(c)",
-        Kind::Result,
+        Kind::Guard,
     );
     trial.edit(
         "let t = dispatch(s, Command::Call_reserve(c));",
@@ -266,4 +269,81 @@ fn historical_misses_are_rejected() {
     );
     let failure = missing.check(Variant::Production).unwrap_err();
     assert!(failure.message.contains("proven_valid_echo"), "{failure}");
+}
+
+#[test]
+#[ignore = "requires retained one- and two-insertion G7 generated snapshots"]
+fn archived_histories() {
+    let old = Trial::open(STANDARD, "inventory", STANDARD_SEAL);
+    let mut previous = old.check(Variant::Production).unwrap();
+    let single = Trial::open(
+        "g7-history4",
+        "../out/input/g7-instances/projects/inventory0",
+        "63c48db04e95826f721dc942158496490b8e08b224ae91410ff8651a91c8b1b9",
+    );
+    let receipt = single.check(Variant::Production).unwrap();
+    assert_eq!(receipt.predecessors.len(), 1);
+    receipt.check_history(&[&previous]).unwrap();
+    assert!(receipt.check_history(&[]).is_err());
+    assert!(receipt.check_history(&[&receipt]).is_err());
+    previous.typed_sha256 = digest(b"unrelated");
+    assert!(receipt.check_history(&[&previous]).is_err());
+    println!(
+        "g7-history4 prior inventory, instance {}",
+        receipt.instance_sha256
+    );
+    let double = Trial::open(
+        "g7-history3",
+        "../out/input/g7-instances/projects/echo1",
+        "2cb375635484275a005638f5172fd8d206533435ae0f504bf69a4610ac317ee1",
+    );
+    let result = double.check(Variant::Production).unwrap();
+    assert_eq!(result.predecessors.len(), 2);
+    assert_eq!(result.predecessors[0].inserted, "alpha");
+    assert_eq!(result.predecessors[1].inserted, "zulu");
+    assert!(result.check_history(&[&receipt]).is_err());
+    println!("g7-history3 two steps, instance {}", result.instance_sha256);
+    double.edit("proven_arguments_echo(a)", "true", Kind::Guard);
+    double.edit(
+        "let o = echo(&a);",
+        "let o = echo(&changed);",
+        Kind::Arguments,
+    );
+    for (file, before, after) in [
+        (INSTANCE, r#""inserted":"alpha""#, r#""inserted":"echo""#),
+        (
+            INSTANCE,
+            r#""proof":"g7-historical-1""#,
+            r#""proof":"g7-historical-0""#,
+        ),
+        (
+            SPEC,
+            "g7-key-1 O1.key_echo = D.key_echo",
+            "g7-key-1 O1.key_echo = D.key_zulu",
+        ),
+        (SPEC, "G.historical g7-embed-0", "G.historical g7-embed-1"),
+        (
+            SPEC,
+            "g7-changes s = (g7-historical-0 s, g7-historical-1 s)",
+            "g7-changes s = g7-historical-0 s",
+        ),
+        (
+            "app/specs/G7Prior1.antt",
+            "g7-local-echo init = record",
+            "g7-local-changed init = record",
+        ),
+        (
+            "app/proofs/Lib.antt",
+            "known = specs.g7-changes _",
+            "known = tt",
+        ),
+        (
+            MAIN,
+            "ensures extensions { specs.G7Changes result }",
+            "ensures extensions { Unit }",
+        ),
+    ] {
+        double.edit_file(file, before, after, Kind::Theorem);
+    }
+    double.check(Variant::Production).unwrap();
 }

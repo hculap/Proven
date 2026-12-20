@@ -19,19 +19,22 @@ impl Project<'_> {
     /// No candidate file determines whether a predecessor check is necessary.
     pub fn extending(&self, variant: Variant, parents: &[Project<'_>]) -> Checks<Tree> {
         let trace = variant == Variant::Counts;
-        let typed = |project: &Project| -> Checks<String> {
+        let typed = |project: &Project, traced: bool| -> Checks<String> {
             let mut initial = Generation::new(project);
-            initial.trace = trace;
+            initial.trace = traced;
             initial.typed()?;
             Ok(initial.rt)
         };
-        let ancestors = parents.iter().map(typed).collect::<Checks<Vec<_>>>()?;
+        let ancestors = parents
+            .iter()
+            .map(|p| typed(p, false))
+            .collect::<Checks<Vec<_>>>()?;
         let prior = parents
             .iter()
             .zip(&ancestors)
             .map(|(project, typed)| generality::Prior { project, typed })
             .collect::<Vec<_>>();
-        let source = typed(self)?;
+        let source = typed(self, trace)?;
         let parts = generality::generate(self, &source, trace, &prior)?;
         let mut g = Generation::new(self);
         g.trace = trace;

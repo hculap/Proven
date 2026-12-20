@@ -372,7 +372,9 @@ pub fn develop_controlled(
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build))
-            .and_then(|()| write_json(&build.evidence.join("development.json"), &trial))
+            .map_err(|e| Stage::Audit.error(e))?;
+        check_control(Stage::Audit, poll)?;
+        write_json(&build.evidence.join("development.json"), &trial)
             .map_err(|e| Stage::Audit.error(e))?;
         Ok(trial)
     });

@@ -462,7 +462,9 @@ pub fn compile_controlled(
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build))
-            .and_then(|()| write_json(&build.evidence.join("engine.json"), &run))
+            .map_err(|err| Stage::Audit.error(err))?;
+        check_control(Stage::Audit, poll)?;
+        write_json(&build.evidence.join("engine.json"), &run)
             .map_err(|err| Stage::Audit.error(err))?;
         Ok(run)
     });

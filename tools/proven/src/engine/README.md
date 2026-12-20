@@ -93,6 +93,20 @@ The [driver](invoke.rs) clears the environment, starts a new process group
 per command, and uses the reviewed `/usr/bin/kill` helper to stop that group
 on timeout. Retain the surrounding guest timeout and resource limits.
 
+`compile_controlled(&build, request, &poll)` and
+`develop_controlled(&build, only, &poll)` also honor a caller's
+`Fn() -> std::io::Result<()>`. Return `Ok(())` to continue,
+`ErrorKind::Interrupted` for cancellation or `ErrorKind::TimedOut` for
+a deadline. Keep the error message free of sensitive data. Use a fast,
+non-panicking callback that continues reporting a stop after cancellation.
+The driver checks before preflight, before each command, at the child
+sampling interval (200 ms), and before writing a successful receipt.
+During a running command it terminates that process group and records
+status 125 for cancellation or 124 for timeout. These statuses cannot
+establish a verdict. Before a launch, there is no process status.
+The outer controller remains responsible for long file checks, the final
+cancellation decision and cleanup of the private guest.
+
 `products/NAME` and `products/NAME.verdict` are non-executable evidence
 copies. The caller must seal and recheck all current inputs and results,
 compare the candidate against the validated verdict and publish records,
@@ -150,7 +164,11 @@ attempt or workspace access.
 
 After authenticating the program graph and dedicated library build, the
 driver invokes `bazel run //app:NAME.dev` with the locked flags, adding
-`-- --only PREFIX` when requested. The reviewed Rattle rule generates
+`-- --only PREFIX` when requested. Bazel 9.3.1 redacts these arguments in
+the canonical event record and the stderr launch banner. The engine
+checks the exact in-memory arguments, the event's residual shape and the
+banner. A passing filtered trial must echo the prefix in Rattle's own
+completion message. The reviewed Rattle rule generates
 its own script that invokes a theorem trial. In addition to the SDK's
 usual guest tools it uses bash, mkdir, flock, cmp, rm, cat and nproc.
 This is the upstream compiler's trial interface. Never use development
@@ -197,8 +215,18 @@ numeric `expected` exit code and optionally `only`. See the separate
 controls include archived renderer replays when the named inputs are
 available.
 
+The two captured development regressions additionally require the
+operator's checked subset at `out/input/replay-checks/dev-50560709832`.
+The original run stopped before the syntax trial and the final recovery
+check. Replay covers the upstream event ordering and the primary
+diagnostic list. The separate guest probe exercises both remaining paths.
+
 ```bash
 out/input/rust/dev cargo test --offline --locked --lib engine::dev::
 out/input/rust/dev cargo test --offline --locked --lib \
   engine::dev::tests::archived_compiler_messages -- --ignored --exact --nocapture
+out/input/rust/dev cargo test --offline --locked --lib -- \
+  engine::dev::trial::hosted_trial_messages \
+  engine::upstream::tests::reordered_bep_requires_unique_complete_successors \
+  --ignored --nocapture
 ```

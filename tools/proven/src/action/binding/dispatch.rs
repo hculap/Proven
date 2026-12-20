@@ -228,6 +228,29 @@ fn branch(
     Ok(body)
 }
 
+fn general_guard(program: &Program<'_>, id: &str) -> Result<()> {
+    let rule = format!("proven_valid_{id}");
+    let args = format!("proven_arguments_{id}");
+    let validator = program.function(&rule)?;
+    let arguments = program.function(&args)?;
+    guard(
+        same(
+            validator.header,
+            &format!(
+                "fn {rule}(a: &Args_{id}) -> bool ensures {{ specs.g7-classify-{id} a.now result }}"
+            ),
+        )? && same(
+            arguments.header,
+            &format!(
+                "fn {args}(a: &Args_{id}) -> bool ensures {{ result ≡ specs.g7-argument-test-{id} a.now }}"
+            ),
+        )?,
+        Kind::Guard,
+        "different typed argument validator or classification",
+    )?;
+    program.check(&rule, &format!("{{ {args}(a) }}"), Kind::Guard)
+}
+
 pub(super) fn check(
     program: &Program<'_>,
     ir: &Value,
@@ -279,6 +302,7 @@ pub(super) fn check(
                 format!("validate_{id}")
             };
             let (names, args) = if general {
+                general_guard(program, id)?;
                 (
                     "a".to_owned(),
                     if row.access == "none" {
@@ -301,6 +325,11 @@ pub(super) fn check(
             )?;
             let actual_args = format!("{args}{}", variant.pass());
             source::direct_call(call, id, &actual_args).map_err(|e| e.line(line))?;
+            guard(
+                matches!(program.calls(&validator).as_slice(), [n] if actor.opening < *n && *n < line),
+                Kind::Guard,
+                "missing or duplicated validation before the dispatcher call",
+            )?;
             guard(
                 program.calls(id) == [line],
                 Kind::Callee,
