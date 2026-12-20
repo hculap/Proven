@@ -47,6 +47,13 @@ cd my-api
 proven dev
 ```
 
+The [GitHub download limit](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+is under 2 GiB per asset. The downloader fetches two numbered parts and
+joins them locally. Allow space for both parts and the reconstructed archive.
+Both parts remain untrusted. The signed manifest covers the SHA-256 and
+exact size of the complete archive. A reordered, truncated or mixed download
+must fail the pre-extraction checks. No split utility is needed on the client.
+
 For an upgrade, obtain the next trusted notice, refresh the variables, fetch
 into a new directory and use the same `PREFIX`.
 

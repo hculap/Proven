@@ -14,6 +14,9 @@ jobs:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    outputs:
+      receipt: ${{ steps.transfer.outputs.receipt }}
+      fixture: ${{ steps.transfer.outputs.fixture }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -54,6 +57,27 @@ jobs:
         run: |
           "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/distribution/build.sh" preflight
           jq -e '.status == "ASSEMBLED" and .signed == false' evidence/distribution/result.json
+      - name: Bind the transport parts and transfer the preflight build
+        id: transfer
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          receipt=evidence/distribution/result.json
+          file=$(jq -er .assets.archive.file "$receipt")
+          digest=$(jq -er .assets.archive.sha256 "$receipt")
+          "$GITHUB_WORKSPACE/release/transport.sh" "distribution/assets/$file" "$digest" distribution/parts >evidence/distribution/parts.sha256
+          echo "receipt=$(sha256sum < "$receipt" |cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "fixture=$(sha256sum < "$GITHUB_WORKSPACE/toolchain/cli/hello-control.json" |cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cp "$receipt" distribution/result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-sdk-${{ github.run_attempt }}
+          path: |
+            out/build/distribution/assets/
+            out/build/distribution/result.json
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
       - name: Seal results including failure observations
         if: always()
         run: |
@@ -71,5 +95,111 @@ jobs:
         with:
           name: distribution-${{ github.run_attempt }}
           path: out/build/distribution.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  installed:
+    needs: distribution
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    outputs:
+      application: ${{ steps.export.outputs.application }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/rehearsal
+          date --utc -Ins >out/rehearsal/download-start
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-sdk-${{ github.run_attempt }}
+          path: out/rehearsal/input
+      - name: Install the pinned archive in an empty host and observe quickstart
+        env:
+          RECEIPT: ${{ needs.distribution.outputs.receipt }}
+          FIXTURE: ${{ needs.distribution.outputs.fixture }}
+        run: |
+          d="$PWD/out/rehearsal"
+          date --utc -Ins >"$d/download-end"
+          echo "$RECEIPT  $d/input/result.json" |sha256sum --strict -c
+          jq -e --arg rev "$GITHUB_SHA" --arg id "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            '.identity.revision == $rev and .identity.runId == $id and .signed == false' "$d/input/result.json"
+          python3 -IB toolchain/install-checks/run.py exercise --assets "$d/input/assets" \
+            --work "$d/work" --out "$d/evidence" --receipt "$d/input/result.json" \
+            --receipt-sha256 "$RECEIPT" --fixture "$PWD/toolchain/cli/hello-control.json" \
+            --fixture-sha256 "$FIXTURE" --session "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-installed"
+      - name: Record the executable independently of the SDK
+        id: export
+        if: always()
+        working-directory: out/rehearsal
+        run: |
+          if test -f evidence/export.json; then
+            elf=$(jq -er .sha256 evidence/export.json)
+            echo "$elf  evidence/exercise/result/capture/application" |sha256sum -c
+            echo "application=$elf" >> "$GITHUB_OUTPUT"
+          fi
+      - if: always() && steps.export.outputs.application != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: application-${{ github.run_attempt }}
+          path: out/rehearsal/evidence/exercise/result/capture/application
+          if-no-files-found: error
+      - if: always()
+        name: Preserve installed run evidence and failure diagnostics
+        working-directory: out/rehearsal
+        run: |
+          mkdir -p evidence
+          cp download-* evidence/
+          if test -e evidence/failure.log; then tail -20 evidence/failure.log; fi
+          if test -e evidence/exercise/result/capture/session.json; then
+            jq -c '[.exit,.error,[.steps[]|[.name,.status]]]' evidence/exercise/result/capture/session.json |cut -c1-1500
+          fi
+          df -B1 .
+          find evidence -type f -not -path 'evidence/exercise-state/guest/cache/*' -not -path 'evidence/exercise-state/guest/tmp/*' \
+            -not -path 'evidence/exercise-state/tmp/*' -print0 |sort -z > files
+          xargs -0r sha256sum <files >checksums.txt
+          tar --zstd -cf installed.tar.zst checksums.txt --null --files-from files
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: installed-${{ github.run_attempt }}
+          path: out/rehearsal/installed.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  standalone:
+    needs: installed
+    if: always() && needs.installed.outputs.application != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: application-${{ github.run_attempt }}
+          path: out/capture
+      - name: Launch only the exported ELF in another guest
+        env:
+          ELF_SHA: ${{ needs.installed.outputs.application }}
+        run: |
+          python3 -IB toolchain/install-checks/run.py standalone --application "$PWD/out/capture/application" \
+            --sha256 "$ELF_SHA" --source-session "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-installed" \
+            --session "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-standalone" \
+            --work "$PWD/out/work" --out "$PWD/out/evidence"
+      - if: always()
+        working-directory: out
+        run: |
+          find evidence -type f -print0 |sort -z |xargs -0r sha256sum > checksums.txt
+          tar --zstd -cf standalone.tar.zst checksums.txt evidence
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: standalone-${{ github.run_attempt }}
+          path: out/standalone.tar.zst
           compression-level: 0
           if-no-files-found: error
