@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=294fe1080243a99e14aac9137fb447ab623c02a166d4891951e25926c01d0fdc
+proposal=7cc13fb39fbce8baf43abf050bffd0008ad69d91e7199a11aafe43a1923c4fd4
+freeze=995be11e4784eca65a95da93188ac6f5ddbdcdc116b34e5c46786d6e5ae0ccc6
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742125006281394
+review=I approve the bounded diagnostic-only voting-api scope. The four named operations match the reviewed two-poll, two-option intent with counts from 0 to 100. I checked the full frozen HTTP history, invalid input before lookup, reads, both refusal frames, duplicate creation, unselected full options and exact capacity. The initial project is empty, the scope has no executable material or MCP permission, and this vote authorizes no supplied application or proof. Require fresh independent work, a separate exact review of all typed declarations, witnesses, invariant and finite histories, U01 through U03, full verified publication and actual wire behavior.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

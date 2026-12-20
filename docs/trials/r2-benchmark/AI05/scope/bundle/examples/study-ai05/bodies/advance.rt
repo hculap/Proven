@@ -1,0 +1,7 @@
+{
+    let n = a.r.value;
+    if n == 99 {
+        return IncrementResult::ReturnedIncrement(Output { value: n });
+    }
+    IncrementResult::ReturnedIncrement(Output { value: n + 1 })
+}

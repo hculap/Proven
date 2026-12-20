@@ -272,18 +272,23 @@ pub(super) fn projection(api: &Value, ir: &Value, routes: &[Route]) -> Result<()
     for (row, op) in routes.iter().zip(list) {
         let schema = row.binding["kind"] == "schema";
         let declared = &api["route"][&row.operation_id];
-        let parts: Vec<_> = row
-            .template
-            .split('/')
-            .skip(1)
-            .map(|p| {
-                if let Some(key) = p.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
-                    json!({"parameter":key})
-                } else {
-                    json!({"literal":p})
-                }
-            })
-            .collect();
+        // Only the root has no segments. Preserve interior and trailing
+        // empty components when comparing any other template.
+        let parts: Vec<_> = if row.template == "/" {
+            Vec::new()
+        } else {
+            row.template
+                .split('/')
+                .skip(1)
+                .map(|p| {
+                    if let Some(key) = p.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
+                        json!({"parameter":key})
+                    } else {
+                        json!({"literal":p})
+                    }
+                })
+                .collect()
+        };
         guard(
             op["operationId"] == row.operation_id
                 && op["symbol"] == row.symbol
@@ -305,4 +310,69 @@ pub(super) fn projection(api: &Value, ir: &Value, routes: &[Route]) -> Result<()
         .map_err(|e| e.at(row))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn root_has_no_segments_in_application_and_schema_bindings() {
+        let catalogue = br#"{"crateName":"neutral","format":2,"wire":"general-v1",
+            "properties":{"home":[],"openapi":[]}}"#;
+        let policy = br#"{"operations":{
+            "home":{"kind":"constant","value":{"ok":true},"tests":["a"],"assumptions":["env"]},
+            "openapi":{"kind":"schema","tests":["b"],"assumptions":["env"]}
+        }}"#;
+        for root in [0, 1] {
+            let mut paths = ["/home", "/schema"];
+            paths[root] = "/";
+            let declaration = format!(
+                r#"format = 2
+wire = "general-v1"
+title = "Home"
+version = "1"
+openapi = "{}"
+[model]
+Response = {{ ok = "bool" }}
+[route.home]
+get = "{}"
+ok = "Response"
+access = "none""#,
+                paths[1], paths[0]
+            );
+            let api = api(declaration.as_bytes()).unwrap();
+            let routes = routes(declaration.as_bytes(), catalogue, policy).unwrap();
+            let mut ir = json!({
+                "format":2, "profile":"general-v1", "wire":"general-v1",
+                "title":"Home", "version":"1", "model":{"Response":{"ok":"bool"}},
+                "scalar":{}, "enums":{},
+                "operations":[
+                    {"operationId":"home", "symbol":"neutral::home", "method":"GET",
+                     "template":paths[0], "segments":[{"literal":"home"}],
+                     "access":"none", "technical":false, "ok":"Response",
+                     "claims":[], "path":{}, "query":{}, "errors":{}},
+                    {"operationId":"openapi", "symbol":"neutral::openapi", "method":"GET",
+                     "template":paths[1], "segments":[{"literal":"schema"}],
+                     "access":"none", "technical":true,
+                     "claims":[], "path":{}, "query":{}, "errors":{}}
+                ]
+            });
+            ir["operations"][root]["segments"] = json!([]);
+            projection(&api, &ir, &routes).unwrap();
+            for segments in [json!([{"literal":""}]), json!([{"parameter":"name"}])] {
+                ir["operations"][root]["segments"] = segments;
+                assert_eq!(
+                    projection(&api, &ir, &routes).unwrap_err().kind,
+                    Kind::Projection
+                );
+            }
+            ir["operations"][root]["segments"] = json!([]);
+            ir["operations"][1 - root]["segments"] = json!([]);
+            assert_eq!(
+                projection(&api, &ir, &routes).unwrap_err().kind,
+                Kind::Projection
+            );
+        }
+    }
 }

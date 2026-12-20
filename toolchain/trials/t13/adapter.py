@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import authority as auth
 from admission import Rejection, require
-from overlay import HERE, ID, RULES, base_package, json_bytes, load, pins, project, reviewed, sha
+from overlay import HERE, ID, PROJECT, RULES, base_package, json_bytes, load, pins, project, reviewed, sha
 from storage import absolute, directory, disjoint, file, fresh, put, tree, write_tree
 
 
@@ -31,7 +31,7 @@ def probe_scope(policy, bundle, *, base=False):
         "format": "proven.scope.v1",
         "kind": "new" if base else "extension",
         "id": key,
-        "project": key,
+        "project": PROJECT,
         "profile": "base" if base else "extension",
         "rules": f"reviews/{key}.json",
         "files": pins(bundle),

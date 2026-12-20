@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=18b4aeedd03c76edd20f5703fe49f02e17f3da722a504094e978d646bc27fd4a
+proposal=ee5c5d1838df91f3bab0f00f83c704b86cccc828dbd9325fc9f6cd367c380b51
+freeze=fb42e8415546baaca5e1703268d54ec061a86bc1a0365ff6d0cf6d90527d3959
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742059215844978
+review=I checked the grade-api assignment, frozen SDK training and the independently verified r2 manifest and operator lock. This fresh draft imports no supplied solution or execution supplement. The reviewed ad0d7e2 file selectors allow diagnostic authoring and C-only MCP check. Keep installed tools and the private cases inaccessible to edits, require isolated per-snapshot inspection and reserve publication, execution and independent endpoint assessment for a separately reviewed exact submission.

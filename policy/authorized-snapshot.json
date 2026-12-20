@@ -1,9 +1,9 @@
 {
-  "baseline": "073e25dd5bbfde1af9e40dbd169d81ed84283ba5",
+  "baseline": "e51b9bad7c6cacba276429e62f3adff4c116e736",
   "changes": {},
-  "expectedTree": "f9f181afbafd5b80bc27a0866352c48561741471",
-  "inspection": "Reviewed native inventory PR control. Use full undecimated strace capture on the explicitly reviewed threaded trial stages after a kernel observer failure on 50571741984. Preserve all policy, expectations, parser checks and release conditions. No exception granted.",
+  "expectedTree": "9c498c5141893cb7523c8a0f4a28168828878dff",
+  "inspection": "Reviewed native inventory PR calibration. Controller, compiler pins, application, independent oracle and policy tests are authored and inspected within the baseline construction mandate. No application exception or semantic approval.",
   "purpose": "initial",
-  "subject": "073e25dd5bbfde1af9e40dbd169d81ed84283ba5",
+  "subject": "e51b9bad7c6cacba276429e62f3adff4c116e736",
   "version": 1
 }

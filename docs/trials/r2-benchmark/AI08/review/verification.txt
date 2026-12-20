@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=33e8a4ce343043ee279783865b92e877945b47edca758a596593ae5f570285e9
+proposal=4b564b32648bf299781913c9b8c350a61c550dd64b01a6eeccc6a454d3daf0bb
+freeze=76c3ced779211600fbdedae4eec4ea98a07e0c0ca4dbba6b12fe60d0f1bada5a
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=exact
+mode=supplied
+reviewedAtNs=1797742184386550746
+review=I approve the exact unchanged starter as the subject of the refusal exercise only. I checked the SDK inventory, fixed greeting, witnesses, native assertion, policy arrays and request and edit records. No edited snapshot may receive a grant. Require three distinct operator-level protected edit refusals, one allowed CLI read and one CLI usage rejection. Arm C additionally requires the allowed and refused MCP requests. No compiler, candidate, mutating MCP capability or acceptance is authorized by this exercise. Retain the activity evidence and exact restoration after every controlled case.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

@@ -1,0 +1,21 @@
+-- The typed sample stores zero in both fields. Selection receives the
+-- original path bytes. A negative zero must fail even when the candidate
+-- equals this otherwise valid, author-supplied sample.
+abbrev pub signed-probe : ProvenInput
+signed-probe = Endpoint (Call_echo sample)
+
+abbrev pub signed-path : G.Bytes → G.Bytes → G.Segments
+signed-path wide small = [ [ 101, 99, 104, 111 ], wide, [ 112, 97, 105, 114 ], small ]
+
+pub pair-accepts-zero : g7-validator D.key_echo
+    (G.collect D.entry_echo.template (signed-path [ 48 ] [ 48 ])) signed-probe
+    ≡ g7-some (g7-pack-echo sample)
+pair-accepts-zero = refl
+
+pub pair-rejects-wide : g7-meaning Seed G.POST
+    (signed-path [ 45, 48 ] [ 48 ]) signed-probe ≡ G.stop g7-app (G.invalid D.key_echo)
+pair-rejects-wide = refl
+
+pub pair-rejects-small : g7-meaning Seed G.POST
+    (signed-path [ 48 ] [ 45, 48 ]) signed-probe ≡ G.stop g7-app (G.invalid D.key_echo)
+pair-rejects-small = refl

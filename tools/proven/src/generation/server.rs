@@ -154,9 +154,9 @@ fn emit(operation: &str, c: EntryCounts) {{
 
     fn prepare(&mut self) -> Checks<()> {
         let ir = self.app.ir();
-        self.rt.push_str(
-            "use runtime::core::{Response, Frame};\nuse runtime::{http, router};\nuse std::io;\n",
-        );
+        // Keep HTTP implementation types out of the application's model namespace.
+        self.rt
+            .push_str("use runtime::{http, router};\nuse std::io;\n");
         if self.trace {
             self.rt.push_str("use std::io::Write;\n")
         }
@@ -170,7 +170,7 @@ fn emit(operation: &str, c: EntryCounts) {{
             .unwrap();
         }
         self.rt.push_str(
-            "\nfn prepare(index: usize, frame: &Frame) -> Result<ProvenInput, Response> {\n",
+            "\nfn prepare(index: usize, frame: &runtime::core::Frame) -> Result<ProvenInput, runtime::core::Response> {\n",
         );
         writeln!(
             self.rt,
@@ -206,7 +206,7 @@ fn emit(operation: &str, c: EntryCounts) {{
     }
 
     fn render(&mut self) -> Checks<()> {
-        self.rt.push_str("fn render(effect: ProvenReply) -> Response {\n    match effect {\n        ProvenReply::MissingRoute => runtime::core::error(404, \"route_not_found\"),\n        ProvenReply::Mismatch(get, post) => router::mismatch(get, post),\n        ProvenReply::InvalidInput => runtime::core::invalid(),\n");
+        self.rt.push_str("fn render(effect: ProvenReply) -> runtime::core::Response {\n    match effect {\n        ProvenReply::MissingRoute => runtime::core::error(404, \"route_not_found\"),\n        ProvenReply::Mismatch(get, post) => router::mismatch(get, post),\n        ProvenReply::InvalidInput => runtime::core::invalid(),\n");
         for op in &self.app.ir().operations {
             let id = &op.operation_id;
             match self.app.registry.operations[id].kind {
