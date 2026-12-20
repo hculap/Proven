@@ -43,6 +43,29 @@ def keep(name):
 
 
 def inspect(archive, folder, compact):
+    """Assessment archives always require the job-identity marker."""
+    return _stream(archive, folder, keep if compact else lambda _: True, None)
+
+
+def measured(archive, folder, trusted, *, complete_run=None):
+    """Authenticated, earlier trial archives instead have a separately pinned manifest."""
+    require(
+        trusted["format"] == "proven.trial.archive.v1"
+        and trusted["manifest"]
+        and type(trusted["files"]) is int
+        and trusted["files"] > 0,
+        "invalid measurement authority",
+    )
+
+    def selected(name):
+        if complete_run and name.startswith(complete_run):
+            return True
+        return keep(name) and not name.startswith("evidence/frames/")
+
+    return _stream(archive, folder, selected, (trusted["manifest"], trusted["files"]))
+
+
+def _stream(archive, folder, select, trial_identity):
     direct(archive)
     direct(folder.parent, True)
     folder.mkdir(mode=0o700)
@@ -72,7 +95,7 @@ def inspect(archive, folder, compact):
                         "unsupported, duplicated or excessive archive member",
                     )
                     writer = None
-                    if not compact or keep(name):
+                    if select(name):
                         target = folder / path
                         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                         writer = target.open("xb")
@@ -103,7 +126,11 @@ def inspect(archive, folder, compact):
     total = hashes.pop("checksums.txt")
     require(
         hashes == entries((folder / "checksums.txt").read_bytes())
-        and "state/archive-identity.txt" in hashes
+        and (
+            "state/archive-identity.txt" in hashes
+            if trial_identity is None
+            else (total, len(hashes)) == trial_identity
+        )
         and any(k.startswith("evidence/") for k in hashes),
         "changed files or absent archive evidence",
     )
