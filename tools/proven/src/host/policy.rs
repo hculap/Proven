@@ -36,6 +36,8 @@ pub struct Plan {
     pub mcp: BTreeSet<String>,
     pub timeout_seconds: u64,
     pub active: bool,
+    #[serde(default)]
+    pub development_only: bool,
     pub prepared: Option<Prepared>,
 }
 
@@ -265,6 +267,7 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
         mcp: BTreeSet::new(),
         timeout_seconds: 10800,
         active: true,
+        development_only: false,
         prepared: None,
     })
 }
@@ -348,7 +351,16 @@ impl Context {
                 && !rules.project.is_empty()
                 && safe_name(&rules.project)
                 && safe_name(&rules.profile)
-                && (rules.b15 || !rules.required.is_empty())
+                && if plan.development_only {
+                    sdk.is_some()
+                        && rules.profile == "general-v1"
+                        && !rules.b15
+                        && rules.required.is_empty()
+                        && rules.operator.is_none()
+                        && plan.mcp.iter().all(|capability| capability == "check")
+                } else {
+                    rules.b15 || !rules.required.is_empty()
+                }
                 && rules.required.iter().all(|n| *n > 1000)
                 && rules.required.windows(2).all(|p| p[0] < p[1]),
             "INVALID_SCOPE",
@@ -446,6 +458,12 @@ impl Context {
             files.insert("scope/generated-absent".into(), digest(b"source only"));
         }
         files.insert("toolchain/cli".into(), self.plan.cli_sha256.clone());
+        if self.plan.development_only {
+            files.insert(
+                "scope/development-only".into(),
+                digest(b"no verdict or publication"),
+            );
+        }
         files.insert(
             "toolchain/settings".into(),
             sha(&(

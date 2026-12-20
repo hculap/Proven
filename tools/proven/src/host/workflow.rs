@@ -26,11 +26,32 @@ fn identified(ctx: &Context, result: impl Into<String>) -> Checks<Reply> {
     Ok(reply)
 }
 
+fn review_scope(ctx: &Context, command: &Command) -> Checks<()> {
+    require(
+        !ctx.plan.development_only || diagnostic_command(command),
+        "REVIEW_PENDING",
+        "Only diagnostics are authorized while the application awaits independent review",
+    )
+}
+
+fn diagnostic_command(command: &Command) -> bool {
+    matches!(
+        command,
+        Command::Describe
+            | Command::Contracts { .. }
+            | Command::Goals { .. }
+            | Command::Explain { .. }
+            | Command::Check { .. }
+            | Command::Openapi { check: false }
+    )
+}
+
 fn create(r: &Request, name: &str, control: &Control) -> Checks<Reply> {
     direct(&r.app)?;
     require(safe_name(name), "PROJECT_NAME", "Use a single project name")?;
     let root = r.app.canonicalize().map_err(tool)?.join(name);
     let ctx = Context::create(&root)?;
+    review_scope(&ctx, &r.command)?;
     let _lock = store::lock(&ctx)?;
     ctx.validate_review()?;
     let receipt = ctx.authorize(r, "copy-starter", &ctx.invocation, None, control)?;
@@ -351,6 +372,7 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
         return create(r, name, control);
     }
     let ctx = Context::open(&r.app)?;
+    review_scope(&ctx, &r.command)?;
     let bounded = control.bounded(Duration::from_secs(ctx.plan.timeout_seconds));
     let control = &bounded;
     let _lock = store::lock(&ctx)?;
@@ -439,4 +461,39 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
         }
     }
     Ok(reply)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diagnostic_grant_cannot_publish_or_execute() {
+        for command in [
+            Command::Prove,
+            Command::Dev,
+            Command::Build,
+            Command::New { name: "app".into() },
+            Command::Test {
+                run_id: "r".into(),
+                suite: None,
+            },
+            Command::Mutate { run_id: "r".into() },
+            Command::Openapi { check: true },
+            Command::ReadReport { run_id: "r".into() },
+            Command::Report {
+                run_id: "r".into(),
+                strict: false,
+            },
+            Command::Report {
+                run_id: "r".into(),
+                strict: true,
+            },
+        ] {
+            assert!(!diagnostic_command(&command));
+        }
+        assert!(diagnostic_command(&Command::Check { only: None }));
+        assert!(diagnostic_command(&Command::Describe));
+        assert!(diagnostic_command(&Command::Openapi { check: false }));
+    }
 }
