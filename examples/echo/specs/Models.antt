@@ -1,0 +1,14 @@
+abbrev pub model_echo : Args_echo → EchoResult
+model_echo a = Echoed a.r
+
+pub model_rule_echo : (a : Args_echo) → ValidArgs_echo a → Rule_echo a (model_echo a)
+model_rule_echo a valid = refl
+
+pub model_unique_echo : (a : Args_echo) (o : EchoResult)
+    → ValidArgs_echo a → Rule_echo a o → o ≡ model_echo a
+model_unique_echo a (Echoed value) valid rule = g7-ap Echoed rule
+
+pub model_reply_echo : (a : Args_echo) (o : EchoResult)
+    → ValidArgs_echo a → Rule_echo a o → Reply_echo o
+model_reply_echo a (Echoed value) valid rule = subst Reply_echo
+    (sym (model_unique_echo a (Echoed value) valid rule)) valid.2

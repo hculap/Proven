@@ -3,11 +3,13 @@
 mod capture;
 mod declare;
 mod dispatch;
+mod general;
 mod inputs;
 mod local;
 mod model;
 mod receipt;
 mod selector;
+mod validation;
 #[derive(Default)]
 pub(super) struct Parts {
     pub(super) files: std::collections::BTreeMap<String, String>,
@@ -49,6 +51,9 @@ pub(super) fn generate(
         .insert("specs/G7Declaration.antt".into(), declaration);
     selector::emit(project, &mut parts);
     model::types(project, &mut parts);
+    if project.ir().profile == Profile::GeneralV1 {
+        general::emit(project, &mut parts)?;
+    }
     capture::emit(project, &mut parts);
     inputs::emit(project, &mut parts);
     local::emit(project, &mut parts)?;
@@ -137,6 +142,11 @@ mod tests {
         let project = Project::load(&root, &path("PROVEN_G7_POLICY")).unwrap();
         let base = path("PROVEN_G7_OUTPUT");
         fs::create_dir(&base).unwrap();
+        if env::var_os("PROVEN_G7_NATIVE").is_some() {
+            let tree = project.server(super::super::Variant::Production).unwrap();
+            tree.write(&base).unwrap();
+            return;
+        }
         let typed = fs::read_to_string(path("PROVEN_G7_TYPED").join("src/main.rt")).unwrap();
         let parts = generate(&project, &typed, false, &[]).unwrap();
         fs::write(

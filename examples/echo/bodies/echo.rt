@@ -1,0 +1,3 @@
+{
+    EchoResult::Echoed(a.r.clone())
+}

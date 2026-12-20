@@ -174,7 +174,12 @@ impl Row<'_> {
             };
             writeln!(out,"  typed-reply = λ s ok x q admit y h.\n      subst (G.Declared g7-app (g7-spec init) D.key_{id}) h.2\n        (g7-declared-{id} init {decision} (model_reply_{id} {parameters} h.0 {valid} h.1));").unwrap();
             if self.write {
-                writeln!(out,"  safe-write = λ s ok x q admit d t h.\n      subst (g7-safe-offer D.key_{id}) h.2\n        (g7-safe-{id} h.0.decision h.0.next (preserves_{id} {parameters} h.0 ok h.1));").unwrap();
+                let antecedent = if self.general {
+                    valid.clone()
+                } else {
+                    "ok".to_string()
+                };
+                writeln!(out,"  safe-write = λ s ok x q admit d t h.\n      subst (g7-safe-offer D.key_{id}) h.2\n        (g7-safe-{id} h.0.decision h.0.next (preserves_{id} {parameters} h.0 {antecedent} h.1));").unwrap();
             } else {
                 writeln!(out, "  safe-write = λ s ok x q admit d t h. tt;").unwrap();
             }

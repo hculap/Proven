@@ -146,7 +146,7 @@ impl Row<'_> {
         if self.op.path.is_empty() {
             writeln!(out, "  {call} refl edge").unwrap();
         } else {
-            writeln!(out,"  let branch = λ (flag : Bool). g7-cond flag (g7-edge-{id} s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput) in\n  elim (G.flags {source})\n    [ inl passed ↦ {call} passed (subst branch passed edge)\n    | inr failed ↦\n        let none = g7-exclude {k} {cs} (Endpoint (Call_{id} c))\n          (λ q h. g7-impossible (sym failed ∙ (g7-required-{id} {cs} c q h).0)) in\n        g7-back (g7-return s o) (g7-ap (g7-run-checked s {k}) none)\n          (g7-stopped s o {k} (subst branch failed edge)) ]").unwrap();
+            writeln!(out,"  let branch = λ (flag : Bool). g7-cond flag (g7-edge-{id} s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput) in\n  elim (G.flags {source})\n    [ inl passed ↦ {call} passed (subst branch passed edge)\n    | inr failed ↦\n        let no-input = g7-exclude {k} {cs} (Endpoint (Call_{id} c))\n          (λ q h. g7-impossible (sym failed ∙ (g7-required-{id} {cs} c q h).0)) in\n        g7-back (g7-return s o) (g7-ap (g7-run-checked s {k}) no-input)\n          (g7-stopped s o {k} (subst branch failed edge)) ]").unwrap();
         }
     }
     fn nonresults(&self) -> Vec<String> {

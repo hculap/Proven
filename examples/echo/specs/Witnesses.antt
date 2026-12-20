@@ -1,0 +1,14 @@
+-- The input includes a nested object, absent revision and empty lists.
+abbrev pub sample : Args_echo
+sample = record { r = record {
+    active = true; counter = 0; delta = pos 0;
+    detail = record { enabled = false; marks = []; note = [] };
+    mode = Mode_0; offset = pos 0; revision = none; samples = [];
+    serial = 0; text = [ 72, 105 ]
+  } }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed × ValidArgs_echo sample × Rule_echo sample (Echoed sample.r)
+
+pub witnesses : Coverage
+witnesses = (refl, (G.request-exact g7-app D.key_echo (g7-pack-echo sample)).0 refl, refl)

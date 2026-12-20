@@ -1,0 +1,21 @@
+{
+  "invariant":"ValidState",
+  "operations":{
+    "echo":{
+      "kind":"handler",
+      "decision":"EchoResult",
+      "success":"Echoed",
+      "clauses":[
+        {"id":"exact","predicate":"EchoEqual","args":["a","result"],"properties":["ExactResponse"]}
+      ],
+      "tests":["response","general-wire"],
+      "assumptions":["A01","A02","A03","A04","A05","A06"]
+    },
+    "openapi":{
+      "kind":"schema",
+      "tests":["general-wire"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder":["echo"]
+}

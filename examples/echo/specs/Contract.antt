@@ -1,0 +1,8 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub EchoEqual : Args_echo → EchoResult → Type 0
+EchoEqual a (Echoed value) = value ≡ a.r

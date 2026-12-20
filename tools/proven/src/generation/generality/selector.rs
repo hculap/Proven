@@ -44,6 +44,7 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 from native.List use length
 from std.Path use ◌≡◌
 use Rattle.{name}.crate.given as given
+use Rattle.{name}.specs as s7
 use Rattle.{name}.specs.Generality as G
 
 abbrev pub proven_same {{𝓁}} : given.proven_same-given {{𝓁, _}}

@@ -78,11 +78,6 @@ pub(super) fn emit(project: &Project, parts: &mut Parts) {
     if rows.is_empty() {
         return;
     }
-    let name = &project.catalogue.crate_name;
-    parts.invariants = parts.invariants.replace(
-        "from native.List use length",
-        &format!("from native.List use length\nuse Rattle.{name}.specs as s7"),
-    );
     number(parts);
     digits(parts, 32);
     parts.spec.push_str(

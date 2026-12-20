@@ -77,15 +77,8 @@ impl Project<'_> {
             .get_mut(Path::new("app/proofs/Lib.antt"))
             .ok_or_else(|| bad("Missing proof module"))?
             .extend_from_slice(format!("\n{}", parts.proofs).as_bytes());
-        let name = &self.catalogue.crate_name;
         let inv = &self.registry.invariant;
-        let import = format!("use Rattle.{name}.specs as s7\n");
-        let heading = "mod invariants ⦃this_target : ThisTarget⦄ where\n";
-        let mut invariants = parts.invariants.replace(&import, "").replacen(
-            heading,
-            &format!("{heading}{import}"),
-            1,
-        );
+        let mut invariants = parts.invariants;
         writeln!(
             invariants,
             "

@@ -1,0 +1,17 @@
+-- Rattle integers have exactly these two constructors. Negative zero
+-- has no extra representation at the typed boundary.
+abbrev pub g7-integer : ℤ → G.Signed
+g7-integer (g7-pos n) = inl n
+g7-integer (g7-negsuc n) = inr n
+
+pub g7-integer-restored : (z : ℤ) → G.from-signed g7-pos g7-negsuc (g7-integer z) ≡ z
+g7-integer-restored (g7-pos n) = refl
+g7-integer-restored (g7-negsuc n) = refl
+
+abbrev pub g7-integers : G.IntegerConversion ℤ g7-pos g7-negsuc
+g7-integers = record {
+  encode = g7-integer;
+  positive = λ n. refl;
+  negative = λ n. refl;
+  restored = g7-integer-restored;
+}

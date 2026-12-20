@@ -203,7 +203,30 @@ impl Row<'_> {
         format!("({path}, {query}, {body})")
     }
 
+    fn image(&self, out: &mut String) {
+        let id = self.id;
+        let key = format!("D.key_{id}");
+        writeln!(out,"\npub g7-projected-{id} : (cs : G.Captures) (c : ProvenInput) (q : G.Request g7-app {key})\n    → g7-project {key} cs c ≡ g7-some q → (a : Args_{id}) × (g7-pack-{id} a ≡ q)\ng7-projected-{id} cs Invalid q e = absurd (g7-absent q e)").unwrap();
+        for other in Row::all(self.project) {
+            let pat = match other.binding.kind {
+                Kind::Constant => format!("Constant_{}", other.id),
+                Kind::Schema => format!("Schema_{}", other.id),
+                Kind::Handler => format!("(Endpoint (Call_{} c))", other.id),
+            };
+            let proof = if other.id == id {
+                format!("(c, (g7-open (g7-ready-{id} cs c) (g7-raw-{id} c) q e).1)")
+            } else {
+                "absurd (g7-absent q e)".to_string()
+            };
+            writeln!(out, "g7-projected-{id} cs {pat} q e = {proof}").unwrap();
+        }
+        writeln!(out,"\npub g7-unpack-valid-{id} : (x : G.Command g7-app) (q : G.Request g7-app {key})\n    → G.Admits g7-app g7-inputs {key} x q → ValidArgs_{id} (g7-unpack-{id} q)\ng7-unpack-valid-{id} x q h =\n  let captured = g7-projected-{id} (G.slots g7-app {key} x) x.fields q h.0 in\n  let back = g7-ap g7-unpack-{id} (sym captured.1) ∙ g7-restored-{id} captured.0 in\n  g7-back (G.Typed g7-app {key}) (g7-ap g7-pack-{id} back ∙ captured.1) h.1").unwrap();
+    }
+
     fn validate(&self, out: &mut String) {
+        if self.general {
+            self.image(out)
+        }
         let id = self.id;
         let ty = self.candidate();
         let candidate = format!("(Endpoint (Call_{id} c))");

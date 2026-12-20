@@ -13,9 +13,9 @@ g7-return s o y = g7-effect o.effect y × g7-trace s o.after o.commit y
 
 pub g7-frozen : (s t : G7State) (w : Bool) (y : G.Observation g7-app)
     → t ≡ s → w ≡ false → y.commits ≡ [] → g7-trace s t w y
-g7-frozen s t w y same idle none =
-    (same ∙ sym (G.no-change s y.commits none),
-     g7-ap (λ b. g7-cond b [ t ] []) idle ∙ sym none)
+g7-frozen s t w y same idle empty-log =
+    (same ∙ sym (G.no-change s y.commits empty-log),
+     g7-ap (λ b. g7-cond b [ t ] []) idle ∙ sym empty-log)
 
 pub g7-stopped : (s : G7State) (o : ProvenStep) (k : D.Key)
     → o ≡ g7-stop s InvalidInput → g7-return s o (G.stop g7-app (G.invalid k))

@@ -1,0 +1,18 @@
+#[test]
+fn response() {
+    let a = Args_echo { r: Probe {
+        text: "Hi".to_string(), active: true, delta: 0, offset: 0,
+        serial: 0, counter: 0, mode: Mode::Mode_0, revision: None,
+        samples: Vec::new(), detail: Detail {
+            enabled: false, note: String::new(), marks: Vec::new(),
+        },
+    }};
+    match dispatch(initial(), Command::Call_echo(a)).effect {
+        Effect::Ran_echo(_, EchoResult::Echoed(p)) => {
+            assert!(p.text.as_str() == "Hi");
+            assert!(p.active && p.samples.is_empty() && p.revision.is_none());
+            assert!(p.detail.marks.is_empty() && p.detail.note.is_empty());
+        }
+        _ => assert!(false),
+    }
+}

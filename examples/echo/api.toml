@@ -1,0 +1,29 @@
+format = 2
+title = "Wire Echo"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+
+[enum]
+Mode = ["ready", "busy"]
+
+[model]
+Detail = { note = "string", enabled = "bool", marks = { list = "i32", max = 64 } }
+
+[model.Probe]
+text = "string"
+active = "bool"
+delta = "i32"
+offset = "i64"
+serial = "u32"
+counter = "u64"
+mode = "Mode"
+revision = { optional = "u32" }
+samples = { list = "i32", max = 4 }
+detail = "Detail"
+
+[route.echo]
+post = "/echo"
+body = "Probe"
+ok = "Probe"
+access = "none"

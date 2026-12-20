@@ -1,0 +1,22 @@
+-- Structural lifting preserves every field, including the distinction
+-- between an absent field and a present empty collection.
+abbrev pub g7-map-option : {A B : Type 0} → (A → B) → G7Option A → G7Option B
+g7-map-option f g7-none = g7-none
+g7-map-option f (g7-some x) = g7-some (f x)
+
+mod _ {A B : Type 0} (f : A → B) (g : B → A) (restored : (x : A) → g (f x) ≡ x) where
+  pub g7-option-roundtrip : (x : G7Option A)
+      → g7-map-option g (g7-map-option f x) ≡ x
+  g7-option-roundtrip g7-none = refl
+  g7-option-roundtrip (g7-some x) = g7-ap g7-some (restored x)
+
+  pub g7-list-roundtrip : (xs : List A) → g7-map g (g7-map f xs) ≡ xs
+  g7-list-roundtrip [] = refl
+  g7-list-roundtrip (x ∷ xs) = λ i. restored x i ∷ g7-list-roundtrip xs i
+
+mod _ {A : Type 0} (shape : G.Shape) (encode : A → G.Value shape) where
+  pub g7-present-image : (check : A → Bool)
+      → ((x : A) → check x ≡ G.value-test shape (encode x))
+      → (xs : List A) → G.all-ok check xs ≡ G.all-ok (G.value-test shape) (g7-map encode xs)
+  g7-present-image check h [] = refl
+  g7-present-image check h (x ∷ xs) = λ i. h x i && g7-present-image check h xs i

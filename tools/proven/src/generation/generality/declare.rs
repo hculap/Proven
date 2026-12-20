@@ -1,12 +1,12 @@
 use super::*;
 
-struct Definitions<'a> {
+pub(super) struct Definitions<'a> {
     project: &'a Project<'a>,
     names: Vec<&'a str>,
 }
 
 impl<'a> Definitions<'a> {
-    fn new(project: &'a Project<'a>) -> Self {
+    pub(super) fn new(project: &'a Project<'a>) -> Self {
         let ir = project.ir();
         let mut names = ir
             .scalar
@@ -118,8 +118,9 @@ impl<'a> Definitions<'a> {
         Ok(each(indices))
     }
 
-    fn declare(&self, out: &mut String) -> Checks<()> {
+    pub(super) fn order(&self) -> Checks<Vec<&'a str>> {
         let ir = self.project.ir();
+        let mut order = Vec::new();
         let mut remaining = self.names.clone();
         while !remaining.is_empty() {
             let Some(pos) = remaining.iter().position(|name| {
@@ -132,7 +133,14 @@ impl<'a> Definitions<'a> {
             }) else {
                 return Err(bad("Recursive G7 definitions cannot have finite shapes"));
             };
-            let name = remaining.remove(pos);
+            order.push(remaining.remove(pos));
+        }
+        Ok(order)
+    }
+
+    fn declare(&self, out: &mut String) -> Checks<()> {
+        let ir = self.project.ir();
+        for name in self.order()? {
             let shape = if let Some(s) = ir.scalar.get(name) {
                 format!("G.scalar (G.bounded32 {} {})", s.min, s.max)
             } else if let Some(options) = ir.enums.get(name) {

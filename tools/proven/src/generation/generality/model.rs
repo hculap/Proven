@@ -91,7 +91,7 @@ impl<'a> Row<'a> {
             .collect::<Vec<_>>()
             .join(" ")
     }
-    pub fn path_order(&self) -> impl Iterator<Item = &str> {
+    pub fn path_order(&self) -> impl DoubleEndedIterator<Item = &str> {
         self.op.segments.iter().filter_map(|s| match s {
             Segment::Parameter(k) => Some(k.as_str()),
             Segment::Literal(_) => None,
@@ -144,7 +144,7 @@ impl<'a> Row<'a> {
     }
     pub fn bounds(&self, h: &str) -> String {
         if self.general {
-            return format!("(g7-unpack-valid-{} q {h})", self.id);
+            return format!("(g7-unpack-valid-{} x q admit)", self.id);
         }
         arguments(self.op)
             .iter()
