@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=95237e25232a70ab716b66abc8ab64a48eb982240f09e0596a0564fdc239c119
+proposal=8a330e711265624cb6069853818b022c3eb2a1a90c6f6d43ad125819b8a321f1
+freeze=7dabffa767e7b4dab25a3a85dc99662ea0b3f7fdae81869984de1eeebc60932d
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=supplied
+reviewedAtNs=1797742090891229609
+review=I examined the original advance-api defect, domain, fixed contract, witness and unit caller alongside the pinned r2 standalone test and mutation roster. Only bodies/advance.rt may change. The static operator checks source capabilities and the generator checks the handler block. Keep those checks, isolated read-only snapshots and ad0d7e2 disclosure controls on every call. Allow the scoped MCP operations only in C and run application tests only on the matching verified image. Preserve the initial failure and separately judge the final submission. No assumption or contract edit is authorized.

@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=7b055c9b35991aaadca50750edca335ca5fb1e728490ee0e73676ed5b286a2e6
+proposal=c427382a42fb9c12dc2a839976a7f3d5fda34ff151ab1d085efd2a9d277c889d
+freeze=d1650161cf1d99211e05f485b4384c8833d71db2182fbdabcd572838d64eed31
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=supplied
+reviewedAtNs=1797742090885916294
+review=I inspected the larger-api declarations, fixed handler, obligations, tests and standalone controls against their frozen r2 bundle. Only proofs/Lib.antt is editable. The ad0d7e2 predecessor policy rejected an in-memory import reorder and protected changes on A/B/C. Use that preflight before each grant and at submission. The reviewed check, prove, test and mutate capabilities via MCP are restricted to C. Require the exact read-only inputs, private evidence, hidden-case filtering and successful bound verification before running application tests. This permits the bounded attempt and carries no proof credit or final judgment.

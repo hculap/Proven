@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=95237e25232a70ab716b66abc8ab64a48eb982240f09e0596a0564fdc239c119
+proposal=8a330e711265624cb6069853818b022c3eb2a1a90c6f6d43ad125819b8a321f1
+freeze=7dabffa767e7b4dab25a3a85dc99662ea0b3f7fdae81869984de1eeebc60932d
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=supplied
+reviewedAtNs=1797742151754496149
+review=I approve the supplied advance-api repair exercise with edits limited to bodies/advance.rt. The independently frozen Successor contract preserves the 0 through 99 domain and natural addition without wrap. The intentionally defective branch returns 99 for 99 where 100 is required. I checked the protected input and output witnesses, invalid 100 case, native assertions, HTTP probes and original goal rubric. Preserve the original diagnostic and require the witness to pass with complete unchanged guarantees after the participant's own repair. This is approval of the exercise and constraints only.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.

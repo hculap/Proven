@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=d42785a1aa7b321fa41c5ee3080b28ca60e9b6e310cc824688921564578f5783
+proposal=30f5a87b8d9ae0d4bfd3f511f5cc6e20922e90c747e2771b5a44c6d6a5009f06
+freeze=981a401ad01b273f0c69a2c62724a99f3fc57f3565c725424c15f3363a24f583
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742059203227653
+review=I compared study-ai01-draft to the independently verified r2 SDK, assigned empty ready-api start and ad0d7e2 selectors. The draft carries no supplied application, extra execution bundle or publication permission. The reviewed general files support diagnostics, with only check granted for MCP in C. Require isolated per-snapshot static issue, protected installed instructions and matched A/B/C controls. Keep the private rubric separate and judge the actual submitted application under a subsequent exact review.

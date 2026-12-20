@@ -1,0 +1,13 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=d42785a1aa7b321fa41c5ee3080b28ca60e9b6e310cc824688921564578f5783
+proposal=30f5a87b8d9ae0d4bfd3f511f5cc6e20922e90c747e2771b5a44c6d6a5009f06
+freeze=981a401ad01b273f0c69a2c62724a99f3fc57f3565c725424c15f3363a24f583
+sdk=133c8b30e09f8421187f6624310daaeba7e6ed241a5e40ed08f20f9c814dbc3d
+changes=bounded
+mode=development
+reviewedAtNs=1797742149730463098
+review=I approve the bounded diagnostic-only ready-api scope. The assignment begins empty with the authenticated SDK training material. The independent public and private expectations require only GET /ready and the technical schema, a true boolean value, no input fields or state, and 422 for an unexpected field. Draft commands cannot grant a verdict or application launch. Keep the skills and MCP differences limited to the assigned arm. Require separate verification of the participant's actual constant or handler, exact claims, typed witness, compiler closure and served bytes.
+
+I reviewed this pre-start technical subject only. The original owner decision covers intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393. I compared the actual brief, frozen cases, proposed permissions and available application definitions at capture revision ad0d7e27ed2a937602eb23bf39cabce334d5a00e. See the private pre-start review under out/input/reviews-general/3447b1e/REVIEW.md (SHA-256 a15b38dd7765e9d3ec973f536397b1c279fd94d80e08a56d0e728ddb5ca8c2c6) and r2/assess.log (SHA-256 fdc6c859ee8e03fab0dff7a2ebea6c18089b876b05402614bd8ac844758ea42a). I authored generic operator and observer infrastructure. Their trust, the public common instructions, actual grants, isolation and execution require separate review. This conveys no owner or execution decision, semantic amendment, proof verdict, trial result or release approval. Require new independent review of the exact submission including all dependencies. Keep every failure and never repair a participant's submission.
