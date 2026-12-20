@@ -221,6 +221,10 @@ def instruction(packet, files, config):
             )
     if name not in ("new", "discovery") and not help_only:
         require(files, "no application snapshot")
+        if task in ("AI02", "AI06"):
+            from toolchain.trials import predecessor
+
+            predecessor.admit(config, files)
     else:
         require(not files, "unexpected attached source")
     return name

@@ -1,7 +1,9 @@
 """Bind a frozen review to actual trial records without considering a successful trial proven."""
 
 import re
+import sys
 import time
+from pathlib import Path
 
 from expectations import TASKS, oracle
 from sealed import (
@@ -19,6 +21,9 @@ from sealed import (
     text,
     token,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from toolchain.trials import predecessor
 
 RECEIPTS = ("config.json", "start.json", "end.json", "submission.json", "receipt.json")
 
@@ -161,6 +166,21 @@ def application(name):
     return name
 
 
+def extension_submission(config, baseline, visible):
+    """Reconstruct the initial projection from the frozen predecessor.
+
+    The participant can submit after editing without a final SDK command.
+    Apply the same gate to that exact visible snapshot, independently of
+    the checks of submitted formulas, tests and U04 in later stages.
+    """
+    projection = predecessor.project({key: text(data) for key, data in baseline.items()})
+    need(
+        encode(config.get("predecessor")) == encode(projection),
+        "unrelated extension baseline projection",
+    )
+    predecessor.admit(config, visible)
+
+
 def submit(package, assignment, raw, source_pin, measurement_pin):
     files = pins(package)
     need(digest(encode(files)) == pin(measurement_pin), "measurement files changed")
@@ -265,6 +285,8 @@ def submit(package, assignment, raw, source_pin, measurement_pin):
     actual = {local(k): v.encode() for k, v in visible.items()}
     need(all(not name.startswith("out/") for name in actual), "submitted generated state")
     protected = sub(raw, "base/") or sub(raw, "training/")
+    if task in ("AI02", "AI06"):
+        extension_submission(config, sub(raw, "base/"), visible)
     need(
         all(actual.get(k) == protected[k] for k in ("AGENTS.md", "CLAUDE.md")),
         "changed public instructions",
