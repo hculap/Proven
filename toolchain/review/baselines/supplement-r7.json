@@ -1,0 +1,112 @@
+{
+  "controller": {
+    "framework/GENERALITY.md": {
+      "after": "d290dc7b082da366b6c1666cd4df6f9a7ebb5993b9b5f75a487a82be8710ca62",
+      "before": "1bb5ded45aff938310f6c6f8086973ea50c74bcd02cfaa4f52766c44bca22835"
+    },
+    "runtime/src/json/reader.rt": {
+      "after": "6ce9c18f29ef7d738803f703289211a65f198c19738df071a4471ebe6271cc8f",
+      "before": "ed2a8d4ff7a4cf3cbb40bdcd1a0e37b51e08adfe7b470df8cfbb29d77821828d"
+    },
+    "tools/proven/Cargo.lock": {
+      "after": "2ec29c7840cf690632b5cc9ae8ed5f7c26bc3419318a2a218a1d0498c3e88de0",
+      "before": "74bdec6d3e5166ced9fa89386c1b2ca25ce6959fce4045d33de6c853a141c365"
+    },
+    "tools/proven/Cargo.toml": {
+      "after": "faa918fe8af2d0f727dc21a56e307b5ec0d7df0de7ed2a8ece39c5e8cb8d890c",
+      "before": "03bec8b7ce5df72f177fc6960638d0cbd3fa40325c4714c5356e3e2e03c714bd"
+    },
+    "tools/proven/src/generation/server.rs": {
+      "after": "edce1338238b46a35013fdd3f3255ee1c2c018720f0c7e9fbf54401e3ff4b6c5",
+      "before": "a405a346386928b0a0859be5a5831f974ec4b80f23d0bcd62a3bb0d3c8b270a6"
+    }
+  },
+  "memberNames": {
+    "effect": "No state access. Require an exact declared identifier after decoding.",
+    "encodings": {
+      "firstLetterEscapedBytes": 271,
+      "literalBytes": 266
+    },
+    "fixture": "tests/membernames/project",
+    "limits": {
+      "encodedBodyBytes": 1024,
+      "enumLabelBytes": 256,
+      "stringValueBytes": 256
+    },
+    "name": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "newOutcome": {
+      "body": {
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk": true
+      },
+      "entered": true,
+      "status": 200
+    },
+    "oldOutcome": {
+      "body": {
+        "error": "invalid_input"
+      },
+      "entered": false,
+      "status": 422
+    },
+    "operation": "POST /keys/257",
+    "records": {
+      "docs/reviews/r6/MEMBER-NAMES.md": "58f89ecf7d3295d58cd05429365144dabd15a6488de3aa3414a0d76acb83c11b",
+      "docs/reviews/r7-member-names.md": "6d72d6351ed7a8c2afb2baac92f4016fd43f7f8bbe273394b19093af68e0efe3",
+      "tests/membernames/project/api.toml": "65a4abb75e0d4966c9d4ab69b9741e1f038cce71d5a2fcf9e759e264036ffa7c",
+      "tests/membernames/project/bodies/wider.rt": "36fb347185bc7f1597c94dc68f9173358eae98d3c046285344406e23ddc58d7a",
+      "tests/membernames/project/specs/Contract.antt": "18555f2c88022170048c67e61dbbf6c3917d416207ddf3edb2ba94325595267d"
+    },
+    "scope": "Specified request reachability change for general-v1. Verify native HTTP separately.",
+    "value": true
+  },
+  "predecessor": {
+    "referenceRevision": "9f7a2e821550cd5d8ebe0cd1b4ba716eb8d9608a",
+    "sourceRevision": "64916fd78fb5caae1594e6f947affdd383a748bf",
+    "supplementSha256": "8e26612a110afdec839befb7dd41ef4a28bec1240c6d51ea991e10f68d7b72f4"
+  },
+  "projects": {
+    "echo": {
+      "baselineSha256": "07b3c396f7dd1f919c5313053d4a47b5a2db1a7aa4e982ad0ec67ee467d6e30c",
+      "generatedSha256": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb",
+      "r6BaselineSha256": "68cd6b266f7cb4c15673abe92473b693382349abaa5c3da2e9ca4a163fae2f22"
+    },
+    "hello": {
+      "baselineSha256": "246df98dd05ae785f83293a0a25add5ec852fcc0d2eda31a1bc4ff83261be5af",
+      "generatedSha256": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2",
+      "r6BaselineSha256": "f00934a1d0ad18f1386ad5524ac4263d2b482829e38f1a7260311de4da42fc3a"
+    },
+    "inventory": {
+      "baselineSha256": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+      "generatedSha256": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417",
+      "r6BaselineSha256": "0f08c0a0fccb6a3356076619023c8739e34b5aa517d6144e8364d69d172ece30"
+    }
+  },
+  "referenceRevision": "a0003a2fb9fa51505f46f2523757892b71bb002f",
+  "schemaEmbedding": {
+    "fixture": "tests/membernames/project",
+    "fixtureChunkBytes": [
+      4096,
+      4096,
+      2014
+    ],
+    "includeThroughBytes": 8192,
+    "maxChunkBytes": 4096,
+    "newExpression": "ordered push_str calls on UTF-8 boundaries",
+    "oldExpression": "include_str!",
+    "records": {
+      "tests/membernames/compare.py": "790279a88fc14109485f8968a75bd1c5c929a772e4a7c46ec556d79df1c3849f",
+      "tests/membernames/project/policy/documentation.json": "7098ded898bd047417cc57dec1e1b89d360223097b59907c10fb6c4e1fec7685",
+      "tools/proven/src/action/binding/server.rs": "d6411f6c76a511e48c69b80e9005769e9b0d660a9f06588cc50d5663857dd8b7"
+    },
+    "schemaBytes": 10206,
+    "schemaSha256": "c3ff22f325abcc67674a3563803749f3bfc4f3d14ea6e0debda17e0755c0f116",
+    "scope": "Generation only. Verify proof, publication and HTTP response separately."
+  },
+  "schemaVersion": 4,
+  "sourceRevision": "de28c482d2ff1cc4a87f7ca0156a68032f4d671f",
+  "version": {
+    "after": "0.1.6",
+    "before": "0.1.5",
+    "package": "proven"
+  }
+}

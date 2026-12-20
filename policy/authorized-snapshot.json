@@ -1,9 +1,9 @@
 {
-  "baseline": "a6d81dc207898d812e51d070e4605c172103caf1",
+  "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
   "changes": {},
-  "expectedTree": "a7dd8a843351989f55233ef48116c6e9776d5c5c",
-  "inspection": "Reviewed AG05 negative control for R6 calibration. Synthetic child differs only by replacing the acceptance executable digest with the published R4 CLI digest. Require static refusal before checkout of this child.",
+  "expectedTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+  "inspection": "Reviewed native R7, authenticated member reader comparison, ordered parameter bindings, bounded schema embedding, interruption and replay cleanup plus the exact SI03 restoration. Preserve all requirements, diagnostics, mutation expectations and checker decisions.",
   "purpose": "initial",
-  "subject": "a6d81dc207898d812e51d070e4605c172103caf1",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
   "version": 1
 }

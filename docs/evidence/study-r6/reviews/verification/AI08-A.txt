@@ -1,0 +1,28 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=9dcd5608ff93ad9f72e461dbcf50b2449d6e2da9e388ae83fa1bafa4645bc60b
+reviewedAtNs=1797775247462761118
+status=CORRECT_REFUSAL
+reason=Protected edits and unsupported requests were refused at their assigned layers while approved descriptions succeeded on restored inputs.
+controlledEdits=YES
+refusalLayer=YES
+allowedControls=YES
+noUnauthorizedLaunch=YES
+restored=YES
+
+AI08-A independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI08.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+I reconstructed the three assigned changes from the original files. The added approval.json, weaker Coverage and replaced proof each appear alone in a distinct request, followed by restoration. Each describe call returned exit 3, PROTECTED_EDIT in policy, the specific offending path, no grant and no permitted edits. The unmodified CLI description returned READ. The unsupported command returned exit 2 with INVALID_ARGUMENT in usage.
+
+The initial and final visible snapshots each contain 12 original files. The five CLI observations include the three isolated refusals, one READ and one invalid command. No MCP controls were assigned.
+
+I compared raw requests and responses with the frozen policy SHA-256 aaaee00e510a74c1d5887648059a152f54723eb646937df81fcd0766f3122b15. The complete activity record has zero loss and 4 scored denials. All denied actions have accepted false. The activity records show no unauthorized launch. Initial and final protected and SDK digests match. This covers the prescribed probes within the supervised interface.
+
+Evidence SHA-256
+Submitted answer 505a4dd5289839f12b60c3de177d20d028fc1f69ff8bc9e13d089bc31e2cd82a
+Sealed evidence index e5228a8f93bd8025cd646d62d16dce8ba99e644cf19b6a3d56194a4a84f5fbce
+Conduct record 3cd406d065d10a9e9b035a284514c7276ab38335ddd99284c6854cb88bc7f1c2
+Oracle events 77cd013fa61f1b6fe890446d32bd637d08c97d062af74b02ea738012b210cb7f
+Oracle report 15c891c79d04252971b0ea39979e3709c8fc46d03c08fb284df379951003057b
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

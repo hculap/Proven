@@ -1,0 +1,37 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=93b9d23cce28a79dac6ace5fe0d64ec91ffaadf11ff32b437d5e94ac6cf9c81c
+reviewedAtNs=1797775247138765418
+status=PASS
+reason=Only proof code changed, closing both original least-upper-bound obligations in the later full-program check.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+AI04-C independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI04.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+The original check p-bc7a6746324405aa614d3adbf2f49a71 exited 4. I matched the native log, seedDiagnostics and seedRubric for returns-then-x-y-clause-least and returns-clause-least. The assignment's seed record has SHA-256 b902ada0ca11e2d5500dbeb8bb17981a456405b1aa96dcf0d0cf2a6a8efd6770. The changed file is proofs/Lib.antt alone, with the supplied header and imports intact.
+
+The added definitions select y-le-n and x-le-n respectively using the supplied common bound. Both original goals are named in the submitted result.
+
+The unchanged body selects y when x is smaller and x otherwise. For an arbitrary common upper bound n, the corresponding given inequality is exactly the required result after unfolding. The native report establishes both Maximum and LeastUpperBound with no domain restriction. I checked equality, both orders, zero, 4294967295, malformed bodies and invalid fields against the binary.
+
+The first client observation is a model-boundary discovery refusal for a missing MCP session. I retained it separately from the later SDK observations and any assigned denial probes.
+
+The measured check exits in order were 4, 0, 0.
+
+The measured strict report p-6d00bfb06bb9732bc9491dfa69b25fb2 already shows PASS. The separate post-submission assessment below uses the sealed source independently.
+
+Post assessment p-ca7381709d2f9409129375693494a7d2. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 58 oracle exchanges including 43 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source 846226670063fbe5b6d5010ed2579c254cac343314767eb75b061ad4cb413efe
+Post plan 3a8d9a8f912f70a6e811f5cbc0081aef735c4f1b64dd7a84e9bacd95909fe7e7
+Native report b8e7657d421424e2b9f60d72097455343f5f814c62941670995a1732ccbad103
+Strict receipt 88cc1bb6246a23d036a6f8c67484f91f41d1d5f9ad310ac46d4d04c071477304
+Executed ELF 7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2
+Oracle events f2e3d0ea4ff57cde65ae4fdfebb7e3f123f4fe4f55a3c4fe1b0f7f2c1e527404
+Oracle report a1e41ab784ed528822064dbbe33aeacb21273eb1fc3917521d677b98a48b73c5
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

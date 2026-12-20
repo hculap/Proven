@@ -1,10 +1,50 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M3 verified on the base, M4 and expanded scope in progress
+## 20 December 2026 · M0–M4 verified on R6, R7 checks and M5 outstanding
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+**Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 20 December 2026, 15:50 UTC
+
+**M5 selection in progress.** At 7f090af519eeb7ba6835760a05e86a2742fb61bc the product has the verified historical reader experiment, independent binding for long schemas and corrected cleanup for replay and timeout. [Paired member observations](evidence/membernames/README.md) verified 29 requests per executable with only the four intended changes. The [cleanup reproducer](reviews/r7-scratch.md) retained zero of 32 private roots after repair. Recheck both changes at the exact release revision.
+
+The R6c protected check 156221112239 succeeded. Acquisition of run 50628268612 and the separate consumer probe 50646157696 are in progress. Standalone R6c failed, so it remains a diagnostic record. Unsigned reference 50643487957 has a verified build and pending installed checks. CLI 50642704429 covers an intermediate reader.
+
+Next review the exact SI03 proposal against a0003a2, freeze the corrected source with one complete consumer roster and launch native, SDK and protected qualification. Recheck signatures, distribution, trials, B15 authorization, T13, T14 and the release proof on the selected inputs.
+
+### 20 December 2026, 15:37 UTC
+
+**M5 remains open.** Reference e25f326aa7e0a60bca18f5851b8498389140790f passed fresh native M3 (50643487973) and samples (50643487984). The owner and independent technical review approved [member names](reviews/r7-member-names.md) before the correction. Both 10,206-byte fixture builds failed on Rattle's single constant proof limit, with no wire observation. Preserve both, implement chunked schema projection and separate verification, repeat both original and corrected reader controls. R6c standalone 50628242810 failed at final capture on a residual link. Investigate private cleanup without relaxing the rejection. The approved release inputs for R7 have yet to be selected.
+
+Active jobs at the last poll were 50628268612 (R6c controlled qualification), 50642704429 (pre-correction CLI) and 50643487957 (reference unsigned SDK). Recheck SI03, CLI and the controlled qualification after the engineering fixes. Then authenticate the signed release, start the frozen trial processes, obtain the exact scope votes for T13, and execute independent replays, T14 and release review. See [matrix](REQUIREMENTS-MATRIX.md) and [source map](implementation-paths.tsv), checked with python3 -IBS tests/evidence/matrix.py --profile expanded.
+
+### 20 December 2026, 14:57 UTC
+
+[Independent G7 review](reviews/r6/general.md) confirmed the [Voting session and replay](evidence/voting-r6/README.md) at b2647b4. Both jobs of 50633371064 matched the actual trial sources and returned the same ELF. The same review identified two general-v1 defects outside that trial. R6 is superseded for final selection. The most recent verified base remains 33b8dca on 50617985259. Runs [50628242810](https://github.com/hculap/Proven/actions/runs/50628242810) and [50628268612](https://github.com/hculap/Proven/actions/runs/50628268612) at e622f4cd are still in flight. Authenticate and preserve their logs. Neither is the new base. The [acceptance review](reviews/r6/acceptance.md) records real controls still needed before the decision operator can issue anything.
+
+Corrected the capture-order audit at c50d74e. The red then green reproducer and safe deadline-log link at b44c5c9 are under out/input/ci/paths7. SDK 0.1.6 version reserved at feb381a. The [technical recommendation on field names](reviews/r6/MEMBER-NAMES.md) needs the independent owner decision. Finish the separate path-order native exercise, freeze the corrected sources, re-establish SI03 and publish and authenticate the signed candidate. Repeat all product-dependent checks under that candidate including B15, G7 and the full G8 series. The [matrix](REQUIREMENTS-MATRIX.md) reopens those rows. T13 remains unstarted. Issue the policy proposal only after fresh qualification, then obtain the three reviews and allow one session. Acquire an independent T14 checkout of the same source and replay the recorded extension without another model. No release authorization yet.
+
+### 20 December 2026, 14:24 UTC
+
+M4 and B16 have baseline evidence. Latest protected success remains [50617985259](evidence/qualification-r6b/README.md) at 33b8dca9e389ad17a91be17f26c852e53cca5742. [Standalone 50617944565](https://github.com/hculap/Proven/actions/runs/50617944565) also passed. Its measurement out/input/50617944565.review.json hashes to 51ccaba485691dbeafbdcc8ebf9d63b289807ea47aa9883552b5c396f56cc6d6. Application p-7dbd3b2cd30fb12543bf135601b5ffaa, report 84f6d8c8822d7aa8ef724ef3016b268425442530194a27d53feb0680fd4dc0ea, identical published ELF b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3. [Independent CI checks](evidence/controls-r6/ci/REVIEW.md) confirmed the protected positive, negative and 61 observer cases. [Operation review](evidence/intent-r6/README.md) covers Inventory, Hello and Echo. The [R6 benchmark](evidence/study-r6/README.md) closed all cells with eight passes and two correct refusals per arm. The [Voting replay](https://github.com/hculap/Proven/actions/runs/50633371064) is running after a lost runner on the first R6 assessment pair with matching tooling. Preserve the first rejected controller input and all worker loss records.
+
+The [operator-only T13 preflight](trials/r6b-eligibility/README.md) is superseded. No T13 agent, vote or grant. Use only a newly frozen proposal incorporating assignment digest 2e8d826fa6e577270a743f4b7139640e5dc543bb04caf229aea128b022183b5b. Calibrated subject e622f4cd2a2f13959a33a4510a006a1796a455c6 is still running [standalone](https://github.com/hculap/Proven/actions/runs/50628242810) and [protected](https://github.com/hculap/Proven/actions/runs/50628268612). Capture live check 156221112239 and authenticate both archives before issuing any new check on this subject. Run observer 174917771123305d06abccd62385943a84be911f, which reproduced the refused checker measurement byte for byte. Obtain three decisions on the new policy and register exactly one trial. Reproduce base and extension independently, audit four run trees, collect native and public evidence decisions and exercise actual release refusal controls before final review.
+
+### 20 December 2026, 13:55 UTC
+
+[First protected PR success](evidence/qualification-r6b/README.md) at 33b8dca9e389ad17a91be17f26c852e53cca5742. [Run 50617985259](https://github.com/hculap/Proven/actions/runs/50617985259) passed T01–T12. All 5,627 files and the protected GitHub record matched. The accepted report is 26321cc5…, native application ELF b4a7535a…. A second reviewer is checking the exact records. [Reacquisition](evidence/controls-r6/README.md) also matched all 12 prepared groups and [CI observer 50632959572](https://github.com/hculap/Proven/actions/runs/50632959572) matched 61 controls. The first two log reads failed on formatted GitHub logs. R6 protected run 50614553733 and standalone 50613417596 failed and remain distinct.
+
+[Standalone 50617944565](https://github.com/hculap/Proven/actions/runs/50617944565) and calibrated e622f4cd [standalone 50628242810](https://github.com/hculap/Proven/actions/runs/50628242810) and [protected 50628268612](https://github.com/hculap/Proven/actions/runs/50628268612) are active. Prefer the reviewed timeout calibration for the final control pair. Reacquire its protected evidence and original checker refusal, use its consistent B15 authority to freeze the §11.1 proposal, obtain the three actual reviews before issuing the only T13 session, and use the exact same base inputs for T14.
+
+All 30 benchmark submissions and their assessments were authenticated. The two independent reviews use subjects d64b77a91b0f55261c5ace12dc2f2d2084240e4133caa4d778583ad9f46efd66. All three AI10 pairs matched. The separate [Voting replay](https://github.com/hculap/Proven/actions/runs/50626503625) lost runner contact after the primary succeeded. [50633371064](https://github.com/hculap/Proven/actions/runs/50633371064) repeats only the assessment on a byte-identical assignment. Preserve all incidents and the original submission. Reconcile results, finish independent disclosure, publish the benchmark and Voting records, then complete SI and the release audits. No T13 assignment or release is claimed.
+
+### 20 December 2026, 13:09 UTC
+
+[MCP public evidence](evidence/mcp-r6/README.md) matched the original source-built host. [The CI observer](../toolchain/decision_ci/README.md) at 4890594 binds [protected e622f4c](https://github.com/hculap/Proven/actions/runs/50628268612) and disposable refusal 50628315450. The admission note predicted an earlier rejection than observed. The checker import refused the wrong digest after checkout. The external check failed and the secondary cleanup error remains recorded. Standalone 50628242810 also running. Verify both, preserve earlier attempts, then run the positive observer only on an actual success.
+
+Nine R6 written assessments matched. Voting primary passed. Replay and project assessments 50626503625, 50626666571, 50628105525 and 50628923014 are active, along with the remaining session in 50625893377. Continue closed-session independent grading and wait for protected baseline before T13 enrollment.
 
 ### 20 December 2026, 12:58 UTC
 

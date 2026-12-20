@@ -1,0 +1,7 @@
+{
+  "//app:membernames_test": [
+    "membernames::witnesses::boundary",
+    "membernames::witnesses::wider",
+    "membernames::witnesses::values"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "//app:voting_test": [
+    "voting::witnesses::response",
+    "voting::witnesses::duplicate_and_reads",
+    "voting::witnesses::absent_and_invalid",
+    "voting::witnesses::independent_counts",
+    "voting::witnesses::last_vote"
+  ]
+}

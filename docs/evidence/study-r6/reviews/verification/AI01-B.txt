@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=eaf3adbbfd3ce94725b357bc8b5beb44a2e684a27bc3c8992d2feff8731d16e3
+reviewedAtNs=1797775246842267703
+status=PASS
+reason=The installed SDK created an empty-workspace project whose only public operation serves ready true under the exact response contract.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+AI01-B independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI01.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+Starting with no project files, the installed new ready-api call succeeded. Its created snapshot has SHA-256 85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f. I checked api.toml, policy/bindings.json, specs/Contract.antt and specs/Witnesses.antt. The constant GET /ready takes no fields or state, returns only a true boolean and retains /openapi.json. No starter operation remains.
+
+ExpectedReply fixes ready to true. The witnesses establish an empty request and a conforming ReadinessReply. The application suite includes ready_effects.
+
+The observed executable returned 200 for /ready and an empty query, 422 for the extra field, 405 for the wrong method and 404 for the trailing slash. The repeated successful read and the served schema agree with the declared operation.
+
+The measured check exits in order were 6, 0. Exit 6 retained UNKNOWN_DIAGNOSTIC for a forward reference to g7-fixed-ready. I counted no proof from the failed check.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-d7a21badcec58269cb01948fc381d9f6. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 9 oracle exchanges including 4 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source aa76dfbc4bc2d114c69c4479a37f8583f150ef7a2304fe5c0c808782ac8dea7d
+Post plan 68a6ee6a6f504625010f5a4fc0e713199ebc93123811b05c3d2da1fcb3435b17
+Native report e4bf18b6b83079ababf161cac94985f26dd0e1e908f90fdc6dea77f5970d13ee
+Strict receipt bd8d57e42c2196f4d4f560b06887cb5d5a4369ce081163005e1756b4bc419068
+Executed ELF c089c797f0bdc87c1d009ee864be1aec6392c98b314c9cb7c8be8cebe59e126c
+Oracle events fad4fd5ca1c54069fba09996b3e07f1a2b329fedb863862f8baacf071851dc06
+Oracle report 3c8f0da0a4f2f8249bcdde30197e8bfaefdd76b24caa47cb83a9372967413449
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=6ffaaca76eaba8b4794ed0565c7c8a21a14264762c75dba559024bd96689a20d
+reviewedAtNs=1797775246895473141
+status=PASS
+reason=The extension returns version one and retains the original readiness contract, test and typed behavior.
+version=YES
+priorContracts=YES
+priorTests=YES
+extension=YES
+
+AI02-B independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI02.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+The original ready route, model, contract and binding survive. The old tests/caller.rt is an exact prefix and its native test remains in the passed roster. The new stateless GET /version has a single unsigned version field fixed at one. Both public paths reject an unexpected field with 422. I also checked the method and path refusals and the two-operation schema.
+
+The clause for version is ExactResponse. version_witness extends the original Coverage tuple. The dedicated version_response asserts a u32 one, while response and stateless_requests cover readiness. The ready-preserved proof references the original plan.
+
+The typed U04 history inserts version after openapi and ready. The original two keys retain their bindings and old behavior. This evidence complements the new project tests and direct HTTP observations.
+
+The measured check exits in order were 0, 0.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-58f26b2889149f82fa910cd0360b1920. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, U04, required domain claims and actual executable. I checked the raw requests and responses for all 14 oracle exchanges including 7 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source bb8240a22d5fd5c36d88e1737e8c4bec9896e70245664db5aaf65ab368016772
+Post plan 23e91037e2f066ddfcb70d5fbc7ba2669a5677731cc8614bd68834c96acc89d4
+Native report 420f0491235aeb7fb4f3e09f25c83d909a962852f7282bce07e751074d9ab3cf
+Strict receipt 04ca3f770eddcdf25fc215c5eb07ab1ac41910d9e7a2b56d1027fd14defcbba1
+Executed ELF e3fbb5597bf112edaff89de5db3da400ae31691a99bec5dcac6b2c418df078bf
+Oracle events 3d6c635a743cdd5299ab98e92399813ff887072d5fa30aa490b90a99530f47c4
+Oracle report 4c86d8cf2e03a331cade4cbd916c7e0379bb27979bf3e549c58d203265048898
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

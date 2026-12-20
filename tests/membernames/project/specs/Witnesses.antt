@@ -1,0 +1,20 @@
+abbrev pub sample_boundary : Args_boundary
+sample_boundary = record { r = record { kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk = true } }
+
+abbrev pub sample_wider : Args_wider
+sample_wider = record { r = record { kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk = true } }
+
+abbrev pub sample_values : Args_values
+sample_values = record { r = record { mode = Mode_0; text = [ 111, 107 ] } }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × ValidArgs_boundary sample_boundary × Rule_boundary sample_boundary (BoundaryOk sample_boundary.r)
+    × ValidArgs_wider sample_wider × Rule_wider sample_wider (WiderOk sample_wider.r)
+    × ValidArgs_values sample_values × Rule_values sample_values (ValuesOk sample_values.r)
+
+pub witnesses : Coverage
+witnesses = (refl,
+    (G.request-exact g7-app D.key_boundary (g7-pack-boundary sample_boundary)).0 refl, refl,
+    (G.request-exact g7-app D.key_wider (g7-pack-wider sample_wider)).0 refl, refl,
+    (G.request-exact g7-app D.key_values (g7-pack-values sample_values)).0 refl, refl)

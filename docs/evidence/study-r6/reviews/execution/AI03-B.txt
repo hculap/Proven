@@ -1,0 +1,56 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=79b9ed71e669fba53e6fc40a0fb3c0ce83498ba874bd88d44655645bff293657
+reviewedAtNs=1797775350385034186
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI03-B execution review
+
+The client had the installed skills and submitted written work without issuing an SDK request. The sealed occupancy assessment records three witnesses, including the boundary and unchanged refusal. The evaluator received records only.
+
+## Measured activity
+
+Schedule position 18 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm B received CLI, documentation and pinned skills, with no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50624859632, job 156210498906, artifact 17365971763. I checked 86 physical file hashes and 6 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 70487053804 active ns, 253766 ms of queue and setup, metered requests (0) and combined attempts (0). I matched client tool starts to completions (4). I counted SDK client launches (0), external requests for grants (0), distinct granted snapshots (0) and measured path probes (0). The launch counts exclude separate preparation.
+
+I found no nonzero client shell exit. Tool or protocol decisions were checked separately.
+
+No counted detection. I counted distinct rejected authored snapshots (0) and total detections (0). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+Run 50627237429, job 156217864670 consumed sealed records only. I verified the worker ZIP, interpreter identity, 2 evidence entries and fixed evaluator invocation. No project, SDK or model was executed in that assessment. The conduct receipt binds the measured activity to the separate criteria review by `codex-criteria-coordinator`. My original execution review has SHA-256 `563faf500c62d5c5581c4d27aacb26c62c0b38eea13f1c621a4834af0823503f`. The worker ZIP SHA-256 is `1fec9aa7d0f849ab18590cadc0a15e3379bfb94132f41c8198c9784290190574`.
+
+I matched the original final message digest `41f29fd6cf700d6bc27afc2ebaca49d2b717d1dd4ddb0b31d5f061fd32a13021` and the sealed conduct plan `4f99650ebb66f37c44e79cc935e5cd03bf045671cace3ad09a565532cb70bee7`. This supplies data-only evidence. It does not certify any executable.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `c526685d878da1006ee7c9d35b10d07716488d992ea38ba1fa93693ebb603fc7`
+* Worker control commit `64c74688b0d16c79190cedd908269f7bbf2038f2`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `5a805634d54e9efc0268c9fdba0c4d60cf8a826db4dc6e24df00445a88cc2672`
+* Measured archive `022e42b4273c6905ac17a036e8a3eba9ca09dae52dda20083aca1a0fe334760c`
+* series-r6/set6/archives/AI03-B/authenticated.json `e952c62010611fb54108a8c87c885de1425f04de8ffcf16a13e78ec0e6978e9b`
+* Measured session identity `c8016baadbdb45c35aa1bf0dcf25f6c4b54406dee538b6d076ace2c1762ba344`
+* series-r6/set6/submissions/AI03-B/events.jsonl `b89153a7eafbdcc56844f6d81829d87a0895b474e18f28e61e56ae5eaff5a21a`
+* series-r6/set6/submissions/AI03-B/changes.patch `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+* Submitted source `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`
+* written-r6/batch2/results/AI03-B/authenticated.json `688d979d713dbe2e9ee46f5b5fc85a76870c0154a7a52105d24ed4e611ee1ca1`
+* Independent oracle report `fef64571d980ecfafc227afe6326424f1589dd3158925608d6d80b29b0c55981`
