@@ -121,9 +121,10 @@ fn help(topic: Option<&str>) -> Reply {
             .iter()
             .find(|row| row.name == name)
             .expect("known help topic");
+        let separator = if item.syntax.is_empty() { "" } else { " " };
         let _ = writeln!(
             out,
-            "proven {} {} [--app PATH] [--json] [--help]\n\n{}",
+            "proven {}{separator}{} [--app PATH] [--json] [--help]\n\n{}",
             item.name, item.syntax, item.summary
         );
     } else {

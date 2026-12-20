@@ -113,13 +113,13 @@ fn server_info() -> Value {
 }
 
 fn error(id: &Value, code: i32, kind: &str, message: &str) -> Value {
-    let mut response=json!({"jsonrpc":"2.0","error":{
+    let mut response = json!({"jsonrpc":"2.0","error":{
         "code":code,"message":message,"data":{"schemaVersion":SCHEMA_VERSION,"kind":kind}
     }});
     // The modern error envelope allows an omitted ID when no readable,
     // unambiguous ID was available. A JSON null is not a request ID.
     if valid_id(id) {
-        response["id"]=id.clone();
+        response["id"] = id.clone();
     }
     response
 }
@@ -133,7 +133,7 @@ pub(super) fn malformed() -> Value {
     )
 }
 
-fn invalid(id:&Value) -> Frame {
+fn invalid(id: &Value) -> Frame {
     Frame::Send(error(
         id,
         -32600,

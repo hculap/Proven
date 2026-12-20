@@ -191,20 +191,30 @@ impl Control {
         self.timeout.map(|t| t.saturating_sub(self.start.elapsed()))
     }
 
-    pub fn check(&self) -> Result<(), Vec<Diagnostic>> {
+    /// Callback for process supervision in develop_controlled and
+    /// compile_controlled. It is safe to poll without allocating.
+    pub fn poll(&self) -> io::Result<()> {
         if self.remaining() == Some(Duration::ZERO) {
-            return Err(vec![timeout_error()]);
+            return Err(io::ErrorKind::TimedOut.into());
         }
         if self.cancelled.load(Ordering::Acquire) {
-            return Err(vec![Diagnostic::error(
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        Ok(())
+    }
+
+    pub fn check(&self) -> Result<(), Vec<Diagnostic>> {
+        match self.poll() {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::TimedOut => Err(vec![timeout_error()]),
+            Err(_) => Err(vec![Diagnostic::error(
                 6,
                 "interface",
                 "CANCELLED",
                 "The client cancelled the request.",
                 "Check for interrupted work before issuing a new request.",
-            )]);
+            )]),
         }
-        Ok(())
     }
 }
 

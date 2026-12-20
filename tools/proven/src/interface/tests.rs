@@ -654,3 +654,19 @@ fn shorter_host_or_client_deadline_wins() {
         assert_eq!(engine.requests.len(), 1);
     }
 }
+
+#[test]
+fn public_contracts_match_discovery() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/mcp/schemas-v1.json");
+    let schemas: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert_eq!(schemas["schemaVersion"], SCHEMA_VERSION);
+    assert_eq!(schemas["error"], error_schema());
+    assert_eq!(schemas["result"], result_schema());
+    let tools = tool_list();
+    assert_eq!(schemas["inputs"].as_object().unwrap().len(), tools.len());
+    for tool in tools {
+        let name = tool["name"].as_str().unwrap();
+        assert_eq!(schemas["inputs"][name], tool["inputSchema"]);
+        assert_eq!(schemas["result"], tool["outputSchema"]);
+    }
+}
