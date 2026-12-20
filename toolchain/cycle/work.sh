@@ -47,6 +47,11 @@ PY
   inventory)
     python3 -IB "$repo/toolchain/m1/verify.py"
     ;;
+  m2)
+    sha256sum --strict -c evidence/inspect.sha256
+    python3 -IB "$repo/toolchain/m2/probe.py"
+    sha256sum --strict -c evidence/inspect.sha256
+    ;;
   acceptance)
     python3 -IB "$repo/toolchain/cycle/acceptance.py"
     ;;

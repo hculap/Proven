@@ -1,0 +1,38 @@
+#!/bin/bash
+# Prepare the locked Rust host outside the guest. Build only in the guest.
+set -euo pipefail
+repo=$(realpath "$(dirname "$0")/../..")
+source "$repo/toolchain/pins.env"
+work=$PWD
+[[ $work == "$repo/out/build" && -z ${GH_TOKEN-} ]]
+export HOME=$work/home PATH="$work/home/.cargo/bin:/usr/bin:/bin"
+export RUSTUP_TOOLCHAIN=$RUST CARGO_TARGET_DIR=$work/rust-build CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3
+case "$1" in
+  fetch)
+    exec > >(tee evidence/fetch-rust.log) 2>&1
+    fetch(){
+      curl --proto '=https' --proto-redir '=https' --retry 4 -fsSL "$1" -o "$2"
+      echo "$3  $2" | sha256sum --strict -c
+    }
+    fetch "https://static.rust-lang.org/rustup/archive/$RUSTUP/x86_64-unknown-linux-gnu/rustup-init" rustup-init "$RUSTUP_SHA256"
+    fetch "https://static.rust-lang.org/dist/${RUST#nightly-}/channel-rust-nightly.toml" rust.toml "$RUST_MANIFEST_SHA256"
+    chmod 555 rustup-init
+    ./rustup-init -y --no-modify-path --default-toolchain none
+    rustup set auto-self-update disable
+    rustup toolchain install "$RUST" --profile minimal --no-self-update
+    "$repo/toolchain/sdk/rust.sh" "$work" fetch
+    ;;
+  inspect)
+    exec > >(tee evidence/inspect.log) 2>&1
+    [[ $CARGO_NET_OFFLINE == true ]]
+    cd "$repo/tools/proven"
+    rustc -vV
+    cargo -V
+    sha256sum "$(rustup which rustc)" "$(rustup which cargo)" Cargo.lock
+    cargo tree --locked --offline
+    cargo build --locked --offline --bin proven-inspect
+    cd "$work"
+    sha256sum rust-build/debug/proven-inspect > evidence/inspect.sha256
+    ;;
+  *) exit 2 ;;
+esac
