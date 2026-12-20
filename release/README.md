@@ -9,7 +9,11 @@ update evidence separately from [SDK05](../docs/POC-SDK-SCOPE.md) and T14.
 
 Use a regular unprivileged user on Linux x86-64-v3 with AVX2, glibc
 hardware-capability support, Bash, GNU coreutils, findutils, tar, cmp,
-awk, grep, flock, nproc, `/usr/bin/kill`, jq, zstd and curl. Obtain a current official GitHub CLI
+awk, grep, sed, flock, procps, jq, zstd and curl. In particular, keep
+`nproc` and `flock` for development checks, `mktemp`, `od`, `timeout`,
+`whoami`, `date`, `ps`, `pgrep` and `sleep` for the pinned Rattle and
+Bazel test runners, and `/usr/bin/kill` for terminating a timed-out
+process group. Obtain a current official GitHub CLI
 supporting the [attestation verify flags](https://cli.github.com/manual/gh_attestation_verify)
 through an independently trusted channel. The developer needs no Python,
 Rust, Bazel or compiler setup.

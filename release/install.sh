@@ -285,7 +285,8 @@ main() {
     fi
     local mode=$1 approved=$2 public_roots=$3 downloads=$4 prefix=$5 parent archive bill bundle result
     [[ -x /usr/bin/kill ]] || unavailable "required host tool /usr/bin/kill"
-    for cmd in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort; do
+    for cmd in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort \
+        cat chmod cp cut date dirname grep ln mkdir mktemp mv od pgrep ps rm sed sleep stat timeout tr whoami; do
         command -v "$cmd" >/dev/null || unavailable "required host tool $cmd"
     done
     [[ $prefix == /* && $prefix != / && $(realpath -m -- "$prefix") == "$prefix" ]] ||

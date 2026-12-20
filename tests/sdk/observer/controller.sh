@@ -103,8 +103,9 @@ printf 'hosts: files\npasswd: files\ngroup: files\n' > "$image/etc/nsswitch.conf
 printf 'root:x:0:0:root:/root:/bin/sh\ntester:x:%d:%d:tester:/work/guest/home:/bin/sh\n' "$uid" "$gid" > "$image/etc/passwd"
 printf 'root:x:0:\ntester:x:%d:\n' "$gid" > "$image/etc/group"
 # Minimal ordinary userland, no system compiler, Python, Cargo or Bazel on PATH.
-for name in bash sh env awk cat chmod cmp cp cut dirname echo find flock grep head id kill ls mkdir mv nproc pwd readlink \
-    realpath rm sed sha256sum sort tail test touch tr uname wc xargs; do
+for name in bash sh env awk cat chmod cmp cp cut date dirname echo find flock grep head id kill ln ls \
+    mkdir mktemp mv nproc od pgrep ps pwd readlink realpath rm sed sha256sum sleep sort stat tail test \
+    timeout touch tr uname wc whoami xargs; do
     install -m755 "/usr/bin/$name" "$image/usr/bin/$name"
 done
 python=/operator/python/bin/python3.12
