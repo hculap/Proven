@@ -1,0 +1,8 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub PairEqual : Args_pair → PairResult → Type 0
+PairEqual x o = o ≡ Paired record { a = x.a; z = x.z }

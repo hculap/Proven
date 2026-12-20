@@ -1,0 +1,14 @@
+format = 2
+title = "Path order"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+
+[model]
+PairValue = { a = "i32", z = "u64" }
+
+[route.pair]
+get = "/pairs/{z}/{a}"
+path = { a = "i32", z = "u64" }
+ok = "PairValue"
+access = "none"

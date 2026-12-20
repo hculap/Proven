@@ -1,0 +1,9 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.pathorder.crate.needs as needs
+use Rattle.pathorder.specs as specs
+
+pub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}
+initial-returns-clause-examples known = specs.witnesses
