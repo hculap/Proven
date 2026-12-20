@@ -79,14 +79,19 @@ impl Project<'_> {
             .extend_from_slice(format!("\n{}", parts.proofs).as_bytes());
         let name = &self.catalogue.crate_name;
         let inv = &self.registry.invariant;
-        let mut invariants = parts.invariants.replacen("\nmod invariants ⦃this_target : ThisTarget⦄ where\n",
-            &format!("\nmod invariants ⦃this_target : ThisTarget⦄ where\nuse Rattle.{name}.specs as project_specs\n"),1);
+        let import = format!("use Rattle.{name}.specs as s7\n");
+        let heading = "mod invariants ⦃this_target : ThisTarget⦄ where\n";
+        let mut invariants = parts.invariants.replace(&import, "").replacen(
+            heading,
+            &format!("{heading}{import}"),
+            1,
+        );
         writeln!(
             invariants,
             "
 abbrev pub main {{𝓁}} : given.main-given {{𝓁, _}}
 main = record {{
-  serve = λ now. project_specs.{inv} now.state;
+  serve = λ now. s7.{inv} now.state;
 }}"
         )
         .unwrap();

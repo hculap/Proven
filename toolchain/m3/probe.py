@@ -94,6 +94,9 @@ def probe():
         "--run-id", run_id, "--", inspector, app,
     ], stdout=record / "generation.json", seconds=180, env={}))
     source = record / "T02/identical/1/output"
+    require(sha(source / "app/specs/Generality.antt") == sha(REPO / "framework/specs/Generality.antt")
+            and read(source / "instance.json")["declaration"] == sha(source / "app/specs/G7Declaration.antt"),
+            "different generality theorem or application instance")
     require(sha(source / "openapi.json") == sha(REPO / "tests/contract/reference/base.openapi.json"),
             "reference mismatch")
     binary, digest = record_program(root, work, record, source, app)
