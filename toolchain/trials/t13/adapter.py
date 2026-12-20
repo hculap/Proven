@@ -178,6 +178,20 @@ def checked_outputs(out, expected, installed=False, allow_output=False):
         require(stat.S_IMODE((out / key).lstat().st_mode) == mode, "bad control permissions")
 
 
+def issuance(args, stable, inspection, control):
+    """Keep the per-execution record outside the content-addressed program inputs."""
+    return json_bytes({
+        "format": "proven.t13.receipt.v1",
+        **stable,
+        "mode": args.mode,
+        "trialId": args.trial_id,
+        "startNs": args.start_ns,
+        "inspectionSha256": inspection,
+        "originalSha256": args.original_sha256 if args.mode == "replay" else None,
+        "authoritySha256": sha(control),
+    })
+
+
 def authorize(args):
     require(re.fullmatch(r"[a-f0-9]{32}", args.trial_id), "invalid external trial ID")
     repo, base, share, raw, public = auth.read_inputs(args)
@@ -246,25 +260,22 @@ def authorize(args):
     require(file(out / "projection.json") == projection, "projection drift")
     inspection = sdk_inspect(args, scope, mapping["app"], policy["subject"]["operatorSha256"], reuse)
     identity = {
-        "mode": args.mode,
-        "trialId": args.trial_id,
-        "startNs": args.start_ns,
         "readOnlyBase": unchanged,
         "grantFiles": pins(bundle),
         "policySha256": sha(raw),
         "reviewSha256": args.review_sha256,
         "scopeSha256": sha(scope),
-        "inspectionSha256": inspection,
         "projectionSha256": sha(projection),
         "training": training,
         "issuerSha256": policy["inputs"][HERE + "adapter.py"],
-        "originalSha256": args.original_sha256 if original else None,
     }
+    if original:
+        require(all(original[k] == v for k, v in identity.items()), "replay changed issued inputs")
     link = "operator/t13-issuance.json"
     require(link not in share and link not in bundle, "reserved operator file")
     merged = {**share, **bundle, link: json_bytes({"format": "proven.t13.issued.v1", **identity})}
     control = plan(args, policy, mapping["app"], merged, unchanged)
-    receipt = json_bytes({"format": "proven.t13.receipt.v1", **identity, "authoritySha256": sha(control)})
+    receipt = issuance(args, identity, inspection, control)
     if not reuse:
         fresh(root)
         fresh(root / "private")
