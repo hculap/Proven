@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {"id":"standalone_unit","kind":"unit","key":1001},
+    {"id":"standalone_base","kind":"http","key":1002,"probes":[
+      {"method":"GET","target":"/health","status":200,"body":{"ok":true},"document":false},
+      {"method":"GET","target":"/inventory/1","status":200,"body":{"id":1,"available":10},"document":false},
+      {"method":"GET","target":"/inventory/2","status":200,"body":{"id":2,"available":4},"document":false},
+      {"method":"GET","target":"/inventory/3","status":404,"body":{"error":"unknown_product"},"document":false},
+      {"method":"POST","target":"/reservations","content":"{\"id\":2,\"quantity\":5}","status":409,"body":{"error":"insufficient_stock"},"document":false},
+      {"method":"POST","target":"/reservations","content":"{\"id\":3,\"quantity\":1}","status":404,"body":{"error":"unknown_product"},"document":false},
+      {"method":"POST","target":"/reservations","content":"{\"id\":3,\"quantity\":0}","status":422,"body":{"error":"invalid_input"},"document":false},
+      {"method":"GET","target":"/inventory/2","status":200,"body":{"id":2,"available":4},"document":false}
+    ]},
+    {"id":"standalone_schema","kind":"http","key":1003,"probes":[
+      {"method":"GET","target":"/openapi.json","status":200,"document":true}
+    ]},
+    {"id":"standalone_queries","kind":"http","key":1004,"probes":[
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=3","status":200,"body":{"id":1,"can_reserve":true},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=9","status":200,"body":{"id":1,"can_reserve":true},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=10","status":200,"body":{"id":1,"can_reserve":true},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=11","status":200,"body":{"id":1,"can_reserve":false},"document":false},
+      {"method":"GET","target":"/inventory/2/can-reserve?quantity=5","status":200,"body":{"id":2,"can_reserve":false},"document":false},
+      {"method":"GET","target":"/inventory/3/can-reserve?quantity=1","status":404,"body":{"error":"unknown_product"},"document":false},
+      {"method":"GET","target":"/inventory/65535/can-reserve?quantity=1000000","status":404,"body":{"error":"unknown_product"},"document":false},
+      {"method":"GET","target":"/inventory/3/can-reserve?quantity=0","status":422,"body":{"error":"invalid_input"},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve","status":422,"body":{"error":"invalid_input"},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=3&quantity=3","status":422,"body":{"error":"invalid_input"},"document":false},
+      {"method":"GET","target":"/inventory/1","status":200,"body":{"id":1,"available":10},"document":false},
+      {"method":"GET","target":"/inventory/2","status":200,"body":{"id":2,"available":4},"document":false}
+    ]},
+    {"id":"standalone_sequence","kind":"http","key":1005,"probes":[
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=10","status":200,"body":{"id":1,"can_reserve":true},"document":false},
+      {"method":"POST","target":"/reservations","content":"{\"id\":1,\"quantity\":10}","status":200,"body":{"id":1,"reserved":10,"available":0},"document":false},
+      {"method":"GET","target":"/inventory/1/can-reserve?quantity=1","status":200,"body":{"id":1,"can_reserve":false},"document":false},
+      {"method":"GET","target":"/inventory/2/can-reserve?quantity=4","status":200,"body":{"id":2,"can_reserve":true},"document":false},
+      {"method":"GET","target":"/inventory/1","status":200,"body":{"id":1,"available":0},"document":false},
+      {"method":"GET","target":"/inventory/2","status":200,"body":{"id":2,"available":4},"document":false},
+      {"method":"POST","target":"/reservations","content":"{\"id\":2,\"quantity\":4}","status":200,"body":{"id":2,"reserved":4,"available":0},"document":false},
+      {"method":"GET","target":"/inventory/2/can-reserve?quantity=1","status":200,"body":{"id":2,"can_reserve":false},"document":false},
+      {"method":"GET","target":"/inventory/1","status":200,"body":{"id":1,"available":0},"document":false},
+      {"method":"GET","target":"/inventory/2","status":200,"body":{"id":2,"available":0},"document":false}
+    ]},
+    {"id":"standalone_mutation","kind":"mutation","key":1006}
+  ]
+}

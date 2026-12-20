@@ -1,0 +1,8 @@
+-- Mandatory if a separate predicate is submitted. The equality boundary
+-- and all valid unknowns are included in both directions.
+abbrev pub EligibilityAgreement : Type 0
+EligibilityAgreement =
+  (s : Stock) (i q : ℕ) (r : EligibilityResult)
+  → ValidStock s → ValidId i → ValidQuantity q
+  → (CandidateEligibility s i q r → ExpectedEligibility s i q r)
+    × (ExpectedEligibility s i q r → CandidateEligibility s i q r)
