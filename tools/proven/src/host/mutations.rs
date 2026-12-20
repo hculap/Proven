@@ -143,11 +143,106 @@ fn rewrite(text: &str, edit: &Edit) -> Checks<(usize, String, String)> {
     Ok((line, lines.join("\n"), patch))
 }
 
+// Rattle prints the named fields of a constructed response in the order
+// of the *type declaration*. A reviewed goal may originate in a separate
+// caller with a different declaration order. Render exactly once, from
+// protected inputs before starting the compiler. Do not normalize its log.
+fn render_response(
+    statement: &str,
+    tag: &str,
+    model: &str,
+    fields: &BTreeSet<&str>,
+    source: &str,
+) -> Checks<String> {
+    let start = format!("{tag} {{ ");
+    let Some((head, raw)) = statement.split_once(&start) else {
+        return Ok(statement.to_owned());
+    };
+    let malformed = || deny("MUTATION_RENDER", "Ambiguous named response or declaration");
+    let (record, tail) = raw.split_once("; }").ok_or_else(malformed)?;
+    require(
+        !record.contains(['{', '}', '\n']) && !tail.contains(&start),
+        "MUTATION_RENDER",
+        "Expected one flat response constructor",
+    )?;
+    let mut values = BTreeMap::new();
+    for pair in record.split("; ") {
+        let (key, value) = pair.split_once(" = ").ok_or_else(malformed)?;
+        if !fields.contains(key) || value.is_empty() || values.insert(key, pair).is_some() {
+            return Err(malformed());
+        }
+    }
+    let header = format!("pub struct {model} {{");
+    let line = line_at(source, &header)?;
+    let body = source.lines().skip(line);
+    let mut ordered = vec![];
+    for field in body {
+        if field == "}" {
+            require(
+                values.is_empty() && ordered.len() == fields.len(),
+                "MUTATION_RENDER",
+                "Declaration, response model and named expected fields disagree",
+            )?;
+            return Ok(format!("{head}{start}{}; }}{tail}", ordered.join("; ")));
+        }
+        let name = field
+            .strip_prefix("    pub ")
+            .and_then(|s| s.split_once(": "))
+            .map(|pair| pair.0)
+            .ok_or_else(malformed)?;
+        ordered.push(values.remove(name).ok_or_else(malformed)?);
+    }
+    Err(malformed())
+}
+
+fn rendered_statement(
+    ctx: &Context,
+    run: &Run,
+    edit: &Edit,
+    source: &str,
+) -> Checks<Option<String>> {
+    let Some(goal) = &edit.goal else {
+        return Ok(None);
+    };
+    let binding = ctx
+        .routes(&ctx.baseline)?
+        .into_iter()
+        .find(|r| r.operation_id == edit.operation_id)
+        .ok_or_else(|| deny("MUTATION_RENDER", "Missing operation"))?
+        .binding;
+    let (Some(kind), Some(variant)) = (binding["decision"].as_str(), binding["success"].as_str())
+    else {
+        return Ok(Some(goal.statement.clone()));
+    };
+    let ir: Value = data(&run.directory, "generated/ir.json")?;
+    let operation = ir["operations"]
+        .as_array()
+        .and_then(|ops| ops.iter().find(|op| op["operationId"] == edit.operation_id));
+    let name = operation
+        .and_then(|op| op["ok"].as_str())
+        .ok_or_else(|| deny("MUTATION_RENDER", "Unknown response type"))?;
+    let fields = ir["model"][name]
+        .as_object()
+        .ok_or_else(|| deny("MUTATION_RENDER", "Missing response fields"))?
+        .keys()
+        .map(String::as_str)
+        .collect();
+    render_response(
+        &goal.statement,
+        &format!("{kind}-make-{variant}"),
+        name,
+        &fields,
+        source,
+    )
+    .map(Some)
+}
+
 fn diagnostic<'a>(
     ctx: &Context,
     edit: &'a Edit,
     text: &str,
     line: usize,
+    rendered: Option<&'a str>,
 ) -> Checks<action::ExpectedDiagnostic<'a>> {
     if let Some(g) = &edit.goal {
         let declaration = line_at(text, &g.declaration)?;
@@ -175,7 +270,8 @@ fn diagnostic<'a>(
             goal_line: line
                 .checked_add(g.offset)
                 .ok_or_else(|| deny("MUTATION_SITE", "Invalid line offset"))?,
-            statement: &g.statement,
+            statement: rendered
+                .ok_or_else(|| deny("MUTATION_RENDER", "Missing reviewed statement"))?,
         })
     } else {
         Ok(action::ExpectedDiagnostic::Syntax {
@@ -241,7 +337,20 @@ fn edited(
         links.push(path);
     } else {
         let original: engine::Inputs = data(&run.directory, "build/link/inputs.json")?;
-        let expected = [diagnostic(ctx, edit, &text, line)?];
+        let rendered = rendered_statement(ctx, run, edit, &text)?;
+        if let Some(g) = &edit.goal {
+            let path = format!("{rel}/projection.json");
+            json(
+                &run.directory,
+                &path,
+                &json!({
+                    "reviewed":g.statement,"emitted":rendered,"irSha256":run.state.generated["ir.json"],
+                    "sourceSha256":digest(text.as_bytes()),"operationId":edit.operation_id,"propertyId":edit.property_id
+                }),
+            )?;
+            links.push(path);
+        }
+        let expected = [diagnostic(ctx, edit, &text, line, rendered.as_deref())?];
         let job = Activity::Mutant {
             original: &original,
             operation: &edit.operation_id,
@@ -266,7 +375,7 @@ fn edited(
                     "Wrong mutation evidence",
                 )?;
                 if let Some(g) = &edit.goal {
-                    let rendered = String::from_utf8(read(
+                    let log = String::from_utf8(read(
                         &run.directory,
                         &format!("{rel}/link/program/launch.log"),
                     )?)
@@ -274,8 +383,8 @@ fn edited(
                     require(
                         rejection.class == action::FailureClass::Eligible
                             && rejection.goal.as_ref() == Some(&g.goal)
-                            && rejection.statement.as_ref() == Some(&g.statement)
-                            && g.facts.iter().all(|fact| rendered.contains(fact)),
+                            && rejection.statement.as_ref() == rendered.as_ref()
+                            && g.facts.iter().all(|fact| log.contains(fact)),
                         "MUTATION_ATTRIBUTION",
                         "The rejected goal, statement or witness does not match the reviewed change",
                     )?;
@@ -517,6 +626,29 @@ pub fn exercise(driver: &Driver<'_>, run: &mut Run, checked: &Checked) -> Checks
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn named_results_follow_the_published_type_without_changing_terms() {
+        let source = "pub struct Answer {\n    pub a: u32,\n    pub z: u32,\n}\n";
+        let project = |term: &str| {
+            render_response(term, "Tag", "Answer", &BTreeSet::from(["a", "z"]), source)
+        };
+        assert_eq!(
+            project("f Tag { z = k.v; a = x; }; ok").unwrap(),
+            "f Tag { a = x; z = k.v; }; ok"
+        );
+        assert_ne!(
+            project("f Tag { z = x; a = k.v; }; ok").unwrap(),
+            "f Tag { a = x; z = k.v; }; ok"
+        );
+        for bad in [
+            "Tag { a = x; }",
+            "Tag { a = x; a = x; }",
+            "Tag { a = x; b = y; }",
+            "Tag { a = x; z = q; } Tag { z = u; a = x; }",
+        ] {
+            assert!(project(bad).is_err());
+        }
+    }
     #[test]
     fn exact_line_and_no_ambiguous_edits() {
         assert_eq!(line_at("aaa\n  b\nc\n", "  b").unwrap(), 2);
