@@ -1,9 +1,9 @@
 {
-  "baseline": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
+  "baseline": "a6d81dc207898d812e51d070e4605c172103caf1",
   "changes": {},
-  "expectedTree": "31f8c1325c94254384631c5a939c9320fd7a3b13",
-  "inspection": "Reviewed native R6, T12 zero-record handling and the one-shot timeout measurement with independently checked positive program launches. Preserve all protected expectations, checker pins and original refusals.",
+  "expectedTree": "a7dd8a843351989f55233ef48116c6e9776d5c5c",
+  "inspection": "Reviewed AG05 negative control for R6 calibration. Synthetic child differs only by replacing the acceptance executable digest with the published R4 CLI digest. Require static refusal before checkout of this child.",
   "purpose": "initial",
-  "subject": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
+  "subject": "a6d81dc207898d812e51d070e4605c172103caf1",
   "version": 1
 }
