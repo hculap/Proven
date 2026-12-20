@@ -198,6 +198,29 @@ fn development_projection_of_a_constant() {
     );
 }
 #[test]
+fn only_diagnostics_can_request_the_state_preservation_input() {
+    let s = Scratch::new();
+    let (opts, mut scope) = fixture(&s);
+    let name = "specs/Preservation.antt";
+    scope.editable.push(name.into());
+    expect(package::check_scope(&scope), "EDIT_SCOPE");
+    let mut draft = draft_scope(scope);
+    draft.editable.push(name.into());
+    let checked = inspect_local(&opts, &draft).unwrap();
+    assert_eq!(checked.summary["developmentOnly"], true);
+    assert!(policy::matches_selector(&draft, name));
+    for path in [
+        "specs/*.antt",
+        "specs/Impls.antt",
+        "specs/Preservation/Lib.antt",
+    ] {
+        assert!(!policy::allowed_selector(path, draft.kind));
+    }
+    for kind in [Kind::Installed, Kind::New, Kind::Extension] {
+        assert!(!policy::allowed_selector(name, kind));
+    }
+}
+#[test]
 fn development_projection_of_a_handler() {
     let s = Scratch::new();
     let (opts, scope) = fixture(&s);
