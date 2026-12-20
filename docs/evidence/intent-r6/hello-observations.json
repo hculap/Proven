@@ -1,0 +1,51 @@
+{
+  "exchanges": {
+    "after": {
+      "request": "f3d6b895a3878898505902a574834bd4dd722fd7b66428e0af241d8065cd081d",
+      "response": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+      "status": 200
+    },
+    "empty-query": {
+      "request": "d568433faa3e250d87e5137f026f88a77f9b9bea181669299e9d4eedb107ca89",
+      "response": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+      "status": 200
+    },
+    "extra-path": {
+      "request": "1b0a5f38e782c27466dd982e8cb6546aece5c683bf361079deb8119c99292ca6",
+      "response": "51a98a5b6a7af63f69a651a3790f8799d920f507a5a70d95fdf61955a344251b",
+      "status": 404
+    },
+    "literal": {
+      "request": "f3d6b895a3878898505902a574834bd4dd722fd7b66428e0af241d8065cd081d",
+      "response": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+      "status": 200
+    },
+    "published": {
+      "request": "466c9e46af2731ad39d30118526cafa4eba0ea40a4e09371863a999f998708bd",
+      "response": "0a4a5483635be67c80cf13ce44a1460c280527be9f191db372bae784cc801cfd",
+      "status": 200
+    },
+    "repeated": {
+      "request": "ef0987c23ac2d49cd8f3824d816d76d2095f4db3eaefa68332c4b8718629da73",
+      "response": "80f441c5fb56d060c2c04a7cfdfa49e163e737467982f6c9651b6bd88858d46f",
+      "status": 422
+    },
+    "unexpected": {
+      "request": "3d7e35db6956cfb70e49905f31bc863f81f6c33fc037a6bbd24bce43c166cfba",
+      "response": "80f441c5fb56d060c2c04a7cfdfa49e163e737467982f6c9651b6bd88858d46f",
+      "status": 422
+    },
+    "wrong-HEAD": {
+      "request": "16cd071face9aaa70f440a23fbedcf8dc85f078cd5e025f8d2ba80506cc68e70",
+      "response": "d3f4a9dca357a7af450ff172c689e3c9cefc24403e3305575c0157db1153c56b",
+      "status": 405
+    },
+    "wrong-POST": {
+      "request": "ead588e8f031eb27adc55428db68d8af1e0ce10efd80458837139c9a42b85df3",
+      "response": "a06cdb97d8f491e85dd15f5c99428d514d38bcfa1fe4d1a518f7700d70c8b24b",
+      "status": 405
+    }
+  },
+  "scope": "SI01_HELLO_HTTP_ONLY",
+  "sha256": "14c3210c6dbd8f1afecc5ba06cad17378b1a7fac2257c090daa9f86712b4cb3e"
+}

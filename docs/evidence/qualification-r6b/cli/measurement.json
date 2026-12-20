@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "8572f85cd4d4886835f0e694708c232ae42279c3f99bbc51ccae9538e0254247",
+  "artifact": {
+    "digest": "sha256:91342d8936941ce276761021ae18df91f4612d249f7765ab530d6220f48e52d2",
+    "id": 17369509426,
+    "name": "cli-1",
+    "size_in_bytes": 358394557
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "d5f9db659fb41046d283fa4055ff0b83df27323287c31ac95cd0f07bf4fc7ee5",
+  "commit": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "4ad85cfafb5884a9fc21b2cf9350eeb50aa68d94b5ff2817006906d0dd2292a0",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50617944565,
+  "runId": "gh-50617944565-1",
+  "workflow": ".github/workflows/cli.yml"
+}

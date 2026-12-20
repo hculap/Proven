@@ -17,25 +17,83 @@ impl Scratch {
         fresh(&dir)?;
         Ok(Self(dir))
     }
+
+    // A successful host operation must finish disposing of its private tree.
+    // Earlier failures retain their original diagnostic through Drop.
+    fn finish(mut self) -> Checks<()> {
+        let path = std::mem::take(&mut self.0);
+        remove_scratch(&path).map_err(tool)
+    }
+
+    // The mutation suite recognizes a single intentional TIMEOUT. A second
+    // error must disqualify that control while preserving the original cause.
+    fn rejected(self, mut issues: Vec<Diagnostic>) -> Vec<Diagnostic> {
+        if let Err(other) = self.finish() {
+            issues.extend(other);
+        }
+        issues
+    }
 }
-impl Drop for Scratch {
-    fn drop(&mut self) {
-        // Bazel may seal repository directories read-only. Change only private
-        // directories in this disposable root, never file or symlink targets.
-        fn writable(path: &Path) -> std::io::Result<()> {
-            if !path.symlink_metadata()?.is_dir() {
-                return Err(std::io::ErrorKind::InvalidInput.into());
-            }
-            fs::set_permissions(path, fs::Permissions::from_mode(0o700))?;
-            for entry in fs::read_dir(path)? {
-                let entry = entry?;
-                if entry.file_type()?.is_dir() {
-                    writable(&entry.path())?;
-                }
+
+// Bazel seals some directories read-only. Pin each directory while changing
+// its mode and walking it, without chmod on a path or a symlink target.
+fn unseal(path: &Path) -> std::io::Result<()> {
+    use std::os::fd::AsRawFd;
+    use std::os::unix::fs::MetadataExt;
+    let before = path.symlink_metadata()?;
+    if !before.is_dir() {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    let directory = fs::File::open(path)?;
+    let current = directory.metadata()?;
+    if (before.dev(), before.ino()) != (current.dev(), current.ino()) {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    if current.mode() & 0o777 != 0o700 {
+        directory.set_permissions(fs::Permissions::from_mode(0o700))?;
+    }
+    let pinned = format!("/proc/self/fd/{}", directory.as_raw_fd());
+    for entry in fs::read_dir(pinned)? {
+        let descend = || -> std::io::Result<()> {
+            let entry = entry?;
+            if entry.file_type()?.is_dir() {
+                unseal(&entry.path())?;
             }
             Ok(())
+        };
+        // A stopped action can still be releasing its working directories.
+        if let Err(e) = descend()
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(e);
         }
-        if let Err(e) = writable(&self.0).and_then(|_| fs::remove_dir_all(&self.0)) {
+    }
+    Ok(())
+}
+
+fn remove_scratch(path: &Path) -> std::io::Result<()> {
+    use std::io::ErrorKind::{DirectoryNotEmpty, NotFound};
+    let mut retries = [10, 20, 40, 80, 160, 320].into_iter();
+    loop {
+        match unseal(path).and_then(|()| fs::remove_dir_all(path)) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.kind() == NotFound && !path.try_exists()? && !path.is_symlink() => {
+                return Ok(());
+            }
+            Err(e) if matches!(e.kind(), NotFound | DirectoryNotEmpty) => {
+                let delay = retries.next().ok_or(e)?;
+                std::thread::sleep(Duration::from_millis(delay));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        if !self.0.as_os_str().is_empty()
+            && let Err(e) = remove_scratch(&self.0)
+        {
             eprintln!("Scratch cleanup failed: {e}");
         }
     }
@@ -155,6 +213,7 @@ impl Context {
             prior
                 .check_history(&history.iter().collect::<Vec<_>>())
                 .map_err(|e| deny("HISTORICAL_BINDING", e.to_string()))?;
+            scratch.finish()?;
             parents.push(project);
             history.push(prior);
         }
@@ -192,6 +251,7 @@ impl Context {
             "SCHEMA_MISMATCH",
             "Independent OpenAPI reference, generated document and embedded source must agree",
         )?;
+        workspace.finish()?;
         Ok(candidate)
     }
 
@@ -370,6 +430,34 @@ pub struct Driver<'a> {
     pub control: &'a Control,
 }
 
+// A caller deadline can expire while the engine is sealing its own timeout.
+// The interface owns the rejection, but the child may already have a log.
+fn deadline_log(root: &Path, job: &str, log: &Path, issues: &mut [Diagnostic]) {
+    use std::io::{BufReader, Read};
+    let Some(name) = log.to_str() else { return };
+    let relative = format!("{job}/link/{name}");
+    let Ok(path) = checked_file(root, &relative) else {
+        return;
+    };
+    let Ok(file) = fs::File::open(path) else {
+        return;
+    };
+    // The launcher opens the log before any bytes arrive. An interrupted
+    // command can leave that file empty. Keep the inline diagnostic then.
+    let recorded = BufReader::new(file)
+        .bytes()
+        .map_while(Result::ok)
+        .any(|byte| !byte.is_ascii_whitespace() && byte != 0x0b);
+    if !recorded {
+        return;
+    }
+    for issue in issues {
+        if issue.code == "TIMEOUT" && issue.log_ref.is_none() {
+            issue.log_ref = Some(relative.clone());
+        }
+    }
+}
+
 impl Driver<'_> {
     pub fn drive(
         &self,
@@ -493,9 +581,20 @@ impl Driver<'_> {
             "after.json",
             &json!({"runId":run.id(),"inputs":sha(&rechecked)?, "source":source_hash}),
         )?;
-        self.control.check()?;
+        if let Err(mut issues) = self.control.check() {
+            if let Err(e) = &result
+                && e.timeout
+                && let Some(log) = &e.log
+            {
+                deadline_log(&run.directory, rel, log, &mut issues);
+            }
+            return Err(staging.rejected(issues));
+        }
         match result {
-            Ok(ok) => Ok(ok),
+            Ok(ok) => {
+                staging.finish()?;
+                Ok(ok)
+            }
             Err(e) => {
                 json(&directory, "rejection.json", &e)?;
                 if matches!(job, Activity::Program | Activity::Tests)
@@ -503,7 +602,7 @@ impl Driver<'_> {
                 {
                     let issues = diagnostics::project(ctx, run, rel, &original)?;
                     if !issues.is_empty() {
-                        return Err(issues);
+                        return Err(staging.rejected(issues));
                     }
                 }
                 let log = e
@@ -531,7 +630,7 @@ impl Driver<'_> {
                     format!("stage {:?}", e.stage),
                     format!("status {:?}", e.exit_code),
                 ]);
-                Err(vec![d])
+                Err(staging.rejected(vec![d]))
             }
         }
     }
@@ -681,6 +780,7 @@ impl Context {
                 "Changed test action record",
             )?;
         }
+        scratch.finish()?;
         Ok((program, receipt))
     }
 
@@ -917,6 +1017,92 @@ impl Driver<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interrupted_build_discards_private_tree_even_as_actions_disappear() {
+        use std::os::unix::fs::symlink;
+        use std::sync::{Arc, Barrier};
+        let parent = std::env::temp_dir().join(unique().unwrap());
+        fresh(&parent).unwrap();
+        let outside = mkdirs(&parent, "external").unwrap();
+        write(&outside, "sentinel", b"unchanged").unwrap();
+        fs::set_permissions(&outside, fs::Permissions::from_mode(0o750)).unwrap();
+        for i in 0..8 {
+            let root = mkdirs(&parent, &format!("staged-{i}")).unwrap();
+            let scratch = Scratch(root.clone());
+            let module = mkdirs(&root, "module").unwrap();
+            symlink(&outside, module.join("bazel-testlogs")).unwrap();
+            fs::set_permissions(&module, fs::Permissions::from_mode(0o555)).unwrap();
+            let jobs = mkdirs(&root, "workers").unwrap();
+            for n in 0..256 {
+                fs::create_dir(jobs.join(n.to_string())).unwrap();
+            }
+            let start = Arc::new(Barrier::new(2));
+            let gate = Arc::clone(&start);
+            let worker = std::thread::spawn(move || {
+                gate.wait();
+                for n in 0..256 {
+                    let _ = fs::remove_dir(jobs.join(n.to_string()));
+                }
+            });
+            start.wait();
+            if i % 2 == 0 {
+                scratch.finish().unwrap()
+            } else {
+                drop(scratch)
+            }
+            worker.join().unwrap();
+            assert!(!root.try_exists().unwrap());
+            remove_scratch(&root).unwrap();
+        }
+        let alias = parent.join("alias");
+        symlink(&outside, &alias).unwrap();
+        assert!(remove_scratch(&alias).is_err());
+        let issues = Scratch(alias.clone()).rejected(vec![Diagnostic::error(
+            6, "build", "TIMEOUT", "timeout", "inspect",
+        )]);
+        assert_eq!(issues.len(), 2);
+        assert_eq!(issues[0].code, "TIMEOUT");
+        assert_eq!(issues[1].code, "HOST_ERROR");
+        assert!(alias.is_symlink());
+        assert_eq!(
+            fs::metadata(&outside).unwrap().permissions().mode() & 0o777,
+            0o750
+        );
+        assert_eq!(fs::read(outside.join("sentinel")).unwrap(), b"unchanged");
+        fs::remove_dir_all(parent).unwrap();
+    }
+
+    #[test]
+    fn deadline_refers_only_to_a_captured_private_log() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        let dir = mkdirs(&root, "build/link").unwrap();
+        write(&dir, "graph.log", b"interrupted").unwrap();
+        write(&dir, "empty.log", b"").unwrap();
+        write(&dir, "blank.log", b"\n \x0b\t\r").unwrap();
+        std::os::unix::fs::symlink("graph.log", dir.join("alias.log")).unwrap();
+        let mut errors = [
+            Diagnostic::error(6, "interface", "TIMEOUT", "timeout", "inspect"),
+            Diagnostic::error(6, "interface", "CANCELLED", "cancelled", "inspect"),
+        ];
+        for name in [
+            "missing.log",
+            "empty.log",
+            "blank.log",
+            "../link/graph.log",
+            "/graph.log",
+            "alias.log",
+        ] {
+            deadline_log(&root, "build", Path::new(name), &mut errors);
+            assert!(errors.iter().all(|d| d.log_ref.is_none()));
+        }
+        deadline_log(&root, "build", Path::new("graph.log"), &mut errors);
+        assert_eq!(errors[0].log_ref.as_deref(), Some("build/link/graph.log"));
+        assert_eq!(errors[0].exit, 6);
+        assert!(errors[1].log_ref.is_none());
+        fs::remove_dir_all(&root).unwrap();
+    }
 
     #[test]
     fn only_entry_probe_changes_the_reviewed_formals() {

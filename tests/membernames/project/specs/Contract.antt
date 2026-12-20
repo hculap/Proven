@@ -1,0 +1,14 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub BoundaryEqual : Args_boundary → BoundaryResult → Type 0
+BoundaryEqual a (BoundaryOk value) = value ≡ a.r
+
+abbrev pub WiderEqual : Args_wider → WiderResult → Type 0
+WiderEqual a (WiderOk value) = value ≡ a.r
+
+abbrev pub ValuesEqual : Args_values → ValuesResult → Type 0
+ValuesEqual a (ValuesOk value) = value ≡ a.r

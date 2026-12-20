@@ -1,1 +1,1 @@
-Recheck the product frozen at 64916fd78fb5caae1594e6f947affdd383a748bf for SDK 0.1.5.
+Measure the 0.1.6 product at 7f090af519eeb7ba6835760a05e86a2742fb61bc and the frozen SI03 controller on the same revision.

@@ -98,8 +98,10 @@ Use `false` for [general-v1](../tests/general/README.md#expected-behavior).
 Invalid JSON or UTF-8 gives 400. Explicit null, duplicate decoded names,
 unpaired surrogate escapes, fractions and exponents give 422 on otherwise
 well-formed documents. The parser accepts up to 256 decoded UTF-8 bytes
-per string, 64 elements per list and 8 nested containers including the
-root. It continues syntax checking an over-limit document with an explicit
+per string value or enum label, 64 elements per list and 8 nested containers
+including the root. A decoded object name must match a declared identifier
+exactly. Its encoded bytes count toward the 1,024-byte request body limit.
+The parser continues syntax checking an over-limit document with an explicit
 stack. Generated validators enforce every narrower declared limit.
 
 | Operation | Return |

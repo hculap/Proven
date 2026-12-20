@@ -1,0 +1,28 @@
+{
+  "format": 2,
+  "wire": "general-v1",
+  "profile": "general-v1",
+  "crateName": "membernames",
+  "contracts": {},
+  "properties": {
+    "openapi": [],
+    "boundary": [
+      "BoundaryExact"
+    ],
+    "wider": [
+      "WiderExact"
+    ],
+    "values": [
+      "ValuesExact"
+    ]
+  },
+  "reserved": [
+    "main",
+    "initial",
+    "dispatch",
+    "validate",
+    "render",
+    "prepare",
+    "serve"
+  ]
+}

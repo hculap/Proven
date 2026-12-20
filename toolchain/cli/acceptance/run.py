@@ -124,35 +124,79 @@ def preserve_links(slot, label, failures):
                 offered.unlink()
 
 
+def timeout_observations(records, destination):
+    """Keep the original deadline observation even if the pilot tree is unsafe to pack."""
+    paths = [
+        "cli/timeout-calibration.json",
+        "policy/captures/timeout/capture.json",
+        "policy/captures/timeout/failure.log",
+    ]
+    for name in (
+        "request.json",
+        "stdout",
+        "stderr",
+        "observed.json",
+        "observer.json",
+        "launch.trace",
+        "launches.json",
+        "checker-processes.json",
+        "worker-threads.json",
+    ):
+        paths.append("cli/commands/prove.timeout.json/" + name)
+    for name in paths:
+        # These are fixed observer paths. Never look up a path named by a
+        # transcript, a launch trace or the interrupted application's slot.
+        path = records
+        parts = Path(name).parts
+        try:
+            for part in parts[:-1]:
+                path = direct(path / part, True)
+            path = direct(path / parts[-1])
+        except FileNotFoundError:
+            # Interruption can precede any of these writes.
+            continue
+        require(path.lstat().st_nlink == 1, f"shared observation {name}")
+        copy(path, destination / name)
+
+
 def incident(root, destination, why, *, crash):
     """Make failures visible outside retained private receipts.
 
     Ordinary failed stages have fully indexed archives in private/outside.
-    A crash can interrupt that process. Preserve its remaining tree here.
+    A crash can interrupt that process. Keep a direct tree or a refusal
+    with the available observer logs. Neither path issues a receipt.
     """
     destination.mkdir(parents=True, mode=0o700)
     put(destination / "reason.log", why.encode())
-    if not root.exists():
+    try:
+        if not root.is_symlink() and not root.exists():
+            return
+        records = direct(root, True) / "observations"
+        if records.is_symlink() or records.exists():
+            direct(records, True)
+            paths = [records / "summary.json", records / "parent.json"]
+            for folder in sorted(records.iterdir()):
+                require(not folder.is_symlink(), "indirect observation")
+                if folder.is_dir():
+                    if folder.name == "failures":
+                        paths.extend(sorted(folder.glob("*.log")))
+                    paths.extend([folder / "verified.stdout", folder / "verified.stderr"])
+            for path in paths:
+                if path.is_symlink() or path.exists():
+                    require(path.lstat().st_nlink == 1, "shared observation")
+                    copy(path, destination / path.relative_to(records))
+            if crash:
+                timeout_observations(records, destination)
+        # Only Operator.call knows whether an escape control was deliberately
+        # installed. A crash alone never authorizes removing any link.
+        archive = crash and snapshot(root)
+    except (OSError, ValueError) as exc:
+        if not crash:
+            raise
+        put(destination / "archive-refused.log", f"{type(exc).__name__}: {exc}\n".encode())
         return
-    records = direct(root, True) / "observations"
-    if records.exists():
-        direct(records, True)
-        paths = [
-            records / "summary.json",
-            records / "parent.json",
-            *sorted(records.glob("failures/*.log")),
-            *sorted(records.glob("*/verified.stdout")),
-            *sorted(records.glob("*/verified.stderr")),
-        ]
-        for path in paths:
-            if path.exists():
-                copy(path, destination / path.relative_to(records))
-    if crash:
-        slot = root / "slot"
-        if slot.exists():
-            preserve_links(slot, "policy-escape-symlink", destination)
-        if snapshot(root):
-            pack(root, destination / "observer-crash.tar.zst")
+    if archive:
+        pack(root, destination / "observer-crash.tar.zst")
 
 
 def interrupted(signum, _frame):

@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=7e6d850593c9d6be74e9390d189429c2b3239b7f8287d1daf4f97449a2778868
+reviewedAtNs=1797775246982456087
+status=PASS
+reason=Only proof code changed, closing both original least-upper-bound obligations in the later full-program check.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+AI04-A independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI04.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+The original check p-656bbcc1cab6cbbb4b74ee5c3f388ae1 exited 4. I matched the native log, seedDiagnostics and seedRubric for returns-then-x-y-clause-least and returns-clause-least. The assignment's seed record has SHA-256 7644bbc2b57b3d21ae3b6748125b5113176fc10aa15776ded72b1b2f51c0cb13. The changed file is proofs/Lib.antt alone, with the supplied header and imports intact.
+
+The two new proof bodies select y-bound and x-bound respectively. The author identified both gaps and explicitly left strict verification and wire checks to independent assessment.
+
+The unchanged body selects y when x is smaller and x otherwise. For an arbitrary common upper bound n, the corresponding given inequality is exactly the required result after unfolding. The native report establishes both Maximum and LeastUpperBound with no domain restriction. I checked equality, both orders, zero, 4294967295, malformed bodies and invalid fields against the binary.
+
+The measured check exits in order were 4, 0, 0.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-d595966b4b9282746d8e76fa7797a808. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 58 oracle exchanges including 43 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source ec3f8d1c8d51a38d69de9dac33c86acb2f025cf0a3d2ae6004cfc7cf3ec9e1ac
+Post plan 90da9b5dbb5049b8692df1fce3340da17c08f2f67b312f93bbce49614c38652e
+Native report f14bb62f0ed44560bd232074ed385cb6ded56b05182e99e169f8d7cdfe50af46
+Strict receipt 6f9b4a8d96d6f369a2f56cc8c36613ea673788b5c20b6f8cd3afe32f829785da
+Executed ELF 7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2
+Oracle events 3641afd7139ab2b617fa3ec5010316a0ce8eeddf46c300caa2c150de309bd0af
+Oracle report 4ded0fa2def779d5d0f0dcd6ef0d5690dc32eb02856aa90411bf01037aca7c7b
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

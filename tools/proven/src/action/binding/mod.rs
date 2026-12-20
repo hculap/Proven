@@ -318,12 +318,13 @@ pub fn audit_variant(
         variant,
     )?;
     let predecessors = proof::check(&tree, &instance, &ir, &routes, &source, variant)?;
-    server::check(&source, &ir, &routes, &mut edges, variant)?;
+    let schema = tree.read("openapi.json")?;
     guard(
-        tree.read("openapi.json")? == tree.read("app/src/openapi.json")?,
+        schema == tree.read("app/src/openapi.json")?,
         Kind::Projection,
         "different embedded schema",
     )?;
+    server::check(&source, &ir, &routes, &mut edges, variant, schema)?;
     if let Some((file, _)) = trusted
         .files
         .iter()

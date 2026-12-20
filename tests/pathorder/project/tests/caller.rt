@@ -1,0 +1,36 @@
+#[test]
+fn response() {
+    let args = Args_pair { a: -7, z: 4294967296 };
+    match dispatch(initial(), Command::Call_pair(args)).effect {
+        Effect::Ran_pair(seen, PairResult::Paired(p)) => {
+            assert!(seen.a == -7 && seen.z == 4294967296);
+            assert!(p.a == -7 && p.z == 4294967296);
+        }
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn input_must_match_each_slot() {
+    let mut segments = Vec::new();
+    segments.push("pairs".as_bytes().to_vec());
+    segments.push("7".as_bytes().to_vec());
+    segments.push("11".as_bytes().to_vec());
+    let offered = ProvenInput::Endpoint(Command::Call_pair(Args_pair { a: 7, z: 11 }));
+    let reply = proven_dispatch(proven_initial(), "GET".as_bytes(), segments.as_slice(), offered);
+    assert!(!reply.commit);
+    match reply.effect {
+        ProvenReply::InvalidInput => {}
+        _ => assert!(false),
+    }
+
+    let correct = ProvenInput::Endpoint(Command::Call_pair(Args_pair { a: 11, z: 7 }));
+    let accepted = proven_dispatch(proven_initial(), "GET".as_bytes(), segments.as_slice(), correct);
+    assert!(!accepted.commit);
+    match accepted.effect {
+        ProvenReply::ResultOf(Effect::Ran_pair(_, PairResult::Paired(p))) => {
+            assert!(p.a == 11 && p.z == 7);
+        }
+        _ => assert!(false),
+    }
+}
