@@ -182,8 +182,11 @@ tag workflow the agreed interface is
 with `subject-path` set to the single manifest. Preserve its default
 [subject basename](https://github.com/actions/attest/blob/1e69f48acb82d1966a394da916b4c1698aa569d6/src/subject.ts#L124-L135)
 and default SLSA provenance. Copy `bundle-path` unchanged to the fourth
-asset `<stem>.sigstore.json`. Publish all four assets under
-`sdk-vVERSION-rSEQUENCE`. This directory contains no signing action.
+logical asset `<stem>.sigstore.json`. The [candidate workflow and review](RELEASE.md)
+publish five files under `sdk-vVERSION-rSEQUENCE`. The signed manifest,
+signature bundle and SBOM each travel as one file. The archive travels as
+`.tar.zst.part01` and `.tar.zst.part02`. Rejoin the parts in order and
+authenticate the complete archive as described above.
 Preserve the verified bundle, identities, public roots, workflow evidence
 and independent trust-channel record for review.
 

@@ -1,0 +1,362 @@
+name: Signed SDK candidate and clean observations
+on:
+  push:
+    tags: ['sdk-v*']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: proven-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      anchor: ${{ steps.review.outputs.anchor }}
+      plan: ${{ steps.review.outputs.plan }}
+      upgrade: ${{ steps.review.outputs.upgrade }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check external authorization and refresh the independent trust material
+        id: review
+        env:
+          PROVEN_RELEASE_PLAN: ${{ vars.PROVEN_RELEASE_PLAN }}
+        run: |
+          set -euo pipefail
+          test -n "$PROVEN_RELEASE_PLAN"
+          mkdir -m700 -p out/fresh-home
+          gh version
+          env -i HOME="$PWD/out/fresh-home" PATH=/usr/local/bin:/usr/bin:/bin \
+            GH_NO_UPDATE_NOTIFIER=1 GH_PROMPT_DISABLED=1 GH_TELEMETRY=0 \
+            gh attestation trusted-root > out/trusted_root.jsonl
+          python3 -IB toolchain/release/trust.py "$PWD/out/trusted_root.jsonl" "$PWD/out/anchor"
+          echo "anchor=$(sha256sum < out/anchor/anchor.json |cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "plan=$(jq -er .planSha256 out/anchor/anchor.json)" >> "$GITHUB_OUTPUT"
+          if [[ -f out/anchor/previous.json ]]; then
+            echo upgrade=yes >> "$GITHUB_OUTPUT"
+          else
+            echo upgrade=no >> "$GITHUB_OUTPUT"
+            echo 'First signed candidate. The two-version upgrade gate remains open.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: anchor-${{ github.run_attempt }}
+          path: out/anchor
+          if-no-files-found: error
+
+  build: &builder
+    needs: authorize
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      lane: ${{ steps.assemble.outputs.lane }}
+    steps:
+      - *checkout
+      - &anchor
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: anchor-${{ github.run_attempt }}
+          path: out/anchor
+      - run: toolchain/release/build.sh start
+      - name: Import pinned upstream products with a read-only token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: toolchain/release/build.sh import
+      - name: Build and verify the tag in a fresh disconnected guest
+        id: assemble
+        env:
+          ANCHOR: ${{ needs.authorize.outputs.anchor }}
+        run: toolchain/release/build.sh assemble
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: payload-${{ github.job }}-${{ github.run_attempt }}
+          path: out/transfer
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+      - if: always()
+        run: toolchain/release/build.sh evidence
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compiler-${{ github.job }}-${{ github.run_attempt }}
+          path: out/build/distribution.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  repeat: *builder
+
+  compare:
+    needs: [authorize, build, repeat]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      comparison: ${{ steps.compare.outputs.comparison }}
+      subject: ${{ steps.compare.outputs.subject }}
+      manifest: ${{ steps.compare.outputs.manifest }}
+    steps:
+      - *checkout
+      - *anchor
+      - &primary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: payload-build-${{ github.run_attempt }}
+          path: out/first
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: payload-repeat-${{ github.run_attempt }}
+          path: out/second
+      - name: Recompute both transports, match the seals and retain the independent receipts
+        id: compare
+        env:
+          FIRST: ${{ needs.build.outputs.lane }}
+          SECOND: ${{ needs.repeat.outputs.lane }}
+          ANCHOR: ${{ needs.authorize.outputs.anchor }}
+        run: |
+          python3 -IB toolchain/release/products.py --anchor "$PWD/out/anchor" --anchor-sha256 "$ANCHOR" \
+            --out "$PWD/out/review" compare --build "$PWD/out/first" --build-sha256 "$FIRST" \
+            --repeat "$PWD/out/second" --repeat-sha256 "$SECOND"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: review-${{ github.run_attempt }}
+          path: out/review
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: subject-${{ github.run_attempt }}
+          path: out/review/*.manifest.json
+          if-no-files-found: error
+
+  sign:
+    needs: [authorize, compare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    outputs:
+      bundle: ${{ steps.store.outputs.bundle }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: subject-${{ github.run_attempt }}
+          path: input
+      - name: Admit exactly the externally authorized candidate manifest
+        env:
+          SUBJECT: ${{ needs.compare.outputs.subject }}
+          DIGEST: ${{ needs.compare.outputs.manifest }}
+          PLAN: ${{ needs.authorize.outputs.plan }}
+          PROVEN_RELEASE_PLAN: ${{ vars.PROVEN_RELEASE_PLAN }}
+        run: |
+          set -euo pipefail
+          [[ $(printf '%s' "$PROVEN_RELEASE_PLAN" |sha256sum |cut -d' ' -f1) == "$PLAN" ]]
+          [[ $SUBJECT =~ ^proven-[0-9]+\.[0-9]+\.[0-9]+-r[1-9][0-9]*-x86_64-linux-v3\.manifest\.json$ ]]
+          [[ $(find input -mindepth 1 |wc -l) == 1 && -f input/$SUBJECT && ! -L input/$SUBJECT ]]
+          echo "$DIGEST  input/$SUBJECT" | sha256sum --strict -c
+          jq -e --arg rev "$GITHUB_SHA" --arg ref "$GITHUB_REF" \
+            --argjson run "$GITHUB_RUN_ID" --argjson attempt "$GITHUB_RUN_ATTEMPT" '
+              .format=="proven.release.v1" and .source.revision==$rev and .source.ref==$ref and
+              .source.repository=="hculap/Proven" and .source.run==$run and .source.attempt==$attempt and
+              .source.workflow=="hculap/Proven/.github/workflows/release.yml"
+            ' "input/$SUBJECT"
+          [[ ! -e $SUBJECT && ! -L $SUBJECT ]]
+          mv -- "input/$SUBJECT" "$SUBJECT"
+          echo "$DIGEST  $SUBJECT" | sha256sum --strict -c
+      - name: Attest the one measured manifest with GitHub-hosted SLSA provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ needs.compare.outputs.subject }}
+          push-to-registry: false
+          create-storage-record: false
+      - name: Preserve the detached public bundle without rewriting its envelope
+        id: store
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          [[ -f $BUNDLE && ! -L $BUNDLE && -s $BUNDLE ]]
+          cp -- "$BUNDLE" sigstore.json
+          echo "bundle=$(sha256sum < sigstore.json |cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bundle-${{ github.run_attempt }}
+          path: sigstore.json
+          if-no-files-found: error
+
+  authenticate:
+    needs: [authorize, compare, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      verified: ${{ steps.verify.outputs.verified }}
+    steps:
+      - *checkout
+      - *anchor
+      - *primary
+      - &review
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: review-${{ github.run_attempt }}
+          path: out/review
+      - &bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bundle-${{ github.run_attempt }}
+          path: out/bundle
+      - name: Require offline signature, subject, installation and compatibility checks before publication
+        id: verify
+        env:
+          ANCHOR: ${{ needs.authorize.outputs.anchor }}
+          COMPARISON: ${{ needs.compare.outputs.comparison }}
+          BUNDLE: ${{ needs.sign.outputs.bundle }}
+        run: |
+          gh version
+          python3 -IB toolchain/release/products.py --anchor "$PWD/out/anchor" --anchor-sha256 "$ANCHOR" \
+            --out "$PWD/out/downloads" authenticate --review "$PWD/out/review" --comparison "$COMPARISON" \
+            --payload "$PWD/out/first/payload" --bundle "$PWD/out/bundle/sigstore.json" --bundle-sha256 "$BUNDLE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signature-check-${{ github.run_attempt }}
+          path: out/verified-release
+          if-no-files-found: error
+
+  publish:
+    needs: [authorize, compare, authenticate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - *checkout
+      - *primary
+      - *bundle
+      - &verified
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: signature-check-${{ github.run_attempt }}
+          path: out/verified-release
+      - name: Assemble exactly the five candidate files
+        run: |
+          set -euo pipefail
+          mv out/first/payload out/payload
+          [[ $GITHUB_REF_NAME =~ ^sdk-v([0-9]+\.[0-9]+\.[0-9]+)-r([1-9][0-9]*)$ ]]
+          stem=proven-${BASH_REMATCH[1]}-r${BASH_REMATCH[2]}-x86_64-linux-v3
+          cp out/bundle/sigstore.json "out/payload/$stem.sigstore.json"
+      - name: Check the release draft and publish the verified candidate
+        env:
+          PLAN: ${{ needs.authorize.outputs.plan }}
+          PROVEN_RELEASE_PLAN: ${{ vars.PROVEN_RELEASE_PLAN }}
+          ANCHOR: ${{ needs.authorize.outputs.anchor }}
+          COMPARISON: ${{ needs.compare.outputs.comparison }}
+          VERIFIED: ${{ needs.authenticate.outputs.verified }}
+          GH_TOKEN: ${{ github.token }}
+        run: toolchain/release/publish.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: publication-${{ github.run_attempt }}
+          path: out/publication
+          if-no-files-found: error
+
+  installed: &exercise
+    needs: [authorize, compare, authenticate, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    outputs:
+      application: ${{ steps.run.outputs.application }}
+    steps:
+      - *checkout
+      - *anchor
+      - *review
+      - *verified
+      - run: toolchain/swap.sh
+      - &capture
+        name: Record actual public transfer, installation and the isolated command history
+        id: run
+        env:
+          ANCHOR: ${{ needs.authorize.outputs.anchor }}
+          COMPARISON: ${{ needs.compare.outputs.comparison }}
+          VERIFIED: ${{ needs.authenticate.outputs.verified }}
+        run: python3 -IB toolchain/release/observe.py
+      - if: always() && steps.run.outputs.application != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: application-${{ github.job }}-${{ github.run_attempt }}
+          path: out/rehearsal/evidence/exercise/result/capture/application
+          if-no-files-found: error
+      - &preserve
+        if: always()
+        run: toolchain/release/capture.sh
+      - &archive
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: observation-${{ github.job }}-${{ github.run_attempt }}
+          path: out/rehearsal/${{ github.job }}.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  second: *exercise
+
+  timing:
+    needs: [authorize, compare, authenticate, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps: &observe
+      - *checkout
+      - *anchor
+      - *review
+      - *verified
+      - run: toolchain/swap.sh
+      - *capture
+      - *preserve
+      - *archive
+
+  update:
+    needs: [authorize, compare, authenticate, publish]
+    if: needs.authorize.outputs.upgrade == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps: *observe
+
+  standalone:
+    needs: installed
+    if: always() && needs.installed.outputs.application != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: application-installed-${{ github.run_attempt }}
+          path: out/capture
+      - env:
+          APPLICATION: ${{ needs.installed.outputs.application }}
+        run: python3 -IB toolchain/release/observe.py
+      - *preserve
+      - *archive
+
+  replay:
+    needs: second
+    if: always() && needs.second.outputs.application != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - *checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: application-second-${{ github.run_attempt }}
+          path: out/capture
+      - env:
+          APPLICATION: ${{ needs.second.outputs.application }}
+        run: python3 -IB toolchain/release/observe.py
+      - *preserve
+      - *archive
