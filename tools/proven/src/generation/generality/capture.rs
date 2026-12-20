@@ -97,8 +97,8 @@ fn proven_source_number(value: Field, word: &[u8]) -> bool
     );
 }
 
-// Minus zero has a single typed representation. The lexical profile
-// accepts both spellings for a signed zero and only "0" for unsigned.
+// The signed decoder admits a minus only on a strictly negative value.
+// Keep this check at the typed boundary too, including for a supplied zero.
 fn signed(parts: &mut Parts, bits: u8) {
     writeln!(
         parts.spec,
@@ -109,7 +109,7 @@ g7-signed-{bits} n (d ∷ ds) =
   let m = g7-magnitude n in
   let scale = g7-scale-{bits} m in
   g7-cond (g7-eq d 45)
-    (g7-not (g7-below (g7-pos 0) n) && g7-decimal m scale ds)
+    (g7-below n (g7-pos 0) && g7-decimal m scale ds)
     (g7-not (g7-below n (g7-pos 0)) && g7-decimal m scale (d ∷ ds))"#
     )
     .unwrap();
@@ -124,7 +124,7 @@ fn proven_signed_{bits}(n: i{bits}, word: &[u8]) -> bool
     let m = n.unsigned_abs();
     let scale = proven_scale_{bits}(m);
     if *first == 45 {{
-        !n.is_positive() & proven_decimal_{bits}(m, scale, rest)
+        n.is_negative() & proven_decimal_{bits}(m, scale, rest)
     }} else {{
         !n.is_negative() & proven_decimal_{bits}(m, scale, word)
     }}
