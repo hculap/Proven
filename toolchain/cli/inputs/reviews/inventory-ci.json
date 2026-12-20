@@ -1,0 +1,18 @@
+{
+  "project": "inventory",
+  "profile": "base",
+  "baseline": "examples/inventory",
+  "publication": "inventory",
+  "reference": "tests/contract/reference/base.openapi.json",
+  "writable": [
+    "bodies/get_inventory.rt",
+    "bodies/reserve.rt",
+    "proofs/Lib.antt"
+  ],
+  "required": [],
+  "b15": true,
+  "operator": "operator/wire.py",
+  "tests": "checks/inventory-ci.json",
+  "mutations": "mutations/inventory.json",
+  "claims": "claims/inventory.json"
+}

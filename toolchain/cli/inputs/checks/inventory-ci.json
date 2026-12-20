@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "id": "T01",
+      "kind": "outside",
+      "key": 1
+    },
+    {
+      "id": "T02",
+      "kind": "outside",
+      "key": 2
+    },
+    {
+      "id": "T03",
+      "kind": "unit",
+      "key": 3
+    },
+    {
+      "id": "T04",
+      "kind": "wire",
+      "key": 4
+    },
+    {
+      "id": "T05",
+      "kind": "wire",
+      "key": 5
+    },
+    {
+      "id": "T06",
+      "kind": "wire",
+      "key": 6
+    },
+    {
+      "id": "T07",
+      "kind": "wire",
+      "key": 7
+    },
+    {
+      "id": "T08",
+      "kind": "wire",
+      "key": 8
+    },
+    {
+      "id": "T09",
+      "kind": "wire",
+      "key": 9
+    },
+    {
+      "id": "T10",
+      "kind": "mutation",
+      "key": 10
+    },
+    {
+      "id": "T11",
+      "kind": "outside",
+      "key": 11
+    },
+    {
+      "id": "T12",
+      "kind": "outside",
+      "key": 12
+    }
+  ]
+}

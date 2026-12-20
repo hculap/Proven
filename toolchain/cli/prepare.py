@@ -267,11 +267,17 @@ def checker(source, lock, compiler):
 
 def selection(files, project):
     """The authenticated git inventory is the only file discovery input."""
-    baseline = f"examples/{project}"
     rules = f"reviews/{project}.json"
     require(INPUTS + rules in files, "untracked project review")
+    require(sha(REPO / (INPUTS + rules)) == files[INPUTS + rules], "changed controller review")
     rule = read(REPO / (INPUTS + rules))
-    require(rule["baseline"] == baseline, "different application baseline")
+    app = project.removesuffix("-ci") if rule["b15"] else project
+    baseline = f"examples/{app}"
+    require(
+        rule["baseline"] == baseline
+        and (not rule["b15"] or project == rule["project"] + "-ci"),
+        "different application baseline or acceptance role",
+    )
     roots = (*TREES, baseline + "/", INPUTS)
     for name in rule.get("parents", []):
         if relative(name).startswith("examples/"):
@@ -342,8 +348,10 @@ def assemble(area, project, tracked, checked):
     }
 
 
-def prepare(project):
+def prepare(project, *, slot=None):
     require(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", project), "expected one example name")
+    if slot is not None:
+        require(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", slot), "expected one operator slot")
     require(
         Path.cwd() == WORK
         and os.geteuid() != 0
@@ -362,7 +370,7 @@ def prepare(project):
     base = WORK / "cli"
     base.mkdir(mode=0o700, exist_ok=True)
     m = direct(base, True).stat()
-    area = base / project
+    area = base / (slot or project)
     require(
         m.st_uid == os.geteuid()
         and m.st_mode & 0o077 == 0
