@@ -6,6 +6,11 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50560254864-1](https://github.com/hculap/Proven/actions/runs/50560254864) at `38bebf5d99138d268c8bf8b1ba15b45763538c72`. No release gate has a complete verdict.
 
+### 20 December 2026, 01:20 UTC
+
+* The previous independently replayed M3 baseline remains at `38bebf5`. Later G7 changes to dispatch require a fresh linked check. Developer checks passed for the two unrelated extensions and for the independent history reader. See the [ledger](REQUIREMENTS-MATRIX.md) for two wire failures and corrections at `96f3351`. Recheck [base](https://github.com/hculap/Proven/actions/runs/50563656222), [samples](https://github.com/hculap/Proven/actions/runs/50563656115) and [dev diagnostics](https://github.com/hculap/Proven/actions/runs/50563089658). Preserve every failure log.
+* M4 in progress. Rust proof driver, review registry, locks, diagnostics and CLI dispatch under construction. Finish test, mutation and assessment delivery, compile with the report module, then exercise in the isolated guest with pin checks. G7 hosted history, B15, T13, T14, release package and G8–G9 pending. No timed trial or paid model call has started.
+
 ### 20 December 2026, 00:52 UTC
 
 * M3 passed. The [ledger](REQUIREMENTS-MATRIX.md) records the verified production, counter and pressure ELFs and tests. The Rust action reader reproduced all three receipts. The counter result covers the wire portion of T08. M-BIND and M-GUARD remain acceptance requirements.
