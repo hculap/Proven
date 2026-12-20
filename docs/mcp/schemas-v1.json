@@ -1,0 +1,799 @@
+{
+  "error": {
+    "$id": "urn:proven:mcp:v1:error",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "if": {
+      "properties": {
+        "code": {
+          "const": -32022
+        }
+      }
+    },
+    "properties": {
+      "code": {
+        "enum": [
+          -32700,
+          -32600,
+          -32601,
+          -32602,
+          -32603,
+          -32022
+        ]
+      },
+      "data": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "ParseError",
+              "InvalidRequest",
+              "MethodNotFound",
+              "InvalidParams",
+              "InternalError",
+              "UnsupportedProtocolVersion"
+            ]
+          },
+          "requested": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1
+          },
+          "supported": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "code",
+      "message",
+      "data"
+    ],
+    "then": {
+      "properties": {
+        "data": {
+          "required": [
+            "requested",
+            "supported"
+          ]
+        }
+      }
+    },
+    "type": "object"
+  },
+  "inputs": {
+    "proven_check": {
+      "$id": "urn:proven:mcp:v1:proven_check:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "only": {
+          "description": "Verifier function prefix for diagnostics only.",
+          "maxLength": 131071,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "type": "string"
+        },
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    "proven_contracts": {
+      "$id": "urn:proven:mcp:v1:proven_contracts:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "operationId": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "type": "string"
+        },
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    "proven_describe": {
+      "$id": "urn:proven:mcp:v1:proven_describe:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "proven_explain": {
+      "$id": "urn:proven:mcp:v1:proven_explain:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "description": "Zero-based index in the recorded diagnostic list.",
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "runId": {
+          "description": "Controller-issued ID for a retained run of this project. A stale or foreign run grants no authority.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot",
+        "runId",
+        "index"
+      ],
+      "type": "object"
+    },
+    "proven_goals": {
+      "$id": "urn:proven:mcp:v1:proven_goals:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "runId": {
+          "description": "Controller-issued ID for a retained run of this project. A stale or foreign run grants no authority.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot",
+        "runId"
+      ],
+      "type": "object"
+    },
+    "proven_mutate": {
+      "$id": "urn:proven:mcp:v1:proven_mutate:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "runId": {
+          "description": "Controller-issued ID for a retained run of this project. A stale or foreign run grants no authority.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot",
+        "runId"
+      ],
+      "type": "object"
+    },
+    "proven_prove": {
+      "$id": "urn:proven:mcp:v1:proven_prove:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot"
+      ],
+      "type": "object"
+    },
+    "proven_report": {
+      "$id": "urn:proven:mcp:v1:proven_report:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "runId": {
+          "description": "Controller-issued ID for a retained run of this project. A stale or foreign run grants no authority.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot",
+        "runId"
+      ],
+      "type": "object"
+    },
+    "proven_test": {
+      "$id": "urn:proven:mcp:v1:proven_test:input",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "projectId": {
+          "description": "Project ID returned by proven_describe.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "runId": {
+          "description": "Controller-issued ID for a retained run of this project. A stale or foreign run grants no authority.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "snapshot": {
+          "description": "Exact SHA-256 returned by proven_describe for this revision.",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "suite": {
+          "description": "One suite ID from the trusted project. Omit to request full testing.",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        "timeoutMs": {
+          "description": "Shorten the host deadline in milliseconds.",
+          "maximum": 3600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "projectId",
+        "snapshot",
+        "runId"
+      ],
+      "type": "object"
+    }
+  },
+  "result": {
+    "$defs": {
+      "span": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "endColumn": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "endLine": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "line": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "endColumn",
+          "endLine",
+          "line",
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    "$id": "urn:proven:mcp:v1:result",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "address": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "artifacts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "command": {
+        "type": "string"
+      },
+      "complete": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "contracts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "assumptions": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "dependencies": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "formula": {
+              "type": "string"
+            },
+            "operationId": {
+              "type": "string"
+            },
+            "propertyId": {
+              "type": "string"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "signature": {
+              "type": "string"
+            },
+            "sourceSpan": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/span"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "assumptions",
+            "dependencies",
+            "formula",
+            "operationId",
+            "propertyId",
+            "sha256",
+            "signature",
+            "sourceSpan"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "data": {
+        "description": "Supplementary data only. Use the typed fields above for status, identity, diagnostics and evidence.",
+        "type": "object"
+      },
+      "decision": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "capabilities": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "operations": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "paths": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "writable": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "capabilities",
+              "operations",
+              "paths",
+              "writable"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "diagnostics": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "exit": {
+              "enum": [
+                0,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "type": "integer"
+            },
+            "expectedClause": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "facts": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "generatedSpan": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/span"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "goal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "logRef": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "operationId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "permittedEdits": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "phase": {
+              "type": "string"
+            },
+            "propertyId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "protectedDependencies": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "severity": {
+              "type": "string"
+            },
+            "sourceSpan": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/span"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "suggestedAction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "exit",
+            "expectedClause",
+            "facts",
+            "generatedSpan",
+            "goal",
+            "logRef",
+            "message",
+            "operationId",
+            "permittedEdits",
+            "phase",
+            "propertyId",
+            "protectedDependencies",
+            "severity",
+            "sourceSpan",
+            "suggestedAction"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "elapsedMs": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "elf": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "exit": {
+        "enum": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer"
+      },
+      "freshness": {
+        "enum": [
+          "CURRENT",
+          "INCOMPLETE",
+          "STALE",
+          "UNKNOWN"
+        ]
+      },
+      "invocationId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "limitations": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "port": {
+        "maximum": 65535,
+        "minimum": 1,
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "projectId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "proof": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "result": {
+        "type": "string"
+      },
+      "runId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "schemaVersion": {
+        "const": 1
+      },
+      "sha256": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "snapshot": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "address",
+      "artifacts",
+      "command",
+      "complete",
+      "contracts",
+      "data",
+      "decision",
+      "description",
+      "diagnostics",
+      "elapsedMs",
+      "elf",
+      "exit",
+      "freshness",
+      "invocationId",
+      "limitations",
+      "port",
+      "projectId",
+      "proof",
+      "result",
+      "runId",
+      "schemaVersion",
+      "sha256",
+      "snapshot"
+    ],
+    "type": "object"
+  },
+  "schemaVersion": 1
+}

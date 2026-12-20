@@ -5,4 +5,5 @@ pub mod diagnostic;
 pub mod engine;
 pub mod generation;
 pub mod integrity;
+pub mod interface;
 pub mod manifest;

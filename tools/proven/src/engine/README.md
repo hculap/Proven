@@ -135,3 +135,70 @@ out/input/rust/dev cargo test --offline --locked --lib engine::upstream \
   -- --ignored --nocapture --test-threads=2
 out/input/rust/dev cargo clippy --offline --locked --lib --tests -- -D warnings
 ```
+
+## Development diagnostics
+
+Only `proven check` and its authorized MCP equivalent should call
+`engine::develop(&build, only)`. Use the same reviewed inputs, a newly
+generated workspace and a fresh home and evidence path. A prefix is one
+literal compiler function-name prefix. In the pinned Rattle revision,
+module names precede function names with a hyphen and the compiler drops
+the local crate name. Pass `Some("stock-reserve")` for that prefix.
+`engine::valid_prefix` rejects paths, options, aliases, whitespace and shell
+syntax. A rejected argument produces `DevKind::InvalidPrefix` before an
+attempt or workspace access.
+
+After authenticating the program graph and dedicated library build, the
+driver invokes `bazel run //app:NAME.dev` with the locked flags, adding
+`-- --only PREFIX` when requested. The reviewed Rattle rule generates
+its own script that invokes a theorem trial. In addition to the SDK's
+usual guest tools it uses bash, mkdir, flock, cmp, rm, cat and nproc.
+This is the upstream compiler's trial interface. Never use development
+output as a release proof, mutation kill, program or test target.
+No app runs and no app verdict or ELF is published.
+
+| Result | Meaning |
+|---|---|
+| `Passed` (0) | The observed trial completed in the requested scope. This contributes no strict proof claim. |
+| `Usage` (2) | Invalid or unmatched prefix or recognized source syntax failure. Preserve the phase. |
+| `Open` (4) | Located, identified open obligation or rejected proof term. A failed proof does not by itself refute a property. A rejected proof record cannot establish a semantic mutation kill. |
+| `Error` (6) | Infrastructure failure, unknown diagnostic or incomplete attribution. A preflight, graph, upstream or evidence error can instead return `BuildError` with its own stage and raw log. |
+
+The outer controller maps observed error details to Appendix C. Use the
+sealed bindings and source maps for operation, property, expected clause,
+author location and protected dependencies. Preserve each diagnostic's
+`details` as observed data, its verified generated location and every
+member of `goals`. The renderer may emit several goals for a function
+in one error block. Attribute only the identifiers actually reported.
+Keep unknown fields null. An ambiguous required mapping needs an error,
+and a confirmed witness requires separate independent evidence. Filter
+untrusted text at the presentation boundary. Supply reviewed next steps,
+never instructions copied from a raw tool message.
+
+Keep `development.json` or `development.error.json`, the recorded input
+map, graph and upstream receipt, and all `dev/INDEX/` directories. Each
+attempt records a new invocation ID, exact command, stdout, stderr in
+`launch.log`, measured exit, samples, metrics, Bazel events, spawns and
+`attempt.json`. The per-attempt `reported`, `emitted` and `truncated`
+refer to renderer **errors**, separately from the number of goals.
+The driver keeps the primary diagnostic list even on truncation.
+For a truncated list of distinct function failures it runs filtered
+checks inside the same private development workspace. Candidate function
+names come from the sealed source. Only an observed exact function
+match extends the list. An unavailable or ambiguous recovery keeps
+the diagnostic set incomplete and returns 6. Keep the attempt logs even
+for repeated or unrelated findings. The controller must also combine
+independent policy, freshness and manifest failures in the PRD order.
+
+The host-only `engine::tests::authorized_development` test uses the same
+operator request as `authorized_guest`. Omit `tests`, provide the expected
+numeric `expected` exit code and optionally `only`. See the separate
+[calibration probe](../../../../toolchain/devtest/README.md). Local parser
+controls include archived renderer replays when the named inputs are
+available.
+
+```bash
+out/input/rust/dev cargo test --offline --locked --lib engine::dev::
+out/input/rust/dev cargo test --offline --locked --lib \
+  engine::dev::tests::archived_compiler_messages -- --ignored --exact --nocapture
+```

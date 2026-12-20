@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M2 verified, M3 in progress
+## 20 December 2026 · M0–M3 verified on the base, M4 and expanded scope in progress
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** The most recent independently replayed proof-to-program milestone is the small generated dispatcher [gh-50558184756-1](https://github.com/hculap/Proven/actions/runs/50558184756) at `073e6f61330a09fd63cc2acfc32b583adc966c8b`. Its verdict, launch and two rejected controls are recorded in the ledger. No release gate has a complete verdict.
+**Native transport selected.** Most recent independently replayed HTTP milestone [gh-50560254864-1](https://github.com/hculap/Proven/actions/runs/50560254864) at `38bebf5d99138d268c8bf8b1ba15b45763538c72`. No release gate has a complete verdict.
+
+### 20 December 2026, 00:52 UTC
+
+* M3 passed. The [ledger](REQUIREMENTS-MATRIX.md) records the verified production, counter and pressure ELFs and tests. The Rust action reader reproduced all three receipts. The counter result covers the wire portion of T08. M-BIND and M-GUARD remain acceptance requirements.
+* [Development calibration](https://github.com/hculap/Proven/actions/runs/50560709832) at `98b24cd` is active. Inspect classifications and calibrate against actual raw logs. Assemble the common Rust CLI and MCP controller, external baseline, reports and refusal suites. Keep previous runs separate from acceptance on new inputs.
+* G7 integration changes the program and requires a fresh proof and wire run. The updated dispatcher and selectors, general-v1 typed argument handling, Hello and Echo examples are in progress. No extension, Voting or benchmark trial has started. Before each, lock the required reviewed materials, policy, environment and budgets.
 
 ### 20 December 2026, 00:38 UTC
 
