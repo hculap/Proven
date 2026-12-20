@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 04:59 UTC
+
+Standalone 50571741984 failed to capture three reviewed subprocess trees under accelerated strace. Original traces and rejection results preserved. The replacement observer at 073e25d requests every execve and execveat without acceleration for reviewed threaded trials. [Standalone](https://github.com/hculap/Proven/actions/runs/50582746382), [independent B15](https://github.com/hculap/Proven/actions/runs/50582746375) and earlier B15 50572647995 running. Last complete native HTTP milestone at 96f3351.
+
+* GitHub lost one 0.1.0 runner on 50576479496, blocking that prerelease. The replacement 0.1.1 at bd940b5 passed signed publication, update and signed calibration 50582044788. Require both clean installed runs, timing, manual review of actual launches, then independent hosted qualification.
+* [Study custody](reviews/r2-study-controller.md) at 6a3ce13. Exercise the exact original snapshots on 50583168316 and 50583196107. No participants yet. Freeze separate cohorts only after isolation checks. Retain attempts, post-submission reviews and linked replays. Use the independent release checker with fresh evidence.
+* Project identity for the T13 overlay now matches the parent (fd7af85). The base and extension retain separate scope IDs, references and claim sets. Freeze T13 only against a verified subject. Require external decisions before start.
+
 ### 20 December 2026, 04:38 UTC
 
 [Signed SDK update](https://github.com/hculap/Proven/actions/runs/50580357147) at bd940b5 matched both builds. First signed installation observations [50576479496](https://github.com/hculap/Proven/actions/runs/50576479496) still require independent purpose decisions and qualification. B15 50572647995, standalone 50571741984, preflight 50579051114 running. No trial started. Base M3 at 96f3351 remains the most recent complete native HTTP milestone.
