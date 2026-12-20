@@ -125,10 +125,8 @@ pub fn isolated() -> bool {
         })
 }
 
-fn host_plan(
-    app: &Path,
-    exe: &Path,
-) -> Checks<(Plan, String, Option<PathBuf>, Option<(PathBuf, String)>)> {
+type HostPlan = (Plan, String, Option<PathBuf>, Option<(PathBuf, String)>);
+fn host_plan(app: &Path, exe: &Path) -> Checks<HostPlan> {
     let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
     let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
     let sdk = if let Some(lock) = option_env!("PROVEN_SDK_DIGEST") {

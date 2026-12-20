@@ -47,7 +47,7 @@ PY
   inventory)
     python3 -IB "$repo/toolchain/m1/verify.py"
     ;;
-  m3|samples|history|cli)
+  m3|samples|history|cli|sensitivity)
     sha256sum --strict -c evidence/inspect.sha256
     python3 -IB "$repo/toolchain/$1/probe.py"
     sha256sum --strict -c evidence/inspect.sha256

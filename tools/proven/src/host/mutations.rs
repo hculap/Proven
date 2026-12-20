@@ -1,7 +1,7 @@
 //! Isolated sensitivity trials. Only a pinned failing theorem with its
 //! precise goal and independently supplied witness can earn a semantic kill.
 use super::*;
-use build::{Activity, Checked, Driver, Output};
+use build::{Activity, Checked, Driver};
 use store::ResultRow;
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -254,9 +254,7 @@ fn edited(
             },
             expected: &expected,
         };
-        let Output::Complete(result) = driver.drive(run, rel, source, job)? else {
-            return Err(tool("Mutation returned no full build"));
-        };
+        let result = driver.drive(run, rel, source, job)?.full()?;
         match result {
             engine::Run::Built { .. } => reason = "The edited program passed verification.".into(),
             engine::Run::Rejected { rejection, .. } => {
@@ -336,11 +334,10 @@ fn trial(driver: &Driver<'_>, run: &mut Run, checked: &Checked, case: &Case) -> 
         return edited(driver, run, case, edit, &rel, &source);
     }
     let mut links = vec![grant];
-    let detail;
-    let reason;
-    if case.kind == Kind::Unchanged {
-        let Output::Complete(engine::Run::Built { program, .. }) =
-            driver.drive(run, &rel, &source, Activity::Program)?
+    let (detail, reason) = if case.kind == Kind::Unchanged {
+        let engine::Run::Built { program, .. } = driver
+            .drive(run, &rel, &source, Activity::Program)?
+            .full()?
         else {
             return Err(tool("Unchanged control did not build"));
         };
@@ -360,9 +357,10 @@ fn trial(driver: &Driver<'_>, run: &mut Run, checked: &Checked, case: &Case) -> 
         )?;
         links.push(driver.attest(run, &approved, "unchanged-control", &inputs)?);
         links.push(format!("{rel}/link/engine.json"));
-        detail =
-            json!({"kind":case.kind,"status":"PASSED","controlSha256":program.archived_sha256});
-        reason = "A separately built unchanged copy passed with the same executable identity.";
+        (
+            json!({"kind":case.kind,"status":"PASSED","controlSha256":program.archived_sha256}),
+            "A separately built unchanged copy passed with the same executable identity.",
+        )
     } else {
         let result = driver.drive(run, &rel, &source, Activity::DeadlineControl);
         let Err(observed) = result else {
@@ -382,10 +380,11 @@ fn trial(driver: &Driver<'_>, run: &mut Run, checked: &Checked, case: &Case) -> 
             "The interrupted build produced a deliverable",
         )?;
         links.push(path);
-        detail =
-            json!({"kind":case.kind,"status":"ERROR","deadlineSeconds":8,"observation":observed});
-        reason = "An intentionally interrupted isolated build produced an infrastructure error and no publication.";
-    }
+        (
+            json!({"kind":case.kind,"status":"ERROR","deadlineSeconds":8,"observation":observed}),
+            "An intentionally interrupted isolated build produced an infrastructure error and no publication.",
+        )
+    };
     run.row(&case.id, true, true, links, reason.into(), detail)
 }
 

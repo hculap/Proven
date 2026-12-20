@@ -2,7 +2,7 @@
 //! The installed SDK uses the Rust probe client. Protected CI profiles
 //! additionally launch the independently maintained acceptance suites.
 use super::*;
-use build::{Activity, Checked, Driver, Output};
+use build::{Activity, Checked, Driver};
 use std::process::Stdio;
 use store::{Proof, ResultRow};
 
@@ -74,11 +74,13 @@ fn unchanged(
 ) -> Checks<ResultRow> {
     let rel = "tests/unit";
     let generated = run.directory.join("generated");
-    let Output::Complete(engine::Run::Built {
+    let engine::Run::Built {
         program,
         tests: Some(actual),
         ..
-    }) = driver.drive(run, rel, &generated, Activity::Tests)?
+    } = driver
+        .drive(run, rel, &generated, Activity::Tests)?
+        .full()?
     else {
         return Err(tool(
             "Executable tests did not return a program and observed suites",
@@ -159,8 +161,8 @@ fn variant(driver: &Driver<'_>, run: &mut Run, mode: Variant) -> Checks<Value> {
     let files = snapshot(&dest, &[])?;
     let binding = ctx.verify_binding(&dest, &files, mode)?;
     json(&run.directory, &format!("{rel}/binding.json"), &binding)?;
-    let Output::Complete(engine::Run::Built { program, .. }) =
-        driver.drive(run, rel, &dest, Activity::Program)?
+    let engine::Run::Built { program, .. } =
+        driver.drive(run, rel, &dest, Activity::Program)?.full()?
     else {
         return Err(tool("An instrumented build did not return a program"));
     };

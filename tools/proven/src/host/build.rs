@@ -324,8 +324,17 @@ pub enum Activity<'a> {
     },
 }
 pub enum Output {
-    Complete(engine::Run),
+    Complete(Box<engine::Run>),
     Development(engine::Development),
+}
+
+impl Output {
+    pub fn full(self) -> Checks<engine::Run> {
+        match self {
+            Self::Complete(run) => Ok(*run),
+            Self::Development(_) => Err(tool("The verifier returned no full program result")),
+        }
+    }
 }
 
 pub struct Driver<'a> {
@@ -441,7 +450,9 @@ impl Driver<'_> {
                     },
                     _ => engine::Request::Program,
                 };
-                engine::compile_controlled(&build, task, &poll).map(Output::Complete)
+                engine::compile_controlled(&build, task, &poll)
+                    .map(Box::new)
+                    .map(Output::Complete)
             }
         };
         let rechecked = run.remeasure(ctx)?;
@@ -830,8 +841,9 @@ impl Driver<'_> {
     pub fn prove(&self, run: &mut Run) -> Checks<Checked> {
         let start = Instant::now();
         let source = run.directory.join("generated");
-        let Output::Complete(engine::Run::Built { program, .. }) =
-            self.drive(run, "build", &source, Activity::Program)?
+        let engine::Run::Built { program, .. } = self
+            .drive(run, "build", &source, Activity::Program)?
+            .full()?
         else {
             return Err(tool("No production program returned"));
         };
