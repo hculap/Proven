@@ -631,6 +631,14 @@ history s t (pair ∷ xs) valid chain = history pair.1.after t xs (preserves s p
                 self.bindings.insert(op.operation_id.clone(),json!({"operationId":op.operation_id,"binding":b,"symbol":op.symbol,"access":op.access,"claims":op.claims}));
             }
         }
+        // The server appends generated certificates to this module after
+        // finish(). Map only the exact application bytes that we import.
+        let proof = text(self.app.root, "proofs/Lib.antt")?;
+        self.mappings.push(json!({
+            "source": Span::from_bytes("proofs/Lib.antt", &proof, 0..proof.len()),
+            "generated": Span::from_bytes("app/proofs/Lib.antt", &proof, 0..proof.len()),
+            "sha256": digest(proof.as_bytes()),
+        }));
         tree.save("ir.json", self.app.ir())?;
         tree.save(
             "sources.json",
@@ -642,10 +650,7 @@ history s t (pair ∷ xs) valid chain = history pair.1.after t xs (preserves s p
         tree.put("app/src/openapi.json", schema)?;
         tree.put("app/src/main.rt", self.rt)?;
         tree.put("app/specs/Lib.antt", self.spec)?;
-        tree.put(
-            "app/proofs/Lib.antt",
-            text(self.app.root, "proofs/Lib.antt")?,
-        )?;
+        tree.put("app/proofs/Lib.antt", proof)?;
         let name = &self.app.catalogue.crate_name;
         let extra = if linked { ", \"//runtime\"" } else { "" };
         tree.put("app/BUILD.bazel",format!("load(\"@rattle//bazel:rules.bzl\", \"rattle_binary\", \"rattle_test\")\n\nrattle_binary(\n    name = \"{name}\",\n    deps = [\"@rattle//library/std\"{extra}],\n)\n\nrattle_test(name = \"{name}_test\", crate = \":{name}\", size = \"small\")\n"))?;

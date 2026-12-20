@@ -6,19 +6,35 @@ use engine::DevKind;
 use proven::diagnostic::Span;
 
 fn map_source(generated: &Span, rows: &[Value]) -> Option<Span> {
+    let start = (generated.line, generated.column);
+    let end = (generated.end_line, generated.end_column);
+    if end < start {
+        return None;
+    }
     for row in rows {
         let g: Span = serde_json::from_value(row.get("generated")?.clone()).ok()?;
-        if g.path != generated.path || generated.line < g.line || generated.line >= g.end_line {
+        let range = (g.line, g.column)..(g.end_line, g.end_column);
+        if g.path != generated.path || !range.contains(&start) {
             continue;
         }
         let mut s: Span = serde_json::from_value(row.get("source")?.clone()).ok()?;
         if s.end_line.checked_sub(s.line)? != g.end_line.checked_sub(g.line)? {
             return Some(s);
         }
-        s.end_line = s.line + generated.end_line.min(g.end_line) - g.line;
-        s.line += generated.line - g.line;
-        s.column = generated.column;
-        s.end_column = generated.end_column;
+        // Compiler goals may cover a whole line. Clip them to the imported
+        // range even if the last line has no trailing newline.
+        let project = |(line, column)| {
+            let offset = line - g.line;
+            let column = if offset == 0 {
+                s.column + (column - g.column)
+            } else {
+                column
+            };
+            (s.line + offset, column)
+        };
+        let from = project(start);
+        (s.end_line, s.end_column) = project(end.min(range.end));
+        (s.line, s.column) = from;
         return Some(s);
     }
     None
@@ -215,6 +231,61 @@ pub fn project(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn application_proof_excludes_generated_certificates() {
+        let root = Path::new("../../examples/hello");
+        let source = fs::read_to_string(root.join("proofs/Lib.antt")).unwrap();
+        let project = Project::load(root, root).unwrap();
+        let server = project.server(Variant::Production).unwrap();
+        let generated = &server.files[Path::new("app/proofs/Lib.antt")];
+        assert!(generated.starts_with(source.as_bytes()) && generated.len() > source.len());
+        let map: Value = serde_json::from_slice(&server.files[Path::new("sources.json")]).unwrap();
+        let rows = map["assembly"].as_array().unwrap();
+        let imports = rows
+            .iter()
+            .filter(|row| row["source"]["path"] == "proofs/Lib.antt")
+            .collect::<Vec<_>>();
+        assert_eq!(imports.len(), 1);
+        assert_eq!(imports[0]["sha256"], digest(source.as_bytes()));
+        let mut point = Span::from_bytes(
+            "app/proofs/Lib.antt",
+            &source,
+            source.rfind("known =").unwrap()..source.len(),
+        );
+        let mut expected = point.clone();
+        expected.path = "proofs/Lib.antt".into();
+        assert_eq!(map_source(&point, rows), Some(expected));
+        point.line = source.lines().count() + 1;
+        point.end_line = point.line + 1;
+        point.column = 1;
+        assert_eq!(map_source(&point, rows), None);
+    }
+
+    #[test]
+    fn unterminated_proof_line_maps_through_its_final_character() {
+        let input = "pub example : α\nexample = ?";
+        let name = "app/proofs/Lib.antt";
+        let source = Span::from_bytes("proofs/Lib.antt", input, 0..input.len());
+        let span = Span::from_bytes(name, input, 0..input.len());
+        let rows = [json!({"generated":span, "source":source})];
+        let mut point = Span::from_bytes(name, input, input.find('?').unwrap()..input.len());
+        point.end_line += 1;
+        point.end_column = 1;
+        let actual = map_source(&point, &rows).unwrap();
+        assert_eq!(
+            (
+                actual.line,
+                actual.column,
+                actual.end_line,
+                actual.end_column
+            ),
+            (2, 11, 2, 12)
+        );
+        point.column += 1;
+        assert_eq!(map_source(&point, &rows), None);
+    }
+
     #[test]
     fn exact_half_open_assembly_intervals() {
         let rows = [
