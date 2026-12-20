@@ -14,6 +14,7 @@ from toolchain.history.probe import BUILD, GENERATOR, checked_test, observed
 from toolchain.invoke import run, write
 from toolchain.m0.experiment import success
 from toolchain.m0.warm import provenance, read
+from toolchain.membernames.reader import stage
 from toolchain.membernames.recheck import NAME, TRUSTED, before, program, result
 from toolchain.sensitivity.probe import COMPARISON, LOCK
 
@@ -57,6 +58,7 @@ def build(work, folder):
     require(source.count('path = "upstream/rattle"') == 1, "unexpected upstream layout")
     (module / "MODULE.bazel").write_text(source.replace(
         'path = "upstream/rattle"', 'path = "../../upstream/rattle"'))
+    write(folder / "reader.json", stage(module))
     inputs = {k: observed(module / k) for k in ("app", "runtime")}
     require(inputs["app"] == observed(folder / "candidate/app"), "app staging drift")
     write(folder / "inputs.json", inputs)

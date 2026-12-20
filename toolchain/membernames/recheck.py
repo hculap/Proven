@@ -16,6 +16,7 @@ from toolchain.history.probe import BUILD, GENERATOR, observed
 from toolchain.invoke import write
 from toolchain.m0.library import WORK, checked_files
 from toolchain.m0.warm import provenance, read
+from toolchain.membernames.reader import selection
 from toolchain.sensitivity.probe import COMPARISON, LOCK, closure
 from toolchain.sensitivity.recheck import logs
 
@@ -29,6 +30,9 @@ def before(folder):
     files = observed(candidate)
     require(files == observed(folder / "reference") == read(folder / "files.json")
             and files["app/src/openapi.json"] == files["openapi.json"]
+            == "c3ff22f325abcc67674a3563803749f3bfc4f3d14ea6e0debda17e0755c0f116"
+            and (candidate / "openapi.json").stat().st_size == 10206
+            and sha(folder / "source.json") == "7a032d69974d0a1f68aba84e93444e319877502a13bcaba35b9aa8f56fff7008"
             and files["app/specs/Generality.antt"] == sha(REPO / "framework/specs/Generality.antt")
             and read(folder / "source.json") == observed(TRUSTED) == observed(folder / "source"),
             "source or generation drift")
@@ -79,6 +83,9 @@ def program(folder):
     logs(link, [proof, tests, library])
     runtime = {k: v for k, v in observed(REPO / "runtime").items()
                if k.startswith(("src/", "proofs/", "specs/")) or k == "BUILD.bazel"}
+    case = selection()
+    require(case == read(folder / "reader.json"), "wrong recorded reader")
+    runtime["src/json/reader.rt"] = case["stagedSha256"]
     inputs = dict(app=observed(folder / "candidate/app"), runtime=runtime)
     sources = {f"{p}/{k}": digest for p, files in inputs.items()
                for k, digest in files.items() if k != "BUILD.bazel"}
@@ -116,6 +123,7 @@ def result(folder):
     require(wire == read(folder / "wire.json"), "wire summary differs from raw records")
     engine = read(folder / "link/engine.json")
     return dict(status="OBSERVED", runId=run_id, revision=(evidence / "runner.txt").read_text().splitlines()[0],
+                reader=read(folder / "reader.json"),
                 source=sha(evidence / "proven.sha256"), sha256=digest,
                 invocation=engine["program"]["invocation"]["invocationId"],
                 engine=sha(folder / "link/engine.json"), audit=sha(folder / "after.report.json"),
