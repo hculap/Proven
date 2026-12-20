@@ -1,5 +1,6 @@
 //! Assemble a read-only project snapshot into a standalone Bazel module.
 //! Definitions, independent effects and handler bodies belong to the project.
+mod generality;
 mod openapi;
 mod server;
 mod typed;
@@ -223,11 +224,17 @@ impl<'a> Project<'a> {
                 Kind::Handler => {
                     let args = arguments(op);
                     let mut seen = BTreeSet::new();
-                    let params = args
-                        .iter()
-                        .map(|x| x.name.as_str())
-                        .chain(["result", "s"])
-                        .collect::<BTreeSet<_>>();
+                    let params = match self.ir().profile {
+                        manifest::Profile::FlatV1 => args
+                            .iter()
+                            .map(|x| x.name.as_str())
+                            .chain(["result", "s"])
+                            .collect::<BTreeSet<_>>(),
+                        manifest::Profile::GeneralV1 => ["a", "result"]
+                            .into_iter()
+                            .chain((op.access != Access::None).then_some("s"))
+                            .collect(),
+                    };
                     let mut fields = BTreeSet::new();
                     !op.technical
                         && identifier(&b.decision)

@@ -1,0 +1,20 @@
+-- Single-source projection. Nothing can be admitted if a slot is
+-- missing or if it belongs to a different candidate constructor.
+abbrev pub g7-extract : {T : Type 0} → Bool → T → G7Option T
+g7-extract false t = g7-none
+g7-extract true t = g7-some t
+
+pub g7-open : {T : Type 0} (b : Bool) (x y : T)
+    → g7-extract b x ≡ g7-some y → (b ≡ true) × (x ≡ y)
+g7-open true x y e = (refl, g7-inj x y e)
+g7-open false x y e = absurd (g7-absent y e)
+
+pub g7-close : {T : Type 0} (b : Bool) (x y : T)
+    → b ≡ true → x ≡ y → g7-extract b x ≡ g7-some y
+g7-close b x y pass same = λ i. g7-extract (pass i) (same i)
+
+pub g7-yes : {x y : Bool} → x ≡ true → y ≡ true → (x && y) ≡ true
+g7-yes a b = λ i. a i && b i
+
+pub g7-flags : (x y : Bool) → x && y ≡ true → (x ≡ true) × (y ≡ true)
+g7-flags x y = (g7-and x y).0

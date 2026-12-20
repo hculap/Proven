@@ -11,6 +11,35 @@ pub struct Inputs {
     pub body: Value,
 }
 
+/// Extract byte sequences without decoding or case folding. Selection is
+/// performed over these bytes by the program's verified dispatcher.
+pub fn labels(frame: &Frame) -> Vec<Vec<u8>> {
+    let mut result = Vec::new();
+    for part in &frame.segments {
+        result.push(part.as_bytes().to_vec());
+    }
+    result
+}
+
+pub fn admissible(frame: &Frame, matched: bool) -> Result<(), Response> {
+    if frame.failure != 0 {
+        return Err(framing_error(frame.failure));
+    }
+    if !matched && escaped(&frame.segments) {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+pub fn mismatch(get: bool, post: bool) -> Response {
+    let mut reply = error(405, "method_not_allowed");
+    reply.allow = if get && post { "GET, POST" } else if get { "GET" } else { "POST" };
+    reply
+}
+
+/// Unit tests exercise the template parser independently of the generated
+/// checker. The production library has no second selector.
+#[cfg(test)]
 pub fn select(frame: &Frame, routes: &[(&str, &str)]) -> Result<usize, Response> {
     if frame.failure != 0 {
         return Err(framing_error(frame.failure));
@@ -33,9 +62,7 @@ pub fn select(frame: &Frame, routes: &[(&str, &str)]) -> Result<usize, Response>
     if !get && !post {
         return Err(error(404, "route_not_found"));
     }
-    let mut reply = error(405, "method_not_allowed");
-    reply.allow = if get && post { "GET, POST" } else if get { "GET" } else { "POST" };
-    Err(reply)
+    Err(mismatch(get, post))
 }
 
 // The caller retains the selected index on all errors below. Check the

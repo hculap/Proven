@@ -12,9 +12,46 @@ pub enum Variant {
 
 impl Project<'_> {
     pub fn server(&self, variant: Variant) -> Checks<Tree> {
+        self.extending(variant, &[])
+    }
+
+    /// The controller supplies authenticated predecessors in declaration order.
+    /// No candidate file determines whether a predecessor check is necessary.
+    pub fn extending(&self, variant: Variant, parents: &[Project<'_>]) -> Checks<Tree> {
+        let trace = variant == Variant::Counts;
+        let typed = |project: &Project| -> Checks<String> {
+            let mut initial = Generation::new(project);
+            initial.trace = trace;
+            initial.typed()?;
+            Ok(initial.rt)
+        };
+        let ancestors = parents.iter().map(typed).collect::<Checks<Vec<_>>>()?;
+        let prior = parents
+            .iter()
+            .zip(&ancestors)
+            .map(|(project, typed)| generality::Prior { project, typed })
+            .collect::<Vec<_>>();
+        let source = typed(self)?;
+        let parts = generality::generate(self, &source, trace, &prior)?;
         let mut g = Generation::new(self);
-        g.trace = variant == Variant::Counts;
+        g.trace = trace;
+        g.spec = parts.spec_prefix;
+        if self.root.join("specs/Imports.antt").exists() {
+            g.append_file("specs/Imports.antt", true)?;
+        }
+        g.early = parts.early_spec;
         g.typed()?;
+        if source != g.rt {
+            return Err(bad(
+                "Input changed while constructing the application instance",
+            ));
+        }
+        g.spec.push_str(&parts.pre_models);
+        if self.handlers().next().is_some() {
+            g.append_file("specs/Models.antt", true)?;
+        }
+        g.spec.push_str(&parts.spec);
+        g.rt.push_str(&parts.rt);
         let mut tests = String::from("use crate::*;\n\n");
         tests.push_str(&g.adapters);
         tests.push_str(&text(self.root, "tests/caller.rt")?);
@@ -28,28 +65,35 @@ impl Project<'_> {
         g.serve(variant);
         let mut tree = g.finish(true)?;
         tree.put("app/src/witnesses.rt", tests)?;
+        tree.save("instance.json", &parts.bindings)?;
+        tree.put(
+            "app/specs/Generality.antt",
+            include_bytes!("../../../../framework/specs/Generality.antt").as_slice(),
+        )?;
+        for (path, data) in parts.files {
+            tree.put(&format!("app/{path}"), data)?;
+        }
+        tree.files
+            .get_mut(Path::new("app/proofs/Lib.antt"))
+            .ok_or_else(|| bad("Missing proof module"))?
+            .extend_from_slice(format!("\n{}", parts.proofs).as_bytes());
         let name = &self.catalogue.crate_name;
         let inv = &self.registry.invariant;
-        tree.put(
-            "app/proofs/Invariants.antt",
-            format!(
-                "from RattleGenerated.Prelude use ThisTarget
-mod invariants ⦃this_target : ThisTarget⦄ where
-
-from Rattle.{name}.crate.given use main-given
-from Rattle.{name}.specs use {inv}
-
-abbrev pub main {{𝓁}} : main-given {{𝓁, _}}
+        let mut invariants = parts.invariants.replacen("\nmod invariants ⦃this_target : ThisTarget⦄ where\n",
+            &format!("\nmod invariants ⦃this_target : ThisTarget⦄ where\nuse Rattle.{name}.specs as project_specs\n"),1);
+        writeln!(
+            invariants,
+            "
+abbrev pub main {{𝓁}} : given.main-given {{𝓁, _}}
 main = record {{
-  serve = λ now. {inv} now.state;
-}}
-"
-            ),
-        )?;
+  serve = λ now. project_specs.{inv} now.state;
+}}"
+        )
+        .unwrap();
+        tree.put("app/proofs/Invariants.antt", invariants)?;
         Ok(tree)
     }
 }
-
 fn literal(value: &str) -> String {
     format!(
         "\"{}\"",
@@ -116,40 +160,23 @@ fn emit(operation: &str, c: EntryCounts) {{
             self.rt.push_str("use std::io::Write;\n")
         }
         let flat = ir.profile == manifest::Profile::FlatV1;
-        for op in &ir.operations {
-            let id = &op.operation_id;
-            let b = &self.app.registry.operations[id];
-            match b.kind {
-                Kind::Constant => {
-                    let value = b.value.as_ref().ok_or_else(|| bad("Missing constant"))?;
-                    let ty = op.ok.as_deref().ok_or_else(|| bad("Missing model"))?;
-                    let data = value
-                        .as_object()
-                        .ok_or_else(|| bad("Constant must be a closed typed value"))?;
-                    let fields = data
-                        .iter()
-                        .map(|(k, v)| match v {
-                            Value::Bool(_) | Value::Number(_) => Ok(format!("{k}: {v}")),
-                            Value::String(s) => Ok(format!("{k}: {}.to_string()", literal(s))),
-                            _ => Err(bad("Use a typed handler for composite constants")),
-                        })
-                        .collect::<Checks<Vec<_>>>()?;
-                    writeln!(
-                        self.rt,
-                        "\n#[total]\npub fn {id}() -> {ty} {{ {ty} {{ {} }} }}",
-                        fields.join(", ")
-                    )
-                    .unwrap();
-                }
-                Kind::Schema => writeln!(
-                    self.rt,
-                    "\npub fn {id}() -> String {{ include_str!(\"openapi.json\").to_string() }}"
-                )
-                .unwrap(),
-                Kind::Handler => {}
-            }
+        for op in ir.operations.iter().filter(|o| o.technical) {
+            writeln!(
+                self.rt,
+                "\npub fn {}() -> String {{ include_str!(\"openapi.json\").to_string() }}",
+                op.operation_id
+            )
+            .unwrap();
         }
-        self.rt.push_str("\nfn prepare(index: usize, frame: &Frame) -> Result<Command, Response> {\n    match index {\n");
+        self.rt.push_str(
+            "\nfn prepare(index: usize, frame: &Frame) -> Result<ProvenInput, Response> {\n",
+        );
+        writeln!(
+            self.rt,
+            "    router::admissible(frame, index < {})?;\n    match index {{",
+            ir.operations.len()
+        )
+        .unwrap();
         for (index, op) in ir.operations.iter().enumerate() {
             let id = &op.operation_id;
             let b = &self.app.registry.operations[id];
@@ -160,40 +187,63 @@ fn emit(operation: &str, c: EntryCounts) {{
             )
             .unwrap();
             match b.kind {
-                Kind::Handler => writeln!(
-                    self.rt,
-                    "            Ok(Command::Call_{id}(candidate_{id}(&x)))"
-                )
-                .unwrap(),
+                Kind::Handler if flat => writeln!(self.rt,
+                    "            Ok(ProvenInput::Endpoint(Command::Call_{id}(candidate_{id}(&x))))").unwrap(),
+                Kind::Handler => writeln!(self.rt,
+                    "            match decode_args_{id}(&x) {{\n                Some(a) => Ok(ProvenInput::Endpoint(Command::Call_{id}(a))),\n                None => Ok(ProvenInput::Invalid),\n            }}").unwrap(),
                 Kind::Constant | Kind::Schema => {
-                    let reply = if matches!(b.kind, Kind::Schema) {
-                        format!("{id}()")
-                    } else {
-                        format!("encode_{}(&{id}())", op.ok.as_ref().unwrap())
-                    };
-                    writeln!(self.rt,"            if !x.query.closed(&[]) || !x.path.closed(&[]) || !x.body.is_absent() {{\n                return Err(runtime::core::invalid());\n            }}\n            Err(runtime::core::ok({reply}))").unwrap();
+                    let tag = if matches!(b.kind,Kind::Schema) {"Schema"} else {"Constant"};
+                    let body = if op.method=="POST" {"x.body.closed(&[])"} else {"x.body.is_absent()"};
+                    writeln!(self.rt,"            if x.query.closed(&[]) && x.path.closed(&[]) && {body} {{\n                Ok(ProvenInput::{tag}_{id})\n            }} else {{\n                Ok(ProvenInput::Invalid)\n            }}").unwrap();
                 }
             }
             self.rt.push_str("        }\n");
         }
-        self.rt.push_str(
-            "        _ => Err(runtime::core::error(404, \"route_not_found\")),\n    }\n}\n\n",
-        );
+        self.rt
+            .push_str("        _ => Ok(ProvenInput::Invalid),\n    }\n}\n\n");
         Ok(())
     }
 
     fn render(&mut self) -> Checks<()> {
-        self.rt.push_str("fn render(effect: Effect) -> Response {\n    match effect {\n        Effect::NoCall => runtime::core::invalid(),\n");
+        self.rt.push_str("fn render(effect: ProvenReply) -> Response {\n    match effect {\n        ProvenReply::MissingRoute => runtime::core::error(404, \"route_not_found\"),\n        ProvenReply::Mismatch(get, post) => router::mismatch(get, post),\n        ProvenReply::InvalidInput => runtime::core::invalid(),\n");
+        for op in &self.app.ir().operations {
+            let id = &op.operation_id;
+            match self.app.registry.operations[id].kind {
+                Kind::Constant => writeln!(
+                    self.rt,
+                    "        ProvenReply::Returned_{id}(v) => runtime::core::ok(encode_{}(&v)),",
+                    op.ok
+                        .as_ref()
+                        .ok_or_else(|| bad("Missing constant model"))?
+                )
+                .unwrap(),
+                Kind::Schema => writeln!(
+                    self.rt,
+                    "        ProvenReply::SchemaResult_{id} => runtime::core::ok({id}()),"
+                )
+                .unwrap(),
+                Kind::Handler => {}
+            }
+        }
+        if self.app.handlers().next().is_some() {
+            self.rt.push_str(
+                "        ProvenReply::ResultOf(Effect::NoCall) => runtime::core::invalid(),\n",
+            );
+        }
         for (op, b) in self.app.handlers() {
             let id = &op.operation_id;
-            let ignored = "_, ".repeat(arguments(op).len());
+            let ignored = if self.app.ir().profile == manifest::Profile::GeneralV1 {
+                "_, ".into()
+            } else {
+                "_, ".repeat(arguments(op).len())
+            };
             let decision = if b.outcome.is_some() {
                 "o.decision"
             } else {
                 "o"
             };
             let model = op.ok.as_ref().ok_or_else(|| bad("Missing result type"))?;
-            writeln!(self.rt,"        Effect::Ran_{id}({ignored}o) => match {decision} {{\n            {}::{}(body) => runtime::core::ok(encode_{model}(&body)),",b.decision,b.success).unwrap();
+            writeln!(self.rt,"        ProvenReply::ResultOf(Effect::Ran_{id}({ignored}o)) => match {decision} {{\n            {}::{}(body) => runtime::core::ok(encode_{model}(&body)),",b.decision,b.success).unwrap();
             for (code, v) in &b.errors {
                 let status = op.errors[code];
                 writeln!(
@@ -204,27 +254,21 @@ fn emit(operation: &str, c: EntryCounts) {{
                 )
                 .unwrap();
             }
-            self.rt.push_str("        },\n")
+            self.rt.push_str("        },\n");
         }
         self.rt.push_str("    }\n}\n\n");
         Ok(())
     }
 
     fn serve(&mut self, variant: Variant) {
-        let ir = self.app.ir();
-        let routes = joined(
-            ir.operations
-                .iter()
-                .map(|op| format!("({}, {})", literal(&op.method), literal(&op.template))),
-        );
         let (pass, missing, record, emit) = if self.trace {
             let mut select = String::from(
-                "        let mut counts = empty_counts();\n        let operation = match &selected {\n",
+                "        let mut counts = empty_counts();\n        let operation = match index {\n",
             );
-            for (index, op) in ir.operations.iter().enumerate() {
+            for (index, op) in self.app.ir().operations.iter().enumerate() {
                 writeln!(
                     select,
-                    "            Ok({index}) => {},",
+                    "            {index} => {},",
                     literal(&op.operation_id)
                 )
                 .unwrap();
@@ -242,7 +286,7 @@ fn emit(operation: &str, c: EntryCounts) {{
         let (flag, commit, pressure) = if variant == Variant::Pressure {
             (
                 "        let mut written = false;\n",
-                "                        written = true;\n",
+                "                    written = true;\n",
                 "written",
             )
         } else {
@@ -253,26 +297,24 @@ fn emit(operation: &str, c: EntryCounts) {{
             "#[unconfined]
 fn main() -> io::Result<()> {{
     let listener = http::listen()?;
-    let routes = [{routes}];
-    let mut state = initial();
+    let mut state = proven_initial();
     'serve: loop {{
         let (mut client, _) = listener.accept()?;
         let Some(frame) = http::receive(&mut client) else {{
 {missing}            continue;
         }};
-        let selected = router::select(&frame, &routes);
-{record}{flag}        let response = match selected {{
+        let method = frame.method.as_bytes();
+        let segments = router::labels(&frame);
+        let (index, _, _) = proven_select(method, segments.as_slice());
+{record}{flag}        let response = match prepare(index, &frame) {{
             Err(reply) => reply,
-            Ok(index) => match prepare(index, &frame) {{
-                Err(reply) => reply,
-                Ok(command) => {{
-                    let outcome = dispatch(state, command{pass});
-                    if outcome.commit {{
-                        state = outcome.after;
-{commit}                    }}
-                    render(outcome.effect)
-                }}
-            }},
+            Ok(input) => {{
+                let outcome = proven_dispatch(state, method, segments.as_slice(), input{pass});
+                if outcome.commit {{
+                    state = outcome.after;
+{commit}                }}
+                render(outcome.effect)
+            }}
         }};
 {emit}        http::send(&mut client, &frame, &response, {pressure});
     }}

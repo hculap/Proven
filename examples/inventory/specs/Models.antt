@@ -1,0 +1,74 @@
+-- The logical functions provide witnesses for Generality. Every result
+-- satisfying the independently stated Rule is equal to the corresponding
+-- witness. No occurrence of either function is a dispatcher assumption.
+
+abbrev pub model_get_inventory : Stock → ℕ → Lookup
+model_get_inventory s id =
+  cond (eqb id 1) (found id s.a)
+      (cond (eqb id 2) (found id s.b) MissingProduct)
+
+pub model_rule_get_inventory : (s : Stock) (id : ℕ) → ValidStock s → ValidId id
+    → Rule_get_inventory s id (model_get_inventory s id)
+model_rule_get_inventory s id bounds valid = grind_qf
+
+pub model_unique_get_inventory : (s : Stock) (id : ℕ) (o : Lookup)
+    → ValidStock s → ValidId id → Rule_get_inventory s id o → o ≡ model_get_inventory s id
+model_unique_get_inventory s id (Found v) bounds valid rule = grind_qf
+model_unique_get_inventory s id MissingProduct bounds valid rule = grind_qf
+
+pub model_reply_get_inventory : (s : Stock) (id : ℕ) (o : Lookup)
+    → ValidStock s → ValidId id → Rule_get_inventory s id o → Reply_get_inventory o
+model_reply_get_inventory s id (Found v) bounds valid rule = grind_qf
+model_reply_get_inventory s id MissingProduct bounds valid rule = tt
+
+abbrev pub both : Reservation → Stock → Outcome
+both d t = record { decision = d; next = t }
+
+abbrev pub sale : Request → ℕ → Stock → Outcome
+sale r left t = record { decision = purchase r.id r.quantity left; next = t }
+
+abbrev pub model_reserve : Stock → Request → Outcome
+model_reserve s r =
+  let fail = both InsufficientStock s in
+  let a = s.a - r.quantity in
+  let b = s.b - r.quantity in
+  cond (eqb r.id 1)
+    (cond (leb r.quantity s.a) (sale r a (stock_of a s.b)) fail)
+    (cond (eqb r.id 2)
+      (cond (leb r.quantity s.b) (sale r b (stock_of s.a b)) fail)
+      (both UnknownProduct s))
+
+pub model_rule_reserve : (s : Stock) (r : Request) → ValidStock s → ValidRequest r
+    → Rule_reserve s r (model_reserve s r)
+model_rule_reserve s r bounds valid = grind_qf
+
+pub unique_reservation : (s : Stock) (r : Request) (d : Reservation) (t : Stock)
+    → ValidStock s → ValidRequest r → Rule_reserve s r (both d t)
+    → both d t ≡ model_reserve s r
+unique_reservation s r (Reserved v) t bounds valid rule = grind_qf
+unique_reservation s r UnknownProduct t bounds valid rule = grind_qf
+unique_reservation s r InsufficientStock t bounds valid rule = grind_qf
+
+pub model_unique_reserve : (s : Stock) (r : Request) (o : Outcome) → ValidStock s
+    → ValidRequest r → Rule_reserve s r o → o ≡ model_reserve s r
+model_unique_reserve s r o = unique_reservation s r o.decision o.next
+
+pub reply_reservation : (s : Stock) (r : Request) (d : Reservation) (t : Stock)
+    → ValidStock s → ValidRequest r → Rule_reserve s r (both d t) → Reply_reserve d
+reply_reservation s r (Reserved v) t bounds valid rule = grind_qf
+reply_reservation s r UnknownProduct t bounds valid rule = tt
+reply_reservation s r InsufficientStock t bounds valid rule = tt
+
+pub model_reply_reserve : (s : Stock) (r : Request) (o : Outcome) → ValidStock s
+    → ValidRequest r → Rule_reserve s r o → Reply_reserve o.decision
+model_reply_reserve s r o = reply_reservation s r o.decision o.next
+
+pub unchanged_refusal : (s t : Stock) (d : Reservation)
+    → Refusal s t d → Unchanged_reserve s t d
+unchanged_refusal s t (Reserved v) h = tt
+unchanged_refusal s t UnknownProduct h = h
+unchanged_refusal s t InsufficientStock h = h
+
+pub model_refusal_reserve : (s : Stock) (r : Request) (o : Outcome) → ValidStock s
+    → ValidRequest r → Rule_reserve s r o → Unchanged_reserve s o.next o.decision
+model_refusal_reserve s r o bounds valid rule = unchanged_refusal s o.next o.decision rule.2

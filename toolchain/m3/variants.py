@@ -30,7 +30,12 @@ def variant(work, record, app, source, kind):
     changed = {k for k in files if files[k] != original[k]}
     expected = {"app/src/main.rt"}
     if kind == "counts":
-        expected |= {"app/src/witnesses.rt", "bindings.json", "sources.json"}
+        expected |= {"app/src/witnesses.rt", "bindings.json", "sources.json", "instance.json"}
+        initial, observed = (read(p / "instance.json") for p in (source, inputs))
+        require(initial["trace"] is False and observed["trace"] is True
+                and initial["typed"] != observed["typed"]
+                and initial | {"trace": True, "typed": observed["typed"]} == observed,
+                "changed proof instance outside the counted prefix")
     require(changed == expected, "unexpected edits " + repr(changed))
     delta = ""
     for path in sorted(changed):

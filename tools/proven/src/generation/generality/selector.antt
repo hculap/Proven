@@ -1,0 +1,48 @@
+-- The executable returns a closed slot and two method flags. The
+-- correspondence includes the no-path case. There is no assumption
+-- that the requested method is one of the two declaration methods.
+mod _ {I : Type 0} (decode : I → Option (G.Binding Key)) where
+  pub record Scan (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      (methods : List G.Bytes) : Type 0 where
+    pub selection : decode v.0 ≡ picked
+    pub get : v.1 ≡ G.is-member G.GET methods
+    pub post : v.2 ≡ G.is-member G.POST methods
+    pub available : (v.1 || v.2) ≡ G.nonempty methods
+
+  pub choose-row : (hit : Bool) (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (rest : I) (picked : Option (G.Binding Key)) → decode rest ≡ picked
+      → decode (cond hit slot rest) ≡ cond hit (some entry) picked
+  choose-row true slot entry head rest picked tail = head
+  choose-row false slot entry head rest picked tail = tail
+
+  pub scan-get : (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (matched fits : Bool) (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      → (methods : List G.Bytes) → Scan v picked methods
+      → Scan (cond (matched && fits) slot v.0, fits || v.1, v.2)
+          (cond (matched && fits) (some entry) picked) (cond fits (G.GET ∷ methods) methods)
+  scan-get slot entry head matched true v picked methods h = record {
+    selection = choose-row (matched && true) slot entry head v.0 picked h.selection;
+    get = refl; post = h.post; available = refl;
+  }
+  scan-get slot entry head matched false v picked methods h = record {
+    selection = choose-row (matched && false) slot entry head v.0 picked h.selection;
+    get = h.get; post = h.post; available = h.available;
+  }
+
+  pub scan-post : (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (matched fits : Bool) (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      → (methods : List G.Bytes) → Scan v picked methods
+      → Scan (cond (matched && fits) slot v.0, v.1, fits || v.2)
+          (cond (matched && fits) (some entry) picked) (cond fits (G.POST ∷ methods) methods)
+  scan-post slot entry head matched true v picked methods h = record {
+    selection = choose-row (matched && true) slot entry head v.0 picked h.selection;
+    get = h.get; post = refl; available = right v.1;
+  }
+    where
+      right : (b : Bool) → (b || true) ≡ true
+      right true = refl
+      right false = refl
+  scan-post slot entry head matched false v picked methods h = record {
+    selection = choose-row (matched && false) slot entry head v.0 picked h.selection;
+    get = h.get; post = h.post; available = h.available;
+  }

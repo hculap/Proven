@@ -1,12 +1,14 @@
 //! The typed, pure part of a program. No sockets or JSON tokens reach handlers.
 use super::*;
+mod general;
 
 pub(super) struct Generation<'p, 'a> {
     pub(super) app: &'p Project<'a>,
     pub(super) trace: bool,
     pub(super) adapters: String,
     pub rt: String,
-    spec: String,
+    pub(super) spec: String,
+    pub(super) early: String,
     types: BTreeSet<String>,
     bindings: BTreeMap<String, Value>,
     mappings: Vec<Value>,
@@ -76,6 +78,7 @@ impl<'p, 'a> Generation<'p, 'a> {
             trace: false,
             rt: "#![targets(\"x86_64-linux\")]\n\n".into(),
             spec: String::new(),
+            early: String::new(),
             state: app
                 .ir()
                 .state
@@ -94,7 +97,7 @@ impl<'p, 'a> Generation<'p, 'a> {
         Ok(())
     }
 
-    fn append_file(&mut self, path: &str, logic: bool) -> Checks<()> {
+    pub(super) fn append_file(&mut self, path: &str, logic: bool) -> Checks<()> {
         let data = text(self.app.root, path)?;
         let (target, dst) = if logic {
             ("app/specs/Lib.antt", &mut self.spec)
@@ -115,14 +118,26 @@ impl<'p, 'a> Generation<'p, 'a> {
         let ir = self.app.ir();
         self.import(&self.state.clone())?;
         self.append_file(&format!("state/{}.rt", self.state), false)?;
+        let owns_data = ir.profile == manifest::Profile::GeneralV1;
+        let derive = if owns_data {
+            "Clone, Drop"
+        } else {
+            "Clone, Copy"
+        };
+        for (name, labels) in &ir.enums {
+            self.import(name)?;
+            writeln!(self.rt, "#[derive(Clone, Copy)]\npub enum {name} {{").unwrap();
+            for index in 0..labels.len() {
+                self.import(&format!("{name}_{index}"))?;
+                writeln!(self.rt, "    {name}_{index},").unwrap();
+            }
+            self.rt.push_str("}\n\n");
+        }
         for (name, fields) in &ir.model {
             self.import(name)?;
-            writeln!(self.rt, "#[derive(Clone, Copy)]\npub struct {name} {{").unwrap();
+            writeln!(self.rt, "#[derive({derive})]\npub struct {name} {{").unwrap();
             for (field, shape) in fields {
-                let Shape::Name(kind) = shape else {
-                    return Err(bad("A flat model needs named scalar fields"));
-                };
-                writeln!(self.rt, "    pub {field}: {},", rattle_type(ir, kind)).unwrap();
+                writeln!(self.rt, "    pub {field}: {},", wire::field_type(ir, shape)).unwrap();
             }
             self.rt.push_str("}\n\n");
         }
@@ -135,7 +150,7 @@ impl<'p, 'a> Generation<'p, 'a> {
                 .ok_or_else(|| bad("Handler without a typed response"))?;
             writeln!(
                 self.rt,
-                "#[derive(Clone, Copy)]\npub enum {} {{\n    {}({ok}),",
+                "#[derive({derive})]\npub enum {} {{\n    {}({ok}),",
                 b.decision, b.success
             )
             .unwrap();
@@ -146,7 +161,12 @@ impl<'p, 'a> Generation<'p, 'a> {
             self.rt.push_str("}\n\n");
             if let Some(name) = &b.outcome {
                 self.import(name)?;
-                writeln!(self.rt,"#[derive(Clone, Copy)]\npub struct {name} {{ pub decision: {}, pub next: {} }}\n",b.decision,self.state).unwrap();
+                writeln!(
+                    self.rt,
+                    "#[derive({derive})]\npub struct {name} {{ pub decision: {}, pub next: {} }}\n",
+                    b.decision, self.state
+                )
+                .unwrap();
             }
         }
         Ok(())
@@ -199,7 +219,7 @@ impl<'p, 'a> Generation<'p, 'a> {
             .unwrap();
         }
         writeln!(self.rt,"{command}}}\n\n{effect}}}\n\n#[derive(Clone, Copy)]\npub struct Transition {{ pub after: {}, pub commit: bool, pub effect: Effect }}\n",self.state).unwrap();
-        writeln!(self.spec,"from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌\nfrom std.Logic use inl, inr, ◌⊎◌, ◌≢◌\nfrom std.Path use ◌≡◌, subst, sym, refl\nfrom std.Bool use Bool, false, true\nfrom std.List use List, [], ◌∷◌\nfrom Rattle.{}.types use {}\n",self.app.catalogue.crate_name,joined(self.types.clone())).unwrap();
+        self.imports();
         for (name, ty) in &ir.scalar {
             writeln!(
                 self.spec,
@@ -226,6 +246,11 @@ impl<'p, 'a> Generation<'p, 'a> {
         Ok(())
     }
 
+    fn imports(&mut self) {
+        writeln!(self.spec,"from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌\nfrom std.Logic use inl, inr, ◌⊎◌, ◌≢◌\nfrom std.Path use ◌≡◌, subst, sym, refl\nfrom std.Bool use Bool, false, true\nfrom std.List use List, [], ◌∷◌\nfrom Rattle.{}.types use {}\n",self.app.catalogue.crate_name,joined(self.types.clone())).unwrap();
+        self.spec.push_str(&self.early);
+    }
+
     fn handler(&mut self, op: &Operation, b: &Binding) -> Checks<()> {
         let ir = self.app.ir();
         let id = &op.operation_id;
@@ -235,6 +260,11 @@ impl<'p, 'a> Generation<'p, 'a> {
         protected.extend(self.app.catalogue.properties.keys().cloned());
         protected.extend(args.iter().map(|a| a.name.clone()));
         let body = text(self.app.root, &path)?;
+        let general = ir.profile == manifest::Profile::GeneralV1;
+        if general {
+            protected.insert("a".to_string());
+        }
+        protected.insert("counters".to_string());
         body::check(&path, &body, &protected)?;
         let start = self.rt.len();
         let params = joined(
@@ -246,7 +276,35 @@ impl<'p, 'a> Generation<'p, 'a> {
         } else {
             ""
         };
-        writeln!(
+        let forwarding = if general {
+            let stateful = op.access != Access::None;
+            let state = if stateful {
+                format!("s: {}, ", self.state)
+            } else {
+                String::new()
+            };
+            writeln!(
+                self.rt,
+                "#[total]\npub fn {id}({state}a: &Args_{id}{instrumentation}) -> {}",
+                b.result()
+            )
+            .unwrap();
+            if stateful {
+                writeln!(
+                    self.rt,
+                    "    requires stock {{ specs.{} s }}",
+                    self.app.registry.invariant
+                )
+                .unwrap();
+            }
+            writeln!(
+                self.rt,
+                "    requires args {{ specs.ValidArgs_{id} a.now }}"
+            )
+            .unwrap();
+            if stateful { "s, a".into() } else { "a".into() }
+        } else {
+            writeln!(
             self.rt,
             "#[total]\npub fn {id}(s: {}, {params}{instrumentation}) -> {}\n    requires stock {{ specs.{} s }}",
             self.state,
@@ -254,14 +312,16 @@ impl<'p, 'a> Generation<'p, 'a> {
             self.app.registry.invariant
         )
         .unwrap();
-        for a in &args {
-            writeln!(
-                self.rt,
-                "    requires arg_{} {{ specs.Valid{} {} }}",
-                a.name, a.ty, a.name
-            )
-            .unwrap();
-        }
+            for a in &args {
+                writeln!(
+                    self.rt,
+                    "    requires arg_{} {{ specs.Valid{} {} }}",
+                    a.name, a.ty, a.name
+                )
+                .unwrap();
+            }
+            format!("s, {}", joined(args.iter().map(|a| a.name.clone())))
+        };
         let mut clauses = Vec::new();
         for c in &b.clauses {
             let from = self.rt.len();
@@ -269,7 +329,18 @@ impl<'p, 'a> Generation<'p, 'a> {
                 self.rt,
                 "    ensures {} {{ specs.{} }}",
                 c.id,
-                c.expression()
+                if general {
+                    std::iter::once(c.predicate.as_str())
+                        .chain(
+                            c.args
+                                .iter()
+                                .map(|x| if x == "a" { "a.now" } else { x.as_str() }),
+                        )
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                } else {
+                    c.expression()
+                }
             )
             .unwrap();
             clauses.push(json!({"clause":c,"generated":self.at(from)}));
@@ -277,8 +348,7 @@ impl<'p, 'a> Generation<'p, 'a> {
         let header = self.at(start);
         if self.trace {
             let signature = self.rt[start..].replace(instrumentation, "");
-            let values = joined(args.iter().map(|a| a.name.clone()));
-            writeln!(self.adapters,"{signature}{{\n    let mut counts = empty_counts();\n    super::{id}(s, {values}, &mut counts)\n}}\n").unwrap();
+            writeln!(self.adapters,"{signature}{{\n    let mut counts = empty_counts();\n    super::{id}({forwarding}, &mut counts)\n}}\n").unwrap();
             writeln!(self.rt, "{{\n    count_entry(&mut counters.entries_{id});").unwrap();
         }
         let pre = self.rt.clone();
@@ -420,7 +490,11 @@ impl<'p, 'a> Generation<'p, 'a> {
                 format!(
                     "Ran_{}{}",
                     o.operation_id,
-                    " _".repeat(1 + arguments(o).len())
+                    " _".repeat(if self.app.ir().profile == manifest::Profile::GeneralV1 {
+                        2
+                    } else {
+                        1 + arguments(o).len()
+                    })
                 )
             })
             .collect()
@@ -475,22 +549,31 @@ impl<'p, 'a> Generation<'p, 'a> {
     }
 
     fn preservation(&mut self) -> Checks<()> {
-        self.append_file("specs/Preservation.antt", true)?;
+        let general = self.app.ir().profile == manifest::Profile::GeneralV1;
+        if self.app.handlers().any(|(_, b)| b.outcome.is_some()) {
+            self.append_file("specs/Preservation.antt", true)?;
+        }
+        let candidate = if general { "Args" } else { "Candidate" };
         let s = &self.state;
         let inv = &self.app.registry.invariant;
         for (op, b) in self.app.handlers() {
             let id = &op.operation_id;
-            let names = arguments(op)
-                .into_iter()
-                .map(|a| a.name)
-                .collect::<Vec<_>>()
-                .join(" ");
+            let names = if general {
+                String::from("a")
+            } else {
+                arguments(op)
+                    .into_iter()
+                    .map(|a| a.name)
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            };
             let derive = if b.outcome.is_some() {
-                format!("(preserves_{id} s {names} result valid step.1)")
+                let argument_proof = if general { " step.0.1" } else { "" };
+                format!("(preserves_{id} s {names} result valid{argument_proof} step.1)")
             } else {
                 "valid".into()
             };
-            writeln!(self.spec,"pub preserve_edge_{id} : (s : {s}) (c : Candidate_{id}) (e : Effect) (t : {s}) (w : Bool) → {inv} s → Edge_{id} s c e t w → {inv} t\npreserve_edge_{id} s c NoCall t w valid step = subst {inv} (sym step.1) valid\npreserve_edge_{id} s c (Ran_{id} {names} result) t w valid step = subst {inv} (sym step.2) {derive}").unwrap();
+            writeln!(self.spec,"pub preserve_edge_{id} : (s : {s}) (c : {candidate}_{id}) (e : Effect) (t : {s}) (w : Bool) → {inv} s → Edge_{id} s c e t w → {inv} t\npreserve_edge_{id} s c NoCall t w valid step = subst {inv} (sym step.1) valid\npreserve_edge_{id} s c (Ran_{id} {names} result) t w valid step = subst {inv} (sym step.2) {derive}").unwrap();
             for other in self.others(op) {
                 writeln!(
                     self.spec,
@@ -525,6 +608,9 @@ history s t (pair ∷ xs) valid chain = history pair.1.after t xs (preserves s p
 
     pub fn typed(&mut self) -> Checks<()> {
         self.models()?;
+        if self.app.ir().profile == manifest::Profile::GeneralV1 {
+            return self.general();
+        }
         self.schemas()?;
         for (op, b) in self.app.handlers() {
             self.handler(op, b)?;

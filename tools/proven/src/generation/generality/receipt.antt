@@ -1,0 +1,52 @@
+abbrev pub g7-writing : G.Access → Bool
+g7-writing G.writing = true
+g7-writing _ = false
+
+-- Observe the *actual* returned state and commit marker. In particular
+-- writing the original value is one commit. Equality of endpoint states
+-- cannot hide a write or forge a read.
+abbrev pub g7-trace : G7State → G7State → Bool → G.Observation g7-app → Type 0
+g7-trace s t w y = (t ≡ G.next s y) × (g7-cond w [ t ] [] ≡ y.commits)
+
+abbrev pub g7-return : G7State → ProvenStep → G.Observation g7-app → Type 0
+g7-return s o y = g7-effect o.effect y × g7-trace s o.after o.commit y
+
+pub g7-frozen : (s t : G7State) (w : Bool) (y : G.Observation g7-app)
+    → t ≡ s → w ≡ false → y.commits ≡ [] → g7-trace s t w y
+g7-frozen s t w y same idle none =
+    (same ∙ sym (G.no-change s y.commits none),
+     g7-ap (λ b. g7-cond b [ t ] []) idle ∙ sym none)
+
+pub g7-stopped : (s : G7State) (o : ProvenStep) (k : D.Key)
+    → o ≡ g7-stop s InvalidInput → g7-return s o (G.stop g7-app (G.invalid k))
+g7-stopped s o k e =
+    g7-back (λ v. g7-return s v (G.stop g7-app (G.invalid k))) e
+        ((k, refl), (refl, refl))
+
+pub g7-unbound : (s : G7State) (methods : List G.Bytes) (get post : Bool)
+    → get ≡ G.is-member G.GET methods → post ≡ G.is-member G.POST methods
+    → (get || post) ≡ G.nonempty methods → (o : ProvenStep)
+    → o ≡ g7-stop s (g7-miss get post)
+    → g7-return s o (G.stop g7-app (G.failure methods))
+g7-unbound s [] get post a b ready o e =
+    g7-back (λ v. g7-return s v (G.stop g7-app G.missing))
+        (e ∙ g7-ap (λ x. g7-stop s (g7-cond x (Mismatch get post) MissingRoute)) ready)
+        (refl, (refl, refl))
+g7-unbound s (m ∷ ms) get post a b ready o e =
+    g7-back (λ v. g7-return s v (G.stop g7-app (G.mismatch (m ∷ ms))))
+        (e ∙ g7-ap (λ x. g7-stop s (g7-cond x (Mismatch get post) MissingRoute)) ready)
+        (((m ∷ ms), refl, a, b, refl), (refl, refl))
+
+abbrev pub g7-run-checked : G7State → (k : D.Key) → G7Option (G.Request g7-app k)
+    → G.Observation g7-app
+g7-run-checked s k valid = G.execute g7-app g7-handlers s (G.checked g7-app k valid)
+
+abbrev pub g7-turn : G7State → G.Segments → D.Key → ProvenInput → G.Observation g7-app
+g7-turn s p k c =
+    g7-run-checked s k (g7-validator k (G.collect (D.declaration k).pattern p) c)
+
+abbrev pub g7-command : G.Bytes → G.Segments → ProvenInput → G.Command g7-app
+g7-command m p c = record { method = m; segments = p; fields = c }
+
+abbrev pub g7-meaning : G7State → G.Bytes → G.Segments → ProvenInput → G.Observation g7-app
+g7-meaning s m p c = G.dispatch g7-app g7-validator g7-handlers D.plan s (g7-command m p c)
