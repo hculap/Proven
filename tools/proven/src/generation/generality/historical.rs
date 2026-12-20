@@ -138,13 +138,13 @@ fn old_types(project: &Project) -> String {
     out
 }
 
-fn replay(prior: &Prior, i: usize, trace: bool) -> Checks<(String, String)> {
+fn replay(prior: &Prior, i: usize) -> Checks<(String, String)> {
     let old = prior.project;
     let emitted = definitions(old)?;
     let module = format!("G7Prior{i}Declaration");
     let crate_name = &old.catalogue.crate_name;
     let mut g = Generation::new(old);
-    g.trace = trace;
+    // Frozen predecessors always refer to the uninstrumented publication.
     if old.root.join("specs/Imports.antt").exists() {
         g.append_file("specs/Imports.antt", true)?;
     }
@@ -574,7 +574,6 @@ pub(super) fn emit(
     project: &Project,
     prior: &[Prior<'_>],
     parts: &mut Parts,
-    trace: bool,
 ) -> Checks<Vec<Value>> {
     if prior.is_empty() {
         return Ok(Vec::new());
@@ -587,7 +586,7 @@ pub(super) fn emit(
     for (i, p) in prior.iter().enumerate() {
         let next = prior.get(i + 1).map_or(project, |q| q.project);
         let fresh = predecessor(p.project, next)?;
-        let (declaration, bindings) = replay(p, i, trace)?;
+        let (declaration, bindings) = replay(p, i)?;
         let old = p
             .project
             .ir()

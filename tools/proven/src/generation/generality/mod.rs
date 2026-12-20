@@ -1,10 +1,14 @@
 //! Emit declaration, executable and proof bindings as separate artifacts.
 //! The parent supplies immutable typed code and reviewed predecessor projects.
 mod capture;
+#[cfg(test)]
+mod controls;
 mod declare;
 mod dispatch;
 mod general;
 mod historical;
+#[cfg(test)]
+mod hosted;
 mod inputs;
 mod local;
 mod model;
@@ -63,7 +67,7 @@ pub(super) fn generate(
 ) -> Checks<Parts> {
     let mut parts = definitions(project)?;
     let declaration_hash = digest(parts.files["specs/G7Declaration.antt"].as_bytes());
-    let predecessors = historical::emit(project, prior, &mut parts, trace)?;
+    let predecessors = historical::emit(project, prior, &mut parts)?;
     let changes = !predecessors.is_empty();
     initial(project, &mut parts, changes);
     dispatch::emit(project, &mut parts, trace);
