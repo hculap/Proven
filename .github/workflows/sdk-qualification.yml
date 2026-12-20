@@ -1,0 +1,57 @@
+name: Replay signed SDK evidence
+on:
+  push:
+    branches: [ci/proven-qualification]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/ci/proven-qualification' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Fetch only authenticated immutable release records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB toolchain/release/hosted.py fetch
+      - name: Activate the reviewed source snapshot and retrieve both public copies anonymously
+        run: python3 -IB toolchain/release/hosted.py transfer
+      - name: Recompute both signatures and run the tag's original operator checks offline
+        run: python3 -IB toolchain/release/hosted.py replay
+      - name: Preserve original decisions and partial results
+        if: always()
+        run: python3 -IB toolchain/release/hosted.py export
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: replay-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/export
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: originals-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/input/*.zip
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: download-first-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/replay/first/assets
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: download-second-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/replay/second/assets
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
