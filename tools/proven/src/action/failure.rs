@@ -381,8 +381,15 @@ impl ProgramFailure {
                 .iter()
                 .filter(|a| a.target == self.target && a.mnemonic == mnemonic && a.output == path);
             let row = rows.next().ok_or_else(|| bad("missing sibling action"))?;
+            let cache = format!("{path}.cache/");
             check(
-                rows.next().is_none() && row.exit_code == 0 && row.outputs.len() == 1,
+                rows.next().is_none()
+                    && row.exit_code == 0
+                    && row.outputs.keys().all(|key| {
+                        key == path
+                            || (mnemonic == "RattleVerdict"
+                                && key.strip_prefix(&cache).is_some_and(|s| !s.is_empty()))
+                    }),
                 "inconsistent sibling action",
             )?;
             row.outputs
