@@ -79,6 +79,12 @@ def tasks(group):
     return ["G7"] if group == "voting" else list(protocol.TASKS)
 
 
+def assessment(task, original):
+    key = "evidence/rubric.json" if task in WRITTEN else "criteria.json"
+    require(key in original, "missing frozen criteria for " + task)
+    return digest(original[key])
+
+
 def capture(args):
     """Match the signed SDK and immutable materials before asking the reviewers."""
     source = safe(args.installed)
@@ -395,7 +401,7 @@ def launch(args):
             "brief": digest(original["brief.md"]),
             "oracle": expected,
             "initial": identity(fingerprint(base)),
-            "criteria": digest(original["criteria.json"]),
+            "criteria": assessment(task, original),
             "policy": identity({"mode": policy, "authorization": approved}),
             "cache": identity(
                 {
