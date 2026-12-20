@@ -28,6 +28,48 @@
       "ticket": "e7d5a9a92c714e92d96cba37ba6d9b38dd6fc69f9c7250b28579f3bb446e7f0d",
       "zipSha256": "90ed3459205dad425565e21d4280db253f1d318baf1e5150a307aa7aa92fb73d"
     },
+    "negative6": {
+      "artifact": 17361401883,
+      "base": "64916fd78fb5caae1594e6f947affdd383a748bf",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "4162c4059de7a3f8c9cfe0ceeeba260aaff97868",
+      "expectedConclusion": "failure",
+      "final": "08fabad723326989bd8b43cf0d2dc924e9fa534507c0aaa0a629c2ccf8c74f2d",
+      "job": 156178692485,
+      "run": 50614660832,
+      "start": "e17c6a8f0436a74893b36668d55f7d0d77e3e89bd381c7e3f3a4d2ab24728b5f",
+      "subject": "1ed6e57c2d286e7e1da83b5b703c862895830559",
+      "ticket": "afed3783ef0faacfa94f66caa3a69716361eba94557e69660e753d601bd72dd9",
+      "zipSha256": "8978daefa6ad73eb8178f7227dc317c525f61bebf2f1eb7e0090e6586f943abc"
+    },
+    "negative6b": {
+      "artifact": 17362612264,
+      "base": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "5dd2aedf40bb33fa1f72802d5427e1ef3e53e277",
+      "expectedConclusion": "failure",
+      "final": "368f302430656acc1194f74b42450a0b92f2ea052987d93ae8bb0c18c67ba39a",
+      "job": 156189327726,
+      "run": 50618063045,
+      "start": "00eaa35c710e70c0fa971ca9c7a82713ca41621ca952716d135c6f48fbeec520",
+      "subject": "b204bd7be599fa452ef9d33ecc565b4ae48261fd",
+      "ticket": "cc7ed9b7d721a7947da162cea2bd4e996bc11289091aceff01aba7b8d1010784",
+      "zipSha256": "24290f63a9bd5b091123896b0e81f6ce137856c93b9c57e44b7838ea40590aac"
+    },
+    "negative6c": {
+      "artifact": 17366592975,
+      "base": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "48e1d048396feb488c5fffcc5716c36e60be8647",
+      "expectedConclusion": "failure",
+      "final": "6fa6c47b1dcbe7724d0dd9c53413294d277f25b6d443ad2ec08a517b4a387a2d",
+      "job": 156221307659,
+      "run": 50628315450,
+      "start": "aea81da78f1a7364da1e46ab6d5316ffb73f009841abdb1ae9b0939630248db2",
+      "subject": "a6d81dc207898d812e51d070e4605c172103caf1",
+      "ticket": "86d9c7121a5f2816926f25fdb465ccb35d213cad113ba27ee849c867064954b3",
+      "zipSha256": "6bd32db25f537f516e10aa5fbe67f655d2fd4f95d07502fc00e76ba67d56187f"
+    },
     "r4": {
       "control": "a6bd83cbb92fc28df41dd961cc6b9c0b355a3767",
       "expectedConclusion": "success",
@@ -45,8 +87,35 @@
       "start": "fb0d01948e13ccd10df836dae6949c415fe8f82418c87a617299a632cebad3e8",
       "subject": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
       "ticket": "1dd8936782270842c6239aae5ae96d5a784321852e078e4d71b1b00e3b122670"
+    },
+    "r6": {
+      "control": "ee389763c6ffc577e4080e8baa81d330a605cfcc",
+      "expectedConclusion": "success",
+      "job": 156178397533,
+      "run": 50614553733,
+      "start": "359b1d21e21f5b8d9884fa923f6a920102c00e7fd87375704251304d8f3e6628",
+      "subject": "64916fd78fb5caae1594e6f947affdd383a748bf",
+      "ticket": "9e611edea91914d937f903bbb421a989988c781be4b39072848b7e3be20ba01d"
+    },
+    "r6b": {
+      "control": "349e3aceb0abf14749099f38f77d153151a41a85",
+      "expectedConclusion": "success",
+      "job": 156189052283,
+      "run": 50617985259,
+      "start": "6be883ce1e1dfeabf1e3952c824932bdc9b48ac280ff48ddae67ce6f8b7d8045",
+      "subject": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+      "ticket": "1aaf819ab60e6bc1be3d5e1b448794f33a441945819fa6e8b80fb9fbae73e471"
+    },
+    "r6c": {
+      "control": "1c8ab74aaaae95732c8655e13454c1dd3d991fcd",
+      "expectedConclusion": "success",
+      "job": 156221123145,
+      "run": 50628268612,
+      "start": "3faa0eda695e1cb23d34e05e0df57bb8f7e6195965cfc111ffe10dfab0a901a8",
+      "subject": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
+      "ticket": "c997d93c8df6779b6eb2d72167cdb9e0658d4844390545e96f6b48cdd17b04b1"
     }
   },
-  "negative": "negative5",
-  "primary": "r5"
+  "negative": "negative6c",
+  "primary": "r6c"
 }

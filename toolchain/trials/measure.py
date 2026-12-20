@@ -238,6 +238,10 @@ def stage(scratch, config, binary, link, materials):
     work, public_root, secret = (scratch / n for n in ("work", "sdk", "private"))
     create(work, materials["instructions"])
     create(public_root, {"docs/" + p: v for p, v in materials["docs"].items()})
+    if arm == "T13" and not materials["docs"]:
+        # T13 supplies only its task and public training. The isolation
+        # probe still checks the read-only mount for /sdk/docs.
+        (public_root / "docs").mkdir(mode=0o700)
     secret.mkdir(mode=0o700)
     entry = public_root / "bin/proven"
     entry.parent.mkdir(mode=0o700)

@@ -1,0 +1,229 @@
+{
+  "checks": {
+    "negative": {
+      "check": 156189313970,
+      "conclusion": "failure",
+      "controller": "5dd2aedf40bb33fa1f72802d5427e1ef3e53e277",
+      "run": 50618063045,
+      "steps": {
+        "admit": "success",
+        "begin": "success",
+        "evaluate": "failure",
+        "finish": "failure"
+      },
+      "subject": "b204bd7be599fa452ef9d33ecc565b4ae48261fd"
+    },
+    "primary": {
+      "check": 156189046204,
+      "conclusion": "success",
+      "controller": "349e3aceb0abf14749099f38f77d153151a41a85",
+      "run": 50617985259,
+      "steps": {
+        "admit": "success",
+        "begin": "success",
+        "evaluate": "success",
+        "finish": "success"
+      },
+      "subject": "33b8dca9e389ad17a91be17f26c852e53cca5742"
+    }
+  },
+  "external": {
+    "30019232": "4aa4433f4f3900c1eb000c246aebcd323211adf66dc7b197ad346929dc861e1f",
+    "30021823": "3dd35d0d0536f09223b67c358fe8fd69b8f5abae9a264b6d03f37e6f0a38fbee",
+    "30032175": "7f3b2237f51941df61a5d9398b74ed03b0d7d347a72bca2ccafd409a9fdc3af3",
+    "30047488": "b15bad9681c087a9f49ab6a6305a0a7c47da7fd6fd06b37ed598192113fca2de"
+  },
+  "jobsReadInPrivatePipe": {
+    "156189327726": "41dddca68d50191c4fb19f98fc8c4ffa067f3e888316e360eeaaa916897a2fa0",
+    "156189558773": "9a83f9176321aab88ad7c9911603f407f7c42afb742382365cbb44d709b66713",
+    "156233575984": "40578e0215d89033f38fb3e82d7dfba699b413816e0e18ebe998d1394f4f5178",
+    "156235236958": "cd8c5753ee23203a8808610528c0967e8aa6c38623532277587966d76ccde08b"
+  },
+  "observer": {
+    "archiveSha256": "5cee7e2d8bc0dd5dd026bb5f69943377c19693de1d85a78d822101548893d40a",
+    "artifact": 17368752304,
+    "beforeAfterSha256": "6af995c543ee75aab58807ff1218700c7996555014d4466dd33e9ae15fee5f07",
+    "checksumsSha256": "d0fa3ff3dba5748f608cc3cd81da6c51c25b47dc15e39fa7c15786b5dcf9ef90",
+    "digestExchanges": 3,
+    "errors": {
+      "EvidenceError": 36,
+      "FileNotFoundError": 11,
+      "ValueError": 14
+    },
+    "faultHashesWithoutPreimages": [
+      "changed-grant",
+      "reversed-command-result",
+      "all-receipts-dropped",
+      "post-strict-receipt",
+      "post-report-receipt",
+      "post-checker"
+    ],
+    "layers": {
+      "prepare.checker": 5,
+      "prepare.read": 1,
+      "probe.admission": 1,
+      "probe.review_report/anchor": 1,
+      "probe.review_report/authority": 2,
+      "probe.review_report/command": 2,
+      "probe.review_report/ledger": 32,
+      "probe.review_report/report": 1,
+      "records.strict": 16
+    },
+    "observationIds": 183,
+    "observations": 67,
+    "positiveRestoredSha256": "8b9dcb1903a6da13eee59035730934f114678df38a220009e43a5c1fade98f93",
+    "publisherRefusals": 9,
+    "revision": "3c98befcfbeba368eedb02d22de55e70029fff91",
+    "run": 50632959572,
+    "zipSha256": "2264ee40c8d827738e610426bdd7fde96a91c51732d9c703df6d83a123bc5688"
+  },
+  "reviewedFiles": {
+    "controls-r6/README.md": "b8b15304e7c1fe7db067b6f3989a35cb47cea06137e47fe961ed99de4e59ae9a",
+    "controls-r6/controller-b-review.json": "27a01673542ee919db5ec332fb915898aa065d8189251612048548523ce7403f",
+    "controls-r6/controller-b.json": "5f6d08820e83b9801e6277c66ae924deeae13fd3e7320e7c3842f3219c644cb1",
+    "controls-r6/external.json": "26880b63abb3f55e238ffcc9ce62f4f2b7e54a719ce022376e81e416b5726e6e",
+    "controls-r6/prepared.json": "98b1f8a1608dc87f0eea60d5c25805b9879ee582200eb0499ff7392c244a4372",
+    "qualification-r6b/README.md": "4a9769c3f8ee6e61ff2c36408c3fc9a4cefd9f48ead81f7eb802303339abde37",
+    "qualification-r6b/measurement.json": "815eb815369f20d954f302eb5b4b6156d639fc58d3ef3aa1dc64c0d1923cdc0c",
+    "qualification-r6b/prerequisites/subject.json": "b3f0587c5461445e05e9f99e74bd7ca75d0cc6402dc84bc4d706d1a0876352ab"
+  },
+  "scope": "AG05 CI control cross-check and prepared reader output",
+  "selected": {
+    "checkerBindingSha256": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+    "checkerSha256": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+    "consumed": 891,
+    "distinctRecords": 368,
+    "exitCounts": {
+      "0": 221,
+      "3": 62,
+      "4": 6,
+      "6": 79
+    },
+    "groups": {
+      "cli-actions": {
+        "artifact": 17363548702,
+        "calls": 24,
+        "consumed": 66,
+        "job": 156178744035,
+        "replaySha256": "ce5e845ebf83579a194714b3e79f6c8e44137faca530d818ac1eb761d5326488",
+        "run": 50614691905,
+        "zipSha256": "8a3c318e46649bed46fcc436f857aa484eee903e59315f51fe7aa1f7c7f6d137"
+      },
+      "cli-decision": {
+        "artifact": 17362897924,
+        "calls": 26,
+        "consumed": 76,
+        "job": 156178744069,
+        "replaySha256": "5404ca35565c1f8507afefc2cb383cb7b3070ed0a0df4ea5ddd1c90168b80e8b",
+        "run": 50614691905,
+        "zipSha256": "bb5cca71897027299893c0a67f00a36c11c0d62781e1dbaf8ebf3c7e893da761"
+      },
+      "cli-dev": {
+        "artifact": 17362394837,
+        "calls": 18,
+        "consumed": 27,
+        "job": 156178744059,
+        "replaySha256": "5047bacd77842bee4e5ff84b99fd0e69e1c6f9038de940fd44d1aaa2034f1924",
+        "run": 50614691905,
+        "zipSha256": "010b55517deed3faaae52d1413d30c3f9ab247781a43be76a471980371fc991e"
+      },
+      "cli-inputs": {
+        "artifact": 17361906389,
+        "calls": 23,
+        "consumed": 17,
+        "job": 156178744025,
+        "replaySha256": "b9005101b3a0143429b7dfd7526d4b2f2cef6b4f2f5c5be05b6bdc84e4b772d7",
+        "run": 50614691905,
+        "zipSha256": "b96aa3518694f5d5e796e7a0a06f9cd9c5a6709421fa63fcf448610575047ca3"
+      },
+      "cli-late": {
+        "artifact": 17364718693,
+        "calls": 32,
+        "consumed": 124,
+        "job": 156174754414,
+        "replaySha256": "8c11223feb7a8b736b8f9c768f7d8659bec043337c6d7777494a7ab8f0cde758",
+        "run": 50613417610,
+        "zipSha256": "a7eb2a44dcaa88e96234acae1adaf783eaba59061248762eadb652a6f25b7ae0"
+      },
+      "cli-proof": {
+        "artifact": 17362368382,
+        "calls": 21,
+        "consumed": 27,
+        "job": 156178744015,
+        "replaySha256": "9c74e12f9ceb38284a07fc830bb250c1b01ba4401aa73aae166b6c08b043d773",
+        "run": 50614691905,
+        "zipSha256": "879cde9b0f12b24874415df11e48bfcbc502af929955ca7e144aa2cc65d32ca5"
+      },
+      "legacy-late": {
+        "artifact": 17363964965,
+        "calls": 32,
+        "consumed": 124,
+        "job": 156174754375,
+        "replaySha256": "c6a870a9e9e2f691e641dfaef33aad44876637ad9d8de4e7c1244368fbf7bcf4",
+        "run": 50613417610,
+        "zipSha256": "8520a9d89a78995a0493ebe1fd11940fc28a370ed4f1bb4ba9a697c43c3e7799"
+      },
+      "legacy-observations": {
+        "artifact": 17363334330,
+        "calls": 43,
+        "consumed": 73,
+        "job": 156178744005,
+        "replaySha256": "e3fe2eaa4ee56a69ddb48536804f6c41c38ddca5437096df4478cea7975dd273",
+        "run": 50614691905,
+        "zipSha256": "51f84cf7a73994d00f769f4f14b824c983ce9279fb52abb8e48a2a1906c43b93"
+      },
+      "legacy-writes": {
+        "artifact": 17364505512,
+        "calls": 37,
+        "consumed": 80,
+        "job": 156178744061,
+        "replaySha256": "9e2a32784be98bf059bb6b0d0f1dc242e62aff80f737bee6dc35d5cf7f51e45a",
+        "run": 50614691905,
+        "zipSha256": "c8032be4cff91beb8a025cc723ee8642002cf21b7c41a7cd6550d6f8e4307ff0"
+      },
+      "modern-late": {
+        "artifact": 17364735099,
+        "calls": 32,
+        "consumed": 124,
+        "job": 156174754373,
+        "replaySha256": "607f8fdf6faed4b250df7b73f56887a1f19adcc5d37a45d5bc1666e0a6177622",
+        "run": 50613417610,
+        "zipSha256": "63534c886e006ef4c7256a437d3ef56c43ec470838d5afc54fac96a6da5b7778"
+      },
+      "modern-observations": {
+        "artifact": 17363636680,
+        "calls": 43,
+        "consumed": 73,
+        "job": 156178744040,
+        "replaySha256": "c1c7abac27509a647fe05e9a61b48f2869e4fe372e115f1d00da38dcd05fd55c",
+        "run": 50614691905,
+        "zipSha256": "102702b23bb94b4661165048152e19e7030740bcfdf035d736e9d6ef8cd88cfe"
+      },
+      "modern-writes": {
+        "artifact": 17364287839,
+        "calls": 37,
+        "consumed": 80,
+        "job": 156178744058,
+        "replaySha256": "7640158f1e6235b5386c090ee715756f498dca457ab8dd6cfc939e0e53661196",
+        "run": 50614691905,
+        "zipSha256": "f278e16784b1c20debc636a028689e44b3b4b792debafac69da3865dded6c0a3"
+      }
+    },
+    "hostSha256": "68fdf9b6d92efe191a8a0463a425ca84c4e2683b6130e4c274f0e580fedd45c7",
+    "indexSha256": "1a60f38fd2846785aef6a89b145bf09285d7e42f55b1c8be122edc6c7b1dbee1",
+    "productFileCount": 261,
+    "productSha256": "c0fe148e6a81fe67c57f6c3ad40d8c11417e52d34836c23768e036843aa0f986",
+    "resultSha256": "d4ea3fa2a41f1f961c1f0514f994393d0f0339a91d9eb392eee585e7a18c7128",
+    "testTypes": {
+      "authorize": 47,
+      "display": 11,
+      "missing": 31,
+      "positive": 227,
+      "prove": 20,
+      "strict": 1,
+      "swapped": 31
+    }
+  },
+  "source": "c326bc0dbc171072bd9ab2a9da691331f8649813",
+  "status": "MATCH_IN_SCOPE"
+}

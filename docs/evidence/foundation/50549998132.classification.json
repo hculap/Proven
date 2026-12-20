@@ -1,0 +1,26 @@
+{
+  "checksumsSha256": "e214b26d3adb24f694ce383017e9edd45baba8869c9bd8eecc12a5f6ebc9d4a4",
+  "clause": "larger.maximum",
+  "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "elf": "e89707edbdfb77a0b86e914d0d02be8c3b7578ba434e26d91895ca8eebfe7806",
+  "goal": "returns-then-x-y-clause-maximum",
+  "interrupted": "ERROR",
+  "invocation": [
+    "3aa23b23-f761-47e2-87f6-9d0bdb51a395",
+    "2b70b4c0-45fd-4a0e-a271-7de2921764c7"
+  ],
+  "phase": "proof",
+  "positive": "PASS",
+  "repeat": "PASS",
+  "reviewSha256": "532c52b7f9afac5945d0242e56c3384f7621e5ce52248863e11fb83f742b2637",
+  "runId": "gh-50549998132-1",
+  "semantic": "KILLED",
+  "syntax": "INVALID",
+  "toolsReceipt": "bf9fce7e81cefc6fdcc66d78a719ed0e4188e020e035db8316b3c6a0648a6329",
+  "witness": {
+    "actual": 0,
+    "required": 1,
+    "x": 0,
+    "y": 1
+  }
+}

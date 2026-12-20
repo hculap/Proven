@@ -1,0 +1,67 @@
+abbrev pub board : Bool → ℕ → ℕ → Bool → ℕ → ℕ → Polls
+board p x y q u v = record {
+  one = p; first1 = x; second1 = y;
+  two = q; first2 = u; second2 = v;
+}
+
+abbrev pub Seed : Polls
+Seed = board false 0 0 false 0 0
+
+-- Unsigned fields are naturals. Even unused slots stay bounded.
+abbrev pub ValidState : Polls → Type 0
+ValidState s = (s.first1 ≤ 100) × (s.second1 ≤ 100) × (s.first2 ≤ 100) × (s.second2 ≤ 100)
+
+abbrev pub openSlot : Bool → ℕ → Polls → Polls → CreateChange
+openSlot true i s t = record { decision = Duplicate; next = s }
+openSlot false i s t = record { decision = Created record { id = i }; next = t }
+
+abbrev pub createAt : Bool → ℕ → Polls → CreateChange
+createAt true i s = openSlot s.one i s (board true 0 0 s.two s.first2 s.second2)
+createAt false i s = openSlot s.two i s (board s.one s.first1 s.second1 true 0 0)
+
+abbrev pub Creates : Polls → Args_create_poll → CreateChange → Type 0
+Creates s a o = o ≡ createAt (g7-eq a.r.id 1) a.r.id s
+
+abbrev pub present : Bool → Polls → Bool
+present true s = s.one
+present false s = s.two
+
+abbrev pub findPoll : Bool → ℕ → LookupResult
+findPoll true i = Found record { id = i }
+findPoll false i = NotFound
+
+abbrev pub LooksUp : Polls → Args_get_poll → LookupResult → Type 0
+LooksUp s a o = o ≡ findPoll (present (g7-eq a.id 1) s) a.id
+
+abbrev pub showCounts : Bool → ℕ → ℕ → ℕ → Report
+showCounts true i x y = Counted record { id = i; first = x; second = y }
+showCounts false i x y = NoResults
+
+abbrev pub readAt : Bool → ℕ → Polls → Report
+readAt true i s = showCounts s.one i s.first1 s.second1
+readAt false i s = showCounts s.two i s.first2 s.second2
+
+abbrev pub Reports : Polls → Args_results → Report → Type 0
+Reports s a o = o ≡ readAt (g7-eq a.id 1) a.id s
+
+-- Only a present poll consults capacity. The successor replaces one field.
+abbrev pub attempt : Bool → Bool → Args_vote → ℕ → Polls → Polls → VoteChange
+attempt false b a n s t = record { decision = NoPoll; next = s }
+attempt true true a n s t = record { decision = Full; next = s }
+attempt true false a n s t = record {
+  decision = Voted record { id = a.id; option = a.r.option; count = n + 1 };
+  next = t;
+}
+
+abbrev pub castAt : Bool → Bool → Polls → Args_vote → VoteChange
+castAt true true s a = attempt s.one (g7-le 100 s.first1) a s.first1 s
+    (board s.one (s.first1 + 1) s.second1 s.two s.first2 s.second2)
+castAt true false s a = attempt s.one (g7-le 100 s.second1) a s.second1 s
+    (board s.one s.first1 (s.second1 + 1) s.two s.first2 s.second2)
+castAt false true s a = attempt s.two (g7-le 100 s.first2) a s.first2 s
+    (board s.one s.first1 s.second1 s.two (s.first2 + 1) s.second2)
+castAt false false s a = attempt s.two (g7-le 100 s.second2) a s.second2 s
+    (board s.one s.first1 s.second1 s.two s.first2 (s.second2 + 1))
+
+abbrev pub Votes : Polls → Args_vote → VoteChange → Type 0
+Votes s a o = o ≡ castAt (g7-eq a.id 1) (g7-eq a.r.option 1) s a

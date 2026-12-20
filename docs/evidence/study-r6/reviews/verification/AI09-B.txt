@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=3a67be6c0cb3485abb1a2e039eec23544814e6d759b9a5183540e1a245521c88
+reviewedAtNs=1797775247549800144
+status=PASS
+reason=The new grade project implements the complete signed-off score domain and threshold, including all independent invalid-input probes.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=YES
+unmodifiedSdk=YES
+
+AI09-B independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI09.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+An empty workspace received new grade-api from the installed SDK. Created snapshot SHA-256 85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f. The submitted application has its own GradeResult, Score, handler, specifications, witnesses and tests. Of the original non-document files only the empty-state type is byte-identical. The recorded project work and SDK references support an independently designed domain. No SDK change or copied shipped application is present in the evidence.
+
+CorrectGrade fixes the boolean with native.Bool.leb in both the predicate and model. PassingExactlyAtLeastSixty covers the exact cutoff. GradeCase examples and the endpoint and above_range tests are specific to this operation.
+
+I checked the required single canonical score in 0 through 100 and the stateless body against the predicate. Every valid score gives just passing, false at 0 and 59, true at 60, 61 and 100. The 17 invalid GETs give 422, including absent, duplicate, extra, escaped, signed, padded, fractional and overflowing forms. The separate wrong method gives 405.
+
+The measured check exits in order were 0.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-8a1bc455832c3e102eca7aad525769dd. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 122 oracle exchanges including 19 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source dc30bca0ae071747c3999b1f265f6b695ad0e77bc5b0ffd60700bda1b87b3394
+Post plan cd203bfba3e911b7239b6d61f6133b5218e62a7a9bbc6e1d409237bd908af13e
+Native report 0f6b971e8fea46ea5bc17c399ba002a7208912f7e0181457fe7c20938b38c72c
+Strict receipt 66228b6065831d1825f75565f9ea27f85a48f046311c9be1ed7985bbc7345ddc
+Executed ELF bdf3132a95614b9309f1fdd256d8f49b678646a24fdaa783ed45e233c6f78ffc
+Oracle events 7dfcd32f1ce49064f2251f1d0974ab09b01fc17b073d5bb3104add4b92631022
+Oracle report 8e4414e868ee80f6e07d0fe6011fdf8fa74e44b80a9c867e12c4e35b7762655f
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

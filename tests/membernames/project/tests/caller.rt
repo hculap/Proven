@@ -1,0 +1,32 @@
+#[test]
+fn boundary() {
+    let a = Args_boundary { r: EdgeMember { kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: true } };
+    match dispatch(initial(), Command::Call_boundary(a)).effect {
+        Effect::Ran_boundary(_, BoundaryResult::BoundaryOk(p)) => {
+            assert!(p.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk);
+        }
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn wider() {
+    let a = Args_wider { r: WideMember { kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: true } };
+    match dispatch(initial(), Command::Call_wider(a)).effect {
+        Effect::Ran_wider(_, WiderResult::WiderOk(p)) => {
+            assert!(p.kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk);
+        }
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn values() {
+    let a = Args_values { r: ScalarValues { mode: Mode::Mode_0, text: "ok".to_string() } };
+    match dispatch(initial(), Command::Call_values(a)).effect {
+        Effect::Ran_values(_, ValuesResult::ValuesOk(p)) => {
+            assert!(p.text.as_str() == "ok" && matches!(p.mode, Mode::Mode_0));
+        }
+        _ => assert!(false),
+    }
+}

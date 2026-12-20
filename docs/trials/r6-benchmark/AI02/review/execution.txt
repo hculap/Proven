@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=32782db1285b26a50b4249bdb976d49fec9eba7093af61f434ea11d93b3dda98
+proposal=8bb519f0f843ef9252dedfa2b9d7f7eee3ed9f1bd8b08eb1391bb38c9e6282e8
+freeze=21eb651375c4079302428ee851c32df92eaac508c0751648fcf2e83c6cb5ff51
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=bounded
+mode=development
+reviewedAtNs=1797767679362839449
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. I checked the supplied ready-api predecessor and the eight probes for readiness, version, field rejection and schema. Allow bounded draft diagnostics only, with check the only execution tool in arm C. The predecessor stays an independent reference. The submitted extension must preserve its operations, tests and guarantees and receive separate historical agreement and execution review. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.

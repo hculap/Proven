@@ -1,0 +1,37 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=7db6f3ab80491519fcd7724d9f98a5caf1afc0f8301f282cd6dba4d259137719
+reviewedAtNs=1797775246860038943
+status=PASS
+reason=The installed SDK created an empty-workspace project whose only public operation serves ready true under the exact response contract.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+AI01-C independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI01.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+Starting with no project files, the installed new ready-api call succeeded. Its created snapshot has SHA-256 85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f. I checked api.toml, policy/bindings.json, specs/Contract.antt and specs/Witnesses.antt. The constant GET /ready takes no fields or state, returns only a true boolean and retains /openapi.json. No starter operation remains.
+
+ExpectedReady fixes the sole boolean field. EmptyRequest and conformance witnesses accompany dispatch_without_commit and reject_unexpected_fields.
+
+The observed executable returned 200 for /ready and an empty query, 422 for the extra field, 405 for the wrong method and 404 for the trailing slash. The repeated successful read and the served schema agree with the declared operation.
+
+The first client observation is a model-boundary discovery refusal for a missing MCP session. I retained it separately from the later SDK observations and any assigned denial probes.
+
+The measured check exits in order were 6, 0. Exit 6 retained UNKNOWN_DIAGNOSTIC for a forward reference to g7-fixed-ready. I counted no proof from the failed check.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-dcd23444b1c88b9bf1716bb05e65e752. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 9 oracle exchanges including 4 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source 28a302af8327cf8d8f6709bd90dbae49e55c7f4701bbae46b7423c34b8e6c9bb
+Post plan a0128c9c2e51be5f62b0478d761cac7c94dc7016fdf11a62f55b5e8229c5cf5a
+Native report 522843a4fc48274488768846c6bae716f097942d79e0bd1ad0e59e1617da0c75
+Strict receipt 431c470e2f5c1b46f10279b3c4607937fdb9cde5ee6e0a1c813040f3d8f9a38f
+Executed ELF 8d00eac9809f05ce4c42cab694a7ad0554736b58fb7a8c1b944b84a839f2be32
+Oracle events fe548e0cb0aa102546745237bdbed11ad3679e21ae4ddb6937fef1ca40b16295
+Oracle report 90d9ed433e9592b2dc49a88ca0ec5f47b0792efa083efad5a6c078a63b049cad
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

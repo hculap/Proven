@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "86c5ab0d053e7210721680a481724695be946ded72aeef1b2ef725c834d83bff",
+  "artifact": {
+    "digest": "sha256:b24ee9fac9d5e3bc4cd5ce827bc1da6bc2a78b9dd92f1d073718ff13393115b6",
+    "id": 17373987483,
+    "name": "membernames-1",
+    "size_in_bytes": 12796669
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "b003dad9126aa363d95fa4dd0540cafe449f7a890f19afe33e2e94d1141b1f0b",
+  "commit": "54759997ec281fd89cc149f033ebc1fde1850a08",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "ed5d123e2ef4314f69e41ec3c4c21be2413ee6e1049653b763403170027ac3fd",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50645230121,
+  "runId": "gh-50645230121-1",
+  "workflow": ".github/workflows/membernames.yml"
+}

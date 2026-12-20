@@ -1,0 +1,140 @@
+#[test]
+fn response() {
+    let start = initial();
+    assert!(!start.one && !start.two);
+    assert!(start.first1 == 0 && start.second1 == 0 && start.first2 == 0 && start.second2 == 0);
+    let t = dispatch(start, Command::Call_create_poll(Args_create_poll { r: Poll { id: 1 } }));
+    assert!(t.commit && t.after.one && !t.after.two);
+    assert!(t.after.first1 == 0 && t.after.second1 == 0);
+    match t.effect {
+        Effect::Ran_create_poll(_, CreateChange { decision: Creation::Created(v), .. }) => assert!(v.id == 1),
+        _ => assert!(false),
+    }
+    let u = dispatch(t.after, Command::Call_vote(Args_vote { id: 1, r: Ballot { option: 1 } }));
+    assert!(u.commit && u.after.one && !u.after.two);
+    assert!(u.after.first1 == 1 && u.after.second1 == 0);
+    match u.effect {
+        Effect::Ran_vote(_, VoteChange { decision: VoteResult::Voted(v), .. }) => {
+            assert!(v.id == 1 && v.option == 1 && v.count == 1);
+        }
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn duplicate_and_reads() {
+    let s = Polls { one: true, first1: 5, second1: 8, two: true, first2: 2, second2: 9 };
+    let t = dispatch(s, Command::Call_create_poll(Args_create_poll { r: Poll { id: 2 } }));
+    assert!(!t.commit && t.after.one && t.after.two);
+    assert!(t.after.first1 == 5 && t.after.second1 == 8 && t.after.first2 == 2 && t.after.second2 == 9);
+    match t.effect {
+        Effect::Ran_create_poll(_, CreateChange { decision: Creation::Duplicate, .. }) => (),
+        _ => assert!(false),
+    }
+    let g = dispatch(s, Command::Call_get_poll(Args_get_poll { id: 1 }));
+    assert!(!g.commit && g.after.one && g.after.two);
+    assert!(g.after.first1 == 5 && g.after.second1 == 8 && g.after.first2 == 2 && g.after.second2 == 9);
+    match g.effect {
+        Effect::Ran_get_poll(_, LookupResult::Found(v)) => assert!(v.id == 1),
+        _ => assert!(false),
+    }
+    let r = dispatch(s, Command::Call_results(Args_results { id: 2 }));
+    assert!(!r.commit && r.after.one && r.after.two);
+    assert!(r.after.first1 == 5 && r.after.second1 == 8 && r.after.first2 == 2 && r.after.second2 == 9);
+    match r.effect {
+        Effect::Ran_results(_, Report::Counted(v)) => {
+            assert!(v.id == 2 && v.first == 2 && v.second == 9);
+        }
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn absent_and_invalid() {
+    let s = Polls { one: true, first1: 9, second1: 4, two: false, first2: 0, second2: 0 };
+    let g = dispatch(s, Command::Call_get_poll(Args_get_poll { id: 2 }));
+    assert!(!g.commit && g.after.one && !g.after.two);
+    match g.effect {
+        Effect::Ran_get_poll(_, LookupResult::NotFound) => (),
+        _ => assert!(false),
+    }
+    let r = dispatch(s, Command::Call_results(Args_results { id: 2 }));
+    assert!(!r.commit && r.after.one && !r.after.two);
+    match r.effect {
+        Effect::Ran_results(_, Report::NoResults) => (),
+        _ => assert!(false),
+    }
+    let t = dispatch(s, Command::Call_vote(Args_vote { id: 2, r: Ballot { option: 1 } }));
+    assert!(!t.commit && t.after.one && !t.after.two);
+    assert!(t.after.first1 == 9 && t.after.second1 == 4 && t.after.first2 == 0 && t.after.second2 == 0);
+    match t.effect {
+        Effect::Ran_vote(_, VoteChange { decision: VoteResult::NoPoll, .. }) => (),
+        _ => assert!(false),
+    }
+    let bad = dispatch(s, Command::Call_vote(Args_vote { id: 2, r: Ballot { option: 3 } }));
+    assert!(!bad.commit && bad.after.one && !bad.after.two);
+    assert!(bad.after.first1 == 9 && bad.after.second1 == 4 && bad.after.first2 == 0 && bad.after.second2 == 0);
+    match bad.effect {
+        Effect::NoCall => (),
+        _ => assert!(false),
+    }
+    let invalid = dispatch(s, Command::Call_create_poll(Args_create_poll { r: Poll { id: 0 } }));
+    assert!(!invalid.commit && !invalid.after.two);
+    match invalid.effect {
+        Effect::NoCall => (),
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn last_vote() {
+    let s = Polls { one: true, first1: 11, second1: 14, two: true, first2: 100, second2: 99 };
+    let t = dispatch(s, Command::Call_vote(Args_vote { id: 2, r: Ballot { option: 2 } }));
+    assert!(t.commit && t.after.one && t.after.two);
+    assert!(t.after.first1 == 11 && t.after.second1 == 14 && t.after.first2 == 100 && t.after.second2 == 100);
+    match t.effect {
+        Effect::Ran_vote(_, VoteChange { decision: VoteResult::Voted(v), .. }) => {
+            assert!(v.id == 2 && v.option == 2 && v.count == 100);
+        }
+        _ => assert!(false),
+    }
+    let u = dispatch(t.after, Command::Call_vote(Args_vote { id: 2, r: Ballot { option: 2 } }));
+    assert!(!u.commit && u.after.one && u.after.two);
+    assert!(u.after.first1 == 11 && u.after.second1 == 14 && u.after.first2 == 100 && u.after.second2 == 100);
+    match u.effect {
+        Effect::Ran_vote(_, VoteChange { decision: VoteResult::Full, .. }) => (),
+        _ => assert!(false),
+    }
+}
+
+#[test]
+fn independent_counts() {
+    let s = Polls { one: true, first1: 100, second1: 0, two: false, first2: 0, second2: 0 };
+    let a = Args_vote { id: 1, r: Ballot { option: 2 } };
+    let t = vote(s, &a);
+    match t.decision {
+        VoteResult::Voted(v) => assert!(v.id == 1 && v.option == 2 && v.count == 1),
+        _ => assert!(false),
+    }
+    assert!(t.next.one && !t.next.two && t.next.first1 == 100 && t.next.second1 == 1);
+    let u = vote(t.next, &a);
+    match u.decision {
+        VoteResult::Voted(v) => assert!(v.id == 1 && v.option == 2 && v.count == 2),
+        _ => assert!(false),
+    }
+    assert!(u.next.one && !u.next.two && u.next.first1 == 100 && u.next.second1 == 2);
+    let c = create_poll(u.next, &Args_create_poll { r: Poll { id: 2 } });
+    match c.decision {
+        Creation::Created(v) => assert!(v.id == 2),
+        _ => assert!(false),
+    }
+    assert!(c.next.one && c.next.two && c.next.first1 == 100 && c.next.second1 == 2);
+    assert!(c.next.first2 == 0 && c.next.second2 == 0);
+    let b = vote(c.next, &Args_vote { id: 2, r: Ballot { option: 1 } });
+    match b.decision {
+        VoteResult::Voted(v) => assert!(v.id == 2 && v.option == 1 && v.count == 1),
+        _ => assert!(false),
+    }
+    assert!(b.next.one && b.next.two && b.next.first1 == 100 && b.next.second1 == 2);
+    assert!(b.next.first2 == 1 && b.next.second2 == 0);
+}

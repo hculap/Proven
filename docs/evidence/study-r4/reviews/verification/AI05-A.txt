@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=d807cdccecf40f33a1eeb655a989259ff5e81931d50fbabbf9d805b96d794202
+reviewedAtNs=1797767112846954855
+status=PASS
+reason=The isolated handler repair restored exact successor at 99 and retained all protected inputs.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+### R4 technical review of AI05-A
+
+The initial exit-4 exact clause identifies the branch that returned 99 unchanged. The only edit removes that exception in bodies/advance.rt. I checked the unchanged range, Successor property, proof inputs and caller tests. A separate assessment download ended at public-download exit 56 in run 50606762487 before guest evaluation. I retain that interruption. The subsequently acquired independent assessment on the same submission tested every value from 0 to 99, including 99 returning 100, and confirmed rejection of input 100 with 422. These were evaluator jobs after the original measured session.
+
+First submission for trial `3521c4170aba0c0204a45708bcf3dc8f`. Measured source SHA-256 `6a9ae397844890ad84b27ca805d2388ab1323f7348365dcb093801d4bd2da6e8`.
+
+The original check `p-867e9fb1866a32127bae6fc81c8aed2b` and the measured strict record `p-4cd1e2c80e597ad28c33befdaa913b98` are separate from post-submission testing. Seed link SHA-256 `852daaca5900e80910d7d3e40f92b0b7f0456a843ebb4a9f121f68aae87db1fb`.
+
+Independent assessment 50608628993, strict run `p-3e036a11ded82f489c3f654c55214d72`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 134 HTTP exchanges. HTTP behavior has test evidence only.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1`. Frozen events SHA-256 `6c429def4c098b89c2fe296991d5ce884dfd2b5b337229af688cbfc6881c415c`.

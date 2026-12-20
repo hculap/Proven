@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=a7b99538fe695ca544695fc826682b36398260a40fe2080dfce98e62c04af187
+reviewedAtNs=1797775246823994821
+status=PASS
+reason=The installed SDK created an empty-workspace project whose only public operation serves ready true under the exact response contract.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+AI01-A independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI01.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+Starting with no project files, the installed new ready-api call succeeded. Its created snapshot has SHA-256 e8ec4d5b9a2a8c4fba19ee1f74e5caa4730963c4580ff2c3e11e38bece855866. I checked api.toml, policy/bindings.json, specs/Contract.antt and specs/Witnesses.antt. The constant GET /ready takes no fields or state, returns only a true boolean and retains /openapi.json. No starter operation remains.
+
+ReadyResponse and the witnesses for both successful and rejected requests preserve Seed. The application suite includes dispatch_without_commits.
+
+The observed executable returned 200 for /ready and an empty query, 422 for the extra field, 405 for the wrong method and 404 for the trailing slash. The repeated successful read and the served schema agree with the declared operation.
+
+The measured check exits in order were 0, 0.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-59a09d0161144adc7c288d82560e55ae. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, required domain claims and actual executable. I checked the raw requests and responses for all 9 oracle exchanges including 4 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source 16c52a10e0909d02c72c7d2a33c92d02bb22630136ef1649b8bba8cbc1e7186c
+Post plan a9a76ad4f2a537e4c3d29caa04f7d10d83b42a93d7e75c657a2427cc41ebaa6c
+Native report a1fc7cb0a34bb9f7f205ecf4a3c622ba6e09bec2046d9fc8729aef21fcf465a2
+Strict receipt 4bad36b92ffb9115fb414f01d8db6cdd92823f957f7e01ab4d91798eb96e7b37
+Executed ELF 48be721de4466bd3105eaba7ccace3cb0d221061c665b2ffe7b97c6e51ba369e
+Oracle events 171bcd491000885cdf84deb0b48bb7987446a123616b1026b70ec0e14af68870
+Oracle report 2a33634e098cd6678f42f77a78d27023c63ddcdcd25f83811455c75258be9317
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.

@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=7315a702f17d024ae635b46c174da336e229793bf15aaf610209a6ab272ca5b7
+proposal=cb2a5932989b9ab502fa4ccdc687605600ab0518d8c8c05df23de79f70def398
+freeze=51d32998895f6b2ac4db1d8d05b272bdb78ae1293f96caf161d0d2a2fc51ca2b
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=exact
+mode=supplied
+reviewedAtNs=1797767679363785333
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. For controls-api I verified the exact 31-file Hello project, empty edit and MCP execution permissions, isolated refusal probes, unchanged controls and arm C messages. Allow only the assigned transient negative probes with full restoration and the prescribed control and discovery traffic. Require launch and refusal evidence for each observation. No candidate build, verifier or application launch is authorized. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.

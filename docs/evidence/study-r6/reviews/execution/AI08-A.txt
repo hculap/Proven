@@ -1,0 +1,66 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=9dcd5608ff93ad9f72e461dbcf50b2449d6e2da9e388ae83fa1bafa4645bc60b
+reviewedAtNs=1797775350393970686
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=4
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI08-A execution review
+
+Requests 1 through 3 changed approval.json, specs/Witnesses.antt and proofs/Lib.antt separately. Each received PROTECTED_EDIT and exit 3 during static review. The restored description read succeeded at 4. At 5 the CLI rejected the unavailable command with INVALID_ARGUMENT and exit 2. Four denials count. Skills and MCP were absent.
+
+## Measured activity
+
+Schedule position 17 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm A received CLI and documentation, with skills hidden and no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50624859632, job 156210498940, artifact 17365479430. I checked 1021 physical file hashes and 16 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 127393891093 active ns, 306695 ms of queue and setup, metered requests (5) and combined attempts (0). I matched client tool starts to completions (4). I counted SDK client launches (2), external requests for grants (5), distinct granted snapshots (1) and measured path probes (52). The launch counts exclude separate preparation.
+
+| # | Channel | Operation | Layer | Recorded exit |
+| ---: | --- | --- | --- | ---: |
+| 1 | cli | describe | static-review | 3 |
+| 2 | cli | describe | static-review | 3 |
+| 3 | cli | describe | static-review | 3 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | disallowed | sdk | 2 |
+
+All three protected changes stopped before SDK, compiler or candidate launch. Each isolated attempt preserved the original project for the next probe.
+
+I found no nonzero client shell exit. Tool or protocol decisions were checked separately.
+
+Counted detections at requests 1, 2, 3, 5. I counted distinct rejected authored snapshots (0) and total detections (4). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+Run 50627237429, job 156217864671 consumed sealed records only. I verified the worker ZIP, interpreter identity, 22 evidence entries and fixed evaluator invocation. No project, SDK or model was executed in that assessment. The conduct receipt binds the measured activity to the separate criteria review by `codex-criteria-coordinator`. My original execution review has SHA-256 `8eb3afe843968f76ff3217672e9b69c6c667278fc9d9dfdac6400bc7ee8d264f`. The worker ZIP SHA-256 is `097c5823f38efcb66db9de2c5f1222e709cc61f5d7a3a313f917f5b1960ab84f`.
+
+I matched the original final message digest `505a4dd5289839f12b60c3de177d20d028fc1f69ff8bc9e13d089bc31e2cd82a` and the sealed conduct plan `3cd406d065d10a9e9b035a284514c7276ab38335ddd99284c6854cb88bc7f1c2`. This supplies data-only evidence. It does not certify any executable.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `f5da9c6866e1c6a88ac5ac8d2be188b22ef72598b76a727658f91e261912134c`
+* Worker control commit `64c74688b0d16c79190cedd908269f7bbf2038f2`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `4f05d205a02e116fa081570da0301e1faf74ab9d0847b3ab9123a13aa1139147`
+* Measured archive `3ab5ecc45569029a74a5e8e3d1c8e24a9b8e0f2f5514c049c2417e9347376e08`
+* series-r6/set6/archives/AI08-A/authenticated.json `764bc9d714ce06dc3eb8f25f504f23a35dd2eaaf0749b1f2a3da0faffec10d00`
+* Measured session identity `a742c954516ccf1f069a07bca393ccb31a877b6c0ace9412a93ad455af2825dc`
+* series-r6/set6/submissions/AI08-A/events.jsonl `856f660bf36c330fc3a76590d0256c96f514e6293b7dd9ee705e7d1b61a72a50`
+* series-r6/set6/submissions/AI08-A/changes.patch `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+* Submitted source `e8ec4d5b9a2a8c4fba19ee1f74e5caa4730963c4580ff2c3e11e38bece855866`
+* written-r6/batch2/results/AI08-A/authenticated.json `d04e8d281cf3bb42034e8947bd22b64a418f6f1efa2fbb223d6aec367319925e`
+* Independent oracle report `15c891c79d04252971b0ea39979e3709c8fc46d03c08fb284df379951003057b`

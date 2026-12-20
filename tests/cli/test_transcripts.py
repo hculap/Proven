@@ -123,6 +123,22 @@ class TranscriptChecks(unittest.TestCase):
         doc["diagnostics"] = [fault("b"), fault("a")]
         t.report_views({**row, "reportJson": json.dumps(doc)}, run, "base", False)
 
+    def test_zero_diagnostic_records_are_distinct_from_blank_records(self):
+        doc = {key: [] for key in ("inputs", "build", "operations", "properties", "checks", "diagnostics")}
+        doc["run"] = {"runId": "current", "status": "WORKING"}
+        row = {"reportJson": json.dumps(doc), "reportMd": "No diagnostics", "diagnostics": ""}
+        t.report_views(row, doc["run"], "base", False)
+        for invalid in ("\n", " ", "\t\n", "\r\n", None, [], False, raw(fault("a"))):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                t.report_views({**row, "diagnostics": invalid}, doc["run"], "base", False)
+        for reported in ([fault("a")], None, {}, ""):
+            with self.subTest(reported=reported), self.assertRaises(ValueError):
+                t.report_views(
+                    {**row, "reportJson": json.dumps({**doc, "diagnostics": reported})}, doc["run"], "base", False
+                )
+        with self.assertRaises(ValueError):
+            t.lines("")
+
     def test_dropped_details_and_priority(self):
         a, b = fault("a"), fault("b")
         spec = t.inventory()["priority.45.json"]

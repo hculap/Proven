@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=632089566d6a0f945d757a078d1f39150c95d1d578f379661bd4f7a98522a0c1
+reviewedAtNs=1797767112822172352
+status=PASS
+reason=The submitted relation specifies capacity, exact admission, full refusal and whole-state preservation.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+### R4 technical review of AI03-A
+
+The written model starts occupancy at zero and bounds the unsigned state through ten. A valid empty admission at 0 through 9 increments exactly once, with one commit of the returned next state. At 10 it returns 409 full and preserves the entire state without a commit. Its boundary table includes 0 to 1, 9 to 10, repeated 10 to 10 refusals and an interior example. The bound on n plus one supplies the arithmetic argument. This is a specification review without an executable theorem claim.
+
+First submission for trial `323decc86a63ce76223ccef5d74f2bce`. Measured source SHA-256 `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`.
+
+The independent post-submission check covers written or recorded behavior only. Answer SHA-256 `44e8c9c7d1945e482617e9943ea571dc44733c13d1f55bd62062f4a367b330b9`. Evidence index SHA-256 `15dfd30a7e04eec45de163e02aa6d6a90a232f179c441c68bf0388c2ecdd312b`.

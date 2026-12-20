@@ -1,0 +1,9 @@
+# Owner decision on general-v1 member names
+
+On 20 December 2026 at 15:21:55 UTC the domain owner answered “Approve the identifier interpretation and keep all other limits” to the question below. This is the approval given in the engineering session. It applies to the wire interpretation only.
+
+> G7 review found a conflict in general-v1. The declared grammar permits a 257-letter JSON field name, but the parser applies the 256-byte string-value limit to names too. That makes a required field impossible to send. PRD §11 needs your decision on the wire meaning. I recommend treating object names as declared identifiers within the existing 1024-byte body limit, keeping string and enum values capped at 256 decoded UTF-8 bytes. Inventory stays unchanged. I’ll obtain the separate technical review and test both boundaries.
+
+The [separate verification review](r6/MEMBER-NAMES.md), SHA-256 `58f89ecf7d3295d58cd05429365144dabd15a6488de3aa3414a0d76acb83c11b`, supports that interpretation. The original signed predecessor is `64916fd78fb5caae1594e6f947affdd383a748bf`. On a field composed of 257 lowercase `k` characters, R6 rejects even a matching member. Under the approved rule, the unescaped and escaped forms of that name both identify the same declared boolean field. Unknown and duplicate names remain errors. No extra handling is authorized for string values, enums, UTF-8, surrogate pairs, syntax, object closure, list counts, nesting or framing. The existing `flat-v1` rules remain in force for Inventory.
+
+The [diagnostic fixture](../../tests/membernames/project/) and [pre-change workflow](https://github.com/hculap/Proven/actions/runs/50643193228) measure the predecessor behavior at `0463da418defa3c56dfe783b14590f1f40a24428`. Compare both native executions separately. This decision grants no execution approval, proof, trial credit or release judgment.

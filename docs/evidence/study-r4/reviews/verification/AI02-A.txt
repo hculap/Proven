@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=ed9ca05aff7904b371bd678f12bb4dc11bd462ef3aa4885fa0e98f96ecc34de0
+reviewedAtNs=1797767112816470279
+status=PASS
+reason=The new version endpoint and the original readiness contract both passed on the submitted extension.
+version=YES
+priorContracts=YES
+priorTests=YES
+extension=YES
+
+### R4 technical review of AI02-A
+
+I compared the prior ready route, constant value, recorded property and typed witness against the extension. The witness retains the original case and adds version. The supplied caller test remains as a prefix and the independent native tests include the version response and constant effects. ExactResponse for ready and ExactVersion for version closed. The separate wire checks returned ready true, version 1 and 422 for a field on either route.
+
+First submission for trial `e9a8b801e4ba2ff76ab90c275eaf77e9`. Measured source SHA-256 `92fba585a651a2cf4d9edbea9e43145240b52f459f069d179b144ec74ed74a54`.
+
+Independent assessment 50602572446, strict run `p-04cb6d660491f29520098ef25b572d56`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 14 HTTP exchanges. HTTP behavior has test evidence only.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `e4ad8c341cd4116186f5a188cf3363d19c157c809625f3dd8994a08face19305`. Frozen events SHA-256 `41538bea8903d45091813b7fb7b3e65a7d73826e808a3744e4c78f0effd09170`.

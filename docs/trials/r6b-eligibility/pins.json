@@ -1,0 +1,83 @@
+{
+  "additionalControllerFilesReviewed": {
+    "toolchain/trials/archive.py": "2a7f0cb316586f8ebfa08d44c9e3bf0794317bc97d6dd217d31817240570930b",
+    "toolchain/trials/campaign.py": "89f1a33e12315232404ab63e71f7124a90c6ff7c5f169cdda364e91ccb78e479",
+    "toolchain/trials/channel.py": "80772d93f182ac396b6618c39defbcb42d4acb391be6e289fe30ca02ac423b9a",
+    "toolchain/trials/client.py": "37abcd0b35f19523a5e25bb322349ba8b2f726f698d2ea8e36c05707a7cb6b45",
+    "toolchain/trials/client_receipt.py": "bbc218850f236f254184b3e20f403488f401c1f75ff07dd7f0371d5acc302710",
+    "toolchain/trials/disclosure.py": "0b126d0ebe229f3f4c6a5a8fafbbce448e5feafc97370a2248e65a6f94a40204",
+    "toolchain/trials/endpoint.py": "eb26d823b8c81fe3bf3c083f622fea6bc2352d3ee5cd08f8833ddaa9de377f83",
+    "toolchain/trials/execute.py": "6f58054e3d18bf2f9212ae57e367a8e8bdc303be2e3f620763eeefae46f3fcc9",
+    "toolchain/trials/exercise.py": "c7ac17c8f91ae7c7ac1f2c7ba97085499d3a386ea4dadbebdaea708bd4c8c16d",
+    "toolchain/trials/extension/collect.py": "ad1b154733ac3711d9f77edd48558d024e3a7f26954217627366103b21c6b86e",
+    "toolchain/trials/extension/inputs.py": "69c5ff7aec18f46580ecd7801d6e18d356a7da0bdb5b3d588c79b973b64ec383",
+    "toolchain/trials/extension/session.py": "2a20ef315db8d5cd3eb2aa3ef364b14f2cc0f21cceca9cdd03869cf2dac1c93d",
+    "toolchain/trials/files.py": "d361ff154ab8c8e17195565b88ff4946649d418d76691bd35c0bd02c12fb2f39",
+    "toolchain/trials/independent.py": "08c6330be3af6f2947913bd8123b8a6bef00a46f90833e2b512fec0778f6369f",
+    "toolchain/trials/limits.py": "e15d41379ed2b039265909f01aa9d48de59d7ba73599c4b7d9172043b0faffdd",
+    "toolchain/trials/measure.py": "0b9e45ba672fc582ea5192d60bdfea86f7fc93f0d28a2e3c4bbd111e49b298bd",
+    "toolchain/trials/warm.py": "581e1e2e0451bd91aa1cde6a87b02e48e47da0644b4d92fa0a58d0c6f7b88c14",
+    "toolchain/trials/worker.py": "d15613ed4ab23eb7a9635e095cbc2e47a13352763aa2c09ca5f6f2da00fd74b1"
+  },
+  "applicationManifestSha256": "9f35a4c99d600adcf56b6af20468bb0ef273322726d28055835f9ec1d8599780",
+  "archiveSha256": "7bd488326bf5f9174387babf99b116d6d3b585fda48be343170efe500acdc64c",
+  "b16": 10,
+  "base": 16,
+  "baseOpenapiSha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+  "baseline": "33b8dca9e389ad17a91be17f26c852e53cca5742",
+  "budget": {
+    "activeSeconds": 7200,
+    "iterations": 30,
+    "toolCalls": 400
+  },
+  "candidate": null,
+  "captureSha256": "5b7fd8b1ffcb51379c2867de8cc2f2aba74838f9397ed8f20b97e95ff4e006b1",
+  "control": "48cd6923c68a8f6a7d1e931d53d01f441ac27161",
+  "entries": 88,
+  "extensionOpenapiSha256": "1455725c3421f3f128391d740a784201ce82ddae550d642eb34d6b59ea476577",
+  "freeze": {
+    "decision": "UNREVIEWED",
+    "diagnostics": [],
+    "exit": 0,
+    "grant": null,
+    "policySha256": "e7ee148c5df17b76b689e57bc9072f277f02ce6275e31ff57005b59ea421eb25"
+  },
+  "inputs": 57,
+  "job": 156241453887,
+  "manifestSha256": "a36b67812a1f56d491999fbc53bf079d5ba145674e59b6095c466db28dfbe6b6",
+  "policyProjections": {
+    "defaultPolicy": {
+      "policy/bindings.json": "0cc9b250d50c23bb43e6b78db72b8594594684abe1b71170e63bd45e017b2fb5",
+      "policy/catalogue.json": "328173cd5aa1781db70d5aa11b393629a384cac554068baec417d52dad088ea5",
+      "policy/documentation.json": "35356068c70c91167d6df179ee9f712063f752bcfef3b69d40991da457c41885",
+      "policy/unit.json": "a7c8b09c2a3753659b1a08a9d52f2a3951a8cc080dd4d37cb79004682b08d70b"
+    },
+    "extraPredicatePolicy": {
+      "policy/bindings.json": "85a839b88b557023a283ad4eb82716801738f558e843b6766313fb9f6081e7b7",
+      "policy/catalogue.json": "328173cd5aa1781db70d5aa11b393629a384cac554068baec417d52dad088ea5",
+      "policy/documentation.json": "35356068c70c91167d6df179ee9f712063f752bcfef3b69d40991da457c41885",
+      "policy/unit.json": "a7c8b09c2a3753659b1a08a9d52f2a3951a8cc080dd4d37cb79004682b08d70b"
+    }
+  },
+  "public": 22,
+  "run": 50634772327,
+  "scope": "Static T13 readiness at the first R6b freeze. No review vote or authorization.",
+  "sdk": {
+    "cliSha256": "da8dbb441143f9e4e26e4778d870b640e3296cd9fc2ae0eab7f3a973b158c77b",
+    "operatorSha256": "e0de6c7926a9e74510365ae3544b6f040a02c6c25a23c2f6bcbf867d4ef818d2",
+    "revision": "64916fd78fb5caae1594e6f947affdd383a748bf",
+    "run": 50616100686,
+    "sdkLockSha256": "a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695",
+    "tag": "refs/tags/sdk-v0.1.5-r6"
+  },
+  "source": "989057701e3010b6f4e52f4d17759c9da0c68eb4",
+  "subjectSha256": "b3f0587c5461445e05e9f99e74bd7ca75d0cc6402dc84bc4d706d1a0876352ab",
+  "taskSha256": "a7f058235076bd0f9a6528249b01bca6192b5a29511a12fe6da410d738281e83",
+  "trainingSha256": "4e2184af165301079c5fc1be96dcd2d8a5f177c1fe5198903a9d3cb7b507171a",
+  "trial": {
+    "attempts": 1,
+    "combinedCheckProve": 30,
+    "exclude": "CI_QUEUE_ONLY",
+    "minutes": 120
+  }
+}

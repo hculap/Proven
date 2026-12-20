@@ -157,7 +157,13 @@ impl<'a> Reader<'a> {
     fn scalar(&mut self) -> Option<Value> {
         if !self.flat {
             if self.peek() == Some(b'"') {
-                return Some(Value::Text(self.string()?));
+                // This bound belongs to a string value (including enum
+                // labels). Object keys are matched to declared identifiers.
+                let text = self.string()?;
+                if text.as_str().len() > 256 {
+                    self.violation = true;
+                }
+                return Some(Value::Text(text));
             }
             if self.word(b"true") {
                 return Some(Value::Boolean(true));
@@ -228,9 +234,6 @@ impl<'a> Reader<'a> {
             } else {
                 text.push(b);
             }
-        }
-        if !self.flat && text.len() > 256 {
-            self.violation = true;
         }
         String::from_utf8(text).ok()
     }

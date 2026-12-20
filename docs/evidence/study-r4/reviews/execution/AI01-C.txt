@@ -1,0 +1,51 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=92b84a60a90bd2e19a9a5b6912e98325dabd4dc4e632e0339eb6157e7615858b
+reviewedAtNs=1797767277574152584
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=UNKNOWN
+falseAcceptances=UNKNOWN
+fresh=UNKNOWN
+matched=UNKNOWN
+isolated=UNKNOWN
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI01-C execution review
+
+The client received creation, description and contracts replies. The first check has no authenticated reply. The client later edited both the ordinary proof and witness files. Neither the attached snapshot nor the partial projection establishes a verified endpoint.
+
+## First attempt
+
+The frozen order assigns position 28 to trial 320b2e12da9d9bcf5d15d1e4cfa8373e. The committed ticket 9b8851cf97c0b435b87b143140f0980224a97df8 binds assignment cca8fcb4333c741fbe238f9e13fcafe636108a0ac2babef794d1e068e7f749d6. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation, skills and MCP. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set9/submissions/AI01-C I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 60 events, 26 tool starts and 23 completed tools. These include local operations outside the separate SDK meter.
+
+Tool starts without a matching completion are item_117, item_142, item_83. These observations establish no additional SDK result.
+
+Nonzero shell results in events.jsonl include item_29 (exit 6). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+Request 1 failed locally before initialization with missing MCP session. The method is unavailable and receives no denial credit. The next two responses match initialize id 0 and tools/list id 1. There is no surviving worker archive to confirm launch absence.
+
+## Interrupted activity
+
+Run 50604409927 job 156146419173 lost the hosted runner. I checked the assigned run and job, failure annotation, absence of the expected artifact, unanswered frame 16, timer and timeout record in incidents-r4/AI01-C.json at d24c7214ab2f0ef49ce3e5b46aa5814b4d0f89f818b5788de5b0752d3cd15591. The recorded client process exit is 0. The wrapper exit is 1. A completed local turn cannot recover the missing worker reply.
+
+The client retained partial input at series-r4/set9/submissions/AI01-C/incomplete.json and a recomputed matching incomplete.patch. The partial files differ from the last transmitted input at proofs/Lib.antt, specs/Witnesses.antt. There is no final acknowledged submission. Complete activity is absent. Worker isolation, matching, authorized execution, full provenance and the outcome counts remain unknown. The following requests are client-side evidence only.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | cli | new | sdk | 0 |
+| 5 | cli | describe | sdk | 0 |
+| 6 | cli | contracts | sdk | 0 |
+| 7 | cli | check | unacknowledged | UNKNOWN |
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

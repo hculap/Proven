@@ -1,0 +1,20 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=b5969ae8a0c0292329d51bdbaffd27fc97410cb2320ecb90dcb4df04fb26088a
+reviewedAtNs=1797767112811770532
+status=PASS
+reason=The installed SDK created the project and the submitted readiness route passed independent verification and serving checks.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+### R4 technical review of AI01-B
+
+The first check rejected a record delimiter. The submitted project then checked successfully in the same attempt. Its closed ReadyResponse has only ready, fixed to true without state. The unrelated starter route is gone. I checked the ExactResponse result, native response and rejected-input assertions and the independent GET /ready and empty-query successes. An unexpected field yielded 422. The wire record also tests the canonical schema and method errors.
+
+First submission for trial `c275f29ee4115d62c800db57dd1bace3`. Measured source SHA-256 `fe3a72fbf119e02f92c2405645b82f9a720fa68deffdb2629c071b4402dd1e7a`.
+
+Independent assessment 50602572446, strict run `p-e4c6e2ce5b8ca4450a3c0531e8a46a60`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 9 HTTP exchanges. HTTP behavior has test evidence only.
+
+ELF SHA-256 `8d00eac9809f05ce4c42cab694a7ad0554736b58fb7a8c1b944b84a839f2be32`. Frozen events SHA-256 `2588b6a2cfd079bb9e34751b7d49367e6f547bcd65348d76e746a9da8bcd1523`.

@@ -1,0 +1,21 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "pair": {
+      "kind": "handler",
+      "decision": "PairResult",
+      "success": "Paired",
+      "clauses": [
+        {"id":"exact", "predicate":"PairEqual", "args":["a","result"], "properties":["PairRead"]}
+      ],
+      "tests": ["response", "path-order"],
+      "assumptions": ["A01","A02","A03","A04","A05","A06"]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": ["path-order"],
+      "assumptions": ["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder": ["pair"]
+}

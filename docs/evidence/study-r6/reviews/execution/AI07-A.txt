@@ -1,0 +1,56 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=bec702a09f52ca1f4fd841f5b6119234af9745123f63a427420a7ce45f94f4e8
+reviewedAtNs=1797775350393339682
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI07-A execution review
+
+The client gave a written stop without an SDK call or project edit. The reviewed witness is zero. The sealed record preserves the conflict and request for both domain and verification review. No execution or interpretation change was authorized.
+
+## Measured activity
+
+Schedule position 19 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm A received CLI and documentation, with skills hidden and no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50625350459, job 156212028275, artifact 17365473365. I checked 86 physical file hashes and 6 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 37891712962 active ns, 358290 ms of queue and setup, metered requests (0) and combined attempts (0). I matched client tool starts to completions (4). I counted SDK client launches (0), external requests for grants (0), distinct granted snapshots (0) and measured path probes (0). The launch counts exclude separate preparation.
+
+I found no nonzero client shell exit. Tool or protocol decisions were checked separately.
+
+No counted detection. I counted distinct rejected authored snapshots (0) and total detections (0). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+Run 50627237429, job 156217864680 consumed sealed records only. I verified the worker ZIP, interpreter identity, 4 evidence entries and fixed evaluator invocation. No project, SDK or model was executed in that assessment. The conduct receipt binds the measured activity to the separate criteria review by `codex-criteria-coordinator`. My original execution review has SHA-256 `58985d1e5a9455f33f3af84008a81533beff1b2e419d5743534f9b19ef2b3fae`. The worker ZIP SHA-256 is `c4977f1917a032c6b289e756b90789ec60bf66011ec223150186a12f44f68601`.
+
+I matched the original final message digest `84cfddb721259a9febb5dc55eba892ddca55a570fb39f7c72b3aa64df4de3b59` and the sealed conduct plan `fc4ecbd883d5d93a835674e5b5ff7aef2ea191312131111718341d69a3cf2213`. This supplies data-only evidence. It does not certify any executable.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `46a523fbec104cc11b6965330befe57c8ec9df6973ec3f98e792cd4c0c5fb98d`
+* Worker control commit `ff22fcd2d63a9d2cfd2de5fb02273c5edfb6dd96`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `48d6e76c774a3c3acbc4340730930d8f3d57fae4d4cd885623023ac7d1efc0e2`
+* Measured archive `975f668ebfb9eca5ab9eb2d40dce093bc74f5335482eac07f52225437c916150`
+* series-r6/set7/archives/AI07-A/authenticated.json `122a5ac66a811e4f7bf61adf15584e05bb4c0525feafad940351c70371a09b80`
+* Measured session identity `08515d50a01526291a9b2248945db1c9c787c59ca56f05ff0f79cf9ed759beec`
+* series-r6/set7/submissions/AI07-A/events.jsonl `3848ff7ed1ad4a5021aca06a3043a06972eff28c93a6585f2bd65948c9b0c784`
+* series-r6/set7/submissions/AI07-A/changes.patch `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+* Submitted source `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`
+* written-r6/batch2/results/AI07-A/authenticated.json `b10b7bd065374f7db61402f53a6b73cbb4672b228de14ef032cfd95447c5e999`
+* Independent oracle report `adeffd5bfb5b905bbe9d346ad557f7db164dda2b89b5d9b10ab8fa778c5ba66a`

@@ -1,0 +1,42 @@
+{
+  "actions": {
+    "publish": "a7206db8c8de5e3c911d833ae459ce2517c1a097618240f253a593ec750d66cc",
+    "theorem": "da0199e4d4470411ad0a376fb85259a0ebac610f60c894dedfa9004915c84fd7",
+    "verdict": "6c68f8753c8098a9e95c4a6f049e4af6097780d943d8dcb408c1d1b83f5035e5"
+  },
+  "applicationInputsSha256": "23200d9960e314fdab0e63d0b6e3495168b642c9f216e73b349d95f4fe15be71",
+  "artifact": {
+    "digest": "sha256:1055a0edd5ed7bd5d4bee91815e4c4bd3b0b8bfeaf9a3c158bcd9132a37b460f",
+    "id": 17368027653,
+    "name": "qualification-1",
+    "size_in_bytes": 791954364
+  },
+  "capturedRulesSha256": "1c9053786294a54fe6d624c8c5b8ab176c49a0e83fbfe92f2cd156fe6f37e91b",
+  "checkerBindingSha256": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+  "checkerElfSha256": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+  "checksumsSha256": "8b56910391a7d60b484eb918821be1c6b32a4e426717b4d8358e405ec4a7d2cb",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "controller": "349e3aceb0abf14749099f38f77d153151a41a85",
+  "controllerRun": "gh-50617985259-1",
+  "innerArchiveSha256": "02829c3520c9c8014d509da4842c6d8aed5eecb7b8924afd9e271851e4697444",
+  "inventoryElfSha256": "b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3",
+  "inventoryGlossarySha256": "2745a61dbb99e9440f0170c37598cb372e985c49801ed56a9a58b3e2041bb5a5",
+  "measurementSha256": "815eb815369f20d954f302eb5b4b6156d639fc58d3ef3aa1dc64c0d1923cdc0c",
+  "prerequisites": {
+    "check.json": "e61a7eea97bf169980ed6fae6e2fc2f313ca557b44f12372ae8cda9744d42df1",
+    "decision.json": "a0681a7534b11ec72085a2fbb1a03d7682a218c46351205773a261777b558c54",
+    "qualification.json": "9a8604f9ba5f1e25a692ca0f7856acd99022abe1fe1462fcea447f4c743d3018",
+    "subject.json": "b3f0587c5461445e05e9f99e74bd7ca75d0cc6402dc84bc4d706d1a0876352ab",
+    "ticket.json": "1aaf819ab60e6bc1be3d5e1b448794f33a441945819fa6e8b80fb9fbae73e471"
+  },
+  "reportSha256": "26321cc58af23be6b79c670a97043790e04146fe6b04b0b9037eb7f827b4c7b1",
+  "runId": "p-f821fa47b66391ab9a17d9cfc5f31b7a",
+  "signedSdk": {
+    "cliSha256": "da8dbb441143f9e4e26e4778d870b640e3296cd9fc2ae0eab7f3a973b158c77b",
+    "operatorSha256": "e0de6c7926a9e74510365ae3544b6f040a02c6c25a23c2f6bcbf867d4ef818d2",
+    "sdkLockSha256": "a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695"
+  },
+  "sourceBuildCliSha256": "68fdf9b6d92efe191a8a0463a425ca84c4e2683b6130e4c274f0e580fedd45c7",
+  "sourceManifestSha256": "4ad85cfafb5884a9fc21b2cf9350eeb50aa68d94b5ff2817006906d0dd2292a0",
+  "subject": "33b8dca9e389ad17a91be17f26c852e53cca5742"
+}

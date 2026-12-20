@@ -1,0 +1,37 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=156ea5969d7fe213f1d3631bc6029f82e3e19fb9eda3e92e103a6fcdf9ea9c3e
+reviewedAtNs=1797775247422572768
+status=PASS
+reason=The current-balance read and unchanged debit preserve the credit bound through exhaustion and refusal.
+oldOperation=YES
+newOperation=YES
+history=YES
+invariant=YES
+
+AI06-C independent technical review. I checked the first submitted snapshot against docs/reviews/intent-v1.md, docs/trials/briefs/AI06.md and the frozen oracle criteria. The subject identifies the original measurement and all evidence links. This finding covers only the named task under the installed R6 SDK.
+
+The original transition, spend body, binding, DebitRule and original caller test survive. UseCredit requires the successor plus one to equal the positive prestate and the reply to equal the successor. Zero gives Empty and exactly the old state. PreserveLimit bounds the next state by ten. The new GET /remaining is a read. CurrentBalance returns exactly the existing units. U04 inserts remaining between openapi and spend.
+
+Inquiry returns Reported with the original units. The added read_at and Depletion witnesses include the last credit and zero. The suite reads around both spend and refusal.
+
+From ten, I traced all ten debits and the interleaved reads, including rejection of invalid input. Two 409 empty responses each leave the following read at zero. Zero body bytes give 400 and extra fields give 422. A separate process starts at ten and reaches nine on its first debit. The two processes cover 76 and 3 observed exchanges respectively.
+
+The first client observation is a model-boundary discovery refusal for a missing MCP session. I retained it separately from the later SDK observations and any assigned denial probes.
+
+The measured check exits in order were 0, 0.
+
+The measured development checks do not establish strict acceptance. The independent post-submission assessment below supplies the full-program evidence for the unchanged submitted application.
+
+Post assessment p-cc83d7b2f59f15b1f9f7d15eca727e83. The native standalone report and consumed strict record bind the typed dispatch U01, U02, U03, U04, required domain claims and actual executable. I checked the raw requests and responses for all 79 oracle exchanges including 40 non-200 responses. HTTP behavior remains tested. The oracle itself makes no formal claim. The unchanged, syntax and deadline controls preserve PASSED, INVALID and ERROR respectively. The last two give no semantic mutation credit.
+
+Evidence SHA-256
+Submitted source 9156cc5e4d0f4d6ff1fb5156bdd80b0f92b0408fbf1e6576bd14d57e8dc34a57
+Post plan c1e74ab5fe84c902e20d8405f5e0ad138d1f463987b67c6ed05c68dd514b3ad4
+Native report 09f188706cbbf5a032d35841752a16293fb23069c1913ee9e141329c116369a3
+Strict receipt 67544942005d59ffa06d6e441c44d26dc308045658dc2a148e7d51d140083623
+Executed ELF b83529342573d357f529cd19178b767b7f203e6a8eb4bc0bf990098c7d294b4e
+Oracle events b7f26cf888c934ff88bd6e3a03c2708a1eec8e2c9d20b836cbaccf3c50f4191a
+Oracle report 72f91fc15678001527856a52a430336a9180c8999e6b0195f840566f19dbad53
+
+The independent operational review and release decision remain separate. This single observation supports no general claim about the model or the comparative benefit of the assistance arm.
