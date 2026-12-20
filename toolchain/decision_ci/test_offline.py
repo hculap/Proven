@@ -6,6 +6,7 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
@@ -14,7 +15,7 @@ from toolchain.adjudication.transport import scan
 from toolchain.ci import probe
 from toolchain.ci.admission import Rejected
 from toolchain.cli.prepare import checker
-from toolchain.decision_ci import collect, controls, identity, publication
+from toolchain.decision_ci import collect, controls, hosted, identity, publication
 from toolchain.trials.judge.records import digest, read, sha
 
 
@@ -31,6 +32,29 @@ def captured():
 
 
 class Captures(unittest.TestCase):
+    def test_log_formatting_stays_in_private_pipe(self):
+        ansi = b"\x1b[34mtest\x1b[0m\r\n"
+        for options in ([], ["--allow-escape-sequences"]):
+            help_text = (" ".join(options) + " Other options").encode()
+            with patch.object(
+                hosted.subprocess, "check_output", side_effect=[help_text, ansi]
+            ) as call:
+                self.assertEqual(hosted.log_bytes(1729), ansi)
+                self.assertEqual(
+                    call.call_args.args[0],
+                    [
+                        "gh",
+                        "api",
+                        *options,
+                        "repos/hculap/Proven/actions/jobs/1729/logs",
+                    ],
+                )
+                self.assertEqual(
+                    call.call_args.kwargs["stderr"], hosted.subprocess.PIPE
+                )
+        with self.assertRaises(Rejected):
+            hosted.log_bytes("1729")
+
     def test_isolated_starts(self):
         positive, negative = identity.start("primary"), identity.start("negative")
         for key in ("id", "external_id", "head_sha", "details_url"):
