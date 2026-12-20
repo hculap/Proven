@@ -126,8 +126,33 @@ class Bounds(unittest.TestCase):
             )
         with self.assertRaisesRegex(Refusal, "exhausted"):
             meter.consume(self.ticket("build"))
+        self.assertEqual((meter.calls, meter.iterations), (30, 30))
         with self.assertRaises(Refusal):
             Meter("T13", limit | {"iterations": 31})
+
+    def test_denial_uses_budget_without_exposing_arguments(self):
+        bounds = {"activeSeconds": 7200, "iterations": 30, "toolCalls": 300}
+        client = Meter("T13", bounds)
+        worker = Meter("T13", bounds)
+        refused = self.ticket("prove", "../forbidden")
+        notice = {"refusal": "model-boundary", "meter": client.consume(refused)}
+        self.assertNotIn(b"forbidden", canonical(notice))
+        for variant in (
+            notice | {"files": {}},
+            notice | {"meter": notice["meter"] | {"iterations": 0}},
+            notice | {"meter": notice["meter"] | {"request": "bad"}},
+            notice | {"meter": notice["meter"] | {"operation": "other"}},
+        ):
+            with self.assertRaises(Refusal):
+                Meter("T13", bounds).refusal(variant)
+        self.assertEqual(worker.refusal(notice)["iterations"], 1)
+        normal = self.ticket("check", "--json")
+        actual = client.consume(normal)
+        observed = worker.consume(normal)
+        self.assertEqual(observed | {"elapsedNs": actual["elapsedNs"]}, actual)
+        self.assertEqual((observed["ordinal"], observed["iterations"]), (2, 2))
+        with self.assertRaises(Refusal):
+            worker.refusal(notice)
 
     def test_assistance_isolation(self):
         ticket = self.ticket("check", project=False)

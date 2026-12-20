@@ -6,7 +6,7 @@ import re
 import time
 from dataclasses import dataclass
 
-from toolchain.trials.channel import TRIAL, decode, identity, public, require
+from toolchain.trials.channel import PIN, TRIAL, decode, identity, public, require
 from toolchain.trials.files import APPLICATION, valid
 
 WORDS = frozenset(
@@ -61,10 +61,16 @@ def method(request):
             return arg if isinstance(arg, str) and arg in WORDS else "disallowed"
         return "help"
     if isinstance(request.get("mcp"), str):
-        msg = decode(request["mcp"].encode())
+        try:
+            msg = decode(request["mcp"].encode())
+        except ValueError:
+            return "invalid"
+        if type(msg) is not dict or type(msg.get("params", {})) is not dict:
+            return "invalid"
         if msg.get("method") != "tools/call":
             return "discovery"
-        return MCP.get(msg.get("params", {}).get("name"), "disallowed")
+        name = msg.get("params", {}).get("name")
+        return MCP.get(name, "disallowed") if isinstance(name, str) else "invalid"
     return "invalid"
 
 
@@ -225,21 +231,53 @@ class Meter:
         return self.start / 10**9 + self.limits["activeSeconds"]
 
     def consume(self, packet):
+        return self._account(method(packet.get("request")), identity(packet))
+
+    def refusal(self, notice):
+        """Verify and record a non-executable local denial, without receiving its contents."""
+        require(
+            set(notice) == {"refusal", "meter"}
+            and notice["refusal"] == "model-boundary"
+            and type(notice["meter"]) is dict,
+            "unexpected denial",
+        )
+        clk = notice["meter"]
+        require(
+            set(clk) == {"ordinal", "operation", "iterations", "request", "elapsedNs"}
+            and clk["operation"]
+            in WORDS | {"invalid", "disallowed", "help", "discovery"}
+            and PIN.fullmatch(clk["request"])
+            and all(
+                type(clk[k]) is int and clk[k] >= 0
+                for k in ("elapsedNs", "iterations", "ordinal")
+            )
+            and clk["elapsedNs"] <= self.limits["activeSeconds"] * 10**9,
+            "invalid refusal receipt",
+        )
+        measured = self._account(clk["operation"], clk["request"])
+        require(
+            measured["ordinal"] == clk["ordinal"]
+            and measured["iterations"] == clk["iterations"],
+            "inconsistent refusal count",
+        )
+        return measured
+
+    def _account(self, name, request):
         require(not self.stopped, "closed trial")
-        self.calls += 1
-        name = method(packet.get("request"))
-        if name in {"check", "prove", "dev", "build"}:
-            self.iterations += 1
+        iterations = self.iterations + int(name in {"check", "prove", "dev", "build"})
+        elapsed = time.monotonic_ns() - self.start
         self.stopped = (
-            self.calls > self.limits["toolCalls"]
-            or self.iterations > self.limits["iterations"]
-            or time.monotonic() > self.deadline
+            self.calls >= self.limits["toolCalls"]
+            or iterations > self.limits["iterations"]
+            or elapsed > self.limits["activeSeconds"] * 10**9
         )
         require(not self.stopped, "trial budget exhausted")
+        self.calls += 1
+        self.iterations = iterations
         return {
             "ordinal": self.calls,
             "operation": name,
             "iterations": self.iterations,
-            "elapsedNs": time.monotonic_ns() - self.start,
-            "request": identity(packet),
+            "elapsedNs": elapsed,
+            "request": request,
         }

@@ -291,6 +291,7 @@ def exchange(config, sdk):
                 "trial clock",
             )
             meter = Meter(config["task"], config["budget"])
+            end_ns = packet["deadline"]
             stop = (
                 min(
                     meter.deadline,
@@ -321,6 +322,15 @@ def exchange(config, sdk):
                 "Recorded", meter.calls, meter.iterations, packet["finish"], flush=True
             )
             return
+        require(time.time_ns() <= end_ns, "no command after active time")
+        if "refusal" in packet:
+            row = meter.refusal(packet)
+            save(
+                "counts/" + str(meter.calls) + ".json",
+                row | {"refusal": packet["refusal"]},
+            )
+            link.send({"denied": identity(packet)})
+            continue
         require(set(packet) == {"call", "files", "meter"}, "unknown request type")
         row = meter.consume(packet["call"])
         require(

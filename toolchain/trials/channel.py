@@ -98,8 +98,8 @@ class Channel:
         local: Path | None = None,
     ):
         require(TRIAL.fullmatch(trial) and PIN.fullmatch(control), "unbound session")
-        self.base = base
-        self.repo = base / "frames.git"
+        self.base = base.absolute()
+        self.repo = self.base / "frames.git"
         self.ref = "refs/heads/trials/data/" + trial
         self.trial = trial
         self.control = control
