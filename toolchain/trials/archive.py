@@ -543,6 +543,12 @@ def check(directory, ticket, cfg, record, session):
     else:
         require(session is not None, "missing client measurements")
         result["candidate"] = bind(cfg, evidence, session, record["run"])
+        if cfg["profile"] == "t13" or cfg.get("warmup"):
+            from toolchain.trials.warm import verify
+
+            result["preparation"] = verify(
+                cfg, directory, read(session / "ready.json")["time"], command
+            )
     return result
 
 
