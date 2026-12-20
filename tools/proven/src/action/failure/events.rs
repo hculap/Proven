@@ -1,7 +1,7 @@
 //! Check Bazel's failed action identities and correlate the compiler output
 //! rendered in the Build Event Protocol stream with the measured process log.
 use super::{ExpectedDiagnostic, FailureAction, FailureExpectation, Invocation, single_line};
-use crate::action::{Action, Plan, archive::utc, bad, check, direct_file};
+use crate::action::{Action, archive::utc, bad, check, direct_file};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, BufRead, BufReader, Read};
@@ -91,12 +91,19 @@ struct Event {
     aborted: Option<serde::de::IgnoredAny>,
 }
 
+pub(super) struct EventPlan<'a> {
+    pub target: &'a str,
+    pub checksum: &'a str,
+    pub actions: &'a BTreeMap<String, Action>,
+    pub logfile: &'a str,
+}
+
 fn action(
     id: &ActionId,
     observed: &FailedAction,
     node: &Action,
     spawn: &FailureAction,
-    plan: &Plan,
+    plan: &EventPlan<'_>,
     invocation: &Invocation,
 ) -> io::Result<()> {
     check(
@@ -104,7 +111,7 @@ fn action(
             && observed.exit_code == 1
             && observed.failure_detail.spawn.code == "NON_ZERO_EXIT"
             && observed.failure_detail.spawn.spawn_exit_code == 1
-            && id.configuration.id == plan.configuration_sha256()
+            && id.configuration.id == plan.checksum
             && observed.configuration == id.configuration
             && id.primary_output == node.primary
             && id.label == node.owner
@@ -127,7 +134,7 @@ fn action(
         "inconsistent rejection timestamp",
     )?;
     let message = &observed.failure_detail.message;
-    let rule = if node.owner == plan.target() {
+    let rule = if node.owner == plan.target {
         "_binary"
     } else {
         "_library"
@@ -153,7 +160,7 @@ fn action(
 /// and only failed spawn. The target and build must report the same cause.
 fn stream(
     bundle: &Path,
-    plan: &Plan,
+    plan: &EventPlan<'_>,
     invocation: &Invocation,
     actions: &[FailureAction],
 ) -> io::Result<(String, BTreeMap<String, Detail>)> {
@@ -194,7 +201,7 @@ fn stream(
             check(target.is_none(), "late failed action")?;
             let key = id.primary_output.clone();
             let node = plan
-                .actions()
+                .actions
                 .get(&key)
                 .ok_or_else(|| bad("unplanned failure event"))?;
             let spawn = actions
@@ -244,7 +251,7 @@ fn stream(
         "incomplete failure events",
     )?;
     let mut process = String::new();
-    direct_file(&bundle.join("build.log"))?.read_to_string(&mut process)?;
+    direct_file(&bundle.join(plan.logfile))?.read_to_string(&mut process)?;
     let before = process
         .strip_suffix("INFO: Build Event Protocol files produced successfully.\n")
         .and_then(|log| log.strip_suffix(&stderr))
@@ -303,7 +310,7 @@ fn verify_diagnostic(
     expected: &FailureExpectation<'_>,
     source: &str,
 ) -> io::Result<()> {
-    let path = expected.edit.path;
+    let mut path = expected.edit.path;
     let (message, line, column) = match expected.diagnostic {
         ExpectedDiagnostic::Goal {
             function,
@@ -344,6 +351,31 @@ fn verify_diagnostic(
             )?;
             (message.to_owned(), expected.edit.line, column)
         }
+        ExpectedDiagnostic::ProofRecord {
+            path: proof,
+            line,
+            column,
+            field,
+            record,
+            fields,
+        } => {
+            check(
+                [field, record, fields].into_iter().all(single_line)
+                    && !field.contains('`')
+                    && !record.contains('`')
+                    && fields.starts_with('`')
+                    && fields.ends_with('`')
+                    && !fields.contains(&format!("`{field}`"))
+                    && !block.lines().any(|s| s.trim_start().starts_with("goal ")),
+                "invalid proof record expectation",
+            )?;
+            path = proof;
+            (
+                format!("`{field}` is not a field of record `{record}` — its fields are {fields}"),
+                line,
+                column,
+            )
+        }
     };
     let current = line
         .checked_sub(1)
@@ -378,6 +410,16 @@ fn verify_diagnostic(
         ExpectedDiagnostic::Syntax { .. } => {
             check(tail == underlining, "unexpected trailing syntax error")
         }
+        ExpectedDiagnostic::ProofRecord { field, .. } => check(
+            tail == underlining
+                && tail.len() == field.chars().count()
+                && current
+                    .chars()
+                    .skip(column - 1)
+                    .take(field.chars().count())
+                    .eq(field.chars()),
+            "different field or trailing record error",
+        ),
         ExpectedDiagnostic::Goal { .. } => {
             let mut lines = tail.lines();
             check(
@@ -401,7 +443,7 @@ fn verify_diagnostic(
 
 pub(super) fn audit(
     bundle: &Path,
-    plan: &Plan,
+    plan: &EventPlan<'_>,
     invocation: &Invocation,
     actions: &[FailureAction],
     expected: &FailureExpectation<'_>,
@@ -420,12 +462,12 @@ pub(super) fn audit(
             && occurrences("error: ") == count
             && occurrences("found ") == count
             && occurrences("ERROR: Build did NOT complete successfully") == 1
-            && occurrences(&format!("Target {} failed to build", plan.target())) == 1,
+            && occurrences(&format!("Target {} failed to build", plan.target)) == 1,
         "unrelated or missing errors",
     )?;
     let mut diagnostics = BTreeMap::new();
     for (key, detail) in causes {
-        let block = compiler_block(&stderr, &plan.actions()[&key], &detail)?;
+        let block = compiler_block(&stderr, &plan.actions[&key], &detail)?;
         verify_diagnostic(block, expected, source)?;
         diagnostics.insert(key, block.to_owned());
     }

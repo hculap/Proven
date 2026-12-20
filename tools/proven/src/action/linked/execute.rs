@@ -1,0 +1,239 @@
+use super::{
+    BTreeMap, Digests, LinkedProfile, Path, bad, capture::Capture, check, grammar::HARNESS, io,
+};
+use crate::action::{
+    Action, BIN, COMPILER, ExpectedDiagnostic, FailureAction, TOOLS,
+    archive::utc,
+    direct_file,
+    execution::{Spawn, check_spawn, checked_files, project, under},
+    flags, hash_json,
+};
+use std::io::BufReader;
+
+/// Pinned rattle/bazel/harness source files from the same upstream revision
+/// as stdlib.json. They are extra source inputs, outside the checked logic.
+fn harness_source(path: &str) -> Option<&'static str> {
+    match path.strip_prefix(HARNESS)? {
+        "plain.rt" => Some("cfd04eaf9ca4cd33e5d34b967744bd476bcfce43d920358a20d28b15c3c26391"),
+        "protocol.rt" => Some("ea45650b4c73b7af26e05054eae94541f00778085694d0ca1a68d936c6a48b2e"),
+        "with_io.rt" => Some("e820fb077cbc7a1007690b28212b8a1a3ab6f12205b9216a74c5f4870604f250"),
+        "proofs/Lib.antt" => {
+            Some("42249a2fd947612c876d528b49c2357ed312eb46bd0f3841087cc6fd88346e08")
+        }
+        _ => None,
+    }
+}
+
+fn inputs(
+    node: &Action,
+    files: &Digests,
+    sources: &Digests,
+    profile: &LinkedProfile,
+) -> io::Result<Digests> {
+    let checked = flags(&node.arguments, "--checked-logic").next();
+    if let Some(tree) = checked {
+        let mut logic = BTreeMap::new();
+        let mut external_sources = BTreeMap::new();
+        project(&mut logic, tree, files, |p| under(p, tree))?;
+        project(&mut external_sources, tree, files, |p| {
+            p.starts_with("external/") && !p.starts_with(HARNESS)
+        })?;
+        check(
+            logic.get(tree) == profile.library.logic.get(tree)
+                && external_sources.get(tree) == profile.library.sources.get(tree),
+            format!("unbound external logic input for {}", node.primary),
+        )?;
+    }
+    let mut dependencies = Digests::new();
+    for (path, hash) in files {
+        let approved = if path == COMPILER {
+            Some(profile.compiler.as_str())
+        } else if path.starts_with(HARNESS) {
+            harness_source(path)
+        } else if checked.is_some_and(|tree| under(path, tree) || path.starts_with("external/")) {
+            continue;
+        } else if path.starts_with(TOOLS) {
+            if path.ends_with(".theorem") {
+                profile.library.theorems.get(path).map(String::as_str)
+            } else {
+                profile.library.products.get(path).map(String::as_str)
+            }
+        } else if path.starts_with(BIN) {
+            dependencies.insert(path.clone(), hash.clone());
+            continue;
+        } else {
+            sources.get(path).map(String::as_str)
+        };
+        check(
+            approved == Some(hash),
+            format!("unbound linked input {path}"),
+        )?;
+    }
+    Ok(dependencies)
+}
+
+pub(super) struct Observed {
+    pub actions: Vec<FailureAction>,
+    pub products: Digests,
+    pub runners: Vec<Spawn>,
+    pub edges: BTreeMap<String, Digests>,
+}
+
+pub(super) fn observe(
+    log: &Path,
+    capture: &Capture,
+    profile: &LinkedProfile,
+    previous: Option<&Digests>,
+    rejection: Option<&ExpectedDiagnostic<'_>>,
+) -> io::Result<Observed> {
+    let mut actions = Vec::new();
+    let mut products = Digests::new();
+    let mut runners = Vec::new();
+    let mut edges = BTreeMap::new();
+    let mut start = BTreeMap::new();
+    let mut remaining = capture.graph.required.clone();
+    let lower = utc(&capture.invocation.start)?;
+    let upper = utc(&capture.invocation.finish)?;
+    let binary = &capture.graph.binary;
+    let stream = serde_json::Deserializer::from_reader(BufReader::new(direct_file(log)?))
+        .into_iter::<Spawn>();
+    for entry in stream {
+        let mut row = entry?;
+        if row.mnemonic == "TestRunner" {
+            check(
+                previous.is_some() && runners.len() < 4,
+                "unexpected test runner execution",
+            )?;
+            runners.push(row);
+            continue;
+        }
+        row.listed_outputs.sort();
+        let output = row
+            .listed_outputs
+            .iter()
+            .find(|p| remaining.remove(*p))
+            .ok_or_else(|| {
+                bad(format!(
+                    "unexpected or repeated local execution {}",
+                    row.target_label
+                ))
+            })?
+            .clone();
+        let node = &capture.graph.actions[&output];
+        let failed = rejection.is_some()
+            && (output == format!("{binary}.theorem")
+                || (matches!(
+                    rejection,
+                    Some(
+                        ExpectedDiagnostic::Syntax { .. } | ExpectedDiagnostic::ProofRecord { .. }
+                    )
+                ) && output == format!("{binary}.tests.theorem"))
+                || (matches!(rejection, Some(ExpectedDiagnostic::Syntax { .. }))
+                    && output == format!("{binary}.rtb")));
+        let instant = check_spawn(node, &row, &profile.compiler, failed)?;
+        check(
+            lower <= instant
+                && instant <= upper
+                && matches!(
+                    row.runner.as_str(),
+                    "processwrapper-sandbox" | "linux-sandbox"
+                ),
+            "linked execution outside invocation or sandbox",
+        )?;
+        let recorded = checked_files(row.inputs, &node.inputs)?;
+        let local = inputs(node, &recorded, &capture.sources, profile)?;
+        let actual = if failed {
+            let cache = node
+                .outputs
+                .iter()
+                .filter(|(_, tree)| **tree)
+                .map(|(p, t)| (p.clone(), *t))
+                .collect();
+            checked_files(row.actual_outputs, &cache)?
+        } else {
+            checked_files(row.actual_outputs, &node.outputs)?
+        };
+        check(
+            !actual
+                .keys()
+                .any(|k| node.outputs.get(k) == Some(&true) || k.ends_with(".verdict.axioms")),
+            "invalid linked output",
+        )?;
+        if !failed {
+            for (file, tree) in &node.outputs {
+                if !tree {
+                    check(
+                        products
+                            .insert(file.clone(), actual[file].clone())
+                            .is_none()
+                            && previous.is_none_or(|old| !old.contains_key(file)),
+                        "duplicate linked product",
+                    )?;
+                    start.insert(file.clone(), instant);
+                }
+            }
+        }
+        edges.insert(output.clone(), local);
+        actions.push(FailureAction {
+            action_key: node.key.clone(),
+            target: node.owner.clone(),
+            mnemonic: node.mnemonic.clone(),
+            output,
+            input_count: recorded.len(),
+            inputs_sha256: hash_json(&recorded)?,
+            outputs: actual,
+            runner: row.runner,
+            exit_code: row.exit_code,
+            metrics: row.metrics.ok_or_else(|| bad("missing metrics"))?,
+        });
+    }
+    if rejection.is_some() {
+        check(
+            remaining.remove(binary) && remaining.remove(&format!("{binary}.verdict")),
+            "failed build produced a verdict or publication",
+        )?;
+    }
+    check(
+        remaining.is_empty(),
+        format!("missing linked execution {remaining:?}"),
+    )?;
+    for action in &actions {
+        let child = utc(&action.metrics.start_time)?;
+        for (path, hash) in &edges[&action.output] {
+            if let Some(parent) = start.get(path) {
+                check(
+                    *parent <= child && products.get(path) == Some(hash),
+                    format!("out-of-order or substituted linked edge {path}"),
+                )?;
+            } else {
+                // App test harnesses reuse only the just-verified runtime's
+                // products, never test, verdict, publication or app actions.
+                check(
+                    path.starts_with(&format!("{BIN}runtime/runtime."))
+                        && previous.and_then(|rows| rows.get(path)) == Some(hash),
+                    format!("unverified linked dependency {path}"),
+                )?;
+            }
+        }
+        if action.mnemonic == "RattlePublish" {
+            let output = &action.output;
+            check(
+                products[output] == products[&format!("{output}.verdict")],
+                "publication changed verdict bytes",
+            )?;
+            if !output.ends_with("_io_harness") {
+                check(
+                    products[output] != crate::action::digest(&[]),
+                    "empty primary harness or program",
+                )?;
+            }
+        }
+    }
+    actions.sort_by(|a, b| a.output.cmp(&b.output));
+    Ok(Observed {
+        actions,
+        products,
+        runners,
+        edges,
+    })
+}

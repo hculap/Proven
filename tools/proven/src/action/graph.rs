@@ -82,10 +82,10 @@ struct DepSet {
 #[derive(Deserialize, Serialize)]
 pub(super) struct Env {
     #[serde(alias = "name")]
-    key: String,
+    pub key: String,
     // aquery omits empty strings on unrelated Cargo metadata actions.
     #[serde(default)]
-    value: String,
+    pub value: String,
 }
 
 pub(super) fn environment(env: &[Env], step: &str) -> io::Result<()> {
@@ -288,6 +288,16 @@ pub(super) struct Configured {
 }
 
 pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
+    decode(bytes, label, None)
+}
+
+/// A separate set of approved local producers for the two-crate profile.
+/// The linked grammar verifies the exact local action edges and arguments.
+pub(super) fn linked(bytes: &[u8], owners: &BTreeSet<String>) -> io::Result<Configured> {
+    decode(bytes, "", Some(owners))
+}
+
+fn decode(bytes: &[u8], label: &str, owners: Option<&BTreeSet<String>>) -> io::Result<Configured> {
     let graph: Graph = serde_json::from_slice(bytes)?;
     let library: Library =
         serde_json::from_slice(include_bytes!("../../../../toolchain/stdlib.json"))?;
@@ -307,11 +317,9 @@ pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
     let mut measured = Digests::new();
     let mut dependencies = Digests::new();
     let mut common = None;
-    for node in graph
-        .actions
-        .into_iter()
-        .filter(|n| n.mnemonic.starts_with("Rattle"))
-    {
+    for node in graph.actions.into_iter().filter(|n| {
+        n.mnemonic.starts_with("Rattle") || (owners.is_some() && n.mnemonic == "TestRunner")
+    }) {
         let owner = lookup(&targets, node.target_id)?.label.clone();
         let step = node.mnemonic;
         let config = lookup(&configs, node.configuration_id)?;
@@ -320,15 +328,40 @@ pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
                 && config.platform_name == "k8"
                 && is_digest(&config.checksum)
                 && node.execution_platform == "@@platforms//host:host"
-                && *common.get_or_insert(config.id) == config.id,
+                && if step == "TestRunner" {
+                    // aquery has a distinct top-level runner configuration.
+                    config.checksum
+                        == "46fd4fde3383b146da3c6f90c7fab8d20ef047f50feac118ea922e9a8c7ef776"
+                } else {
+                    *common.get_or_insert(config.id) == config.id
+                },
             "unexpected configuration",
         )?;
-        check(
-            is_digest(&node.action_key) && keys.insert(node.action_key.clone()),
-            "invalid or duplicate action key",
-        )?;
+        // The two pinned Bazel TestRunner actions use the same strategy key
+        // even though their command, runfiles and outputs are different.
+        // Keep Rattle action keys unique and separately pin the strategy.
+        if step == "TestRunner" {
+            check(
+                node.action_key
+                    == "d9fe26ccae2a2d7285499ee7d0e8fd5c96304c83a8c041cd2092b2e4e1280a10",
+                "unexpected test runner key",
+            )?;
+        } else {
+            check(
+                is_digest(&node.action_key) && keys.insert(node.action_key.clone()),
+                "invalid or duplicate action key",
+            )?;
+        }
         coverage(&owner, &step, &node.arguments)?;
-        environment(&node.environment_variables, &step)?;
+        if step == "TestRunner" {
+            check(
+                matches!(node.environment_variables.as_slice(), [item]
+                    if item.key == "PATH" && item.value == "/bin:/usr/bin:/usr/local/bin"),
+                "unexpected test environment",
+            )?;
+        } else {
+            environment(&node.environment_variables, &step)?;
+        }
         // The pinned rules use executionInfo only for resource scheduling.
         // Reject overrides such as no-sandbox or requires-network.
         for item in &node.execution_info {
@@ -353,7 +386,7 @@ pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
                 inputs.insert(file.0.clone(), file.1);
             }
         }
-        if step != "RattlePublish" {
+        if !matches!(step.as_str(), "RattlePublish" | "TestRunner") {
             check(
                 inputs.get(COMPILER) == Some(&false),
                 format!("missing compiler on {owner} {step}"),
@@ -389,9 +422,13 @@ pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
             }
         } else {
             check(
-                owner == label || owner == format!("{label}.tests"),
+                owners.map_or_else(
+                    || owner == label || owner == format!("{label}.tests"),
+                    |allowed| allowed.contains(&owner),
+                ),
                 format!("unexpected Rattle owner {owner}"),
             )?;
+            let script = format!("{}.sh", owner.trim_start_matches("//").replace(':', "/"));
             let prefix = match step.as_str() {
                 "RattleBodies" => [COMPILER, "bodies"],
                 "RattleObject" => [COMPILER, "object"],
@@ -400,15 +437,21 @@ pub(super) fn configure(bytes: &[u8], label: &str) -> io::Result<Configured> {
                 "RattleTestList" => [COMPILER, "test-list"],
                 "RattleContracts" => [COMPILER, "contracts"],
                 "RattleTheorem" => [COMPILER, "theorem"],
-                "RattleVerdict" if owner == label => [COMPILER, "verdict"],
-                "RattlePublish" if owner == label => ["/bin/bash", "-c"],
+                "RattleVerdict" if owners.is_some() || owner == label => [COMPILER, "verdict"],
+                "RattlePublish" if owners.is_some() || owner == label => ["/bin/bash", "-c"],
+                "RattleTyping" if owners.is_some() => [COMPILER, "typing"],
+                "TestRunner" if owners.is_some() => {
+                    ["external/bazel_tools/tools/test/test-setup.sh", &script]
+                }
                 _ => return Err(bad(format!("unexpected application step {owner} {step}"))),
             };
             check(
                 node.arguments.get(..2).is_some_and(|p| p == prefix),
                 format!("unexpected command on {step}"),
             )?;
-            if let Some(expected) = edges.application.get(&step) {
+            if owners.is_none()
+                && let Some(expected) = edges.application.get(&step)
+            {
                 let deps: Vec<_> = inputs.iter().filter(|(p, _)| external(p)).collect();
                 check(
                     hash_json(&("external", &step, deps))? == *expected,

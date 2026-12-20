@@ -1,4 +1,4 @@
-//! Strict evidence checks for a pinned, single program Bazel build.
+//! Strict evidence checks for pinned single-program and linked Bazel builds.
 //!
 //! The caller owns the reviewed source snapshot, compiler pin, tools, library
 //! receipts and immutable logs. Parse the configured graph with [Plan::parse]
@@ -12,11 +12,14 @@
 //! independently reviewed library receipt before using a cached dependency.
 //! See [Plan::program] for the actual inputs, module names and full argv of
 //! every mandatory action. This layer checks no source-level proof semantics.
+//! For the linked app/runtime build, see [LinkedProfile], [audit_linked],
+//! [audit_linked_tests] and [audit_linked_failure].
 
 mod archive;
 mod execution;
 mod failure;
 mod graph;
+mod linked;
 mod plan;
 
 pub use archive::{Binding, Invocation, audit};
@@ -26,6 +29,10 @@ pub use failure::{
     PlannedEdit, Rejection, audit_failure,
 };
 pub use graph::Action;
+pub use linked::{
+    LinkedPlan, LinkedProfile, LinkedProgram, LinkedTests, TestReceipt, audit_linked,
+    audit_linked_failure, audit_linked_tests,
+};
 pub use plan::Plan;
 
 use crate::integrity::{digest, is_digest};

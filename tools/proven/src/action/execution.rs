@@ -88,45 +88,45 @@ impl Execution {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct FileHash {
-    hash_function_name: String,
-    hash: String,
+pub(super) struct FileHash {
+    pub hash_function_name: String,
+    pub hash: String,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct FileRow {
-    path: String,
-    digest: Option<FileHash>,
+pub(super) struct FileRow {
+    pub path: String,
+    pub digest: Option<FileHash>,
     #[serde(default)]
-    symlink_target_path: String,
+    pub symlink_target_path: String,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Spawn {
-    mnemonic: String,
-    listed_outputs: Vec<String>,
-    actual_outputs: Vec<FileRow>,
-    target_label: String,
-    command_args: Vec<String>,
-    environment_variables: Vec<graph::Env>,
-    inputs: Vec<FileRow>,
-    runner: String,
-    cache_hit: bool,
-    status: String,
-    exit_code: i32,
-    metrics: Option<Metrics>,
+pub(super) struct Spawn {
+    pub mnemonic: String,
+    pub listed_outputs: Vec<String>,
+    pub actual_outputs: Vec<FileRow>,
+    pub target_label: String,
+    pub command_args: Vec<String>,
+    pub environment_variables: Vec<graph::Env>,
+    pub inputs: Vec<FileRow>,
+    pub runner: String,
+    pub cache_hit: bool,
+    pub status: String,
+    pub exit_code: i32,
+    pub metrics: Option<Metrics>,
 }
 
-fn under(path: &str, directory: &str) -> bool {
+pub(super) fn under(path: &str, directory: &str) -> bool {
     path == directory
         || path
             .strip_prefix(directory)
             .is_some_and(|s| s.starts_with('/'))
 }
 
-fn project(
+pub(super) fn project(
     out: &mut BTreeMap<String, Projection>,
     dir: &str,
     files: &Digests,
@@ -152,7 +152,10 @@ fn project(
     Ok(())
 }
 
-fn checked_files(files: Vec<FileRow>, declared: &BTreeMap<String, bool>) -> io::Result<Digests> {
+pub(super) fn checked_files(
+    files: Vec<FileRow>,
+    declared: &BTreeMap<String, bool>,
+) -> io::Result<Digests> {
     let trees: Vec<_> = declared
         .iter()
         .filter_map(|(p, tree)| tree.then_some(p))
@@ -189,7 +192,12 @@ fn checked_files(files: Vec<FileRow>, declared: &BTreeMap<String, bool>) -> io::
     Ok(result)
 }
 
-fn check_spawn(node: &Action, spawn: &Spawn, compiler: &str, failed: bool) -> io::Result<[u32; 7]> {
+pub(super) fn check_spawn(
+    node: &Action,
+    spawn: &Spawn,
+    compiler: &str,
+    failed: bool,
+) -> io::Result<[u32; 7]> {
     let output = &node.primary;
     check(
         node.mnemonic == spawn.mnemonic
@@ -450,9 +458,10 @@ pub(super) fn rejected(
     use super::{ExpectedDiagnostic, FailureAction, archive::utc};
     let [theorem, _, _, validation, bodies] = plan.program();
     let syntax = matches!(expected.diagnostic, ExpectedDiagnostic::Syntax { .. });
+    let record = matches!(expected.diagnostic, ExpectedDiagnostic::ProofRecord { .. });
     let mut remaining = BTreeMap::from([
         (&theorem.primary, (theorem, true)),
-        (&validation.primary, (validation, syntax)),
+        (&validation.primary, (validation, syntax || record)),
         (&bodies.primary, (bodies, syntax)),
     ]);
     let mut actions = Vec::new();

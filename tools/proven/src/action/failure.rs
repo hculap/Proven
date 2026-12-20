@@ -5,8 +5,8 @@ mod events;
 mod tests;
 
 use super::{
-    Digests, Invocation, Metrics, Projection, archive, bad, check, digest, direct_file, execution,
-    hash_json, is_digest,
+    Action, Digests, Invocation, Metrics, Projection, archive, bad, check, digest, direct_file,
+    execution, hash_json, is_digest,
 };
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -15,6 +15,7 @@ use std::path::Path;
 
 /// One reviewed source replacement. Lines are one-based, include indentation
 /// and exclude the newline. Paths are relative to the execution workspace.
+/// Only an INVALID proof-file control can replace one line with a block.
 #[derive(Clone, Copy, Debug, Serialize)]
 pub struct PlannedEdit<'a> {
     pub path: &'a str,
@@ -40,6 +41,17 @@ pub enum ExpectedDiagnostic<'a> {
     Syntax {
         column: usize,
         message: &'a str,
+    },
+    /// The field and record names exclude backticks. The approved fields
+    /// retain the exact compiler rendering, including backticks. The proof
+    /// location may differ from the source line being changed.
+    ProofRecord {
+        path: &'a str,
+        line: usize,
+        column: usize,
+        field: &'a str,
+        record: &'a str,
+        fields: &'a str,
     },
 }
 
@@ -123,14 +135,20 @@ fn edited_source(
     expected: &FailureExpectation<'_>,
 ) -> io::Result<String> {
     let edit = expected.edit;
+    let proof_file = matches!(expected.diagnostic,ExpectedDiagnostic::ProofRecord { path,.. }
+        if path==edit.path && path.ends_with(".antt"));
     check(
         observed.keys().eq(expected.sources.keys())
             && expected.sources.values().all(|hash| is_digest(hash))
             && observed.contains_key(edit.path)
-            && edit.path.ends_with(".rt")
+            && (edit.path.ends_with(".rt") || proof_file)
             && edit.line > 0
             && single_line(edit.before)
-            && single_line(edit.after)
+            && (single_line(edit.after)
+                || (proof_file
+                    && !edit.after.trim().is_empty()
+                    && !edit.after.contains(['\r', '\0'])
+                    && !edit.after.ends_with('\n')))
             && edit.before != edit.after,
         "untrusted source set or edit",
     )?;
@@ -141,11 +159,17 @@ fn edited_source(
         "source changed during attribution",
     )?;
     let mut baseline = source.split('\n').collect::<Vec<_>>();
-    let line = baseline
-        .get_mut(edit.line - 1)
-        .ok_or_else(|| bad("missing edit site"))?;
-    check(*line == edit.after, "planned change absent at edit site")?;
-    *line = edit.before;
+    let start = edit.line - 1;
+    let end = start
+        .checked_add(edit.after.split('\n').count())
+        .ok_or_else(|| bad("bad edit length"))?;
+    check(
+        baseline
+            .get(start..end)
+            .is_some_and(|lines| lines.iter().copied().eq(edit.after.split('\n'))),
+        "planned change absent at edit site",
+    )?;
+    baseline.splice(start..end, [edit.before]);
     let mut reconstructed = observed.clone();
     reconstructed.insert(edit.path.to_owned(), digest(baseline.join("\n").as_bytes()));
     check(
@@ -165,10 +189,6 @@ pub fn audit_failure(
     expected: &FailureExpectation<'_>,
     original: Option<(&Path, &Path)>,
 ) -> io::Result<Rejection> {
-    check(
-        single_line(expected.operation_id) && single_line(expected.property_id),
-        "missing operation or property identity",
-    )?;
     let archive::Build {
         plan,
         invocation,
@@ -198,8 +218,89 @@ pub fn audit_failure(
             Ok(_) => return Err(bad(format!("unexpected successful artifact {path}"))),
         }
     }
-    let source = edited_source(root, &sources, expected)?;
     let actions = execution::rejected(&plan, bundle, &sources, expected, &invocation)?;
+    let failed = FailedBuild {
+        actions,
+        invocation,
+        logs,
+        sources,
+        graph: plan.actions(),
+        checksum: plan.configuration_sha256(),
+        logfile: "build.log",
+    };
+    attribute(root, bundle, expected, failed)
+}
+
+pub(super) struct FailedBuild<'a> {
+    pub actions: Vec<FailureAction>,
+    pub invocation: Invocation,
+    pub logs: Digests,
+    pub sources: Digests,
+    pub graph: &'a BTreeMap<String, Action>,
+    pub checksum: &'a str,
+    pub logfile: &'a str,
+}
+
+pub(super) fn attribute(
+    root: &Path,
+    bundle: &Path,
+    expected: &FailureExpectation<'_>,
+    build: FailedBuild<'_>,
+) -> io::Result<Rejection> {
+    check(
+        single_line(expected.operation_id) && single_line(expected.property_id),
+        "missing operation or property identity",
+    )?;
+    let FailedBuild {
+        actions,
+        invocation,
+        logs,
+        sources,
+        graph,
+        checksum,
+        logfile,
+    } = build;
+    let plan = events::EventPlan {
+        target: expected.target,
+        checksum,
+        actions: graph,
+        logfile,
+    };
+    let mut source = edited_source(root, &sources, expected)?;
+    if let ExpectedDiagnostic::ProofRecord { path, .. } = expected.diagnostic {
+        let package = expected
+            .target
+            .strip_prefix("//")
+            .and_then(|label| label.split_once(':'))
+            .ok_or_else(|| bad("missing proof package"))?
+            .0;
+        let prefix = if package.is_empty() {
+            "proofs/".to_owned()
+        } else {
+            format!("{package}/proofs/")
+        };
+        check(
+            path.starts_with(&prefix)
+                && path.ends_with(".antt")
+                && sources.contains_key(path)
+                && actions.iter().filter(|row| row.exit_code != 0).all(|row| {
+                    graph.get(&row.output).is_some_and(|node| {
+                        node.mnemonic == "RattleTheorem"
+                            && node.inputs.get(path) == Some(&false)
+                            && super::flags(&node.arguments, "--antt").any(|arg| {
+                                arg.split_once('=').is_some_and(|(_, file)| file == path)
+                            })
+                    })
+                }),
+            "proof record outside the failing theorem inputs",
+        )?;
+        source.clear();
+        direct_file(&root.join(path))?.read_to_string(&mut source)?;
+        check(
+            digest(source.as_bytes()) == sources[path],
+            "changed proof record input",
+        )?;
+    }
     let diagnostics = events::audit(bundle, &plan, &invocation, &actions, expected, &source)?;
     let (class, goal, statement) = match expected.diagnostic {
         ExpectedDiagnostic::Goal {
@@ -209,7 +310,9 @@ pub fn audit_failure(
             Some(goal.to_owned()),
             Some(statement.to_owned()),
         ),
-        ExpectedDiagnostic::Syntax { .. } => (FailureClass::Invalid, None, None),
+        ExpectedDiagnostic::Syntax { .. } | ExpectedDiagnostic::ProofRecord { .. } => {
+            (FailureClass::Invalid, None, None)
+        }
     };
     Ok(Rejection {
         class,

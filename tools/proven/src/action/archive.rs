@@ -3,7 +3,7 @@
 use super::{Digests, Execution, Plan, bad, check, direct_file, graph, is_digest};
 use crate::integrity::{digest, file_digest};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, BufRead, BufReader, Read};
 use std::path::Path;
 
@@ -58,7 +58,7 @@ impl Binding {
 
 // Parsing directly into BTreeMap silently overwrites duplicate paths. A
 // pre-build source list must identify exactly one digest for each input.
-struct SourceManifest;
+pub(super) struct SourceManifest;
 impl<'de> serde::de::Visitor<'de> for SourceManifest {
     type Value = Digests;
     fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -261,7 +261,7 @@ impl Outcome {
     }
 }
 
-fn path_text(path: &Path) -> io::Result<&str> {
+pub(super) fn path_text(path: &Path) -> io::Result<&str> {
     path.to_str()
         .filter(|s| path.is_absolute() && !s.chars().any(char::is_control))
         .ok_or_else(|| bad("expected absolute controller path"))
@@ -278,7 +278,14 @@ fn uuid(s: &str) -> bool {
         })
 }
 
-fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::Result<()> {
+pub(super) struct Request<'a> {
+    pub command: &'a str,
+    pub targets: &'a [String],
+    pub checksum: &'a str,
+    pub cache: Option<&'a str>,
+}
+
+fn canonical(line: Structured, request: &Request<'_>, id: &str, original: &Path) -> io::Result<()> {
     let mut sections = BTreeMap::new();
     for section in line.sections {
         check(
@@ -288,13 +295,17 @@ fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::R
             "duplicate command-line section",
         )?;
     }
-    for (name, value) in [("command", "build"), ("residual", target)] {
+    let command = [request.command.to_owned()];
+    for (name, value) in [
+        ("command", command.as_slice()),
+        ("residual", request.targets),
+    ] {
         let chunks = sections
             .get(name)
             .and_then(|s| s.chunk_list.as_ref())
             .ok_or_else(|| bad("missing command section"))?;
         check(
-            chunks.chunk == [value],
+            chunks.chunk == value,
             format!("unexpected canonical {name}"),
         )?;
     }
@@ -314,6 +325,19 @@ fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::R
             .is_some_and(|v| !v.is_empty() && v.iter().all(|p| p == "checked=off")),
         "expected checked=off",
     )?;
+    if let Some(cache) = request.cache {
+        check(
+            args.remove("disk_cache").is_some_and(|v| v == [cache]),
+            "unapproved upstream cache",
+        )?;
+    }
+    if request.command == "test" {
+        check(
+            args.get("cache_test_results").is_some_and(|v| v == &["0"])
+                && args.get("test_output").is_some_and(|v| v == &["all"]),
+            "expected uncached tests with full output",
+        )?;
+    }
     for name in [
         "output_groups",
         "disk_cache",
@@ -322,6 +346,10 @@ fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::R
         "aspects",
         "action_env",
         "run_under",
+        "test_filter",
+        "test_arg",
+        "test_env",
+        "runs_per_test",
     ] {
         check(
             !args.contains_key(name),
@@ -349,9 +377,14 @@ fn canonical(line: Structured, target: &str, id: &str, original: &Path) -> io::R
     Ok(())
 }
 
-fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Result<Invocation> {
+pub(super) fn events(
+    path: &Path,
+    request: &Request<'_>,
+    original: &Path,
+    outcome: Outcome,
+) -> io::Result<Invocation> {
     let (mut begin, mut end, mut command) = (None, None, None);
-    let mut complete = false;
+    let mut missing: BTreeSet<_> = request.targets.iter().collect();
     let mut last = false;
     for line in BufReader::new(direct_file(path)?).lines() {
         check(!last, "trailing build events")?;
@@ -379,7 +412,7 @@ fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Re
         }
         if let Some(finish) = event.finished {
             check(
-                end.replace(finish).is_none() && complete,
+                end.replace(finish).is_none() && missing.is_empty(),
                 "multiple or premature completions",
             )?;
         }
@@ -391,22 +424,22 @@ fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Re
                 "multiple canonical commands",
             )?;
         }
-        if let Some(target) = event.id.target_completed
-            && target.label == plan.target()
-        {
+        if let Some(target) = event.id.target_completed {
             check(
-                !complete
+                missing.remove(&target.label)
                     && begin.is_some()
-                    && target.configuration.id == plan.checksum
+                    && target.configuration.id == request.checksum
                     && event
                         .completed
                         .is_some_and(|c| c.success == (outcome == Outcome::Success)),
                 "failed, duplicate or wrong target completion",
             )?;
-            complete = true;
         }
     }
-    check(last && complete, "truncated build events or missing target")?;
+    check(
+        last && missing.is_empty(),
+        "truncated build events or missing target",
+    )?;
     let start = begin.ok_or_else(|| bad("missing Bazel invocation"))?;
     let finish = end.ok_or_else(|| bad("missing Bazel completion"))?;
     check(
@@ -416,7 +449,7 @@ fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Re
         "unexpected build outcome",
     )?;
     check(
-        start.command == "build"
+        start.command == request.command
             && start.build_tool_version == "9.3.1"
             && uuid(&start.uuid)
             && start.working_directory == start.workspace_directory,
@@ -424,7 +457,7 @@ fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Re
     )?;
     canonical(
         command.ok_or_else(|| bad("missing canonical command"))?,
-        plan.target(),
+        request,
         &start.uuid,
         original,
     )?;
@@ -440,9 +473,9 @@ fn events(path: &Path, plan: &Plan, original: &Path, outcome: Outcome) -> io::Re
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Measurement {
-    start: String,
-    end: String,
+pub(super) struct Measurement {
+    pub start: String,
+    pub end: String,
     exit_code: i32,
     timeout: bool,
     log_sha256: String,
@@ -461,7 +494,7 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> io::Result<T> {
     Ok(serde_json::from_reader(BufReader::new(direct_file(path)?))?)
 }
 
-fn measured(
+pub(super) fn measured(
     bundle: &Path,
     logs: &Digests,
     kind: &str,
@@ -477,10 +510,13 @@ fn measured(
         command.argv == expected && command.cwd == workspace && command.stdin_sha256.is_none(),
         format!("different {kind} command or workspace"),
     )?;
-    let stdout = if kind == "analysis" {
-        logs.get("aquery.json")
-    } else {
-        None
+    let stdout = match kind {
+        "analysis" => Some(&logs["aquery.json"]),
+        "program-graph" => Some(&logs["program.json"]),
+        "tests-graph" => Some(&logs["tests.json"]),
+        #[cfg(test)]
+        "record-graph" => Some(&logs["record.json"]),
+        _ => None,
     };
     check(
         code.trim() == outcome.code().to_string()
@@ -493,7 +529,7 @@ fn measured(
     Ok(result)
 }
 
-fn archive_elf(path: &Path, expected: &str) -> io::Result<()> {
+pub(super) fn archive_elf(path: &Path, expected: &str) -> io::Result<()> {
     // M0 archives use copyfile, so the verified bytes need not yet have
     // executable permission. Check the mode separately at launch time.
     let mut header = [0; 64];
@@ -556,7 +592,13 @@ pub(super) fn build(
         logs.insert(name.to_owned(), file_digest(&bundle.join(name))?);
     }
     let plan = Plan::parse(&std::fs::read(bundle.join("aquery.json"))?, target)?;
-    let invocation = events(&bundle.join("events.jsonl"), &plan, &folder, outcome)?;
+    let request = Request {
+        command: "build",
+        targets: &[target.to_owned()],
+        checksum: &plan.checksum,
+        cache: None,
+    };
+    let invocation = events(&bundle.join("events.jsonl"), &request, &folder, outcome)?;
     check(
         invocation.workspace == path_text(&workspace)?,
         "different execution workspace",
