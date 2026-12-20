@@ -1,0 +1,6 @@
+#[total]
+fn main() -> u8 {
+    let domain = domain_checks();
+    if domain != 0 { return domain; }
+    typed_checks()
+}

@@ -1,0 +1,6 @@
+-- This proof consumes the independently stated rule. The fifth
+-- postcondition (ValidNext) is derived separately.
+pub preserves_reserve : (s : Stock) (r : Request) (o : Outcome) → ValidStock s
+    → Rule_reserve s r o → ValidStock o.next
+preserves_reserve s r o bounds rule =
+    moves_in_range s r o.next o.decision bounds rule.1 rule.2 rule.3

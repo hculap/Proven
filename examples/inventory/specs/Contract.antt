@@ -1,0 +1,56 @@
+abbrev pub ValidStock : Stock → Type 0
+ValidStock s = (s.a ≤ 1000000) × (s.b ≤ 1000000)
+
+abbrev pub ValidNext : Outcome → Type 0
+ValidNext o = ValidStock o.next
+
+-- An exhaustive sum. The three conditions partition the request space,
+-- so no other decision can satisfy the condition of any one variant.
+abbrev pub Branch : Stock → Request → Reservation → Type 0
+Branch s r (Reserved receipt) =
+    ((r.id ≡ 1) × (r.quantity ≤ s.a)) ⊎ ((r.id ≡ 2) × (r.quantity ≤ s.b))
+Branch s r UnknownProduct = (r.id ≢ 1) × (r.id ≢ 2)
+Branch s r InsufficientStock =
+    ((r.id ≡ 1) × (s.a < r.quantity)) ⊎ ((r.id ≡ 2) × (s.b < r.quantity))
+
+abbrev pub Decision : Stock → Request → Outcome → Type 0
+Decision s r o = Branch s r o.decision
+
+abbrev pub Debit : Stock → Request → Stock → Reservation → Type 0
+Debit s r t (Reserved v) =
+    (v.id ≡ r.id) × (v.reserved ≡ r.quantity)
+    × (((r.id ≡ 1) × (v.available ≡ t.a) × (t.a + r.quantity ≡ s.a))
+       ⊎ ((r.id ≡ 2) × (v.available ≡ t.b) × (t.b + r.quantity ≡ s.b)))
+Debit s r t UnknownProduct = Unit
+Debit s r t InsufficientStock = Unit
+
+abbrev pub Balance : Stock → Request → Outcome → Type 0
+Balance s r o = Debit s r o.next o.decision
+
+abbrev pub Refusal : Stock → Stock → Reservation → Type 0
+Refusal s t (Reserved v) = Unit
+Refusal s t UnknownProduct = t ≡ s
+Refusal s t InsufficientStock = t ≡ s
+
+abbrev pub RejectSame : Stock → Request → Outcome → Type 0
+RejectSame s r o = Refusal s o.next o.decision
+
+abbrev pub Frame : Stock → Request → Outcome → Type 0
+Frame s r o = (r.id ≢ 1 → o.next.a ≡ s.a) × (r.id ≢ 2 → o.next.b ≡ s.b)
+
+abbrev pub Read : Stock → ℕ → Lookup → Type 0
+Read s i (Found v) =
+    (v.id ≡ i) × (((i ≡ 1) × (v.available ≡ s.a)) ⊎ ((i ≡ 2) × (v.available ≡ s.b)))
+Read s i MissingProduct = (i ≢ 1) × (i ≢ 2)
+
+-- V10. Derive the bound from the natural debit, frame and rejection
+-- clauses alone. ValidNext is a separate postcondition of the handler.
+abbrev pub UnchangedOther : Stock → Request → Stock → Type 0
+UnchangedOther s r t = (r.id ≢ 1 → t.a ≡ s.a) × (r.id ≢ 2 → t.b ≡ s.b)
+
+pub moves_in_range : (s : Stock) (r : Request) (t : Stock) (d : Reservation)
+    → ValidStock s → Debit s r t d → Refusal s t d → UnchangedOther s r t → ValidStock t
+moves_in_range s r t (Reserved v) valid balance reject frame =
+    elim balance.2 [ inl a ↦ grind_qf | inr b ↦ grind_qf ]
+moves_in_range s r t UnknownProduct valid balance same frame = subst ValidStock (sym same) valid
+moves_in_range s r t InsufficientStock valid balance same frame = subst ValidStock (sym same) valid

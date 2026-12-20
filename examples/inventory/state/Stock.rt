@@ -1,0 +1,11 @@
+#[derive(Clone, Copy)]
+pub struct Stock { pub a: u32, pub b: u32 }
+
+#[total]
+pub fn initial() -> Stock
+    ensures valid { specs.ValidStock result }
+    ensures history { specs.History }
+    ensures seed { result.a ≡ 10 × result.b ≡ 4 }
+{
+    Stock { a: 10, b: 4 }
+}

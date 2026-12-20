@@ -1,0 +1,44 @@
+{
+  "invariant": "ValidStock",
+  "operations": {
+    "health": {
+      "kind":"constant",
+      "value":{"ok":true},
+      "tests":["T04","T05","T07"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    },
+    "get_inventory": {
+      "kind":"handler",
+      "decision":"Lookup",
+      "success":"Found",
+      "errors":{"unknown_product":"MissingProduct"},
+      "clauses":[
+        {"id":"read","predicate":"Read","args":["s","id","result"],"properties":["V09"]}
+      ],
+      "tests":["T03","T04","T05","T08","T09"],
+      "assumptions":["A01","A02","A03","A04","A05","A06"]
+    },
+    "reserve": {
+      "kind":"handler",
+      "decision":"Reservation",
+      "success":"Reserved",
+      "errors":{"insufficient_stock":"InsufficientStock","unknown_product":"UnknownProduct"},
+      "outcome":"Outcome",
+      "clauses":[
+        {"id":"decision","predicate":"Decision","args":["s","r","result"],"properties":["V02"]},
+        {"id":"balance","predicate":"Balance","args":["s","r","result"],"properties":["V03"]},
+        {"id":"reject","predicate":"RejectSame","args":["s","r","result"],"properties":["V04"]},
+        {"id":"frame","predicate":"Frame","args":["s","r","result"],"properties":["V05"]},
+        {"id":"valid","predicate":"ValidNext","args":["result"],"properties":["V01"],"consequence":true}
+      ],
+      "tests":["T03","T04","T05","T08","T09","T10"],
+      "assumptions":["A01","A02","A03","A04","A05","A06"]
+    },
+    "openapi": {
+      "kind":"schema",
+      "tests":["T06"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder":["reserve","get_inventory",null]
+}

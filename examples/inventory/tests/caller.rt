@@ -1,0 +1,117 @@
+#[total]
+fn paid(x: Outcome, id: u32, q: u32, left: u32, a: u32, b: u32) -> bool {
+    match x.decision {
+        Reservation::Reserved(receipt) => {
+            receipt.id == id && receipt.reserved == q && receipt.available == left
+                && x.next.a == a && x.next.b == b
+        }
+        _ => false,
+    }
+}
+
+#[total]
+fn stocked(result: Lookup, id: u32, units: u32) -> bool {
+    match result {
+        Lookup::Found(item) => item.id == id && item.available == units,
+        Lookup::MissingProduct => false,
+    }
+}
+
+#[total]
+fn domain_checks() -> u8 {
+    let s = initial();
+    let partial = reserve(s, Request { id: 1, quantity: 3 });
+    if !paid(partial, 1, 3, 7, 7, 4) { return 1; }
+    if !stocked(get_inventory(partial.next, 1), 1, 7) { return 2; }
+    let first = reserve(s, Request { id: 1, quantity: 10 });
+    if !paid(first, 1, 10, 0, 0, 4) { return 3; }
+    let second = reserve(s, Request { id: 2, quantity: 4 });
+    if !paid(second, 2, 4, 0, 10, 0) { return 4; }
+    if !stocked(get_inventory(second.next, 2), 2, 0) { return 5; }
+    let excess = reserve(s, Request { id: 2, quantity: 5 });
+    match excess.decision {
+        Reservation::InsufficientStock => {}
+        _ => return 6,
+    }
+    if excess.next.a != 10 || excess.next.b != 4 { return 7; }
+    let unknown = reserve(s, Request { id: 3, quantity: 1 });
+    match unknown.decision {
+        Reservation::UnknownProduct => {}
+        _ => return 8,
+    }
+    if unknown.next.a != 10 || unknown.next.b != 4 { return 9; }
+    match get_inventory(unknown.next, 65535) {
+        Lookup::MissingProduct => {}
+        _ => return 10,
+    }
+    let high = reserve(Stock { a: 0, b: 1000000 }, Request { id: 2, quantity: 1000000 });
+    if !paid(high, 2, 1000000, 0, 0, 0) { return 11; }
+    let empty = reserve(high.next, Request { id: 1, quantity: 1 });
+    match empty.decision {
+        Reservation::InsufficientStock => {}
+        _ => return 12,
+    }
+    if empty.next.a != 0 || empty.next.b != 0 { return 13; }
+    0
+}
+
+#[total]
+fn typed_checks() -> u8 {
+    let seed = initial();
+    let partial = dispatch(seed, Command::Call_reserve(Candidate_reserve {
+        closed: true, body_id: Field::Number(1), body_quantity: Field::Number(3),
+    }));
+    if !partial.commit || partial.after.a != 7 || partial.after.b != 4 { return 20; }
+    match partial.effect {
+        Effect::Ran_reserve(r, o) => {
+            if r.id != 1 || r.quantity != 3 || !paid(o, 1, 3, 7, 7, 4) { return 21; }
+        }
+        _ => return 22,
+    }
+    let read = dispatch(partial.after, Command::Call_get_inventory(Candidate_get_inventory {
+        closed: true, path_id: Field::Number(1),
+    }));
+    if read.commit || read.after.a != 7 || read.after.b != 4 { return 23; }
+    match read.effect {
+        Effect::Ran_get_inventory(id, answer) => {
+            if id != 1 || !stocked(answer, 1, 7) { return 24; }
+        }
+        _ => return 25,
+    }
+    let equality = dispatch(seed, Command::Call_reserve(Candidate_reserve {
+        closed: true, body_id: Field::Number(2), body_quantity: Field::Number(4),
+    }));
+    if !equality.commit || equality.after.b != 0 || equality.after.a != 10 { return 26; }
+    let too_many = dispatch(equality.after, Command::Call_reserve(Candidate_reserve {
+        closed: true, body_id: Field::Number(2), body_quantity: Field::Number(1),
+    }));
+    if too_many.commit || too_many.after.b != 0 || too_many.after.a != 10 { return 27; }
+    match too_many.effect {
+        Effect::Ran_reserve(_, o) => match o.decision {
+            Reservation::InsufficientStock => {}
+            _ => return 28,
+        },
+        _ => return 29,
+    }
+    let bad_id = dispatch(seed, Command::Call_get_inventory(Candidate_get_inventory {
+        closed: true, path_id: Field::Number(65536),
+    }));
+    if bad_id.commit || bad_id.after.a != 10 || bad_id.after.b != 4 { return 30; }
+    match bad_id.effect { Effect::NoCall => {} _ => return 31, }
+    let bad_q = dispatch(seed, Command::Call_reserve(Candidate_reserve {
+        closed: true, body_id: Field::Number(1), body_quantity: Field::Number(0),
+    }));
+    if bad_q.commit || bad_q.after.a != 10 || bad_q.after.b != 4 { return 32; }
+    match bad_q.effect { Effect::NoCall => {} _ => return 33, }
+    0
+}
+
+#[test]
+fn domain_witnesses() {
+    assert!(domain_checks() == 0);
+}
+
+#[test]
+fn typed_boundary() {
+    assert!(typed_checks() == 0);
+}

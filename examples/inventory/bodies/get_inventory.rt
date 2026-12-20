@@ -1,0 +1,9 @@
+{
+    if id == 1 {
+        return Lookup::Found(Item { id, available: s.a });
+    }
+    if id == 2 {
+        return Lookup::Found(Item { id, available: s.b });
+    }
+    Lookup::MissingProduct
+}

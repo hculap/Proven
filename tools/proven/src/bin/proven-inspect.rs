@@ -1,6 +1,6 @@
 //! Host test adapter. Never invokes a compiler or runs the candidate.
 use proven::diagnostic::{Diagnostic, exit_code};
-use proven::manifest::{self, Catalogue, body, canonical};
+use proven::manifest::{self, Catalogue, body};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -39,12 +39,14 @@ fn inspect() -> Checks {
     }
     let trusted = Path::new(base);
     let read = |path: &str| fs::read_to_string(Path::new(fixture).join(path)).map_err(io);
-    let save = |name: &str, data: &[u8]| fs::write(Path::new(output).join(name), data).map_err(io);
     let catalogue: Catalogue =
         serde_json::from_slice(&fs::read(trusted.join("policy/catalogue.json")).map_err(io)?)
             .map_err(io)?;
     match phase.as_str() {
-        "declaration" | "policy" | "generate" => {
+        "caller" | "generate" => proven::generation::Project::load(Path::new(fixture), trusted)?
+            .caller()?
+            .write(Path::new(output)),
+        "declaration" | "policy" => {
             let declaration = manifest::parse(&read("api.toml")?, &catalogue)?;
             if phase == "policy" {
                 let approved = manifest::parse(
@@ -56,13 +58,6 @@ fn inspect() -> Checks {
                 if !defects.is_empty() {
                     return Err(defects);
                 }
-            }
-            if phase == "generate" {
-                save("ir.json", &canonical(&declaration.ir).map_err(io)?)?;
-                save(
-                    "sources.json",
-                    &canonical(&declaration.sources).map_err(io)?,
-                )?;
             }
             Ok(())
         }

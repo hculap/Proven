@@ -1,0 +1,26 @@
+{
+    let id = r.id;
+    let quantity = r.quantity;
+    if id == 1 {
+        let available = s.a;
+        if quantity > available {
+            return Outcome { decision: Reservation::InsufficientStock, next: s };
+        }
+        let left = available - quantity;
+        return Outcome {
+            decision: Reservation::Reserved(Receipt { id, reserved: quantity, available: left }),
+            next: Stock { a: left, b: s.b },
+        };
+    }
+    if id == 2 {
+        if quantity > s.b {
+            return Outcome { decision: Reservation::InsufficientStock, next: s };
+        }
+        let left = s.b - quantity;
+        return Outcome {
+            decision: Reservation::Reserved(Receipt { id, reserved: quantity, available: left }),
+            next: Stock { a: s.a, b: left },
+        };
+    }
+    Outcome { decision: Reservation::UnknownProduct, next: s }
+}

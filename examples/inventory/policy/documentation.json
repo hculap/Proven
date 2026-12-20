@@ -1,0 +1,14 @@
+{
+  "examples": {
+    "Health": {"ok": true},
+    "Item": {"id": 1, "available": 10},
+    "Request": {"id": 1, "quantity": 3},
+    "Receipt": {"id": 1, "reserved": 3, "available": 7}
+  },
+  "parameters": {
+    "get_inventory": {"id": 1}
+  },
+  "path": "Case-sensitive, no normalization, percent encoding or trailing slash. ID is ASCII digits without sign or leading zeros.",
+  "query": "ASCII digits without sign or leading zeros. Reject percent encoding, repeated or unknown fields. An empty query supplies no fields.",
+  "body": "One ASCII JSON object, exactly id and quantity in either order. JSON whitespace only. No duplicate or escaped names, BOM, trailing data, fractions, exponents, quoted numbers or nesting. Integer tokens permit a minus sign and no redundant zeros. Lexical errors precede field and range checks."
+}

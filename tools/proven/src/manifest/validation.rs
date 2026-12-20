@@ -183,8 +183,9 @@ impl Input {
                     .as_array()
                     .map(|xs| {
                         xs.iter()
-                            .filter_map(|s| s.as_str().map(String::from))
-                            .collect::<Vec<_>>()
+                            .map(|s| s.as_str().map(String::from))
+                            .collect::<Option<Vec<_>>>()
+                            .unwrap_or_default()
                     })
                     .unwrap_or_default();
                 if items.is_empty()
@@ -281,8 +282,20 @@ impl Input {
             (true, false) => "get",
             (false, true) => "post",
             (g, _) => {
+                let location = if g {
+                    key(&p, "get")
+                } else {
+                    row.keys()
+                        .find(|k| {
+                            !matches!(
+                                k.as_str(),
+                                "path" | "query" | "body" | "ok" | "errors" | "access" | "contract"
+                            )
+                        })
+                        .map_or_else(|| p.clone(), |k| key(&p, k))
+                };
                 self.error(
-                    &key(&p, if g { "get" } else { "put" }),
+                    &location,
                     "DECL_METHOD",
                     "Declare exactly one get or post key",
                 );
@@ -341,6 +354,20 @@ impl Input {
             }
         }
         let body = self.text(row, "body", &p, false);
+        let mut occupied = BTreeSet::new();
+        if body.is_some() {
+            occupied.insert(String::from("r"));
+        }
+        if row.get("access").and_then(|v| v.as_str()) != Some("none") {
+            occupied.insert(String::from("s"));
+        }
+        for (source, names) in [("path", &path), ("query", &query)] {
+            for parameter in names.keys() {
+                if !occupied.insert(normalized(parameter)) {
+                    self.error(&key(&key(&p,source),parameter),"DECL_ARGUMENT","Use distinct parameter names across inputs and generated state and body arguments");
+                }
+            }
+        }
         if let Some(b) = &body {
             let at = key(&p, "body");
             if verb != "post" {
