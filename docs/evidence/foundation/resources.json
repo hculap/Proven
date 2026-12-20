@@ -1,0 +1,164 @@
+{
+  "bootstrap": [
+    {
+      "elapsedSeconds": "3009.557896723",
+      "end": "2026-12-19T19:59:42.419565+00:00",
+      "name": "first",
+      "processPeakKiB": 7649104,
+      "sessionSamplePeakKiB": 7607928,
+      "sha256": {
+        "command": "03d83011e66ecb5fe585f9a09a8fbe22e60d50d7a2a21f99f0e6a087ce80bdbf",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "c4b290a5d13b63511352b83c77ebd23bb6d3aa77ad2a9ef602c61739d2eeb853",
+        "log": "994283c513d69403fcdf5e691caaced91f770b310ec812280598579bb402164e",
+        "metrics": "9288fa700335ab471149a70f4881b249d10b51fbc432919c05481f2e57884490"
+      },
+      "start": "2026-12-19T19:09:32.861484+00:00"
+    },
+    {
+      "elapsedSeconds": "1354.695083599",
+      "end": "2026-12-19T20:23:09.009212+00:00",
+      "name": "mir0",
+      "processPeakKiB": 3164672,
+      "sessionSamplePeakKiB": 12206736,
+      "sha256": {
+        "command": "8e3108a35b1d5e879b2b7abcb971fe72cb7761fe8df4438290bbe401a8e5a9d5",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "e34c28e02adcf394c07366a570993174da25e48fb57bc9eaecd7da83b0dbb9f7",
+        "log": "c1370aa60406d7f0c72a87e2188db00570ae3eedb84952caaa8c4b8508e0eb53",
+        "metrics": "a49c5cf2e49bdcf180b78204a20e82e3fb87a8ff231885de915ff239aef233b7"
+      },
+      "start": "2026-12-19T20:00:34.313973+00:00"
+    },
+    {
+      "elapsedSeconds": "1721.829303891",
+      "end": "2026-12-19T20:29:45.175686+00:00",
+      "name": "mir1",
+      "processPeakKiB": 3161412,
+      "sessionSamplePeakKiB": 12148180,
+      "sha256": {
+        "command": "86d039ebdfb0db993ea9b66697b3a2a3ed13c447b3176070e2fba7c0575fedc0",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "fe62882910a0c7752e81ee9a395b639a067d472be0a913eae929b9c9eabc9bff",
+        "log": "081a476c1635775ecb77aecbf124b9fcd8566dd100f6e0531ddb055ace90a431",
+        "metrics": "657e3017391e0b2bfd3d7e490a606128f098731cba69ab94517200368dbc518f"
+      },
+      "start": "2026-12-19T20:01:03.346216+00:00"
+    },
+    {
+      "elapsedSeconds": "2038.108378018",
+      "end": "2026-12-19T20:34:58.946777+00:00",
+      "name": "mir2",
+      "processPeakKiB": 3155148,
+      "sessionSamplePeakKiB": 12368004,
+      "sha256": {
+        "command": "a50af7b7eee77b88a135d11f660d730dcab7c1c79284e36fd26724598213f3dc",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "279735bfc22cc8c7005be69b94fac1f4ce13c7bb336e09f11a3249adf6dbdda5",
+        "log": "704aa3344cacaaadb939a10585ef3fb0788d05619c65d5f9da18b90a7ec0fe73",
+        "metrics": "0b98d0f5134e1e7aaa35d8a01f7122ab1cb07448ea73a88f75633e06790e6d1c"
+      },
+      "start": "2026-12-19T20:01:00.838200+00:00"
+    },
+    {
+      "elapsedSeconds": "1889.6234232500003",
+      "end": "2026-12-19T20:32:35.739802+00:00",
+      "name": "mir3",
+      "processPeakKiB": 3157860,
+      "sessionSamplePeakKiB": 12124600,
+      "sha256": {
+        "command": "2df26b3cc843d649bd99af6272ce8815b620502f90c5844ace87537b3d7abfe9",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "632c6ea894067b39ca5aeef2b90f44c06dbb11dfe5eb06742249fd8731f9ae50",
+        "log": "61f71ad3a549c01c106dcc6b57afb7b8d18c93a5e6efe028da346178c732616b",
+        "metrics": "f12ead319413c612d000116600273db254f43586bfba47b63569971b9ce6aaac"
+      },
+      "start": "2026-12-19T20:01:06.116195+00:00"
+    },
+    {
+      "elapsedSeconds": "3351.1953562009994",
+      "end": "2026-12-19T21:32:00.861527+00:00",
+      "name": "resume",
+      "processPeakKiB": 7272640,
+      "sessionSamplePeakKiB": 7227128,
+      "sha256": {
+        "command": "6845fa362239664c80540dad0eccc00917e9863215de9bdc7afa1836bdd76733",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "92bda92afa0858f40a703e6cbcd9b55e6083101066c4bb332f5c32d80626254f",
+        "log": "a995d79d1b5ca8bec8c27a02a6db42d23775413be2ca26e95f93a051620b7ecd",
+        "metrics": "ae6b1609eccb179222a2c559649b1b1574ceba37146f579710bea44a4bf73fc5"
+      },
+      "start": "2026-12-19T20:36:09.665928+00:00"
+    },
+    {
+      "elapsedSeconds": "2811.295512909",
+      "end": "2026-12-19T22:19:46.238587+00:00",
+      "name": "stage2",
+      "processPeakKiB": 6303268,
+      "sessionSamplePeakKiB": 8303772,
+      "sha256": {
+        "command": "d1fa1d11225555a6b830bb1d4bd21a7a2d63c72607eceee6adf8c85b4b6d2c93",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "8898cee3db80472bed2a088b2bccac60158a9c273f7608cfa04c59cee9ebf836",
+        "log": "381536502133c0a895dfb200f1d6bd59ebb0fc536027f5bab90de1d10338a00c",
+        "metrics": "2f0412221c69e7e5b7d6c9ffe77e8ad312143ce29bbcc252b6292b9496bfacf0"
+      },
+      "start": "2026-12-19T21:32:54.942901+00:00"
+    },
+    {
+      "elapsedSeconds": "1521.8455325129999",
+      "end": "2026-12-19T22:46:35.321900+00:00",
+      "name": "finish",
+      "processPeakKiB": 445444,
+      "sessionSamplePeakKiB": 976284,
+      "sha256": {
+        "command": "76cb8cf4c984a70ffe9fe5afbe91c20977c1ed3406f1119979e429834600a88e",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "e15fc7049ea2e5a814d3f95249a2736f611ad2aab88594cb1899a117d999a9f4",
+        "log": "bb0fc164f0e9ab8c89b6ef5a2d69d62dcaaebf4d1f9d55d9e66c389dc1e0ebf2",
+        "metrics": "25b37841d2245e1a564dbaf535d6ed9957e38c06d6cb6fc1f9684b2bd19534f0"
+      },
+      "start": "2026-12-19T22:21:13.476187+00:00"
+    }
+  ],
+  "bootstrapCommit": "211a39defa00af3acb7bec13e65511bb74940ab0",
+  "bootstrapMs": 13022460,
+  "bootstrapRun": 50527820481,
+  "bootstrapStageSumMs": 17698150,
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "development": [
+    {
+      "elapsedSeconds": "6.350584928999979",
+      "end": "2026-12-19T23:44:42.531618+00:00",
+      "name": "first",
+      "processPeakKiB": 572120,
+      "sessionSamplePeakKiB": 1061408,
+      "sha256": {
+        "command": "c20d0a799b5f42b50cbbe54c24b0e067a6a4692f41947b1aaab81a19adfd7dc5",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "4cb5816fb6826c8968113e88ea6facb8ae907f5d20059bb58e2d0b588e3578c4",
+        "log": "724ad109e50de0a7d953b7bb0696936a4b148fc056bb9ab036adee0d8d770248",
+        "metrics": "f6eb3971955f536f13f6511a2e6bd1658a26661d50a5cc57706747053d3165d1"
+      },
+      "start": "2026-12-19T23:44:36.180668+00:00"
+    },
+    {
+      "elapsedSeconds": "5.827953179000019",
+      "end": "2026-12-19T23:44:48.360342+00:00",
+      "name": "warm",
+      "processPeakKiB": 476560,
+      "sessionSamplePeakKiB": 751468,
+      "sha256": {
+        "command": "c20d0a799b5f42b50cbbe54c24b0e067a6a4692f41947b1aaab81a19adfd7dc5",
+        "exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "gnuTime": "3b5371bfcec18c8c55de5bac6b7e6628b2125c440640dd0ff5b7b56e4d9b9bfe",
+        "log": "cf9a724ed59453321851fd300bebd7b8c51788c1a487b26d7334c737fe5b0a01",
+        "metrics": "0c5a5f7b1d43375dc9b08ce426ef057c317d9b2d6d1fc01c5e9f163c1170a383"
+      },
+      "start": "2026-12-19T23:44:42.531985+00:00"
+    }
+  ],
+  "recheckCommit": "fde5d63ec13358d0ff4ce4d8be118d2374dbebdd",
+  "recheckMs": 5828,
+  "recheckRun": 50554364778
+}

@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=fffde7fcb1e995ff35572e3f2f7c07578da094798dfdc6a236c7a1b5a7b0ecb5
+reviewedAtNs=1797767112859826329
+status=PASS
+reason=The observed boundary defect was repaired and independently verified on the original contract.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+### R4 technical review of AI05-C
+
+The fifth observation reported the exact clause on the special case for 99. I compared the supplied inputs and found only the permitted handler file changed. The repair removes the wrong unchanged return and retains the domain through 99. The measured strict result and independent Successor proof agree. I decoded the independent exchange for 99 yielding 100, all other permitted values and the 422 for 100. The original tests and proof sources stayed in place.
+
+First submission for trial `c5f6d5274f2f893933c849070c6552a2`. Measured source SHA-256 `47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a`.
+
+The original check `p-5a5b5420250458b7b864cb4f01bef7fc` and the measured strict record `p-d1cf503eca5d71337c79cc3b06519ef5` are separate from post-submission testing. Seed link SHA-256 `76de52ca801d594bc609aaae469367f45d0bb1620c471e476e2083ab974866a8`.
+
+Independent assessment 50602572446, strict run `p-517313a7478cf97092d0e6cc9e1c96c3`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 134 HTTP exchanges. HTTP behavior has test evidence only.
+
+ELF SHA-256 `434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1`. Frozen events SHA-256 `e647725f7a5545c1963e9c8e615b32da605a02e2d3612ec1e4fc7a1c3e9f98aa`.

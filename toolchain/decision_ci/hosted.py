@@ -183,6 +183,31 @@ def protection():
     return {"mainProtected": True, "id": RULE, "effective": active}
 
 
+def log_bytes(job):
+    """Keep the original job bytes in a pipe. Never echo log text to a terminal."""
+    require(type(job) is int and job > 0, "job identity")
+
+    def receive(*flags):
+        return subprocess.check_output(
+            ["gh", "api", *flags, f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            timeout=100,
+        )
+
+    try:
+        return receive()
+    except subprocess.CalledProcessError as error:
+        # Some gh releases reject ANSI bytes even in a pipe. Their installed
+        # --help can omit the option. Retry only on that exact refusal.
+        if error.returncode != 1 or (error.stderr or b"").strip() != (
+            b"the response contains terminal escape sequences; "
+            b"pass --allow-escape-sequences to output it anyway"
+        ):
+            raise
+        return receive("--allow-escape-sequences")
+
+
 def causes(host_data):
     """Only keep bounded literal landmarks, and a hash of each original job log."""
     output = {}
@@ -201,11 +226,7 @@ def causes(host_data):
         ],
     }.items():
         job = host_data["jobs"][name]["id"]
-        raw = subprocess.check_output(
-            ["gh", "api", f"repos/{REPOSITORY}/actions/jobs/{job}/logs"],
-            stdin=subprocess.DEVNULL,
-            timeout=100,
-        )
+        raw = log_bytes(job)
         lines = raw.decode("utf8").splitlines()
         records = []
         last = 0

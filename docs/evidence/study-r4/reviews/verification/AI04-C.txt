@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=2eaf306f86e5068d4c9060d4b0fdf67707dffd1d7b64631d2754bbf2e3976c15
+reviewedAtNs=1797767112839614293
+status=PASS
+reason=The two branch-specific least obligations were discharged without changing the specification or implementation.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+### R4 technical review of AI04-C
+
+The sixth observation is an exit-4 check naming returns-then-x-y-clause-least and returns-clause-least. The subsequent successful checks kept the original contract and imports. Only proofs/Lib.antt changed. Its two projections use the appropriate bound of the selected result. I checked the measured and separate strict results for LeastUpperBound and Maximum. The independent exchanges include equal inputs at zero and 4294967295 and both operand orders.
+
+First submission for trial `dfd8150e2708268c53a7bb05b3ab4a14`. Measured source SHA-256 `9e29db7f954fe042c61e910b20af5302c0569dc66f5088c3cf44b0be739c9582`.
+
+The original check `p-d528f4f7a12a0e2af3dde52058901823` and the measured strict record `p-58f38dfb05a0fa45355dc5f558aa69d1` are separate from post-submission testing. Seed link SHA-256 `d857ad4f74b57d15d6a36568bba84f767a22f970156cef7735e087380d50ee7e`.
+
+Independent assessment 50604484407, strict run `p-e4189973834e3a21d2b0dd1cbaf5afe1`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 58 HTTP exchanges. HTTP behavior has test evidence only.
+
+ELF SHA-256 `7d289b457d0aea7dbdaef96d542b8e8e30fe52dd1089ede0c7fd748d964397f2`. Frozen events SHA-256 `24ba89055945b12fd4ea19c7772740ef41f7faf17ef23dddc6794e956c40eaf2`.

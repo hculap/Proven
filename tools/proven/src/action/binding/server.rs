@@ -176,13 +176,28 @@ fn response(row: &Route, op: &Value) -> Result<String> {
     Ok(body)
 }
 
-fn technical(program: &Program<'_>, row: &Route) -> Result<Edge> {
+// Reconstruct from the separately hashed file, independently of generation.
+// Checking the whole body prevents inserting, dropping or reordering chunks.
+fn schema_definition(document: &str) -> String {
+    if document.len() <= 8192 {
+        return "{ include_str!(\"openapi.json\").to_string() }".into();
+    }
+    let mut expected = String::from("{ let mut document = String::new();");
+    let mut chunk = String::new();
+    for ch in document.chars() {
+        if chunk.len() + ch.len_utf8() > 4096 {
+            expected += &format!("document.push_str({chunk:?});");
+            chunk.clear();
+        }
+        chunk.push(ch);
+    }
+    expected + &format!("document.push_str({chunk:?}); document }}")
+}
+
+fn technical(program: &Program<'_>, row: &Route, document: &str) -> Result<Edge> {
     let id = &row.operation_id;
     let (caller, definition) = if row.binding["kind"] == "schema" {
-        (
-            "render".to_string(),
-            "{ include_str!(\"openapi.json\").to_string() }".to_string(),
-        )
+        ("render".to_string(), schema_definition(document))
     } else {
         program.function(&format!("proven_constant_{id}"))?;
         (
@@ -217,6 +232,7 @@ pub(super) fn check(
     routes: &[Route],
     edges: &mut Vec<Edge>,
     variant: Variant,
+    document: &str,
 ) -> Result<()> {
     selector(program, routes, ir)?;
     program.check("proven_initial", "{ initial() }", Kind::Commit)?;
@@ -290,7 +306,7 @@ pub(super) fn check(
                 "if x.query.closed(&[]) && x.path.closed(&[]) && {body}
                 {{ Ok(ProvenInput::{choice}_{id}) }} else {{ Ok(ProvenInput::Invalid) }}"
             );
-            edges.push(technical(program, row).map_err(|e| e.at(row))?);
+            edges.push(technical(program, row, document).map_err(|e| e.at(row))?);
         }
         prepare += "}";
     }
@@ -371,6 +387,32 @@ fn main_loop(program: &Program<'_>, routes: &[Route], variant: Variant) -> Resul
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn schema_projection_binds_every_literal_and_its_order() {
+        let first = "a".repeat(4095);
+        let second = format!("🗳{}", "b".repeat(4092));
+        let tail = "c".repeat(1810);
+        let whole = format!("{first}{second}{tail}");
+        let expected = schema_definition(&whole);
+        let check = |parts: &[&str]| {
+            let mut source =
+                String::from("pub fn schema() -> String {\n let mut document = String::new();\n");
+            for part in parts {
+                source += &format!("document.push_str({part:?});\n");
+            }
+            source += "document\n}\n";
+            Program::parse(&source)
+                .unwrap()
+                .check("schema", &expected, Kind::Result)
+        };
+        assert!(check(&[&first, &second, &tail]).is_ok());
+        assert!(check(&[&second, &first, &tail]).is_err());
+        assert!(check(&[&first, &tail]).is_err());
+        assert!(check(&[&first, &second, &tail, &tail]).is_err());
+        assert!(check(&[&first, &second, "different"]).is_err());
+        assert!(check(&[&whole]).is_err());
+    }
 
     #[test]
     fn path_capture_preserves_the_declared_argument_passing_mode() {

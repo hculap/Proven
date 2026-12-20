@@ -1,0 +1,56 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=ed9ca05aff7904b371bd678f12bb4dc11bd462ef3aa4885fa0e98f96ecc34de0
+reviewedAtNs=1797767277575745313
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI02-A execution review
+
+The client read the existing application before extending it. The two check responses and generated schema are development observations. The project delta includes the version declaration, binding, witnesses, caller and registration. The later assessment records one predecessor and exercises ready and version, including unexpected input and wrong methods.
+
+## First attempt
+
+The frozen order assigns position 16 to trial e9a8b801e4ba2ff76ab90c275eaf77e9. The committed ticket c2980c749e73b832c6c59b4b7af06d589c682960 binds assignment d8433b485a3f60d7062d9d8880ab3c1ee3767870e006ad5fc7c7ecf261c27467. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set5/submissions/AI02-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 56 events, 24 tool starts and 24 completed tools. These include local operations outside the separate SDK meter.
+
+## Measured activity
+
+Run 50600826450 job 156135149151 has acquisition series-r4/set5/archives/AI02-A/authenticated.json at cf93fb78d8f348909a708684f79073e0dd04519725ebb7f73cbfc278abfcf254. The original archive 942df31fc848e676a4bff87bf9062d7c4c95d2c055ea6e79e1bc3a590998cc06 contains 2826 inventoried files and 18 ordered frames. I matched the installed SDK before and after, 6 SDK requests, 2 combined iterations, 6 preparation attempts, 3 distinct granted snapshots and 6 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement 4be48989e1215b37a79c291221473aa5b4589821e9f68e2be721f3b7dd815f22 binds the submitted files at 92fba585a651a2cf4d9edbea9e43145240b52f459f069d179b144ec74ed74a54. I recomputed the project diff against the initial participant view. It covers 8 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 0 |
+| 4 | cli | openapi | sdk | 0 |
+| 5 | cli | check | sdk | 0 |
+| 6 | cli | contracts | sdk | 0 |
+
+## Separate assessment
+
+The separate assessment worker in run 50602572446 job 156140669550 is linked at assess-r4/batch2/results/AI02-A/primary/authenticated.json by 5d77d2c77d734afff79ca9b41be18667ce6e57f45312d89309f82ade78047200.
+
+The post proposal 9897e4510fbb6ba3ab0c8e68192a63bed7e0fbd90811b72f48c465bd2303a818 and plan e351df3306934f96184d1938e971707ed71edb419da021186aa5eb97f0145330 cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 19 restored training files, granted authority f1d76265b2844f35faca2cdfb96481905f63ea3615984c83055ac7ff9d1f37ac and 661 retained inventory entries. The assessment used the signed SDK without another model session.
+
+Check, schema comparison, strict proof, test, mutation and strict report each exited 0 in the independent job. The verdict, publication and exercised ELF agree at e4ad8c341cd4116186f5a188cf3363d19c157c809625f3dd8994a08face19305. The standalone report 7af44839eb3e517036aa7a2ba0a4868b79dab81da4375f8ceab07f0cca3029ba and consumed strict record 533f5c5d2915f4e2ef03e81a933df5e6fe355c32d86865951ae1a36001c7c14b cover p-04cb6d660491f29520098ef25b572d56. The mutation check records INVALID for the syntax control, ERROR for the deadline control and PASSED for the unchanged positive control.
+
+I checked the separate evaluator's HTTP trace for 14 exchanges over 1 server process, including the schema digest. The evaluator report is a18664e4546fb80a7542d6034aae3e0628ad228da8f4ecd88fb144a43de61c43. These observations are empirical.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

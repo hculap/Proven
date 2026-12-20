@@ -1,0 +1,23 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=57972050ee1e6d199670a89c3a54043b877f84ee9cb671c8cb6ad8494068bfa5
+reviewedAtNs=1797767112896648102
+status=PASS
+reason=The independent reference and clean candidate reproduce the measured strict decisions and program identity.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+### R4 technical review of AI10-B
+
+The initial and submitted source identities agree and the supplied application files are unchanged. I checked separate workspace and run identities, the three consumed strict records, the generated-file map and the normalized contracts, tests and mutation results. I compared claims, decisions, schema and project files across the two later guests and found no binary or deterministic-content difference.
+
+First submission for trial `d662652ed005fe29476a0e92c5a4f391`. Measured source SHA-256 `e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40`.
+
+Independent assessment 50606762487, strict run `p-e5cd5180730d6072cf899139b175dbee`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 9 HTTP exchanges. HTTP behavior has test evidence only.
+
+Measured `p-07176e5707b86e9be8ad836dd28b303f`, separate reference `p-e772e3f9edd282eecc8e7b5b414b6bc1`. I compared the 14 generated digests to the measured record and matched all 47 candidate and reference entries in the paired logs. The recorded ELF applies to all three runs.
+
+ELF SHA-256 `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. Frozen events SHA-256 `334c090e4728b1e0acbd7234a2c0a09d0c32ff0f201524e1aacfdf82e924d1a9`.

@@ -1,0 +1,2 @@
+abbrev pub g7-fixed-ready : Ready
+g7-fixed-ready = record { ready = true; }

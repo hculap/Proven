@@ -1,0 +1,171 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "create_poll": {
+      "kind": "handler",
+      "decision": "Creation",
+      "success": "Created",
+      "errors": {
+        "poll_exists": "Duplicate"
+      },
+      "outcome": "CreateChange",
+      "clauses": [
+        {
+          "id": "create_poll_exact",
+          "predicate": "Creates",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "CreateZeros",
+            "CreateOtherUnchanged",
+            "DuplicateUnchanged"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "get_poll": {
+      "kind": "handler",
+      "decision": "LookupResult",
+      "success": "Found",
+      "errors": {
+        "unknown_poll": "NotFound"
+      },
+      "clauses": [
+        {
+          "id": "get_poll_exact",
+          "predicate": "LooksUp",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "LookupPresence",
+            "LookupIdentity"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "results": {
+      "kind": "handler",
+      "decision": "Report",
+      "success": "Counted",
+      "errors": {
+        "unknown_poll": "NoResults"
+      },
+      "clauses": [
+        {
+          "id": "results_exact",
+          "predicate": "Reports",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "ResultsPresence",
+            "ResultsExact"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "vote": {
+      "kind": "handler",
+      "decision": "VoteResult",
+      "success": "Voted",
+      "errors": {
+        "unknown_poll": "NoPoll",
+        "option_full": "Full"
+      },
+      "outcome": "VoteChange",
+      "clauses": [
+        {
+          "id": "vote_exact",
+          "predicate": "Votes",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "VotePresence",
+            "SelectedCapacity",
+            "IncrementExactly",
+            "VoteFrame",
+            "VoteRefusalUnchanged"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "create_poll",
+    "get_poll",
+    "results",
+    "vote"
+  ]
+}

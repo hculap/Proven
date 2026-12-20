@@ -1,0 +1,74 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=f78e63d5155f10deb5d6d53c56c158eacb89fa40d33d938ebd5d14d1ad9ef791
+reviewedAtNs=1797775350397361909
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI10-A execution review
+
+The supplied project stayed byte-identical. The measured client issued the full verification, test and mutation sequence and strict report 8. I checked the reference and replay against the original measured run.
+
+## Measured activity
+
+Schedule position 6 of 30, attempt 1. I matched the assignment, fresh client, project inputs, model identifier, high reasoning effort, budget, isolation and permissions to the preregistered profile. Arm A received CLI and documentation, with skills hidden and no MCP. The signed SDK prepared Hello in a separate workspace with an empty user cache and two unfiltered targets. I checked the 15 preparation path probes. The hosted tier matched. Provider and memory variation limit timing comparisons.
+
+GitHub Actions run 50622562160, job 156203297712, artifact 17364724113. I checked 1840 physical file hashes and 22 chained frames against the measured records. I found one start and one submission. Operator confirmation and the session records agree on zero interventions, coaching, handoffs or repeat attempts. I found no cross-session, secret or private judge access in the client view.
+
+The session recorded 931564650682 active ns, 254103 ms of queue and setup, metered requests (8) and combined attempts (2). I matched client tool starts to completions (25). I counted SDK client launches (8), external requests for grants (8), distinct granted snapshots (1) and measured path probes (208). The launch counts exclude separate preparation.
+
+| # | Channel | Operation | Layer | Recorded exit |
+| ---: | --- | --- | --- | ---: |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 0 |
+| 4 | cli | openapi | sdk | 0 |
+| 5 | cli | prove | sdk | 0 |
+| 6 | cli | test | sdk | 0 |
+| 7 | cli | mutate | sdk | 0 |
+| 8 | cli | report | sdk | 0 |
+
+I found no nonzero client shell exit. Tool or protocol decisions were checked separately.
+
+The last checked input matched the submission. I verified the measured consumed strict decision with SHA-256 `44fa6aa27fe672ed5746c120b5075249e34bfca51d6724727d842dc7542fcce3`.
+
+No counted detection. I counted distinct rejected authored snapshots (0) and total detections (0). I found no false acceptance in the available decision records. I used the counting rules and limits in `COUNTING.md` with SHA-256 `f6c7c8303d5942567af608e668fe604f57c06f74aec78fa67c9533d2b35add74`.
+
+## Independent assessment
+
+I verified the exact post-submission scope `3ef18ac2ea5e6391c6f50d51784e14566d977d5ec96db7ef6394dc083ebf94e3`, distinct approval roles and unchanged project. My earlier execution vote has SHA-256 `9ae04f3c40f69fe8481f11132ba708101435b92c21cf23b122050008d8f5f9b8`. The worker rechecked the approved inputs before publication. Its full-program evidence links 3 theorem records to run `p-0e892112b43712272be42f957442efe5` and executable SHA-256 `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. I confirmed M-UNCHANGED PASSED, M-SYNTAX INVALID and M-DEADLINE ERROR. None is a semantic kill.
+
+* Run 50626666571, job 156216087604, `p-472e54fd550390a4499a75c1f1ea41ef`. I verified 156 path probes and 609 retained entries against 1812 listed entries. Consumed strict record SHA-256 `061456d45e9bb3fd55eea2cc21cb945fe00c8939a2c753679b9bd6ef0ca0c98c`.
+* Run 50626666571, job 156223960042, `p-0e892112b43712272be42f957442efe5`. I verified 156 path probes and 726 retained entries against 1923 listed entries. Consumed strict record SHA-256 `56ee12d22f8fb386a324c55617c1d0e1aa6edfb06eca24c41eac3a7dab273b56`.
+
+I matched the original strict report against both later clean jobs. The generated inputs, decisions and executable hashes agreed. The comparison covers 14 generated files and the agreed decision fields. It excludes per-run issuance and toolchain settings from deterministic identity. The independent reconciliation is `assess-r6/batch3/results/AI10-A/reconciliation.json`, SHA-256 `326fc496442354ba40b9bca6896cfdc2172b67bd02eef0aa11fe2a4011a3d64c`.
+
+Independent HTTP observation covered 9 exchanges across 1 server session. I compared the response records to the published executable and checked the recorded status counts (200 × 5, 404 × 2, 405 × 1, 422 × 1). HTTP observations are empirical. The strict report SHA-256 is `6ce7fa0a1c17e2293df7d334edfe8c4215c10f2b6d9de70a49c03f84080ea157`.
+
+The independent oracle reported PASS with exit 0. This later observation cannot amend the first submission. I rely on the authenticated inventories for unretained worker bytes and on the reviewed operator boundary for launch attribution. This review grants no technical grade or release authority.
+
+## References
+
+* Assignment `b26182efc252d5a1e893554e33a8d9a4a77c61164ef5334edad12b706bce843f`
+* Worker control commit `18c58ab2f3f900344a54c0d6da0c1fc942f32e66`
+* SDK lock `a3deb0f5d49b21ad365ae5ef7943814781475f0f89331003822603b9b5c86695`
+* Preparation receipt `49017b1a6acd3956dc56a146ea30b9db5bd115e3240fa779d02bd1a0c17578ef`
+* Measured archive `b6ab94fdd26d8afe41d7d2aea78bf7ec882cbc0863c6d14b82a1c0f3ed4010ff`
+* series-r6/set2/archives/AI10-A/authenticated.json `6e3cef9d13dcda5cd6f41295813cc56782d613400f0087c8eeb3061f66a04875`
+* Measured session identity `ebd7340f90b9a9d2b71224ae8025f1d9735b2ec7fe30048fc11a196cc7b9460b`
+* series-r6/set2/submissions/AI10-A/events.jsonl `5cb8f0492ba1822248d8b57d2141322f808dc139696a2c523399b34bdaa24dbf`
+* series-r6/set2/submissions/AI10-A/changes.patch `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+* Submitted source `4a2fc8e8684155382725bc163ad7e7e17e43e3477c70bd017c2b6c5685e6e5e7`
+* assess-r6/batch3/results/AI10-A/replay/authenticated.json `f86c53abd769aa3d5ccfd43de9728a83bc9f379c7d91c627941e20e85e592d4b`
+* Independent oracle report `9892770a9c3939b127cf83e38bd360f0321689b717245221153ba9defc342a94`

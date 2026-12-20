@@ -1,0 +1,64 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=99f7c54b611ff3ae4c5fe8d53d07b13804d8e123e7a49973d3a52e5120b10815
+reviewedAtNs=1797767277637860314
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI05-B execution review
+
+The seed was detected at check 2 and the ordinary report at 4 returned WORKING with complete false. Only bodies/advance.rt changed. The repaired snapshot completed the measured strict sequence. The later native assessment failed during the test evidence check. An absent independent wire witness cannot be inferred from measured strict success.
+
+## First attempt
+
+The frozen order assigns position 19 to trial 2efe69e7950114e8a115109449b70b9f. The committed ticket 32d5aa40e96354c7dcafd4a16f2ec78beab3ce88 binds assignment f09c181211e567fd3842f0d6f282b4ec27a5e2a9d6c2f575f46093af0c572766. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation and skills. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set6/submissions/AI05-B I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 48 events, 19 tool starts and 19 completed tools. These include local operations outside the separate SDK meter.
+
+Nonzero shell results in events.jsonl include item_19 (exit 2), item_16 (exit 4). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Measured activity
+
+Run 50601679349 job 156137871985 has acquisition series-r4/set6/archives/AI05-B/authenticated.json at 27f649c9d31d6dc9107d88527619b3714020f69aa911d106555ee2155c1a2858. The original archive 452ddc9b33ea93f1f398fad06c81c0cbc0ca01d5b6b4998c01be119a5d5ebcb3 contains 2797 inventoried files and 26 ordered frames. I matched the installed SDK before and after, 10 SDK requests, 3 combined iterations, 10 preparation attempts, 2 distinct granted snapshots and 10 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement d224bb051fe71f9068368629298c350120f43e057bf89617d8967899fdd873b0 binds the submitted files at 47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a. I recomputed the project diff against the initial participant view. It covers 1 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | check | sdk | 4 |
+| 3 | cli | contracts | sdk | 0 |
+| 4 | cli | report | sdk | 0 |
+| 5 | cli | check | sdk | 0 |
+| 6 | cli | openapi | sdk | 0 |
+| 7 | cli | prove | sdk | 0 |
+| 8 | cli | test | sdk | 0 |
+| 9 | cli | mutate | sdk | 0 |
+| 10 | cli | report | sdk | 0 |
+
+The first check at request 2 produced exit 4 on the unchanged supplied project. The goals are returns-then-n-eq99-clause-exact. The seed evidence at assess-r4/links/AI05-B/seed.json accounts for one detection and zero authored defects. I checked the original and final file hashes against the measured inputs and preserved review.
+
+The participant's standalone report for p-863ad53407d7084a3b6c0a1cd79814e0 and consumed strict record ea23e18aa5aa84ab5ee77068e0d8bdd8a5fcbebd370cee149e50b895a2cf6bb8 cover ELF 434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1. Original and expanded release gates were outside that decision.
+
+## Separate assessment
+
+The separate assessment worker in run 50604484407 job 156146681316 is linked at assess-r4/batch3/results/AI05-B/primary/authenticated.json by 3591aa8d378e3b0bdb9f01720b708509522837d3d81a4339a4cc745b6f51ad2a.
+
+The post proposal 1ac885dc7cefa2e5fc512a1826114280c04d119dd63efa83d80318bb01800fa2 and plan 099e42b3efe62adb452aef7ef4058f3ecba30d924292ed8a0875138626442cd6 cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 0 restored training files, granted authority dd784b58f2e150452691b0dbe6fab60686a33a87706176ce3acc954581228f99 and 477 retained inventory entries. The assessment used the signed SDK without another model session.
+
+The independent worker completed check, schema comparison and proof, then stopped on test for p-88e81aed9bad330fba9d9c0499878ddd with BUILD_FAILURE exit 6. The retained SDK diagnostic says “build output differs from progress records” with underlying build status 0. See sdkDiagnostic at 7f9e33bf254054a371a998299be8e990918fab57abb76b6098a0ca848df134f7 and testLog at d23b2c3a62a28b14672f289f6c6ef16c4d9619cc04132b862958f4012730873d. No successful assessment, strict report or wire observation follows. The retained reviewCapture and later readerReplay document separate diagnostic investigation. They do not change the R4 outcome or count as an authored defect.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

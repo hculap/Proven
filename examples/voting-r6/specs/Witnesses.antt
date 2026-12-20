@@ -1,0 +1,131 @@
+abbrev pub createReq : ℕ → Args_create_poll
+createReq i = record { r = record { id = i } }
+
+abbrev pub lookupReq : ℕ → Args_get_poll
+lookupReq i = record { id = i }
+
+abbrev pub totalsReq : ℕ → Args_results
+totalsReq i = record { id = i }
+
+abbrev pub voteReq : ℕ → ℕ → Args_vote
+voteReq i j = record { id = i; r = record { option = j } }
+
+abbrev pub oneOpen : Polls
+oneOpen = board true 0 0 false 0 0
+
+abbrev pub oneVote : Polls
+oneVote = board true 1 0 false 0 0
+
+abbrev pub bothOpen : Polls
+bothOpen = board true 1 0 true 0 0
+
+-- Arbitrary invariant states for boundary checks, independent of the short trace.
+abbrev pub nearLimit : Polls
+nearLimit = board true 12 34 true 100 99
+
+abbrev pub atLimit : Polls
+atLimit = board true 12 34 true 100 100
+
+abbrev pub Inputs : Type 0
+Inputs = ValidArgs_create_poll (createReq 1)
+    × ValidArgs_create_poll (createReq 2)
+    × ValidArgs_get_poll (lookupReq 1)
+    × ValidArgs_get_poll (lookupReq 2)
+    × ValidArgs_results (totalsReq 1)
+    × ValidArgs_results (totalsReq 2)
+    × ValidArgs_vote (voteReq 1 1)
+    × ValidArgs_vote (voteReq 1 2)
+    × ValidArgs_vote (voteReq 2 1)
+    × ValidArgs_vote (voteReq 2 2)
+
+pub inputsChecked : Inputs
+inputsChecked = (
+    (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (createReq 1))).0 refl,
+    (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll (createReq 2))).0 refl,
+    (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll (lookupReq 1))).0 refl,
+    (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll (lookupReq 2))).0 refl,
+    (G.request-exact g7-app D.key_results (g7-pack-results (totalsReq 1))).0 refl,
+    (G.request-exact g7-app D.key_results (g7-pack-results (totalsReq 2))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (voteReq 1 1))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (voteReq 1 2))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (voteReq 2 1))).0 refl,
+    (G.request-exact g7-app D.key_vote (g7-pack-vote (voteReq 2 2))).0 refl)
+
+-- This trace starts at the executable seed. An invalid option on an absent
+-- poll never reaches vote. A later read and a duplicate preserve the votes.
+abbrev pub exampleTrace : List (Command × Transition)
+exampleTrace = [
+  (Call_vote (voteReq 2 3), record { effect = NoCall; after = Seed; commit = false }),
+  (Call_create_poll (createReq 1), record {
+    effect = Ran_create_poll (createReq 1) record {
+      decision = Created record { id = 1 }; next = oneOpen };
+    after = oneOpen; commit = true }),
+  (Call_vote (voteReq 1 1), record {
+    effect = Ran_vote (voteReq 1 1) record {
+      decision = Voted record { id = 1; option = 1; count = 1 }; next = oneVote };
+    after = oneVote; commit = true }),
+  (Call_create_poll (createReq 2), record {
+    effect = Ran_create_poll (createReq 2) record {
+      decision = Created record { id = 2 }; next = bothOpen };
+    after = bothOpen; commit = true }),
+  (Call_create_poll (createReq 1), record {
+    effect = Ran_create_poll (createReq 1) record { decision = Duplicate; next = bothOpen };
+    after = bothOpen; commit = false }),
+  (Call_results (totalsReq 1), record {
+    effect = Ran_results (totalsReq 1) (Counted record { id = 1; first = 1; second = 0 });
+    after = bothOpen; commit = false })
+]
+
+pub traceChecked : Run Seed exampleTrace bothOpen
+traceChecked =
+  ((g7-argument-law-vote (voteReq 2 3) false refl, refl, refl),
+   (((refl, inputsChecked.0), refl, refl, refl),
+    (((refl, inputsChecked.6), refl, refl, refl),
+     (((refl, inputsChecked.1), refl, refl, refl),
+      (((refl, inputsChecked.0), refl, refl, refl),
+       (((refl, inputsChecked.4), refl, refl, refl), refl))))))
+
+pub fromSeed : (xs : List (Command × Transition)) (t : Polls) → Run Seed xs t → ValidState t
+fromSeed xs t = history Seed t xs grind_qf
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed × Inputs × Run Seed exampleTrace bothOpen × ValidState bothOpen
+    × (ValidArgs_create_poll (createReq 0) → ⊥)
+    × (ValidArgs_get_poll (lookupReq 3) → ⊥)
+    × (ValidArgs_results (totalsReq 0) → ⊥)
+    × (ValidArgs_vote (voteReq 3 1) → ⊥)
+    × (ValidArgs_vote (voteReq 1 0) → ⊥)
+    × Rule_get_poll Seed (lookupReq 1) NotFound
+    × Rule_results Seed (totalsReq 2) NoResults
+    × Rule_vote Seed (voteReq 2 1) record { decision = NoPoll; next = Seed }
+    × Rule_create_poll Seed (createReq 1) record {
+        decision = Created record { id = 1 }; next = oneOpen }
+    × Rule_vote oneOpen (voteReq 1 1) record {
+        decision = Voted record { id = 1; option = 1; count = 1 }; next = oneVote }
+    × Rule_create_poll oneVote (createReq 2) record {
+        decision = Created record { id = 2 }; next = bothOpen }
+    × Rule_create_poll bothOpen (createReq 1) record { decision = Duplicate; next = bothOpen }
+    × Rule_get_poll bothOpen (lookupReq 2) (Found record { id = 2 })
+    × Rule_results bothOpen (totalsReq 1) (Counted record { id = 1; first = 1; second = 0 })
+    × Rule_vote bothOpen (voteReq 1 2) record {
+        decision = Voted record { id = 1; option = 2; count = 1 };
+        next = board true 1 1 true 0 0 }
+    × Rule_vote bothOpen (voteReq 2 1) record {
+        decision = Voted record { id = 2; option = 1; count = 1 };
+        next = board true 1 0 true 1 0 }
+    × ValidState nearLimit × ValidState atLimit
+    × Rule_vote nearLimit (voteReq 2 1) record { decision = Full; next = nearLimit }
+    × Rule_vote nearLimit (voteReq 2 2) record {
+        decision = Voted record { id = 2; option = 2; count = 100 }; next = atLimit }
+    × Rule_vote atLimit (voteReq 2 2) record { decision = Full; next = atLimit }
+    × Rule_results atLimit (totalsReq 2) (Counted record { id = 2; first = 100; second = 100 })
+
+pub witnesses : Coverage
+witnesses = (grind_qf, inputsChecked, traceChecked, fromSeed exampleTrace bothOpen traceChecked,
+    g7-argument-law-create_poll (createReq 0) false refl,
+    g7-argument-law-get_poll (lookupReq 3) false refl,
+    g7-argument-law-results (totalsReq 0) false refl,
+    g7-argument-law-vote (voteReq 3 1) false refl,
+    g7-argument-law-vote (voteReq 1 0) false refl,
+    refl, refl, refl, refl, refl, refl, refl, refl, refl, refl, refl,
+    grind_qf, grind_qf, refl, refl, refl, refl)

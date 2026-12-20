@@ -1,0 +1,45 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=771a164821daa2352e27225c9198034cf971a9288b133f7380fddf0d0502f4a5
+reviewedAtNs=1797767277606569572
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=UNKNOWN
+falseAcceptances=UNKNOWN
+fresh=UNKNOWN
+matched=UNKNOWN
+isolated=UNKNOWN
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI04-B execution review
+
+Description and contracts preceded a check of the starting project. That check was never acknowledged by the worker. The client then edited the ordinary proof locally. Neither a seed detection nor closure can be attributed to this attempt from the supplied data.
+
+## First attempt
+
+The frozen order assigns position 9 to trial 822071e771c764ea1d07a4dbecd0b2c2. The committed ticket 568e0668de3e41f8c4b1b0f0fca2684deb618865 binds assignment 7fa48d0e9738bbe8040b940dbf994101beaacdbb1856d061a46028f5f51fdecb. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI, documentation and skills. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set3/submissions/AI04-B I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 62 events, 28 tool starts and 25 completed tools. These include local operations outside the separate SDK meter.
+
+Tool starts without a matching completion are item_110, item_52, item_81. These observations establish no additional SDK result.
+
+Nonzero shell results in events.jsonl include item_37 (exit 2), item_17 (exit 6). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Interrupted activity
+
+Run 50599485217 job 156130959046 lost the hosted runner. I checked the assigned run and job, failure annotation, absence of the expected artifact, unanswered frame 8, timer and timeout record in incidents-r4/AI04-B.json at ae1a974d1fff129410475573acab13e06e447d789f5c27e6cfb1aa5cfd7da2b7. The recorded client process exit is 0. The wrapper exit is 1. A completed local turn cannot recover the missing worker reply.
+
+The client retained partial input at series-r4/set3/submissions/AI04-B/incomplete.json and a recomputed matching incomplete.patch. The partial files differ from the last transmitted input at proofs/Lib.antt. There is no final acknowledged submission. Complete activity is absent. Worker isolation, matching, authorized execution, full provenance and the outcome counts remain unknown. The following requests are client-side evidence only.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | unacknowledged | UNKNOWN |
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.

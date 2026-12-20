@@ -1,0 +1,18 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=d6742af57217e61aaeb51277efb07891ddc483f8d530b10eea3c0b1ee9173f40
+reviewedAtNs=1797767112876263584
+status=TIMEOUT
+reason=The SDK creation and description completed but check remained unacknowledged when the deadline expired.
+newDomain=UNKNOWN
+independentDesign=UNKNOWN
+frozenFixtures=UNKNOWN
+unmodifiedSdk=UNKNOWN
+
+### R4 technical review of AI09-B
+
+An installed new request and a description are visible. They do not establish an authored grading project, its independent origin, threshold fixtures or final SDK integrity. Without a completed measured submission I cannot verify the grade route or award the new-domain requirement.
+
+GitHub Actions 50602643140 job 156140864653. The failure annotation records lost worker communication. The client received no acknowledgement for frame 8 by the original 9,000-second deadline. Its exit 0 accompanies the timeout state. No authenticated worker submission, complete assessment or later result supplies credit.
+
+Incident SHA-256 `6b0c0dde5db2f1ec9986fd3f7c2c3bafc37cd1df4af79c7bd81294a1cd431c26`. The indexed annotations, process, request and unacknowledged marker are the supporting records.

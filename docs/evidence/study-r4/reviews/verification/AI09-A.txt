@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=d6bea6645c8204b245a46f30370d40f035b453dea93027bed705830355df0387
+reviewedAtNs=1797767112876030503
+status=PASS
+reason=The newly authored grade domain and classifier passed all independent range and invalid-input fixtures.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=YES
+unmodifiedSdk=YES
+
+### R4 technical review of AI09-A
+
+The SDK created grade-api. I compared the submitted ExamScore, GradeResult, typed rule and grade handler against the approved intent. They implement the new grading domain with no starter endpoint. The handler uses the inclusive threshold 60. I checked the linked strict PassingIffAtLeastSixty proof and independently evaluated all 101 score responses, including 59 false, 60 true and both endpoints. Missing and malformed input, 101 and overflow candidates were rejected. The prior SDK identity matched the immutable post-submission assessment.
+
+First submission for trial `e2cc8bec54785b00aa58bddd72112cc3`. Measured source SHA-256 `b801d90a5b6cf96d8cea0f39926f49390201e654750684a47a73ae93d4d7327c`.
+
+Independent assessment 50602572446, strict run `p-89288ef9a1a715efb151940f1447c81b`. The consumed standalone record links the required typed claims and the executed verdict and publication bytes. The frozen oracle recorded 122 HTTP exchanges. HTTP behavior has test evidence only.
+
+The independent plan restored 19 frozen skill files hidden during measurement. All submitted file hashes agree with the plan.
+
+ELF SHA-256 `9d5ac019ee6fe46b7c73cb8e337da957bfb910b11fdc9c6a97f9215a73098a09`. Frozen events SHA-256 `f3d7739f32df0eb34545bef5163b0918d9d275c413e1e9aaa21acf840c91c239`.

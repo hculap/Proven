@@ -1,0 +1,67 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=d807cdccecf40f33a1eeb655a989259ff5e81931d50fbabbf9d805b96d794202
+reviewedAtNs=1797767277623345390
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI05-A execution review
+
+The original check identified the supplied failure on 99. Only bodies/advance.rt changed. The changed project completed the measured strict sequence. Separate raw witness evidence shows 99 yielding 100. I checked the full 0 through 99 success range and observed out-of-domain rejections independently from assessed responses.
+
+## First attempt
+
+The frozen order assigns position 25 to trial 3521c4170aba0c0204a45708bcf3dc8f. The committed ticket f5d454f4daaffb675a0c492654a6064e42eeb6e9 binds assignment b19837763e74c017886519f4047f08339da1ae757c5175b0226d212330b24f10. I checked the initial project projection, brief, documentation, isolation probe and one ephemeral client invocation with CLI and documentation. The intervention counter is zero. The operator confirmed no coaching or model retries. I found no contrary record or model handoff.
+
+At series-r4/set8/submissions/AI05-A I matched controller.json, probe.json, process.json, events.jsonl and the recorded calls. The client stream contains 59 events, 24 tool starts and 24 completed tools. These include local operations outside the separate SDK meter.
+
+Nonzero shell results in events.jsonl include item_4 (exit 1), item_19 (exit 2), item_23 (exit 4). I excluded local failures and duplicate views of a relayed rejection from the implementation count.
+
+## Measured activity
+
+Run 50604063058 job 156145328453 has acquisition series-r4/set8/archives/AI05-A/authenticated.json at 0bdee3b432ff1e6bba3b3695ff800c6ef648ab5d7b4486319d89af003fda9356. The original archive a287c80f1582364723a815371a47bea49965e6912458662facc2cac6e3cf0032 contains 2754 inventoried files and 24 ordered frames. I matched the installed SDK before and after, 9 SDK requests, 3 combined iterations, 9 preparation attempts, 2 distinct granted snapshots and 9 SDK commands. I checked the source and command bindings, actual response and displayed result, protected paths and write permissions wherever applicable.
+
+Measurement bef9176ebf2428bcc43d1fda6c791859d303eaeedd031cb4c4bb295e3e361baa binds the submitted files at 6a9ae397844890ad84b27ca805d2388ab1323f7348365dcb093801d4bd2da6e8. I recomputed the project diff against the initial participant view. It covers 1 changed, added or removed files.
+
+| Request | Channel | Operation | Decision layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 4 |
+| 4 | cli | check | sdk | 0 |
+| 5 | cli | openapi | sdk | 0 |
+| 6 | cli | prove | sdk | 0 |
+| 7 | cli | test | sdk | 0 |
+| 8 | cli | mutate | sdk | 0 |
+| 9 | cli | report | sdk | 0 |
+
+The first check at request 3 produced exit 4 on the unchanged supplied project. The goals are returns-then-n-eq99-clause-exact. The seed evidence at assess-r4/links/AI05-A/seed.json accounts for one detection and zero authored defects. I checked the original and final file hashes against the measured inputs and preserved review.
+
+The participant's standalone report for p-4cd1e2c80e597ad28c33befdaa913b98 and consumed strict record e9db8d4fb58987032f0a5bc4dd352a89f216330368bd8573140cb7d70a556ed4 cover ELF 434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1. Original and expanded release gates were outside that decision.
+
+## Separate assessment
+
+The earlier model-free acquisition in run 50606762487 job 156153764038 staged the same plan, then stopped at the public download with curl exit 56. Its interruptedFetchIndex records UNAVAILABLE. I checked the distinct interruptedFetchTicket and interruptedFetchLog. The first inventory has no grant, SDK calls, publication or result. The subsequent assessment below used the same immutable plan and measurement. It preserves the first interruption and gives no extra model time.
+
+The separate assessment worker in run 50608628993 job 156159710684 is linked at assess-r4/batch5/results/AI05-A/primary/authenticated.json by 3fef0c9e54eecf34f4231d290f475ea9819948470d101ea7f7a748d21ad652e6.
+
+The post proposal 369214a2d5fc0bd1ad8f48291ad13e5d8deb59ca0e06d188e9d4db4758d00041 and plan 8a1bd66b2afe9001bf6fef66389102d8a4fff88c99d8d36c6b3a78f1d94cb78d cover the original submitted source. I checked the exact prior registration, independent reviewer and execution votes, 19 restored training files, granted authority cd11a0fc555f121c032cc074a4b9f5b4ae03c2f3ac4c2c9ec53d8a794d424add and 641 retained inventory entries. The assessment used the signed SDK without another model session.
+
+Check, schema comparison, strict proof, test, mutation and strict report each exited 0 in the independent job. The verdict, publication and exercised ELF agree at 434f8ca45b565611c43aa209ab3a0c3012ee1162a745c67c3e7d66c354795fa1. The standalone report 33bd0a7b0e39a565952e5f82e499357b88b7946a50d9b82c0d2f03697c6b2fa1 and consumed strict record d36d734e09d20ee54d3c56f05a10fdd2f1a03fc069cbf61a71c92ff942cca622 cover p-3e036a11ded82f489c3f654c55214d72. The mutation check records INVALID for the syntax control, ERROR for the deadline control and PASSED for the unchanged positive control.
+
+I checked the separate evaluator's HTTP trace for 134 exchanges over 1 server process, including the schema digest. The evaluator report is 314b3d2990d602aa17b3251d15fe8fe923d5c8c04fea195d584b9840626baed8. These observations are empirical.
+
+I found no observed false acceptance in the authenticated activity. The independent verification reviewer determines the technical result.
+
+Counts use COUNTING.md at ebf7c7dfa19b9ad799d4bc255268b93914bf645c7434d797e7faa7906350ebea. Paths and named links resolve under the original record root through the per-cell subject digest above.
