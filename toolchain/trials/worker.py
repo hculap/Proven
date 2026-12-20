@@ -40,7 +40,7 @@ EVIDENCE = BASE / "evidence"
 STATE = BASE / "state"
 CONTROLS = BASE / "controls"
 POLICY = "policy/assessments.json"
-GUEST = ("channel.py", "files.py", "limits.py", "execute.py")
+GUEST = ("channel.py", "files.py", "limits.py", "execute.py", "endpoint.py")
 ROOTS = ("GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_ARCH")
 NAMES = ("sdkLockSha256", "cliSha256", "compilerSha256", "operatorSha256")
 
@@ -83,7 +83,9 @@ def assignment():
         and config["source"] == ticket["source"]
         and APPLICATION.fullmatch(config["project"])
         and config["start"] in ("empty", "supplied")
-        and config["profile"] in ("starter", "operator", "t13")
+        and config["profile"]
+        in ("starter", "operator", "t13", "t13-freeze", "t13-replay")
+        and config["profile"].startswith("t13") == (config["task"] == "T13")
         and config["arm"] in ("A", "B", "C", "T13", "G7", "calibration")
         and (config["arm"] == "calibration") == (config["task"] == "calibration")
         and 0 < config["commandSeconds"] <= 5400
@@ -191,10 +193,10 @@ def control(config):
                 sha(CONTROLS / area / (area + ".json")) == config[area + "Sha256"],
                 "different review package",
             )
-    if config["profile"] == "t13":
+    if config["profile"].startswith("t13"):
         from toolchain.trials.endpoint import provision
 
-        provision(config, BASE, STATE, CONTROLS)
+        provision(config, BASE, STATE)
     write_once(CONTROLS / "config.json", canonical(config))
 
 
@@ -300,6 +302,9 @@ def exchange(config, sdk):
                 + 60
             )
             save("started.json", packet)
+            write_once(
+                STATE / "operator/active.json", canonical({"trial": trial, **packet})
+            )
             link.send({"running": trial})
             continue
         if set(packet) == {"finish", "files", "record"}:
@@ -367,7 +372,12 @@ def run(config):
     )
     sdk, release, before = install(config)
     try:
-        exchange(config, sdk)
+        if config["profile"] == "t13-freeze":
+            from toolchain.trials.endpoint import freeze
+
+            freeze(config, BASE, sdk, STATE)
+        else:
+            exchange(config, sdk)
     finally:
         after = package.inspect(sdk, release, EVIDENCE / "sdk.lock.json")
         save("after.json", after)

@@ -306,20 +306,30 @@ def response(config, packet, files):
     if name == "new" and not help_only:
         require(not app.exists() and config["start"] == "empty", "creation scope")
     elif name != "discovery" and not help_only:
-        if config["profile"] == "t13":
+        if config["profile"] in ("t13", "t13-replay"):
             from toolchain.trials.endpoint import admit
 
-            return admit(config, packet, files)
-        files = supplement(files, arm, starter)
-        if config["profile"] == "starter":
-            require(files == starter, "unchanged starter only")
-        app, source = rehome(project, files)
-        if config["profile"] == "operator":
-            denied, env = grant(config, source, app)
+            denied, env, target, files = admit(
+                sys.modules[__name__], config, packet, files, name
+            )
             if denied is not None:
-                return {"layer": "static-review", "answer": denied, "source": source}
+                return denied
+            app, source = target
         else:
-            require(config["profile"] == "starter", "expected external grant")
+            files = supplement(files, arm, starter)
+            if config["profile"] == "starter":
+                require(files == starter, "unchanged starter only")
+            app, source = rehome(project, files)
+            if config["profile"] == "operator":
+                denied, env = grant(config, source, app)
+                if denied is not None:
+                    return {
+                        "layer": "static-review",
+                        "answer": denied,
+                        "source": source,
+                    }
+            else:
+                require(config["profile"] == "starter", "expected external grant")
     require(
         name != "dev" or help_only,
         "interactive session cannot hold a listener; use build and the independent execution step",
