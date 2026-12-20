@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 07:33 UTC
+
+R3 distribution cross-check passed on 50594477615, including the independently authenticated supplement for the interrupted download. See the matrix for pins. No measured R3 study launched. R4 b74b54673819aca898c15fd008427fe68ecacf2f is the frozen candidate with the test-only proof diagnostic fix. Its preflight 50594270469 passed. Both builds on signed-release workflow 50595370600 produced the same SDK archive. Verify publication and the installed commands before freezing new studies. Keep the R2 results separate. Of its 30 cells, 27 closed sessions have independently linked observations. Three clients are still on their original clocks after their hosted workers failed. Next preserve the incidents, obtain independent review and score the entire original roster.
+
+B15 protected Q4 50594270667 and T11–12 with validation 50594270485 are running. Q2 50582746375 and Q3 50587614119, 50587614219 use older revisions. Retain all terminal outcomes. T13 controller 65538b0 passed offline checks. Wait for successful signed calibration, protected baseline, actual frozen policy and separate technical, execution and owner review before granting any T13 session. The operator at 7a92d9a accepted a real archived strict Hello input in isolation and rejected mixed evidence. The four-input acceptance, model-free reproduction and release are outstanding. Monitor space with `df -h .`, restore cold captures by name as described below.
+
 ### 20 December 2026, 07:00 UTC
 
 R3 signed availability and calibration were checked. The original delivery run failed. A separate cold observation [50591606024](https://github.com/hculap/Proven/actions/runs/50591606024) passed. Controller 848424d, ticket `out/input/candidates/r3/inventory.ticket`, SHA 0dc2595caa94cb51291b34379fc13e6fcf797b48176d78c5f05a977abfa7b61b, requests independent installed-input review in [50593905604](https://github.com/hculap/Proven/actions/runs/50593905604). R3 has no measured Voting attempt.
