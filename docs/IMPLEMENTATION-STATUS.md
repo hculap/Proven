@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 17:08 UTC
+
+**R7 trials under way.** The [frozen schedules](trials/frozen/) at 8389153 bind signed SDK 0.1.6. Voting 50652656559 and the first benchmark group 50652812499 closed. Independent grading and clean replay are outstanding. Groups 50652887831, 50654327368 and 50654425783 have started. Keep each session, including failures, and use the registered order. The [MCP review](evidence/mcp-r7/README.md) and [SI01 map](evidence/intent-r7/REVIEW.md) correspond to the same source 7401ad6. The last published review revision was 2e4f24b.
+
+**Signed installer audit.** Installed controls 50650343600 passed and replayed. In 50648173839 timing, upgrade and standalone passed. The installed observer stopped for purpose review at check/432 after a successful quickstart. Reconcile both raw histories and the signed package before seeking qualification. Base 50646508453, CLI 50646451944 and the remaining AG05 controls in 50646451915 are still running. After receipt review, record the base subject for T13 and request approval for its exact protected extension policy. No T13 agent has been started.
+
 ### 20 December 2026, 16:43 UTC
 
 **R7 published as a prerelease.** [Candidate](evidence/sdk-r7/README.md) at 7401ad6ebaa7fc51324fbec66a004ba59309ebcb has two equal build outputs, independent signature and publication checks, and verified trust kit 11e29f5b5622eb720cab5787b033f3cedf893cc7f16f3768fb6be891ea8c8c4a. Both the release operator and the independent reviewer reconstructed [the descriptor](evidence/sdk-r7/descriptor.json) 88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024. The unsigned install command 50646451923 exited 6 after the quickstart because one compiler path remained unclassified. Preserve that finding. The signed update passed, including nine negative cases. The separate signed install pair, timing and technical purpose audit remain open under 50648173839.
