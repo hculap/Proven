@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 08:53 UTC
+
+[R2 study and transcripts](evidence/study-r2/README.md) are public. The [R4 Voting primary](https://github.com/hculap/Proven/actions/runs/50601356638/job/156136832484) completed. Its independent replay and the [second assessment batch](https://github.com/hculap/Proven/actions/runs/50602572446) are in progress. AI01-A failed during the unit test evidence check. The original signed SDK and unchanged witness remain frozen. AI06-C lost its host on [set 2](https://github.com/hculap/Proven/actions/runs/50599029095/job/156129550875). Preserve the full client clock and all unavailable outcomes. Set 8 is running on 50604063058. Next run the final scheduled set, complete independent post-reviews, reconcile and publish the full cohort. No model replacements in this cohort.
+
+Protected q3 (50587614219), q4 (50594270667), standalone CLI (50594270485) and R4 sample, history and MCP observations (50603265389, 50603265273, 50603265301) remain under observation. The [T13 controller fix](https://github.com/hculap/Proven/commit/f629cf9) passed nine staging and sixteen signed SDK checks. No timed T13 attempt has started. First authenticate a successful baseline, collect the exact external overlay approval and register the trial. AG05 needs live consumer controls and all release decisions remain open. The SDK reviewer identity `codex-coordinator` denotes the same engineer as `coordinating-codex-engineer` throughout.
+
 ### 20 December 2026, 08:31 UTC
 
 **SDK01–06 and SI04–05 verified for R4.** The [installation record](evidence/sdk-r4/README.md) links the signed source, separate owner trust delivery, original unsuccessful purpose-index exits, authenticated purpose replay and raw timings. [Qualification](https://github.com/hculap/Proven/actions/runs/50600716542) matched both installations with unchanged inventory. Delivery is distinct from the pending public decision.
