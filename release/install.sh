@@ -284,7 +284,7 @@ main() {
         exit 2
     fi
     local mode=$1 approved=$2 public_roots=$3 downloads=$4 prefix=$5 parent archive bill bundle result
-    for cmd in gh jq tar zstd sha256sum find awk flock realpath cmp sort; do
+    for cmd in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort; do
         command -v "$cmd" >/dev/null || unavailable "required host tool $cmd"
     done
     [[ $prefix == /* && $prefix != / && $(realpath -m -- "$prefix") == "$prefix" ]] ||
