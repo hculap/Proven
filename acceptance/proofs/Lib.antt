@@ -1,0 +1,42 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.acceptance.crate.needs use finish-needs, evaluate-needs
+use Rattle.acceptance.crate.needs as needs
+use Rattle.acceptance.specs as specs
+use Rattle.acceptance.specs.Binding as B
+from Rattle.acceptance.specs.Binding use finish-law
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub finish {𝓁} : finish-needs {𝓁}
+finish = record {
+  returns = λ known.
+      let h = known.args.head in
+      finish-law h known.args.authorized known.args.fault _
+          (λ i. (h.0, h.1, h.2, known.reason-code.ensures.value i));
+}
+
+pub located-returns-then-index-len {𝓁} : needs.located-returns-then-index-len-goal {𝓁}
+located-returns-then-index-len known =
+    B.missing known.args.rows.now known.args.item
+        (rw (known.len.ensures.value, known.index.is) at known.if-index-len.is)
+
+pub located-returns {𝓁} : needs.located-returns-goal {𝓁}
+located-returns known =
+    B.found known.args.rows.now known.args.item known.element-rows.value
+        (rw known.index.is at known.element-rows.is)
+
+pub assigned-returns-then-slot-len {𝓁} : needs.assigned-returns-then-slot-len-goal {𝓁}
+assigned-returns-then-slot-len known =
+    B.unassigned known.args.mode known.args.target known.args.classes.now
+        (rw (known.len.ensures.value, known.slot.is) at known.if-slot-len.is)
+
+pub evaluate {𝓁} : evaluate-needs {𝓁}
+evaluate = record {
+  returns = λ known.
+      let x = known.args.x.now in
+      known.finish.ensures.value.proof (specs.trust x) (specs.grant x) (specs.proposal x)
+          (specs.docket x.6) (specs.submission x.6)
+          (λ i. (known.phase_code-code.ensures.value i, x.1, x.2))
+          known.permitted-authorized.ensures.value known.failure-fault.ensures.value;
+}

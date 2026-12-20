@@ -1,0 +1,117 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from native.Bool use ltb
+from std.List use ◌++◌
+from native.List use length
+use Rattle.acceptance.specs.Decision as D
+from std.Path use ◌≡◌
+use Rattle.acceptance.crate.given as given
+use Rattle.acceptance.specs.Binding as B
+from Rattle.acceptance.specs use phase
+use Rattle.acceptance.specs.Generality as G
+
+abbrev pub same_nodes {𝓁} : given.same_nodes-given {𝓁, _}
+same_nodes = record {
+  rows = λ now. B.same-nodes now.expected.now now.actual.now
+      ≡ B.same-nodes now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub same_effects {𝓁} : given.same_effects-given {𝓁, _}
+same_effects = record {
+  rows = λ now. B.same-effects now.expected.now now.actual.now
+      ≡ B.same-effects now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub same_insertions {𝓁} : given.same_insertions-given {𝓁, _}
+same_insertions = record {
+  rows = λ now. B.same-insertions now.expected.now now.actual.now
+      ≡ B.same-insertions now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub same_numbers {𝓁} : given.same_numbers-given {𝓁, _}
+same_numbers = record {
+  rows = λ now. G.equal now.expected.now now.actual.now
+      ≡ G.equal now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub ordered {𝓁} : given.ordered-given {𝓁, _}
+ordered = record {
+  items = λ now. B.ordered now.previous now.rows.now
+      ≡ B.ordered 0 now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub has_claim {𝓁} : given.has_claim-given {𝓁, _}
+has_claim = record {
+  items = λ now. B.has-claim now.rows.now
+      ≡ B.has-claim now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub increasing {𝓁} : given.increasing-given {𝓁, _}
+increasing = record {
+  items = λ now. D.increasing now.previous now.rows.now
+      ≡ D.increasing 1000 now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub class_codes {𝓁} : given.class_codes-given {𝓁, _}
+class_codes = record {
+  items = λ now. G.all-ok (λ c. ltb c 7) now.rows.now
+      ≡ G.all-ok (λ c. ltb c 7) now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub insertion_keys {𝓁} : given.insertion_keys-given {𝓁, _}
+insertion_keys = record {
+  items = λ now. B.insertion-keys now.previous now.rows.now
+      ≡ B.insertion-keys 0 now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub located_all {𝓁} : given.located_all-given {𝓁, _}
+located_all = record {
+  items = λ now. B.located-all now.nodes.now now.rows.now
+      ≡ B.located-all now.args.nodes.now now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub safe_actions {𝓁} : given.safe_actions-given {𝓁, _}
+safe_actions = record {
+  items = λ now. B.safe-actions now.w.now (phase now.phase) now.rows.now
+      ≡ B.safe-actions now.args.w.now (phase now.args.phase) now.args.rows.now;
+  items-measure = λ now. length now.rows;
+}
+
+abbrev pub current_rows {𝓁} : given.current_rows-given {𝓁, _}
+current_rows = record {
+  rows = λ now. B.current-rows now.subject now.expected.now now.actual.now
+      ≡ B.current-rows now.args.subject now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub traces {𝓁} : given.traces-given {𝓁, _}
+traces = record {
+  rows = λ now. B.traces now.expected.now now.actual.now
+      ≡ B.traces now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub project_checks {𝓁} : given.project_checks-given {𝓁, _}
+project_checks = record {
+  rows = λ now. B.checks now.parent now.links.now now.expected.now now.actual.now
+      ≡ B.checks now.args.parent now.args.links.now now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub with_project_checks {𝓁} : given.with_project_checks-given {𝓁, _}
+with_project_checks = record {
+  rows = λ now. B.checks now.parent now.links.now (now.base.now ++ now.extra.now) now.actual.now
+      ≡ B.checks now.args.parent now.args.links.now (now.args.base.now ++ now.args.extra.now) now.args.actual.now;
+  rows-measure = λ now. length now.base;
+}

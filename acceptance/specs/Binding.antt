@@ -1,0 +1,295 @@
+-- Typed correspondence between the checker records and the protected
+-- mathematical decision. Each u64 is represented by its natural value.
+from Prim.Native.Nat use ℕ, suc, zero, ◌≤◌
+from std.Bool use Bool, cond, false
+from native.List use get_elem?, length, get_elem?-eq-none
+from std.List use List, map, [], ◌∷◌
+from std.Option use some
+use Rattle.acceptance.specs.Generality as G
+from std.Path use ap, sym, refl, ◌∙◌, ◌≡◌
+use Rattle.acceptance.specs.Decision as D
+
+abbrev pub Header : Type 0
+Header = ℕ × ℕ × ℕ
+
+abbrev pub Output : Type 0
+Output = ℕ × ℕ × ℕ × ℕ
+
+abbrev pub header : D.Grant → Header
+header g = (D.stage-code g.stage, g.nonce.value, g.request.value)
+
+abbrev pub receipt : Output → D.Receipt
+receipt r = record { stage = r.0; nonce = D.tok r.1; request = D.tok r.2; reason = r.3 }
+
+abbrev pub finish : Header → Bool → ℕ → Output
+finish h allowed fault = (h.0, h.1, h.2, cond allowed fault 1)
+
+pub record Finish (h : Header) (allowed : Bool) (fault : ℕ) (out : Output) : Type 1 where
+  pub value : out ≡ finish h allowed fault
+  pub proof : (w : D.World) (g : D.Grant) (p : D.Proposal) (d : D.Docket) (s : D.Submission)
+      → h ≡ header g → allowed ≡ D.permitted w g p → fault ≡ D.failure w g.stage g.live d s
+      → D.Certificate w g p d s (receipt out)
+
+pub finish-law : (h : Header) (allowed : Bool) (fault : ℕ) (out : Output)
+    → out ≡ finish h allowed fault → Finish h allowed fault out
+finish-law h allowed fault out eq = record {
+  value = eq;
+  proof = λ w g p d s id permitted failure.
+      D.certify w g p d s (receipt out)
+          (ap receipt (eq ∙ (λ i. finish (id i) (permitted i) (failure i))));
+}
+
+abbrev pub Scope : Type 0
+Scope = ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub scope : Scope → D.Scope
+scope x = record {
+  project = D.tok x.0;
+  profile = D.tok x.1;
+  inputs = D.tok x.2;
+  revision = D.tok x.3;
+  run = D.tok x.4;
+}
+
+abbrev pub Seal : Type 0
+Seal = ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub seal : Seal → D.Seal
+seal x = record {
+  verdict = D.tok x.0;
+  publication = D.tok x.1;
+  verdict-bytes = D.tok x.2;
+  published-bytes = D.tok x.3;
+  elf = D.tok x.4;
+}
+
+abbrev pub Bound : Type 0
+Bound = Scope × Seal
+
+abbrev pub bound : Bound → D.Bound
+bound x = record {
+  scope = scope x.0;
+  seal = seal x.1;
+}
+
+abbrev pub Trust : Type 0
+Trust = ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub trust : Trust → D.Trust
+trust x = record {
+  project = D.tok x.0;
+  profile = D.tok x.1;
+  policy = D.tok x.2;
+  specification = D.tok x.3;
+  permissions = D.tok x.4;
+  roots = D.tok x.5;
+  checker = D.tok x.6;
+  scheme = x.7;
+  transport = x.8;
+  overlay = x.9;
+}
+
+abbrev pub Node : Type 0
+Node = ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub node : Node → D.Node
+node x = record {
+  key = D.tok x.0;
+  role = x.1;
+  operation = D.tok x.2;
+  formula = D.tok x.3;
+  target = D.tok x.4;
+  arguments = D.tok x.5;
+  edges = D.tok x.6;
+  source = D.tok x.7;
+  effects = D.tok x.8;
+}
+
+abbrev pub Insertion : Type 0
+Insertion = ℕ × ℕ × ℕ
+
+abbrev pub insertion : Insertion → D.Insertion
+insertion x = record {
+  index = x.0;
+  key = D.tok x.1;
+  operation = D.tok x.2;
+}
+
+abbrev pub World : Type 0
+World = Trust × List Node × List ℕ × List ℕ × List Insertion
+
+abbrev pub world : World → D.World
+world x = record {
+  trust = trust x.0;
+  protected = map node x.1;
+  classes = x.2;
+  extra = x.3;
+  insertions = map insertion x.4;
+}
+
+abbrev pub Effect : Type 0
+Effect = ℕ × ℕ
+
+abbrev pub effect : Effect → D.Effect
+effect x = record {
+  target = D.tok x.0;
+  access = x.1;
+}
+
+abbrev pub Authority : Type 0
+Authority = Trust × Scope × Scope × ℕ × ℕ × List Effect
+
+abbrev pub grant : D.Stage → ℕ → ℕ → Authority → D.Grant
+grant stage nonce request x = record {
+  stage = stage; nonce = D.tok nonce; request = D.tok request;
+  authority = trust x.0;
+  live = scope x.1;
+  reviewed = scope x.2;
+  active = x.3;
+  isolated = x.4;
+  rights = map effect x.5;
+}
+
+abbrev pub Proposal : Type 0
+Proposal = ℕ × Scope × ℕ × List Effect × World
+
+abbrev pub proposal : Proposal → D.Proposal
+proposal x = record {
+  stage = x.0;
+  scope = scope x.1;
+  request = D.tok x.2;
+  effects = map effect x.3;
+  measured = world x.4;
+}
+
+abbrev pub Evidence : Type 0
+Evidence = Node × Bound × ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub evidence : Evidence → D.Evidence
+evidence x = record {
+  node = node x.0;
+  bound = bound x.1;
+  status = x.2;
+  full = x.3;
+  executed = x.4;
+  production = x.5;
+  log = D.tok x.6;
+}
+
+abbrev pub Build : Type 0
+Build = Scope × Scope × Bound × Bound × ℕ × List Evidence
+
+abbrev pub build : Build → D.Build
+build x = record {
+  before = scope x.0;
+  after = scope x.1;
+  verdict = bound x.2;
+  published = bound x.3;
+  transport = x.4;
+  obligations = map evidence x.5;
+}
+
+abbrev pub Links : Type 0
+Links = Bound × Bound × Bound × Bound × ℕ × List ℕ
+
+abbrev pub links : Links → D.Links
+links x = record {
+  probe = bound x.0;
+  extension = bound x.1;
+  reproduction = bound x.2;
+  replay = bound x.3;
+  transcript = D.tok x.4;
+  traces = map D.tok x.5;
+}
+
+abbrev pub Check : Type 0
+Check = ℕ × Bound × Bound × ℕ × ℕ × ℕ × ℕ × ℕ
+
+abbrev pub check : Check → D.Check
+check x = record {
+  key = x.0;
+  parent = bound x.1;
+  subject = bound x.2;
+  payload = D.tok x.3;
+  status = x.4;
+  full = x.5;
+  executed = x.6;
+  log = D.tok x.7;
+}
+
+abbrev pub Assessment : Type 0
+Assessment = Bound × ℕ × ℕ × Scope × List Check
+
+abbrev pub assessment : Assessment → D.Assessment
+assessment x = record {
+  live = bound x.0;
+  tested = D.tok x.1;
+  transcript = D.tok x.2;
+  final = scope x.3;
+  checks = map check x.4;
+}
+
+abbrev pub same-nodes : List Node → List Node → Bool
+same-nodes xs ys = D.scan (D.same D.node-encoding) (map node xs) (map node ys)
+
+abbrev pub same-effects : List Effect → List Effect → Bool
+same-effects xs ys = D.scan (D.same D.effect-encoding) (map effect xs) (map effect ys)
+
+abbrev pub same-insertions : List Insertion → List Insertion → Bool
+same-insertions xs ys = D.scan (D.same D.insertion-encoding) (map insertion xs) (map insertion ys)
+
+abbrev pub ordered : ℕ → List Node → Bool
+ordered previous rows = D.ordered previous (map node rows)
+
+abbrev pub has-claim : List Node → Bool
+has-claim rows = D.has-claim (map node rows)
+
+abbrev pub insertion-keys : ℕ → List Insertion → Bool
+insertion-keys previous rows = D.increasing previous (map (λ x. x.key.value) (map insertion rows))
+
+abbrev pub located : List Node → Insertion → Bool
+located rows item = D.specific (insertion item) (get_elem? (map node rows) item.0)
+
+abbrev pub located-all : List Node → List Insertion → Bool
+located-all rows items = G.all-ok (λ x. D.specific x (get_elem? (map node rows) x.index)) (map insertion items)
+
+abbrev pub assigned : ℕ → ℕ → List ℕ → Bool
+assigned mode target classes = D.assigned mode (get_elem? classes target)
+
+abbrev pub safe-actions : World → D.Stage → List Effect → Bool
+safe-actions w phase rows = G.all-ok (D.may (world w) phase) (map effect rows)
+
+abbrev pub primary : D.Stage → List Effect → Bool
+primary phase rows = D.primary phase (map effect rows)
+
+abbrev pub current-rows : Bound → List Node → List Evidence → Bool
+current-rows subject rows actual = D.scan (D.current (bound subject)) (map node rows) (map evidence actual)
+
+abbrev pub traces : List ℕ → List Check → Bool
+traces expected actual =
+    D.scan (D.same D.log-encoding) (map D.tok expected) (map (λ x. x.log) (map check actual))
+
+abbrev pub checks : Bound → Links → List ℕ → List Check → Bool
+checks parent targets keys actual =
+    D.scan (D.passed (bound parent) (links targets)) keys (map check actual)
+
+pub at-node : (rows : List Node) (i : ℕ)
+    → get_elem? (map node rows) i ≡ G.on-option node (get_elem? rows i)
+at-node [] _ = refl
+at-node (_ ∷ _) zero = refl
+at-node (_ ∷ rows) (suc i) = at-node rows i
+
+pub missing : (rows : List Node) (item : Insertion)
+    → length rows ≤ item.0 → false ≡ located rows item
+missing rows item le =
+    sym (ap (D.specific (insertion item)) (at-node rows item.0 ∙
+        ap (G.on-option node) (get_elem?-eq-none rows le)))
+
+pub found : (rows : List Node) (item : Insertion) (row : Node)
+    → G.At item.0 row rows → D.specific (insertion item) (some (node row)) ≡ located rows item
+found rows item row at =
+    sym (ap (D.specific (insertion item)) (at-node rows item.0 ∙ ap (G.on-option node) at))
+
+pub unassigned : (mode target : ℕ) (classes : List ℕ)
+    → length classes ≤ target → false ≡ assigned mode target classes
+unassigned mode target classes le = sym (ap (D.assigned mode) (get_elem?-eq-none classes le))

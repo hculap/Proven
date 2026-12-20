@@ -1,0 +1,49 @@
+pub mod Generality
+pub mod Decision
+pub mod Binding
+
+from Prim.Native.Nat use ℕ
+from Rattle.acceptance.types use
+    Artifact, Authorize, Body, Display, Expanded, Level, NativeRelease, Original, Phase,
+    Preflight, Profile, Prove, PublicRelease, Strict, Suite
+use Rattle.acceptance.specs.Binding as B
+use Rattle.acceptance.specs.Decision as D
+
+abbrev pub phase : Phase → D.Stage
+phase Authorize = D.authorize
+phase Display = D.ordinary
+phase Prove = D.proof-only
+phase Strict = D.strict-profile
+phase NativeRelease = D.native-release
+phase PublicRelease = D.public-release
+
+abbrev pub level : Level → D.Level
+level Profile = D.profile-level
+level Original = D.native-level
+level Expanded = D.public-level
+
+abbrev pub docket : Body → D.Docket
+docket Preflight = D.preflight
+docket (Artifact seal _) = D.artifact (B.seal seal)
+docket (Suite seal links _ _) = D.suite (B.seal seal) (B.links links)
+
+abbrev pub submission : Body → D.Submission
+submission Preflight = D.ready
+submission (Artifact _ build) = D.compiled (B.build build)
+submission (Suite _ _ build report) = D.assessed (B.build build) (B.assessment report)
+
+abbrev pub Packet : Type 0
+Packet = Phase × ℕ × ℕ × B.World × B.Authority × B.Proposal × Body
+
+abbrev pub trust : Packet → D.World
+trust x = B.world x.3
+
+abbrev pub grant : Packet → D.Grant
+grant x = B.grant (phase x.0) x.1 x.2 x.4
+
+abbrev pub proposal : Packet → D.Proposal
+proposal x = B.proposal x.5
+
+abbrev pub Answer : Packet → B.Output → Type 1
+Answer x out = D.Certificate (trust x) (grant x) (proposal x)
+    (docket x.6) (submission x.6) (B.receipt out)

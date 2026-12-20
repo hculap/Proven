@@ -47,6 +47,9 @@ PY
   inventory)
     python3 -IB "$repo/toolchain/m1/verify.py"
     ;;
+  acceptance)
+    python3 -IB "$repo/toolchain/cycle/acceptance.py"
+    ;;
   link)
     python3 -IB "$repo/toolchain/cycle/link/observe.py"
     ;;

@@ -1,0 +1,66 @@
+name: Check the native acceptance decision and its framing
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - 'acceptance/**'
+      - 'framework/specs/Generality.antt'
+      - 'toolchain/cycle/acceptance.py'
+      - '.github/workflows/acceptance.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record reviewed revision and start new workspace
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Import only pinned upstream outputs from the original hosted runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming &
+          compiler=$!
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+          wait "$compiler"
+      - name: Fetch and authenticate tool inputs
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+      - name: Measure isolated system, prepare and authenticate upstream library
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Prove the whole checker, audit publication and exercise the verified ELF
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" acceptance'
+      - name: Seal results including failure observations
+        if: always()
+        run: |
+          mkdir -p out/build/evidence
+          cd out/build
+          df -B1 .
+          changed=0
+          git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf acceptance.tar.zst evidence checksums.txt
+          sha256sum acceptance.tar.zst
+          exit "$changed"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: acceptance-${{ github.run_attempt }}
+          path: out/build/acceptance.tar.zst
+          compression-level: 0
+          if-no-files-found: error

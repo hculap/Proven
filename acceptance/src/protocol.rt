@@ -1,0 +1,288 @@
+//! Private operator input. The modeled decision starts at the typed packet.
+//! Framing, byte parsing and transport also require independent live tests.
+use crate::{
+    Assessment, Authority, Body, Bound, Build, Check, Effect, Evidence,
+    Insertion, Links, Node, Output, Packet, Phase, Proposal, Scope, Seal, Trust, World,
+};
+use std::io::{self, Errno};
+
+const MAX_BYTES: usize = 16_777_216;
+
+#[unconfined]
+pub(super) fn read() -> Result<Option<Vec<u8>>, Errno> {
+    let mut frame = Vec::new();
+    let mut chunk = [0; 4096];
+    loop {
+        let size = io::read(0, &mut chunk)?;
+        if size == 0 {
+            return Ok(Some(frame));
+        }
+        if frame.len() > MAX_BYTES - size {
+            return Ok(None);
+        }
+        frame.extend_from_slice(&chunk[..size]);
+    }
+}
+
+#[unconfined]
+fn write_all(mut bytes: &[u8]) -> Result<bool, Errno> {
+    while bytes.len() > 0 {
+        let count = io::write(1, bytes)?;
+        if count == 0 {
+            return Ok(false);
+        }
+        bytes = &bytes[count..];
+    }
+    Ok(true)
+}
+
+#[unconfined]
+pub(super) fn send(r: Output) -> Result<bool, Errno> {
+    let line = format!("1 {} {} {} {}\n", r.0, r.1, r.2, r.3);
+    write_all(line.as_bytes())
+}
+
+// Only canonical ASCII decimal words, a single space between adjacent
+// words, then one LF. Never interpret a prefix of a larger request.
+fn words(bytes: &[u8]) -> Option<Vec<u64>> {
+    if bytes.len() > MAX_BYTES {
+        return None;
+    }
+    let [payload @ .., b'\n'] = bytes else {
+        return None;
+    };
+    let mut words = Vec::new();
+    let mut seen = false;
+    let mut value = 0u64;
+    for &byte in payload {
+        if byte == b' ' {
+            if !seen {
+                return None;
+            }
+            words.push(value);
+            seen = false;
+            value = 0;
+        } else {
+            if byte < b'0' || byte > b'9' || (seen && value == 0) {
+                return None;
+            }
+            let digit = (byte - b'0') as u64;
+            value = value.checked_mul(10)?.checked_add(digit)?;
+            seen = true;
+        }
+    }
+    if !seen {
+        return None;
+    }
+    words.push(value);
+    Some(words)
+}
+
+#[derive(Drop)]
+struct Input<'a> {
+    rest: &'a [u64],
+}
+
+impl<'a> Input<'a> {
+    fn word(&mut self) -> Option<u64> {
+        let [first, more @ ..] = self.rest else {
+            return None;
+        };
+        self.rest = more;
+        Some(*first)
+    }
+
+    // Reject oversized claims before any vector allocation. Counts are
+    // compared to the remaining number of complete fixed-width records.
+    fn words(&mut self) -> Option<Vec<u64>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len()) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.word()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn nodes(&mut self) -> Option<Vec<Node>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len() / 9) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.node()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn insertions(&mut self) -> Option<Vec<Insertion>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len() / 3) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.insertion()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn effects(&mut self) -> Option<Vec<Effect>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len() / 2) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.effect()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn evidences(&mut self) -> Option<Vec<Evidence>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len() / 24) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.evidence()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn checks(&mut self) -> Option<Vec<Check>> {
+        let mut count = self.word()?;
+        if count > (self.rest.len() / 26) as u64 {
+            return None;
+        }
+        let mut rows = Vec::new();
+        while count > 0 {
+            rows.push(self.check()?);
+            count -= 1;
+        }
+        Some(rows)
+    }
+
+    fn scope(&mut self) -> Option<Scope> {
+        Some((self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?))
+    }
+
+    fn seal(&mut self) -> Option<Seal> {
+        Some((self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?))
+    }
+
+    fn bound(&mut self) -> Option<Bound> {
+        Some((self.scope()?, self.seal()?))
+    }
+
+    fn trust(&mut self) -> Option<Trust> {
+        Some((self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?, self.word()?))
+    }
+
+    fn node(&mut self) -> Option<Node> {
+        Some((self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?, self.word()?, self.word()?, self.word()?,
+              self.word()?))
+    }
+
+    fn insertion(&mut self) -> Option<Insertion> {
+        Some((self.word()?, self.word()?, self.word()?))
+    }
+
+    fn world(&mut self) -> Option<World> {
+        Some((self.trust()?, self.nodes()?, self.words()?, self.words()?,
+              self.insertions()?))
+    }
+
+    fn effect(&mut self) -> Option<Effect> {
+        Some((self.word()?, self.word()?))
+    }
+
+    fn authority(&mut self) -> Option<Authority> {
+        Some((self.trust()?, self.scope()?, self.scope()?, self.word()?,
+              self.word()?, self.effects()?))
+    }
+
+    fn proposal(&mut self) -> Option<Proposal> {
+        Some((self.word()?, self.scope()?, self.word()?, self.effects()?,
+              self.world()?))
+    }
+
+    fn evidence(&mut self) -> Option<Evidence> {
+        Some((self.node()?, self.bound()?, self.word()?, self.word()?,
+              self.word()?, self.word()?, self.word()?))
+    }
+
+    fn build(&mut self) -> Option<Build> {
+        Some((self.scope()?, self.scope()?, self.bound()?, self.bound()?,
+              self.word()?, self.evidences()?))
+    }
+
+    fn links(&mut self) -> Option<Links> {
+        Some((self.bound()?, self.bound()?, self.bound()?, self.bound()?,
+              self.word()?, self.words()?))
+    }
+
+    fn check(&mut self) -> Option<Check> {
+        Some((self.word()?, self.bound()?, self.bound()?, self.word()?,
+              self.word()?, self.word()?, self.word()?, self.word()?))
+    }
+
+    fn assessment(&mut self) -> Option<Assessment> {
+        Some((self.bound()?, self.word()?, self.word()?, self.scope()?,
+              self.checks()?))
+    }
+
+    fn phase(&mut self) -> Option<Phase> {
+        match self.word()? {
+            1 => Some(Phase::Authorize),
+            2 => Some(Phase::Display),
+            3 => Some(Phase::Prove),
+            4 => Some(Phase::Strict),
+            5 => Some(Phase::NativeRelease),
+            6 => Some(Phase::PublicRelease),
+            _ => None,
+        }
+    }
+
+    fn body(&mut self) -> Option<Body> {
+        match self.word()? {
+            0 => Some(Body::Preflight),
+            1 => Some(Body::Artifact(self.seal()?, self.build()?)),
+            2 => Some(Body::Suite(self.seal()?, self.links()?, self.build()?, self.assessment()?)),
+            _ => None,
+        }
+    }
+}
+
+pub(super) fn decode(bytes: &[u8]) -> Option<Packet> {
+    let data = words(bytes)?;
+    let mut stream = Input { rest: &data };
+    if stream.word()? != 1 {
+        return None;
+    }
+    let phase = stream.phase()?;
+    let nonce = stream.word()?;
+    let request = stream.word()?;
+    let world = stream.world()?;
+    let authority = stream.authority()?;
+    let proposal = stream.proposal()?;
+    let body = stream.body()?;
+    if !stream.rest.is_empty() {
+        return None;
+    }
+    Some((phase, nonce, request, world, authority, proposal, body))
+}

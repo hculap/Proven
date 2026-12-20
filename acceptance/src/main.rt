@@ -1,0 +1,841 @@
+#![targets("x86_64-linux")]
+
+mod protocol;
+
+ghost { use Rattle.acceptance.specs.Decision as check };
+ghost { use Rattle.acceptance.specs.Binding as model };
+ghost { use Rattle.acceptance.specs.Generality as shared };
+
+type Header = (u64, u64, u64);
+type Output = (u64, u64, u64, u64);
+
+// Fields are in protocol order. The proof maps every tuple to a
+// separate named mathematical record before evaluating the rules.
+// project, profile, inputs, revision, run
+type Scope = (u64, u64, u64, u64, u64);
+
+// verdict, publication, verdict-bytes, published-bytes, elf
+type Seal = (u64, u64, u64, u64, u64);
+
+// scope, seal
+type Bound = (Scope, Seal);
+
+// project, profile, policy, specification, permissions, roots, checker, scheme, transport, overlay
+type Trust = (u64, u64, u64, u64, u64, u64, u64, u64, u64, u64);
+
+// key, role, operation, formula, target, arguments, edges, source, effects
+type Node = (u64, u64, u64, u64, u64, u64, u64, u64, u64);
+
+// index, key, operation
+type Insertion = (u64, u64, u64);
+
+// trust, protected, classes, extra, insertions
+type World = (Trust, Vec<Node>, Vec<u64>, Vec<u64>, Vec<Insertion>);
+
+// target, access
+type Effect = (u64, u64);
+
+// authority, live, reviewed, active, isolated, rights
+type Authority = (Trust, Scope, Scope, u64, u64, Vec<Effect>);
+
+// stage, scope, request, effects, measured
+type Proposal = (u64, Scope, u64, Vec<Effect>, World);
+
+// node, bound, status, full, executed, production, log
+type Evidence = (Node, Bound, u64, u64, u64, u64, u64);
+
+// before, after, verdict, published, transport, obligations
+type Build = (Scope, Scope, Bound, Bound, u64, Vec<Evidence>);
+
+// probe, extension, reproduction, replay, transcript, traces
+type Links = (Bound, Bound, Bound, Bound, u64, Vec<u64>);
+
+// key, parent, subject, payload, status, full, executed, log
+type Check = (u64, Bound, Bound, u64, u64, u64, u64, u64);
+
+// live, tested, transcript, final, checks
+type Assessment = (Bound, u64, u64, Scope, Vec<Check>);
+
+#[derive(Clone, Copy)]
+pub enum Phase {
+    Authorize,
+    Display,
+    Prove,
+    Strict,
+    NativeRelease,
+    PublicRelease,
+}
+
+#[derive(Clone, Copy)]
+pub enum Level {
+    Profile,
+    Original,
+    Expanded,
+}
+
+#[derive(Drop)]
+pub enum Body {
+    Preflight,
+    Artifact(Seal, Build),
+    Suite(Seal, Links, Build, Assessment),
+}
+
+type Packet = (Phase, u64, u64, World, Authority, Proposal, Body);
+
+#[total]
+fn phase_code(phase: Phase) -> u64
+    ensures { result ≡ check.stage-code (specs.phase phase) }
+{
+    match phase {
+        Phase::Authorize => 1,
+        Phase::Display => 2,
+        Phase::Prove => 3,
+        Phase::Strict => 4,
+        Phase::NativeRelease => 5,
+        Phase::PublicRelease => 6,
+    }
+}
+
+#[total]
+fn reason(authorized: bool, fault: u64) -> u64
+    ensures { result ≡ cond authorized fault 1 }
+{
+    if authorized { fault } else { 1 }
+}
+
+#[total]
+fn finish<level l>(head: Header, authorized: bool, fault: u64) -> Output
+where
+    l >= 1,
+    logic l
+    ensures { model.Finish head authorized fault result }
+{
+    let code = reason(authorized, fault);
+    (head.0, head.1, head.2, code)
+}
+
+// Complete field comparisons. Evaluate each term without short circuiting.
+#[total]
+fn same_scope(a: Scope, b: Scope) -> bool
+    ensures { result ≡ check.same check.scope-encoding (model.scope a) (model.scope b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & ((a.2 == b.2) & (
+        (a.3 == b.3) & ((a.4 == b.4) & true))))
+}
+
+#[total]
+fn complete_scope(x: Scope) -> bool
+    ensures { result ≡ check.complete (check.scope-encoding.columns (model.scope x)) }
+{
+    (x.0 > 0) & ((x.1 > 0) & ((x.2 > 0) & (
+        (x.3 > 0) & ((x.4 > 0) & true))))
+}
+
+#[total]
+fn same_seal(a: Seal, b: Seal) -> bool
+    ensures { result ≡ check.same check.seal-encoding (model.seal a) (model.seal b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & ((a.2 == b.2) & (
+        (a.3 == b.3) & ((a.4 == b.4) & true))))
+}
+
+#[total]
+fn complete_seal(x: Seal) -> bool
+    ensures { result ≡ check.complete (check.seal-encoding.columns (model.seal x)) }
+{
+    (x.0 > 0) & ((x.1 > 0) & ((x.2 > 0) & (
+        (x.3 > 0) & ((x.4 > 0) & true))))
+}
+
+#[total]
+fn same_trust(a: Trust, b: Trust) -> bool
+    ensures { result ≡ check.same check.trust-encoding (model.trust a) (model.trust b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & ((a.2 == b.2) & (
+        (a.3 == b.3) & ((a.4 == b.4) & ((a.5 == b.5) & (
+        (a.6 == b.6) & ((a.7 == b.7) & ((a.8 == b.8) & (
+        (a.9 == b.9) & true)))))))))
+}
+
+#[total]
+fn complete_trust(x: Trust) -> bool
+    ensures { result ≡ check.complete (check.trust-encoding.columns (model.trust x)) }
+{
+    (x.0 > 0) & ((x.1 > 0) & ((x.2 > 0) & (
+        (x.3 > 0) & ((x.4 > 0) & ((x.5 > 0) & (
+        (x.6 > 0) & ((x.7 > 0) & ((x.8 > 0) & (
+        (x.9 > 0) & true)))))))))
+}
+
+#[total]
+fn same_node(a: Node, b: Node) -> bool
+    ensures { result ≡ check.same check.node-encoding (model.node a) (model.node b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & ((a.2 == b.2) & (
+        (a.3 == b.3) & ((a.4 == b.4) & ((a.5 == b.5) & (
+        (a.6 == b.6) & ((a.7 == b.7) & ((a.8 == b.8) & true))))))))
+}
+
+#[total]
+fn complete_node(x: Node) -> bool
+    ensures { result ≡ check.complete (check.node-encoding.columns (model.node x)) }
+{
+    (x.0 > 0) & ((x.1 > 0) & ((x.2 > 0) & (
+        (x.3 > 0) & ((x.4 > 0) & ((x.5 > 0) & (
+        (x.6 > 0) & ((x.7 > 0) & ((x.8 > 0) & true))))))))
+}
+
+#[total]
+fn same_insertion(a: Insertion, b: Insertion) -> bool
+    ensures { result ≡ check.same check.insertion-encoding (model.insertion a) (model.insertion b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & ((a.2 == b.2) & true))
+}
+
+#[total]
+fn same_effect(a: Effect, b: Effect) -> bool
+    ensures { result ≡ check.same check.effect-encoding (model.effect a) (model.effect b) }
+{
+    (a.0 == b.0) & ((a.1 == b.1) & true)
+}
+
+#[total]
+fn same_bound(a: Bound, b: Bound) -> bool
+    ensures { result ≡ check.matches (model.bound a) (model.bound b) }
+{
+    same_scope(a.0, b.0) & same_seal(a.1, b.1)
+}
+
+#[total]
+fn published(b: Bound) -> bool
+    ensures { result ≡ check.published (model.bound b) }
+{
+    complete_scope(b.0) & (complete_seal(b.1) &
+        ((b.1.2 == b.1.3) & (b.1.3 == b.1.4)))
+}
+
+#[total]
+fn claim(row: Node) -> bool
+    ensures { result ≡ check.claim (model.node row) }
+{
+    (row.1 == 1) | (row.1 == 3)
+}
+
+#[total]
+fn valid_node(row: Node) -> bool
+    ensures { result ≡ check.node-valid (model.node row) }
+{
+    complete_node(row) & (claim(row) | (row.1 == 2))
+}
+
+#[total]
+fn same_nodes(mut expected: &[Node], mut actual: &[Node]) -> bool
+    ensures { result ≡ model.same-nodes expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !same_node(*first, *offered) {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn same_effects(mut expected: &[Effect], mut actual: &[Effect]) -> bool
+    ensures { result ≡ model.same-effects expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !same_effect(*first, *offered) {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn same_insertions(mut expected: &[Insertion], mut actual: &[Insertion]) -> bool
+    ensures { result ≡ model.same-insertions expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !same_insertion(*first, *offered) {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn same_numbers(mut expected: &[u64], mut actual: &[u64]) -> bool
+    ensures { result ≡ shared.equal expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if *first != *offered {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn same_world(expected: &World, measured: &World) -> bool
+    ensures { result ≡ check.same-world (model.world expected.now) (model.world measured.now) }
+{
+    same_trust(expected.0, measured.0) &
+        (same_nodes(&expected.1, &measured.1) &
+        (same_numbers(&expected.2, &measured.2) &
+        (same_numbers(&expected.3, &measured.3) &
+        same_insertions(&expected.4, &measured.4))))
+}
+
+// Protected vectors are validated independently of the measured copy.
+#[total]
+fn ordered(mut rows: &[Node]) -> bool
+    ensures { result ≡ model.ordered 0 rows.now }
+{
+    let mut previous = 0u64;
+    'items: while let [row, rest @ ..] = rows {
+        if !(previous < row.0) {
+            return false;
+        }
+        if !valid_node(*row) {
+            return false;
+        }
+        previous = row.0;
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn has_claim(mut rows: &[Node]) -> bool
+    ensures { result ≡ model.has-claim rows.now }
+{
+    'items: while let [row, rest @ ..] = rows {
+        if claim(*row) {
+            return true;
+        }
+        rows = rest;
+    }
+    false
+}
+
+#[total]
+fn increasing(mut rows: &[u64]) -> bool
+    ensures { result ≡ check.increasing 1000 rows.now }
+{
+    let mut previous = 1000u64;
+    'items: while let [row, rest @ ..] = rows {
+        if !(previous < *row) {
+            return false;
+        }
+        previous = *row;
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn class_codes(mut rows: &[u64]) -> bool
+    ensures { result ≡ shared.all-ok (λ c. ltb c 7) rows.now }
+{
+    'items: while let [row, rest @ ..] = rows {
+        if !(*row < 7) {
+            return false;
+        }
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn classes(rows: &[u64]) -> bool
+    ensures { result ≡ check.classes-ok rows.now }
+{
+    let [reserved, rest @ ..] = rows else {
+        return false;
+    };
+    (*reserved == 0) & class_codes(rest)
+}
+
+#[total]
+fn insertion_keys(mut rows: &[Insertion]) -> bool
+    ensures { result ≡ model.insertion-keys 0 rows.now }
+{
+    let mut previous = 0u64;
+    'items: while let [row, rest @ ..] = rows {
+        if !(previous < row.1) {
+            return false;
+        }
+        previous = row.1;
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn located(rows: &[Node], item: Insertion) -> bool
+    ensures { result ≡ model.located rows.now item }
+{
+    let index = item.0 as usize;
+    if index >= rows.len() {
+        return false;
+    }
+    let row = rows[index];
+    (row.1 == 3) & ((item.1 == row.0) & (item.2 == row.2))
+}
+
+#[total]
+fn located_all(nodes: &[Node], mut rows: &[Insertion]) -> bool
+    ensures { result ≡ model.located-all nodes.now rows.now }
+{
+    'items: while let [row, rest @ ..] = rows {
+        if !located(nodes, *row) {
+            return false;
+        }
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn growth(w: &World) -> bool
+    ensures { result ≡ check.growth-ok (model.world w.now) }
+{
+    let none = w.4.is_empty();
+    let active = !none & (insertion_keys(&w.4) & located_all(&w.1, &w.4));
+    ((w.0.9 == 1) & none) | ((w.0.9 == 2) & active)
+}
+
+#[total]
+fn valid_world(w: &World) -> bool
+    ensures { result ≡ check.valid-world (model.world w.now) }
+{
+    let scheme = (w.0.7 == 1) | ((w.0.7 == 2) | false);
+    let transport = (w.0.8 == 1) | ((w.0.8 == 2) | false);
+    complete_trust(w.0) & (scheme & (transport & (growth(w) &
+        (ordered(&w.1) & (has_claim(&w.1) & (classes(&w.2) & increasing(&w.3)))))))
+}
+
+// A positive token and a matching authorized action are both necessary.
+// Only ordinary read access can use another assigned object's class.
+#[total]
+fn assigned(mode: u64, target: u64, classes: &[u64]) -> bool
+    ensures { result ≡ model.assigned mode target classes.now }
+{
+    let slot = target as usize;
+    if slot >= classes.len() {
+        return false;
+    }
+    let class = classes[slot];
+    (class > 0) & ((mode == 1) | (mode == class))
+}
+
+#[total]
+fn allowed(phase: Phase, access: u64) -> bool
+    ensures { result ≡ check.number access (check.allowed-effects (specs.phase phase)) }
+{
+    match phase {
+        Phase::Display => (1 == access) | false,
+        Phase::Authorize =>
+            (1 == access) | ((2 == access) | ((3 == access) |
+            ((4 == access) | ((5 == access) | ((6 == access) | false))))),
+        _ => (1 == access) | ((2 == access) | false),
+    }
+}
+
+#[total]
+fn may(w: &World, phase: Phase, action: Effect) -> bool
+    ensures { result ≡ check.may (model.world w.now) (specs.phase phase) (model.effect action) }
+{
+    (action.0 > 0) & (allowed(phase, action.1) &
+        (assigned(action.1, action.0, &w.2) & ((action.1 < 6) | (w.0.9 == 2))))
+}
+
+#[total]
+fn safe_actions(w: &World, phase: Phase, mut rows: &[Effect]) -> bool
+    ensures { result ≡ model.safe-actions w.now (specs.phase phase) rows.now }
+{
+    'items: while let [row, rest @ ..] = rows {
+        if !may(w, phase, *row) {
+            return false;
+        }
+        rows = rest;
+    }
+    true
+}
+
+#[total]
+fn primary_mode(phase: Phase) -> u64
+    ensures { result ≡ check.primary-mode (specs.phase phase) }
+{
+    match phase {
+        Phase::Display => 1,
+        _ => 2,
+    }
+}
+
+#[total]
+fn primary(phase: Phase, rows: &[Effect]) -> bool
+    ensures { result ≡ model.primary (specs.phase phase) rows.now }
+{
+    let [first, ..] = rows else {
+        return false;
+    };
+    first.1 == primary_mode(phase)
+}
+
+#[total]
+fn reviewed(phase: Phase, live: Scope, approved: Scope, isolated: u64) -> bool
+    ensures {
+        result ≡ check.reviewed (specs.phase phase) (model.scope live) (model.scope approved) isolated
+    }
+{
+    match phase {
+        Phase::Display => true,
+        _ => same_scope(live, approved) & (isolated == 1),
+    }
+}
+
+#[total]
+fn authority(x: &Packet) -> bool
+    ensures { result ≡ check.has-authority (specs.trust x.now) (specs.grant x.now) }
+{
+    let trust = x.3.0;
+    let live = x.4.1;
+    valid_world(&x.3) & (same_trust(trust, x.4.0) &
+        ((trust.0 == live.0) & ((trust.1 == live.1) &
+        (complete_scope(live) & ((x.4.3 == 1) & reviewed(x.0, live, x.4.2, x.4.4))))))
+}
+
+#[total]
+fn authorized_scope(x: &Packet) -> bool
+    ensures { result ≡ check.authorize-scope (specs.trust x.now) (specs.grant x.now) (specs.proposal x.now) }
+{
+    authority(x) & (same_world(&x.3, &x.5.4) &
+        (same_scope(x.4.1, x.5.1) & primary(x.0, &x.5.3)))
+}
+
+#[total]
+fn permitted(x: &Packet) -> bool
+    ensures { result ≡ check.permitted (specs.trust x.now) (specs.grant x.now) (specs.proposal x.now) }
+{
+    authorized_scope(x) & ((x.1 > 0) & ((x.2 > 0) &
+        ((x.2 == x.5.2) & ((phase_code(x.0) == x.5.0) &
+        (!x.5.3.is_empty() & (same_effects(&x.4.5, &x.5.3) &
+        safe_actions(&x.3, x.0, &x.5.3)))))))
+}
+
+// A successful structural audit cannot discharge a proof obligation.
+#[total]
+fn satisfied(n: Node, e: Evidence) -> bool
+    ensures { result ≡ check.satisfied (model.node n) (model.evidence e) }
+{
+    (claim(n) & (e.2 == 1)) | ((n.1 == 2) & (e.2 == 2))
+}
+
+#[total]
+fn current(subject: Bound, n: Node, e: Evidence) -> bool
+    ensures { result ≡ check.current (model.bound subject) (model.node n) (model.evidence e) }
+{
+    same_node(n, e.0) & (same_bound(subject, e.1) &
+        (satisfied(n, e) & ((e.3 == 1) & ((e.4 == 1) & ((e.5 == 1) & (e.6 > 0))))))
+}
+
+#[total]
+fn current_rows(subject: Bound, mut expected: &[Node], mut actual: &[Evidence]) -> bool
+    ensures { result ≡ model.current-rows subject expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !current(subject, *first, *offered) {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn built(w: &World, subject: Bound, build: &Build) -> bool
+    ensures { result ≡ check.built (model.world w.now) (model.bound subject) (model.build build.now) }
+{
+    published(subject) & ((w.0.8 == build.4) &
+        (same_scope(subject.0, build.0) & (same_scope(subject.0, build.1) &
+        (same_bound(subject, build.2) & (same_bound(subject, build.3) &
+        current_rows(subject, &w.1, &build.5))))))
+}
+
+// Identity and evidence checks for independent child roles.
+#[total]
+fn instrumented(parent: Bound, links: &Links) -> bool
+    ensures { result ≡ check.probe-ok (model.bound parent) (model.links links.now) }
+{
+    published(links.0) & ((parent.0.0 == links.0.0.0) & (parent.1.4 != links.0.1.4))
+}
+
+#[total]
+fn separate(parent: Bound, child: Bound) -> bool
+    ensures { result ≡ check.separate (model.bound parent) (model.bound child) }
+{
+    published(child) & ((parent.0.0 == child.0.0) & (parent.0.4 != child.0.4))
+}
+
+#[total]
+fn distinct_trials(parent: Bound, links: &Links) -> bool
+    ensures { result ≡ check.distinct-trials (model.bound parent) (model.links links.now) }
+{
+    let extension = links.1.0;
+    let reproduction = links.2.0;
+    let replay = links.3.0;
+    (extension.4 != reproduction.4) & ((extension.4 != replay.4) &
+        ((reproduction.4 != replay.4) & ((parent.0.1 == reproduction.1) &
+        (extension.1 == replay.1))))
+}
+
+#[total]
+fn release_inputs(w: &World, parent: Bound, links: &Links) -> bool
+    ensures { result ≡ check.release-inputs (model.world w.now) (model.bound parent) (model.links links.now) }
+{
+    (w.0.7 == 2) & ((w.0.8 == 1) & ((w.0.9 == 1) &
+        (instrumented(parent, links) & (separate(parent, links.1) &
+        (separate(parent, links.2) & separate(parent, links.3))))))
+}
+
+#[total]
+fn strict_inputs(w: &World, parent: Bound, links: &Links) -> bool
+    ensures { result ≡ check.strict-inputs (model.world w.now) (model.bound parent) (model.links links.now) }
+{
+    ((w.0.7 == 1) & !w.3.is_empty()) | ((w.0.7 == 2) & instrumented(parent, links))
+}
+
+#[total]
+fn eligible(level: Level, w: &World, parent: Bound, links: &Links) -> bool
+    ensures {
+        result ≡ check.eligible (specs.level level) (model.world w.now) (model.bound parent) (model.links links.now)
+    }
+{
+    match level {
+        Level::Profile => strict_inputs(w, parent, links),
+        _ => release_inputs(w, parent, links) & distinct_trials(parent, links),
+    }
+}
+
+#[total]
+fn subject(parent: Bound, links: &Links, key: u64) -> Bound
+    ensures { model.bound result ≡ check.subject (model.bound parent) (model.links links.now) key }
+{
+    if key == 8 {
+        return links.0;
+    }
+    if key == 13 {
+        return links.1;
+    }
+    if key == 14 {
+        return links.2;
+    }
+    if key == 114 {
+        return links.3;
+    }
+    parent
+}
+
+#[total]
+fn passed(parent: Bound, links: &Links, key: u64, row: Check) -> bool
+    ensures { result ≡ check.passed (model.bound parent) (model.links links.now) key (model.check row) }
+{
+    let job = subject(parent, links, key);
+    (key == row.0) & (same_bound(parent, row.1) &
+        (same_bound(job, row.2) & ((job.1.4 == row.3) &
+        ((row.4 == 1) & ((row.5 == 1) & ((row.6 == 1) & (row.7 > 0)))))))
+}
+
+#[total]
+fn traces(mut expected: &[u64], mut actual: &[Check]) -> bool
+    ensures { result ≡ model.traces expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if *first != offered.7 {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn project_checks(parent: Bound, links: &Links, mut expected: &[u64], mut actual: &[Check]) -> bool
+    ensures { result ≡ model.checks parent links.now expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !passed(parent, links, *first, *offered) {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn with_project_checks(parent: Bound, links: &Links, mut base: &[u64], extra: &[u64], mut actual: &[Check]) -> bool
+    ensures { result ≡ model.checks parent links.now (base.now ++ extra.now) actual.now }
+{
+    'rows: while let [first, rest @ ..] = base {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if !passed(parent, links, *first, *offered) {
+            return false;
+        }
+        base = rest;
+        actual = more;
+    }
+    project_checks(parent, links, extra, actual)
+}
+
+// Prefixes are fixed by the selected assessment stage. A standalone
+// project receives its independent check vector without a B15 prefix.
+#[total]
+fn required_checks(w: &World, level: Level, parent: Bound, links: &Links, rows: &[Check]) -> bool
+    ensures {
+        result ≡ model.checks parent links.now (check.required (model.world w.now) (specs.level level)) rows.now
+    }
+{
+    match level {
+        Level::Profile => {
+            if w.0.7 == 2 {
+                return with_project_checks(parent, links,
+                    &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], &w.3, rows);
+            }
+            project_checks(parent, links, &w.3, rows)
+        }
+        Level::Original => with_project_checks(parent, links,
+            &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 114, 101, 102, 103, 104, 105, 106], &w.3, rows),
+        Level::Expanded => with_project_checks(parent, links,
+            &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 114, 101, 102, 103, 104, 105, 106,
+              107, 108, 109, 201, 202, 203, 204, 205, 206, 301, 302, 303, 304, 305, 306,
+              401, 402, 403, 404, 405], &w.3, rows),
+    }
+}
+
+#[total]
+fn checked(w: &World, level: Level, parent: Bound, links: &Links, report: &Assessment) -> bool
+    ensures {
+        result ≡ check.checked (model.world w.now) (specs.level level)
+            (model.bound parent) (model.links links.now) (model.assessment report.now)
+    }
+{
+    eligible(level, w, parent, links) & (same_bound(parent, report.0) &
+        ((parent.1.4 == report.1) & ((report.2 > 0) &
+        ((links.4 == report.2) & (same_scope(parent.0, report.3) &
+        (required_checks(w, level, parent, links, &report.4) & traces(&links.5, &report.4)))))))
+}
+
+#[total]
+fn test_failure(w: &World, level: Level, parent: Bound, links: &Links, build: &Build, report: &Assessment) -> u64
+    ensures {
+        result ≡ check.test-failure (model.world w.now) (specs.level level) (model.bound parent)
+            (model.links links.now) (model.build build.now) (model.assessment report.now)
+    }
+{
+    if !built(w, parent, build) {
+        return 3;
+    }
+    if !checked(w, level, parent, links, report) {
+        return 4;
+    }
+    0
+}
+
+#[total]
+fn failure(x: &Packet) -> u64
+    ensures {
+        result ≡ check.failure (specs.trust x.now) (specs.phase x.now.0)
+            (model.scope x.now.4.1) (specs.docket x.now.6) (specs.submission x.now.6)
+    }
+{
+    match &x.6 {
+        Body::Preflight => match x.0 {
+            Phase::Authorize => 0,
+            Phase::Display => 0,
+            _ => 2,
+        },
+        Body::Artifact(seal, build) => match x.0 {
+            Phase::Prove => {
+                if built(&x.3, (x.4.1, *seal), build) { 0 } else { 3 }
+            }
+            _ => 2,
+        },
+        Body::Suite(seal, links, build, report) => {
+            let parent = (x.4.1, *seal);
+            match x.0 {
+                Phase::Strict => test_failure(&x.3, Level::Profile, parent, links, build, report),
+                Phase::NativeRelease => test_failure(&x.3, Level::Original, parent, links, build, report),
+                Phase::PublicRelease => test_failure(&x.3, Level::Expanded, parent, links, build, report),
+                _ => 2,
+            }
+        }
+    }
+}
+
+// This entrypoint computes both operands from its input. There is no
+// request field for either conclusion.
+#[total]
+fn evaluate<level l>(x: &Packet) -> Output
+where
+    l >= 1,
+    logic l
+    ensures { specs.Answer x.now result }
+{
+    let code = phase_code(x.0);
+    let authorized = permitted(x);
+    let fault = failure(x);
+    finish((code, x.1, x.2), authorized, fault)
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let bytes = match protocol::read() {
+        Ok(Some(data)) => data,
+        Ok(None) => return 2,
+        Err(_) => return 6,
+    };
+    let Some(packet) = protocol::decode(&bytes) else {
+        return 2;
+    };
+    let output = evaluate(&packet);
+    match protocol::send(output) {
+        Ok(true) => 0,
+        _ => 6,
+    }
+}

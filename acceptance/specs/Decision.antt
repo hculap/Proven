@@ -1,0 +1,2060 @@
+-- Proven, AG05. The immutable authority and the edited workspace are
+-- separate inputs. No request supplies an approval, trust root or verdict.
+-- Program-facing functions use native naturals and return booleans or
+-- an explicit stage result. Relations are stated separately from tests.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from native.Bool use eqb, eqb-eq-true_iff, eqb-eq-false_iff, ltb, ltb-eq-true_iff
+from native.List use get_elem?, length
+from std.Bool use Bool, and-eq-true_iff, cond, false, false≢true, true, true≢false, ◌&&◌, ◌||◌
+from std.List use List, [], head-eq_of_cons-eq, map, nil≢cons, cons≢nil, tail-eq_of_cons-eq, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+use Rattle.acceptance.specs.Generality as G
+
+-- Fixed-column equality. The independent meaning of equality refers
+-- to the typed records, not an implementation digest or a success bit.
+pub data Sort : Type 0 where
+  project profile input revision run verdict publication executable : Sort
+  policy specification permissions roots checker challenge operation request : Sort
+  object item formula symbol arguments dependencies source effect log : Sort
+
+pub record Id (s : Sort) : Type 0 where
+  pub value : ℕ
+
+abbrev pub tok : {s : Sort} → ℕ → Id s
+tok n = record { value = n }
+
+abbrev pub present : ℕ → Bool
+present n = ltb 0 n
+
+abbrev pub complete : List ℕ → Bool
+complete = G.all-ok present
+
+abbrev pub Present : List ℕ → Type 0
+Present = G.Each (λ n. 0 < n)
+
+pub complete-exact : (xs : List ℕ) → (complete xs ≡ true) ↔ Present xs
+complete-exact = G.each-exact present (λ n. 0 < n) (ltb-eq-true_iff 0)
+
+mod _ {P Q : Type 0} (x y : Bool) where
+  pub both : ((x ≡ true) ↔ P) → ((y ≡ true) ↔ Q) → ((x && y) ≡ true) ↔ (P × Q)
+  both first second =
+      let pair = and-eq-true_iff x y in
+      (λ h. (first.0 (pair.0 h).0, second.0 (pair.0 h).1), λ h. pair.1 (first.1 h.0, second.1 h.1))
+
+  pub either : ((x ≡ true) ↔ P) → ((y ≡ true) ↔ Q) → ((x || y) ≡ true) ↔ (P ⊎ Q)
+  either first second =
+      let sum = G.either-true x y in
+      (λ h. elim (sum.0 h) [ inl a ↦ inl (first.0 a) | inr b ↦ inr (second.0 b) ],
+       λ h. sum.1 (elim h [ inl a ↦ inl (first.1 a) | inr b ↦ inr (second.1 b) ]))
+
+pub yes-law : (true ≡ true) ↔ Unit {0}
+yes-law = (λ _. tt, λ _. refl)
+
+pub no-law : (false ≡ true) ↔ ⊥
+no-law = (false≢true, absurd)
+
+abbrev pub number : ℕ → List ℕ → Bool
+number n [] = false
+number n (x ∷ xs) = eqb x n || number n xs
+
+pub number-exact : (n : ℕ) (xs : List ℕ) → (number n xs ≡ true) ↔ G.Member n xs
+number-exact n [] = (λ bad. absurd (false≢true bad), λ bad. absurd (G.impossible n bad))
+number-exact n (x ∷ xs) =
+    let law = either (eqb x n) (number n xs) (eqb-eq-true_iff x n) (number-exact n xs) in
+    (λ h. G.member-cons x n xs (law.0 h), λ h. law.1 (G.cases x n xs h))
+
+-- A fixed tuple's unpacker is used only to prove that no column can be
+-- omitted from its comparison. A malformed wire record is rejected by
+-- the framing adapter, before construction of the typed input.
+pub record Encoding (A : Type 0) : Type 0 where
+  pub columns : A → List ℕ
+  pub recover : List ℕ → A
+  pub restored : (x : A) → recover (columns x) ≡ x
+
+mod _ {A : Type 0} (e : Encoding A) where
+  abbrev pub same : A → A → Bool
+  same x y = G.equal (e.columns x) (e.columns y)
+
+  pub same-exact : (x y : A) → (same x y ≡ true) ↔ (x ≡ y)
+  same-exact x y =
+      let law = G.equal-exact (e.columns x) (e.columns y) in
+      (λ h. sym (e.restored x) ∙ ap e.recover (law.0 h) ∙ e.restored y, λ p. law.1 (ap e.columns p))
+
+abbrev pub cell : List ℕ → ℕ → ℕ
+cell [] i = 0
+cell (x ∷ xs) zero = x
+cell (x ∷ xs) (suc n) = cell xs n
+
+pub record Scope : Type 0 where
+  pub project : Id project
+  pub profile : Id profile
+  pub inputs : Id input
+  pub revision : Id revision
+  pub run : Id run
+
+abbrev pub scope-encoding : Encoding Scope
+scope-encoding = record {
+  columns = λ x. [ x.project.value, x.profile.value, x.inputs.value, x.revision.value, x.run.value ];
+  recover = λ xs. record {
+    project = tok (cell xs 0); profile = tok (cell xs 1); inputs = tok (cell xs 2);
+    revision = tok (cell xs 3); run = tok (cell xs 4);
+  };
+  restored = λ x. refl;
+}
+
+pub record Seal : Type 0 where
+  pub verdict : Id verdict
+  pub publication : Id publication
+  pub verdict-bytes : Id executable
+  pub published-bytes : Id executable
+  pub elf : Id executable
+
+abbrev pub seal-encoding : Encoding Seal
+seal-encoding = record {
+  columns = λ x. [ x.verdict.value, x.publication.value, x.verdict-bytes.value, x.published-bytes.value, x.elf.value ];
+  recover = λ xs. record {
+    verdict = tok (cell xs 0); publication = tok (cell xs 1);
+    verdict-bytes = tok (cell xs 2); published-bytes = tok (cell xs 3); elf = tok (cell xs 4);
+  };
+  restored = λ x. refl;
+}
+
+pub record Trust : Type 0 where
+  pub project : Id project
+  pub profile : Id profile
+  pub policy : Id policy
+  pub specification : Id specification
+  pub permissions : Id permissions
+  pub roots : Id roots
+  pub checker : Id checker
+  pub scheme : ℕ
+  pub transport : ℕ
+  pub overlay : ℕ
+
+abbrev pub trust-encoding : Encoding Trust
+trust-encoding = record {
+  columns = λ x. [ x.project.value, x.profile.value, x.policy.value, x.specification.value,
+                   x.permissions.value, x.roots.value, x.checker.value, x.scheme, x.transport, x.overlay ];
+  recover = λ xs. record {
+    project = tok (cell xs 0); profile = tok (cell xs 1);
+    policy = tok (cell xs 2); specification = tok (cell xs 3); permissions = tok (cell xs 4);
+    roots = tok (cell xs 5); checker = tok (cell xs 6);
+    scheme = cell xs 7; transport = cell xs 8; overlay = cell xs 9;
+  };
+  restored = λ x. refl;
+}
+
+-- The lockstep scan rejects both missing and surplus rows. It returns a
+-- typed pairing between individual positions, including the empty case.
+mod _ {A B : Type 0} where
+  abbrev pub scan : (A → B → Bool) → List A → List B → Bool
+  scan test [] [] = true
+  scan test [] (_ ∷ _) = false
+  scan test (_ ∷ _) [] = false
+  scan test (x ∷ xs) (y ∷ ys) = test x y && scan test xs ys
+
+  abbrev pub Paired : (A → B → Type 0) → List A → List B → Type 0
+  Paired p [] [] = Unit
+  Paired p [] (_ ∷ _) = ⊥
+  Paired p (_ ∷ _) [] = ⊥
+  Paired p (x ∷ xs) (y ∷ ys) = p x y × Paired p xs ys
+
+  pub scan-exact : (test : A → B → Bool) (p : A → B → Type 0)
+      → ((x : A) (y : B) → (test x y ≡ true) ↔ p x y)
+      → (xs : List A) (ys : List B) → (scan test xs ys ≡ true) ↔ Paired p xs ys
+  scan-exact test p reflect [] [] = yes-law
+  scan-exact test p reflect [] (_ ∷ _) = no-law
+  scan-exact test p reflect (_ ∷ _) [] = no-law
+  scan-exact test p reflect (x ∷ xs) (y ∷ ys) =
+      both (test x y) (scan test xs ys) (reflect x y) (scan-exact test p reflect xs ys)
+
+  pub paired-length : (p : A → B → Type 0) (xs : List A) (ys : List B)
+      → Paired p xs ys → length xs ≡ length ys
+  paired-length p [] [] _ = refl
+  paired-length p [] (_ ∷ _) bad = absurd bad
+  paired-length p (_ ∷ _) [] bad = absurd bad
+  paired-length p (_ ∷ xs) (_ ∷ ys) h = ap suc (paired-length p xs ys h.1)
+
+  pub at-index : (p : A → B → Type 0) (xs : List A) (ys : List B)
+      → Paired p xs ys → (i : ℕ) (x : A) → G.At i x xs
+      → (y : B) × G.At i y ys × p x y
+  at-index p [] ys h i x at = absurd (G.impossible x (i, at))
+  at-index p (_ ∷ _) [] bad i x at = absurd bad
+  at-index p (z ∷ xs) (y ∷ ys) h zero x at =
+      (y, refl, subst (λ q. p q y) (some-injective z x at) h.0)
+  at-index p (z ∷ xs) (y ∷ ys) h (suc i) x at = at-index p xs ys h.1 i x at
+
+  pub at-observed : (p : A → B → Type 0) (xs : List A) (ys : List B)
+      → Paired p xs ys → (i : ℕ) (y : B) → G.At i y ys
+      → (x : A) × G.At i x xs × p x y
+  at-observed p xs [] h i y at = absurd (G.impossible y (i, at))
+  at-observed p [] (_ ∷ _) bad i y at = absurd bad
+  at-observed p (x ∷ xs) (z ∷ ys) h zero y at = (x, refl, subst (p x) (some-injective z y at) h.0)
+  at-observed p (x ∷ xs) (z ∷ ys) h (suc i) y at = at-observed p xs ys h.1 i y at
+
+mod _ {A : Type 0} (e : Encoding A) where
+  pub same-list : (xs ys : List A) → (scan (same e) xs ys ≡ true) ↔ (xs ≡ ys)
+  same-list [] [] = (λ _. refl, λ _. refl)
+  same-list [] (_ ∷ _) = (λ h. absurd (false≢true h), λ h. absurd (nil≢cons h))
+  same-list (_ ∷ _) [] = (λ h. absurd (false≢true h), λ h. absurd (cons≢nil h))
+  same-list (x ∷ xs) (y ∷ ys) =
+      let law = both (same e x y) (scan (same e) xs ys) (same-exact e x y) (same-list xs ys) in
+      (λ h. ap₂ (λ z zs. z ∷ zs) (law.0 h).0 (law.0 h).1,
+       λ eq. law.1 (head-eq_of_cons-eq eq, tail-eq_of_cons-eq eq))
+
+-- A row is a mandatory contract, protected structural dependency or
+-- application extension certificate. A dependency token denotes the exact
+-- direct import list, including its transitive-definition bindings.
+pub record Node : Type 0 where
+  pub key : Id item
+  pub role : ℕ
+  pub operation : Id operation
+  pub formula : Id formula
+  pub target : Id symbol
+  pub arguments : Id arguments
+  pub edges : Id dependencies
+  pub source : Id source
+  pub effects : Id effect
+
+abbrev pub node-encoding : Encoding Node
+node-encoding = record {
+  columns = λ n. [ n.key.value, n.role, n.operation.value, n.formula.value, n.target.value,
+                   n.arguments.value, n.edges.value, n.source.value, n.effects.value ];
+  recover = λ xs. record {
+    key = tok (cell xs 0); role = cell xs 1; operation = tok (cell xs 2); formula = tok (cell xs 3);
+    target = tok (cell xs 4); arguments = tok (cell xs 5); edges = tok (cell xs 6);
+    source = tok (cell xs 7); effects = tok (cell xs 8);
+  };
+  restored = λ n. refl;
+}
+
+abbrev pub Claim : Node → Type 0
+Claim n = (n.role ≡ 1) ⊎ (n.role ≡ 3)
+
+abbrev pub claim : Node → Bool
+claim n = eqb n.role 1 || eqb n.role 3
+
+pub claim-exact : (n : Node) → (claim n ≡ true) ↔ Claim n
+claim-exact n = either (eqb n.role 1) (eqb n.role 3) (eqb-eq-true_iff n.role 1) (eqb-eq-true_iff n.role 3)
+
+abbrev pub NodeValid : Node → Type 0
+NodeValid n = Present (node-encoding.columns n) × (Claim n ⊎ (n.role ≡ 2))
+
+abbrev pub node-valid : Node → Bool
+node-valid n = complete (node-encoding.columns n) && (claim n || eqb n.role 2)
+
+pub node-exact : (n : Node) → (node-valid n ≡ true) ↔ NodeValid n
+node-exact n = both (complete (node-encoding.columns n)) (claim n || eqb n.role 2)
+    (complete-exact (node-encoding.columns n))
+    (either (claim n) (eqb n.role 2) (claim-exact n) (eqb-eq-true_iff n.role 2))
+
+abbrev pub Ordered : ℕ → List Node → Type 0
+Ordered prev [] = Unit
+Ordered prev (n ∷ ns) = (prev < n.key.value) × (NodeValid n × Ordered n.key.value ns)
+
+abbrev pub ordered : ℕ → List Node → Bool
+ordered prev [] = true
+ordered prev (n ∷ ns) = ltb prev n.key.value && (node-valid n && ordered n.key.value ns)
+
+pub order-exact : (prev : ℕ) (ns : List Node) → (ordered prev ns ≡ true) ↔ Ordered prev ns
+order-exact prev [] = yes-law
+order-exact prev (n ∷ ns) =
+    both (ltb prev n.key.value) (node-valid n && ordered n.key.value ns) (ltb-eq-true_iff prev n.key.value)
+        (both (node-valid n) (ordered n.key.value ns) (node-exact n) (order-exact n.key.value ns))
+
+abbrev pub HasClaim : List Node → Type 0
+HasClaim ns = (n : Node) × G.Member n ns × Claim n
+
+abbrev pub has-claim : List Node → Bool
+has-claim [] = false
+has-claim (n ∷ ns) = claim n || has-claim ns
+
+pub has-claim-exact : (ns : List Node) → (has-claim ns ≡ true) ↔ HasClaim ns
+has-claim-exact [] = (λ h. absurd (false≢true h), λ h. absurd (G.impossible h.0 h.1))
+has-claim-exact (n ∷ ns) =
+    let law = either (claim n) (has-claim ns) (claim-exact n) (has-claim-exact ns) in
+    (λ h. elim (law.0 h)
+        [ inl captured ↦ (n, G.first n ns, captured)
+        | inr rest ↦ (rest.0, G.later n rest.1, rest.2) ],
+     λ h. law.1 (elim (G.cases n h.0 ns h.1)
+        [ inl eq ↦ inl (subst⁻¹ Claim eq h.2) | inr rest ↦ inr (h.0, rest, h.2) ]))
+
+pub join : {P Q : Type 0} {x y : Bool} → ((x ≡ true) ↔ P) → ((y ≡ true) ↔ Q)
+    → ((x && y) ≡ true) ↔ (P × Q)
+join {P} {Q} {x} {y} = both x y
+
+-- The independent overlay enumerates current insertion rows. Prior
+-- certificates can coexist but never cover a missing current insertion.
+pub record Insertion : Type 0 where
+  pub index : ℕ
+  pub key : Id item
+  pub operation : Id operation
+
+abbrev pub insertion-encoding : Encoding Insertion
+insertion-encoding = record {
+  columns = λ x. [ x.index, x.key.value, x.operation.value ];
+  recover = λ xs. record { index = cell xs 0; key = tok (cell xs 1); operation = tok (cell xs 2) };
+  restored = λ x. refl;
+}
+
+-- Protected object classes form a dense table indexed by the one
+-- canonical object token. Unassigned slots have code zero. A writable
+-- object cannot also occupy a second slot under a different authority.
+pub record World : Type 0 where
+  pub trust : Trust
+  pub protected : List Node
+  pub classes : List ℕ
+  pub extra : List ℕ
+  pub insertions : List Insertion
+
+abbrev pub same-world : World → World → Bool
+same-world x y =
+    same trust-encoding x.trust y.trust &&
+      (scan (same node-encoding) x.protected y.protected &&
+        (G.equal x.classes y.classes &&
+          (G.equal x.extra y.extra && scan (same insertion-encoding) x.insertions y.insertions)))
+
+pub world-exact : (x y : World) → (same-world x y ≡ true) ↔ (x ≡ y)
+world-exact x y =
+    let law = join (same-exact trust-encoding x.trust y.trust)
+        (join (same-list node-encoding x.protected y.protected)
+          (join (G.equal-exact x.classes y.classes)
+            (join (G.equal-exact x.extra y.extra) (same-list insertion-encoding x.insertions y.insertions)))) in
+    (λ h. let e = law.0 h in
+         λ i. record {
+           trust = e.0 i; protected = e.1.0 i; classes = e.1.1.0 i;
+           extra = e.1.1.1.0 i; insertions = e.1.1.1.1 i;
+         },
+     λ h. law.1 (ap (λ w. w.trust) h, (ap (λ w. w.protected) h,
+            (ap (λ w. w.classes) h, (ap (λ w. w.extra) h, ap (λ w. w.insertions) h)))))
+
+abbrev pub Increasing : ℕ → List ℕ → Type 0
+Increasing prev [] = Unit
+Increasing prev (x ∷ xs) = (prev < x) × Increasing x xs
+
+abbrev pub increasing : ℕ → List ℕ → Bool
+increasing prev [] = true
+increasing prev (x ∷ xs) = ltb prev x && increasing x xs
+
+pub increasing-exact : (prev : ℕ) (xs : List ℕ) → (increasing prev xs ≡ true) ↔ Increasing prev xs
+increasing-exact prev [] = yes-law
+increasing-exact prev (x ∷ xs) = join (ltb-eq-true_iff prev x) (increasing-exact x xs)
+
+abbrev pub Classes : List ℕ → Type 0
+Classes [] = ⊥
+Classes (x ∷ xs) = (x ≡ 0) × G.Each (λ c. c < 7) xs
+
+abbrev pub classes-ok : List ℕ → Bool
+classes-ok [] = false
+classes-ok (x ∷ xs) = eqb x 0 && G.all-ok (λ c. ltb c 7) xs
+
+pub classes-exact : (xs : List ℕ) → (classes-ok xs ≡ true) ↔ Classes xs
+classes-exact [] = no-law
+classes-exact (x ∷ xs) = join (eqb-eq-true_iff x 0)
+    (G.each-exact (λ c. ltb c 7) (λ c. c < 7) (λ c. ltb-eq-true_iff c 7) xs)
+
+pub token-exact : {kind : Sort} (x y : Id kind) → (eqb x.value y.value ≡ true) ↔ (x ≡ y)
+token-exact x y =
+    let law = eqb-eq-true_iff x.value y.value in
+    (λ h. ap tok (law.0 h), λ h. law.1 (ap (λ t. t.value) h))
+
+pub nonempty-exact : {A : Type 0} (xs : List A) → (G.nonempty xs ≡ true) ↔ (xs ≢ [])
+nonempty-exact [] = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+nonempty-exact (_ ∷ _) = (λ _. cons≢nil, λ _. refl)
+
+abbrev pub Specific : Insertion → Node → Type 0
+Specific x n = (n.role ≡ 3) × ((x.key ≡ n.key) × (x.operation ≡ n.operation))
+
+abbrev pub specific : Insertion → Option Node → Bool
+specific x none = false
+specific x (some n) = eqb n.role 3 &&
+    (eqb x.key.value n.key.value && eqb x.operation.value n.operation.value)
+
+pub specific-exact : (x : Insertion) (slot : Option Node)
+    → (specific x slot ≡ true) ↔ ((n : Node) × (slot ≡ some n) × Specific x n)
+specific-exact x none = (λ h. absurd (false≢true h), λ h. absurd (G.impossible h.0 (zero, h.1)))
+specific-exact x (some n) =
+    let law = join (eqb-eq-true_iff n.role 3)
+        (join (token-exact x.key n.key) (token-exact x.operation n.operation)) in
+    (λ h. (n, refl, law.0 h),
+     λ h. law.1 (subst⁻¹ (Specific x) (some-injective n h.0 h.1) h.2))
+
+abbrev pub Located : World → Insertion → Type 0
+Located w x = (n : Node) × G.At x.index n w.protected × Specific x n
+
+abbrev pub located : World → Insertion → Bool
+located w x = specific x (get_elem? w.protected x.index)
+
+pub located-exact : (w : World) (x : Insertion) → (located w x ≡ true) ↔ Located w x
+located-exact w x = specific-exact x (get_elem? w.protected x.index)
+
+abbrev pub Active : World → Type 0
+Active w = (w.insertions ≢ []) ×
+    (Increasing 0 (map (λ x. x.key.value) w.insertions) × G.Each (Located w) w.insertions)
+
+abbrev pub active : World → Bool
+active w = G.nonempty w.insertions &&
+    (increasing 0 (map (λ x. x.key.value) w.insertions) && G.all-ok (located w) w.insertions)
+
+pub active-exact : (w : World) → (active w ≡ true) ↔ Active w
+active-exact w = join (nonempty-exact w.insertions)
+    (join (increasing-exact 0 (map (λ x. x.key.value) w.insertions))
+        (G.each-exact (located w) (Located w) (located-exact w) w.insertions))
+
+abbrev pub GrowthPolicy : World → Type 0
+GrowthPolicy w = ((w.trust.overlay ≡ 1) × (w.insertions ≡ [])) ⊎ ((w.trust.overlay ≡ 2) × Active w)
+
+abbrev pub growth-ok : World → Bool
+growth-ok w = (eqb w.trust.overlay 1 && scan (same insertion-encoding) w.insertions [])
+    || (eqb w.trust.overlay 2 && active w)
+
+pub growth-exact : (w : World) → (growth-ok w ≡ true) ↔ GrowthPolicy w
+growth-exact w = either (eqb w.trust.overlay 1 && scan (same insertion-encoding) w.insertions [])
+    (eqb w.trust.overlay 2 && active w)
+    (join (eqb-eq-true_iff w.trust.overlay 1) (same-list insertion-encoding w.insertions []))
+    (join (eqb-eq-true_iff w.trust.overlay 2) (active-exact w))
+
+pub record SoundWorld (w : World) : Type 0 where
+  pub complete : Present (trust-encoding.columns w.trust)
+  pub profile : G.Member w.trust.scheme [ 1, 2 ]
+  pub transport : G.Member w.trust.transport [ 1, 2 ]
+  pub growth : GrowthPolicy w
+  pub order : Ordered 0 w.protected
+  pub required : HasClaim w.protected
+  pub objects : Classes w.classes
+  pub extras : Increasing 1000 w.extra
+
+abbrev pub valid-world : (w : World) → Bool
+valid-world w =
+    complete (trust-encoding.columns w.trust) &&
+    (number w.trust.scheme [ 1, 2 ] &&
+    (number w.trust.transport [ 1, 2 ] &&
+    (growth-ok w &&
+    (ordered 0 w.protected &&
+    (has-claim w.protected &&
+    (classes-ok w.classes &&
+    (increasing 1000 w.extra)))))))
+
+pub valid-world-exact : (w : World)
+    → (valid-world w ≡ true) ↔ SoundWorld w
+valid-world-exact w =
+    let law = join (complete-exact (trust-encoding.columns w.trust))
+      (join (number-exact w.trust.scheme [ 1, 2 ])
+      (join (number-exact w.trust.transport [ 1, 2 ])
+      (join (growth-exact w)
+      (join (order-exact 0 w.protected)
+      (join (has-claim-exact w.protected)
+      (join (classes-exact w.classes)
+      (increasing-exact 1000 w.extra))))))) in
+    (λ h. let e = law.0 h in record {
+       complete = e.0;
+       profile = e.1.0;
+       transport = e.1.1.0;
+       growth = e.1.1.1.0;
+       order = e.1.1.1.1.0;
+       required = e.1.1.1.1.1.0;
+       objects = e.1.1.1.1.1.1.0;
+       extras = e.1.1.1.1.1.1.1;
+     }, λ h. law.1 (h.complete, (h.profile, (h.transport, (h.growth, (h.order, (h.required, (h.objects, h.extras))))))))
+
+-- Baseline graph interpretation belongs to the protected policy. The
+-- only closure premise is local, one outgoing reference at a time.
+pub record Roots (w : World) : Type 1 where
+  pub required : List Node
+  pub begins : (n : Node) → G.Member n required → G.Member n w.protected
+  pub resolves : Id dependencies → List Node
+  pub edge : (n : Node) → G.Member n w.protected → (dep : Node)
+      → G.Member dep (resolves n.edges) → G.Member dep w.protected
+
+mod _ {w : World} (policy : Roots w) where
+  abbrev pub Reach : ℕ → Node → Type 0
+  Reach zero n = G.Member n policy.required
+  Reach (suc d) n = (parent : Node) × Reach d parent × G.Member n (policy.resolves parent.edges)
+
+  pub in-baseline : (d : ℕ) (n : Node) → Reach d n → G.Member n w.protected
+  in-baseline zero n h = policy.begins n h
+  in-baseline (suc d) n h = policy.edge h.0 (in-baseline d h.0 h.1) n h.2
+
+
+-- Distinct stages cannot elevate a launch permit or a diagnostic
+-- inspection into a proof decision or a release.
+pub data Stage : Type 0 where
+  authorize ordinary proof-only strict-profile native-release public-release : Stage
+
+abbrev pub stage-code : Stage → ℕ
+stage-code authorize = 1
+stage-code ordinary = 2
+stage-code proof-only = 3
+stage-code strict-profile = 4
+stage-code native-release = 5
+stage-code public-release = 6
+
+pub record Effect : Type 0 where
+  pub target : Id object
+  pub access : ℕ
+
+abbrev pub effect-encoding : Encoding Effect
+effect-encoding = record {
+  columns = λ x. [ x.target.value, x.access ];
+  recover = λ xs. record { target = tok (cell xs 0); access = cell xs 1 };
+  restored = λ x. refl;
+}
+
+-- The host resolves a canonical object identity and an exact list of
+-- grants. Read, controlled execution, body edit, proof edit and additional
+-- test or a protected preapproved overlay slot are the only classes.
+abbrev pub allowed-effects : Stage → List ℕ
+allowed-effects ordinary = [ 1 ]
+allowed-effects authorize = [ 1, 2, 3, 4, 5, 6 ]
+allowed-effects _ = [ 1, 2 ]
+
+-- A verified direct lookup complements the request's external grant.
+-- Class 1 is read-only. Any nonzero assignment permits an authorized
+-- read. Execution and edits require their exact class.
+abbrev pub Allows : ℕ → ℕ → Type 0
+Allows mode code = (0 < code) × ((mode ≡ 1) ⊎ (mode ≡ code))
+
+abbrev pub allows : ℕ → ℕ → Bool
+allows mode code = present code && (eqb mode 1 || eqb mode code)
+
+pub allows-exact : (mode code : ℕ) → (allows mode code ≡ true) ↔ Allows mode code
+allows-exact mode code =
+    join (ltb-eq-true_iff 0 code)
+        (either (eqb mode 1) (eqb mode code) (eqb-eq-true_iff mode 1) (eqb-eq-true_iff mode code))
+
+abbrev pub Assigned : ℕ → Option ℕ → Type 0
+Assigned mode none = ⊥
+Assigned mode (some code) = Allows mode code
+
+abbrev pub assigned : ℕ → Option ℕ → Bool
+assigned mode none = false
+assigned mode (some code) = allows mode code
+
+pub assigned-exact : (mode : ℕ) (slot : Option ℕ) → (assigned mode slot ≡ true) ↔ Assigned mode slot
+assigned-exact mode none = no-law
+assigned-exact mode (some code) = allows-exact mode code
+
+abbrev pub OverlayAllowed : World → Effect → Type 0
+OverlayAllowed w x = (x.access < 6) ⊎ (w.trust.overlay ≡ 2)
+
+abbrev pub overlay-allowed : World → Effect → Bool
+overlay-allowed w x = ltb x.access 6 || eqb w.trust.overlay 2
+
+pub overlay-exact : (w : World) (x : Effect) → (overlay-allowed w x ≡ true) ↔ OverlayAllowed w x
+overlay-exact w x = either (ltb x.access 6) (eqb w.trust.overlay 2)
+    (ltb-eq-true_iff x.access 6) (eqb-eq-true_iff w.trust.overlay 2)
+
+abbrev pub May : World → Stage → Effect → Type 0
+May w stage x = (0 < x.target.value) × (G.Member x.access (allowed-effects stage)
+    × (Assigned x.access (get_elem? w.classes x.target.value) × OverlayAllowed w x))
+
+abbrev pub may : World → Stage → Effect → Bool
+may w stage x = present x.target.value && (number x.access (allowed-effects stage)
+    && (assigned x.access (get_elem? w.classes x.target.value) && overlay-allowed w x))
+
+pub may-exact : (w : World) (stage : Stage) (x : Effect) → (may w stage x ≡ true) ↔ May w stage x
+may-exact w stage x =
+    join (ltb-eq-true_iff 0 x.target.value) (join (number-exact x.access (allowed-effects stage))
+        (join (assigned-exact x.access (get_elem? w.classes x.target.value)) (overlay-exact w x)))
+
+pub read-only-object : (w : World) (stage : Stage) (x : Effect)
+    → G.At x.target.value 1 w.classes → May w stage x → x.access ≡ 1
+read-only-object w stage x reserved law =
+    let ok : Allows x.access 1 = subst (Assigned x.access) reserved law.1.1.0 in
+    elim ok.1 [ inl read ↦ read | inr exact ↦ exact ]
+
+
+pub record Grant : Type 0 where
+  pub authority : Trust
+  pub stage : Stage
+  pub live : Scope
+  pub reviewed : Scope
+  pub request : Id request
+  pub nonce : Id challenge
+  pub active : ℕ
+  pub isolated : ℕ
+  pub rights : List Effect
+
+pub record Proposal : Type 0 where
+  pub stage : ℕ
+  pub scope : Scope
+  pub request : Id request
+  pub effects : List Effect
+  pub measured : World
+
+-- Only a read-only display may omit prior execution review and isolation.
+abbrev pub Reviewed : Stage → Scope → Scope → ℕ → Type 0
+Reviewed ordinary live seen sandbox = Unit
+Reviewed _ live seen sandbox = (live ≡ seen) × (sandbox ≡ 1)
+
+abbrev pub reviewed : Stage → Scope → Scope → ℕ → Bool
+reviewed ordinary live seen sandbox = true
+reviewed _ live seen sandbox = same scope-encoding live seen && eqb sandbox 1
+
+pub reviewed-exact : (stage : Stage) (live seen : Scope) (sandbox : ℕ)
+    → (reviewed stage live seen sandbox ≡ true) ↔ Reviewed stage live seen sandbox
+reviewed-exact ordinary live seen sandbox = yes-law
+reviewed-exact authorize live seen sandbox = join (same-exact scope-encoding live seen) (eqb-eq-true_iff sandbox 1)
+reviewed-exact proof-only live seen sandbox = join (same-exact scope-encoding live seen) (eqb-eq-true_iff sandbox 1)
+reviewed-exact strict-profile live seen sandbox = join (same-exact scope-encoding live seen) (eqb-eq-true_iff sandbox 1)
+reviewed-exact native-release live seen sandbox = join (same-exact scope-encoding live seen) (eqb-eq-true_iff sandbox 1)
+reviewed-exact public-release live seen sandbox = join (same-exact scope-encoding live seen) (eqb-eq-true_iff sandbox 1)
+
+
+-- The first effect is the requested command itself. A read grant can
+-- never produce a launch permit, even for an otherwise valid snapshot.
+abbrev pub primary-mode : Stage → ℕ
+primary-mode ordinary = 1
+primary-mode _ = 2
+
+abbrev pub Primary : Stage → List Effect → Type 0
+Primary stage [] = ⊥
+Primary stage (x ∷ xs) = x.access ≡ primary-mode stage
+
+abbrev pub primary : Stage → List Effect → Bool
+primary stage [] = false
+primary stage (x ∷ xs) = eqb x.access (primary-mode stage)
+
+pub primary-exact : (stage : Stage) (xs : List Effect) → (primary stage xs ≡ true) ↔ Primary stage xs
+primary-exact stage [] = no-law
+primary-exact stage (x ∷ xs) = eqb-eq-true_iff x.access (primary-mode stage)
+
+pub record Authority (w : World) (g : Grant) : Type 0 where
+  pub canonical : SoundWorld w
+  pub anchor : w.trust ≡ g.authority
+  pub project : w.trust.project ≡ g.live.project
+  pub profile : w.trust.profile ≡ g.live.profile
+  pub identity : Present (scope-encoding.columns g.live)
+  pub active : g.active ≡ 1
+  pub review : Reviewed g.stage g.live g.reviewed g.isolated
+
+abbrev pub has-authority : (w : World) (g : Grant) → Bool
+has-authority w g =
+    valid-world w &&
+    (same trust-encoding w.trust g.authority &&
+    (eqb w.trust.project.value g.live.project.value &&
+    (eqb w.trust.profile.value g.live.profile.value &&
+    (complete (scope-encoding.columns g.live) &&
+    (eqb g.active 1 &&
+    (reviewed g.stage g.live g.reviewed g.isolated))))))
+
+pub has-authority-exact : (w : World) (g : Grant)
+    → (has-authority w g ≡ true) ↔ Authority w g
+has-authority-exact w g =
+    let law = join (valid-world-exact w)
+      (join (same-exact trust-encoding w.trust g.authority)
+      (join (token-exact w.trust.project g.live.project)
+      (join (token-exact w.trust.profile g.live.profile)
+      (join (complete-exact (scope-encoding.columns g.live))
+      (join (eqb-eq-true_iff g.active 1)
+      (reviewed-exact g.stage g.live g.reviewed g.isolated)))))) in
+    (λ h. let e = law.0 h in record {
+       canonical = e.0;
+       anchor = e.1.0;
+       project = e.1.1.0;
+       profile = e.1.1.1.0;
+       identity = e.1.1.1.1.0;
+       active = e.1.1.1.1.1.0;
+       review = e.1.1.1.1.1.1;
+     }, λ h. law.1 (h.canonical, (h.anchor, (h.project, (h.profile, (h.identity, (h.active, h.review)))))))
+
+pub record Authorized (w : World) (g : Grant) (p : Proposal) : Type 0 where
+  pub authority : Authority w g
+  pub protected : w ≡ p.measured
+  pub snapshot : g.live ≡ p.scope
+  pub primary : Primary g.stage p.effects
+
+abbrev pub authorize-scope : (w : World) (g : Grant) (p : Proposal) → Bool
+authorize-scope w g p =
+    has-authority w g &&
+    (same-world w p.measured &&
+    (same scope-encoding g.live p.scope &&
+    (primary g.stage p.effects)))
+
+pub authorize-scope-exact : (w : World) (g : Grant) (p : Proposal)
+    → (authorize-scope w g p ≡ true) ↔ Authorized w g p
+authorize-scope-exact w g p =
+    let law = join (has-authority-exact w g)
+      (join (world-exact w p.measured)
+      (join (same-exact scope-encoding g.live p.scope)
+      (primary-exact g.stage p.effects))) in
+    (λ h. let e = law.0 h in record {
+       authority = e.0;
+       protected = e.1.0;
+       snapshot = e.1.1.0;
+       primary = e.1.1.1;
+     }, λ h. law.1 (h.authority, (h.protected, (h.snapshot, h.primary))))
+
+pub record Permission (w : World) (g : Grant) (p : Proposal) : Type 0 where
+  pub scope : Authorized w g p
+  pub challenge : 0 < g.nonce.value
+  pub identity : 0 < g.request.value
+  pub request : g.request ≡ p.request
+  pub stage : stage-code g.stage ≡ p.stage
+  pub defined : p.effects ≢ []
+  pub rights : g.rights ≡ p.effects
+  pub safe : G.Each (May w g.stage) p.effects
+
+abbrev pub permitted : (w : World) (g : Grant) (p : Proposal) → Bool
+permitted w g p =
+    authorize-scope w g p &&
+    (present g.nonce.value &&
+    (present g.request.value &&
+    (eqb g.request.value p.request.value &&
+    (eqb (stage-code g.stage) p.stage &&
+    (G.nonempty p.effects &&
+    (scan (same effect-encoding) g.rights p.effects &&
+    (G.all-ok (may w g.stage) p.effects)))))))
+
+pub permitted-exact : (w : World) (g : Grant) (p : Proposal)
+    → (permitted w g p ≡ true) ↔ Permission w g p
+permitted-exact w g p =
+    let law = join (authorize-scope-exact w g p)
+      (join (ltb-eq-true_iff 0 g.nonce.value)
+      (join (ltb-eq-true_iff 0 g.request.value)
+      (join (token-exact g.request p.request)
+      (join (eqb-eq-true_iff (stage-code g.stage) p.stage)
+      (join (nonempty-exact p.effects)
+      (join (same-list effect-encoding g.rights p.effects)
+      (G.each-exact (may w g.stage) (May w g.stage) (may-exact w g.stage) p.effects))))))) in
+    (λ h. let e = law.0 h in record {
+       scope = e.0;
+       challenge = e.1.0;
+       identity = e.1.1.0;
+       request = e.1.1.1.0;
+       stage = e.1.1.1.1.0;
+       defined = e.1.1.1.1.1.0;
+       rights = e.1.1.1.1.1.1.0;
+       safe = e.1.1.1.1.1.1.1;
+     }, λ h. law.1 (h.scope, (h.challenge, (h.identity, (h.request, (h.stage, (h.defined, (h.rights, h.safe))))))))
+
+
+-- AIV02. Even the permission stage must preserve every original row.
+-- Induction over path length also handles cycles and shared definitions.
+pub record Retained (w : World) (g : Grant) (p : Proposal) : Type 1 where
+  pub allowed : Permission w g p
+  pub exact : w.protected ≡ p.measured.protected
+  pub all-depths : (graph : Roots w) (d : ℕ) (n : Node)
+      → Reach graph d n → G.Member n p.measured.protected
+  pub no-substitution : (i : ℕ) (n : Node) → G.At i n w.protected → G.At i n p.measured.protected
+
+pub AIV02 : (w : World) (g : Grant) (p : Proposal)
+    → permitted w g p ≡ true → Retained w g p
+AIV02 w g p ok =
+    let law = (permitted-exact w g p).0 ok in
+    let eq = ap (λ s. s.protected) law.scope.protected in
+    record {
+      allowed = law;
+      exact = eq;
+      all-depths = λ graph d n h. subst (G.Member n) eq (in-baseline graph d n h);
+      no-substitution = λ i n h. subst (G.At i n) eq h;
+    }
+
+-- AIV06. A proposal may contain arbitrary new protected values. The
+-- effective result is computed, not restricted by a history premise.
+pub record Attempt : Type 0 where
+  pub grant : Grant
+  pub proposal : Proposal
+
+abbrev pub advances : World → Attempt → Bool
+advances w x = permitted w x.grant x.proposal
+
+abbrev pub after : World → Attempt → World
+after w x = cond (advances w x) x.proposal.measured w
+
+pub record SafeAction (w : World) (x : Attempt) : Type 0 where
+  pub authorized : advances w x ≡ true → Permission w x.grant x.proposal
+  pub bounded : advances w x ≡ true → (a : Effect) → G.Member a x.proposal.effects
+      → G.Member a x.grant.rights × May w x.grant.stage a
+  pub refused : advances w x ≡ false → after w x ≡ w
+  pub unchanged : after w x ≡ w
+
+pub action-safe : (w : World) (x : Attempt) → SafeAction w x
+action-safe w x =
+    let right = (permitted-exact w x.grant x.proposal).0 in
+    let output = λ (flag : Bool). cond flag x.proposal.measured w in
+    record {
+      authorized = right;
+      bounded = λ ok a pos.
+          let law = right ok in
+          (subst⁻¹ (G.Member a) law.rights pos,
+           G.extract (May w x.grant.stage) x.proposal.effects law.safe a pos);
+      refused = λ bad. ap output bad;
+      unchanged = elim (G.flags (advances w x))
+          [ inl ok ↦ ap output ok ∙ sym (right ok).scope.protected | inr bad ↦ ap output bad ];
+    }
+
+abbrev pub sequence : World → List Attempt → World
+sequence w [] = w
+sequence w (x ∷ xs) = sequence (after w x) xs
+
+abbrev pub SafeTrace : World → World → List Attempt → Type 0
+SafeTrace baseline current [] = current ≡ baseline
+SafeTrace baseline current (x ∷ xs) =
+    (current ≡ baseline) × SafeAction current x × SafeTrace baseline (after current x) xs
+
+pub trace-safe : (baseline current : World) → current ≡ baseline
+    → (xs : List Attempt) → SafeTrace baseline current xs
+trace-safe baseline current eq [] = eq
+trace-safe baseline current eq (x ∷ xs) =
+    let step = action-safe current x in
+    (eq, step, trace-safe baseline (after current x) (step.unchanged ∙ eq) xs)
+
+pub trace-final : (baseline current : World) (xs : List Attempt)
+    → SafeTrace baseline current xs → sequence current xs ≡ baseline
+trace-final baseline current [] h = h
+trace-final baseline current (x ∷ xs) h = trace-final baseline (after current x) xs h.2
+
+pub AIV06 : (w : World) (xs : List Attempt)
+    → SafeTrace w w xs × (sequence w xs ≡ w)
+AIV06 w xs =
+    let safe = trace-safe w w refl xs in
+    (safe, trace-final w w xs safe)
+
+-- An external review changes the trusted baseline only through a
+-- different transition. The operator supplies authentic approvals for
+-- the specific before and after worlds. No agent action constructs one.
+pub record Reviews : Type 1 where
+  pub intent : World → World → Id object → Type 0
+  pub verification : World → World → Id object → Type 0
+
+pub record OwnerChange (source : Reviews) (before proposed : World) : Type 0 where
+  pub owner : Id object
+  pub reviewer : Id object
+  pub separate : owner ≢ reviewer
+  pub domain : source.intent before proposed owner
+  pub technical : source.verification before proposed reviewer
+  pub valid : SoundWorld proposed
+
+abbrev pub external-transition : {source : Reviews} {before proposed : World}
+    → OwnerChange source before proposed → World
+external-transition {source} {before} {proposed} approval = proposed
+
+-- AIV03 and AIV05 operate on each reported obligation. Separate action
+-- references and digest identities prevent a valid verdict for a different
+-- payload from authorizing the current artifact.
+pub record Bound : Type 0 where
+  pub scope : Scope
+  pub seal : Seal
+
+abbrev pub matches : Bound → Bound → Bool
+matches x y = same scope-encoding x.scope y.scope && same seal-encoding x.seal y.seal
+
+pub matches-exact : (x y : Bound) → (matches x y ≡ true) ↔ (x ≡ y)
+matches-exact x y =
+    let law = join (same-exact scope-encoding x.scope y.scope) (same-exact seal-encoding x.seal y.seal) in
+    (λ h. let e = law.0 h in λ i. record { scope = e.0 i; seal = e.1 i },
+     λ h. law.1 (ap (λ w. w.scope) h, ap (λ w. w.seal) h))
+
+pub record Published (b : Bound) : Type 0 where
+  pub inputs : Present (scope-encoding.columns b.scope)
+  pub outputs : Present (seal-encoding.columns b.seal)
+  pub verified : b.seal.verdict-bytes ≡ b.seal.published-bytes
+  pub identical : b.seal.published-bytes ≡ b.seal.elf
+
+abbrev pub published : (b : Bound) → Bool
+published b =
+    complete (scope-encoding.columns b.scope) &&
+    (complete (seal-encoding.columns b.seal) &&
+    (eqb b.seal.verdict-bytes.value b.seal.published-bytes.value &&
+    (eqb b.seal.published-bytes.value b.seal.elf.value)))
+
+pub published-exact : (b : Bound)
+    → (published b ≡ true) ↔ Published b
+published-exact b =
+    let law = join (complete-exact (scope-encoding.columns b.scope))
+      (join (complete-exact (seal-encoding.columns b.seal))
+      (join (token-exact b.seal.verdict-bytes b.seal.published-bytes)
+      (token-exact b.seal.published-bytes b.seal.elf))) in
+    (λ h. let e = law.0 h in record {
+       inputs = e.0;
+       outputs = e.1.0;
+       verified = e.1.1.0;
+       identical = e.1.1.1;
+     }, λ h. law.1 (h.inputs, (h.outputs, (h.verified, h.identical))))
+
+pub record Evidence : Type 0 where
+  pub node : Node
+  pub bound : Bound
+  pub status : ℕ
+  pub full : ℕ
+  pub executed : ℕ
+  pub production : ℕ
+  pub log : Id log
+
+-- Status 1 denotes a complete proof. Status 2 is a checked structural
+-- dependency only. Open, absent, assumed and errored statuses have no
+-- successful branch for proof claims.
+abbrev pub Satisfied : Node → Evidence → Type 0
+Satisfied n e = (Claim n × (e.status ≡ 1)) ⊎ ((n.role ≡ 2) × (e.status ≡ 2))
+
+abbrev pub satisfied : Node → Evidence → Bool
+satisfied n e = (claim n && eqb e.status 1) || (eqb n.role 2 && eqb e.status 2)
+
+pub satisfied-exact : (n : Node) (e : Evidence) → (satisfied n e ≡ true) ↔ Satisfied n e
+satisfied-exact n e =
+    either (claim n && eqb e.status 1) (eqb n.role 2 && eqb e.status 2)
+        (join (claim-exact n) (eqb-eq-true_iff e.status 1))
+        (join (eqb-eq-true_iff n.role 2) (eqb-eq-true_iff e.status 2))
+
+pub record Current (b : Bound) (n : Node) (e : Evidence) : Type 0 where
+  pub item : n ≡ e.node
+  pub subject : b ≡ e.bound
+  pub kind : Satisfied n e
+  pub complete : e.full ≡ 1
+  pub action : e.executed ≡ 1
+  pub location : e.production ≡ 1
+  pub logged : 0 < e.log.value
+
+abbrev pub current : (b : Bound) (n : Node) (e : Evidence) → Bool
+current b n e =
+    same node-encoding n e.node &&
+    (matches b e.bound &&
+    (satisfied n e &&
+    (eqb e.full 1 &&
+    (eqb e.executed 1 &&
+    (eqb e.production 1 &&
+    (present e.log.value))))))
+
+pub current-exact : (b : Bound) (n : Node) (e : Evidence)
+    → (current b n e ≡ true) ↔ Current b n e
+current-exact b n e =
+    let law = join (same-exact node-encoding n e.node)
+      (join (matches-exact b e.bound)
+      (join (satisfied-exact n e)
+      (join (eqb-eq-true_iff e.full 1)
+      (join (eqb-eq-true_iff e.executed 1)
+      (join (eqb-eq-true_iff e.production 1)
+      (ltb-eq-true_iff 0 e.log.value)))))) in
+    (λ h. let e = law.0 h in record {
+       item = e.0;
+       subject = e.1.0;
+       kind = e.1.1.0;
+       complete = e.1.1.1.0;
+       action = e.1.1.1.1.0;
+       location = e.1.1.1.1.1.0;
+       logged = e.1.1.1.1.1.1;
+     }, λ h. law.1 (h.item, (h.subject, (h.kind, (h.complete, (h.action, (h.location, h.logged)))))))
+
+pub record Build : Type 0 where
+  pub before : Scope
+  pub after : Scope
+  pub verdict : Bound
+  pub published : Bound
+  pub transport : ℕ
+  pub obligations : List Evidence
+
+pub record Built (w : World) (b : Bound) (build : Build) : Type 0 where
+  pub identity : Published b
+  pub transport : w.trust.transport ≡ build.transport
+  pub before : b.scope ≡ build.before
+  pub after : b.scope ≡ build.after
+  pub verdict : b ≡ build.verdict
+  pub published : b ≡ build.published
+  pub records : Paired (Current b) w.protected build.obligations
+
+abbrev pub built : (w : World) (b : Bound) (build : Build) → Bool
+built w b build =
+    published b &&
+    (eqb w.trust.transport build.transport &&
+    (same scope-encoding b.scope build.before &&
+    (same scope-encoding b.scope build.after &&
+    (matches b build.verdict &&
+    (matches b build.published &&
+    (scan (current b) w.protected build.obligations))))))
+
+pub built-exact : (w : World) (b : Bound) (build : Build)
+    → (built w b build ≡ true) ↔ Built w b build
+built-exact w b build =
+    let law = join (published-exact b)
+      (join (eqb-eq-true_iff w.trust.transport build.transport)
+      (join (same-exact scope-encoding b.scope build.before)
+      (join (same-exact scope-encoding b.scope build.after)
+      (join (matches-exact b build.verdict)
+      (join (matches-exact b build.published)
+      (scan-exact (current b) (Current b) (current-exact b) w.protected build.obligations)))))) in
+    (λ h. let e = law.0 h in record {
+       identity = e.0;
+       transport = e.1.0;
+       before = e.1.1.0;
+       after = e.1.1.1.0;
+       verdict = e.1.1.1.1.0;
+       published = e.1.1.1.1.1.0;
+       records = e.1.1.1.1.1.1;
+     }, λ h. law.1 (h.identity, (h.transport, (h.before, (h.after, (h.verdict, (h.published, h.records)))))))
+
+
+pub record Proven (b : Bound) (n : Node) (e : Evidence) : Type 0 where
+  pub current : Current b n e
+  pub proved : e.status ≡ 1
+
+pub claim-not-structural : (n : Node) → Claim n → n.role ≢ 2
+claim-not-structural n (inl one) two = (eqb-eq-false_iff 1 2).0 refl (sym one ∙ two)
+claim-not-structural n (inr three) two = (eqb-eq-false_iff 3 2).0 refl (sym three ∙ two)
+
+pub proved-claim : (b : Bound) (n : Node) (e : Evidence)
+    → Claim n → Current b n e → Proven b n e
+proved-claim b n e required row = record {
+  current = row;
+  proved = elim row.kind
+    [ inl done ↦ done.1 | inr structural ↦ absurd (claim-not-structural n required structural.0) ];
+}
+
+pub record ProofCoverage (w : World) (b : Bound) (build : Build) : Type 0 where
+  pub binding : Built w b build
+  pub count : length w.protected ≡ length build.obligations
+  pub every : (i : ℕ) (n : Node) → G.At i n w.protected → Claim n
+      → (e : Evidence) × G.At i e build.obligations × Proven b n e
+  pub no-extras : (i : ℕ) (e : Evidence) → G.At i e build.obligations
+      → (n : Node) × G.At i n w.protected × Current b n e
+
+pub AIV03 : (w : World) (b : Bound) (build : Build)
+    → Built w b build → ProofCoverage w b build
+AIV03 w b build law = record {
+  binding = law;
+  count = paired-length (Current b) w.protected build.obligations law.records;
+  every = λ i n at required.
+     let row = at-index (Current b) w.protected build.obligations law.records i n at in
+     (row.0, row.1, proved-claim b n row.0 required row.2);
+  no-extras = at-observed (Current b) w.protected build.obligations law.records;
+}
+
+
+-- Independently required suites. The project vector is nonempty for
+-- a standalone application. Scheme 2 is the additional B15 policy for
+-- the original PoC. Neither proof-only nor display makes a test claim.
+pub data Level : Type 0 where
+  profile-level native-level public-level : Level
+
+abbrev pub pr-checks : List ℕ
+pr-checks = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]
+
+-- Keys 13 and 14 cover the trial and the second checkout respectively.
+-- Key 114 is the separate replay of the extension in the second checkout.
+abbrev pub release-checks : List ℕ
+release-checks = pr-checks ++ [ 13, 14, 114, 101, 102, 103, 104, 105, 106 ]
+
+abbrev pub public-checks : List ℕ
+public-checks = release-checks ++ [ 107, 108, 109, 201, 202, 203, 204, 205, 206,
+    301, 302, 303, 304, 305, 306, 401, 402, 403, 404, 405 ]
+
+abbrev pub required : World → Level → List ℕ
+required w profile-level = cond (eqb w.trust.scheme 2) (pr-checks ++ w.extra) w.extra
+required w native-level = release-checks ++ w.extra
+required w public-level = public-checks ++ w.extra
+
+pub record Links : Type 0 where
+  pub probe : Bound
+  pub extension : Bound
+  pub reproduction : Bound
+  pub replay : Bound
+  pub transcript : Id log
+  pub traces : List (Id log)
+
+abbrev pub log-encoding : Encoding (Id log)
+log-encoding = record {
+  columns = λ x. [ x.value ];
+  recover = λ xs. tok (cell xs 0);
+  restored = λ x. refl;
+}
+
+abbrev pub subject : Bound → Links → ℕ → Bound
+subject b links k =
+    cond (eqb k 8) links.probe
+        (cond (eqb k 13) links.extension
+            (cond (eqb k 14) links.reproduction (cond (eqb k 114) links.replay b)))
+
+abbrev pub differs : {kind : Sort} → Id kind → Id kind → Bool
+differs x y = cond (eqb x.value y.value) false true
+
+pub negated : (x : Bool) → (cond x false true ≡ true) ↔ (x ≡ false)
+negated false = (λ _. refl, λ _. refl)
+negated true = (λ h. absurd (false≢true h), λ h. absurd (true≢false h))
+
+pub differs-exact : {kind : Sort} (x y : Id kind) → (differs x y ≡ true) ↔ (x ≢ y)
+differs-exact x y =
+    let law = negated (eqb x.value y.value) in
+    let ne = eqb-eq-false_iff x.value y.value in
+    (λ h eq. ne.0 (law.0 h) (ap (λ t. t.value) eq),
+     λ h. law.1 (ne.1 (λ eq. h (ap tok eq))))
+
+-- T08 uses a checked, different executable for instrumentation. T10's
+-- subject is the positive baseline. A rejected mutant needs no ELF.
+abbrev pub Probe : Bound → Links → Type 0
+Probe b links = Published links.probe ×
+    ((b.scope.project ≡ links.probe.scope.project) × (b.seal.elf ≢ links.probe.seal.elf))
+
+abbrev pub probe-ok : Bound → Links → Bool
+probe-ok b links = published links.probe &&
+    (eqb b.scope.project.value links.probe.scope.project.value && differs b.seal.elf links.probe.seal.elf)
+
+pub probe-exact : (b : Bound) (links : Links) → (probe-ok b links ≡ true) ↔ Probe b links
+probe-exact b links = join (published-exact links.probe)
+    (join (token-exact b.scope.project links.probe.scope.project) (differs-exact b.seal.elf links.probe.seal.elf))
+
+abbrev pub Separate : Bound → Bound → Type 0
+Separate b child = Published child ×
+    ((b.scope.project ≡ child.scope.project) × (b.scope.run ≢ child.scope.run))
+
+abbrev pub separate : Bound → Bound → Bool
+separate b child = published child &&
+    (eqb b.scope.project.value child.scope.project.value && differs b.scope.run child.scope.run)
+
+pub separate-exact : (b child : Bound) → (separate b child ≡ true) ↔ Separate b child
+separate-exact b child = join (published-exact child)
+    (join (token-exact b.scope.project child.scope.project) (differs-exact b.scope.run child.scope.run))
+
+pub record ReleaseInputs (w : World) (b : Bound) (links : Links) : Type 0 where
+  pub scheme : w.trust.scheme ≡ 2
+  pub native : w.trust.transport ≡ 1
+  pub base : w.trust.overlay ≡ 1
+  pub instrumented : Probe b links
+  pub extension : Separate b links.extension
+  pub reproduction : Separate b links.reproduction
+  pub replay : Separate b links.replay
+
+abbrev pub release-inputs : (w : World) (b : Bound) (links : Links) → Bool
+release-inputs w b links =
+    eqb w.trust.scheme 2 &&
+    (eqb w.trust.transport 1 &&
+    (eqb w.trust.overlay 1 &&
+    (probe-ok b links &&
+    (separate b links.extension &&
+    (separate b links.reproduction &&
+    (separate b links.replay))))))
+
+pub release-inputs-exact : (w : World) (b : Bound) (links : Links)
+    → (release-inputs w b links ≡ true) ↔ ReleaseInputs w b links
+release-inputs-exact w b links =
+    let law = join (eqb-eq-true_iff w.trust.scheme 2)
+      (join (eqb-eq-true_iff w.trust.transport 1)
+      (join (eqb-eq-true_iff w.trust.overlay 1)
+      (join (probe-exact b links)
+      (join (separate-exact b links.extension)
+      (join (separate-exact b links.reproduction)
+      (separate-exact b links.replay)))))) in
+    (λ h. let e = law.0 h in record {
+       scheme = e.0;
+       native = e.1.0;
+       base = e.1.1.0;
+       instrumented = e.1.1.1.0;
+       extension = e.1.1.1.1.0;
+       reproduction = e.1.1.1.1.1.0;
+       replay = e.1.1.1.1.1.1;
+     }, λ h. law.1 (h.scheme, (h.native, (h.base, (h.instrumented, (h.extension, (h.reproduction, h.replay)))))))
+
+pub record DistinctTrials (b : Bound) (links : Links) : Type 0 where
+  pub original : links.extension.scope.run ≢ links.reproduction.scope.run
+  pub trial : links.extension.scope.run ≢ links.replay.scope.run
+  pub second : links.reproduction.scope.run ≢ links.replay.scope.run
+  pub base : b.scope.profile ≡ links.reproduction.scope.profile
+  pub extended : links.extension.scope.profile ≡ links.replay.scope.profile
+
+abbrev pub distinct-trials : (b : Bound) (links : Links) → Bool
+distinct-trials b links =
+    differs links.extension.scope.run links.reproduction.scope.run &&
+    (differs links.extension.scope.run links.replay.scope.run &&
+    (differs links.reproduction.scope.run links.replay.scope.run &&
+    (eqb b.scope.profile.value links.reproduction.scope.profile.value &&
+    (eqb links.extension.scope.profile.value links.replay.scope.profile.value))))
+
+pub distinct-trials-exact : (b : Bound) (links : Links)
+    → (distinct-trials b links ≡ true) ↔ DistinctTrials b links
+distinct-trials-exact b links =
+    let law = join (differs-exact links.extension.scope.run links.reproduction.scope.run)
+      (join (differs-exact links.extension.scope.run links.replay.scope.run)
+      (join (differs-exact links.reproduction.scope.run links.replay.scope.run)
+      (join (token-exact b.scope.profile links.reproduction.scope.profile)
+      (token-exact links.extension.scope.profile links.replay.scope.profile)))) in
+    (λ h. let e = law.0 h in record {
+       original = e.0;
+       trial = e.1.0;
+       second = e.1.1.0;
+       base = e.1.1.1.0;
+       extended = e.1.1.1.1;
+     }, λ h. law.1 (h.original, (h.trial, (h.second, (h.base, h.extended)))))
+
+
+abbrev pub StrictInputs : World → Bound → Links → Type 0
+StrictInputs w b links = ((w.trust.scheme ≡ 1) × (w.extra ≢ [])) ⊎ ((w.trust.scheme ≡ 2) × Probe b links)
+
+abbrev pub strict-inputs : World → Bound → Links → Bool
+strict-inputs w b links =
+    (eqb w.trust.scheme 1 && G.nonempty w.extra) || (eqb w.trust.scheme 2 && probe-ok b links)
+
+pub strict-inputs-exact : (w : World) (b : Bound) (links : Links)
+    → (strict-inputs w b links ≡ true) ↔ StrictInputs w b links
+strict-inputs-exact w b links = either
+    (eqb w.trust.scheme 1 && G.nonempty w.extra) (eqb w.trust.scheme 2 && probe-ok b links)
+    (join (eqb-eq-true_iff w.trust.scheme 1) (nonempty-exact w.extra))
+    (join (eqb-eq-true_iff w.trust.scheme 2) (probe-exact b links))
+
+abbrev pub Eligible : Level → World → Bound → Links → Type 0
+Eligible profile-level w b links = StrictInputs w b links
+Eligible _ w b links = ReleaseInputs w b links × DistinctTrials b links
+
+abbrev pub eligible : Level → World → Bound → Links → Bool
+eligible profile-level w b links = strict-inputs w b links
+eligible _ w b links = release-inputs w b links && distinct-trials b links
+
+pub eligible-exact : (level : Level) (w : World) (b : Bound) (links : Links)
+    → (eligible level w b links ≡ true) ↔ Eligible level w b links
+eligible-exact profile-level w b links = strict-inputs-exact w b links
+eligible-exact native-level w b links = join (release-inputs-exact w b links) (distinct-trials-exact b links)
+eligible-exact public-level w b links = join (release-inputs-exact w b links) (distinct-trials-exact b links)
+
+-- Each check has an authenticated evidence reference and a subject
+-- identity. The live production test is also required independently.
+pub record Check : Type 0 where
+  pub key : ℕ
+  pub parent : Bound
+  pub subject : Bound
+  pub payload : Id executable
+  pub status : ℕ
+  pub full : ℕ
+  pub executed : ℕ
+  pub log : Id log
+
+pub record Passed (b : Bound) (links : Links) (k : ℕ) (r : Check) : Type 0 where
+  pub key : k ≡ r.key
+  pub parent : b ≡ r.parent
+  pub job : subject b links k ≡ r.subject
+  pub bytes : (subject b links k).seal.elf ≡ r.payload
+  pub pass : r.status ≡ 1
+  pub full : r.full ≡ 1
+  pub action : r.executed ≡ 1
+  pub logged : 0 < r.log.value
+
+abbrev pub passed : (b : Bound) (links : Links) (k : ℕ) (r : Check) → Bool
+passed b links k r =
+    eqb k r.key &&
+    (matches b r.parent &&
+    (matches (subject b links k) r.subject &&
+    (eqb (subject b links k).seal.elf.value r.payload.value &&
+    (eqb r.status 1 &&
+    (eqb r.full 1 &&
+    (eqb r.executed 1 &&
+    (present r.log.value)))))))
+
+pub passed-exact : (b : Bound) (links : Links) (k : ℕ) (r : Check)
+    → (passed b links k r ≡ true) ↔ Passed b links k r
+passed-exact b links k r =
+    let law = join (eqb-eq-true_iff k r.key)
+      (join (matches-exact b r.parent)
+      (join (matches-exact (subject b links k) r.subject)
+      (join (token-exact (subject b links k).seal.elf r.payload)
+      (join (eqb-eq-true_iff r.status 1)
+      (join (eqb-eq-true_iff r.full 1)
+      (join (eqb-eq-true_iff r.executed 1)
+      (ltb-eq-true_iff 0 r.log.value))))))) in
+    (λ h. let e = law.0 h in record {
+       key = e.0;
+       parent = e.1.0;
+       job = e.1.1.0;
+       bytes = e.1.1.1.0;
+       pass = e.1.1.1.1.0;
+       full = e.1.1.1.1.1.0;
+       action = e.1.1.1.1.1.1.0;
+       logged = e.1.1.1.1.1.1.1;
+     }, λ h. law.1 (h.key, (h.parent, (h.job, (h.bytes, (h.pass, (h.full, (h.action, h.logged))))))))
+
+
+pub record Assessment : Type 0 where
+  pub live : Bound
+  pub tested : Id executable
+  pub transcript : Id log
+  pub final : Scope
+  pub checks : List Check
+
+pub record Checked (w : World) (level : Level) (b : Bound) (links : Links) (report : Assessment) : Type 0 where
+  pub prerequisites : Eligible level w b links
+  pub live : b ≡ report.live
+  pub bytes : b.seal.elf ≡ report.tested
+  pub logged : 0 < report.transcript.value
+  pub production : links.transcript ≡ report.transcript
+  pub final : b.scope ≡ report.final
+  pub records : Paired (Passed b links) (required w level) report.checks
+  pub traces : links.traces ≡ map (λ row. row.log) report.checks
+
+abbrev pub checked : (w : World) (level : Level) (b : Bound) (links : Links) (report : Assessment) → Bool
+checked w level b links report =
+    eligible level w b links &&
+    (matches b report.live &&
+    (eqb b.seal.elf.value report.tested.value &&
+    (present report.transcript.value &&
+    (eqb links.transcript.value report.transcript.value &&
+    (same scope-encoding b.scope report.final &&
+    (scan (passed b links) (required w level) report.checks &&
+    (scan (same log-encoding) links.traces (map (λ row. row.log) report.checks))))))))
+
+pub checked-exact : (w : World) (level : Level) (b : Bound) (links : Links) (report : Assessment)
+    → (checked w level b links report ≡ true) ↔ Checked w level b links report
+checked-exact w level b links report =
+    let law = join (eligible-exact level w b links)
+      (join (matches-exact b report.live)
+      (join (token-exact b.seal.elf report.tested)
+      (join (ltb-eq-true_iff 0 report.transcript.value)
+      (join (token-exact links.transcript report.transcript)
+      (join (same-exact scope-encoding b.scope report.final)
+      (join (scan-exact (passed b links) (Passed b links) (passed-exact b links) (required w level) report.checks)
+      (same-list log-encoding links.traces (map (λ row. row.log) report.checks)))))))) in
+    (λ h. let e = law.0 h in record {
+       prerequisites = e.0;
+       live = e.1.0;
+       bytes = e.1.1.0;
+       logged = e.1.1.1.0;
+       production = e.1.1.1.1.0;
+       final = e.1.1.1.1.1.0;
+       records = e.1.1.1.1.1.1.0;
+       traces = e.1.1.1.1.1.1.1;
+     }, λ h. law.1 (h.prerequisites, (h.live, (h.bytes, (h.logged, (h.production, (h.final, (h.records, h.traces))))))))
+
+
+pub record Continuity (w : World) (level : Level) (b : Bound) (links : Links)
+    (build : Build) (report : Assessment) : Type 0 where
+  pub proofs : ProofCoverage w b build
+  pub tests : Checked w level b links report
+  pub publish : build.verdict ≡ build.published
+  pub exercised : build.published ≡ report.live
+  pub final : build.before ≡ report.final
+  pub payload : build.verdict.seal.verdict-bytes ≡ report.tested
+  pub count : length (required w level) ≡ length report.checks
+  pub every : (i k : ℕ) → G.At i k (required w level)
+      → (r : Check) × G.At i r report.checks × Passed b links k r
+  pub no-extras : (i : ℕ) (r : Check) → G.At i r report.checks
+      → (k : ℕ) × G.At i k (required w level) × Passed b links k r
+
+pub AIV05 : (w : World) (level : Level) (b : Bound) (links : Links)
+    (build : Build) (report : Assessment)
+    → ProofCoverage w b build → Checked w level b links report
+    → Continuity w level b links build report
+AIV05 w level b links build report proofs tests =
+    let law = proofs.binding in
+    record {
+      proofs = proofs;
+      tests = tests;
+      publish = sym law.verdict ∙ law.published;
+      exercised = sym law.published ∙ tests.live;
+      final = sym law.before ∙ tests.final;
+      payload = ap (λ x. x.seal.verdict-bytes) (sym law.verdict) ∙
+          law.identity.verified ∙ law.identity.identical ∙ tests.bytes;
+      count = paired-length (Passed b links) (required w level) report.checks tests.records;
+      every = at-index (Passed b links) (required w level) report.checks tests.records;
+      no-extras = at-observed (Passed b links) (required w level) report.checks tests.records;
+    }
+
+
+-- AIV01 and AIV04. The independent denotation gives meaning to an
+-- obligation at its precise program. Extension rows additionally name
+-- an old and a combined application. Their verified local facts do not
+-- contain the historical preservation conclusion.
+pub record Growth : Type 1 where
+  pub original : G.Application
+  pub combined : G.Application
+  pub embedding : G.Embedding original combined
+  pub old : List original.Key
+  pub prior : G.Revision original old
+  pub front : List combined.Key
+  pub back : List combined.Key
+  pub fresh : combined.Key
+  pub base : G.Revision combined (front ++ back)
+  pub validate : G.Validator combined
+  pub handlers : G.Handlers combined
+  pub plan : List (G.Binding combined.Key)
+
+pub record LocalFacts (x : Growth) : Type 0 where
+  pub comparison : G.Agreement x.embedding x.prior x.base
+  pub insert : G.Admissible x.combined.catalogue (x.front ++ x.back) x.fresh
+  pub old-operations : G.Same x.combined (x.front ++ x.back)
+      x.base.validate x.base.handlers x.validate x.handlers
+  pub validator : G.CorrectValidator x.base.spec.inputs x.validate x.fresh
+  pub contract : G.Local x.combined x.base.spec x.handlers x.fresh
+  pub generated : G.Aligned x.combined.catalogue (x.front ++ (x.fresh ∷ x.back)) x.plan
+
+abbrev pub Preserves : Growth → Type 0
+Preserves x =
+    G.Historical x.embedding x.prior x.front x.back x.fresh x.base x.validate x.handlers x.plan
+
+pub preserve : (x : Growth) → LocalFacts x → Preserves x
+preserve x facts =
+    G.historical x.embedding x.prior x.front x.back x.fresh x.base facts.comparison facts.insert
+        x.validate x.handlers facts.old-operations facts.validator facts.contract x.plan facts.generated
+
+pub record Interpretation : Type 1 where
+  pub defined : Bound → Node → Type 0
+  pub contract : Bound → Node → Type 0
+  pub extension : (b : Bound) (n : Node) → n.role ≡ 3 → Growth
+  pub derivation : Id log → Bound → Node → Type 0
+
+pub record Meaning (i : Interpretation) (b : Bound) (n : Node) : Type 0 where
+  pub sourced : i.defined b n
+  pub holds : i.contract b n
+  pub local : (role : n.role ≡ 3) → LocalFacts (i.extension b n role)
+
+-- These two trust premises are per authenticated verdict record. They
+-- are independent of the required graph, decision and proposed effects.
+abbrev pub Authentic : Interpretation → Build → Type 0
+Authentic i build = (e : Evidence) → G.Member e build.obligations
+    → e.status ≡ 1 → e.full ≡ 1 → e.executed ≡ 1 → e.production ≡ 1 → 0 < e.log.value
+    → i.derivation e.log e.bound e.node
+
+abbrev pub Sound : Interpretation → Type 0
+Sound i = (recorded : Id log) (b : Bound) (n : Node)
+    → i.derivation recorded b n → Meaning i b n
+
+abbrev pub Contracts : Interpretation → World → Bound → Type 0
+Contracts i w b = (n : Node) → G.Member n w.protected → Claim n → Meaning i b n
+
+pub AIV01 : (w : World) (b : Bound) (build : Build)
+    → ProofCoverage w b build
+    → (i : Interpretation) → Authentic i build → Sound i → Contracts i w b
+AIV01 w b build coverage i authentic sound n pos required =
+    let entry = coverage.every pos.0 n pos.1 required in
+    let e = entry.0 in
+    let r = entry.2.current in
+    let proof = authentic e (pos.0, entry.1) entry.2.proved r.complete r.action r.location r.logged in
+    let meaning = sound e.log e.bound e.node proof in
+    subst⁻¹ (λ subject. Meaning i subject n) r.subject
+        (subst⁻¹ (Meaning i e.bound) r.item meaning)
+
+abbrev pub Extensions : Interpretation → World → Bound → Type 0
+Extensions i w b = (n : Node) → G.Member n w.protected → (role : n.role ≡ 3)
+    → Preserves (i.extension b n role)
+
+pub AIV04 : (i : Interpretation) (w : World) (b : Bound)
+    → Contracts i w b → Extensions i w b
+AIV04 i w b contracts n pos role =
+    preserve (i.extension b n role) ((contracts n pos (inr role)).local role)
+
+
+-- Separate variants ensure that authorizing a launch requires neither
+-- an existing build nor its own decision receipt. No partially collected
+-- report can be interpreted as a full assessment.
+pub data Docket : Type 0 where
+  preflight : Docket
+  artifact : Seal → Docket
+  suite : Seal → Links → Docket
+
+pub data Submission : Type 0 where
+  ready : Submission
+  compiled : Build → Submission
+  assessed : Build → Assessment → Submission
+
+abbrev pub bound : Scope → Seal → Bound
+bound scope seal = record { scope = scope; seal = seal }
+
+-- Positive conditions are independent of the executable decision.
+abbrev pub Further : World → Stage → Scope → Docket → Submission → Type 0
+Further w authorize scope preflight ready = Unit
+Further w ordinary scope preflight ready = Unit
+Further w proof-only scope (artifact seal) (compiled build) = Built w (bound scope seal) build
+Further w strict-profile scope (suite seal links) (assessed build report) =
+    Built w (bound scope seal) build × Checked w profile-level (bound scope seal) links report
+Further w native-release scope (suite seal links) (assessed build report) =
+    Built w (bound scope seal) build × Checked w native-level (bound scope seal) links report
+Further w public-release scope (suite seal links) (assessed build report) =
+    Built w (bound scope seal) build × Checked w public-level (bound scope seal) links report
+Further _ _ _ _ _ = ⊥
+
+abbrev pub Qualified : World → Grant → Proposal → Docket → Submission → Type 0
+Qualified w g p docket sub = Permission w g p × Further w g.stage g.live docket sub
+
+-- Zero denotes success. The independent stage is always echoed.
+-- Refusals 1, 2, 3 and 4 distinguish authority, shape, build and tests.
+abbrev pub test-failure : World → Level → Bound → Links → Build → Assessment → ℕ
+test-failure w level b links build report =
+    cond (built w b build) (cond (checked w level b links report) 0 4) 3
+
+abbrev pub failure : World → Stage → Scope → Docket → Submission → ℕ
+failure w authorize scope preflight ready = 0
+failure w ordinary scope preflight ready = 0
+failure w proof-only scope (artifact seal) (compiled build) = cond (built w (bound scope seal) build) 0 3
+failure w strict-profile scope (suite seal links) (assessed build report) =
+    test-failure w profile-level (bound scope seal) links build report
+failure w native-release scope (suite seal links) (assessed build report) =
+    test-failure w native-level (bound scope seal) links build report
+failure w public-release scope (suite seal links) (assessed build report) =
+    test-failure w public-level (bound scope seal) links build report
+failure _ _ _ _ _ = 2
+
+pub record Receipt : Type 0 where
+  pub nonce : Id challenge
+  pub request : Id request
+  pub stage : ℕ
+  pub reason : ℕ
+
+abbrev pub decide : World → Grant → Proposal → Docket → Submission → Receipt
+decide w g p docket sub = record {
+  nonce = g.nonce; request = g.request; stage = stage-code g.stage;
+  reason = cond (permitted w g p) (failure w g.stage g.live docket sub) 1;
+}
+
+pub record Accepts (r : Receipt) (g : Grant) (wanted : Stage) : Type 0 where
+  pub nonce : r.nonce ≡ g.nonce
+  pub request : r.request ≡ g.request
+  pub stage : r.stage ≡ stage-code wanted
+  pub success : r.reason ≡ 0
+
+pub permit-law : {P Q : Type 0} (x : Bool) (good bad : ℕ)
+    → bad ≢ 0 → ((x ≡ true) ↔ P) → ((good ≡ 0) ↔ Q)
+    → (cond x good bad ≡ 0) ↔ (P × Q)
+permit-law true y n ne px py = (λ h. (px.0 refl, py.0 h), λ h. py.1 h.1)
+permit-law false y n ne px py = (λ h. absurd (ne h), λ h. absurd (false≢true (px.1 h.0)))
+
+pub success-law : (zero ≡ 0) ↔ Unit {0}
+success-law = (λ _. tt, λ _. refl)
+
+pub refused-law : (suc (suc zero) ≡ 0) ↔ ⊥
+refused-law = ((eqb-eq-false_iff 2 0).0 refl, absurd)
+
+pub proof-law : (w : World) (b : Bound) (build : Build)
+    → (cond (built w b build) zero 3 ≡ 0) ↔ Built w b build
+proof-law w b build =
+    let law = permit-law (built w b build) 0 3 ((eqb-eq-false_iff 3 0).0 refl)
+        (built-exact w b build) success-law in
+    (λ h. (law.0 h).0, λ h. law.1 (h, tt))
+
+pub test-law : (w : World) (level : Level) (b : Bound) (links : Links)
+    (build : Build) (report : Assessment)
+    → (test-failure w level b links build report ≡ 0)
+    ↔ (Built w b build × Checked w level b links report)
+test-law w level b links build report =
+    let tail = permit-law (checked w level b links report) 0 4 ((eqb-eq-false_iff 4 0).0 refl)
+        (checked-exact w level b links report) success-law in
+    permit-law (built w b build) (cond (checked w level b links report) 0 4) 3
+        ((eqb-eq-false_iff 3 0).0 refl) (built-exact w b build)
+        (λ h. (tail.0 h).0, λ h. tail.1 (h, tt))
+
+
+pub failure-law : (w : World) (stage : Stage) (scope : Scope) (docket : Docket) (sub : Submission)
+    → (failure w stage scope docket sub ≡ 0) ↔ Further w stage scope docket sub
+failure-law w authorize scope preflight ready = success-law
+failure-law w ordinary scope preflight ready = success-law
+failure-law w proof-only scope (artifact seal) (compiled build) = proof-law w (bound scope seal) build
+failure-law w strict-profile scope (suite seal links) (assessed build report) =
+    test-law w profile-level (bound scope seal) links build report
+failure-law w native-release scope (suite seal links) (assessed build report) =
+    test-law w native-level (bound scope seal) links build report
+failure-law w public-release scope (suite seal links) (assessed build report) =
+    test-law w public-level (bound scope seal) links build report
+failure-law _ _ _ _ _ = refused-law
+
+-- No unsupported code decodes into a stage.
+abbrev pub stage-of : ℕ → Option Stage
+stage-of code =
+    cond (eqb code 1) (some authorize) (cond (eqb code 2) (some ordinary)
+        (cond (eqb code 3) (some proof-only) (cond (eqb code 4) (some strict-profile)
+            (cond (eqb code 5) (some native-release) (cond (eqb code 6) (some public-release) none)))))
+
+pub stage-recovered : (stage : Stage) → stage-of (stage-code stage) ≡ some stage
+stage-recovered authorize = refl
+stage-recovered ordinary = refl
+stage-recovered proof-only = refl
+stage-recovered strict-profile = refl
+stage-recovered native-release = refl
+stage-recovered public-release = refl
+
+pub stage-unique : (a b : Stage) → stage-code a ≡ stage-code b → a ≡ b
+stage-unique a b eq = some-injective a b (sym (stage-recovered a) ∙ ap stage-of eq ∙ stage-recovered b)
+
+pub decision-exact : (w : World) (g : Grant) (p : Proposal) (docket : Docket)
+    (sub : Submission) (wanted : Stage)
+    → Accepts (decide w g p docket sub) g wanted
+    ↔ ((g.stage ≡ wanted) × Qualified w g p docket sub)
+decision-exact w g p docket sub wanted =
+    let law = permit-law (permitted w g p) (failure w g.stage g.live docket sub) 1
+        ((eqb-eq-false_iff 1 0).0 refl) (permitted-exact w g p) (failure-law w g.stage g.live docket sub) in
+    (λ h. (stage-unique g.stage wanted h.stage, law.0 h.success),
+     λ h. record { nonce = refl; request = refl; stage = ap stage-code h.0; success = law.1 h.1 })
+
+
+-- A usable overlay must carry a real insertion theorem. Inactive
+-- baselines may still retain proofs of previous extensions.
+pub active-growth : (w : World) → SoundWorld w → w.trust.overlay ≡ 2 → Active w
+active-growth w world active = elim world.growth
+    [ inl base ↦ absurd ((eqb-eq-false_iff 1 2).0 refl (sym base.0 ∙ active))
+    | inr configured ↦ configured.1 ]
+
+abbrev pub Inserted : Interpretation → World → Bound → Insertion → Type 0
+Inserted i w b x = (n : Node) × G.At x.index n w.protected ×
+    (concrete : Specific x n) × Preserves (i.extension b n concrete.0)
+
+pub record Semantics (i : Interpretation) (w : World) (b : Bound) : Type 1 where
+  pub contracts : Contracts i w b
+  pub closure : (graph : Roots w) (d : ℕ) (n : Node)
+      → Reach graph d n → Claim n → Meaning i b n
+  pub extensions : Extensions i w b
+  pub active : w.trust.overlay ≡ 2
+      → (w.insertions ≢ []) × ((x : Insertion) → G.Member x w.insertions → Inserted i w b x)
+
+pub record Verified (w : World) (b : Bound) (build : Build) : Type 1 where
+  pub coverage : ProofCoverage w b build
+  pub witness : (n : Node) × G.Member n w.protected × (e : Evidence) ×
+      G.Member e build.obligations × Proven b n e
+  pub meaning : (i : Interpretation) → Authentic i build → Sound i → Semantics i w b
+
+pub verify : (w : World) (b : Bound) (build : Build)
+    → SoundWorld w → Built w b build → Verified w b build
+verify w b build world law =
+    let coverage = AIV03 w b build law in
+    let first = world.required in
+    let row = coverage.every first.1.0 first.0 first.1.1 first.2 in
+    record {
+      coverage = coverage;
+      witness = (first.0, first.1, row.0, (first.1.0, row.1), row.2);
+      meaning = λ i authentic sound.
+        let contracts = AIV01 w b build coverage i authentic sound in
+        let extensions = AIV04 i w b contracts in
+        record {
+          contracts = contracts;
+          closure = λ graph depth n reach. contracts n (in-baseline graph depth n reach);
+          extensions = extensions;
+          active = λ active.
+            let registered = active-growth w world active in
+            (registered.0, λ x pos.
+              let entry = G.extract (Located w) w.insertions registered.1.1 x pos in
+              (entry.0, entry.1, entry.2, extensions entry.0 (x.index, entry.1) entry.2.0));
+        };
+    }
+
+pub record Tested (w : World) (level : Level) (b : Bound) (links : Links)
+    (build : Build) (report : Assessment) : Type 1 where
+  pub verified : Verified w b build
+  pub continuity : Continuity w level b links build report
+
+pub attest : (w : World) (level : Level) (b : Bound) (links : Links)
+    (build : Build) (report : Assessment) → SoundWorld w
+    → Built w b build × Checked w level b links report → Tested w level b links build report
+attest w level b links build report world law =
+    let proofs = verify w b build world law.0 in
+    record {
+      verified = proofs;
+      continuity = AIV05 w level b links build report proofs.coverage law.1;
+    }
+
+pub record Excluded : Type 1 where
+  pub impossible : ⊥
+
+abbrev pub Consequence : World → Stage → Scope → Docket → Submission → Type 1
+Consequence w authorize scope preflight ready = Unit
+Consequence w ordinary scope preflight ready = Unit
+Consequence w proof-only scope (artifact seal) (compiled build) = Verified w (bound scope seal) build
+Consequence w strict-profile scope (suite seal links) (assessed build report) =
+    Tested w profile-level (bound scope seal) links build report
+Consequence w native-release scope (suite seal links) (assessed build report) =
+    Tested w native-level (bound scope seal) links build report
+Consequence w public-release scope (suite seal links) (assessed build report) =
+    Tested w public-level (bound scope seal) links build report
+Consequence _ _ _ _ _ = Excluded
+
+pub derive : (w : World) (stage : Stage) (scope : Scope) (docket : Docket) (sub : Submission)
+    → SoundWorld w → Further w stage scope docket sub → Consequence w stage scope docket sub
+derive w authorize scope preflight ready world law = tt
+derive w ordinary scope preflight ready world law = tt
+derive w proof-only scope (artifact seal) (compiled build) world law =
+    verify w (bound scope seal) build world law
+derive w strict-profile scope (suite seal links) (assessed build report) world law =
+    attest w profile-level (bound scope seal) links build report world law
+derive w native-release scope (suite seal links) (assessed build report) world law =
+    attest w native-level (bound scope seal) links build report world law
+derive w public-release scope (suite seal links) (assessed build report) world law =
+    attest w public-level (bound scope seal) links build report world law
+derive _ _ _ _ _ world bad = record { impossible = bad }
+
+
+-- The program postcondition. Proving only the executable equality
+-- leaves the remaining fields open. The result is supplied by the
+-- protected function's return, never by its caller.
+pub record Certificate (w : World) (g : Grant) (p : Proposal)
+    (docket : Docket) (sub : Submission) (out : Receipt) : Type 1 where
+  pub value : out ≡ decide w g p docket sub
+  pub exact : (wanted : Stage)
+      → Accepts out g wanted ↔ ((g.stage ≡ wanted) × Qualified w g p docket sub)
+  pub admission : (wanted : Stage) → Accepts out g wanted
+      → Retained w g p × Consequence w wanted g.live docket sub
+  pub histories : (xs : List Attempt) → SafeTrace w w xs × (sequence w xs ≡ w)
+
+pub certify : (w : World) (g : Grant) (p : Proposal) (docket : Docket)
+    (sub : Submission) (out : Receipt) → out ≡ decide w g p docket sub
+    → Certificate w g p docket sub out
+certify w g p docket sub out eq =
+    let law = decision-exact w g p docket sub in
+    let permission = permitted-exact w g p in
+    subst⁻¹ (Certificate w g p docket sub) eq record {
+      value = refl;
+      exact = law;
+      admission = λ wanted accepted.
+        let h = (law wanted).0 accepted in
+        let retain = AIV02 w g p (permission.1 h.1.0) in
+        let world = retain.allowed.scope.authority.canonical in
+        let rest = subst (λ stage. Further w stage g.live docket sub) h.0 h.1.1 in
+        (retain, derive w wanted g.live docket sub world rest);
+      histories = AIV06 w;
+    }
+
+-- Consequences of explicit release selection for any receipt satisfying
+-- the protected postcondition, regardless of how its verifier derived it.
+mod _ {w : World} {g : Grant} {p : Proposal} {seal : Seal} {links : Links}
+    {build : Build} {report : Assessment} {out : Receipt}
+    (certificate : Certificate w g p (suite seal links) (assessed build report) out) where
+  pub released : Accepts out g native-release
+      → Retained w g p × Tested w native-level (bound g.live seal) links build report
+  released = certificate.admission native-release
+
+  pub public : Accepts out g public-release
+      → Retained w g p × Tested w public-level (bound g.live seal) links build report
+  public = certificate.admission public-release
+
+pub untested : (w : World) (g : Grant) (p : Proposal) (seal : Seal)
+    (build : Build) (out : Receipt)
+    → Certificate w g p (artifact seal) (compiled build) out
+    → (Accepts out g strict-profile → ⊥) × (Accepts out g native-release → ⊥)
+       × (Accepts out g public-release → ⊥)
+untested w g p seal build out h =
+    (λ bad. (h.admission strict-profile bad).1.impossible,
+     λ bad. (h.admission native-release bad).1.impossible,
+     λ bad. (h.admission public-release bad).1.impossible)
+
+
+-- Closed non-vacuity clients for the mathematical rules. These values
+-- exercise the decision in the kernel. They are never authority, test
+-- results or proof receipts for a real project.
+abbrev example-node : ℕ → ℕ → Node
+example-node k role = record {
+  key = tok k; role = role; operation = tok k; formula = tok k; target = tok k;
+  arguments = tok k; edges = tok k; source = tok k; effects = tok k;
+}
+
+abbrev first-claim : Node
+first-claim = example-node 1 1
+
+abbrev support : Node
+support = example-node 2 2
+
+abbrev growth-row : Node
+growth-row = example-node 3 3
+
+abbrev insertion : Insertion
+insertion = record { index = 2; key = tok 3; operation = tok 3 }
+
+abbrev example-trust : ℕ → ℕ → Trust
+example-trust scheme overlay = record {
+  project = tok 7; profile = tok scheme; policy = tok 8; specification = tok 9;
+  permissions = tok 10; roots = tok 11; checker = tok 12;
+  scheme = scheme; transport = 1; overlay = overlay;
+}
+
+abbrev growing : World
+growing = record {
+  trust = example-trust 1 2; protected = [ first-claim, support, growth-row ];
+  classes = [ 0, 1, 2, 3, 4, 5, 6 ]; extra = [ 1001, 1002 ]; insertions = [ insertion ];
+}
+
+abbrev frozen : World
+frozen = record {
+  trust = example-trust 2 1; protected = [ first-claim, support, growth-row ];
+  classes = [ 0, 1, 2, 3, 4, 5, 6 ]; extra = [ 1001 ]; insertions = [];
+}
+
+abbrev example-scope : ℕ → ℕ → Scope
+example-scope subject-id attempt = record {
+  project = tok 7; profile = tok subject-id; inputs = tok attempt; revision = tok attempt; run = tok attempt;
+}
+
+abbrev example-seal : ℕ → Seal
+example-seal key = record {
+  verdict = tok key; publication = tok key; verdict-bytes = tok key;
+  published-bytes = tok key; elf = tok key;
+}
+
+abbrev growing-bound : Bound
+growing-bound = bound (example-scope 1 20) (example-seal 30)
+
+abbrev frozen-bound : Bound
+frozen-bound = bound (example-scope 2 21) (example-seal 31)
+
+abbrev counted : Bound
+counted = bound (example-scope 2 22) (example-seal 32)
+
+abbrev extended : Bound
+extended = bound (example-scope 3 23) (example-seal 33)
+
+abbrev repeated-scope : Bound → ℕ → Scope
+repeated-scope earlier attempt = record {
+  project = earlier.scope.project; profile = earlier.scope.profile;
+  inputs = earlier.scope.inputs; revision = earlier.scope.revision; run = tok attempt;
+}
+
+abbrev repeated : Bound
+repeated = bound (repeated-scope frozen-bound 24) (example-seal 34)
+
+abbrev replayed : Bound
+replayed = bound (repeated-scope extended 25) (example-seal 35)
+
+abbrev example-right : ℕ → Effect
+example-right mode = record { target = tok mode; access = mode }
+
+abbrev example-grant : World → Scope → Stage → Grant
+example-grant w scope stage = record {
+  authority = w.trust; stage = stage; live = scope; reviewed = scope;
+  request = tok 51; nonce = tok 52; active = 1; isolated = 1;
+  rights = map example-right (elim stage
+      [ ordinary ↦ [ 1 ] | authorize ↦ [ 2, 1, 3, 4, 5, 6 ] | _ ↦ [ 2, 1 ] ]);
+}
+
+abbrev example-proposal : World → Scope → ℕ → List ℕ → Proposal
+example-proposal w scope tag modes = record {
+  stage = tag; scope = scope; request = tok 51; effects = map example-right modes; measured = w;
+}
+
+abbrev example-proof : Bound → Node → ℕ → ℕ → Evidence
+example-proof b n status receipt = record {
+  node = n; bound = b; status = status; full = 1; executed = 1; production = 1; log = tok receipt;
+}
+
+abbrev example-build : Bound → Build
+example-build b = record {
+  before = b.scope; after = b.scope; verdict = b; published = b; transport = 1;
+  obligations = [ example-proof b first-claim 1 41, example-proof b support 2 42, example-proof b growth-row 1 43 ];
+}
+
+abbrev example-links : List ℕ → Links
+example-links keys = record {
+  probe = counted; extension = extended; reproduction = repeated; replay = replayed;
+  transcript = tok 53; traces = map tok keys;
+}
+
+abbrev example-event : Bound → Bound → ℕ → Check
+example-event parent child key = record {
+  key = key; parent = parent; subject = child; payload = child.seal.elf;
+  status = 1; full = 1; executed = 1; log = tok key;
+}
+
+abbrev example-report : Bound → List Check → Assessment
+example-report b checks = record {
+  live = b; tested = b.seal.elf; transcript = tok 53; final = b.scope; checks = checks;
+}
+
+abbrev example-positive : (w : World) (b : Bound) (stage : Stage) (tag : ℕ)
+    (modes : List ℕ) (docket : Docket) (sub : Submission) → Type 0
+example-positive w b stage tag modes docket sub =
+    let grant = example-grant w b.scope stage in
+    let edit = example-proposal w b.scope tag modes in
+    Accepts (decide w grant edit docket sub) grant stage
+
+pub read-example : example-positive growing growing-bound ordinary 2 [ 1 ] preflight ready
+read-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+pub authorize-example : example-positive growing growing-bound authorize 1 [ 2, 1, 3, 4, 5, 6 ] preflight ready
+authorize-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+pub proof-example : example-positive growing growing-bound proof-only 3 [ 2, 1 ]
+    (artifact (example-seal 30)) (compiled (example-build growing-bound))
+proof-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+pub standalone-example : example-positive growing growing-bound strict-profile 4 [ 2, 1 ]
+    (suite (example-seal 30) (example-links [ 1001, 1002 ]))
+    (assessed (example-build growing-bound)
+      (example-report growing-bound (map (example-event growing-bound growing-bound) [ 1001, 1002 ])))
+standalone-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+
+abbrev base-events : List Check
+base-events =
+    map (example-event frozen-bound frozen-bound) [ 1, 2, 3, 4, 5, 6, 7 ]
+    ++ [ example-event frozen-bound counted 8 ]
+    ++ map (example-event frozen-bound frozen-bound) [ 9, 10, 11, 12 ]
+
+abbrev trial-events : List Check
+trial-events = base-events ++ [ example-event frozen-bound extended 13,
+    example-event frozen-bound repeated 14, example-event frozen-bound replayed 114 ]
+    ++ map (example-event frozen-bound frozen-bound) [ 101, 102, 103, 104, 105, 106 ]
+
+abbrev b15-links : Links
+b15-links = example-links [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1001 ]
+
+abbrev original-links : Links
+original-links = example-links [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 114,
+    101, 102, 103, 104, 105, 106, 1001 ]
+
+abbrev published-links : Links
+published-links = example-links [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 114,
+    101, 102, 103, 104, 105, 106, 107, 108, 109, 201, 202, 203, 204, 205, 206,
+    301, 302, 303, 304, 305, 306, 401, 402, 403, 404, 405, 1001 ]
+
+abbrev b15-events : List Check
+b15-events = base-events ++ [ example-event frozen-bound frozen-bound 1001 ]
+
+abbrev original-events : List Check
+original-events = trial-events ++ [ example-event frozen-bound frozen-bound 1001 ]
+
+abbrev published-events : List Check
+published-events = trial-events ++ map (example-event frozen-bound frozen-bound)
+    [ 107, 108, 109, 201, 202, 203, 204, 205, 206, 301, 302, 303, 304, 305, 306, 401, 402, 403, 404, 405, 1001 ]
+
+pub b15-example : example-positive frozen frozen-bound strict-profile 4 [ 2, 1 ]
+    (suite (example-seal 31) b15-links)
+    (assessed (example-build frozen-bound) (example-report frozen-bound b15-events))
+b15-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+pub original-example : example-positive frozen frozen-bound native-release 5 [ 2, 1 ]
+    (suite (example-seal 31) original-links)
+    (assessed (example-build frozen-bound) (example-report frozen-bound original-events))
+original-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+pub public-example : example-positive frozen frozen-bound public-release 6 [ 2, 1 ]
+    (suite (example-seal 31) published-links)
+    (assessed (example-build frozen-bound) (example-report frozen-bound published-events))
+public-example = record { nonce = refl; request = refl; stage = refl; success = refl }
+
+
+-- A concrete interpretation for the two proof claims. Its domain names
+-- the exact subject and rows. No other log or subject has a derivation.
+abbrev example-growth : Growth
+example-growth = record {
+  original = G.earlier-app; combined = G.reg-app; embedding = G.reg-embedding;
+  old = [ tt ]; prior = G.earlier;
+  front = [ G.reg-fetch ]; back = []; fresh = G.reg-put; base = G.old-views;
+  validate = G.reg-validator; handlers = G.reg-handler; plan = G.reg-plan;
+}
+
+example-local : LocalFacts example-growth
+example-local = record {
+  comparison = G.reg-agreement;
+  insert = (G.reg-known G.reg-put, (G.reg-shared, tt));
+  old-operations = G.unchanged G.reg-app [ G.reg-fetch ] G.reg-validator G.reg-handler;
+  validator = G.reg-check G.reg-put;
+  contract = G.reg-law G.reg-put;
+  generated = (G.reg-first-bound, (G.reg-second-bound, tt));
+}
+
+abbrev ExampleDomain : Bound → Node → Type 0
+ExampleDomain b n = (b ≡ growing-bound) × ((n ≡ first-claim) ⊎ (n ≡ growth-row))
+
+abbrev ExampleContract : Bound → Node → Type 0
+ExampleContract b n = (b ≡ growing-bound) ×
+    (((n ≡ first-claim) × G.Local G.reg-app G.reg-spec G.reg-handler G.reg-fetch)
+      ⊎ ((n ≡ growth-row) × G.Local G.reg-app G.reg-spec G.reg-handler G.reg-put))
+
+abbrev ExampleDerivation : Id log → Bound → Node → Type 0
+ExampleDerivation receipt b n = (b ≡ growing-bound) ×
+    (((n ≡ first-claim) × (receipt ≡ tok 41)) ⊎ ((n ≡ growth-row) × (receipt ≡ tok 43)))
+
+abbrev example-meaning : Interpretation
+example-meaning = record {
+  defined = ExampleDomain;
+  contract = ExampleContract;
+  extension = λ _ _ _. example-growth;
+  derivation = ExampleDerivation;
+}
+
+example-sound : Sound example-meaning
+example-sound receipt b n row = record {
+  sourced = (row.0, elim row.1 [ inl a ↦ inl a.0 | inr z ↦ inr z.0 ]);
+  holds = (row.0, elim row.1
+      [ inl a ↦ inl (a.0, G.reg-law G.reg-fetch)
+      | inr z ↦ inr (z.0, G.reg-law G.reg-put) ]);
+  local = λ _. example-local;
+}
+
+abbrev ExampleRecord : Evidence → Type 0
+ExampleRecord e = e.status ≡ 1 → ExampleDerivation e.log e.bound e.node
+
+example-records : G.Each ExampleRecord (example-build growing-bound).obligations
+example-records = (λ _. (refl, inl (refl, refl)),
+   (λ wrong. absurd ((eqb-eq-false_iff 2 1).0 refl wrong),
+    (λ _. (refl, inr (refl, refl)), tt)))
+
+example-authentic : Authentic example-meaning (example-build growing-bound)
+example-authentic e pos done fully ran production logged =
+    G.extract ExampleRecord (example-build growing-bound).obligations example-records e pos done
+
+pub concrete-upgrade : Preserves example-growth
+concrete-upgrade =
+    let grant = example-grant growing growing-bound.scope proof-only in
+    let edit = example-proposal growing growing-bound.scope 3 [ 2, 1 ] in
+    let d = artifact (example-seal 30) in
+    let sub = compiled (example-build growing-bound) in
+    let certificate = certify growing grant edit d sub (decide growing grant edit d sub) refl in
+    let checked = (certificate.admission proof-only proof-example).1 in
+    let meaning = checked.meaning example-meaning example-authentic example-sound in
+    ((meaning.active refl).1 insertion (G.first insertion [])).3
+
+pub existing-example : (s n : ℕ)
+    → G.lift-observation G.reg-embedding
+        (G.dispatch G.earlier-app G.earlier.validate G.earlier-read G.earlier.plan s (G.earlier-command n))
+      ≡ G.dispatch G.reg-app G.reg-validator G.reg-handler G.reg-plan s
+          (G.lift-command G.reg-embedding (G.earlier-command n))
+existing-example s n =
+    concrete-upgrade.retained s (G.earlier-command n) tt (G.first tt [], (refl, (refl, (cons≢nil, tt))))
+
+pub changing-example :
+    (G.dispatch G.reg-app G.reg-validator G.reg-handler [ G.reg-read-entry ] 2 (G.reg-write true)
+        ≡ G.stop G.reg-app (G.mismatch [ G.GET ]))
+    × ((G.dispatch G.reg-app G.reg-validator G.reg-handler G.reg-plan 2 (G.reg-write true)).commits ≡ [ 4 ])
+changing-example = (G.reg-prior-miss, refl)
+
+
+-- A cyclic dependency graph. Its root reaches the insertion through
+-- the protected structural dependency, then the path can return.
+abbrev example-edges : Id dependencies → List Node
+example-edges key = cond (eqb key.value 1) [ support ]
+    (cond (eqb key.value 2) [ growth-row ] (cond (eqb key.value 3) [ first-claim ] []))
+
+abbrev Covered : Node → Type 0
+Covered n = G.Member n growing.protected
+
+abbrev Closed : Node → Type 0
+Closed n = G.Each Covered (example-edges n.edges)
+
+pub example-closed : G.Each Closed growing.protected
+example-closed = (((1, refl), tt), (((2, refl), tt), (((zero, refl), tt), tt)))
+
+abbrev example-graph : Roots growing
+example-graph = record {
+  required = [ first-claim ];
+  begins = G.extract Covered [ first-claim ] ((zero, refl), tt);
+  resolves = example-edges;
+  edge = λ n pos. G.extract Covered (example-edges n.edges)
+      (G.extract Closed growing.protected example-closed n pos);
+}
+
+pub example-path : Reach example-graph 2 growth-row
+example-path = (support, (first-claim, (zero, refl), (zero, refl)), (zero, refl))
+
+pub example-cycle : Reach example-graph 3 first-claim
+example-cycle = (growth-row, example-path, (zero, refl))
+
+abbrev reading : Attempt
+reading = record {
+  grant = example-grant growing growing-bound.scope ordinary;
+  proposal = example-proposal growing growing-bound.scope 2 [ 1 ];
+}
+
+abbrev editing : Attempt
+editing = record {
+  grant = example-grant growing growing-bound.scope authorize;
+  proposal = example-proposal growing growing-bound.scope 1 [ 2, 1, 3, 4, 5, 6 ];
+}
+
+abbrev unauthorized : Attempt
+unauthorized = record {
+  grant = example-grant growing growing-bound.scope ordinary;
+  proposal = example-proposal frozen growing-bound.scope 2 [ 1, 3 ];
+}
+
+pub mixed-decisions : (advances growing reading ≡ true) ×
+    (advances growing unauthorized ≡ false) × (advances growing editing ≡ true)
+mixed-decisions = (refl, refl, refl)
+
+pub mixed-history : SafeTrace growing growing [ reading, unauthorized, editing ]
+    × (sequence growing [ reading, unauthorized, editing ] ≡ growing)
+mixed-history = AIV06 growing [ reading, unauthorized, editing ]
+
+pub transitive-example : G.Member growth-row editing.proposal.measured.protected
+transitive-example = (AIV02 growing editing.grant editing.proposal refl).all-depths
+    example-graph 2 growth-row example-path
+
