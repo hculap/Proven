@@ -4,6 +4,7 @@
 //! mutation plan, tests and cache provenance *before* calling [compile].
 //! This module checks the two configured plans and all measured executions.
 //! It never publishes an ELF, launches the application or awards a kill.
+mod dev;
 mod invoke;
 #[cfg(test)]
 mod tests;
@@ -15,6 +16,10 @@ use crate::action::{
     LinkedTests, PlannedEdit, Rejection,
 };
 use crate::integrity::{digest, file_digest};
+pub use dev::{
+    DevAttempt, DevDiagnostic, DevGoal, DevKind, DevPhase, DevSpan, DevStatus, Development,
+    develop, valid_prefix,
+};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -100,6 +105,7 @@ pub enum Stage {
     Upstream,
     Program,
     Tests,
+    Development,
     Audit,
 }
 
@@ -354,6 +360,20 @@ fn reject(
     matched.ok_or_else(|| bad(format!("unattributed failure ({})", errors.join(", "))))
 }
 
+fn library(
+    build: &Build<'_>,
+    profile: &LinkedProfile,
+    plan: &action::LinkedPlan,
+) -> Result<Upstream, BuildError> {
+    let library = invoke::launch(build, profile, Stage::Upstream)?;
+    library.success()?;
+    let upstream = upstream::audit(build, plan, &library).map_err(|err| library.error(err))?;
+    write_json(&build.evidence.join("upstream/receipt.json"), &upstream)
+        .and_then(|()| build.recheck(profile))
+        .map_err(|err| Stage::Upstream.error(err))?;
+    Ok(upstream)
+}
+
 fn drive(
     build: &Build<'_>,
     request: Request<'_>,
@@ -364,12 +384,7 @@ fn drive(
     if matches!(request, Request::Tests(_)) {
         graph(build, profile, true)?;
     }
-    let library = invoke::launch(build, profile, Stage::Upstream)?;
-    library.success()?;
-    let upstream = upstream::audit(build, &plan, &library).map_err(|err| library.error(err))?;
-    write_json(&build.evidence.join("upstream/receipt.json"), &upstream)
-        .and_then(|()| build.recheck(profile))
-        .map_err(|err| Stage::Upstream.error(err))?;
+    let upstream = library(build, profile, &plan)?;
     let command = invoke::launch(build, profile, Stage::Program)?;
     build.recheck(profile).map_err(|err| command.error(err))?;
     if command.code == 1 && !command.timeout && matches!(request, Request::Mutation { .. }) {

@@ -289,12 +289,16 @@ fn run(
     prefix: &str,
     argv: Vec<String>,
     invocation: String,
-    query: Option<&Path>,
+    separate_stdout: Option<&Path>,
 ) -> io::Result<CommandResult> {
     let file = |suffix: &str| build.evidence.join(format!("{prefix}.{suffix}"));
     let env = env_for(build)?;
     let executable = build.tools.bazel();
-    let seconds = if query.is_some() { 300 } else { MAXIMUM };
+    let seconds = if matches!(stage, Stage::ProgramGraph | Stage::TestsGraph) {
+        300
+    } else {
+        MAXIMUM
+    };
     write_json(
         &file("command.json"),
         &Envelope {
@@ -307,7 +311,7 @@ fn run(
         },
     )?;
     let mut log = create(&file("log"))?;
-    let stdout = if let Some(path) = query {
+    let stdout = if let Some(path) = separate_stdout {
         create(path)?
     } else {
         log.try_clone()?
@@ -366,7 +370,7 @@ fn run(
             timeout,
             exit_code: code,
             log_sha256: file_digest(&file("log"))?,
-            stdout_sha256: query.map(file_digest).transpose()?,
+            stdout_sha256: separate_stdout.map(file_digest).transpose()?,
         },
     )?;
     Ok(CommandResult {
@@ -484,4 +488,49 @@ pub(super) fn launch(
         run(build, stage, &prefix, argv, id, None)
     };
     launch().map_err(|err| stage.error(err))
+}
+
+/// Run only the trusted upstream .dev target. Retain the launcher's stdout
+/// separately from the compiler diagnostics and Bazel's own stderr.
+pub(super) fn trial(
+    build: &Build<'_>,
+    profile: &LinkedProfile,
+    index: usize,
+    only: Option<&str>,
+) -> io::Result<CommandResult> {
+    let prefix = format!("dev/{index}");
+    let folder = build.evidence.join(&prefix);
+    directory(&folder)?;
+    let id = uuid()?;
+    let mut argv = args("run");
+    cache(build, &mut argv)?;
+    argv.extend([
+        format!("--invocation_id={id}"),
+        format!(
+            "--execution_log_json_file={}",
+            path(&folder.join("spawns.json"))?
+        ),
+        format!(
+            "--build_event_json_file={}",
+            path(&folder.join("events.jsonl"))?
+        ),
+        "--color=no".to_owned(),
+        "--curses=no".to_owned(),
+        "--noshow_progress".to_owned(),
+        format!("{}.dev", profile.target()),
+    ]);
+    if let Some(name) = only {
+        if !super::valid_prefix(name) {
+            return Err(bad("invalid function prefix"));
+        }
+        argv.extend(["--".to_owned(), "--only".to_owned(), name.to_owned()]);
+    }
+    run(
+        build,
+        Stage::Development,
+        &format!("{prefix}/launch"),
+        argv,
+        id,
+        Some(&folder.join("stdout")),
+    )
 }

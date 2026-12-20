@@ -274,7 +274,9 @@ struct Guest {
     cache_archive_sha256: Option<String>,
     name: String,
     inputs: PathBuf,
-    tests: PathBuf,
+    tests: Option<PathBuf>,
+    only: Option<String>,
+    expected: Option<u8>,
     tools: GuestTools,
 }
 
@@ -289,14 +291,25 @@ fn approved(file: &Path) -> Vec<u8> {
 #[test]
 #[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
 fn authorized_guest() {
+    guest_run(false)
+}
+
+#[test]
+#[ignore = "requires an authenticated disposable guest and PROVEN_ENGINE_REQUEST"]
+fn authorized_development() {
+    guest_run(true)
+}
+
+fn guest_run(development: bool) {
     let request = std::env::var_os("PROVEN_ENGINE_REQUEST").expect("missing operator request");
     let bytes = approved(Path::new(&request));
     let guest: Guest = serde_json::from_slice(&bytes).unwrap();
     let lock = approved(&guest.library_lock);
     let input_bytes = approved(&guest.inputs);
-    let suite_bytes = approved(&guest.tests);
     let inputs: Inputs = serde_json::from_slice(&input_bytes).unwrap();
-    let tests: Suites = serde_json::from_slice(&suite_bytes).unwrap();
+    assert_eq!(guest.tests.is_none(), development);
+    assert_eq!(guest.expected.is_some(), development);
+    assert!(development || guest.only.is_none());
     let tools = match &guest.tools {
         GuestTools::Prepared {
             bazel,
@@ -341,12 +354,28 @@ fn authorized_guest() {
         Err(e) => panic!("checking trusted rc {e}"),
     }
     println!(
-        "authorized request {} inputs {} suites {} library {}",
+        "authorized request {} inputs {} library {}",
         digest(&bytes),
         digest(&input_bytes),
-        digest(&suite_bytes),
         digest(&lock)
     );
+    if development {
+        let report = develop(&build, guest.only.as_deref()).unwrap();
+        assert_eq!(report.exit_code(), guest.expected.unwrap());
+        assert!(!report.attempts.is_empty());
+        assert!(!guest.evidence.join("products").exists());
+        assert!(!guest.evidence.join("engine.json").exists());
+        println!(
+            "trial {:?} diagnostics {} recovered {}",
+            report.status,
+            report.diagnostics.len(),
+            report.recovered
+        );
+        return;
+    }
+    let suite_bytes = approved(guest.tests.as_deref().unwrap());
+    let tests: Suites = serde_json::from_slice(&suite_bytes).unwrap();
+    println!("suites {}", digest(&suite_bytes));
     let Run::Built {
         program,
         tests: Some(actual),

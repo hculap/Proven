@@ -1,0 +1,137 @@
+# Native build engine
+
+`proven::engine::compile(&Build, Request)` runs the pinned Bazel executable
+from Rust. It returns an audited build or an attributed rejection. **Only
+the trusted controller calls this API.** The controller owns source and
+tool authorization, the external baseline, the immutable workspace, OS
+isolation, publication, the independent checker and the final decision.
+Never pass a candidate's own policy, executable path or claimed hashes to
+the engine as trusted inputs.
+
+## Preparation
+
+1. Use a private x86-64-v3 Linux guest with AVX2, no network, no secrets and
+   an operator-reviewed toolset. Authorize the entire input closure before
+   running any workspace tool. Require a private workspace with direct
+   `app/` and `runtime/` packages. An unrelated reviewed root package can
+   remain in a prepared guest. Keep the workspace private and unchanged
+   from authorization until all consumers have finished.
+2. Set `Build.workspace` to the canonical workspace path. Set `home` and
+   `evidence` to two **absent** paths under existing private parents.
+   The driver creates them exclusively. Home holds a fresh Bazel output
+   base. Keep both out of the workspace, SDK and cache trees. Bazel rc
+   paths must be absolute UTF-8 without whitespace, control characters,
+   quotes, backslashes, colons or number signs.
+3. Use the reviewed `.bazelversion`, `MODULE.bazel.lock` and `MODULE.bazel`
+   template at repository root. Change only `upstream/rattle` in the
+   module override to the actual Rattle directory, relative to the
+   workspace or absolute. Write the exact bytes from `engine::bazelrc(&build)?`
+   into `workspace/.bazelrc`. This appends the approved offline repository
+   cache and a private contents cache at `home/repos`, disables repository
+   downloads, and selects the bundled CC for installed SDKs. There is no
+   home or system rc. Do not add a user rc. Authorize these bytes before
+   the first query.
+4. Supply `Build.name` without a package prefix. Use the trusted
+   `compiler_sha256` and authenticated bytes of
+   [library.lock.json](../../../../toolchain/library.lock.json).
+   `inputs` is the approved baseline by package, including BUILD files,
+   ordinary source and proof modules, and any generated
+   `app/src/openapi.json`. See [the action audit](../action/README.md) for
+   exact source membership and the evidence format.
+
+| Selection | Trusted inputs |
+|---|---|
+| `Tools::Prepared` | `bazel` is the actual ELF recorded by `evidence/bazel.sha256`, `bazel_sha256` its digest, `upstream` the detached Rattle directory containing `build/rattle`, `repository_cache` the root containing `content_addressable/sha256`. Authenticate the entire checkout, configuration and repo inputs independently. |
+| `Tools::Installed` | `sdk` is the canonical installed version directory after resolving any current-version link. Supply `manifest_sha256` from the external release trust chain. The engine verifies the manifest inventory, `bin/bazel`, `lib/upstream/rattle/build/rattle` and installed repositories before launch and after a result. |
+
+Use `cache_archive_sha256: None` by default. For opt-in reuse, independently
+authenticate the archive against the cold receipt and measure the bytes.
+Extract only the verified upstream cache into a fresh private writable
+`workspace.parent()/upstream-cache`. Supply that archive digest via
+`Some(...)`. For an installed SDK, include this input in the signed SDK
+inventory, with the corresponding lock and provenance. The controller can
+instead copy an externally authenticated pre-expanded tree if its exact
+manifest was established from the same archive. The engine consumes an
+already authorized tree. It does no downloads, authentication of external
+signatures or extraction. Never use a previous command's cache directory
+as the input. Discard the private copy after the run. A local action cache
+hit cannot substitute for application or runtime verification.
+
+## Calls and evidence
+
+| Request | Successful return |
+|---|---|
+| `Request::Program` | `Run::Built` contains the verified program, no test-run receipt and the upstream receipt. |
+| `Request::Tests(&suites)` | A new `Run::Built` also includes both checked test targets. Supply exactly `//runtime:runtime_test` and `//app:NAME_test` with their independently approved sets of fully qualified Rattle test names. |
+| `Request::Mutation` | Use a separate, reviewed mutation workspace. Pass the approved changed input map, operation and property, exact `PlannedEdit` and a non-empty list of authorized `ExpectedDiagnostic` variants. The build profile still has the baseline map. A passing build is returned as `Built`. A controlled failure can return `Run::Rejected` only with one unambiguous attribution. |
+
+An eligible rejection still requires a trusted witness, exact diff and
+unchanged control. An invalid edit receives no semantic detection credit.
+All other failures return `BuildError` with stage, message and any measured
+exit code, timeout and relative log path. Preflight can fail before the
+evidence directory exists. The caller must retain the error in that case.
+
+The driver runs the program query, optional test query, upstream-only build,
+full program build and optional explicit test command. The first build
+targets `@rattle//library/std` and `@rattle//bazel:checked_linux_logic`.
+The independent cold and restored archives in [upstream/tests.rs](upstream/tests.rs)
+reproduce the approved digest from [upstream.rs](upstream.rs). Its projection
+maps each first sorted output path to the SHA-256 of compact JSON containing,
+in order, owner, mnemonic, exact arguments, sorted environment map, sorted
+declared outputs, and sorted input and output digest maps including cache
+trees. It also checks the configured actions, compiler identity and cold
+library products directly. Timestamps for cache hits belong to the origin
+build. Counts include the compiler copy and hash actions. The application
+and test checks require fresh local spawns.
+
+Keep all of `Build.evidence`, including `inputs.json`, queries, commands,
+raw logs, metrics, samples, BEP events, spawn records, `upstream/receipt.json`,
+products, test logs and `engine.json` or `engine.error.json`. The process
+group samples contain elapsed nanoseconds, summed resident KiB and member
+count. They can miss brief peaks and count shared pages multiple times.
+The [driver](invoke.rs) clears the environment, starts a new process group
+per command, and uses the reviewed `/usr/bin/kill` helper to stop that group
+on timeout. Retain the surrounding guest timeout and resource limits.
+
+`products/NAME` and `products/NAME.verdict` are non-executable evidence
+copies. The caller must seal and recheck all current inputs and results,
+compare the candidate against the validated verdict and publish records,
+obtain the independent checker decision and reverify the final bytes
+before launch. No candidate becomes runnable as a side effect of this API.
+
+## Operator test
+
+Build the host-only Rust test binary on the authenticated guest toolchain.
+The controller supplies a trusted request outside the application. This
+interface exists only in the test binary. It creates `.bazelrc` if missing
+or checks exact equality, then invokes `Request::Tests` and requires both
+verified test targets and a matching program file.
+
+```bash
+cargo test --manifest-path tools/proven/Cargo.toml --offline --locked --lib \
+  --no-run --message-format=json > "$BUILD_LOG"
+engine_tests=$(jq -r 'select(.reason=="compiler-artifact" and .target.kind==["lib"] and .executable!=null) | .executable' "$BUILD_LOG")
+PROVEN_ENGINE_REQUEST="$REQUEST" "$engine_tests" \
+  --ignored --exact engine::tests::authorized_guest --nocapture
+```
+
+The request is a JSON object with the following fields.
+
+| Field | Value |
+|---|---|
+| `workspace`, `home`, `evidence` | Absolute paths prepared as above. |
+| `name`, `compilerSha256` | Application crate name and authenticated compiler digest. |
+| `libraryLock`, `inputs`, `tests` | Absolute paths to the authenticated cold receipt, reviewed two-package digest map and test label to test-name array map. |
+| `cacheArchiveSha256` | Omit for a cold build. Otherwise supply the independently authorized digest. |
+| `tools` | An object with `kind` equal to `prepared` plus `bazel`, `bazelSha256`, `upstream`, `repositoryCache`, or `kind` equal to `installed` plus `sdk`, `manifestSha256`. |
+
+For the local controls only, run the following in the offline Rust sandbox.
+The two ignored upstream replays require the archived inputs at
+`out/input/50549998132/review` and `out/input/50554661517/review`.
+
+```bash
+out/input/rust/dev cargo test --offline --locked --lib engine::
+out/input/rust/dev cargo test --offline --locked --lib engine::upstream \
+  -- --ignored --nocapture --test-threads=2
+out/input/rust/dev cargo clippy --offline --locked --lib --tests -- -D warnings
+```
