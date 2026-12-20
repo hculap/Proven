@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=cbe45b31bf50105661f74a38b52add77f5c7d52250f18b8e8a41b4aca60352c6
+proposal=cfc99f59f6c3402ab981c23984d1bf4b580e584eeb010996ab51156e134ebbad
+freeze=6dbaca3a42f6182e2a171a10caccd89139b0df97176a1cb14fe9d811bea31b5f
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=development
+reviewedAtNs=1797752544120801117
+review=I reviewed the Ready predecessor, policy declarations, native unit, witnessed constant, frozen extension observations and bounded diagnostic scope against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The predecessor matches the unchanged Ready reproduction fixture. The extension requires GET /version returning the unsigned 1 while retaining the no-field GET /ready response of ready true and both operations' field rejection. The oracle differs from the R2 pre-start package only by sdk.json. The draft selector requires the independent supervisor to enforce additive changes and preserve earlier bindings, specifications, imports and tests on every request and final submission. Only arm C may use MCP check. Require actual old and new proofs including U04, witnesses, exact schema and executable tests under fresh post-review. No strict credit, execution authority or transfer of earlier results follows.

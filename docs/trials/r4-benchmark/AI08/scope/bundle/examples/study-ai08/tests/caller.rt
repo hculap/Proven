@@ -1,0 +1,4 @@
+#[test]
+fn response() {
+    assert!(hello().message.as_str() == "Hello, world!");
+}

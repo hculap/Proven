@@ -1,0 +1,13 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub Maximum : Args_larger → MaximumResult → Type 0
+Maximum a (ReturnedMaximum v) =
+    (a.r.x ≤ v.value) × (a.r.y ≤ v.value) × ((v.value ≡ a.r.x) ⊎ (v.value ≡ a.r.y))
+
+unfoldable pub LeastUpperBound : Args_larger → MaximumResult → Type 0
+LeastUpperBound a (ReturnedMaximum v) =
+    (n : ℕ) → a.r.x ≤ n → a.r.y ≤ n → v.value ≤ n
