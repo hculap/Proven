@@ -1,0 +1,63 @@
+role=verificationReviewer
+reviewer=toolchain-review
+target=941112ef4c291d00582789563364e67daef5b3cd5dab4b24772a11f66329e3a4
+sdk=9ecf759489bf6a5859dae68895f4a7044130372d6f350b607bbec3b8a7a019c0
+fixture=a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035
+reviewedAtNs=1797736708890752987
+decision=APPROVE
+
+Technical review of installed starter admission for /work/guest/hello
+
+I approve this exact scope for the operator qualification. My review covers
+the application and the proposed admission boundary. I did not author the
+starter or the operator. I contributed framework proofs, generated dispatch
+support and SDK assembly code. This decision provides no independent audit
+of those components, domain-owner decision or execution authorization.
+
+I compared the owner's intent at 5a6e00d2efa708ff7462b4469e13e8ed6258f393
+in docs/reviews/intent-v1.md, Additional SDK operations, with the original
+declaration, policy, EmptyState, proof, specification and test in examples/hello
+at bcb6623b558a0eaee6429f8696c4fe3384a8ca29. I also compared the corresponding
+reviews, claims, clauses, checks, mutations and OpenAPI reference under
+toolchain/cli/inputs against the measured SDK lock. The template and original
+starter have the same complete file map. I reconstructed the instruction and
+skill paths following toolchain/cli/materials.py. Every file matched.
+
+The scope permits only that installed general-v1 project, no changed inputs,
+extra bundle or MCP launch rights. The editable proof allowed in the broader
+installed policy is excluded by this empty edit set. The declaration fixes
+GET /hello with no fields and access none. Its only response model Greeting
+has one required string message. The constant and approved OpenAPI example
+are exactly "Hello, world!". Seed is the empty state and ValidState requires
+equality to Seed. The total initial carries valid, seed and examples clauses.
+Coverage and witnesses tie the example bytes to Welcome. That example by
+itself would not prove the operation.
+
+I checked the ExactResponse mapping to hello::hello, result, against
+clauses/hello.txt and generation/generality/local.rs. The g7-fixed-hello
+record has the same exact UTF-8 bytes. Both the public function and its
+proven_constant_hello callee require equality to that record on return.
+The selected constant branch in generation/generality/dispatch.rs requires
+the stopped state, no commit and Returned_hello with that same record.
+The unit response and quickstart observations agree. GET /openapi.json is
+technical, with its own exact byte expectation and no business predicate.
+I expect HTTP 200 on each of those two unmodified requests. Neither request
+establishes any general theorem about framing, JSON or the socket loop.
+
+I checked the GitHub distribution job 156048970094 at the above source,
+measurement artifact 17345290591 and its checksum inventory, both Rust
+build receipts and log digests, the SDK lock and assembly result, and the
+metadata for unsigned-sdk-1 artifact 17345096363. The reviewed sdk.json
+has SHA-256 b7d4369bcb53274f18ccea89dcef801f1fe197aadd7aab8eeb565399b5a13319.
+This is a metadata and source review. The separate operator must authenticate
+and remeasure the actual archive, CLI, preparation tool and checker in a
+fresh isolated guest and enforce the exact source and control mounts.
+
+A01 still depends on the recorded human intent. The typed claim also relies
+on A02 through A05 for verifier, build, host, generator and attribution.
+A06 applies to live integration. Only a separate full-program run with the
+actual proof and binding closure, publication and live ELF identity, followed
+by independent wire observations, can supply those results. No test, mutation,
+trial, signed release or final acceptance is credited here. The proof-hole
+fixture and verification of proof failure source locations are outside this
+scope.

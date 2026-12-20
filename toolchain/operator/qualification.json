@@ -1,0 +1,95 @@
+{
+  "controller": {
+    ".github/workflows/operator.yml": "71743008a0efcf4b36ea5ddcc84c7d54815e4629480b01068491f82f40ffd43c",
+    "tests/operator/common.py": "201156568eb54d2a3195026d3bd4bba93bd565cb23ae80a9fb4bc8bc37496206",
+    "tests/operator/observe.py": "9ff9bb1f280d470f7bb6d6e7dc1cecea45ce35d2954ca81805350d6786f0aa4c",
+    "tests/operator/scope.py": "fb5e75a2c87d2bafcce0f2dd6181e6d4283fe50a7d4be4155919e21f79bf7659",
+    "tests/operator/test_offline.py": "e9e85cf6e91c0216730c7420a31c5e7dc7872661b43161366c5256a5eaa2fad5",
+    "tests/sdk/probes.py": "8b82022aeda2ee380ed7ac125b82ed33776c28f28c916133025bf09a2cc05859",
+    "toolchain/artifacts.py": "c28da5c03ff84e3ecefb9b1fcb1ee96a2b3421fd74ec2df20d490e72618be178",
+    "toolchain/install-checks/audit.py": "c6dfd1803fadb753e4f0514c832ea68259124f6e76b41a7e7eaf7337e611b972",
+    "toolchain/install-checks/common.py": "e45b0c25ef96cbac390998e754199fd74bbe4da826b0ec11203564d50582b017",
+    "toolchain/install-checks/guest.sh": "aed65a1d49715dc852fdef1ae786df29f394379ada41e37f934c9e7f75b08905",
+    "toolchain/install-checks/install.sh": "e1482a35aa43c02e6facc57f4fc237e5188e2e53d348ab75efaa27e05ccc615b",
+    "toolchain/install-checks/ledger.py": "821c9b8f368123fed511c06946000879c0a453089318529def58d65bb21da23a",
+    "toolchain/install-checks/measure.py": "3d6c6621009ca82e6f77416e59756a517ac29e1a360cb49f300e66e8d0dbee17",
+    "toolchain/install-checks/offline.sh": "c6099267f0dbf3cd40a3a8d37e64cb5af1142399e8c3e31f54c9cca40d067601",
+    "toolchain/install-checks/package.py": "d45b581e40315114944e4ea0ffe6b1abf622367d02dbc120a3fc20f20cc01209",
+    "toolchain/install-checks/proofs.py": "c144d35fd512d4bfbde33a801141a1d47c9a0b74f3551c514a8f13ab68d33234",
+    "toolchain/install-checks/purpose.py": "f46b232f70d922cdee7488f98b8633ea945675ea34dc4b70c8cf4f6d34efff80",
+    "toolchain/install-checks/reproduce.py": "08d90c134cb0549614c4035d2951463c555ebdf2f89678da205f6ac5e0d86403",
+    "toolchain/install-checks/run.py": "84dd053d9be4f28dab5f16bacd11906297a611451901b66082f3bfec41c54a10",
+    "toolchain/install-checks/test_audit.py": "d0b450645145f667c09256b5f10cb52d4afa34a0d4de653946f2e90c5e7b697c",
+    "toolchain/install-checks/test_checks.py": "78d94fea4f176a9b0a35fb58709087929f426cdc4e8a44ba9c2723d5563d12d3",
+    "toolchain/install-checks/test_measures.py": "2dbae53b07b834a979fde76f83c03cc4c4f277e9017513110ab0fa5f39a7e5be",
+    "toolchain/install-checks/test_purpose.py": "22684fe78fc71ab2ae08c4654e9ecb46e1290c158cf655246ae18fc53685a094",
+    "toolchain/install-checks/times.py": "3eb31fdc7296eaae2d70f934c996e4dec6c4eab263ca14f86b56c3b9ea95eb80",
+    "toolchain/install-checks/timing.py": "1329edd89b4bc53ba0cf658454dceb7f275ce48c384ee7ba59044f3f60a9f35b",
+    "toolchain/operator/controller.py": "d3e72f87299bc4089ff701cb1406442bad9078d41b346e1a6ec8426f149123e2",
+    "toolchain/operator/exercise.py": "f1de644bf967838230c024ad4b2b14add5e7e733fc04671ec503afbd7aacdb55",
+    "toolchain/operator/fetch.py": "fed4259235a16dd7d2b9a6e3ca31f6bef726a67b5eca264cafa192c63ae42899",
+    "toolchain/operator/freeze.py": "b8c5bae7f8170ecdabd371c740ed44b4b4c8427c3bb098641c5c9fe4ab358d25",
+    "toolchain/operator/guest.sh": "e0c3fcdf6fbb41282b167e360bc8127c8fb244b6f705b1d38ceed76d1b4198ee",
+    "toolchain/operator/policy.py": "8975950bd38e977ce984264c6ea2c6357c2c316796ff0f0d1d1e8308cb0fb053",
+    "toolchain/operator/test_guards.py": "3719d9265aaab842967a58a731bc43ab389661f40211a12d655554f188331d83",
+    "toolchain/swap.sh": "b462e2a3e561dd648e8e40f6860b347dda817ba8d437a106ee577981f428c541"
+  },
+  "documents": {
+    "docs/operator/qualification.md": "4c3dc8111928b8d69e66a20758f0abcd42f12ad5b19a65e6c9e6113c85066352",
+    "docs/reviews/intent-v1.md": "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
+    "docs/reviews/owner-decisions.md": "b03039b95be359811be6a9967d58c426578292df3134b34cc2aa8c79fb8b6508",
+    "docs/reviews/sdk-controls.md": "1b0a6653c706295144c55410bf824eabfd6ba0ec6a7a24c3c765080c537ca9ff"
+  },
+  "files": {
+    "draft/execution.txt": "91ace5ff366c4ec3220e17256023705e91cf9b39a84b0d83ce2c8230c6a6e3e4",
+    "draft/review.json": "e0d25c08f8a86f4672148bc92d2d8306c40af0ae068360191361796c5f7784ef",
+    "draft/scope.json": "ea41cbccd0b05eb89b1f0a79d2ac04e72560e30c0c9473ab879daa420ed6bd57",
+    "draft/verification.txt": "8c1d6c8e4ed4688dd73c4898cf38943ae0cb989c1f61a7289a30e8a9feb80e99",
+    "sdk.json": "b7d4369bcb53274f18ccea89dcef801f1fe197aadd7aab8eeb565399b5a13319",
+    "starter/execution.txt": "7cd57eb60aebfe3dfb2e4f0f485f863afddbdc9730359256505a324f8ecac78b",
+    "starter/review.json": "5ea834dc198897c8629fb87ec684dab6c2027c115e1c0beba4ef635b9dbd1871",
+    "starter/scope.json": "941112ef4c291d00582789563364e67daef5b3cd5dab4b24772a11f66329e3a4",
+    "starter/verification.txt": "d2bae10b7280cf5842906b3126ba779832dd3fe92bf8748753cbc48edd562b81"
+  },
+  "format": "proven.operator.qualification.v1",
+  "frozenAtNs": 1797736729299693147,
+  "ownerSha256": "190749cfdf1601696ce9938389a78378da3fe2e4b2c4903857fb3fdced9dac61",
+  "sdk": {
+    "archiveSha256": "afef0afcd271f801a87742053a2a52b50a95a033ed6d6e5c284fdcb63e31f717",
+    "artifact": {
+      "digest": "sha256:e99f93670f1be27781b372b6b7b18262c64a2e5d5cbfa64b3cb9c6f587ed36e5",
+      "id": 17345096363,
+      "name": "unsigned-sdk-1",
+      "size_in_bytes": 2285528930
+    },
+    "cliSha256": "77ff2ae1d211c2684344fad107b5bb85eece5e0af89c7e3ae9d10bd2c1085ffc",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "fixtureSha256": "a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035",
+    "format": "proven.operator.sdk.v1",
+    "identity": {
+      "attempt": 1,
+      "image": "ubuntu24/20261129.29.1@sha256:028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+      "ref": "refs/heads/feat/proven-native",
+      "revision": "bcb6623b558a0eaee6429f8696c4fe3384a8ca29",
+      "run": 50572984497,
+      "runId": "gh-50572984497-1",
+      "sourcesSha256": "38d27123c837b8b807e350f7ffa9ec33a28ec1668e097c1825e4a391ae100f84"
+    },
+    "intentSha256": "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
+    "measurementToolSha256": "dbd312904449889af8b1da2d5d381b523baa012a9e0c73ecba99db5bb23d6e76",
+    "operatorSha256": "5bc8e99b3529fce77afbae8af3e3ad0abe4952290379b4719dcacc25801eee46",
+    "receiptSha256": "9ecf759489bf6a5859dae68895f4a7044130372d6f350b607bbec3b8a7a019c0",
+    "sdkLockSha256": "51c6cab041d58636676bcd561a8fad18f6af6c82856e8315169d41b0a30e41d1",
+    "straceSha256": "28f957c227012de0b18d1bd7fff2d396cb693ea60ed8013be68de071e84b5001"
+  },
+  "targets": {
+    "draft": {
+      "reviewSha256": "e0d25c08f8a86f4672148bc92d2d8306c40af0ae068360191361796c5f7784ef",
+      "scopeSha256": "ea41cbccd0b05eb89b1f0a79d2ac04e72560e30c0c9473ab879daa420ed6bd57"
+    },
+    "starter": {
+      "reviewSha256": "5ea834dc198897c8629fb87ec684dab6c2027c115e1c0beba4ef635b9dbd1871",
+      "scopeSha256": "941112ef4c291d00582789563364e67daef5b3cd5dab4b24772a11f66329e3a4"
+    }
+  }
+}
