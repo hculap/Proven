@@ -1,9 +1,9 @@
 {
-  "baseline": "64916fd78fb5caae1594e6f947affdd383a748bf",
+  "baseline": "1ed6e57c2d286e7e1da83b5b703c862895830559",
   "changes": {},
-  "expectedTree": "94f41b855b255cc20fe4cb68a32c5840d3a83af8",
-  "inspection": "Reviewed 0.1.5 framework fix for diagnostic attribution on denied deadline controls, historical comparison through 8a59a5a, three ARM policy refusals and retained acceptance expectations. Require full offline qualification on the immutable subject.",
+  "expectedTree": "8fc0e91cfca7ee911c5ef119332bd3f616ce1649",
+  "inspection": "Reviewed disposable negative only. Original R6 code with sole wrong checker program digest. Expect wrong verdict before candidate build. Never release or merge.",
   "purpose": "initial",
-  "subject": "64916fd78fb5caae1594e6f947affdd383a748bf",
+  "subject": "1ed6e57c2d286e7e1da83b5b703c862895830559",
   "version": 1
 }
