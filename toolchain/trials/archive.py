@@ -19,17 +19,18 @@ sys.path.insert(0, str(REPO))
 from toolchain import artifacts
 from toolchain.cycle.measurement import tracked
 from toolchain.m0 import library
-from toolchain.trials.disclosure import view
 from toolchain.trials.channel import (
-    TRIAL,
     OID,
     PIN,
+    TRIAL,
     canonical,
     decode,
     identity,
     require,
     write_once,
 )
+from toolchain.trials.disclosure import view
+from toolchain.trials.limits import method
 
 
 def read(path):
@@ -180,8 +181,147 @@ def frames(local, remote, config):
     return stream
 
 
+def isolation(config, remote, executed):
+    """Reconstruct the required failed writes and all permitted output mounts."""
+    data = read(remote / "isolation.json")
+    handoff = read(remote / "handoff.json")
+    message = read(remote / "message.json")
+    request = message["call"]["request"]
+    operation = method(request)
+    result = read(remote / "result.json")
+    source = result["source"]
+    name = config["project"]
+    mode = config["profile"]
+    if operation == "discovery" or "--help" in request.get("argv", []):
+        mode = "plain"
+    elif operation == "new":
+        mode = "new"
+    elif mode in ("t13", "t13-replay"):
+        require(PIN.fullmatch(source), "missing trial projection")
+        receipt = read(
+            remote.parents[2] / "state/operator/issued" / source / "receipt.json"
+        )
+        mode = "base" if receipt["readOnlyBase"] is True else "t13"
+        require(
+            receipt["authoritySha256"] == executed["authority"]
+            and receipt["trialId"] == config["trial"]
+            and receipt["policySha256"] == config["policySha256"]
+            and receipt["reviewSha256"] == config["reviewSha256"]
+            and receipt["mode"]
+            == ("replay" if config["profile"] == "t13-replay" else "issue"),
+            "unrelated projection",
+        )
+    guest = "/work/guest"
+    sealed = {
+        "/work",
+        "/work/operator",
+        "/operator/controls",
+        "/operator/controls/config.json",
+        "/trusted",
+        "/sdk",
+        "/sdk/bin/proven",
+        "/sdk/bin/proven-prepare",
+        "/sdk/sdk.lock.json",
+        "/result/message.json",
+        "/result/handoff.json",
+        "/result/mounts",
+    }
+    outputs = [guest + "/home", guest + "/cache", "/tmp"]
+    app = grant = application = None
+    active = mode not in ("plain", "new")
+    if mode == "new":
+        outputs.append(guest)
+    else:
+        sealed.add(guest)
+    if active:
+        require(PIN.fullmatch(source), "missing source")
+        issued = "/work/operator/issued/" + source
+        app = guest + "/" + name
+        application = source
+        if mode in ("t13", "base"):
+            app = issued + "/project"
+            sealed.update((issued, issued + "/scope", issued + "/receipt.json"))
+        sealed.update((app, app + "/api.toml"))
+        if mode != "base":
+            outputs.append(app + "/out")
+        if mode in ("operator", "t13", "base"):
+            root = issued if mode == "operator" else issued + "/grant"
+            grant = root + "/authority.json"
+            local = remote.parents[2] / "state" / root.removeprefix("/work/")
+            digest = artifacts.digest(local / "authority.json")
+            plan = decode((local / "authority.json").read_bytes())
+            application = identity(plan["reviewed"])
+            require(
+                executed["authority"] == digest
+                and (local / "authority.sha256").read_bytes()
+                == (digest + "\n").encode()
+                and plan["application"] == app
+                and plan["bundle"] == root + "/bundle"
+                and plan["private"] == root + "/private"
+                and plan["cliSha256"] == config["sdk"]["cliSha256"]
+                and (mode != "operator" or application == source),
+                "authority or app changed",
+            )
+            sealed.update((root, root + "/bundle", grant, root + "/authority.sha256"))
+            if mode == "operator":
+                sealed.update(
+                    (
+                        "/operator/controls/scope",
+                        "/operator/controls/review",
+                        root + "/bundle/operator/issuance.json",
+                    )
+                )
+            else:
+                sealed.update(
+                    (
+                        "/work/operator/policy",
+                        "/work/operator/review",
+                        root + "/bundle/operator/t13-issuance.json",
+                    )
+                )
+            sealed.update(
+                "/result/issue." + n
+                for n in ("command.json", "metrics.json", "stdout", "stderr")
+            )
+            outputs.append(root + "/private")
+    else:
+        require(source is None, "foreign application")
+    require(
+        handoff
+        == {
+            "mode": mode,
+            "messageSha256": identity(message),
+            "source": source,
+            "applicationSha256": application,
+            "authoritySha256": executed["authority"],
+        }
+        and (grant is not None or executed["authority"] is None)
+        and executed["cwd"] == (app or guest)
+        and executed["timeout"] == config["commandSeconds"]
+        and (remote / "mounts").read_bytes()
+        == f"{mode}\n{name}\n{source or '-'}\n".encode()
+        and type(data["uid"]) is int
+        and data["uid"] > 0
+        and data
+        == {
+            **handoff,
+            "format": "proven.trial.isolation.v1",
+            "uid": data["uid"],
+            "sdkLockSha256": config["sdk"]["sdkLockSha256"],
+            "application": app,
+            "authority": grant,
+            "denied": data["denied"],
+            "writable": outputs,
+        }
+        and set(data["denied"]) == sealed
+        and set(data["denied"].values()) <= {"EROFS", "EACCES"},
+        "invalid isolation evidence",
+    )
+
+
 def command(config, remote, request, answer):
     executed = read(remote / "client.command.json")
+    isolation(config, remote, executed)
     metrics = read(remote / "client.metrics.json")
     require(
         executed["image"] == config["sdk"]["cliSha256"]

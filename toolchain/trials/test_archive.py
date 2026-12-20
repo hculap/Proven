@@ -62,20 +62,27 @@ class Controls(unittest.TestCase):
             ("observation-0001/clock.json", {"iterations": 4}),
             ("evidence/counts/1.json", {"request": "c" * 64}),
             ("evidence/calls/1/client.command.json", {"image": "1" * 64}),
+            ("evidence/calls/1/isolation.json", {"uid": 0}),
+            ("evidence/calls/2/isolation.json", {"denied": {}}),
+            ("evidence/calls/3/isolation.json", {"writable": ["/work"]}),
+            ("evidence/calls/4/handoff.json", {"messageSha256": "c" * 64}),
             ("evidence/calls/2/client.metrics.json", {"exit": 6}),
             ("evidence/frames/0000.clock", {"frame": "1" * 64}),
             ("evidence/calls/3/result.json", {"layer": "unrelated"}),
         ):
 
-            def altered(file):
+            def altered(file, path=path, fields=fields):
                 doc = real(file)
                 if file.relative_to(target).as_posix() in (path, "review/" + path):
                     return copy.deepcopy(doc) | fields
                 return doc
 
-            with self.subTest(path=path), patch.object(audit, "read", altered):
-                with self.assertRaises(Refusal):
-                    audit.bind(cfg, review / "evidence", target, acquisition["run"])
+            with (
+                self.subTest(path=path),
+                patch.object(audit, "read", altered),
+                self.assertRaises(Refusal),
+            ):
+                audit.bind(cfg, review / "evidence", target, acquisition["run"])
         fresh()
 
 
