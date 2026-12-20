@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 07:51 UTC
+
+R4 is now a [signed prerelease](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.3-r4), immutable subject b74b54673819aca898c15fd008427fe68ecacf2f. I verified the public acquisition and independent [calibration](https://github.com/hculap/Proven/actions/runs/50597273675) including the witness test. The update succeeded. Two installed runs and cold timing are outstanding in 50595370600. Reconcile all observed process purposes including the diagnostic sibling before distribution qualification. Protected Q2, Q3, Q4 and the Q3 and Q4 standalone CLI work remain in progress. T13 remains unissued pending protected success and its subsequent reviews.
+
+The hosted adjudication operator at b7d0697 built with five passing Rust tests and a usage refusal. Acquisition is under `out/input/host-release/operator-1/build`. A separate reviewer matched its 12 payload files. No four-run verdict issued. Its branch now forbids deletion and rewinds via active ruleset 30032175.
+
+[Controller 60f3ee0](reviews/r4-study-controller.md) and [precommitment 44590b4](trials/frozen/r4-benchmark.json) preserve separate SDK studies. R4 [Voting](https://github.com/hculap/Proven/actions/runs/50598414516) has one active independent attempt. Wait for it to close without intervention. R4 [benchmark starter exercises](https://github.com/hculap/Proven/actions/runs/50597903741) include confirmed AI04 and AI05 seeded failures at the intended clauses. Await the AI10 starter verdict. No benchmark cell launched for R4. In R2, AI06-A and AI09-A reached their original deadlines after the workers lost contact. Both terminal incidents and event streams are retained. AI02-C still has its original clock. Next assemble and independently review all 30 R2 subjects. Report each version separately.
+
 ### 20 December 2026, 07:33 UTC
 
 R3 distribution cross-check passed on 50594477615, including the independently authenticated supplement for the interrupted download. See the matrix for pins. No measured R3 study launched. R4 b74b54673819aca898c15fd008427fe68ecacf2f is the frozen candidate with the test-only proof diagnostic fix. Its preflight 50594270469 passed. Both builds on signed-release workflow 50595370600 produced the same SDK archive. Verify publication and the installed commands before freezing new studies. Keep the R2 results separate. Of its 30 cells, 27 closed sessions have independently linked observations. Three clients are still on their original clocks after their hosted workers failed. Next preserve the incidents, obtain independent review and score the entire original roster.
