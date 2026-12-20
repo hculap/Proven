@@ -8,6 +8,28 @@ from pathlib import PurePosixPath
 NOTICE = "share/notices/"
 UPSTREAM = NOTICE + "upstream/"
 REPOS = "lib/repos/content_addressable/sha256/"
+BCR_LICENSE = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+BCR_TERMS = NOTICE + "repository/notices/" + BCR_LICENSE
+BCR_SOURCE = (
+    "https://github.com/bazelbuild/bazel-central-registry/blob/"
+    "caf9df1bb904a995c0ebb09ce8314ce4ca69cc63/LICENSE"
+)
+
+
+def registry_terms(row, notices):
+    """Only for the registry files themselves. Archives keep their own terms."""
+    location = row["origin"]
+    prefix = r"https://bcr\.bazel\.build/"
+    module = r"modules/(?!\.)[A-Za-z0-9._-]+/(?!\.)[A-Za-z0-9._+-]+/"
+    paths = {
+        "registry": (r"bazel_registry\.json", module + r"(?:MODULE\.bazel|source\.json)"),
+        "patch": (module + r"patches/module_dot_bazel_version\.patch",),
+    }
+    if not any(re.fullmatch(prefix + suffix, location) for suffix in paths.get(row["kind"], ())):
+        raise ValueError(f"unreviewed registry file {location}")
+    if notices.get(BCR_TERMS) != BCR_LICENSE:
+        raise ValueError("missing or changed Bazel Central Registry license")
+    return [BCR_TERMS]
 
 
 def projections(entries):
@@ -235,8 +257,12 @@ def document(root, entries, origin, compatibility, runtime, starter):
             path=REPOS + digest + "/file",
             sha256=digest,
             source=row["origin"],
-            terms=None if metadata else archive_terms(row, "repository/notices/"),
+            terms=registry_terms(row, notices) if metadata else archive_terms(row, "repository/notices/"),
         )
+        if metadata:
+            components["repository:" + digest]["licenses"] = [
+                {"license": {"id": "Apache-2.0", "url": BCR_SOURCE}}
+            ]
 
     return {
         "bomFormat": "CycloneDX",
