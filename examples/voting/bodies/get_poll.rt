@@ -1,0 +1,7 @@
+{
+    let present = if a.id == 1 { s.one } else { s.two };
+    if present {
+        return Lookup::Found(Identity { id: a.id });
+    }
+    Lookup::Missing
+}

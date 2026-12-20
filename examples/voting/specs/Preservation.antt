@@ -1,0 +1,10 @@
+pub preserves_create_poll : (s : Polls) (a : Args_create_poll) (o : CreateStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → ValidState o.next
+preserves_create_poll s a o safe valid rule = grind_qf
+
+pub preserves_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → ValidState o.next
+preserves_vote s a o safe valid rule = grind_qf
+
