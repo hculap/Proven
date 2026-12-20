@@ -1,0 +1,18 @@
+format = 2
+title = "Successor"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+
+[scalar]
+Level = { base = "u32", min = 0, max = 99 }
+
+[model]
+Counter = { value = "Level" }
+Output = { value = "u32" }
+
+[route.advance]
+post = "/advance"
+body = "Counter"
+ok = "Output"
+access = "none"

@@ -1,0 +1,10 @@
+--- a/bodies/advance.rt
++++ b/bodies/advance.rt
+@@ -1,7 +1,4 @@
+ {
+     let n = a.r.value;
+-    if n == 99 {
+-        return IncrementResult::ReturnedIncrement(Output { value: n });
+-    }
+     IncrementResult::ReturnedIncrement(Output { value: n + 1 })
+ }

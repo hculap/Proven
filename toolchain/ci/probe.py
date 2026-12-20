@@ -19,6 +19,8 @@ from toolchain.invoke import run, write
 
 PROFILE = "inventory-ci"
 SI_PIN = "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf"
+SI_FRAMEWORK = "76f17e830d9de69f4b8f1236861e0c19612c22f8f35b9fac147f151234e713e3"
+SI_REVISION = "a7323d854651f4a87a89dfca94da26d17fab1bab"
 TESTS = [f"T{i:02d}" for i in range(1, 13)]
 MUTANTS = {
     "M-UNCHANGED": "PASSED",
@@ -118,7 +120,11 @@ def verify_contracts(run_id, semantic, command):
         )
         verified = ROOT / "semantic" / PROFILE / run_id / "summary.json"
         require(
-            read(verified)["exit"] == 0 and not read(verified)["failed"],
+            read(verified)["exit"] == 0
+            and not read(verified)["failed"]
+            and read(verified)["baselineSha256"] == SI_PIN
+            and read(verified)["framework"]["supplementSha256"] == SI_FRAMEWORK
+            and read(verified)["framework"]["referenceRevision"] == SI_REVISION,
             "incomplete semantic comparison",
         )
         shutil.copyfile(verified, target / "semantic.json")
@@ -129,6 +135,7 @@ def verify_contracts(run_id, semantic, command):
                 "subject": identity,
                 "actions": actions,
                 "review": SI_PIN,
+                "framework": SI_FRAMEWORK,
                 "controllerRun": run_tag,
                 "logs": snapshot(seed),
             },
@@ -298,7 +305,9 @@ def exercise():
             "full proof and publication",
         )
         baseline = REPO / "toolchain/review/baselines/inventory.json"
+        supplement = baseline.with_name("supplement-r5.json")
         require(sha(baseline) == SI_PIN, "different SI03 baseline")
+        require(sha(supplement) == SI_FRAMEWORK, "different SI03 framework reference")
         semantic = audit(
             "semantic-comparison",
             "review/qualify.py",
@@ -308,6 +317,10 @@ def exercise():
             baseline,
             "--sha256",
             SI_PIN,
+            "--supplement",
+            supplement,
+            "--supplement-sha256",
+            SI_FRAMEWORK,
             seconds=420,
         )
         live(config, env, app / primary["elf"], primary["sha256"])

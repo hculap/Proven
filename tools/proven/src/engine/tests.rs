@@ -24,6 +24,41 @@ impl Drop for Scratch {
 }
 
 #[test]
+fn private_validation_outputs_are_measured_and_never_promoted() {
+    use std::os::unix::fs::symlink;
+    let case = Case::new();
+    let build = case.setup();
+    let bin = case
+        .home
+        .join(".cache/bazel/worker/execroot/_main/bazel-out/k8-fastbuild/bin");
+    let dir = bin.join("app");
+    fs::create_dir_all(&dir).unwrap();
+    symlink(&bin, case.workspace.join("bazel-bin")).unwrap();
+    let bytes = b"\x7fELF\x02\x01\x01\0\0\0\0\0\0\0\0\0\x02\x00\x3e\x00";
+    let pin = digest(bytes);
+    let inspect = || tools::failed_outputs(&build, Some(&pin));
+    tools::failed_outputs(&build, None).unwrap();
+    let program = dir.join("case");
+    let verdict = dir.join("case.verdict");
+    fs::write(&program, bytes).unwrap();
+    assert!(inspect().is_err());
+    fs::write(&verdict, bytes).unwrap();
+    inspect().unwrap();
+    assert!(tools::failed_outputs(&build, None).is_err());
+    assert!(tools::failed_outputs(&build, Some(&digest(b"foreign"))).is_err());
+    let axioms = dir.join("case.verdict.axioms");
+    fs::write(&axioms, b"").unwrap();
+    assert!(inspect().is_err());
+    fs::remove_file(axioms).unwrap();
+    fs::write(&program, [bytes.as_slice(), b"x"].concat()).unwrap();
+    assert!(inspect().is_err());
+    fs::remove_file(&program).unwrap();
+    symlink(&verdict, &program).unwrap();
+    assert!(inspect().is_err());
+    assert!(!case.evidence.exists());
+}
+
+#[test]
 fn append_free_capture() {
     let tmp = Scratch::new();
     let path = tmp.0.join("log");

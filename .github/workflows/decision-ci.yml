@@ -1,0 +1,63 @@
+name: Protected decision observation
+on:
+  push:
+    branches: [ci/proven-decision-checks]
+
+# No access to create or alter any candidate status or push to any ref.
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+jobs:
+  observe:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-decision-checks'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Identify the read-only observer
+        run: |
+          set -euo pipefail
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          test "$GITHUB_TRIGGERING_ACTOR" = hculap
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_ARCH" = X64
+          test -z "$(git status --porcelain)"
+          mkdir -p out/build/home out/record
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/record/runner.txt
+          python3 -IBS toolchain/decision_ci/test_offline.py
+      - name: Acquire the original checks, sources and sealed evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/decision_ci/acquire.py 2>&1 | tee out/record/acquisition.log
+      - name: Replay protected consumer without credentials or network
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IBS "$GITHUB_WORKSPACE/toolchain/decision_ci/run.py" 2>&1 | tee ../record/observation.log
+      - name: Seal small diagnostic records, including failures
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d out/record
+          if test -d out/build/observation; then mv out/build/observation out/record/review; fi
+          git diff --exit-code HEAD --stat
+          cd out
+          find record -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf decision-ci.tar.zst record checksums.txt
+          sha256sum decision-ci.tar.zst
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: decision-ci-1
+          path: out/decision-ci.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90

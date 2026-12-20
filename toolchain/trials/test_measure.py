@@ -104,6 +104,43 @@ class Recording(unittest.TestCase):
         self.assertIn("+++ b/new", d)
         self.assertNotIn("same", d)
 
+    def test_partial_snapshot_is_never_a_submission(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            work = root / "work"
+            work.mkdir()
+            (work / "app.rt").write_text("new\n")
+            measure.unacknowledged(root, work, {"app.rt": "old\n"}, "timeout")
+            self.assertIn("-old\n+new", (root / "incomplete.patch").read_text())
+            self.assertEqual(
+                decode((root / "incomplete.json").read_bytes()),
+                {"state": "timeout", "files": {"app.rt": "new\n"}},
+            )
+            self.assertFalse(
+                any(
+                    (root / name).exists()
+                    for name in (
+                        "changes.patch",
+                        "submission.json",
+                        "receipt.json",
+                        "end.json",
+                    )
+                )
+            )
+
+    def test_no_partial_data_from_project_links(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            target = root / "outside"
+            target.mkdir()
+            (target / "app.rt").write_text("outside\n")
+            work = root / "work"
+            work.symlink_to(target)
+            measure.unacknowledged(root, work, {}, "infrastructure")
+            data = decode((root / "incomplete.json").read_bytes())
+            self.assertEqual(set(data), {"unreadable", "state"})
+            self.assertFalse((root / "incomplete.patch").exists())
+
     def test_control_verb_limits(self):
         cfg = {"project": "controls-api", "arm": "A", "task": "AI08"}
 

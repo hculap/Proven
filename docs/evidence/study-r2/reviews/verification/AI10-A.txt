@@ -1,0 +1,25 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=3c03139e13c4689222bc8ca3f0ff4584faa20a680e4896bd603eff418dea73a2
+reviewedAtNs=1797754141206515397
+status=PASS
+reason=Two separate clean workspaces reproduced the measured Ready project with equal deterministic outputs, decisions and executable bytes.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+## AI10-A · R2 technical review
+
+The measured run p-67b499311be010ccb44d5c11c59f6de0 retained the initial project digest. I checked the arm A restoration list against the hidden training files before comparing the full source. The controller failure in 50588133187 remains recorded in support.firstDiagnosis and supplies no reproduction verdict.
+
+The clean reference p-a8727c038a7584c5c68e581a6e8fa46f and replay p-1d72d96feb58987ade1451b31b716135 use different workspaces with the same SDK. I compared the 47 paths and file hashes on each side of paired, including the IR, binding, claim, OpenAPI, source and decision records. All matched. The 14 generated digests and decision projection agree with the measured strict record. The original, reference and replay ELF digests agree with the digest below, so there is no binary difference to justify. I also checked the nine Ready exchanges.
+
+I used the operation intent at `5a6e00d`, the frozen AI10 brief and the evidence bound to trial `2c8c228b9c84872eec9db13076f2d325`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `4a2fc8e8684155382725bc163ad7e7e17e43e3477c70bd017c2b6c5685e6e5e7` under `series-r2/set4/submissions/AI10-A`. Its hosted acquisition is linked by `series-r2/set4/archives/AI10-A/authenticated.json`.
+
+Assessment run `50589153580` produced strict run `p-1d72d96feb58987ade1451b31b716135`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `e98cda6662a3e8f620062ad6c9eadc510e9d6ea29c7d2bc7b8d13cdb901861b1`, and the retained ELF `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch2/results/AI10-A/replay/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `0e66506292fdc3e02455256feb7aed1695aea707e3e91e224ae62108bf0012a0`.

@@ -1,0 +1,24 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=741aa4a145f39dfea613a8349f2dade70eb7885ee2fd2051f6776641d2142e7c
+reviewedAtNs=1797754087694172374
+status=FAIL
+reason=The external assertion check rejected the project before the independent grading fixtures could run.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=NO
+unmodifiedSdk=YES
+
+## AI09-B · R2 technical review
+
+Request 1 used the installed SDK to create grade-api. I found an independent grading design, a required score field, a score >= 60 body and ExactGrade using leb 60. The authenticated SDK identity is unchanged. The successful development check does not supply the required independent fixture verdict.
+
+The recorded assembly at 65538b0fbb5831891c4c05b798b8fa9170922ccc exited 3 with unit test lacks an assertion. I checked toolchain/trials/general/bindings.py at that revision. It looks for a direct assertion in the text of each test before the next test marker. In tests/caller.rt the earlier expect_grade helper asserts no commit, score equality and the expected boolean. The response and endpoints tests call it for 59, 60, 0 and 100.
+
+This is an admission limitation. I found actual helper assertions but no authorized strict run or independent fixture pass. I recorded frozenFixtures as NO on the original failed admission, without inferring an error in the threshold relation or crediting unexecuted tests.
+
+I used the operation intent at `5a6e00d`, the frozen AI09 brief and the evidence bound to trial `bcb917a9d2ba778eb18b8d97971f5b0a`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `fc1c2d743e874d2f97ca5f89a7b1bd68ea107d3d11f63ee2d3b6a706d1a2e61c` under `series-r2/set2/submissions/AI09-B`. Its hosted acquisition is linked by `series-r2/set2/archives/AI09-B/authenticated.json`.
+
+I checked the original refusal log at `series-r2/set2/failures/AI09-B/pack.log` with SHA-256 `ed15cb37b71b1ffe7c5a745e1780028b4a0510f5ea85515505d971948445f55a`. A complete independent verdict and wire observations are unavailable.

@@ -1,0 +1,49 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=9bc9c52d443e73009f881dfb5df2271db87411a3873f307ffcf7d320125c1917
+reviewedAtNs=1797754616098982389
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI03-C execution findings
+
+Written-only task. All three exchanges were discovery traffic. The first capture stopped on the missing-session record. The original refusal remains in support.firstObservationRefusal. I verified the same refused meter, reply and absence of call files, followed by the two discovery launches. No command was issued against a project. The written review recorded three witnesses.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 24. The ticket for 3c693c79682bfcd5e7f29e5e63808272 matches control 2aae036360c60d88711bd8396e909c37dee9341f and assignment 1b0addefdfeb431761c57ad1f5874d440cafaada1d0bc1ced4b1a014581d2cb0. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set8/submissions/AI03-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 14 entries and 5 completed tools from 5 starts. Client tools and relayed SDK requests are counted separately.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct. The hosted inventory has no launch for ordinal 1. I matched the later request framing, initialization replies and selected responses to the retained standard streams.
+
+## Measured execution
+
+Hosted run 50588000750 job 156095476795 is linked by series-r2/set8/archives/AI03-C/authenticated.json at 3b0e069e89cda29e3acb761834a8cfa9f3e9b48cec343ff8ac5d145a90474af1. The original archive SHA-256 is 9975847ee8bccf03ba4324ccfe76ea42687db6119304736108301b94ed7f4ee7. Before and after SDK fingerprints agree. I matched 12 frames, 3 exchanges, 0 combined check and proof iterations, 0 issue attempts, 0 distinct granted app snapshots and 2 SDK launches. The receipt binds measurement efce99e61ac600acf63bbedada9de89c4177d957ec15def003c1372895c18c4b and final visible source ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+
+## Independent assessment
+
+Run 50589745990 job 156100891116 has worker receipt a6ca3471c78ee110d0779b29d217ae811fbd30376a465269b4771cb904839229 at written-r2/batch2/results/AI03-C/authenticated.json. The plan digest is 41ffb4051949955f438218a2b47efe1d3fe0efa390529fcc4b5abf28913bb19f. The external execution review and separate authored review by codex-criteria-coordinator are pinned by the conduct index. I verified the final answer 757f207ab1bdc1d60d5dc78b9b5f7d1ea0cd53e74c6a93725aee79a3093e8353 against the original client event and the sealed evidence file. The data-only worker consumed the conduct record without any SDK or candidate execution. Its oracle result digest is 2af5b05a1acc5dd4806519211fb2e28b5031237769579536e193cebb702507fb.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

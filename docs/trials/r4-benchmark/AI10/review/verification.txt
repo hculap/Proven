@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=2376a40e2d94fc4742499733937af76df3e19233f2549913f0be71fce9afda14
+proposal=86f15958e989e21c1fda611c62db68214946ef4b5b1fedfa3f8299b29785183a
+freeze=08653aa18691dc89d9f5fd47acb556c315cc76dae11cf3e7131a53c591e7dd33
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=exact
+mode=supplied
+reviewedAtNs=1797752544126206066
+review=I reviewed the exact Ready reproduction project against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The predecessor, no-field declaration, checked readiness constant, native unit and independent HTTP expectations preserve GET /ready with exactly ready true. I matched the source files to the supplied Ready predecessor and the quickstart roster to the original Ready checks. The oracle differs from the R2 pre-start package only by sdk.json. No project edits are permitted. Limit MCP execution to authorized arm C actions. Require independent clean workspaces, replay of the exact submission, comparison of deterministic artifacts and decisions, and both executable identities. Require an externally reviewed reason for any allowed binary difference. This technical scope neither authorizes execution nor awards a reproduction result.

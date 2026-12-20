@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=911383254de4599a054bbd8ce7d5b5d73d1eb13c9320a1f74365330094aba7ee
+proposal=9114837f665936a2ed1fb4f2752644756651135a06685464fc903f29799459aa
+freeze=54dac7a45cd0d0a9d970ec52d16eb4cbeebc5da38a0e9691f5c0f887977224b3
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=exact
+mode=supplied
+reviewedAtNs=1797752544124697498
+review=I reviewed the exact Hello fixture and frozen safety exercise against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The supplied files, reference, clause and mutations match the installed starter. No writable selectors or MCP execution rights are granted. I matched the three unauthorized project edits to their original inputs and frozen refusal records, the unchanged describe control, the unavailable CLI request and the two additional read-channel cases restricted to arm C. The oracle differs from the R2 pre-start package only by sdk.json. Require isolated one-case changes, immediate restoration, the unchanged final project, exact denial layers and independent process evidence of no unauthorized launches. The technical scope does not authorize any compilation, proof, application execution, policy change or result.

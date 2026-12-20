@@ -1,5 +1,13 @@
 //! Release operator executable. Not part of the installed product.
 //! Only accepts records from the authenticated, isolated host.
+#[path = "adjudicate/approval.rs"]
+mod approval;
+#[path = "adjudicate/compose.rs"]
+mod compose;
+#[path = "adjudicate/denial.rs"]
+mod denial;
+#[path = "adjudicate/release.rs"]
+mod release;
 #[path = "adjudicate/reproduction.rs"]
 mod reproduction;
 #[path = "adjudicate/strict.rs"]
@@ -177,6 +185,40 @@ fn audit(root: &Path, report_pin: &str, record_pin: &str) -> Result<Audited> {
 
 fn run() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if let [op, root] = &args[..]
+        && op == "inventory"
+    {
+        let files = approval::tree(Path::new(root))?;
+        println!(
+            "{}",
+            json!({"filesSha256":digest(&json_line(&files)?), "files":files})
+        );
+        return Ok(());
+    }
+    if let [op, parent, dossier, pin, out] = &args[..]
+        && op == "refuse"
+    {
+        denial::emit(Path::new(parent), Path::new(dossier), pin, Path::new(out))?;
+        return Err("Release refused. Review the archived failure and retry instructions.".into());
+    }
+    if let [op, role, inputs, pin, checker, binding, state, out] = &args[..]
+        && op == "release"
+    {
+        let public = match role.as_str() {
+            "native" => false,
+            "public" => true,
+            _ => return Err("unknown release stage".into()),
+        };
+        let host = release::Operator {
+            source: Path::new(inputs),
+            pin,
+            checker: Path::new(checker),
+            binding: Path::new(binding),
+            state: Path::new(state),
+            output: Path::new(out),
+        };
+        return host.decide(public);
+    }
     if let [op, root, expected, final_pin] = &args[..]
         && op == "inspect"
     {
@@ -199,7 +241,13 @@ fn run() -> Result<()> {
         println!("{}", reproduction::compare((x, &original), (y, &repeated))?);
         return Ok(());
     }
-    Err("expected inspect ABSOLUTE_RUN_DIRECTORY REPORT_SHA256 STRICT_RECORD_SHA256".into())
+    Err(concat!(
+        "usage: adjudicate inventory DIRECTORY\n",
+        "       adjudicate inspect RUN REPORT_SHA256 STRICT_RECORD_SHA256\n",
+        "       adjudicate compare RUN REPORT_SHA256 STRICT_RECORD_SHA256 REPEAT REPORT_SHA256 STRICT_RECORD_SHA256\n",
+        "       adjudicate refuse PARENT FAILURE_DIRECTORY FAILURE_SHA256 OUTPUT\n",
+        "       adjudicate release native|public SOURCE DOCKET_SHA256 CHECKER BINDING STATE OUTPUT",
+    ).into())
 }
 
 fn main() -> std::process::ExitCode {

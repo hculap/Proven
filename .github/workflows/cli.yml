@@ -53,11 +53,21 @@ jobs:
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" cli'
       - name: Consume the checked operator decision at each CLI stage
+        id: primary
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" cli'
       - name: Independently assess T11 and T12
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IB "$GITHUB_WORKSPACE/toolchain/cli/probe.py" qualify'
+      - name: Reject open goals confined to the native test theorem
+        id: validation
+        if: always() && steps.primary.outcome == 'success'
+        working-directory: out/build
+        run: |
+          file="$GITHUB_WORKSPACE/toolchain/cli/acceptance/validation.py"
+          pin=81767d70c0d070d341b8a650e86ab01f09bee2da353ee91573b6136c999e9615
+          printf '%s  %s\n' "$pin" "$file" | sha256sum --strict --check -
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IBS "$file" "$pin"
       - name: Preserve the original protected records and transcripts
         if: always()
         working-directory: out/build
@@ -79,5 +89,22 @@ jobs:
         with:
           name: cli-${{ github.run_attempt }}
           path: out/build/cli.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+      - name: Seal the separate diagnostic pilot and any failure
+        if: always() && steps.validation.outcome != 'skipped'
+        working-directory: out/build
+        run: |
+          set -o pipefail
+          test -d validation-pilot
+          find validation-pilot -type f -print0 | sort -z | xargs -0 sha256sum > validation.sha256
+          tar --zstd -cf validation.tar.zst validation-pilot validation.sha256
+          sha256sum --strict --quiet --check validation.sha256
+          sha256sum validation.tar.zst
+      - if: always() && steps.validation.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-validation-${{ github.run_attempt }}
+          path: out/build/validation.tar.zst
           compression-level: 0
           if-no-files-found: error
