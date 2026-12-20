@@ -75,18 +75,14 @@ def install(sdk):
     return root, release, before, ledger.share(lock)
 
 
-def controls(sdk, authorization, root, share, session):
-    starter = ledger.sub(share, "examples/hello/")
-    fixture = policy.records()
-    edited = {**starter, **{k: digest(c["text"].encode()) for k, c in fixture["edit"].items()}}
+def templates(sdk, authorization, dest):
+    """Derive review inputs from the independent pinned target, never the installed SDK."""
+    root = policy.targets(sdk)
     require(
-        starter
-        and starter == ledger.sub(share, "templates/hello/")
-        and edited == ledger.sub(share, "examples/hello-edited/")
-        and all(starter.get(k) == c["before"] for k, c in fixture["edit"].items()),
-        "unexpected installed starter or development target",
+        authorization["sdk"] == sdk and tree(root) == authorization["files"],
+        "qualification no longer matches the SDK and reviewed documents",
     )
-    dest = fresh(EVIDENCE / "templates")
+    fresh(dest)
     shutil.copyfile(policy.FIXTURE, dest / "fixture.json")
     for profile in policy.PROFILES:
         target = fresh(dest / profile)
@@ -106,6 +102,20 @@ def controls(sdk, authorization, root, share, session):
             and sha(scope / "scope.json") == authorization["targets"][profile]["scopeSha256"],
             "different authority inputs",
         )
+
+
+def controls(sdk, authorization, share, session):
+    starter = ledger.sub(share, "examples/hello/")
+    fixture = policy.records()
+    edited = {**starter, **{k: digest(c["text"].encode()) for k, c in fixture["edit"].items()}}
+    require(
+        starter
+        and starter == ledger.sub(share, "templates/hello/")
+        and edited == ledger.sub(share, "examples/hello-edited/")
+        and all(starter.get(k) == c["before"] for k, c in fixture["edit"].items()),
+        "unexpected installed starter or development target",
+    )
+    templates(sdk, authorization, EVIDENCE / "templates")
     return {
         "session": session,
         "sdk": sdk,
@@ -260,7 +270,7 @@ def run(job, sdk, authorization):
         fresh(STATE / name)
     root, release, before, share = install(sdk)
     try:
-        plan = controls(sdk, authorization, root, share, job["runId"])
+        plan = controls(sdk, authorization, share, job["runId"])
         apps = guest("create", root, plan)
         require(apps == {"starter": plan["starter"], "draft": plan["edited"]}, "unrelated project inputs")
         identities = guest("issue", root, plan)

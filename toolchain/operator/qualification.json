@@ -25,13 +25,13 @@
     "toolchain/install-checks/test_purpose.py": "22684fe78fc71ab2ae08c4654e9ecb46e1290c158cf655246ae18fc53685a094",
     "toolchain/install-checks/times.py": "3eb31fdc7296eaae2d70f934c996e4dec6c4eab263ca14f86b56c3b9ea95eb80",
     "toolchain/install-checks/timing.py": "1329edd89b4bc53ba0cf658454dceb7f275ce48c384ee7ba59044f3f60a9f35b",
-    "toolchain/operator/controller.py": "d3e72f87299bc4089ff701cb1406442bad9078d41b346e1a6ec8426f149123e2",
+    "toolchain/operator/controller.py": "b2b95860abbf0be63bf58940708b6fff91b89c04006f64a51427e9d16ec08ea1",
     "toolchain/operator/exercise.py": "f1de644bf967838230c024ad4b2b14add5e7e733fc04671ec503afbd7aacdb55",
     "toolchain/operator/fetch.py": "fed4259235a16dd7d2b9a6e3ca31f6bef726a67b5eca264cafa192c63ae42899",
     "toolchain/operator/freeze.py": "b8c5bae7f8170ecdabd371c740ed44b4b4c8427c3bb098641c5c9fe4ab358d25",
     "toolchain/operator/guest.sh": "e0c3fcdf6fbb41282b167e360bc8127c8fb244b6f705b1d38ceed76d1b4198ee",
     "toolchain/operator/policy.py": "8975950bd38e977ce984264c6ea2c6357c2c316796ff0f0d1d1e8308cb0fb053",
-    "toolchain/operator/test_guards.py": "3719d9265aaab842967a58a731bc43ab389661f40211a12d655554f188331d83",
+    "toolchain/operator/test_guards.py": "ac8d40d4461478f108ea065b31e07595c138b338002d0b8f532c5c8d51017b1b",
     "toolchain/swap.sh": "b462e2a3e561dd648e8e40f6860b347dda817ba8d437a106ee577981f428c541"
   },
   "documents": {
