@@ -1,0 +1,86 @@
+name: Reviewed MCP clients and isolated controller
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - 'toolchain/mcp/probe.py'
+      - 'toolchain/mcp/**'
+      - '.github/workflows/mcp.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mcp:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record reviewed revision and start new workspace
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Import only pinned upstream outputs from the original hosted runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming &
+          compiler=$!
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+          wait "$compiler"
+          python3 -IB toolchain/cycle/fetch_checker.py out/build/checker
+      - name: Fetch and authenticate tool inputs
+        working-directory: out/build
+        run: |
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+          cp -R upstream-cache cli-cache
+          archive=node-v22.14.0-linux-x64.tar.xz
+          curl --fail --silent --show-error --retry 4 --proto '=https' --tlsv1.2 -o "$archive" "https://nodejs.org/dist/v22.14.0/$archive"
+          echo "69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec  $archive" >evidence/node-archive.sha256
+          sha256sum --strict -c evidence/node-archive.sha256
+          tar --extract --xz --file="$archive" --no-same-owner --strip-components=2 node-v22.14.0-linux-x64/bin/node
+          sha256sum node >evidence/node.sha256
+      - name: Measure isolated system, prepare and authenticate upstream library
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Install and verify locked independent test tools offline
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" install'
+      - name: Build and measure the native Rust host
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" cli'
+      - name: Capture both clients, execution, denials, cancellation and open proof
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" mcp'
+      - name: Preserve the original protected records and transcripts
+        if: always()
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IB "$GITHUB_WORKSPACE/toolchain/mcp/probe.py" collect'
+      - name: Seal results including failure observations
+        if: always()
+        run: |
+          mkdir -p out/build/evidence
+          cd out/build
+          df -B1 .
+          changed=0
+          git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf mcp.tar.zst evidence checksums.txt
+          sha256sum mcp.tar.zst
+          exit "$changed"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mcp-${{ github.run_attempt }}
+          path: out/build/mcp.tar.zst
+          compression-level: 0
+          if-no-files-found: error

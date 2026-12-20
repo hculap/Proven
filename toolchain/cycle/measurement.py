@@ -102,7 +102,7 @@ def capture(run, commit, dest, workflow):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("workflow", choices=("m1", "link", "acceptance", "m2", "m3", "samples", "devtest", "controller", "history", "cli", "sensitivity", "distribution", "qualification"))
+    parser.add_argument("workflow", choices=("m1", "link", "acceptance", "m2", "m3", "samples", "devtest", "controller", "history", "cli", "mcp", "sensitivity", "distribution", "qualification"))
     parser.add_argument("run", type=int)
     parser.add_argument("commit")
     parser.add_argument("dest", type=Path)
