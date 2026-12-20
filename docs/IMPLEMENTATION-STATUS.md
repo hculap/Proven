@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 06:20 UTC
+
+R2 study has dispatched the complete frozen order. All nine written receipts authenticated on 50588989639 and 50589745990. Active clients in sets 1, 4 and 9 retain the original budgets. Executable post-assessments on 50589153580 are isolated from the measured clients after an observer path fix in 6b63525. The initial failed observer evidence and G7 failure remain. Assemble all rows including empty or failed ones via 2dd91f3, then compare independently.
+
+R3 at e51b9ba has matching signed build receipts and offline signature controls, see 50588678183. Different unsigned preflight inputs are recorded separately. Next authenticate the publication and rehearse a separate SDK starter check before the T13 clock. Capture a new frozen G7 candidate and review before any model input. Protected B15 runs 50582746375 and 50587614219 and CLI runs 50582746382 and 50587614119 are live. Only a passing qualification and an approved T13 freeze can unlock the single timed extension. Neither profile is accepted yet.
+
 ### 20 December 2026, 05:48 UTC
 
 **R2 passed distribution replay and failed G7.** Candidate 0.1.2 is e51b9bad7c6cacba276429e62f3adff4c116e736. Fixed framework binding and name isolation on neutral controls, including negative zero for signed path captures. Never rerun or help a measured cell. Preserve the failed Voting submission and all 30 R2 observations separately.
