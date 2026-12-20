@@ -16,6 +16,13 @@ from decisions import COUNTS, OBSERVED, join
 from inputs import direct, encode, identity, pin, read, write
 from subjects import collect
 
+PREPARATION = (
+    "Ready wait measures elapsed time from opening the operator link until readiness. "
+    "It can overlap queueing, installation and the separate signed Hello preparation. "
+    "Each available worker record gives the preparation start and end. "
+    "Preparation consumes no active application time."
+)
+
 
 def safety(results, scope):
     return all(
@@ -161,6 +168,11 @@ def summarize(doc, pins, subjects, results, table):
             "Only completed client events expose token usage. Subscription charges are unavailable.",
             "Unknown costs and missing counts remain null. Totals cover only observations with known values.",
             "Worker queue overlaps client waiting. Wall time adds measured operator readiness to active time.",
+            *(
+                [PREPARATION]
+                if any("preparationSha256" in cfg for cfg in doc["cells"].values())
+                else []
+            ),
             "No model reliability, speedup, causal effect or protection of unrestricted actions is inferred.",
             "Independent wire observations are tested behavior. Proof and deployment have separate evidence.",
             "This report trusts authenticated external records, isolated operators and reviewer identities.",
@@ -212,6 +224,7 @@ def markdown(result, table):
             f"{status.get('UNAVAILABLE', 0)} | {status.get('ERROR', 0)} | {status.get('TIMEOUT', 0)} | "
             f"{totals['authenticatedSessions']} | {totals['comparable']} |"
         )
+    wait = "Ready wait" if PREPARATION in result["limitations"] else "Queue + install"
     lines += [
         "",
         (
@@ -219,7 +232,7 @@ def markdown(result, table):
             "where available. A dash means unavailable. Times are milliseconds. Token figures come from the client."
         ),
         "",
-        "| Assignment | Outcome | SDK calls | Client tools | Attempts | Wall | Queue + install | Input | Cached | Output | µUSD |",
+        f"| Assignment | Outcome | SDK calls | Client tools | Attempts | Wall | {wait} | Input | Cached | Output | µUSD |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name in sorted(result["cells"]):

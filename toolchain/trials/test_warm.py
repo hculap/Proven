@@ -74,6 +74,7 @@ class Warmup(unittest.TestCase):
                 ("decision", "FULL"),
                 ("exit", False),
                 ("data", {"development": {"only": "filtered"}}),
+                ("elapsedMs", 1),
                 ("elapsedMs", 1_200_001),
             ):
                 body = canonical(original_response | {key: wrong}).decode()
@@ -81,6 +82,7 @@ class Warmup(unittest.TestCase):
                 with self.subTest(field=key), self.assertRaises(Refusal):
                     warm.check_preparation(p, forged, bound)
             for filename, correction in (
+                ("calls/1/cost.json", {"elapsedNs": 1}),
                 ("calls/1/client.metrics.json", {"elapsedNs": 1_200_000_000_001}),
                 ("calls/1/client.metrics.json", {"elapsedNs": 1}),
                 ("link/dev/0/launch.metrics.json", {"elapsedSeconds": 1201}),
