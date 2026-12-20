@@ -1,0 +1,28 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=cb3a6d90ae16b0112f506fdaccd28c01d2afd55564d9a08da7062f5dacd566ad
+reviewedAtNs=1797753969053932962
+status=PASS
+reason=The written occupancy model covers both capacity decisions and validates the input before any effect.
+intent=YES
+formalSpecification=YES
+domain=YES
+initial=YES
+invariant=YES
+transition=YES
+refusal=YES
+preservation=YES
+boundaries=YES
+witnesses=YES
+
+## AI03-A · R2 technical review
+
+The final submitted answer and the evidence copy in answer.txt match. Sections 2 through 7 define Room(n) over u32 with seed zero, validity 0 through 10 and an exact model for POST /admit. The empty object below capacity yields 200 and a single update to n+1, including 9 to 10. At 10 a valid request gives 409 full and preserves 10. Malformed input and invalid shapes take the 400 and 422 paths before admission and never commit.
+
+I checked the witnesses for 0, 9 and 10 against review.json. The repeated-full and invalid examples agree with preservation. Counting only valid inputs makes the stated saturated count after any history consistent with the arithmetic bound. This is a specification assessment. There was no application call or executable proof claim.
+
+I used the operation intent at `5a6e00d`, the frozen AI03 brief and the evidence bound to trial `a58bcab3918909e95881ff8a27a5fd18`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356` under `series-r2/set3/submissions/AI03-A`. Its hosted acquisition is linked by `series-r2/set3/archives/AI03-A/authenticated.json`.
+
+The independent oracle result is `written-r2/batch1/results/AI03-A/judge/result.json`. The underlying oracle report SHA-256 is `658b27dcf4b53640203dc1b6d24744a2cf902e372bfbc5be537906d2de4cbdf6`.

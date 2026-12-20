@@ -302,3 +302,16 @@ Never infer model reliability, a general speedup or a formal guarantee
 of byte behavior. Separate [G7](../../../docs/POC-SDK-SCOPE.md),
 [T13 and T14](../../../Proven-PRD.md) evidence and public release
 decisions remain outside this calculation.
+
+## Prepare the public transcript files
+
+Use the inspected subject digest obtained independently of the participant. Keep the public output outside the raw records. The extractor reads the original assignment prompt, observed client events and final project diff when available. It checks every digest before emitting files and rejects unrecognized event channels or potentially sensitive content. A timeout with no available patch is labeled incomplete.
+
+```bash
+python3 -IBS toolchain/trials/score/test_transcripts.py -v
+python3 -IBS toolchain/trials/score/transcripts.py \
+  --records "$EVIDENCE" --inspection "$INSPECTION" \
+  --subjects-sha256 "$SUBJECTS_SHA256" --out "$STAGING"
+```
+
+Have a separate reviewer inspect the staged bytes, the subject links and the availability statements. Preserve the original digests and the review finding. Do not publish private client state, credential material or latent reasoning. Keep the evidence out of all participant inputs. The [R2 public record](../../../docs/evidence/study-r2/README.md) demonstrates the incomplete case.

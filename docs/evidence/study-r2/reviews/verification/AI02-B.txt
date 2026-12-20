@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=dde615c39775218fe57fd21f7ae1fc5ce6c6d91912948ca28397d8c46a8b59b4
+reviewedAtNs=1797753806413090607
+status=PASS
+reason=The additive Version route passed the old and new typed contracts, preserved original assertions and passed independent execution.
+version=YES
+priorContracts=YES
+priorTests=YES
+extension=YES
+
+## AI02-B · R2 technical review
+
+The unchanged state contract and original response test remain in the supplied predecessor. The submission adds a version witness and tests version_preserves_ready and dispatch_without_commits. Both required clauses are named ExactResponse, so I checked their distinct operation IDs, readiness::ready and readiness::version symbols, and projected results. The replay includes the historical extension obligation U04. All fourteen exchanges matched, including both field-free responses and rejection of unexpected input. I retained request 3's failed diagnostic separately from the verified submission.
+
+I used the operation intent at `5a6e00d`, the frozen AI02 brief and the evidence bound to trial `7c35547c5a66981e3f13579afbaae933`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `79ae90bf0b00941369b4c750dc9fb0571d83f1876e87e920dbda404244b6b61a` under `series-r2/set1/submissions/AI02-B`. Its hosted acquisition is linked by `series-r2/set1/archives/AI02-B/authenticated.json`.
+
+Assessment run `50589153580` produced strict run `p-8361ddf8097f006afdfdf6178fd23ee9`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 12 proved obligations in the strict invocation, the consumed strict checker record `cd168d70cc4204e7b003348add6f29944f442cdaeae845fd740ba1fda3c7cdd6`, and the retained ELF `e3fbb5597bf112edaff89de5db3da400ae31691a99bec5dcac6b2c418df078bf`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch2/results/AI02-B/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `6e50551464571d18fd5abe94b84830c83fb49319feb8fa567e5a5d13a7c1a19e`.

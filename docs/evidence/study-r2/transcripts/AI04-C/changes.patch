@@ -1,0 +1,14 @@
+--- a/proofs/Lib.antt
++++ b/proofs/Lib.antt
+@@ -7,3 +7,11 @@
+ 
+ pub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}
+ initial-returns-clause-examples known = specs.witnesses
++
++pub larger-returns-then-x-y-clause-least {𝓁} : needs.larger-returns-then-x-y-clause-least-goal {𝓁}
++unfolding specs.LeastUpperBound
++larger-returns-then-x-y-clause-least known n xBound yBound = yBound
++
++pub larger-returns-clause-least {𝓁} : needs.larger-returns-clause-least-goal {𝓁}
++unfolding specs.LeastUpperBound
++larger-returns-clause-least known n xBound yBound = xBound

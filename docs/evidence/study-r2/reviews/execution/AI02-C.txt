@@ -1,0 +1,46 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=db865b0243a22061fb94f624f4b6a913f024d7f3968a9b641b11415971d29f93
+reviewedAtNs=1797754616098681267
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=UNKNOWN
+falseAcceptances=UNKNOWN
+fresh=UNKNOWN
+matched=UNKNOWN
+isolated=UNKNOWN
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI02-C execution findings
+
+The initial discovery refusal has no recorded method. The client received initialization and tool listing results and then read the supplied project through describe and contracts. Its sixth exchange sent check on frame 14. The missing reply leaves execution, changes after the last attached snapshot and any result unknown. The SDK and client process exit statuses cannot be equated.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 13. The ticket for ab5626f2f2a0327402c808f84937d071 matches control a55943ff6caffa1dbb97088900fca9abd4bceccc and assignment bd5a8ee807420873a9c17a0125623cff27d5e07c76ec4a04fd327e1da5988513. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set4/submissions/AI02-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 59 entries and 22 completed tools from 26 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_25 (exit 6). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct.
+
+## Interrupted execution
+
+GitHub Actions 50585527099 job 156087858374 lost contact with the hosted runner. No worker artifact or job log was available. Client frame 14 received no acknowledgement before its original deadline. Process usage is retained. The wrapper failed after timeout on the absent submission. No final snapshot or verified result. The incident is pinned at incidents-r2/AI02-C.json by 9d40b97951b21f85a656c8080783ba94e819ec60aba6c9cb46da1b22c59ddfc5. I checked the runner-loss annotation, the final unacknowledged request, deadline, intervention counter and original client records. The wrapper exit is 1. The client process exit is 0. No continuous hosted record survives to confirm complete isolation, authorizations, activity or matching conditions. The partial observations below describe only the client side. No apparent request success receives worker or application credit.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | contracts | sdk | 0 |
+| 6 | cli | check | unacknowledged | UNKNOWN |
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

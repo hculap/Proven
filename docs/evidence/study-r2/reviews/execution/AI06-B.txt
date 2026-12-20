@@ -1,0 +1,50 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=4b764b3e6c465756fe949c0aaa719f4c6e741e89ef030b31116d69762d63e6fd
+reviewedAtNs=1797754616119841244
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=1
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI06-B execution findings
+
+Both development checks returned 0. Client item_38 was a missing local python command and carries no verifier weight. In the authenticated post build the native transcript reports three errors in app/src/witnesses.rt, in check_read, spend_and_read and read_through_exhaustion. The callers did not establish the required ValidState facts. This is one rejected submitted project. The SDK exposed BUILD_FAILURE, exit 6. No conclusion about a business invariant counterexample follows.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 21. The ticket for 4374bb26dbecdbc789980863bdd1b655 matches control cd3f8552db4f0825d83fcd66ded9f23d92f29fbd and assignment e0d66112b9ee73ae71d18385223189b6ebc6ffe575c01a4c8bc4b68ab2b84e1b. The assigned view provided CLI, documentation and skills. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set7/submissions/AI06-B include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 44 entries and 18 completed tools from 18 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_38 (exit 127). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+## Measured execution
+
+Hosted run 50587594892 job 156094246089 is linked by series-r2/set7/archives/AI06-B/authenticated.json at e8d33861c4f567860d1fe822158d6285edcfe69bf126ca67bcd248ea8ded2355. The original archive SHA-256 is 5e9490364cbb6baaf247aec78a2c1bac13d410b9df4855b997d5de5db401ee16. Before and after SDK fingerprints agree. I matched 14 frames, 4 exchanges, 2 combined check and proof iterations, 4 issue attempts, 3 distinct granted app snapshots and 4 SDK launches. The receipt binds measurement 6a1dbdbb9d8eddbeaf30ee97f760935b6cc0fe04d61e98929ba3c31b0c81c394 and final visible source 6de75d7d827a32524722d2b5ab6cab7d9f760be5371c6a6d9c0490cd999b28f2.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | sdk | 0 |
+| 4 | cli | check | sdk | 0 |
+
+## Independent assessment
+
+Run 50590595083 job 156103522503 has worker receipt f4921b4f4a98ee202db07301a568cefc1531905d63d50810fa8c8d33b5f72bb6 at assess-r2/batch3/results/AI06-B/primary/authenticated.json. The plan digest is b0b007f7bf1049e4d1087847431d50f95c92fd05333985f47490f88a7603ad7f. The execution and verification votes bind the same post proposal. I matched application fingerprints to the final submission plus any pre-approved arm restoration. The issued authority is 004847795c3ceb56219f9f69895a3a37f62908df76c589431fbd5dc745cd02db. The three operator calls gave check 0, OpenAPI comparison 0 and strict prove 6. The native diagnostic is assess-r2/batch3/diagnosis/AI06-B.launch.log at beecd89fd70e3ccb281bff067bf8a5d1c3612707c08a81c8105fe15b20452c13. The corresponding SDK failure and controller refusal are pinned under support.sdkDiagnostic and support.testLog. No subsequent test, mutation, strict report, publication or oracle result is available.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.
