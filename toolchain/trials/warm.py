@@ -63,28 +63,50 @@ def subject(config):
     }
 
 
-def evidence(folder):
+def evidence(folder, *, validation):
     def read(key):
         return decode((folder / key).read_bytes())
 
     summary = read("development.json")
-    attempt = read("dev/0/attempt.json")
-    metrics = read("dev/0/launch.metrics.json")
     require(
         summary["status"] == "PASSED"
         and summary["phase"] == "trial"
-        and summary["only"] is attempt["only"] is None
-        and summary["attempts"] == [attempt]
-        and summary["diagnostics"] == attempt["diagnostics"] == []
-        and attempt["timeout"] is metrics["timeout"] is False
-        and attempt["exitCode"] == metrics["exitCode"] == 0
-        and metrics["elapsedSeconds"] > 0
-        and (folder / "dev/0/launch.exit").read_bytes() == b"0\n"
-        and metrics["logSha256"] == artifacts.digest(folder / "dev/0/launch.log")
-        and bool(attempt["invocationId"]),
-        "incomplete toolchain preparation",
+        and summary["only"] is None
+        and summary["diagnostics"] == [],
+        "failed or filtered preparation",
     )
-    return {key: artifacts.digest(folder / key) for key in LINKS}
+    ids = set()
+    files = {"development.json": artifacts.digest(folder / "development.json")}
+    runs = [("attempts", "//app:hello.dev")]
+    if validation or "validationAttempts" in summary:
+        runs.append(("validationAttempts", "//app:hello.tests.dev"))
+    for index, (field, target) in enumerate(runs):
+        prefix = f"dev/{index}/"
+        attempt = read(prefix + "attempt.json")
+        metrics = read(prefix + "launch.metrics.json")
+        args = read(prefix + "launch.command.json")["argv"]
+        uid = attempt["invocationId"]
+        require(
+            summary.get(field) == [attempt]
+            and attempt["only"] is None
+            and attempt["diagnostics"] == []
+            and attempt["timeout"] is metrics["timeout"] is False
+            and attempt["exitCode"] == metrics["exitCode"] == 0
+            and metrics["elapsedSeconds"] > 0
+            and (folder / prefix / "launch.exit").read_bytes() == b"0\n"
+            and metrics["logSha256"] == artifacts.digest(folder / prefix / "launch.log")
+            and attempt["logRef"] == prefix + "launch.log"
+            and bool(uid)
+            and uid not in ids
+            and args[-1] == target
+            and "--invocation_id=" + uid in args,
+            "incomplete toolchain preparation",
+        )
+        ids.add(uid)
+        for link in LINKS[1:]:
+            path = prefix + link.removeprefix("dev/0/")
+            files[path] = artifacts.digest(folder / path)
+    return files
 
 
 def result_call(data):
@@ -136,12 +158,12 @@ def prepare(config, sdk, base, dispatch):
     result = dispatch(cfg, sdk, 1, packet, initial, preparation=(out, controls, state))
     run = result_call(result)
     folder = state / "guest" / NAME / "out" / run / "check/link"
-    observed = evidence(folder)
-    for name in LINKS:
+    observed = evidence(folder, validation=True)
+    for name in observed:
         write_once(out / "link" / name, (folder / name).read_bytes())
     require(
         initial == snapshot(sdk / "share/templates/hello")
-        and evidence(out / "link") == observed
+        and evidence(out / "link", validation=True) == observed
         and not (base / "state/operator/active.json").exists()
         and not (base / "evidence/started.json").exists(),
         "changed or late preparation",
@@ -196,7 +218,7 @@ def verify(config, root, ready, command):
             "toolchain": identity(cfg),
             "starter": identity(starter),
             "runId": result_call(response),
-            "records": evidence(out / "link"),
+            "records": evidence(out / "link", validation=config["profile"] == "t13"),
             "sharedOutputs": [],
         }
         and files["configSha256"] == identity(cfg)
