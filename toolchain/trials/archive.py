@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO))
 from toolchain import artifacts
 from toolchain.cycle.measurement import tracked
 from toolchain.m0 import library
+from toolchain.trials import warm
 from toolchain.trials.channel import (
     OID,
     PIN,
@@ -31,6 +32,7 @@ from toolchain.trials.channel import (
 )
 from toolchain.trials.disclosure import view
 from toolchain.trials.limits import method
+from toolchain.trials.score import preparation
 
 
 def read(path):
@@ -495,6 +497,11 @@ def check(directory, ticket, cfg, record, session):
         and original["policy/assessments.json"] == ticket["sha256"],
         "wrong controller sources or assignment",
     )
+    prepared = warm.enabled(cfg, original.get(warm.MARKER))
+    require(
+        (evidence / "warmup").is_dir() == prepared,
+        "missing or unexpected preparation evidence",
+    )
     source = read(evidence / "source.json")
     sdk = cfg["sdk"]
     require(
@@ -543,12 +550,11 @@ def check(directory, ticket, cfg, record, session):
     else:
         require(session is not None, "missing client measurements")
         result["candidate"] = bind(cfg, evidence, session, record["run"])
-        if cfg["profile"] == "t13" or cfg.get("warmup"):
-            from toolchain.trials.warm import verify
-
-            result["preparation"] = verify(
-                cfg, directory, read(session / "ready.json")["time"], command
-            )
+        if prepared:
+            ready = read(session / "ready.json")["time"]
+            result["preparation"] = warm.verify(cfg, directory, ready, command)
+            if "preparationSha256" in cfg:
+                preparation.receipt(cfg, result["preparation"], ready)
     return result
 
 
