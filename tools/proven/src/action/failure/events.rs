@@ -297,15 +297,16 @@ fn compiler_block<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Re
 }
 
 /// Ordinary diagnostics may contain several renderer errors. Preserve
-/// their order and the actual total. A single shared failure reported
-/// by more than one producer is accepted only with byte-identical text.
+/// their order and the actual total. Shared diagnostics must be identical.
+/// Checking the test harness may also reject calls in its own witnesses.
+/// Preserve that entire second transcript for independent attribution.
 /// The separate mutation reader still requires a single expected error.
 pub(super) fn ordinary(
     bundle: &Path,
     plan: &EventPlan<'_>,
     invocation: &Invocation,
     actions: &[FailureAction],
-) -> io::Result<String> {
+) -> io::Result<(String, Option<String>)> {
     let (stderr, causes) = stream(bundle, plan, invocation, actions)?;
     let count = causes.len();
     let occurrences = |prefix: &str| stderr.lines().filter(|s| s.starts_with(prefix)).count();
@@ -317,9 +318,12 @@ pub(super) fn ordinary(
             && occurrences(&format!("Target {} failed to build", plan.target)) == 1,
         "unrelated or missing ordinary build failure",
     )?;
-    let mut transcript = None;
+    let mut primary = None;
+    let mut blocks = Vec::new();
+    let mut errors = 0;
     for (key, detail) in causes {
-        let block = compiler_tail(&stderr, &plan.actions[&key], &detail)?;
+        let producer = &plan.actions[&key];
+        let block = compiler_tail(&stderr, producer, &detail)?;
         let (prefix, rest) = block
             .split_once("\n\nfound ")
             .ok_or_else(|| bad("missing compiler count"))?;
@@ -330,17 +334,43 @@ pub(super) fn ordinary(
         check(
             !prefix
                 .lines()
-                .any(|line| line.starts_with("ERROR: ") || line.starts_with("found "))
-                && transcript.replace(text).is_none_or(|prior| prior == text),
+                .any(|line| line.starts_with("ERROR: ") || line.starts_with("found ")),
             "conflicting ordinary compiler diagnostics",
         )?;
+        if producer.owner == plan.target && producer.mnemonic == "RattleTheorem" {
+            check(
+                primary.replace(text).is_none(),
+                "multiple primary compiler transcripts",
+            )?;
+        }
+        errors += prefix.lines().filter(|s| s.starts_with("error: ")).count();
+        blocks.push((producer, text));
     }
-    let text = transcript.ok_or_else(|| bad("missing ordinary compiler output"))?;
+    let text = primary.ok_or_else(|| bad("missing ordinary compiler output"))?;
     check(
-        occurrences("error: ") == count * text.lines().filter(|s| s.starts_with("error: ")).count(),
+        occurrences("error: ") == errors,
         "unattributed compiler diagnostic",
     )?;
-    Ok(text.to_owned())
+    let mut validation = None;
+    for (producer, other) in blocks {
+        if text != other {
+            let (prefix, _) = text
+                .split_once("\n\nfound ")
+                .ok_or_else(|| bad("compiler count"))?;
+            check(
+                count == 2
+                    && producer.owner == format!("{}.tests", plan.target)
+                    && producer.mnemonic == "RattleTheorem"
+                    && other
+                        .strip_prefix(prefix)
+                        .is_some_and(|s| s.starts_with("\n\nerror: "))
+                    && validation.is_none(),
+                "conflicting ordinary compiler diagnostics",
+            )?;
+            validation = Some(other.to_owned());
+        }
+    }
+    Ok((text.to_owned(), validation))
 }
 
 fn verify_diagnostic(

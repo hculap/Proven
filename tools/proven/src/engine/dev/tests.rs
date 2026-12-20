@@ -500,3 +500,92 @@ fn explicit_hole_requires_exact_source_and_context() {
         assert!(!check(path, &source, &bad));
     }
 }
+
+#[test]
+fn reduced_mismatch_requires_the_complete_antt_form() {
+    let report = "computed as far as they go, the two types first differ where one has `G.Instance` (expected) and the other has `◌≤◌` (found): expected type `G7Instance init`, but this has type `ValidStock init`";
+    assert!(diagnostics::type_mismatch(report));
+    for edit in [
+        report.replace("(found):", "(unspecified):"),
+        report.replace("G.Instance", "◌≤◌"),
+        report.replace("G7Instance init", ""),
+        format!("unknown {report}"),
+        format!("{report} truncated"),
+    ] {
+        assert!(!diagnostics::type_mismatch(&edit));
+    }
+}
+
+// Exercise the renderer and attribution using recorded real compiler output.
+// Only the separate live paired action and ordinary replay audits establish
+// producer eligibility. This test never assigns a proof or mutation outcome.
+#[test]
+#[ignore = "requires hosted sensitivity logs and exact source inputs"]
+fn observed_witness_failures() {
+    let root = std::path::PathBuf::from(std::env::var_os("PROVEN_CONTROL_LOGS").unwrap());
+    for name in ["shared", "witness-link", "equality", "contradiction"] {
+        let dir = root.join(name);
+        let inputs: Inputs =
+            serde_json::from_slice(&fs::read(dir.join("link/inputs.json")).unwrap()).unwrap();
+        let tmp = Scratch::new();
+        let build = Build {
+            workspace: &dir.join("input"),
+            ..fixture(&tmp, &inputs)
+        };
+        let sites = inputs["app"]
+            .iter()
+            .map(|(path, hash)| (format!("app/{path}"), hash.clone()))
+            .collect();
+        let log = fs::read_to_string(dir.join("link/program/launch.log")).unwrap();
+        let (mut main, mut tests) = (None, None);
+        for block in log.split("\nERROR: ").skip(1) {
+            let Some((head, raw)) = block.split_once("\nerror: ") else {
+                continue;
+            };
+            let (prefix, rest) = raw.split_once("\n\nfound ").unwrap();
+            let text = format!(
+                "error: {prefix}\n\nfound {}\n",
+                rest.lines().next().unwrap()
+            );
+            let parsed = rejection::parse(&build, &text, &sites, false, true).unwrap();
+            if head.lines().next().unwrap().contains(".tests failed:") {
+                assert!(tests.replace(parsed).is_none());
+            } else {
+                assert!(main.replace(parsed).is_none());
+            }
+        }
+        let primary = main.unwrap();
+        assert_eq!(primary.len(), 1);
+        assert!(primary[0].generated_span.is_some());
+        if name == "shared" || name == "witness-link" {
+            assert_eq!(
+                primary[0].kind,
+                if name == "shared" {
+                    DevKind::RejectedProof
+                } else {
+                    DevKind::OpenGoal
+                }
+            );
+            if let Some(also) = tests {
+                assert_eq!(primary, also);
+            }
+            continue;
+        }
+        let validation = tests.unwrap();
+        let joined = rejection::with_witnesses(primary.clone(), validation.clone()).unwrap();
+        assert_eq!(joined.len(), 2);
+        assert_eq!(
+            joined[1].goals.len(),
+            if name == "equality" { 3 } else { 7 }
+        );
+        let mut unrelated = validation.clone();
+        unrelated[1].goals[0].statement = "⟦Unrelated⟧ where x = 1".into();
+        assert!(rejection::with_witnesses(primary.clone(), unrelated).is_err());
+        let mut changed = validation.clone();
+        changed[0].message.push('!');
+        assert!(rejection::with_witnesses(primary.clone(), changed).is_err());
+        let mut another = validation;
+        another[1].generated_span.as_mut().unwrap().path = "app/src/main.rt".into();
+        assert!(rejection::with_witnesses(primary, another).is_err());
+    }
+}

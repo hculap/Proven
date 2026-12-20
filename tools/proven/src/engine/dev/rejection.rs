@@ -175,7 +175,7 @@ fn attribution(build: &Build<'_>, d: &DevDiagnostic, sites: &Digests) -> io::Res
             )
         }
         DevKind::RejectedProof => require(
-            d.message.starts_with("expected type `")
+            diagnostics::type_mismatch(&d.message)
                 && d.goals.is_empty()
                 && !tail.iter().any(|s| s.trim_start().starts_with("goal ")),
             "unrecognized proof term",
@@ -207,8 +207,7 @@ pub(super) fn parse(
     for d in &entries {
         let expected = match (body, tests) {
             (true, true) => d.kind == DevKind::Syntax,
-            // The test validation can repeat an open goal on an app
-            // definition. The BEP audit requires identical transcripts.
+            // The validation build must repeat the complete shared prefix.
             (false, true) => matches!(d.kind, DevKind::OpenGoal | DevKind::RejectedProof),
             (false, false) => {
                 d.kind == DevKind::OpenGoal
@@ -232,6 +231,53 @@ pub(super) fn parse(
     Ok(entries)
 }
 
+pub(super) fn with_witnesses(
+    primary: Vec<DevDiagnostic>,
+    validation: Vec<DevDiagnostic>,
+) -> io::Result<Vec<DevDiagnostic>> {
+    fn precondition(goal: &super::DevGoal) -> Option<(&str, &str, &str)> {
+        let (call, clause) = goal.id.split_once("-requires-clause-")?;
+        let (callee, _) = call.split_once('-')?;
+        let (formula, facts) = goal.statement.strip_prefix('⟦')?.split_once("⟧ where ")?;
+        (!callee.is_empty()
+            && !clause.is_empty()
+            && !formula.is_empty()
+            && !facts.is_empty()
+            && goal.line.is_some())
+        .then_some((callee, clause, formula))
+    }
+    let [base] = &primary[..] else {
+        return Err(bad("ambiguous validation prefix"));
+    };
+    let [shared, extra] = &validation[..] else {
+        return Err(bad("ambiguous validation supplement"));
+    };
+    let pre = base.goals.first().and_then(precondition);
+    require(
+        base == shared
+            && base.kind == DevKind::OpenGoal
+            && base.goals.len() == 1
+            && pre.is_some()
+            && base
+                .generated_span
+                .as_ref()
+                .is_some_and(|s| s.path == "app/src/main.rt")
+            && extra.kind == DevKind::OpenGoal
+            && extra
+                .generated_span
+                .as_ref()
+                .is_some_and(|s| s.path == "app/src/witnesses.rt")
+            && extra
+                .function
+                .as_deref()
+                .is_some_and(|n| n.starts_with("witnesses-"))
+            && !extra.goals.is_empty()
+            && extra.goals.iter().all(|goal| precondition(goal) == pre),
+        "unrelated validation witness failure",
+    )?;
+    Ok(validation)
+}
+
 pub(in crate::engine) fn record(
     build: &Build<'_>,
     profile: &LinkedProfile,
@@ -249,13 +295,21 @@ pub(in crate::engine) fn record(
             .logs
             .insert(file.into(), file_digest(&build.evidence.join(file))?);
     }
-    let entries = parse(
+    let mut entries = parse(
         build,
         &observed.transcript,
         &observed.sites,
         observed.body_failed,
         observed.validation_failed,
     )?;
+    if let Some(extra) = &observed.validation_transcript {
+        require(
+            observed.validation_failed && !observed.body_failed,
+            "unrelated validation",
+        )?;
+        let validation = parse(build, extra, &observed.sites, false, true)?;
+        entries = with_witnesses(entries, validation)?;
+    }
     let mut files = upstream.logs.clone();
     files.extend(observed.logs.clone());
     files.insert("upstream/receipt.json".into(), json_digest(upstream)?);

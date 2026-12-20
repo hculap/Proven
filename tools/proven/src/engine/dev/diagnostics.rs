@@ -173,6 +173,38 @@ pub(super) fn tool_failure(header: &str, body: &str) -> bool {
             .any(|token| token == "timeout")
 }
 
+/// Pinned AnTT can preface a type mismatch with the first differing
+/// reduced heads. Recognize its complete shape, never a keyword inside
+/// an arbitrary diagnostic. Keep the unabridged message for the caller.
+pub(super) fn type_mismatch(header: &str) -> bool {
+    let tail = match header
+        .strip_prefix("computed as far as they go, the two types first differ where one has `")
+    {
+        Some(raw) => {
+            let Some((a, rest)) = raw.split_once("` (expected) and the other has `") else {
+                return false;
+            };
+            let Some((b, term)) = rest.split_once("` (found): ") else {
+                return false;
+            };
+            if a == b || a.is_empty() || b.is_empty() || a.contains('`') || b.contains('`') {
+                return false;
+            }
+            term
+        }
+        None => header,
+    };
+    tail.strip_prefix("expected type `")
+        .and_then(|s| s.strip_suffix('`'))
+        .and_then(|s| s.split_once("`, but this has type `"))
+        .is_some_and(|(expected, actual)| {
+            !expected.is_empty()
+                && !actual.is_empty()
+                && !expected.contains('`')
+                && !actual.contains('`')
+        })
+}
+
 fn block(build: &Build<'_>, only: Option<&str>, log: &Path, body: &str) -> DevDiagnostic {
     let (header, rest) = body.split_once('\n').unwrap_or((body, ""));
     let site = excerpt(build, rest);
@@ -229,12 +261,7 @@ fn block(build: &Build<'_>, only: Option<&str>, log: &Path, body: &str) -> DevDi
         {
             name = Some(symbol);
             kind = DevKind::RejectedProof;
-        } else if header
-            .strip_prefix("expected type `")
-            .and_then(|s| s.strip_suffix('`'))
-            .and_then(|s| s.split_once("`, but this has type `"))
-            .is_some_and(|(expected, actual)| !expected.is_empty() && !actual.is_empty())
-        {
+        } else if type_mismatch(header) {
             kind = DevKind::RejectedProof;
         }
     }

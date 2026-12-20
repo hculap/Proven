@@ -349,6 +349,8 @@ pub(crate) struct ProgramFailure {
     pub body_failed: bool,
     pub validation_failed: bool,
     pub transcript: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub validation_transcript: Option<String>,
 }
 
 impl ProgramFailure {
@@ -387,7 +389,8 @@ pub(super) fn ordinary(
         actions: build.graph,
         logfile: build.logfile,
     };
-    let transcript = events::ordinary(bundle, &plan, &build.invocation, &build.actions)?;
+    let (transcript, validation_transcript) =
+        events::ordinary(bundle, &plan, &build.invocation, &build.actions)?;
     let roles: Vec<_> = build.actions.iter().filter(|a| a.exit_code != 0).collect();
     let mut sites = build.sources.clone();
     let validation = format!("{target}.tests");
@@ -439,5 +442,6 @@ pub(super) fn ordinary(
         body_failed: body,
         validation_failed: tests,
         transcript,
+        validation_transcript,
     })
 }
