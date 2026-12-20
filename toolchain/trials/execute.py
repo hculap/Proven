@@ -279,14 +279,23 @@ def capture_generated(app, key):
             if p.is_file() and p.suffix in (".rt", ".antt", ".json")
         )
     destination = {}
-    for name in sorted(names):
+    priorities = (
+        "generated/app/specs/Lib.antt",
+        "generated/app/specs/G7Declaration.antt",
+        "generated/app/src/main.rt",
+        "generated/app/proofs/Lib.antt",
+        "generated/app/specs/Generality.antt",
+        "generated/app/proofs/Invariants.antt",
+        "generated/openapi.json",
+    )
+    for name in [*priorities, *sorted(set(names).difference(priorities))]:
         path = root / name
         if not path.is_file() or path.stat().st_size > 384 * 1024:
             continue
         require(path.resolve(strict=True) == path, "indirect generated material")
         item = path.read_text()
-        if len(canonical(destination)) + len(item.encode()) > 1600000:
-            break
+        if len(canonical({**destination, name: item})) > 1600000:
+            continue
         destination[name] = item
     return destination
 

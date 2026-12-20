@@ -161,6 +161,7 @@ class Client:
         }
         write_once(self.folder / "end.json", canonical(record))
         packet = {"finish": outcome, "files": files, "record": identity(record)}
+        write_once(self.folder / "submission.json", public(packet))
         self.link.send(packet)
         receipt = self.link.receive(time.monotonic() + 120, interval=3)
         require(

@@ -97,6 +97,14 @@ def assignment():
 
 def fetch(config):
     sdk = config["sdk"]
+    if sdk.get("signed") is True:
+        from toolchain.trials import release_import
+
+        return release_import.fetch(config, BASE, EVIDENCE)
+    require(
+        config["task"] == "calibration",
+        "a measured session requires an authenticated release",
+    )
     pub = sdk["identity"]
     number = pub["run"]
     job = artifacts.api(f"runs/{number}")
@@ -201,6 +209,13 @@ def control(config):
 
 
 def install(config):
+    if config["sdk"].get("signed") is True:
+        from toolchain.trials import release_import
+
+        installed = release_import.install(config, BASE, EVIDENCE)
+        control(config)
+        return installed
+    require(config["task"] == "calibration", "disallowed preflight SDK")
     args = argparse.Namespace(
         policy=None,
         roots=None,

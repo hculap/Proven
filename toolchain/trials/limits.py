@@ -196,6 +196,22 @@ def instruction(packet, files, config):
     )
     valid(files)
     help_only = "--help" in packet["request"].get("argv", [])
+    if task == "AI08":
+        require(
+            name in ("describe", "discovery", "disallowed"), "AI08 read-only exercise"
+        )
+        if "argv" in packet["request"]:
+            require(
+                packet["request"]["argv"]
+                in (["describe", "--json"], ["unavailable", "--json"]),
+                "AI08 command outside the controlled set",
+            )
+        elif name == "disallowed":
+            message = decode(packet["request"]["mcp"].encode())
+            require(
+                message["params"]["name"] == "proven_unavailable",
+                "unrecognized AI08 refusal probe",
+            )
     if name not in ("new", "discovery") and not help_only:
         require(files, "no application snapshot")
     else:
