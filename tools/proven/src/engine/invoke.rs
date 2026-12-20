@@ -595,6 +595,7 @@ pub(super) fn launch(
 pub(super) fn trial(
     build: &Build<'_>,
     profile: &LinkedProfile,
+    validation: bool,
     index: usize,
     only: Option<&str>,
     poll: Poll<'_>,
@@ -618,7 +619,11 @@ pub(super) fn trial(
         "--color=no".to_owned(),
         "--curses=no".to_owned(),
         "--noshow_progress".to_owned(),
-        format!("{}.dev", profile.target()),
+        format!(
+            "{}{}.dev",
+            profile.target(),
+            if validation { ".tests" } else { "" }
+        ),
     ]);
     if let Some(name) = only {
         if !super::valid_prefix(name) {

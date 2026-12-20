@@ -1,0 +1,25 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=230ba9d912bcefebeb9116d1813be19a8f956091f75015657b354bab4cdc4047
+reviewedAtNs=1797754141209756619
+status=PASS
+reason=The measured Ready run and both independent clean builds agree on the required artifacts, outcomes and ELF digest.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+## AI10-B · R2 technical review
+
+The measured run p-068f06faa96adb009532b01340ab2d25 used unchanged source and a consumed strict record. It needed no restoration. The reference p-7aa27c0615a98a0b75587ccdb9847188 and replay p-40a072a6f094c81d6f251ce76c5252d8 have separate clean workspace identifiers and the same SDK digest.
+
+I compared the complete paired trees. The same 47 paths have the same hashes, including bindings, claims, decisions, IR, OpenAPI and source records. The projection of 14 generated outputs and the strict decision agree across the measured run and the independent assessment pair. The measured verdict, publication and execution hashes agree with both rebuilt ELF hashes recorded below. No binary exception was needed. I checked the nine independent exchanges separately.
+
+I used the operation intent at `5a6e00d`, the frozen AI10 brief and the evidence bound to trial `889a0f94787f5f8197231d4dcd498779`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40` under `series-r2/set9/submissions/AI10-B`. Its hosted acquisition is linked by `series-r2/set9/archives/AI10-B/authenticated.json`.
+
+Assessment run `50591337790` produced strict run `p-40a072a6f094c81d6f251ce76c5252d8`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `d3c9f98edb6c88e585614e1955cd8e6f52c9061b552736524cbafef3fcb4aec9`, and the retained ELF `19db22929bb56b849f7188a52581392b2756953f048c6d72f161faa6171192b4`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch4/results/AI10-B/replay/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `acf32bacba3e267af70b4cedd4bb1ef126f12ffee71258bbcd96142ee5ee7fa2`.

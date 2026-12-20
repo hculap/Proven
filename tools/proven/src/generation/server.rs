@@ -55,9 +55,7 @@ impl Project<'_> {
         }
         g.spec.push_str(&parts.spec);
         g.rt.push_str(&parts.rt);
-        let mut tests = String::from("use crate::*;\n\n");
-        tests.push_str(&g.adapters);
-        tests.push_str(&text(self.root, "tests/caller.rt")?);
+        let tests = g.witness_module()?;
         g.rt.push_str("#[cfg(test)]\nmod witnesses;\n\n");
         g.rt.push_str(&wire::wire(self)?);
         if g.trace {

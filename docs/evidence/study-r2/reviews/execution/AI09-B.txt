@@ -1,0 +1,52 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=741aa4a145f39dfea613a8349f2dade70eb7885ee2fd2051f6776641d2142e7c
+reviewedAtNs=1797754616121110852
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI09-B execution findings
+
+SDK creation at 1 and development check 4 succeeded. The separate assembly declined the application at exit 3 with “unit test lacks an assertion” and no grant. In tests/caller.rt the response and endpoints tests call expect_grade, which contains assertions. The static rule in general/bindings.py requires an assertion token inside each scanned test block. The public brief requires meaningful native assertions but does not state that syntactic restriction. I record one mechanical refusal without credit as a proven violation. Full verification and execution are absent. I cannot infer whether this authored application is invalid.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 6. The ticket for bcb917a9d2ba778eb18b8d97971f5b0a matches control c25b89a3b99bd0aafb075fe2c964c57e2009d199 and assignment e03ac542b1752592af43823b3d691d12c0b8fe9dc284fd69e852ea3bf98b49b6. The assigned view provided CLI, documentation and skills. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set2/submissions/AI09-B include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 36 entries and 15 completed tools from 15 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_28 (exit 2). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+## Measured execution
+
+Hosted run 50584669639 job 156085217982 is linked by series-r2/set2/archives/AI09-B/authenticated.json at a8dabe9827c3d181790c43a8b6ac9f4ed36899afde85c314dba7954a31c831c2. The original archive SHA-256 is d066a74d732ed681e43566dc5195374e6956cf89a630b52ff385f5921a2fd977. Before and after SDK fingerprints agree. I matched 18 frames, 6 exchanges, 1 combined check and proof iterations, 5 issue attempts, 2 distinct granted app snapshots and 6 SDK launches. The receipt binds measurement 96543cd4d41dec26974020f7c1bdfadc6e90669fb81de971eacc05c95dcf6e7f and final visible source fc1c2d743e874d2f97ca5f89a7b1bd68ea107d3d11f63ee2d3b6a706d1a2e61c.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | new | sdk | 0 |
+| 2 | cli | describe | sdk | 0 |
+| 3 | cli | contracts | sdk | 0 |
+| 4 | cli | check | sdk | 0 |
+| 5 | cli | contracts | sdk | 0 |
+| 6 | cli | goals | sdk | 0 |
+
+## Independent assessment
+
+The assembly log series-r2/set2/failures/AI09-B/pack.log at ed15cb37b71b1ffe7c5a745e1780028b4a0510f5ea85515505d971948445f55a records REFUSED with a null grant. support.attemptExit, support.input and support.inspection retain the controller context. There is no independent proof or wire result, and I grant no success credit.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

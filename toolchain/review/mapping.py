@@ -15,6 +15,11 @@ from authority import INPUTS, compact, digest, key, object_at, require
 SPEC = "app/specs/Lib.antt"
 MAIN = "app/src/main.rt"
 G7 = "app/specs/G7Declaration.antt"
+TYPED = "tools/proven/src/generation/typed.rs"
+# Historical exporters omitted the handler proofs and test module. Decide
+# which format to verify from the measured generator, never from row presence.
+ORIGINAL_TYPED = "ddcc595e8b25d5919a83ea0b8e707d99503239afcda4b269ebd5f4ef3fabe48d"
+EXTRA = {"tests/caller.rt": "app/src/witnesses.rt", "proofs/Lib.antt": "app/proofs/Lib.antt"}
 NAME = r"[A-Za-z_][A-Za-z0-9_'-]*"
 START = re.compile(r"^(?:(?:abbrev|opaque|private|pub|postulate|def)\s+)+(" + NAME + r")\s*:")
 IMPORT = re.compile(r"^(?:from\s+\S+\s+use\s+|(?:pub\s+)?(?:use|mod|import)\s+)")
@@ -33,6 +38,7 @@ def extract(files, span):
         type(first) is int
         and type(end) is int
         and 1 <= first < end <= len(lines) + 1
+        and type(span["column"]) is type(span["endColumn"]) is int
         and span["column"] == span["endColumn"] == 1,
         "invalid line interval",
     )
@@ -170,20 +176,41 @@ def named_claims(project, app, gen, controller):
     return refs, claims["assumptions"]
 
 
-def check_assembly(app, gen):
+def check_assembly(app, gen, *, original=False):
     locations = object_at(gen, "sources.json")
     covered = set()
     for item in locations["assembly"]:
+        require(
+            item.keys() == {"source", "generated", "sha256"}
+            and all(
+                item[role].keys() == {"path", "line", "column", "endLine", "endColumn"}
+                for role in ("source", "generated")
+            ),
+            "unexpected source map fields",
+        )
         name = key(item["source"]["path"])
         require(name not in covered, f"duplicate assembled file {name}")
+        role = EXTRA.get(name, SPEC if name.startswith("specs/") else MAIN)
+        destination = item["generated"]
+        require(destination["path"] == role, f"misassigned assembled role {name}")
         before = extract(app, item["source"]).encode()
-        after = extract(gen, item["generated"]).encode()
+        after = extract(gen, destination).encode()
         require(
             app[name] == before == after and digest(before) == item["sha256"],
             f"source map does not authenticate {name}",
         )
+        if name == "proofs/Lib.antt":
+            require(destination["line"] == 1, "the submitted proof must start the assembled module")
+        if name == "tests/caller.rt":
+            require(destination["endLine"] == len(readlines(gen, role)) + 1, "misplaced test caller")
         covered.add(name)
     source = {name for name, raw in app.items() if raw and name.startswith(("specs/", "state/", "bodies/"))}
+    if not original:
+        source.update(EXTRA)
+        require(
+            [row["source"]["path"] for row in locations["assembly"][-2:]] == list(EXTRA),
+            "expected the test caller and ordinary proof rows in order",
+        )
     require(source == covered, f"incomplete assembled source identities {sorted(source ^ covered)}")
     return locations
 
@@ -207,10 +234,13 @@ def check_handler(name, actual, approved, generated):
         require(compact(row["clause"]) == compact(expected), f"wrong clause {name}.{decl['id']}")
         text = extract(generated, row["generated"]).strip()
         require(
-            goal_lines[i] == text and text.startswith(f"ensures {decl['id']} {{ specs.{decl['predicate']} "),
+            goal_lines[i] == text
+            and text.startswith(f"ensures {decl['id']} {{ specs.{decl['predicate']} "),
             f"unbound predicate for {name}.{decl['id']}",
         )
-        goals.append({"declaration": expected, "formula": text, "generated": field_lookup(row["generated"])})
+        goals.append(
+            {"declaration": expected, "formula": text, "generated": field_lookup(row["generated"])}
+        )
     dispatch = actual["dispatch"]
     call = extract(generated, dispatch["call"]).strip()
     require(call == f"let o = {name}({dispatch['arguments']});", f"indirect dispatch for {name}")
@@ -296,7 +326,7 @@ def g7_edge(gen, name, decl, actual, instance):
 
 def facts(project, app, gen, controller):
     source = declaration(app)
-    locations = check_assembly(app, gen)
+    locations = check_assembly(app, gen, original=digest(controller[TYPED]) == ORIGINAL_TYPED)
     claims, assumptions = named_claims(project, app, gen, controller)
     bindings = object_at(gen, "bindings.json")
     ir = object_at(gen, "ir.json")

@@ -1,0 +1,20 @@
+{
+  "examples": {
+    "Identity": {
+      "id": 1
+    },
+    "Ballot": {
+      "option": 2
+    },
+    "Receipt": {
+      "id": 1,
+      "option": 2,
+      "count": 1
+    },
+    "Totals": {
+      "id": 1,
+      "first": 0,
+      "second": 1
+    }
+  }
+}

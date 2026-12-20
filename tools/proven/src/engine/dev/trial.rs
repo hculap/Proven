@@ -112,6 +112,7 @@ fn observe(
     cmd: &CommandResult,
     attempt: &mut DevAttempt,
     measured_workspace: &Path,
+    validation: bool,
 ) -> io::Result<()> {
     let folder = build
         .evidence
@@ -121,11 +122,16 @@ fn observe(
         matches!(cmd.code, 0 | 1),
         format!("abnormal development exit {}", cmd.code),
     )?;
+    let name = if validation {
+        format!("{}.tests", build.name)
+    } else {
+        build.name.to_owned()
+    };
     script(
         &folder,
         measured_workspace,
         cmd,
-        build.name,
+        &name,
         attempt.only.as_deref(),
     )?;
     let stdout = fs::read_to_string(folder.join("stdout"))?;
@@ -141,7 +147,7 @@ fn observe(
     };
     let marker = format!(
         "INFO: Running command line: bazel-bin/app/{}.dev{shown}",
-        build.name
+        name
     );
     require(
         log.lines()
@@ -183,8 +189,13 @@ fn observe(
     require(stdout.is_empty(), "unexpected stdout on a failed trial")
 }
 
-pub(super) fn read(build: &Build<'_>, cmd: &CommandResult, only: Option<&str>) -> DevAttempt {
-    read_at(build, cmd, only, build.workspace)
+pub(super) fn read(
+    build: &Build<'_>,
+    cmd: &CommandResult,
+    only: Option<&str>,
+    validation: bool,
+) -> DevAttempt {
+    read_at(build, cmd, only, build.workspace, validation)
 }
 
 fn read_at(
@@ -192,6 +203,7 @@ fn read_at(
     cmd: &CommandResult,
     only: Option<&str>,
     measured_workspace: &Path,
+    validation: bool,
 ) -> DevAttempt {
     let mut attempt = DevAttempt {
         invocation_id: cmd.invocation.clone(),
@@ -205,7 +217,7 @@ fn read_at(
         truncated: false,
         diagnostics: vec![],
     };
-    if let Err(e) = observe(build, cmd, &mut attempt, measured_workspace) {
+    if let Err(e) = observe(build, cmd, &mut attempt, measured_workspace, validation) {
         attempt.diagnostics.push(DevDiagnostic::new(
             DevKind::ToolFailure,
             e.to_string(),
@@ -248,7 +260,7 @@ fn hosted_trial_messages() {
         };
         let observed = Path::new(request["workspace"].as_str().unwrap());
         let only = request["only"].as_str();
-        let entry = read_at(&build, &command, only, observed);
+        let entry = read_at(&build, &command, only, observed, false);
         let messages = &entry.diagnostics;
         assert_eq!(
             messages.first().map(|d| d.kind),
@@ -278,7 +290,7 @@ fn hosted_trial_messages() {
         }
         let failure = |cmd: &CommandResult, prefix| {
             assert_eq!(
-                read_at(&build, cmd, prefix, observed).diagnostics[0].kind,
+                read_at(&build, cmd, prefix, observed, false).diagnostics[0].kind,
                 DevKind::ToolFailure
             );
         };

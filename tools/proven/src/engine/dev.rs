@@ -143,6 +143,9 @@ pub struct Development {
     pub phase: DevPhase,
     pub only: Option<String>,
     pub attempts: Vec<DevAttempt>,
+    /// Additional diagnostics for the separately compiled test theorem.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub validation_attempts: Vec<DevAttempt>,
     /// Original errors plus attributed recoveries, in observation order.
     /// This list also preserves unresolved attribution and tool errors.
     pub diagnostics: Vec<DevDiagnostic>,
@@ -185,6 +188,7 @@ impl Development {
             phase,
             only: only.map(String::from),
             attempts,
+            validation_attempts: Vec::new(),
             diagnostics,
             recovered,
         }
@@ -194,18 +198,19 @@ impl Development {
 fn attempt(
     build: &Build<'_>,
     profile: &LinkedProfile,
+    validation: bool,
     index: usize,
     only: Option<&str>,
     poll: Poll<'_>,
 ) -> Result<DevAttempt, BuildError> {
     check_control(Stage::Development, poll)?;
-    let cmd = invoke::trial(build, profile, index, only, poll)
+    let cmd = invoke::trial(build, profile, validation, index, only, poll)
         .map_err(|e| Stage::Development.error(e))?;
     build
         .recheck(profile)
         .and_then(|()| tools::no_program(build))
         .map_err(|e| cmd.error(e))?;
-    let result = trial::read(build, &cmd, only);
+    let result = trial::read(build, &cmd, only, validation);
     write_json(
         &build.evidence.join(format!("dev/{index}/attempt.json")),
         &result,
@@ -266,7 +271,34 @@ fn drive(
     let plan = graph(build, profile, false, poll)?;
     library(build, profile, &plan, poll)?;
     directory(&build.evidence.join("dev")).map_err(|e| Stage::Development.error(e))?;
-    let first = attempt(build, profile, 0, only, poll)?;
+    let witnesses = build.inputs["app"].contains_key("src/witnesses.rt");
+    let filtered = witnesses && only.is_some_and(|p| p.starts_with("witnesses-"));
+    let mut result = collect(build, profile, filtered, 0, only, poll)?;
+    // The pinned authoring target checks the ordinary crate without its
+    // native tests. Its sibling includes that crate and the witness module.
+    // Avoid duplicating an existing rejection. A filtered witness lookup
+    // can address the sibling directly.
+    if result.exit_code() == 0
+        && witnesses
+        && !filtered
+        && only.is_none_or(|p| "witnesses-".starts_with(p))
+    {
+        let mut tests = collect(build, profile, true, result.attempts.len(), only, poll)?;
+        tests.validation_attempts = std::mem::replace(&mut tests.attempts, result.attempts);
+        result = tests;
+    }
+    Ok(result)
+}
+
+fn collect(
+    build: &Build<'_>,
+    profile: &LinkedProfile,
+    validation: bool,
+    start: usize,
+    only: Option<&str>,
+    poll: Poll<'_>,
+) -> Result<Development, BuildError> {
+    let first = attempt(build, profile, validation, start, only, poll)?;
     let total = first.reported;
     let mut diagnostics = first.diagnostics.clone();
     let mut attempts = vec![first];
@@ -283,7 +315,14 @@ fn drive(
                 if covered.contains(&name) {
                     continue;
                 }
-                let check = attempt(build, profile, attempts.len(), Some(&name), poll)?;
+                let check = attempt(
+                    build,
+                    profile,
+                    validation,
+                    start + attempts.len(),
+                    Some(&name),
+                    poll,
+                )?;
                 let added = recover(&check, &name, &mut diagnostics);
                 attempts.push(check);
                 if added {

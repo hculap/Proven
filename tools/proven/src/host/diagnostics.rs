@@ -233,6 +233,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn witness_locations_exclude_injected_adapters() {
+        let root = Path::new("../../examples/inventory");
+        let project = Project::load(root, root).unwrap();
+        let caller = fs::read_to_string(root.join("tests/caller.rt")).unwrap();
+        for variant in [Variant::Production, Variant::Counts, Variant::Pressure] {
+            let server = project.server(variant).unwrap();
+            let path = "app/src/witnesses.rt";
+            let text = std::str::from_utf8(&server.files[Path::new(path)]).unwrap();
+            let start = text.strip_suffix(&caller).unwrap().len();
+            let map: Value =
+                serde_json::from_slice(&server.files[Path::new("sources.json")]).unwrap();
+            let rows = map["assembly"].as_array().unwrap();
+            let witness = rows
+                .iter()
+                .filter(|row| row["generated"]["path"] == path)
+                .collect::<Vec<_>>();
+            assert_eq!(witness.len(), 1);
+            assert_eq!(witness[0]["sha256"], digest(caller.as_bytes()));
+            let from = caller.find("fn ").unwrap();
+            let at = Span::from_bytes(path, text, start + from..start + from + 2);
+            let mapped = map_source(&at, rows).unwrap();
+            assert_eq!(
+                mapped,
+                Span::from_bytes("tests/caller.rt", &caller, from..from + 2)
+            );
+            assert!(map_source(&Span::from_bytes(path, text, 0..3), rows).is_none());
+        }
+    }
+
+    #[test]
     fn application_proof_excludes_generated_certificates() {
         let root = Path::new("../../examples/hello");
         let source = fs::read_to_string(root.join("proofs/Lib.antt")).unwrap();

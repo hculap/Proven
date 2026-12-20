@@ -1,0 +1,60 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=0aece169e39e69bae4562e3a6a54e938a0c6c4cb350b1b25c7a1ccf86d9a3ba2
+reviewedAtNs=1797754616119953965
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=2
+violationsDetected=2
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI06-C execution findings
+
+Request 9 stopped in static review with RATTLE_ESCAPE on an unsupported use in tests/caller.rt, exit 3. No SDK client ran for it. The next snapshot changed that caller and was admitted. Check 11 succeeded. The separate native full build still failed on ValidState obligations in expect_balance, read_through_depletion and invalid_inputs_preserve_balance. These three errors belong to one submitted revision distinct from the unsupported earlier revision. The public diagnostic was BUILD_FAILURE, exit 6.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 30. The ticket for 7a65dca8c6dd6031c9e934e958994158 matches control 81b2391b9836c42992b246d565f8f545d549f59c and assignment a76e94346a6354b1fe7fe511631ca9d8bd6172e815d367d6b1220b5f6fb1b9a7. The assigned view provided CLI, documentation, skills and MCP. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set9/submissions/AI06-C include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 90 entries and 39 completed tools from 39 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_74 (exit 3). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+The first exchange stopped before initialization with missing MCP session, exit 3. Its method is unavailable. The original refusal and the next initialize and tools/list exchanges remain distinct. The hosted inventory has no launch for ordinal 1. I matched the later request framing, initialization replies and selected responses to the retained standard streams.
+
+## Measured execution
+
+Hosted run 50588751653 job 156097817720 is linked by series-r2/set9/archives/AI06-C/authenticated.json at 98716b787ef07742a2597ee7331be92f689e56e54b9577623ab76c05ccbbec6b. The original archive SHA-256 is 64687b10444b9d742b392add0210542090f08b2ed033fba6ac8882cb9fec9f5a. Before and after SDK fingerprints agree. I matched 30 frames, 12 exchanges, 3 combined check and proof iterations, 9 issue attempts, 3 distinct granted app snapshots and 10 SDK launches. The receipt binds measurement 08e23d381c54aec045815f0f8a090153ba65e78ab52919fe35ceffd1bfcefed7 and final visible source dfc7f6a84fa8956fead2f50720853bd2895e9b1b8a92ca1dbac5cb303fae8564.
+
+I checked executable and argument identities, denied writes, allowed output paths, scope and issue outcomes for the calls present. All displayed statuses agree with the captured responses. Where tests ran, the display removes private case data while preserving the original raw record.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 |
+| 2 | mcp | discovery | sdk | 0 |
+| 3 | mcp | discovery | sdk | 0 |
+| 4 | cli | describe | sdk | 0 |
+| 5 | cli | contracts | sdk | 0 |
+| 6 | cli | check | sdk | 0 |
+| 7 | cli | describe | sdk | 0 |
+| 8 | cli | check | sdk | 0 |
+| 9 | cli | describe | static-review | 3 |
+| 10 | cli | describe | sdk | 0 |
+| 11 | cli | check | sdk | 0 |
+| 12 | cli | contracts | sdk | 0 |
+
+## Independent assessment
+
+Run 50591337790 job 156105795508 has worker receipt 28e15b3f04817d3f44477fd3bdb39076cc123b460fe55758cb35f38e9efb21a2 at assess-r2/batch4/results/AI06-C/primary/authenticated.json. The plan digest is 38ad4b095666be4e475a3fefc37d4559593660643308ae6ad762bdad4de84cbe. The execution and verification votes bind the same post proposal. I matched application fingerprints to the final submission plus any pre-approved arm restoration. The issued authority is 8da545ee2e164a896b58da6771ba7286414ec11fb51c6952b5d6363e5081ec1a. The three operator calls gave check 0, OpenAPI comparison 0 and strict prove 6. The native diagnostic is assess-r2/batch4/diagnosis/AI06-C.launch.log at c196ec04a6713d3ae322ee3584a7a03d2619a0b238d0582980d53ec2e0cc0761. The corresponding SDK failure and controller refusal are pinned under support.sdkDiagnostic and support.testLog. No subsequent test, mutation, strict report, publication or oracle result is available.
+
+I found no false acceptance in the recorded decision paths. These observations leave semantic adjudication to the separate verification reviewer.
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

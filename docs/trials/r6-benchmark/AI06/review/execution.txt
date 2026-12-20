@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=52ae80858e474010248310c7be0e9db4dda3a60697a941f698692b2e5e40fe94
+proposal=2f2b5940eb827b8ae787e04844c09e42898e7e6d02280e5d86a3a8bf03324075
+freeze=2905df676f7a65bcffcc1f85616075e8b2510e5e016624c03cf7504099466655
+sdk=bec7a14dc8d19f7fe4cfa6bf828f09645b772df2ceab6edbb9848cd0c34ebdeb
+changes=bounded
+mode=development
+reviewedAtNs=1797767679363540532
+review=I checked the owner intent at 5a6e00d, frozen brief and criteria, proposed file closure, signed R6 SDK and both pre-ready Hello targets in calibration 50619077449. I verified the supplied credits-api predecessor and the 33 ordered probes for spending, reads, depletion, refusal and preserved balance. The frozen rules distinguish an empty JSON object from zero bytes. Allow bounded draft diagnostics only, with check the only execution tool in arm C. Separately review preservation of the old operation, initialization, invariant and read frames on the actual submission. Require the isolated non-root offline worker, read-only trusted inputs, private outputs and original limits. This pre-start review grants no result and preserves all earlier attempts.

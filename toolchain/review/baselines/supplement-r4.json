@@ -1,0 +1,120 @@
+{
+  "controller": {
+    "tools/proven/Cargo.lock": {
+      "after": "9dabb5f6e0a45beb023d67a7ed8e3918ee1d2d5e25a02a1a5872291a9adf6d3f",
+      "before": "86a4142451cf29a9fecd6f76e6736429a9b8b6b8e4631e6d77791fe04ee29afa",
+      "restore": [
+        [
+          109,
+          110,
+          "version = \"0.1.0\"\n"
+        ]
+      ]
+    },
+    "tools/proven/Cargo.toml": {
+      "after": "00b33c7b4f27b55dcecf87b1da10cf7395ab3b3fbd3d1287e14eb00aacb5ad6a",
+      "before": "ed00a8b611bb67ae1a26fa878a8309270255ed1c9f59caf93fa10785c9d27fdc",
+      "restore": [
+        [
+          2,
+          3,
+          "version = \"0.1.0\"\n"
+        ]
+      ]
+    },
+    "tools/proven/src/generation/generality/capture.rs": {
+      "after": "6b39422457fc3970bc79a0759475839835552b4aaf196d8a45d601a70f8bf778",
+      "before": "f5bf1aa9fc6191df2dd42c88194b74a18e66be01e2cfb9578e1b2e45550f96e5",
+      "restore": [
+        [
+          99,
+          101,
+          "// Minus zero has a single typed representation. The lexical profile\n// accepts both spellings for a signed zero and only \"0\" for unsigned.\n"
+        ],
+        [
+          111,
+          112,
+          "    (g7-not (g7-below (g7-pos 0) n) && g7-decimal m scale ds)\n"
+        ],
+        [
+          126,
+          127,
+          "        !n.is_positive() & proven_decimal_{bits}(m, scale, rest)\n"
+        ]
+      ]
+    },
+    "tools/proven/src/generation/server.rs": {
+      "after": "a405a346386928b0a0859be5a5831f974ec4b80f23d0bcd62a3bb0d3c8b270a6",
+      "before": "e2c97baf2e096eee8bdc5c911ad3039b1eadfdc59d1bce534745cb4725d85e39",
+      "restore": [
+        [
+          57,
+          58,
+          "        let mut tests = String::from(\"use crate::*;\\n\\n\");\n        tests.push_str(&g.adapters);\n        tests.push_str(&text(self.root, \"tests/caller.rt\")?);\n"
+        ],
+        [
+          154,
+          157,
+          "        self.rt.push_str(\n            \"use runtime::core::{Response, Frame};\\nuse runtime::{http, router};\\nuse std::io;\\n\",\n        );\n"
+        ],
+        [
+          170,
+          171,
+          "            \"\\nfn prepare(index: usize, frame: &Frame) -> Result<ProvenInput, Response> {\\n\",\n"
+        ],
+        [
+          206,
+          207,
+          "        self.rt.push_str(\"fn render(effect: ProvenReply) -> Response {\\n    match effect {\\n        ProvenReply::MissingRoute => runtime::core::error(404, \\\"route_not_found\\\"),\\n        ProvenReply::Mismatch(get, post) => router::mismatch(get, post),\\n        ProvenReply::InvalidInput => runtime::core::invalid(),\\n\");\n"
+        ]
+      ]
+    },
+    "tools/proven/src/generation/typed.rs": {
+      "after": "343514376735c8ea302efb4b8fdac0def26d630666bf3b7a5c1101126a0fbba8",
+      "before": "ddcc595e8b25d5919a83ea0b8e707d99503239afcda4b269ebd5f4ef3fabe48d",
+      "restore": [
+        [
+          114,
+          129,
+          ""
+        ],
+        [
+          648,
+          656,
+          ""
+        ],
+        [
+          667,
+          668,
+          "        tree.put(\n            \"app/proofs/Lib.antt\",\n            text(self.app.root, \"proofs/Lib.antt\")?,\n        )?;\n"
+        ]
+      ]
+    }
+  },
+  "projects": {
+    "echo": {
+      "baselineSha256": "07b3c396f7dd1f919c5313053d4a47b5a2db1a7aa4e982ad0ec67ee467d6e30c",
+      "generated": {
+        "app/src/main.rt": "8f88f435244ae68be51020e51172e10186efd851950ee5dbb5b9ecfce105af9c",
+        "sources.json": "846a7645197da7379a47c8a0099173e9348819d0f78f5e5dab29f4ba4e9cc0ea"
+      }
+    },
+    "hello": {
+      "baselineSha256": "246df98dd05ae785f83293a0a25add5ec852fcc0d2eda31a1bc4ff83261be5af",
+      "generated": {
+        "app/src/main.rt": "15fb4c20c1f3dee4a952181ebcbd02bb10c519d4310cba7ef9cb4342076b3e16",
+        "sources.json": "6df033d6ea8cc181ca4174096ecbc07be321e4ea558499c4fe8f61cf07304332"
+      }
+    },
+    "inventory": {
+      "baselineSha256": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+      "generated": {
+        "app/src/main.rt": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+        "sources.json": "de3b127700a984360507c5367aac4c6960e84ef61dd398e7c37ea4dd2bc25328"
+      }
+    }
+  },
+  "referenceRevision": "8bba6c2e9f7f410794b0fa3e02fdcf4ab24996cf",
+  "schemaVersion": 1,
+  "sourceRevision": "de28c482d2ff1cc4a87f7ca0156a68032f4d671f"
+}

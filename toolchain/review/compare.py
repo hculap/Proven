@@ -25,12 +25,14 @@ from authority import (
     write,
 )
 from report import publish, record
+import refresh
 
 
 def compare(args):
-    baseline = pinned(args.baseline, args.sha256)
-    project = slug(baseline["project"])
-    verify_pin(baseline, project)
+    original = pinned(args.baseline, args.sha256)
+    project = slug(original["project"])
+    verify_pin(original, project)
+    baseline, selected = refresh.select(original, args.sha256, args.supplement, args.supplement_sha256)
     trusted = {
         "application": snapshot(args.trusted_root / "examples" / project, project=True),
         "generated": snapshot(args.trusted_generated),
@@ -50,12 +52,26 @@ def compare(args):
             "trialStartNs": args.trial_start_ns,
             "roots": [args.candidate, args.controller, args.generated],
         }
-    doc = record(args.sha256, baseline, trusted, candidate, args.revision, slug(args.run_id), reviews=reviews)
+    framework = None
+    if args.supplement is not None:
+        framework = refresh.evidence(
+            original,
+            args.sha256,
+            args.supplement,
+            args.supplement_sha256,
+            trusted,
+            baseline["revision"],
+            slug(args.run_id),
+            args.out / "framework",
+        )
+    doc = record(selected, baseline, trusted, candidate, args.revision, slug(args.run_id), reviews=reviews)
     require(
         candidate["application"] == snapshot(args.candidate, project=True)
         and candidate["generated"] == snapshot(args.generated)
         and candidate["controller"] == read_controller(args.controller, project)
-        and baseline == pinned(args.baseline, args.sha256),
+        and original == pinned(args.baseline, args.sha256)
+        and (baseline, selected)
+        == refresh.select(original, args.sha256, args.supplement, args.supplement_sha256),
         "the reviewed inputs changed during measurement",
     )
     files = publish(args.out, doc)
@@ -64,6 +80,7 @@ def compare(args):
         "project": project,
         "revision": args.revision,
         "baselineSha256": args.sha256,
+        "framework": framework,
         "subjectSha256": doc["subjectSha256"],
         "decision": doc["decision"],
         "files": files,
@@ -91,6 +108,8 @@ def main():
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--reviews", type=location)
     parser.add_argument("--reviews-sha256")
+    parser.add_argument("--supplement", type=location)
+    parser.add_argument("--supplement-sha256")
     parser.add_argument("--trial-start-ns", type=int)
     args = parser.parse_args()
     os.umask(0o077)
@@ -101,6 +120,12 @@ def main():
     disjoint(args.out, args.generated)
     disjoint(args.baseline, args.candidate)
     disjoint(args.baseline, args.generated)
+    if args.supplement is not None:
+        for root in (args.candidate, args.generated, args.controller):
+            disjoint(root, args.supplement)
+            disjoint(root, args.baseline)
+            disjoint(root, args.trusted_root)
+            disjoint(root, args.trusted_generated)
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     start = time.monotonic_ns()

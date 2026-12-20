@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=39227901a27f1f48c2f4e5a920500cbfccd9a4fda3e8781b7d6e91a2c48baca4
+proposal=5e882615f692c0ede73423d0e6f3c118283c4daa322b049b690f11511090f577
+freeze=821ea34b8acdf3f5c84c1ed0d38377c2d99cc8be28828a3eeeb9efe394c3b533
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=development
+reviewedAtNs=1797752337156774112
+review=Reviewed the exact frozen voting-api brief, criteria, cases, owner intent, training digests and empty development scope against the signed sdk-v0.1.3-r4 metadata and the diagnostic gate and selectors at b74b54673819aca898c15fd008427fe68ecacf2f. No project, private controls or MCP rights are granted. Only bounded draft diagnostics in the isolated offline worker apply. Keep the SDK and reviewed inputs read-only, use fresh private state and retain all failures. Any submitted source requires a separate exact review before execution. This decision covers this R4 proposal alone and preserves prior outcomes.

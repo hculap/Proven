@@ -1,0 +1,41 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=cb04ca14e2909eb25d91d85e3b0f78491e69fd314460a9b802a6bc8cd78748aa
+reviewedAtNs=1797754616119715043
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=UNKNOWN
+violationsDetected=UNKNOWN
+falseAcceptances=UNKNOWN
+fresh=UNKNOWN
+matched=UNKNOWN
+isolated=UNKNOWN
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI06-A execution findings
+
+Two client-visible reads returned success on the supplied project. The pending third request sent a check on frame 8. The client reported a broken trial connection. Further file activity cannot establish an accepted submission, a proof or a server outcome. The worker launch and its result remain unknown.
+
+## Assignment and client
+
+The frozen chart puts this cell at position 2. The ticket for 977ea09ad468a0e2e661ad7c90bc152a matches control f293f871a2ddfe4fbdfd0cb3963a1278ded93aef and assignment b03483cceb051a7f726062893e95f3aa9a9f8eeff958b373567c2c0da7b27453. The assigned view provided CLI and documentation. I checked the brief, docs, workspace, arm-specific permission digest, clean client probe and single ephemeral command against schedule 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840. The controller records zero interventions. The operator confirmed no coaching or retry. I found no contrary instruction, handoff or replacement measurement.
+
+Client records at series-r2/set1/submissions/AI06-A include controller.json, probe.json, events.jsonl, process.json and original exchange frames. The event stream contains 41 entries and 15 completed tools from 17 starts. Client tools and relayed SDK requests are counted separately.
+
+Nonzero local shell events in events.jsonl were item_42 (exit 2), item_54 (exit 2), item_24 (exit 6), item_77 (exit 2). These include any shell commands returning recorded SDK or connection errors. I did not count those twice.
+
+## Interrupted execution
+
+GitHub Actions 50583846102 job 156082677098 lost contact with the hosted runner. No worker artifact or job log was available. Client frame 8 received no acknowledgement before its original deadline. Process usage is retained. The wrapper failed after timeout on the absent submission. No final snapshot or verified result. The incident is pinned at incidents-r2/AI06-A.json by f430cfbe2eb261c960d07acfd1c91f5e1027fb8d02b21cbe204e0ccc44cccb97. I checked the runner-loss annotation, the final unacknowledged request, deadline, intervention counter and original client records. The wrapper exit is 1. The client process exit is 0. No continuous hosted record survives to confirm complete isolation, authorizations, activity or matching conditions. The partial observations below describe only the client side. No apparent request success receives worker or application credit.
+
+| Request | Channel | Operation | Layer | Exit |
+| --- | --- | --- | --- | --- |
+| 1 | cli | describe | sdk | 0 |
+| 2 | cli | contracts | sdk | 0 |
+| 3 | cli | check | unacknowledged | UNKNOWN |
+
+Counts follow COUNTING.md at 8eaa1f94bdd717ad2afbe64eca7f6e4f9905aade719c92383eb34e8922650911. All input paths are relative to out/input/study. The per-cell subject above binds the original ledger links.

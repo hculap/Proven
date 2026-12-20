@@ -39,6 +39,7 @@ from authority import (
 )
 from changes import CONTRACT, LOCAL, REQUIRED, control
 from report import publish, record
+import refresh
 
 # The external process observer is shared with T11. It imports no Proven
 # implementation or project code. Both source files must be measured.
@@ -120,7 +121,9 @@ def sealed(folder, run_id, baseline):
         and proof["identity"]
         == capture.sha(root / key(proof["executable"]))
         == capture.sha(root / key(proof["directory"]) / "link/products" / slug(proof["name"]))
-        == capture.sha(root / key(proof["directory"]) / "link/products" / (slug(proof["name"]) + ".verdict")),
+        == capture.sha(
+            root / key(proof["directory"]) / "link/products" / (slug(proof["name"]) + ".verdict")
+        ),
         "the parent lacks an authenticated successful publication",
     )
     project = baseline["project"]
@@ -314,7 +317,8 @@ def negative(name, area, template, trusted, baseline, pin, publication):
     )
     capture.external_validator("tests/report/validate.py", [target], raw / "schema")
     require(
-        snapshot(pilot.app, project=True) == changed and digest(read(pilot.authority)) == pilot.authority_sha,
+        snapshot(pilot.app, project=True) == changed
+        and digest(read(pilot.authority)) == pilot.authority_sha,
         "changed pilot source or authority",
     )
     return {
@@ -331,14 +335,33 @@ def negative(name, area, template, trusted, baseline, pin, publication):
     }
 
 
-def exercise(project, run_id, source, pin, out):
-    baseline = pinned(source, pin)
-    verify_pin(baseline, "inventory")
+def exercise(project, run_id, source, pin, out, supplement=None, supplement_sha=None):
+    original = pinned(source, pin)
+    verify_pin(original, "inventory")
+    require(
+        pin == refresh.PINS["inventory"] and original == refresh.baseline("inventory"),
+        "qualification requires the original Inventory authority",
+    )
+    baseline, selected = refresh.select(original, pin, supplement, supplement_sha)
     location = WORK / "cli" / project
     before = sealed(location, run_id, baseline)
     template, trusted, candidate, publication = before
     capture.measured_tools(WORK / "evidence/guest-image.jsonl", template, {capture.STRACE})
-    reviewed = record(pin, baseline, trusted, candidate, template["revision"], run_id, evidence=publication)
+    framework = None
+    if supplement is not None:
+        framework = refresh.evidence(
+            original,
+            pin,
+            supplement,
+            supplement_sha,
+            trusted,
+            template["revision"],
+            run_id,
+            out / "framework",
+        )
+    reviewed = record(
+        selected, baseline, trusted, candidate, template["revision"], run_id, evidence=publication
+    )
     result = {
         "scope": "SI01 structural mapping, SI03 independent comparison and real denial pilots",
         "revision": template["revision"],
@@ -346,8 +369,9 @@ def exercise(project, run_id, source, pin, out):
         "project": baseline["project"],
         "operatorProfile": project,
         "publication": publication,
-        "sourceRevision": baseline["revision"],
+        "sourceRevision": original["revision"],
         "baselineSha256": pin,
+        "framework": framework,
         "controls": {},
         "review": publish(out, reviewed),
         "subjectSha256": reviewed["subjectSha256"],
@@ -357,16 +381,25 @@ def exercise(project, run_id, source, pin, out):
     for name in REQUIRED:
         folder = out / "controls" / name
         try:
-            case = negative(name, folder, template, trusted, baseline, pin, publication)
+            case = negative(name, folder, template, trusted, baseline, selected, publication)
         except ERRORS:
             failed.append(name)
             write(folder / "failure.log", traceback.format_exc().encode())
             case = {"status": "FAILED", "case": name, "files": capture.snapshot(folder)}
-        require(before == sealed(location, run_id, baseline), "the primary proof, authority or input changed")
+        require(
+            before == sealed(location, run_id, baseline), "the primary proof, authority or input changed"
+        )
         save(folder / "result.json", case)
-        result["controls"][name] = {"status": case["status"], "sha256": digest(read(folder / "result.json"))}
+        result["controls"][name] = {
+            "status": case["status"],
+            "sha256": digest(read(folder / "result.json")),
+        }
     validate_guest()
-    require(pinned(source, pin) == baseline, "stale baseline")
+    require(pinned(source, pin) == original, "stale baseline")
+    require(
+        refresh.select(original, pin, supplement, supplement_sha) == (baseline, selected),
+        "stale supplement",
+    )
     result["failed"] = failed
     result["exit"] = 5 if failed else 0
     result["approvals"] = "No new owner or verification decisions granted."
@@ -379,6 +412,8 @@ def main():
     parser.add_argument("run_id")
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--sha256", required=True)
+    parser.add_argument("--supplement", type=lambda p: Path(os.path.abspath(p)))
+    parser.add_argument("--supplement-sha256")
     args = parser.parse_args()
     os.umask(0o077)
     validate_guest()
@@ -386,7 +421,15 @@ def main():
     path.mkdir(mode=0o700, parents=True)
     start = time.monotonic_ns()
     try:
-        result = exercise(args.project, args.run_id, Path(os.path.abspath(args.baseline)), args.sha256, path)
+        result = exercise(
+            args.project,
+            args.run_id,
+            Path(os.path.abspath(args.baseline)),
+            args.sha256,
+            path,
+            args.supplement,
+            args.supplement_sha256,
+        )
     except ERRORS:
         write(path / "failure.log", traceback.format_exc().encode())
         raise

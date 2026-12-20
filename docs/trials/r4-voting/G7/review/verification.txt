@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=39227901a27f1f48c2f4e5a920500cbfccd9a4fda3e8781b7d6e91a2c48baca4
+proposal=5e882615f692c0ede73423d0e6f3c118283c4daa322b049b690f11511090f577
+freeze=821ea34b8acdf3f5c84c1ed0d38377c2d99cc8be28828a3eeeb9efe394c3b533
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=development
+reviewedAtNs=1797752401227900497
+review=I reviewed only the pre-start Voting scope for sdk-v0.1.3-r4 against the operation intent in 5a6e00d and the exact owner decision. The proposed development package grants no MCP access, has no project files or supplied Voting solution, and limits editable paths to the public general-v1 project inputs. It gives no strict verification credit. I matched the public brief, frozen independent cases, review criteria and training set against the signed SDK and immutable materials. Comparing protected oracle files to the R3 pre-start package, only sdk.json changed. All four poll and option pairs include every accepted count from one through one hundred, a refusal at capacity and unchanged readbacks for both polls. Creation, repeated creation, absent polls, invalid IDs and options, queries and the schema resource retain the intended decisions. I checked the release manifest, signature receipt and both build locks for hosted run 50595370600. The pre-start proposal supplies no application correctness evidence. Keep prior candidates and failures separate. Require a fresh isolated attempt, independent post-submission reviews of all state and sequence obligations, checked witnesses, shared theorem and executable binding, strict execution, exact HTTP and OpenAPI observations and a clean model-free replay. This technical vote does not authorize execution or award G7.

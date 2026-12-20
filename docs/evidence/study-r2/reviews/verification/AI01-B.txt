@@ -1,0 +1,22 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-interfaces
+subjectSha256=a9e86cff8f22f796dbe3f6509ba5d64203be6b9f0519460b107f197afdee39c5
+reviewedAtNs=1797753806406120916
+status=PASS
+reason=The created project retained exact readiness across invalid requests and served the independently expected schema and response.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+## AI01-B · R2 technical review
+
+The first metered request completed SDK creation with a recorded created snapshot. The final binding has a constant ready object, no business state and only the schema as a second resource. The initial failed diagnostic at request 4 is retained. The final strict run proves readiness::ready against ExactResponse and instantiates U01 through U03. The native response and reject_then_ready assertions passed. I checked the nine wire exchanges including unexpected-field rejection and the exact true result after rejection.
+
+I used the operation intent at `5a6e00d`, the frozen AI01 brief and the evidence bound to trial `b8657c87c91fcb75226df2b74f6a7abb`. The controller identity is `codex-coordinator`.
+
+The measured project snapshot SHA-256 is `2bdceee0d1b45d3e5a5eb27eceed432e7f33a5a7cf3b747d29fc1d441c0adf13` under `series-r2/set4/submissions/AI01-B`. Its hosted acquisition is linked by `series-r2/set4/archives/AI01-B/authenticated.json`.
+
+Assessment run `50590595083` produced strict run `p-605382e1b2674fa88d27ef9920f24e80`. I matched the submitted bytes and any restored training files to the post plan. I checked the full-program verifier and publication observations against the authenticated file inventory, the 7 proved obligations in the strict invocation, the consumed strict checker record `d26f78035443098fde0314706ff679bdc454aa35b97d23423b516766e73267e8`, and the retained ELF `045f7c3f5ebf18765d0adbea2995767aacce24c26f5e2070596d51ab7858ab23`. Native tests and the protected mutation controls passed with the expected classifications. The HTTP observations are execution tests.
+
+The independent oracle result is `assess-r2/batch3/results/AI01-B/primary/raw/evidence/output/judge/result.json`. The underlying oracle report SHA-256 is `b1270497fa27ec7fefda8008b0f1c5e7ad815345a3a164d104ba7832b42f144e`.

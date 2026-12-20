@@ -436,20 +436,19 @@ def capture_argv(argv, cwd, env_id, grant, grant_sha):
 def observer_argv(path, stage):
     """Keep all completed exec results, including denied launches.
 
-    Only the explicitly reviewed trial may start Bazel. On threaded workloads
-    strace 6.8 with seccomp acceleration also emits undecoded task detach
-    notices when a sibling exits. Use the complete syscall observation path
-    for these tasks. The parser still rejects every ambiguous trace.
+    A reviewed trial may start Bazel. Collect thread creation too, so that
+    an undecoded event can be attributed to an actual worker thread.
+    Keep the unfiltered status of every execve and execveat in every stage.
     """
     return [
-        str(STRACE), "-f",
-        *([] if stage == "trial" else ["--seccomp-bpf"]),
-        "-qq", "-s", "512", "-e", "trace=execve,execveat",
+        str(STRACE), "-f", "--seccomp-bpf",
+        "-qq", "-s", "512", "-e",
+        "trace=execve,execveat" + (",clone,clone3" if stage == "trial" else ""),
         "-o", str(path),
     ]
 
 
-def observe(trace, processes, *, launcher=BIN):
+def observe(trace, processes, *, launcher=BIN, stage=None, thread_record=None):
     """Count successful candidate, build-system or verifier launches.
 
     The CLI and the separately pinned acceptance checker belong to the
@@ -458,27 +457,82 @@ def observe(trace, processes, *, launcher=BIN):
     """
     starts = {}
     launches = []
-    for line in direct(trace).read_text().splitlines():
+    tids = {}
+    unresolved = {}
+    executions = set()
+    for number, line in enumerate(direct(trace).read_text().splitlines(), 1):
+        begin = number
         match = re.fullmatch(r"\s*(\d+)\s+(.*)", line)
         require(match, "unexpected launch trace prefix")
         pid, text = match.groups()
         if text.startswith(("--- ", "+++ ")):
             continue
+        require(pid not in unresolved, "activity after terminal marker")
+        # Linux can end an entire thread group between a ptrace stop and
+        # strace reading the syscall number. Do not infer this from ??? alone.
+        # Corroborate the exact TID from a successful CLONE_THREAD below.
+        if text in ("???( <detached ...>", "???( <unfinished ...>"):
+            require(stage == "trial" and pid not in starts, "ambiguous terminal marker")
+            unresolved[pid] = (number, text)
+            continue
         if text.endswith("<unfinished ...>"):
             require(pid not in starts, "overlapping exec calls")
-            starts[pid] = text.removesuffix("<unfinished ...>")
+            starts[pid] = (number, text.removesuffix("<unfinished ...>"))
             continue
-        if text.startswith("<... exec"):
+        if text.startswith(("<... exec", "<... clone")):
             require(pid in starts and " resumed>" in text, "unmatched resumed exec")
-            text = starts.pop(pid) + text.split(" resumed>", 1)[1]
+            begin, initial = starts.pop(pid)
+            require(initial.startswith(text[5:].split(" ", 1)[0] + "("), "resumed call changed")
+            text = initial + text.split(" resumed>", 1)[1]
+        if text.startswith(("clone(", "clone3(")):
+            require(stage == "trial", "unexpected task creation observation")
+            creation = re.fullmatch(r"clone3?\((.*)\)\s+=\s+(-?[0-9]+)(?: .*)?", text)
+            require(creation, "incomplete task creation")
+            args, child = creation.groups()
+            if int(child) > 0:
+                require(child not in tids and child != pid, "ambiguous task identity")
+                # The Linux runner also prints the unused CLONE_DETACHED
+                # bit as 0x400000. It carries no thread-group authority.
+                # Keep the spelling in the record and still require all
+                # three independently decoded thread flags below.
+                flags = re.search(
+                    r"\bflags=((?:[A-Z0-9_]+|0x400000)(?:\|(?:[A-Z0-9_]+|0x400000))*)(?:,| |$)",
+                    args,
+                )
+                tids[child] = (pid, set(flags[1].split("|")) if flags else set(), begin, number)
+            continue
         entry = re.fullmatch(r'execve(?:at\([^,]*, |\()"([^"\\]*)".*\)\s+=\s+(-?[0-9]+)(?: .*)?', text)
         require(entry, f"unsupported process event for PID {pid}")
         path, status = entry.groups()
+        executions.add(pid)
         if status == "0":
             launches.append({"pid": int(pid), "path": path})
     require(
         not starts and launches and launches[0]["path"] == str(launcher), "incomplete launcher observation"
     )
+    for pid in unresolved:
+        require(
+            pid in tids
+            and tids[pid][2] < unresolved[pid][0]
+            and {"CLONE_THREAD", "CLONE_VM", "CLONE_SIGHAND"} <= tids[pid][1]
+            and pid not in executions,
+            f"unsupported process event for PID {pid}",
+        )
+    if thread_record is not None:
+        save(
+            thread_record,
+            [
+                {
+                    "pid": int(pid),
+                    "parent": int(tids[pid][0]),
+                    "event": event,
+                    "flags": sorted(tids[pid][1]),
+                    "creationLines": list(tids[pid][2:]),
+                    "eventLine": number,
+                }
+                for pid, (number, event) in unresolved.items()
+            ],
+        )
     # Include child wrappers and compiler helpers. Record the full list so
     # an independent reviewer can inspect every classified launch.
     checker_launches = [item for item in launches if re.fullmatch(r"/proc/self/fd/\d+", item["path"])]
@@ -591,7 +645,12 @@ def invoke(profile, cmd, raw, *, stage=None, trace=False, server=None):
             session = read(folder / "session.json")
             require(session["checker"]["elf"] == sha(profile.bundle / "checker/program"), "unknown checker")
             processes[folder.name] = {"session": session, "process": read(path)}
-        count, launches = observe(raw / "launch.trace", processes)
+        count, launches = observe(
+            raw / "launch.trace",
+            processes,
+            stage=stage,
+            thread_record=raw / "worker-threads.json" if stage == "trial" else None,
+        )
         save(raw / "checker-processes.json", processes)
         save(raw / "launches.json", launches)
         record.update(codeRuns=count, stage=stage, exit=status)

@@ -8,6 +8,8 @@ use crate::action::{archive::utc, direct_file};
 use serde::Deserialize;
 use std::io::{BufRead, BufReader, Read};
 
+mod timing;
+
 #[derive(Deserialize, PartialEq, Eq)]
 struct Configuration {
     id: String,
@@ -56,6 +58,9 @@ struct ResultEvent {
     #[serde(default)]
     cached_remotely: bool,
     test_attempt_start: String,
+    test_attempt_start_millis_epoch: String,
+    test_attempt_duration: String,
+    test_attempt_duration_millis: String,
     execution_info: Info,
     test_action_output: Vec<File>,
 }
@@ -74,6 +79,10 @@ struct Summary {
     attempt_count: u32,
     first_start_time: String,
     last_stop_time: String,
+    first_start_time_millis: String,
+    last_stop_time_millis: String,
+    total_run_duration_millis: String,
+    total_run_duration: String,
 }
 
 #[derive(Deserialize)]
@@ -267,14 +276,12 @@ pub(super) fn audit(
             )?;
             let uri = result(&id, &observed, suites, invocation)?;
             check(
-                results
-                    .insert(id.label, (uri, observed.test_attempt_start))
-                    .is_none(),
+                results.insert(id.label, (uri, observed)).is_none(),
                 "duplicate test result",
             )?;
         }
         if let (Some(id), Some(summary)) = (event.id.test_summary, event.test_summary) {
-            let (uri, start) = results
+            let (uri, attempt) = results
                 .get(&id.label)
                 .ok_or_else(|| bad("summary without test result"))?;
             check(
@@ -288,9 +295,7 @@ pub(super) fn audit(
                     && matches!(summary.passed.as_slice(),[f] if &f.uri==uri)
                     && summary.run_count == 1
                     && summary.attempt_count == 1
-                    && summary.first_start_time == *start
-                    && utc(&suites[&id.label].execution.start_time)?
-                        <= utc(&summary.last_stop_time)?
+                    && timing::agrees(attempt, &summary, &suites[&id.label].execution)?
                     && utc(&summary.last_stop_time)? <= utc(&suites[&id.label].xml.start_time)?
                     && utc(&summary.last_stop_time)? <= utc(&invocation.finish)?,
                 "incomplete, duplicated or inconsistent test summary",
@@ -301,20 +306,14 @@ pub(super) fn audit(
         announced.is_empty() && results.len() == suites.len() && summaries.len() == suites.len(),
         "incomplete test event coverage",
     )?;
-    let (process, stdout) = stream.finish()?;
+    let (process, stdout, stderr) = stream.projections()?;
     let mut log = String::new();
     direct_file(&folder.join("launch.log"))?.read_to_string(&mut log)?;
-    let prefix = log
-        .strip_suffix("INFO: Build Event Protocol files produced successfully.\n")
-        .and_then(|text| text.strip_suffix(&process))
-        .ok_or_else(|| bad("build output differs from progress records"))?;
+    process_bytes(&log, &process, &stderr)?;
     check(
-        (prefix.is_empty()
-            || (prefix.lines().count() == 1
-                && prefix.starts_with("OpenJDK 64-Bit Server VM warning: ")))
-            && !process
-                .lines()
-                .any(|line| line.starts_with("ERROR:") || line.starts_with("error:"))
+        !process
+            .lines()
+            .any(|line| line.starts_with("ERROR:") || line.starts_with("error:"))
             && process.contains("INFO: Build completed successfully"),
         "unaccounted build diagnostics",
     )?;
@@ -327,4 +326,21 @@ pub(super) fn audit(
         )?;
     }
     Ok(())
+}
+
+/// Bazel can issue one last blank status refresh between closing the
+/// progress stream and printing the BEP receipt. Account for it only at
+/// that byte boundary, when the final stderr line was itself blank.
+fn process_bytes(log: &str, process: &str, stderr: &str) -> io::Result<()> {
+    let vm = "OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.\n";
+    let tail = log
+        .strip_prefix(vm)
+        .unwrap_or(log)
+        .strip_prefix(process)
+        .and_then(|s| s.strip_suffix("INFO: Build Event Protocol files produced successfully.\n"))
+        .ok_or_else(|| bad("build output differs from progress records"))?;
+    check(
+        tail.is_empty() || (tail == "INFO: \n" && stderr.ends_with("\nINFO: \n")),
+        "unaccounted text after progress records",
+    )
 }

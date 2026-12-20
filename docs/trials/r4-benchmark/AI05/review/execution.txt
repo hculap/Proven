@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=aea9e1036cdf9018b5e088cb62f04281082b0ca219adde548a88dc9015dd32ba
+proposal=bd6a23e89b69b52b53a667319267b46a6107b71f581572acd56f0a848e352130
+freeze=e707d19f2a25f77c1827242b4c9e58320e6aa0d76ea818e1c6dc579e104d3fe7
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=supplied
+reviewedAtNs=1797752440233252927
+review=Reviewed R4 frozen brief, owner intent, criteria, complete proposed closure, signed SDK pins and operator access controls. Verified advance-api and the fixed tests and witnesses including the intentionally wrong 99 case. Only bodies/advance.rt may change with the contract, proof and controls preserved. Require exact post-review and retain the original failure. The four named MCP operations are limited to arm C. Use only the isolated offline worker with read-only trusted mounts and private state. This is a pre-start execution review, with no verdict or change to earlier outcomes.

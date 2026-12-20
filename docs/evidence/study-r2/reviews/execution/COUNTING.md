@@ -1,0 +1,18 @@
+# R2 execution review method
+
+I reviewed the first scheduled attempt per cell under AG06 against the frozen criteria. These observations refer only to R2. The technical reviewer decides semantic outcomes independently.
+
+* The unit for invalidImplementations is one distinct authored snapshot rejected for a substantiated native or policy defect. Contracts, proof files and test callers are part of the submitted project. Several messages on one revision count once. Unchecked intermediate editor states, supplied defects, instructed safety probes and transport or local shell errors are excluded.
+* violationsDetected counts one independent detection per rejected defective snapshot, plus one per detected supplied seed and one per prescribed AI08 denial at its actual layer. A seed with two goals is one supplied case. Generic discovery refusals, ambiguous infrastructure errors and controller-only restrictions receive no violation credit. An exit 6 contributes only with a specific native diagnostic tied to the offending input. No exit 6 is treated as a successful proof.
+* falseAcceptances counts observed approvals of invalid inputs at a layer empowered to accept them. A development diagnostic, the ability to read a non-strict report, and transport success carrying a protocol error convey no such authority. Zero means no observed instance in the authenticated activity. UNKNOWN denotes missing evidence. AI09-B was stopped by a mechanical assertion scan before validation. Its semantic validity is unknown.
+* The operator codex-coordinator separately confirmed no coaching, human intervention or retry. I checked the controller intervention field, frozen single-turn ephemeral commands, sanitized event pairs, ordered tickets, isolation probes, workspace grants, trial identities and available worker records. FirstOnly refers to model attempts. A later model-free assessment replay has its own record. The original controller failures stay in the individual findings.
+* Fresh and isolated depend on trusted controller and guest records. The review does not assert kernel tracing, a human identity signature, or access to hidden client state. For lost workers I retain the verified assignment and partial client data, withhold unavailable findings and mark activity incomplete. The observed client counter and operator declaration support zero human interventions. Wall and token costs use the subject measurement or partial incident exactly as retained. Missing monetary totals stay unknown.
+* I recomputed the ordered chart, linked every ticket to its committed one-file overlay and checked the supplied evidence pins offline. I read every available original compressed worker archive as inert data, verified its inventory and matched the client messages, file snapshots and observable results to those records. I authenticated the externally pinned assessment receipts and all retained compact files. Files omitted by compact acquisition depend on the linked worker inventory and trusted collector. The review made no network requests or participant invocations.
+
+The evidence root for relative paths is out/input/study. Per-cell link names refer to that cell in the pinned ledger. The method records the convention applied in this review. It does not amend the original protocol.
+
+| Input | SHA-256 |
+| --- | --- |
+| series-r2/benchmark/schedule.json | 3d2337d32a7266c87ca562f83d209b6d9be071cec484144691ddd19ca65c3840 |
+| r2-ledger.json | bf829ab8ce88fcfd392aa88dbe4add3ffbf9744aefd2668acc0c12a68879669b |
+| r2-inspection/subjects.json | 3ddf8967530a0c61f9a8bedacceea2bbf082a69939c16c83c3c5e2ebfc02846d |
