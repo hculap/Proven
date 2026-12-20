@@ -162,12 +162,70 @@ jobs:
           find evidence -type f -not -path 'evidence/exercise-state/guest/cache/*' -not -path 'evidence/exercise-state/guest/tmp/*' \
             -not -path 'evidence/exercise-state/tmp/*' -print0 |sort -z > files
           xargs -0r sha256sum <files >checksums.txt
-          tar --zstd -cf installed.tar.zst checksums.txt --null --files-from files
+          if test -d evidence/exercise/result/capture/starter; then
+            find evidence/exercise/result/capture/starter -type d -print0 |sort -z >>files
+          fi
+          tar --zstd --no-recursion -cf installed.tar.zst checksums.txt --null --files-from files
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: installed-${{ github.run_attempt }}
           path: out/rehearsal/installed.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+  timing:
+    needs: distribution
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/rehearsal
+          date --utc -Ins >out/rehearsal/download-start
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-sdk-${{ github.run_attempt }}
+          path: out/rehearsal/input
+      - name: Measure installed commands and the repair workflow from a separate guest
+        env:
+          RECEIPT: ${{ needs.distribution.outputs.receipt }}
+          FIXTURE: ${{ needs.distribution.outputs.fixture }}
+        run: |
+          d="$PWD/out/rehearsal"
+          date --utc -Ins >"$d/download-end"
+          echo "$RECEIPT  $d/input/result.json" |sha256sum --strict -c
+          jq -e --arg rev "$GITHUB_SHA" --arg id "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            '.identity.revision == $rev and .identity.runId == $id and .signed == false' "$d/input/result.json"
+          python3 -IB toolchain/install-checks/measure.py --assets "$d/input/assets" \
+            --work "$d/work" --out "$d/evidence" --receipt "$d/input/result.json" \
+            --receipt-sha256 "$RECEIPT" --fixture "$PWD/toolchain/cli/hello-control.json" \
+            --fixture-sha256 "$FIXTURE" --session "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-timing"
+      - if: always()
+        name: Preserve timing run evidence and failure diagnostics
+        working-directory: out/rehearsal
+        run: |
+          mkdir -p evidence
+          cp download-* evidence/
+          if test -e evidence/failure.log; then tail -20 evidence/failure.log; fi
+          if test -e evidence/samples/session.json; then
+            jq -c '[.exit,.error,[.steps[]|[.name,.status]]]' evidence/samples/session.json |cut -c1-1500
+          fi
+          df -B1 .
+          find evidence -type f -not -path 'evidence/measurement-state/guest/cache/*' -not -path 'evidence/measurement-state/guest/tmp/*' \
+            -not -path 'evidence/measurement-state/tmp/*' -print0 |sort -z > files
+          xargs -0r sha256sum <files >checksums.txt
+          tar --zstd -cf timing.tar.zst checksums.txt --null --files-from files
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: timing-${{ github.run_attempt }}
+          path: out/rehearsal/timing.tar.zst
           compression-level: 0
           if-no-files-found: error
   standalone:
