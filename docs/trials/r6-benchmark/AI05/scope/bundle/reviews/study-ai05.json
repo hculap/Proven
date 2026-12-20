@@ -1,0 +1,1 @@
+{"added":[],"b15":false,"baseline":"examples/study-ai05","claims":"claims/study-ai05.json","mutations":"mutations/study-ai05.json","operator":null,"parents":[],"profile":"general-v1","project":"study-ai05","publication":"advance","reference":"references/study-ai05.json","required":[1001,1002,1003],"tests":"checks/study-ai05.json","writable":["bodies/advance.rt"]}

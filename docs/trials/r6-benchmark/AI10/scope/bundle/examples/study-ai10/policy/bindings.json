@@ -1,0 +1,36 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "ready": {
+      "kind": "constant",
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "value": {
+        "ready": true
+      }
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": []
+}

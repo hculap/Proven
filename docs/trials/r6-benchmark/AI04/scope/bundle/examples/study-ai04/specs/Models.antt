@@ -1,0 +1,14 @@
+abbrev pub model_larger : Args_larger → MaximumResult
+model_larger a = ReturnedMaximum record { value = cond (leb a.r.x a.r.y) a.r.y a.r.x }
+
+pub model_rule_larger : (a : Args_larger) → ValidArgs_larger a
+    → Rule_larger a (model_larger a)
+model_rule_larger a valid = grind_qf
+
+pub model_unique_larger : (a : Args_larger) (o : MaximumResult)
+    → ValidArgs_larger a → Rule_larger a o → o ≡ model_larger a
+model_unique_larger a (ReturnedMaximum v) valid rule = grind_qf
+
+pub model_reply_larger : (a : Args_larger) (o : MaximumResult)
+    → ValidArgs_larger a → Rule_larger a o → Reply_larger o
+model_reply_larger a (ReturnedMaximum v) valid rule = grind_qf

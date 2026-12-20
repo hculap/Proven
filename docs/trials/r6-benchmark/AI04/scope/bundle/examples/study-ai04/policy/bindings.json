@@ -1,0 +1,63 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "larger": {
+      "kind": "handler",
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "decision": "MaximumResult",
+      "success": "ReturnedMaximum",
+      "clauses": [
+        {
+          "id": "exact",
+          "predicate": "Maximum",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "Maximum"
+          ]
+        },
+        {
+          "id": "least",
+          "predicate": "LeastUpperBound",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "LeastUpperBound"
+          ],
+          "consequence": true
+        }
+      ]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "larger"
+  ]
+}
