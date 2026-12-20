@@ -436,6 +436,24 @@ fn edited(
         "diff":patch,"propertyId":edit.property_id,"operationId":edit.operation_id,"witness":witness,"source":sha(&expected_files)?}))
 }
 
+fn deadline_observation(
+    directory: &Path,
+    path: &str,
+    observed: Vec<Diagnostic>,
+) -> Checks<Vec<Diagnostic>> {
+    // Admission can fail before the compiler starts. Only an observed build
+    // deadline has a corresponding rejection record to inspect.
+    if !matches!(observed.as_slice(), [d] if d.phase == "build" && d.code == "TIMEOUT" && d.exit == 6)
+    {
+        return Err(observed);
+    }
+    let record: Value = data(directory, path)?;
+    if record["timeout"] != true {
+        return Err(observed);
+    }
+    Ok(observed)
+}
+
 fn trial(driver: &Driver<'_>, run: &mut Run, checked: &Checked, case: &Case) -> Checks<ResultRow> {
     let ctx = driver.ctx;
     let rel = format!("mutations/{}", case.id);
@@ -493,11 +511,7 @@ fn trial(driver: &Driver<'_>, run: &mut Run, checked: &Checked, case: &Case) -> 
             ));
         };
         let path = format!("{rel}/rejection.json");
-        let record: Value = data(&run.directory, &path)?;
-        if record["timeout"] != true || !observed.iter().any(|d| d.code == "TIMEOUT" && d.exit == 6)
-        {
-            return Err(observed);
-        }
+        let observed = deadline_observation(&run.directory, &path, observed)?;
         require(
             !root.join("link/products").exists(),
             "UNEXPECTED_PUBLICATION",
@@ -641,6 +655,51 @@ pub fn exercise(driver: &Driver<'_>, run: &mut Run, checked: &Checked) -> Checks
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn deadline_cannot_mask_an_early_refusal() {
+        let mut denied = Diagnostic::error(
+            6,
+            "acceptance",
+            "CHECKER_REJECTED",
+            "lost checker result",
+            "obtain fresh evidence",
+        );
+        denied.facts.push("request 77".into());
+        let root = std::env::temp_dir();
+        let absent = format!("trial-{}/rejection.json", unique().unwrap());
+        let result = deadline_observation(&root, &absent, vec![denied]);
+        let actual = result.unwrap_err();
+        assert_eq!(actual[0].code, "CHECKER_REJECTED");
+        assert_eq!(actual[0].exit, 6);
+        assert_eq!(actual[0].facts, ["request 77"]);
+    }
+
+    #[test]
+    fn deadline_requires_one_build_timeout_and_its_receipt() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        let timeout = Diagnostic::error(6, "build", "TIMEOUT", "interrupted", "see log");
+        let path = "rejection.json";
+        assert!(deadline_observation(&root, path, vec![timeout.clone()]).is_err());
+        json(&root, path, &json!({"timeout":false})).unwrap();
+        assert!(deadline_observation(&root, path, vec![timeout.clone()]).is_err());
+        let path = "deadline.json";
+        json(&root, path, &json!({"timeout":true})).unwrap();
+        let early = Diagnostic::error(6, "acceptance", "CHECKER_REJECTED", "missing", "retry");
+        for mut invalid in [timeout.clone(), early.clone()] {
+            invalid.phase = "acceptance".into();
+            let original = vec![invalid];
+            assert_eq!(
+                deadline_observation(&root, path, original.clone()),
+                Err(original)
+            );
+        }
+        let mixed = vec![early, timeout.clone()];
+        assert_eq!(deadline_observation(&root, path, mixed.clone()), Err(mixed));
+        let sole = vec![timeout];
+        assert_eq!(deadline_observation(&root, path, sole.clone()), Ok(sole));
+        fs::remove_dir_all(&root).unwrap();
+    }
     #[test]
     fn named_results_follow_the_published_type_without_changing_terms() {
         let source = "pub struct Answer {\n    pub a: u32,\n    pub z: u32,\n}\n";
