@@ -1,0 +1,20 @@
+{
+  "project": "hello",
+  "profile": "general-v1",
+  "baseline": "examples/hello",
+  "publication": "hello",
+  "reference": "references/hello.json",
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "required": [
+    1001,
+    1002,
+    1003
+  ],
+  "b15": false,
+  "operator": null,
+  "tests": "checks/hello.json",
+  "mutations": "mutations/hello.json",
+  "claims": "claims/hello.json"
+}

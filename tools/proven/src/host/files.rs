@@ -1,0 +1,264 @@
+//! Paths below an application, a run or an external authority are never
+//! resolved through candidate links. Evidence is created with exclusive
+//! names and its digest is anchored outside the submitted tree.
+use super::*;
+use std::io::{Read, Write};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
+
+pub fn safe_name(name: &str) -> bool {
+    name.len() <= 255
+        && !matches!(name, "" | "." | "..")
+        && !name.contains(['\\', '/'])
+        && !name.chars().any(|c| c.is_control())
+}
+
+pub fn relative(s: &str) -> Checks<()> {
+    require(
+        s.split('/').all(safe_name),
+        "UNSAFE_PATH",
+        format!("Expected a local direct path, observed {s:?}"),
+    )
+}
+
+pub fn direct(path: &Path) -> Checks<()> {
+    let full = if path.is_absolute() {
+        path.to_owned()
+    } else {
+        std::env::current_dir().map_err(tool)?.join(path)
+    };
+    require(
+        !path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+            && full.canonicalize().is_ok_and(|p| p == full),
+        "INDIRECT_PATH",
+        format!(
+            "Path leaves the authorized directory or has an indirect component: {}",
+            path.display()
+        ),
+    )
+}
+
+pub fn checked_file(root: &Path, rel: &str) -> Checks<PathBuf> {
+    relative(rel)?;
+    let path = root.join(rel);
+    direct(&path)?;
+    let m = path.symlink_metadata().map_err(tool)?;
+    require(
+        m.is_file() && m.nlink() == 1,
+        "INDIRECT_FILE",
+        format!("Expected a private regular file at {rel}"),
+    )?;
+    Ok(path)
+}
+
+pub fn read(root: &Path, rel: &str) -> Checks<Vec<u8>> {
+    fs::read(checked_file(root, rel)?).map_err(tool)
+}
+
+pub fn data<T: serde::de::DeserializeOwned>(root: &Path, rel: &str) -> Checks<T> {
+    serde_json::from_slice(&read(root, rel)?)
+        .map_err(|e| deny("BAD_RECORD", format!("Invalid {rel}: {e}")))
+}
+
+pub fn one(root: &Path, rel: &str) -> Checks<String> {
+    file_digest(&checked_file(root, rel)?).map_err(tool)
+}
+
+pub fn fresh(path: &Path) -> Checks<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| deny("ROOT_PATH", "Target needs a parent"))?;
+    direct(parent)?;
+    if path.try_exists().map_err(tool)? || path.is_symlink() {
+        return Err(deny(
+            "COLLISION",
+            format!("Destination already exists: {}", path.display()),
+        ));
+    }
+    fs::DirBuilder::new().mode(0o700).create(path).map_err(tool)
+}
+
+pub fn private(path: &Path) -> Checks<()> {
+    if !path.try_exists().map_err(tool)? {
+        return fresh(path);
+    }
+    direct(path)?;
+    let m = path.symlink_metadata().map_err(tool)?;
+    require(
+        m.is_dir()
+            && m.mode() & 0o077 == 0
+            && m.uid() == fs::metadata("/proc/self").map_err(tool)?.uid(),
+        "STATE_DIRECTORY",
+        "Expected a private operator directory with mode 0700",
+    )
+}
+
+pub fn mkdirs(root: &Path, rel: &str) -> Checks<PathBuf> {
+    relative(rel)?;
+    direct(root)?;
+    let mut next = root.to_owned();
+    for item in rel.split('/') {
+        next.push(item);
+        if !next.try_exists().map_err(tool)? {
+            fresh(&next)?
+        }
+        require(
+            next.symlink_metadata().map_err(tool)?.is_dir(),
+            "INDIRECT_PATH",
+            format!("Unsafe parent at {}", next.display()),
+        )?;
+    }
+    Ok(next)
+}
+
+pub fn write(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
+    relative(rel)?;
+    if let Some((parent, _)) = rel.rsplit_once('/') {
+        mkdirs(root, parent)?;
+    } else {
+        direct(root)?;
+    }
+    let mut f = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(root.join(rel))
+        .map_err(tool)?;
+    f.write_all(bytes).map_err(tool)?;
+    f.sync_all().map_err(tool)
+}
+
+pub fn put(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
+    let path = root.join(rel);
+    if path.try_exists().map_err(tool)? {
+        checked_file(root, rel)?;
+    }
+    let scratch = format!(".stage-{}", unique()?);
+    write(root, &scratch, bytes)?;
+    relative(rel)?;
+    if let Some((parent, _)) = rel.rsplit_once('/') {
+        mkdirs(root, parent)?;
+    }
+    fs::rename(root.join(scratch), path).map_err(tool)
+}
+
+pub fn json<T: Serialize + ?Sized>(root: &Path, rel: &str, value: &T) -> Checks<()> {
+    let mut bytes = serde_json::to_vec(value).map_err(tool)?;
+    bytes.push(b'\n');
+    put(root, rel, &bytes)
+}
+
+pub fn sha<T: Serialize + ?Sized>(value: &T) -> Checks<String> {
+    Ok(digest(&serde_json::to_vec(value).map_err(tool)?))
+}
+
+pub fn unique() -> Checks<String> {
+    let mut bytes = [0u8; 16];
+    fs::File::open("/dev/urandom")
+        .and_then(|mut f| f.read_exact(&mut bytes))
+        .map_err(tool)?;
+    Ok(format!("p-{:032x}", u128::from_be_bytes(bytes)))
+}
+
+pub fn executable(file: &Path) -> Checks<()> {
+    integrity::check_elf(file).map_err(tool)?;
+    fs::set_permissions(file, fs::Permissions::from_mode(0o500)).map_err(tool)
+}
+
+fn list(path: &Path, prefix: &str, ignore: &[&str], out: &mut Map) -> Checks<()> {
+    for item in fs::read_dir(path).map_err(tool)? {
+        let item = item.map_err(tool)?;
+        let name = item
+            .file_name()
+            .into_string()
+            .map_err(|_| deny("INPUT_NAME", "Non-UTF-8 input name"))?;
+        let rel = format!("{prefix}{name}");
+        relative(&rel)?;
+        let m = item.path().symlink_metadata().map_err(tool)?;
+        require(
+            !m.is_symlink(),
+            "INDIRECT_INPUT",
+            format!("Symbolic link at {rel}"),
+        )?;
+        if prefix.is_empty() && ignore.contains(&name.as_str()) {
+            require(
+                m.is_dir(),
+                "EXCLUDED_FILE",
+                format!("Reserved directory {rel} is a file"),
+            )?;
+            continue;
+        }
+        if m.is_dir() {
+            list(&item.path(), &format!("{rel}/"), ignore, out)?;
+        } else {
+            require(
+                m.is_file() && m.nlink() == 1,
+                "INDIRECT_INPUT",
+                format!("Not a direct regular file at {rel}"),
+            )?;
+            let hash = file_digest(&item.path()).map_err(tool)?;
+            require(
+                out.insert(rel, hash).is_none(),
+                "INPUT_COLLISION",
+                "Non-unique input name",
+            )?;
+        }
+    }
+    Ok(())
+}
+
+pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
+    direct(root)?;
+    let mut result = Map::new();
+    list(root, "", ignore, &mut result)?;
+    Ok(result)
+}
+
+pub fn copy(root: &Path, out: &Path, files: &Map) -> Checks<()> {
+    fresh(out)?;
+    for (rel, hash) in files {
+        let src = checked_file(root, rel)?;
+        let data = fs::read(&src).map_err(tool)?;
+        require(
+            digest(&data) == *hash,
+            "COPY_DRIFT",
+            format!("Changed during snapshot: {rel}"),
+        )?;
+        write(out, rel, &data)?;
+        let mode = if src.metadata().map_err(tool)?.mode() & 0o111 != 0 {
+            0o500
+        } else {
+            0o400
+        };
+        fs::set_permissions(out.join(rel), fs::Permissions::from_mode(mode)).map_err(tool)?;
+    }
+    require(
+        inventory(out, &[])? == *files,
+        "COPY_DRIFT",
+        "Snapshot mismatch",
+    )
+}
+
+pub fn snapshot(root: &Path, ignore: &[&str]) -> Checks<Map> {
+    let result = inventory(root, ignore)?;
+    require(
+        !result.is_empty(),
+        "EMPTY_SNAPSHOT",
+        format!("No files under {}", root.display()),
+    )?;
+    Ok(result)
+}
+
+pub fn prefix(result: &mut Map, name: &str, items: &Map) -> Checks<()> {
+    for (rel, hash) in items {
+        let key = format!("{name}/{rel}");
+        relative(&key)?;
+        require(
+            result.insert(key, hash.clone()).is_none(),
+            "INPUT_CONFLICT",
+            format!("Duplicate file in {name}"),
+        )?;
+    }
+    Ok(())
+}

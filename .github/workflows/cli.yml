@@ -1,0 +1,76 @@
+name: Reviewed standalone CLI and acceptance controller
+on:
+  push:
+    branches: [feat/proven-native]
+    paths:
+      - 'toolchain/cli/probe.py'
+      - 'toolchain/cli/attempt.txt'
+      - '.github/workflows/cli.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cli:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Record reviewed revision and start new workspace
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum >out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Import only pinned upstream outputs from the original hosted runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IB toolchain/artifacts.py fetch toolchain/compiler.lock.json out/incoming &
+          compiler=$!
+          python3 -IB toolchain/m0/library.py fetch toolchain/library.lock.json out/stdlib
+          wait "$compiler"
+          python3 -IB toolchain/cycle/fetch_checker.py out/build/checker
+      - name: Fetch and authenticate tool inputs
+        working-directory: out/build
+        run: |
+          env -i PATH=/usr/bin:/bin:/usr/sbin "$GITHUB_WORKSPACE/toolchain/cycle/prepare.sh"
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          env -i HOME="$PWD/home" PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" fetch
+          cp -R upstream-cache cli-cache
+      - name: Measure isolated system, prepare and authenticate upstream library
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" warm'
+      - name: Install and verify locked independent test tools offline
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/validator.sh" "$PWD" install'
+      - name: Build and measure the native Rust host
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" cli'
+      - name: Consume the checked operator decision at each CLI stage
+        working-directory: out/build
+        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/work.sh" cli'
+      - name: Seal results including failure observations
+        if: always()
+        run: |
+          mkdir -p out/build/evidence
+          cd out/build
+          df -B1 .
+          changed=0
+          git -C "$GITHUB_WORKSPACE" diff --exit-code --stat HEAD > evidence/controller-status.log || changed=$?
+          find evidence -type f -print0 | sort -z | xargs -0 sha256sum > checksums.txt
+          tar --zstd -cf cli.tar.zst evidence checksums.txt
+          sha256sum cli.tar.zst
+          exit "$changed"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-${{ github.run_attempt }}
+          path: out/build/cli.tar.zst
+          compression-level: 0
+          if-no-files-found: error

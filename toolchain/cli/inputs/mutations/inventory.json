@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "id": "M-UNCHANGED",
+      "kind": "UNCHANGED"
+    },
+    {
+      "id": "M-EXACT",
+      "kind": "SEMANTIC",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "        let left = available - quantity;",
+        "after": "        let left = available;",
+        "operationId": "reserve",
+        "propertyId": "V03",
+        "goal": {
+          "function": "reserve",
+          "declaration": "pub fn reserve(s: Stock, r: Request) -> Outcome",
+          "clause": "balance",
+          "goal": "returns-then-id-eq1-clause-balance",
+          "offset": 1,
+          "statement": "⟦specs.Balance s r result⟧ where s = args.s, r = args.r, result = { decision = Reservation-make-Reserved { id = args.r.id; reserved = args.r.quantity; available = args.s.a; }; next = { a = args.s.a; b = args.s.b; }; }",
+          "facts": [
+            "at `known.args.r.id` = `1`, `known.args.r.quantity` = `1`, `known.args.s.a` = `1`, `known.args.s.b` = `0`"
+          ],
+          "witness": {
+            "propertyId": "V03",
+            "source": "Proven-PRD.md §15.1",
+            "before": [
+              10,
+              4
+            ],
+            "request": {
+              "id": 1,
+              "quantity": 3
+            },
+            "expected": {
+              "status": 200,
+              "body": {
+                "id": 1,
+                "reserved": 3,
+                "available": 7
+              },
+              "stock": [
+                7,
+                4
+              ],
+              "entered": true
+            },
+            "mutantStock": [
+              10,
+              4
+            ],
+            "violatedEquality": {
+              "left": 13,
+              "right": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "M-SYNTAX",
+      "kind": "SYNTAX",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "        let left = available - quantity;",
+        "after": "        return ; ]",
+        "operationId": "reserve",
+        "propertyId": "V03",
+        "column": 18,
+        "message": "expected an expression"
+      }
+    },
+    {
+      "id": "M-BIND",
+      "kind": "BINDING",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "                let o = reserve(s, r);",
+        "after": "                let o = get_inventory(s, r);",
+        "operationId": "reserve",
+        "propertyId": "V08"
+      }
+    },
+    {
+      "id": "M-GUARD",
+      "kind": "GUARD",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "    if body_quantity < 1 { return Checked_reserve::Bad_reserve; }",
+        "after": "    if body_quantity < 0 { return Checked_reserve::Bad_reserve; }",
+        "operationId": "reserve",
+        "propertyId": "V07"
+      }
+    },
+    {
+      "id": "M-DEADLINE",
+      "kind": "INFRASTRUCTURE"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "id": "response",
+      "kind": "unit",
+      "key": 1001
+    },
+    {
+      "id": "quickstart",
+      "kind": "http",
+      "probes": [
+        {
+          "method": "GET",
+          "target": "/hello",
+          "status": 200,
+          "body": {
+            "message": "Hello, world!"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/openapi.json",
+          "status": 200,
+          "document": true
+        }
+      ],
+      "key": 1002
+    },
+    {
+      "id": "mutation",
+      "kind": "mutation",
+      "key": 1003
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+abbrev pub Validation_reserve : Candidate_reserve → Checked_reserve → Type 0
+Validation_reserve c (Accept_reserve r) = Input_reserve c r
+Validation_reserve c Bad_reserve = Ready_reserve c → ⊥
+
+abbrev pub Step : Stock → Command → Transition → Type 0
+Step s (Call_get_inventory c) o = Edge_get_inventory s c o.effect o.after o.commit
+Step s (Call_reserve c) o = Edge_reserve s c o.effect o.after o.commit
+
+abbrev pub History : Type 0
+History = (s t : Stock) (xs : List (Command × Transition)) → ValidStock s → Run s xs t → ValidStock t
+
+#[total]
+pub fn reserve(s: Stock, r: Request) -> Outcome
+    requires stock { specs.ValidStock s }
+    requires arg_r { specs.ValidRequest r }
+    ensures decision { specs.Decision s r result }
+    ensures balance { specs.Balance s r result }
+    ensures reject { specs.RejectSame s r result }
+    ensures frame { specs.Frame s r result }
+    ensures valid { specs.ValidNext result }

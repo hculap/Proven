@@ -1,0 +1,452 @@
+//! Verification authority is supplied by the isolated operator. The two
+//! environment entries are *host configuration*, never accepted over MCP,
+//! forwarded to children, loaded from dotenv or read from project files.
+//! Only the protected CI process can issue a CI result.
+use super::*;
+
+pub const APP_EXCLUDES: &[&str] = &[".git", "out"];
+pub const LIBRARY: &[u8] = include_bytes!("../../../../toolchain/library.lock.json");
+const CHECKER: &[u8] = include_bytes!("../../../../toolchain/cycle/acceptance.lock.json");
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Prepared {
+    pub bazel: PathBuf,
+    pub bazel_sha256: String,
+    pub upstream: PathBuf,
+    pub repository_cache: PathBuf,
+    pub cache: Option<PathBuf>,
+    pub cache_inputs: Map,
+    pub archive_sha256: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Plan {
+    pub schema_version: u8,
+    pub application: PathBuf,
+    pub private: PathBuf,
+    pub bundle: PathBuf,
+    pub bundle_files: Map,
+    pub rules: String,
+    pub reviewed: Map,
+    pub revision: String,
+    pub image: String,
+    pub cli_sha256: String,
+    pub mcp: BTreeSet<String>,
+    pub timeout_seconds: u64,
+    pub active: bool,
+    pub prepared: Option<Prepared>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Review {
+    pub project: String,
+    pub profile: String,
+    pub baseline: String,
+    #[serde(default)]
+    pub parents: Vec<String>,
+    #[serde(default)]
+    pub added: BTreeSet<String>,
+    pub publication: String,
+    pub reference: String,
+    pub writable: BTreeSet<String>,
+    pub required: Vec<u64>,
+    pub b15: bool,
+    pub tests: String,
+    pub mutations: String,
+    pub claims: String,
+    #[serde(default)]
+    pub operator: Option<String>,
+}
+
+pub struct Context {
+    pub plan: Plan,
+    pub rules: Review,
+    pub app: PathBuf,
+    pub source_root: PathBuf,
+    pub authority: String,
+    pub baseline: PathBuf,
+    pub checked: Map,
+    pub sdk: Option<(PathBuf, String)>,
+    pub exe: PathBuf,
+    pub checker: ck::Controller,
+    pub parent_roots: Vec<PathBuf>,
+    pub invocation: String,
+    pub start: Instant,
+    pub started: u64,
+    pub control_path: Option<PathBuf>,
+    pub sources: Map,
+    pub path_root: PathBuf,
+}
+
+fn refusal(trigger: &str) -> Vec<Diagnostic> {
+    deny(
+        "OPERATOR_REQUIRED",
+        format!(
+            "Missing or invalid external review ({trigger}). Use the installed SDK starter or the isolated operator's reviewed project."
+        ),
+    )
+}
+
+fn dir(path: &Path) -> Checks<()> {
+    require(
+        path.is_absolute() && path.is_dir(),
+        "BAD_ROOT",
+        format!("Expected an absolute directory at {}", path.display()),
+    )?;
+    direct(path)
+}
+
+pub fn isolated() -> bool {
+    std::env::consts::ARCH == "x86_64"
+        && std::env::consts::OS == "linux"
+        && fs::read_to_string("/proc/net/dev").is_ok_and(|s| {
+            s.lines()
+                .skip(2)
+                .filter_map(|line| line.split_once(':'))
+                .map(|(name, _)| name.trim())
+                .eq(["lo"])
+        })
+        && fs::read_to_string("/proc/cpuinfo").is_ok_and(|s| {
+            let flags = s
+                .lines()
+                .find(|line| line.starts_with("flags"))
+                .unwrap_or("")
+                .split_ascii_whitespace()
+                .collect::<BTreeSet<_>>();
+            [
+                "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "movbe", "abm", "sse4_2", "popcnt",
+                "cx16", "lahf_lm",
+            ]
+            .iter()
+            .all(|feature| flags.contains(feature))
+        })
+}
+
+fn host_plan(
+    app: &Path,
+    exe: &Path,
+) -> Checks<(Plan, String, Option<PathBuf>, Option<(PathBuf, String)>)> {
+    let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
+    let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
+    let sdk = if let Some(lock) = option_env!("PROVEN_SDK_DIGEST") {
+        let root = exe
+            .parent()
+            .and_then(Path::parent)
+            .ok_or_else(|| refusal("SDK path"))?;
+        require(
+            root.join("bin/proven") == exe,
+            "CLI_LOCATION",
+            "The installed executable was moved",
+        )?;
+        integrity::Manifest::verify(root, lock).map_err(|e| deny("SDK_PIN", e.to_string()))?;
+        Some((root.to_owned(), lock.to_owned()))
+    } else {
+        None
+    };
+    if path.is_none() && hash.is_err() {
+        let (root, lock) = sdk
+            .as_ref()
+            .ok_or_else(|| refusal("no installed trust anchor"))?;
+        let plan = installed(root, lock, app, exe)?;
+        return Ok((plan, lock.clone(), None, sdk));
+    }
+    let path = path.ok_or_else(|| refusal("grant path"))?;
+    let hash = hash.map_err(|_| refusal("grant digest"))?;
+    direct(&path)?;
+    require(
+        path.is_absolute()
+            && path.is_file()
+            && !path.starts_with(app)
+            && file_digest(&path).map_err(tool)? == hash,
+        "GRANT_DRIFT",
+        "External grant is missing, indirect or changed",
+    )?;
+    let bytes = fs::read(&path).map_err(tool)?;
+    require(
+        digest(&bytes) == hash,
+        "GRANT_DRIFT",
+        "External grant changed during measurement",
+    )?;
+    let plan: Plan =
+        serde_json::from_slice(&bytes).map_err(|e| deny("GRANT_FORMAT", e.to_string()))?;
+    require(
+        plan.prepared.is_some() == sdk.is_none(),
+        "SDK_MODE",
+        "The grant cannot override the installed toolchain",
+    )?;
+    Ok((plan, hash, Some(path), sdk))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct Distribution {
+    revision: String,
+    image: String,
+    starter: String,
+    policies: Vec<String>,
+}
+
+fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
+    let bundle = root.join("share");
+    let dist: Distribution = data(&bundle, "projects.json")?;
+    relative(&dist.starter)?;
+    let private = std::env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
+        .ok_or_else(|| refusal("private home"))?;
+    require(
+        private.is_absolute() && !private.starts_with(app),
+        "PRIVATE_HOME",
+        "Choose a private cache directory outside the project",
+    )?;
+    if !private.is_dir() {
+        fresh(&private)?;
+    }
+    dir(&private)?;
+    let base = private.join("proven");
+    files::private(&base)?;
+    let key = sha(&(app, lock))?;
+    let state = base.join(key);
+    files::private(&state)?;
+    let actual = if app.is_dir() {
+        inventory(app, APP_EXCLUDES)?
+    } else {
+        Map::new()
+    };
+    let mut selected = None;
+    for name in &dist.policies {
+        let rule: Review = data(&bundle, name)?;
+        relative(&rule.baseline)?;
+        let frozen = snapshot(&bundle.join(&rule.baseline), &[])?;
+        let equal = frozen == actual;
+        if equal || rule.baseline == dist.starter && selected.is_none() {
+            selected = Some((name.clone(), frozen));
+        }
+        if equal {
+            break;
+        }
+    }
+    let (rules, reviewed) = selected.ok_or_else(|| refusal("starter"))?;
+    Ok(Plan {
+        schema_version: 1,
+        application: app.to_owned(),
+        private: state,
+        bundle_files: snapshot(&bundle, &[])?,
+        bundle,
+        rules,
+        reviewed,
+        revision: dist.revision,
+        image: dist.image,
+        cli_sha256: file_digest(exe).map_err(tool)?,
+        mcp: BTreeSet::new(),
+        timeout_seconds: 10800,
+        active: true,
+        prepared: None,
+    })
+}
+
+impl Context {
+    pub fn open(path: &Path) -> Checks<Self> {
+        Self::resolve(path, false)
+    }
+    pub fn create(path: &Path) -> Checks<Self> {
+        Self::resolve(path, true)
+    }
+    fn resolve(path: &Path, creation: bool) -> Checks<Self> {
+        let start = Instant::now();
+        let started = now()?;
+        let app = if creation {
+            let parent = path.parent().ok_or_else(|| refusal("starter path"))?;
+            dir(parent)?;
+            require(
+                !path.try_exists().map_err(tool)? && !path.is_symlink(),
+                "COLLISION",
+                format!("Destination already exists: {}", path.display()),
+            )?;
+            path.to_owned()
+        } else {
+            direct(path)?;
+            let root = path.canonicalize().map_err(tool)?;
+            dir(&root)?;
+            root
+        };
+        require(
+            app.parent().is_some(),
+            "PROJECT_PATH",
+            "An application cannot occupy the root filesystem",
+        )?;
+        let exe = std::env::current_exe().map_err(tool)?;
+        direct(&exe)?;
+        let (plan, authority, control_path, sdk) = host_plan(&app, &exe)?;
+        require(
+            plan.schema_version == 1
+                && plan.application == app
+                && plan.active
+                && plan.revision.len() == 40
+                && plan.revision.bytes().all(|b| b.is_ascii_hexdigit())
+                && !plan.image.is_empty()
+                && plan.timeout_seconds > 0
+                && plan.cli_sha256 == file_digest(&exe).map_err(tool)?,
+            "GRANT_IDENTITY",
+            "Grant, project, revision, CLI or activation does not match the operator",
+        )?;
+        dir(&plan.bundle)?;
+        dir(&plan.private)?;
+        private(&plan.private)?;
+        require(
+            !plan.bundle.starts_with(&app)
+                && !app.starts_with(&plan.bundle)
+                && !plan.private.starts_with(&app)
+                && !app.starts_with(&plan.private)
+                && !plan.private.starts_with(&plan.bundle)
+                && !plan.bundle.starts_with(&plan.private),
+            "AUTHORITY_LOCATION",
+            "Operator state, authority and project roots must be disjoint",
+        )?;
+        require(
+            snapshot(&plan.bundle, &[])? == plan.bundle_files,
+            "TRUSTED_INPUT",
+            "The protected inputs changed",
+        )?;
+        let rules: Review = data(&plan.bundle, &plan.rules)?;
+        for path in [
+            &rules.baseline,
+            &rules.publication,
+            &rules.reference,
+            &rules.claims,
+            &rules.tests,
+            &rules.mutations,
+        ] {
+            relative(path)?;
+        }
+        require(
+            rules.parents.len() == rules.added.len()
+                && !rules.project.is_empty()
+                && safe_name(&rules.project)
+                && safe_name(&rules.profile)
+                && (rules.b15 || !rules.required.is_empty())
+                && rules.required.iter().all(|n| *n > 1000)
+                && rules.required.windows(2).all(|p| p[0] < p[1]),
+            "INVALID_SCOPE",
+            "Invalid review profile",
+        )?;
+        let baseline = plan.bundle.join(&rules.baseline);
+        let checked = snapshot(&baseline, &[])?;
+        let mut parent_roots = Vec::new();
+        for path in &rules.parents {
+            relative(path)?;
+            let dir = plan.bundle.join(path);
+            snapshot(&dir, &[])?;
+            parent_roots.push(dir);
+        }
+        let lock: Value = serde_json::from_slice(CHECKER).map_err(tool)?;
+        let pin = ck::CheckerPin::from_binding(
+            checked_file(&plan.bundle, "checker/program")?,
+            ck::Digest::parse(
+                lock["bindingSha256"]
+                    .as_str()
+                    .ok_or_else(|| refusal("checker"))?,
+            )
+            .map_err(tool)?,
+            &read(&plan.bundle, "checker/binding.json")?,
+        )
+        .map_err(|e| deny("CHECKER_PIN", e.to_string()))?;
+        let state = plan.private.join("checker");
+        private(&state)?;
+        let checker = ck::Controller::open(pin, &state, Duration::from_secs(30))
+            .map_err(|e| deny("CHECKER_UNAVAILABLE", e.to_string()))?;
+        let source_root = if creation {
+            baseline.clone()
+        } else {
+            app.clone()
+        };
+        let sources = inventory(&source_root, APP_EXCLUDES)?;
+        let path_root = app.join("out");
+        if path_root.try_exists().map_err(tool)? {
+            dir(&path_root)?;
+        }
+        Ok(Self {
+            plan,
+            rules,
+            app,
+            source_root,
+            authority,
+            baseline,
+            checked,
+            sdk,
+            exe,
+            checker,
+            parent_roots,
+            invocation: unique()?,
+            start,
+            started,
+            control_path,
+            sources,
+            path_root,
+        })
+    }
+
+    pub fn access(&self) -> Checks<interface::Access> {
+        let mut access =
+            interface::Access::read_only(self.rules.project.clone(), self.source_id()?)
+                .with_timeout(Duration::from_secs(self.plan.timeout_seconds));
+        for command in &self.plan.mcp {
+            access = access.allow(match command.as_str() {
+                "check" => interface::Permission::Check,
+                "prove" => interface::Permission::Prove,
+                "test" => interface::Permission::Test,
+                "mutate" => interface::Permission::Mutate,
+                _ => return Err(deny("UNKNOWN_GRANT", "Unsupported MCP capability")),
+            });
+        }
+        Ok(access)
+    }
+    pub fn source_id(&self) -> Checks<String> {
+        sha(&(
+            &self.rules.project,
+            &self.rules.profile,
+            &self.sources,
+            &self.plan.bundle_files,
+            &self.plan.revision,
+            &self.plan.cli_sha256,
+        ))
+    }
+
+    pub fn world_inputs(&self, source: &Map, generated: Option<&Map>) -> Checks<Map> {
+        let mut files = Map::new();
+        prefix(&mut files, "project", source)?;
+        prefix(&mut files, "authority", &self.plan.bundle_files)?;
+        if let Some(outputs) = generated {
+            prefix(&mut files, "generated", outputs)?;
+        } else {
+            files.insert("scope/generated-absent".into(), digest(b"source only"));
+        }
+        files.insert("toolchain/cli".into(), self.plan.cli_sha256.clone());
+        files.insert(
+            "toolchain/settings".into(),
+            sha(&(
+                &self.plan.image,
+                &self.plan.revision,
+                &self.rules,
+                &self.plan.mcp,
+                self.plan.timeout_seconds,
+            ))?,
+        );
+        files.insert("toolchain/library.lock.json".into(), digest(LIBRARY));
+        files.insert("toolchain/acceptance.lock.json".into(), digest(CHECKER));
+        if let Some((_, hash)) = &self.sdk {
+            files.insert("toolchain/sdk.lock.json".into(), hash.clone());
+        }
+        if let Some(tools) = &self.plan.prepared {
+            files.insert("toolchain/bazel".into(), tools.bazel_sha256.clone());
+            files.insert(
+                "toolchain/cache".into(),
+                sha(&(&tools.cache_inputs, &tools.archive_sha256))?,
+            );
+        }
+        Ok(files)
+    }
+}

@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "id": "T03",
+      "kind": "unit",
+      "key": 1001
+    },
+    {
+      "id": "T04",
+      "kind": "wire",
+      "key": 1002
+    },
+    {
+      "id": "T05",
+      "kind": "wire",
+      "key": 1003
+    },
+    {
+      "id": "T06",
+      "kind": "wire",
+      "key": 1004
+    },
+    {
+      "id": "T07",
+      "kind": "wire",
+      "key": 1005
+    },
+    {
+      "id": "T08",
+      "kind": "wire",
+      "key": 1006
+    },
+    {
+      "id": "T09",
+      "kind": "wire",
+      "key": 1007
+    },
+    {
+      "id": "T10",
+      "kind": "mutation",
+      "key": 1008
+    }
+  ]
+}

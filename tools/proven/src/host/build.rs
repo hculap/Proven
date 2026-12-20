@@ -1,0 +1,876 @@
+//! Generate and remeasure the working program and its observed build.
+//! A successful build remains private until a positive, bound stage-3
+//! decision. An upstream-only cache is restored into fresh writable storage.
+use super::*;
+use action::binding;
+use model::{hash, pin};
+use std::os::unix::fs::PermissionsExt;
+use store::Proof;
+const MODULE: &str = include_str!("../../../../MODULE.bazel");
+const LOCK: &[u8] = include_bytes!("../../../../MODULE.bazel.lock");
+const VERSION: &str = include_str!("../../../../.bazelversion");
+
+struct Scratch(PathBuf);
+impl Scratch {
+    fn new(ctx: &Context) -> Checks<Self> {
+        let dir = ctx.plan.private.join(unique()?);
+        fresh(&dir)?;
+        Ok(Self(dir))
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        if let Err(e) = fs::remove_dir_all(&self.0) {
+            eprintln!("Scratch cleanup failed: {e}");
+        }
+    }
+}
+fn library() -> Checks<Value> {
+    serde_json::from_slice(policy::LIBRARY).map_err(tool)
+}
+fn variant(mode: Variant) -> binding::Variant {
+    match mode {
+        Variant::Production => binding::Variant::Production,
+        Variant::Pressure => binding::Variant::Pressure,
+        Variant::Counts => binding::Variant::Counts,
+    }
+}
+fn hash_tree(tree: &Tree) -> Checks<Map> {
+    tree.files
+        .iter()
+        .map(|(path, data)| {
+            Ok((
+                path.to_str()
+                    .ok_or_else(|| deny("INPUT_NAME", "Non-UTF-8 generated path"))?
+                    .into(),
+                digest(data),
+            ))
+        })
+        .collect()
+}
+
+impl Context {
+    pub fn sources_tree(&self, input: &Path, mode: Variant) -> Checks<Tree> {
+        let project = Project::load(input, &self.baseline)?;
+        let parents = self
+            .parent_roots
+            .iter()
+            .map(|root| Project::load(root, root))
+            .collect::<Checks<Vec<_>>>()?;
+        project.extending(mode, &parents)
+    }
+
+    pub fn verify_binding(
+        &self,
+        root: &Path,
+        files: &Map,
+        mode: Variant,
+    ) -> Checks<binding::Receipt> {
+        let routes = self.routes(&self.baseline)?;
+        let bodies = self
+            .plan
+            .reviewed
+            .iter()
+            .filter(|(p, _)| p.starts_with("bodies/"))
+            .map(|(p, h)| (p.clone(), h.clone()))
+            .collect();
+        let declaration = read(&self.baseline, "api.toml")?;
+        let current = binding::audit_variant(
+            root,
+            &binding::Authority {
+                declaration: &declaration,
+                files,
+                bodies: &bodies,
+                routes: &routes,
+            },
+            variant(mode),
+        )
+        .map_err(|e| {
+            deny(
+                &format!("BINDING_{:?}", e.kind).to_ascii_uppercase(),
+                e.to_string(),
+            )
+        })?;
+        let app_spec = String::from_utf8(read(root, "app/specs/Lib.antt")?).map_err(tool)?;
+        let app_body = String::from_utf8(read(root, "app/src/main.rt")?).map_err(tool)?;
+        for c in self.catalogue()?.properties {
+            let formula = c.formula(self)?.formula;
+            require(
+                app_spec.matches(&formula).count() == 1 || app_body.matches(&formula).count() == 1,
+                "CLAUSE_DRIFT",
+                format!("No unique reviewed formula for {}", c.key()),
+            )?;
+        }
+        let mut history = Vec::new();
+        let mut parents = Vec::new();
+        for root in &self.parent_roots {
+            let scratch = Scratch::new(self)?;
+            let project = Project::load(root, root)?;
+            let tree = project.extending(Variant::Production, &parents)?;
+            let files = hash_tree(&tree)?;
+            tree.write(&scratch.0)?;
+            let bodies = snapshot(root, &[])?
+                .into_iter()
+                .filter(|(p, _)| p.starts_with("bodies/"))
+                .collect();
+            let routes = self.routes(root)?;
+            let declaration = read(root, "api.toml")?;
+            let prior = binding::audit(
+                &scratch.0,
+                &binding::Authority {
+                    declaration: &declaration,
+                    files: &files,
+                    bodies: &bodies,
+                    routes: &routes,
+                },
+            )
+            .map_err(|e| deny("HISTORICAL_BINDING", e.to_string()))?;
+            prior
+                .check_history(&history.iter().collect::<Vec<_>>())
+                .map_err(|e| deny("HISTORICAL_BINDING", e.to_string()))?;
+            parents.push(project);
+            history.push(prior);
+        }
+        current
+            .check_history(&history.iter().collect::<Vec<_>>())
+            .map_err(|e| deny("HISTORICAL_BINDING", e.to_string()))?;
+        let added = current
+            .predecessors
+            .iter()
+            .map(|p| p.inserted.clone())
+            .collect::<BTreeSet<_>>();
+        require(
+            added == self.rules.added,
+            "OVERLAY_AUTHORITY",
+            "Actual operation insertions differ from approved overlay",
+        )?;
+        Ok(current)
+    }
+
+    pub fn generate(&self, input: &Path, mode: Variant) -> Checks<Tree> {
+        let workspace = Scratch::new(self)?;
+        let staged = workspace.0.join("approved");
+        copy(&self.source_root, &staged, &self.plan.reviewed)?;
+        let expected = self.sources_tree(&staged, mode)?;
+        let candidate = self.sources_tree(input, mode)?;
+        require(
+            candidate.files == expected.files,
+            "NONDETERMINISM",
+            "Generated files differ from independently staged inputs",
+        )?;
+        let reference = read(&self.plan.bundle, &self.rules.reference)?;
+        require(
+            expected.files.get(Path::new("openapi.json")) == Some(&reference)
+                && expected.files.get(Path::new("app/src/openapi.json")) == Some(&reference),
+            "SCHEMA_MISMATCH",
+            "Independent OpenAPI reference, generated document and embedded source must agree",
+        )?;
+        Ok(candidate)
+    }
+
+    fn tools(&self) -> Checks<(engine::Tools<'_>, PathBuf)> {
+        if let Some(t) = &self.plan.prepared {
+            Ok((
+                engine::Tools::Prepared {
+                    bazel: &t.bazel,
+                    bazel_sha256: &t.bazel_sha256,
+                    upstream: &t.upstream,
+                    repository_cache: &t.repository_cache,
+                },
+                t.upstream.clone(),
+            ))
+        } else {
+            let (sdk, sha) = self
+                .sdk
+                .as_ref()
+                .ok_or_else(|| deny("SDK_PIN", "Missing installed toolchain"))?;
+            Ok((
+                engine::Tools::Installed {
+                    sdk,
+                    manifest_sha256: sha,
+                },
+                sdk.join("lib/upstream/rattle"),
+            ))
+        }
+    }
+
+    fn cache(&self) -> Checks<Option<(PathBuf, Map, String)>> {
+        let expected = library()?["cacheSha256"]
+            .as_str()
+            .ok_or_else(|| tool("library cache identity"))?
+            .to_owned();
+        if let Some(prepared) = &self.plan.prepared {
+            if let Some(path) = &prepared.cache {
+                require(
+                    prepared.archive_sha256.as_ref() == Some(&expected)
+                        && snapshot(path, &[])? == prepared.cache_inputs,
+                    "CACHE_DRIFT",
+                    "Prepared cache differs from authenticated capsule",
+                )?;
+                return Ok(Some((
+                    path.clone(),
+                    prepared.cache_inputs.clone(),
+                    expected,
+                )));
+            }
+            require(
+                prepared.cache_inputs.is_empty() && prepared.archive_sha256.is_none(),
+                "CACHE_SOURCE",
+                "Missing upstream cache",
+            )?;
+        } else if let Some((sdk, _)) = &self.sdk {
+            let path = sdk.join("lib/upstream-cache");
+            if path.is_dir() {
+                let record: Value = data(sdk, "share/locks/cache.json")?;
+                let inputs = snapshot(&path, &[])?;
+                require(
+                    record["archiveSha256"] == expected && record["files"] == json!(inputs),
+                    "CACHE_DRIFT",
+                    "Installed cache was changed",
+                )?;
+                return Ok(Some((path, inputs, expected)));
+            }
+        }
+        Ok(None)
+    }
+
+    pub fn suites(&self) -> Checks<engine::Suites> {
+        let mut suites: engine::Suites = data(&self.baseline, "policy/unit.json")?;
+        let shared: engine::Suites = data(&self.plan.bundle, "framework/runtime-tests.json")?;
+        require(
+            suites.len() == 1
+                && shared.len() == 1
+                && !suites.contains_key("//runtime:runtime_test"),
+            "TEST_SUITE",
+            "Malformed protected suite names",
+        )?;
+        suites.extend(shared);
+        Ok(suites)
+    }
+    pub fn program_name(&self) -> Checks<String> {
+        let m: proven::manifest::Catalogue = data(&self.baseline, "policy/catalogue.json")?;
+        require(
+            m.crate_name == self.rules.publication,
+            "PROGRAM_NAME",
+            "Different approved publication target",
+        )?;
+        require(
+            proven::manifest::identifier(&m.crate_name),
+            "PROGRAM_NAME",
+            "Invalid crate identifier",
+        )?;
+        Ok(m.crate_name)
+    }
+
+    fn workspace(&self, generated: &Path, root: &Path) -> Checks<engine::Inputs> {
+        fresh(root)?;
+        let mut inputs = engine::Inputs::new();
+        for (area, path) in [
+            ("runtime", self.plan.bundle.join("runtime")),
+            ("app", generated.join("app")),
+        ] {
+            let files = snapshot(&path, &[])?;
+            copy(&path, &root.join(area), &files)?;
+            inputs.insert(area.to_owned(), files);
+        }
+        let (_, upstream) = self.tools()?;
+        let location = upstream
+            .to_str()
+            .ok_or_else(|| deny("SDK_LOCATION", "Unsupported path"))?;
+        write(
+            root,
+            "MODULE.bazel",
+            MODULE.replace("upstream/rattle", location).as_bytes(),
+        )?;
+        write(root, "MODULE.bazel.lock", LOCK)?;
+        write(root, ".bazelversion", VERSION.as_bytes())?;
+        Ok(inputs)
+    }
+
+    pub fn prepare(&self, run: &mut Run, request: &Request, control: &Control) -> Checks<()> {
+        self.validate_review()?;
+        let receipt = self.authorize(request, "generate", run.id(), None, control)?;
+        run.record(self, &receipt)?;
+        let source = run.directory.join("source");
+        copy(&self.source_root, &source, &self.plan.reviewed)?;
+        let tree = self.generate(&source, Variant::Production)?;
+        run.generated(self, tree)?;
+        let audit = self.verify_binding(
+            &run.directory.join("generated"),
+            &run.state.generated,
+            Variant::Production,
+        )?;
+        json(&run.directory, "binding-audit.json", &audit)?;
+        json(
+            &run.directory,
+            "world.json",
+            &self.world(&self.baseline, &self.plan.reviewed)?,
+        )?;
+        Ok(())
+    }
+}
+
+pub enum Activity<'a> {
+    Program,
+    Tests,
+    DeadlineControl,
+    Development(Option<&'a str>),
+    Mutant {
+        original: &'a engine::Inputs,
+        operation: &'a str,
+        property: &'a str,
+        edit: action::PlannedEdit<'a>,
+        expected: &'a [action::ExpectedDiagnostic<'a>],
+    },
+}
+pub enum Output {
+    Complete(engine::Run),
+    Development(engine::Development),
+}
+
+pub struct Driver<'a> {
+    pub ctx: &'a Context,
+    pub request: &'a Request,
+    pub control: &'a Control,
+}
+
+impl Driver<'_> {
+    pub fn drive(
+        &self,
+        run: &mut Run,
+        rel: &str,
+        source: &Path,
+        job: Activity<'_>,
+    ) -> Checks<Output> {
+        let ctx = self.ctx;
+        let measured = snapshot(source, &[])?;
+        let gate = ctx.authorize(self.request, rel, run.id(), Some(&measured), self.control)?;
+        run.record(ctx, &gate)?;
+        let directory = mkdirs(&run.directory, rel)?;
+        let staging = Scratch::new(ctx)?;
+        let root = staging.0.join("module");
+        let inputs = ctx.workspace(source, &root)?;
+        let cache = ctx.cache()?;
+        if let Some((from, files, _)) = &cache {
+            let target = staging.0.join("upstream-cache");
+            copy(from, &target, files)?;
+            for name in files.keys() {
+                let file = target.join(name);
+                let access = file.metadata().map_err(tool)?.permissions().mode();
+                fs::set_permissions(&file, fs::Permissions::from_mode(access | 0o200))
+                    .map_err(tool)?;
+            }
+        }
+        let name = ctx.program_name()?;
+        let (tools, _) = ctx.tools()?;
+        let lock = library()?;
+        let home = staging.0.join("home");
+        let link = directory.join("link");
+        let compiler = lock["compilerSha256"]
+            .as_str()
+            .ok_or_else(|| tool("missing compiler identity"))?;
+        let baseline = if let Activity::Mutant { original, .. } = &job {
+            *original
+        } else {
+            &inputs
+        };
+        let build = engine::Build {
+            workspace: &root,
+            home: &home,
+            evidence: &link,
+            tools,
+            name: &name,
+            compiler_sha256: compiler,
+            library_lock: policy::LIBRARY,
+            cache_archive_sha256: cache.as_ref().map(|cache| cache.2.as_str()),
+            inputs: baseline,
+        };
+        write(
+            &root,
+            ".bazelrc",
+            engine::bazelrc(&build).map_err(tool)?.as_bytes(),
+        )?;
+        for name in [
+            "MODULE.bazel",
+            "MODULE.bazel.lock",
+            ".bazelrc",
+            ".bazelversion",
+        ] {
+            write(&directory, name, &read(&root, name)?)?;
+        }
+        let source_hash = sha(&inputs)?;
+        json(
+            &directory,
+            "request.json",
+            &json!({"runId":run.id(),"revision":ctx.plan.revision,
+            "project":ctx.rules.project,"profile":ctx.rules.profile,"before":sha(&run.state.inputs)?,
+            "generated":sha(&measured)?,"source":source_hash,"root":root,"link":link,
+            "compiler":compiler,"name":name,"cache":build.cache_archive_sha256}),
+        )?;
+        let suites = ctx.suites()?;
+        self.control.check()?;
+        run.remeasure(ctx)?;
+        let watchdog = Instant::now();
+        let timing = matches!(job, Activity::DeadlineControl);
+        let poll = || {
+            self.control.poll()?;
+            if timing && watchdog.elapsed() >= Duration::from_secs(8) {
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            Ok(())
+        };
+        let result = match job {
+            Activity::Development(only) => {
+                engine::develop_controlled(&build, only, &poll).map(Output::Development)
+            }
+            _ => {
+                let task = match job {
+                    Activity::Tests => engine::Request::Tests(&suites),
+                    Activity::Mutant {
+                        operation,
+                        property,
+                        edit,
+                        expected,
+                        ..
+                    } => engine::Request::Mutation {
+                        inputs: &inputs,
+                        operation_id: operation,
+                        property_id: property,
+                        edit,
+                        diagnostics: expected,
+                    },
+                    _ => engine::Request::Program,
+                };
+                engine::compile_controlled(&build, task, &poll).map(Output::Complete)
+            }
+        };
+        let rechecked = run.remeasure(ctx)?;
+        require(
+            snapshot(source, &[])? == measured,
+            "GENERATION_DRIFT",
+            "Build inputs changed inside this invocation",
+        )?;
+        json(
+            &directory,
+            "after.json",
+            &json!({"runId":run.id(),"inputs":sha(&rechecked)?, "source":source_hash}),
+        )?;
+        self.control.check()?;
+        match result {
+            Ok(ok) => Ok(ok),
+            Err(e) => {
+                json(&directory, "rejection.json", &e)?;
+                if matches!(job, Activity::Program | Activity::Tests)
+                    && let Some(original) = engine::program_diagnostics(&build, &e)
+                {
+                    let issues = diagnostics::project(ctx, run, rel, &original)?;
+                    if !issues.is_empty() {
+                        return Err(issues);
+                    }
+                }
+                let log = e
+                    .log
+                    .as_deref()
+                    .map(|p| format!("{rel}/link/{}", p.display()));
+                let code = if matches!(e.stage, engine::Stage::Tests) && e.exit_code == Some(3) {
+                    5
+                } else {
+                    6
+                };
+                let mut d = Diagnostic::error(
+                    code,
+                    "build",
+                    if e.timeout {
+                        "TIMEOUT"
+                    } else {
+                        "BUILD_FAILURE"
+                    },
+                    e.message,
+                    "Inspect the complete build log, target and compiler status before retrying.",
+                );
+                d.log_ref = log;
+                d.facts.extend([
+                    format!("stage {:?}", e.stage),
+                    format!("status {:?}", e.exit_code),
+                ]);
+                Err(vec![d])
+            }
+        }
+    }
+}
+
+pub struct Checked {
+    pub program: action::LinkedProgram,
+    pub bound: ck::Bound,
+    pub evidence: ck::Build,
+    pub proof: ck::ProofInputs,
+}
+
+fn step<'a>(
+    program: &'a action::LinkedProgram,
+    mnemonic: &str,
+) -> Checks<&'a action::FailureAction> {
+    let mut matching = program
+        .actions
+        .iter()
+        .filter(|a| a.target == program.target && a.mnemonic == mnemonic);
+    let first = matching
+        .next()
+        .ok_or_else(|| deny("MISSING_ACTION", format!("No executed {mnemonic} action")))?;
+    require(
+        matching.next().is_none() && first.exit_code == 0,
+        "AMBIGUOUS_ACTION",
+        format!("Non-unique or failed {mnemonic}"),
+    )?;
+    Ok(first)
+}
+
+impl Context {
+    pub fn replay(
+        &self,
+        run: &Run,
+        rel: &str,
+        generated: &Path,
+        variant: Variant,
+    ) -> Checks<(action::LinkedProgram, binding::Receipt)> {
+        relative(rel)?;
+        let name = self.program_name()?;
+        let root = &run.directory;
+        let link = root.join(rel).join("link");
+        let meta: Value = data(root, &format!("{rel}/request.json"))?;
+        let after: Value = data(root, &format!("{rel}/after.json"))?;
+        let initial = sha(&run.state.inputs)?;
+        require(
+            meta["runId"] == run.id()
+                && after["runId"] == run.id()
+                && meta["project"] == self.rules.project
+                && meta["profile"] == self.rules.profile
+                && meta["revision"] == self.plan.revision
+                && meta["before"] == initial
+                && after["inputs"] == initial
+                && meta["name"] == name,
+            "OTHER_PROGRAM",
+            "Program origin differs from the selected project, input, revision or run",
+        )?;
+        let scratch = Scratch::new(self)?;
+        let independent = self.workspace(generated, &scratch.0.join("module"))?;
+        let files = snapshot(generated, &[])?;
+        require(
+            meta["generated"] == sha(&files)?,
+            "PROGRAM_INPUT",
+            "Mismatch with generated file set",
+        )?;
+        if variant == Variant::Production {
+            require(
+                files == run.state.generated,
+                "OTHER_PROGRAM",
+                "Production generation changed",
+            )?;
+        } else {
+            let expected = self.sources_tree(&run.directory.join("source"), variant)?;
+            require(
+                files == hash_tree(&expected)?,
+                "UNAPPROVED_VARIANT",
+                "The variant contains unapproved edits",
+            )?;
+        }
+        let receipt = self.verify_binding(generated, &files, variant)?;
+        let source = sha(&independent)?;
+        let lock = library()?;
+        let cache = meta["cache"].as_str();
+        require(
+            meta["source"] == source
+                && after["source"] == source
+                && meta["compiler"] == lock["compilerSha256"]
+                && (cache.is_none() || cache == lock["cacheSha256"].as_str()),
+            "PROGRAM_INPUT",
+            "Recorded source or compiler mismatch",
+        )?;
+        let profile = action::LinkedProfile::pinned(
+            &name,
+            lock["compilerSha256"]
+                .as_str()
+                .ok_or_else(|| tool("compiler"))?,
+            policy::LIBRARY,
+            cache,
+            independent,
+        )
+        .map_err(|e| deny("PROGRAM_PROFILE", e.to_string()))?;
+        let worker = Path::new(
+            meta["root"]
+                .as_str()
+                .ok_or_else(|| deny("WORKER_PATH", "Missing original workspace"))?,
+        );
+        let archive = Path::new(
+            meta["link"]
+                .as_str()
+                .ok_or_else(|| deny("WORKER_PATH", "Missing original link path"))?,
+        );
+        require(
+            worker.starts_with(&self.plan.private) && archive == link,
+            "WORKER_PATH",
+            "Unauthorized replay paths",
+        )?;
+        let live = scratch.0.join("module");
+        profile
+            .verify_inputs(&live, &link)
+            .map_err(|e| deny("SOURCE_MISMATCH", e.to_string()))?;
+        let program = action::audit_linked(&live, &link, &profile, Some((worker, archive)))
+            .map_err(|e| deny("PUBLICATION_DRIFT", e.to_string()))?;
+        receipt
+            .check_program(&program)
+            .map_err(|e| deny("BINDING_DRIFT", e.to_string()))?;
+        let recorded: Value = data(&link, "engine.json")?;
+        require(
+            recorded["kind"] == "BUILT" && recorded["program"] == json!(&program),
+            "BUILD_EVIDENCE",
+            "Executed production actions differ from the build record",
+        )?;
+        if !recorded["tests"].is_null() {
+            let suites = self.suites()?;
+            let tests = action::audit_linked_tests(
+                &live,
+                &link,
+                &profile,
+                &program,
+                &suites,
+                Some((worker, archive)),
+            )
+            .map_err(|e| deny("TEST_EVIDENCE", e.to_string()))?;
+            require(
+                recorded["tests"] == json!(tests),
+                "TEST_EVIDENCE",
+                "Changed test action record",
+            )?;
+        }
+        Ok((program, receipt))
+    }
+
+    pub fn proof_evidence(
+        &self,
+        run: &Run,
+        rel: &str,
+        program: action::LinkedProgram,
+        receipt: &binding::Receipt,
+        elf: &Path,
+        generated: &Map,
+    ) -> Checks<Checked> {
+        let name = self.program_name()?;
+        let root = run.directory.join(rel).join("link");
+        let verdict = step(&program, "RattleVerdict")?;
+        let publish = step(&program, "RattlePublish")?;
+        let theorem = step(&program, "RattleTheorem")?;
+        let bodies = step(&program, "RattleBodies")?;
+        let output = one(&root, &format!("products/{name}"))?;
+        let verdict_file = one(&root, &format!("products/{name}.verdict"))?;
+        direct(elf)?;
+        let actual = file_digest(elf).map_err(tool)?;
+        require(
+            verdict.outputs.get(&verdict.output) == Some(&verdict_file)
+                && publish.outputs.get(&publish.output) == Some(&output)
+                && actual == program.archived_sha256
+                && receipt.files == *generated,
+            "PAYLOAD_DRIFT",
+            "Verdict, publication, generated source or executable identity mismatch",
+        )?;
+        let seal = ck::Seal {
+            verdict: hash(verdict)?,
+            publication: hash(publish)?,
+            verdict_bytes: pin(verdict_file)?,
+            published_bytes: pin(output)?,
+            elf: pin(actual)?,
+        };
+        let primary = generated == &run.state.generated;
+        let before = if primary {
+            run.state.inputs.clone()
+        } else {
+            self.world_inputs(&self.sources, Some(generated))?
+        };
+        let after = if primary {
+            run.remeasure(self)?
+        } else {
+            self.world_inputs(&self.fresh()?, Some(generated))?
+        };
+        let scope = self.scope(run.id(), &before)?;
+        let bound = ck::Bound {
+            scope: scope.clone(),
+            seal: seal.clone(),
+        };
+        let world = self.world(&self.baseline, &self.plan.reviewed)?;
+        let mut logs = BTreeMap::new();
+        let mut obligations = Vec::new();
+        let declared = program
+            .sources
+            .keys()
+            .filter(|name| name.starts_with("app/specs/") || name.starts_with("app/proofs/"))
+            .collect::<Vec<_>>();
+        require(
+            declared
+                .iter()
+                .any(|name| name.ends_with("/Generality.antt"))
+                && declared
+                    .iter()
+                    .any(|name| name.ends_with("/G7Declaration.antt"))
+                && declared
+                    .iter()
+                    .any(|name| name.ends_with("proofs/Lib.antt"))
+                && declared.iter().any(|name| name.ends_with("specs/Lib.antt")),
+            "PROOF_CLOSURE",
+            "Missing checked application, theorem or concrete declaration",
+        )?;
+        for node in world.protected {
+            let structural = node.role == ck::Role::Structural;
+            let evidence = hash(&(
+                node.role,
+                &bound,
+                &node,
+                &program.sources,
+                &program.logs,
+                receipt,
+                if structural { bodies } else { theorem },
+                verdict,
+                publish,
+            ))?;
+            require(
+                logs.insert(node.key.clone(), evidence.clone()).is_none(),
+                "DUPLICATE_NODE",
+                "Non-unique obligation",
+            )?;
+            obligations.push(ck::Evidence {
+                node,
+                bound: bound.clone(),
+                status: if structural {
+                    ck::Status::Structural
+                } else {
+                    ck::Status::Proved
+                },
+                full: true,
+                executed: true,
+                production: true,
+                log: Some(evidence),
+            });
+        }
+        let proof = ck::ProofInputs { seal, logs };
+        let evidence = ck::Build {
+            before: scope,
+            after: self.scope(run.id(), &after)?,
+            verdict: bound.clone(),
+            published: bound.clone(),
+            transport: ck::Transport::Native,
+            obligations,
+        };
+        Ok(Checked {
+            program,
+            bound,
+            evidence,
+            proof,
+        })
+    }
+}
+
+impl Driver<'_> {
+    pub fn attest(
+        &self,
+        run: &mut Run,
+        checked: &Checked,
+        step: &str,
+        generated: &Map,
+    ) -> Checks<String> {
+        let receipt = self.ctx.decide(
+            gate::Use {
+                command: self.request,
+                step,
+                run: run.id(),
+                generated: Some(generated),
+                stage: ck::Stage::Prove,
+                trusted: ck::TrustedEvidence::Artifact {
+                    proof: &checked.proof,
+                },
+                observed: ck::Observations::Artifact {
+                    build: &checked.evidence,
+                },
+            },
+            self.control,
+        )?;
+        run.record(self.ctx, &receipt)
+    }
+
+    pub fn existing(&self, run: &mut Run) -> Checks<Checked> {
+        let proof = run
+            .state
+            .proof
+            .as_ref()
+            .ok_or_else(|| deny("MISSING_PROOF", "This run has no full checked program"))?;
+        let program = run.directory.join(&proof.executable);
+        let (actual, binding) = self.ctx.replay(
+            run,
+            &proof.directory,
+            &run.directory.join("generated"),
+            Variant::Production,
+        )?;
+        let checked = self.ctx.proof_evidence(
+            run,
+            &proof.directory,
+            actual,
+            &binding,
+            &program,
+            &run.state.generated,
+        )?;
+        require(
+            checked.bound.seal.elf.as_str() == proof.identity
+                && one(&run.directory, &proof.executable)? == proof.identity,
+            "ELF_MISMATCH",
+            "Unexpected active executable",
+        )?;
+        let source = run.state.generated.clone();
+        self.attest(run, &checked, "use-checked-program", &source)?;
+        Ok(checked)
+    }
+
+    pub fn prove(&self, run: &mut Run) -> Checks<Checked> {
+        let start = Instant::now();
+        let source = run.directory.join("generated");
+        let Output::Complete(engine::Run::Built { program, .. }) =
+            self.drive(run, "build", &source, Activity::Program)?
+        else {
+            return Err(tool("No production program returned"));
+        };
+        let ctx = self.ctx;
+        let (replay, audit) = ctx.replay(run, "build", &source, Variant::Production)?;
+        require(
+            hash(&program)? == hash(&replay)?,
+            "REPLAY_MISMATCH",
+            "Independent action replay mismatch",
+        )?;
+        let name = ctx.program_name()?;
+        let file = format!("build/link/products/{name}");
+        let staging = checked_file(&run.directory, &file)?;
+        let approved = run.state.generated.clone();
+        let checked = ctx.proof_evidence(run, "build", replay, &audit, &staging, &approved)?;
+        let receipt = self.attest(run, &checked, "publish-checked-program", &approved)?;
+        self.control.check()?;
+        run.remeasure(ctx)?;
+        let executable = format!("bin/{name}");
+        write(&run.directory, &executable, &read(&run.directory, &file)?)?;
+        let identity = one(&run.directory, &executable)?;
+        require(
+            identity == checked.program.archived_sha256,
+            "ELF_MISMATCH",
+            "Final installed program no longer matches the verdict",
+        )?;
+        files::executable(&run.directory.join(&executable))?;
+        let proof = Proof {
+            name,
+            directory: "build".into(),
+            executable,
+            identity,
+            receipt,
+            elapsed_ms: start.elapsed().as_millis() as u64,
+            input_sha256: sha(&run.state.inputs)?,
+            status: "PROVED".into(),
+        };
+        json(&run.directory, "bin/publication.json", &proof)?;
+        run.state.proof = Some(proof);
+        Ok(checked)
+    }
+}

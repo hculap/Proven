@@ -230,7 +230,14 @@ impl Arguments {
         if let (Some(a), Some(b)) = (cli, &env)
             && b.to_str() != Some(a.as_str())
         {
-            self.errors.push(conflict());
+            let mut issue = conflict();
+            if valid_id(a) {
+                issue.facts.push(format!("--run-id={a}"));
+            }
+            if let Some(value) = b.to_str().filter(|v| valid_id(v)) {
+                issue.facts.push(format!("PROVEN_RUN_ID={value}"));
+            }
+            self.errors.push(issue);
         }
         match cli.map(String::as_str).or_else(|| env.as_deref()?.to_str()) {
             Some(value) if valid_id(value) => value.to_owned(),

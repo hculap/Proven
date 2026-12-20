@@ -22,7 +22,7 @@ case "$1" in
     rustup toolchain install "$RUST" --profile minimal --no-self-update
     "$repo/toolchain/sdk/rust.sh" "$work" fetch
     ;;
-  inspect)
+  inspect|cli)
     exec > >(tee evidence/inspect.log) 2>&1
     [[ $CARGO_NET_OFFLINE == true ]]
     cd "$repo/tools/proven"
@@ -31,11 +31,18 @@ case "$1" in
     sha256sum "$(rustup which rustc)" "$(rustup which cargo)" Cargo.lock
     cargo tree --locked --offline
     cargo build --locked --offline --bin proven-inspect --bin proven-audit
+    if [[ $1 == cli ]]; then
+      cargo build --locked --offline --bin proven
+      cargo test --locked --offline --bin proven
+    fi
     cargo test --locked --offline --lib --no-run --message-format=json > "$work/evidence/engine-build.jsonl"
     cd "$work"
     driver=$(jq -ser '[.[] | select(.reason=="compiler-artifact" and .target.kind==["lib"] and .target.name=="proven" and .executable!=null) | .executable] | if length==1 then .[0] else error("ambiguous test driver") end' evidence/engine-build.jsonl)
     install -m 0500 "$driver" engine-tests
     sha256sum rust-build/debug/{proven-inspect,proven-audit} engine-tests > evidence/inspect.sha256
+    if [[ $1 == cli ]]; then
+      sha256sum rust-build/debug/proven >>evidence/inspect.sha256
+    fi
     ;;
   *) exit 2 ;;
 esac

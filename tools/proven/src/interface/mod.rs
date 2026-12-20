@@ -174,6 +174,12 @@ pub struct Control {
 }
 
 impl Control {
+    /// Constrain a single invocation by the operator's limit. An existing
+    /// client deadline and cancellation token remain in force.
+    pub fn bounded(&self,limit:Duration)->Self {
+        Self{cancelled:self.cancelled.clone(),start:self.start,timeout:Some(self.timeout.map_or(limit,|t|t.min(limit)))}
+    }
+
     fn new(timeout: Option<Duration>) -> Self {
         Self {
             cancelled: Arc::new(AtomicBool::new(false)),

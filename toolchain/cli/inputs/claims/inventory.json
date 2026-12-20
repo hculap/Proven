@@ -1,0 +1,341 @@
+{
+  "properties": [
+    {
+      "operationId": "reserve",
+      "propertyId": "V01",
+      "symbol": "inventory::reserve",
+      "clause": "valid",
+      "scope": "Typed application over the declared domain. The resulting stock remains in range under every decision. The consequence follows from the separately checked rule.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub ValidNext :",
+      "explanation": "The resulting stock remains in range under every decision. The consequence follows from the separately checked rule.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V02",
+      "symbol": "inventory::reserve",
+      "clause": "decision",
+      "scope": "Typed application over the declared domain. Reservation succeeds exactly for a known product with enough stock, including equality. Each rejection has its own condition.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub Branch :",
+      "explanation": "Reservation succeeds exactly for a known product with enough stock, including equality. Each rejection has its own condition.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V03",
+      "symbol": "inventory::reserve",
+      "clause": "balance",
+      "scope": "Typed application over the declared domain. The receipt returns the exact ID, quantity and new stock. New stock plus quantity equals old stock over natural numbers.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub Debit :",
+      "explanation": "The receipt returns the exact ID, quantity and new stock. New stock plus quantity equals old stock over natural numbers.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T09",
+        "T10"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V04",
+      "symbol": "inventory::reserve",
+      "clause": "reject",
+      "scope": "Typed application over the declared domain. A missing product or excessive quantity leaves both stocks unchanged.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub Refusal :",
+      "explanation": "A missing product or excessive quantity leaves both stocks unchanged.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V05",
+      "symbol": "inventory::reserve",
+      "clause": "frame",
+      "scope": "Typed application over the declared domain. The other stock is invariant, including on refusal.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub Frame :",
+      "explanation": "The other stock is invariant, including on refusal.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V06",
+      "symbol": "inventory::reserve",
+      "clause": "total",
+      "scope": "Typed application over the declared domain. Plain total Rattle checks every operator in the assembled application bodies. The u32 comparison dominates subtraction and the result is in range. Natural-number equality in Debit prevents truncation from hiding an excessive debit. The Rust-dialect wire and harness code is excluded.",
+      "source": "clauses/inventory.txt",
+      "anchor": "#[total]\npub fn reserve(",
+      "explanation": "Plain total Rattle checks every operator in the assembled application bodies. The u32 comparison dominates subtraction and the result is in range. Natural-number equality in Debit prevents truncation from hiding an excessive debit. The Rust-dialect wire and harness code is excluded.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V07",
+      "symbol": "inventory::validate_reserve",
+      "clause": "input",
+      "scope": "Typed application over the declared domain. The complete Candidate is accepted exactly when the admissible fields are present. Both numeric values are preserved. Byte parsing is outside this predicate.",
+      "source": "clauses/inventory.txt",
+      "anchor": "abbrev pub Validation_reserve :",
+      "explanation": "The complete Candidate is accepted exactly when the admissible fields are present. Both numeric values are preserved. Byte parsing is outside this predicate.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T05",
+        "T08"
+      ]
+    },
+    {
+      "operationId": "get_inventory",
+      "propertyId": "V09",
+      "symbol": "inventory::get_inventory",
+      "clause": "read",
+      "scope": "Typed application over the declared domain. A valid ID yields the precise stock or missing product. The associated Step edge rejects invalid IDs. Reads preserve both stocks.",
+      "source": "examples/inventory/specs/Contract.antt",
+      "anchor": "abbrev pub Read :",
+      "explanation": "A valid ID yields the precise stock or missing product. The associated Step edge rejects invalid IDs. Reads preserve both stocks.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "get_inventory",
+      "propertyId": "V08",
+      "symbol": "inventory::dispatch",
+      "clause": "step",
+      "scope": "Typed application over the declared domain. For this command, Step requires the corresponding typed edge, exact arguments and commit behavior. Invalid candidates produce no domain call and no replacement.",
+      "source": "clauses/inventory.txt",
+      "anchor": "abbrev pub Step :",
+      "explanation": "For this command, Step requires the corresponding typed edge, exact arguments and commit behavior. Invalid candidates produce no domain call and no replacement.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T08"
+      ]
+    },
+    {
+      "operationId": "get_inventory",
+      "propertyId": "V10",
+      "symbol": "inventory::initial",
+      "clause": "history",
+      "scope": "Typed application over the declared domain. Initialization proves the seed invariant. The shared induction on Run transports the invariant through every finite Step sequence.",
+      "source": "clauses/inventory.txt",
+      "anchor": "abbrev pub History :",
+      "explanation": "Initialization proves the seed invariant. The shared induction on Run transports the invariant through every finite Step sequence.",
+      "proof": "proofs/Lib.antt",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T09"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V08",
+      "symbol": "inventory::dispatch",
+      "clause": "step",
+      "scope": "Typed application over the declared domain. For this command, Step requires the corresponding typed edge, exact arguments and commit behavior. Invalid candidates produce no domain call and no replacement.",
+      "source": "clauses/inventory.txt",
+      "anchor": "abbrev pub Step :",
+      "explanation": "For this command, Step requires the corresponding typed edge, exact arguments and commit behavior. Invalid candidates produce no domain call and no replacement.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T04",
+        "T05",
+        "T08"
+      ]
+    },
+    {
+      "operationId": "reserve",
+      "propertyId": "V10",
+      "symbol": "inventory::initial",
+      "clause": "history",
+      "scope": "Typed application over the declared domain. Initialization proves the seed invariant. The shared induction on Run transports the invariant through every finite Step sequence.",
+      "source": "clauses/inventory.txt",
+      "anchor": "abbrev pub History :",
+      "explanation": "Initialization proves the seed invariant. The shared induction on Run transports the invariant through every finite Step sequence.",
+      "proof": "proofs/Lib.antt",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "tests": [
+        "T03",
+        "T09"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A01",
+      "owner": "Domain owner",
+      "revision": "5a6e00d2efa708ff7462b4469e13e8ed6258f393",
+      "scope": "Intent, admissible inputs, state transitions and witnesses",
+      "rationale": "Formal checking establishes only the written predicates.",
+      "control": "Review the intent and examples against the domain rules with a separate verification reviewer."
+    },
+    {
+      "id": "A02",
+      "owner": "Toolchain owner",
+      "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "scope": "AnTT kernel, elaborator, compiler frontend, MIR interpretation, logic, libraries and caches",
+      "rationale": "The model of execution and elaborated statements are trusted.",
+      "control": "Pin the source tree and all dependency edges. Audit executed actions, axioms, exclusions, source imports and bootstrap premises."
+    },
+    {
+      "id": "A03",
+      "owner": "CI operator",
+      "revision": "@controller",
+      "scope": "Bootstrap, Rust driver, Bazel, compiler, musl, process and artifact integrity",
+      "rationale": "Substitution can disconnect a theorem from the deployed image.",
+      "control": "Isolate the runner, authenticate tool receipts and compare the actual verdict, publication and live ELF bytes."
+    },
+    {
+      "id": "A04",
+      "owner": "Host operator",
+      "revision": "@guest",
+      "scope": "Linux x86-64-v3 with AVX2, Linux 6.18-like behavior and the complete upstream target assumptions",
+      "rationale": "The environment must supply resources, descriptors 0 through 2, required syscalls and expected signal behavior. No debugger or external memory modification.",
+      "control": "Record the host, ISA, kernel, limits and guest isolation. Retain the upstream threat model and applicable resource assumptions."
+    },
+    {
+      "id": "A05",
+      "owner": "Framework owner",
+      "revision": "@controller",
+      "scope": "Generation, binding, policy enforcement, diagnostic attribution and receipt projection",
+      "rationale": "Incorrect projection could misidentify an operation or failed obligation.",
+      "control": "Use a separate authoritative project, digest map, independent reader, proof controls and stale evidence tests."
+    },
+    {
+      "id": "A06",
+      "owner": "Integration operator",
+      "revision": "@controller",
+      "scope": "The sequential loop, state ownership, socket lifecycle, clock, clients and network behavior",
+      "rationale": "The proof starts at a typed model. Scheduling, bytes, dispatch integration and live behavior also need tests.",
+      "control": "Test a real authenticated image on loopback with an independent oracle. Review the sole state assignment and compare pre- and post-run inputs."
+    }
+  ],
+  "limitations": [
+    "HTTP, JSON byte handling and serialization are tested boundaries. Formal claims cover their named typed inputs only.",
+    "One process and one connection at a time on IPv4 loopback. No durability, public service guarantee or rollback after a committed debit."
+  ]
+}
