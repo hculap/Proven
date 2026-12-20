@@ -1,0 +1,29 @@
+{
+  "attempts": {
+    "negative": {
+      "artifact": 17356972295,
+      "base": "b74b54673819aca898c15fd008427fe68ecacf2f",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "417c0bb742866c13c7e675d6a860a59ca618d3e3",
+      "expectedConclusion": "failure",
+      "final": "2f27dbfd0d1ec50d440e972006f468391f89c14ab637566ef01aebb82f989812",
+      "job": 156146311061,
+      "run": 50604360626,
+      "start": "0a29781882505b19fbd19397ba295ddb2a6e02269fe9051790b19771f0de0084",
+      "subject": "fdd9f10ed3f305131453bb494755eadb11a93f94",
+      "ticket": "a5091807677d536b95f4f30a05e957d7cbca5bc25d9af52a4826c62239d1fb50",
+      "zipSha256": "fc428ff6d36da759e661d7e416e3378ca696cb6f086f8ba7deef0f57420a7283"
+    },
+    "r4": {
+      "control": "a6bd83cbb92fc28df41dd961cc6b9c0b355a3767",
+      "expectedConclusion": "success",
+      "job": 156114822231,
+      "run": 50594270667,
+      "start": "00829785290c18bf8115c6c4f3389838c190a15470c86f3da062906e7a4f956c",
+      "subject": "b74b54673819aca898c15fd008427fe68ecacf2f",
+      "ticket": "9e0c8fe320addf218e11ad9a4886edd72aff8dc1db20abad600d92f891c268b4"
+    }
+  },
+  "negative": "negative",
+  "primary": "r4"
+}
