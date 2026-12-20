@@ -121,6 +121,12 @@ jq -cnS --arg roots "$(sha256sum "$ROOTS" | cut -d' ' -f1)" \
 
 ## Build and publication boundary
 
+Use the [offline SDK assembly procedure](../toolchain/distribution/README.md)
+to build the native host against its measured seal and check the archive
+in a fresh tree. Only the tagged release path creates a signing candidate.
+An unsigned preflight uses a separate manifest format and has no release
+sequence. Do not send it to the signer.
+
 The unprivileged builder needs Python 3.12 and `/usr/bin/zstd`. Retain the
 pinned tool versions and commands. Finish staging the complete SDK, including
 the accepted compiler, dependencies, licenses, `share/runtime/` and
@@ -227,6 +233,23 @@ PROVEN_SDK_SUPPLEMENT="$PWD/out/input/50550584193" python3 -IB release/test_rele
 ```
 
 The second invocation also checks the retained hosted inventory, using
-empty regular files to exercise its paths and links. These offline tests
+empty regular files to exercise its paths and links. The retained notice
+records are for revision `078ac6e43040ab4183f85c2f5946b152d1d80a09` in
+that run's `sdk/origin.json`. Use the exact locks from that revision for
+this historical test. A different Cargo lock must fail. To test today's
+archive reader against that historical input from a newer checkout, run
+
+```bash
+set -euo pipefail
+SCRATCH=$(mktemp -d)
+mkdir "$SCRATCH/release"
+cp release/{assemble.py,sbom.py,install.sh,test_release.py,compare.py} "$SCRATCH/release/"
+git archive 078ac6e43040ab4183f85c2f5946b152d1d80a09 \
+  tools/proven/Cargo.lock toolchain/pins.env toolchain/sdk/zig.env |
+  tar --extract --directory "$SCRATCH" --file -
+PROVEN_SDK_SUPPLEMENT="$PWD/out/input/50550584193" python3 -IB "$SCRATCH/release/test_release.py" -v
+```
+
+These offline tests
 use inert fixtures, perform no signing or installation of a real SDK,
 and cannot establish release acceptance.

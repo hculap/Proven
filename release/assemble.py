@@ -228,6 +228,57 @@ def compatibility(root, origin):
     }
 
 
+def protected_inputs(root, entries, origin):
+    """Reconcile the checker, upstream cache and installed project registry."""
+    for path in [
+        "share/checker/program", "share/checker/binding.json", "share/projects.json",
+        "share/locks/acceptance.lock.json", "share/locks/library.lock.json", "share/locks/cache.json",
+        "share/locks/stdlib.json", "share/locks/edges.json", "share/locks/premises.sha256",
+        "share/locks/MODULE.bazel.lock", "share/locks/repositories.sha256", "share/locks/notices.sha256",
+        "share/notices/ASSUMPTIONS.md", "share/notices/notices.tar.gz",
+        "share/framework/runtime-tests.json", "share/framework/specs/Generality.antt",
+        "share/runtime/BUILD.bazel", "share/runtime/src/lib.rt", "share/runtime/specs/Lib.antt",
+        "share/runtime/proofs/Lib.antt",
+    ]:
+        require(entries[path]["kind"] == "file", f"missing SDK input {path}")
+    checker = read(root / "share/locks/acceptance.lock.json")
+    binding = read(root / "share/checker/binding.json")
+    require(
+        entries["share/checker/program"]["executable"]
+        and entries["share/checker/program"]["sha256"] == checker["programSha256"]
+        == binding["verdictSha256"] == binding["publishedSha256"] == binding["archivedSha256"]
+        and entries["share/checker/binding.json"]["sha256"] == checker["bindingSha256"]
+        and binding["status"] == "SUCCESS" and binding["axioms"] == []
+        and binding["compilerSha256"] == checker["compilerSha256"] == origin["compilerSha256"],
+        "unbound acceptance checker",
+    )
+    elf(root / "share/checker/program")
+    library = read(root / "share/locks/library.lock.json")
+    cache = read(root / "share/locks/cache.json")
+    expected = {"lib/upstream-cache/" + k: {"kind": "file", "sha256": h, "executable": False}
+                for k, h in cache["files"].items()}
+    require(
+        library["compilerSha256"] == origin["compilerSha256"]
+        and library["cacheSha256"] == cache["archiveSha256"]
+        and expected and expected == {k: v for k, v in entries.items()
+                                     if k.startswith("lib/upstream-cache/") and v["kind"] != "directory"},
+        "unbound upstream cache",
+    )
+    registry = read(root / "share/projects.json")
+    require(
+        registry["revision"] == origin["sourceRevision"] and registry["starter"] == "examples/hello"
+        and registry["policies"] and all(safe_name(k) and entries["share/" + k]["kind"] == "file"
+                                        for k in registry["policies"]),
+        "unbound project registry",
+    )
+
+    def tree(prefix):
+        return {k[len(prefix):]: v for k, v in entries.items() if k.startswith(prefix)}
+
+    original = tree("share/" + registry["starter"] + "/")
+    require("api.toml" in original and original == tree("share/templates/hello/"), "starter mismatch")
+
+
 def snapshot(opts):
     root = opts.sdk
     require(root.is_dir() and not root.is_symlink(), "invalid SDK root")
@@ -274,23 +325,33 @@ def snapshot(opts):
             and any(k.startswith(path + "/") and v["kind"] == "file" for k, v in entries.items()),
             f"missing SDK payload {path}",
         )
+    protected_inputs(root, entries, origin)
     return origin, entries
 
 
-def assemble(opts):
+def identity(opts, version):
+    preview = opts.preflight
+    ids = [opts.run_id, opts.attempt] + ([] if preview else [opts.sequence])
     require(
-        all(0 < i <= 2**53 - 1 for i in [opts.sequence, opts.run_id, opts.attempt])
+        (not preview or opts.sequence is None)
+        and all(type(i) is int and 0 < i <= 2**53 - 1 for i in ids)
         and re.fullmatch(r"refs/(?:heads|tags)/[A-Za-z0-9_./-]+", opts.source_ref)
         and safe_name(opts.source_ref),
         "invalid release identity",
     )
+    if preview:
+        return f"proven-{version}+build.{opts.run_id}-{TARGET}"
+    require(opts.source_ref == f"refs/tags/sdk-v{version}-r{opts.sequence}", "wrong release tag")
+    return f"proven-{version}-r{opts.sequence}-{TARGET}"
+
+
+def assemble(opts):
     origin, entries = snapshot(opts)
-    require(opts.source_ref == f"refs/tags/sdk-v{origin['version']}-r{opts.sequence}", "wrong release tag")
+    stem = identity(opts, origin["version"])
     require(
         opts.runtime == "share/runtime" and opts.starter == "share/templates/hello", "unsupported SDK layout"
     )
     profile = compatibility(opts.sdk, origin)
-    stem = f"proven-{origin['version']}-r{opts.sequence}-{TARGET}"
     destination = opts.output
     require(
         not destination.exists()
@@ -329,6 +390,10 @@ def assemble(opts):
             "notices": notices,
             "locks": locks,
         }
+        if opts.preflight:
+            release["format"] = "proven.preflight.v1"
+            del release["sequence"]
+            del release["source"]["workflow"]
         path = stage / f"{stem}.manifest.json"
         write(path, release)
         result = asset(path)
@@ -340,15 +405,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("sdk", type=Path)
     parser.add_argument("output", type=Path)
-    for name in ["sequence", "run-id", "attempt"]:
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--preflight", action="store_true", help="Build non-release assets without a sequence")
+    mode.add_argument("--sequence", type=int)
+    for name in ["run-id", "attempt"]:
         parser.add_argument("--" + name, type=int, required=True)
     for name in ["source-ref", "source-revision", "cli-sha256", "sdk-lock-sha256"]:
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--runtime", default="share/runtime", type=lambda s: s.rstrip("/"))
     parser.add_argument("--starter", default="share/templates/hello", type=lambda s: s.rstrip("/"))
     try:
-        result = assemble(parser.parse_args())
-        print(json.dumps({"unsignedManifest": result}, sort_keys=True))
+        options = parser.parse_args()
+        result = assemble(options)
+        label = "preflightManifest" if options.preflight else "unsignedManifest"
+        print(json.dumps({label: result}, sort_keys=True))
     except (OSError, ValueError, TypeError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
         print(f"Assembly failed. {error}", file=sys.stderr)
         return 1

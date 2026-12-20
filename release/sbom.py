@@ -101,6 +101,24 @@ def document(root, entries, origin, compatibility, runtime, starter):
     add("cli", "application", "Proven CLI", version, path="bin/proven", terms=own, license_name="MIT")
     add("runtime", "library", "Proven runtime", version, path=runtime, terms=own, license_name="MIT")
     add("starter", "data", "Hello starter", version, path=starter, terms=own, license_name="MIT")
+    # The retained component-only preflight predates full assembly. Release
+    # assembly unconditionally requires every path below before issuing a bill.
+    if "share/projects.json" in entries:
+        checker = json.loads((root / "share/locks/acceptance.lock.json").read_bytes())
+        cache = json.loads((root / "share/locks/library.lock.json").read_bytes())
+        add("checker", "application", "Proven acceptance checker", version,
+            path="share/checker/program", terms=own + [UPSTREAM + "README.md"], source=checker["commit"])
+        add("checker-evidence", "data", "Checker publication binding", version,
+            path="share/checker/binding.json", terms=own, source=checker["runId"])
+        add("framework", "library", "Proven framework theorems", version,
+            path="share/framework/specs/Generality.antt", terms=own, license_name="MIT")
+        add("registry", "data", "Reviewed project registry", version,
+            path="share/projects.json", terms=own, license_name="MIT")
+        add("upstream-cache", "data", "Upstream-only proof cache inventory", revision,
+            path="share/locks/cache.json", terms=originals("rattle") + originals("antt"),
+            source="sha256:" + cache["cacheSha256"])
+        add("notices", "file", "Upstream notices", revision,
+            path=NOTICE + "notices.tar.gz", terms=[UPSTREAM + "README.md"])
     add(
         "rattle",
         "application",
