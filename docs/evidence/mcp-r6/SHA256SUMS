@@ -1,0 +1,10 @@
+d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048  ./deny/modern/discovery.json
+f3feeae0328578059a3ad0df623b473e2fecc698cc728407a4bce4872a41aff5  ./deny/modern/messages.jsonl
+d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048  ./execute/modern/discovery.json
+8b6116584bef2878fc195c763050f7dd1562789841230dd6d070a57d1e7c1ca3  ./execute/modern/messages.jsonl
+d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048  ./interrupt/modern/discovery.json
+426471a6328f1d018b6546fe649b6010a7a127e450548599aed92a41a6212d33  ./interrupt/modern/messages.jsonl
+7969079bb20cbc78741548d25bb6739a62fae3c9bbc8593a2787381c157f423a  ./read/legacy/discovery.json
+035dd93c235a225500ac10e6550a12a4f22e13f6ca6a393c91aebc3ddef509ac  ./read/legacy/messages.jsonl
+d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048  ./read/modern/discovery.json
+0df6d91b1aed1b735a92665bd2398757bfe43acf8dbff90f8973c9353cbb10e5  ./read/modern/messages.jsonl

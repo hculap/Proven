@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 13:09 UTC
+
+[MCP public evidence](evidence/mcp-r6/README.md) matched the original source-built host. [The CI observer](../toolchain/decision_ci/README.md) at 4890594 binds [protected e622f4c](https://github.com/hculap/Proven/actions/runs/50628268612) and disposable refusal 50628315450. The admission note predicted an earlier rejection than observed. The checker import refused the wrong digest after checkout. The external check failed and the secondary cleanup error remains recorded. Standalone 50628242810 also running. Verify both, preserve earlier attempts, then run the positive observer only on an actual success.
+
+Nine R6 written assessments matched. Voting primary passed. Replay and project assessments 50626503625, 50626666571, 50628105525 and 50628923014 are active, along with the remaining session in 50625893377. Continue closed-session independent grading and wait for protected baseline before T13 enrollment.
+
 ### 20 December 2026, 12:58 UTC
 
 [Signed SDK](evidence/sdk-r6/README.md) install instructions checked. [MCP 50619920740](https://github.com/hculap/Proven/actions/runs/50619920740) passed, including original PID guard. [Timeout calibration](reviews/timeout-calibration.md) reviewed and tested offline. Next run a fresh protected pair with the revised measurement. Keep the four prior standalone and protected evaluations 50613417596, 50614553733, 50617944565 and 50617985259 separate.
