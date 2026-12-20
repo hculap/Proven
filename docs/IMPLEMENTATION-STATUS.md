@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M3 verified on the base, M4 and expanded scope in progress
+## 20 December 2026 · M0–M4 verified on the base, M5 and expanded scope in progress
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** Most recent independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+**Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 20 December 2026, 14:24 UTC
+
+M4 and B16 have baseline evidence. Latest protected success remains [50617985259](evidence/qualification-r6b/README.md) at 33b8dca9e389ad17a91be17f26c852e53cca5742. [Standalone 50617944565](https://github.com/hculap/Proven/actions/runs/50617944565) also passed. Its measurement out/input/50617944565.review.json hashes to 51ccaba485691dbeafbdcc8ebf9d63b289807ea47aa9883552b5c396f56cc6d6. Application p-7dbd3b2cd30fb12543bf135601b5ffaa, report 84f6d8c8822d7aa8ef724ef3016b268425442530194a27d53feb0680fd4dc0ea, identical published ELF b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3. [Independent CI checks](evidence/controls-r6/ci/REVIEW.md) confirmed the protected positive, negative and 61 observer cases. [Operation review](evidence/intent-r6/README.md) covers Inventory, Hello and Echo. The [R6 benchmark](evidence/study-r6/README.md) closed all cells with eight passes and two correct refusals per arm. The [Voting replay](https://github.com/hculap/Proven/actions/runs/50633371064) is running after a lost runner on the first R6 assessment pair with matching tooling. Preserve the first rejected controller input and all worker loss records.
+
+The [operator-only T13 preflight](trials/r6b-eligibility/README.md) is superseded. No T13 agent, vote or grant. Use only a newly frozen proposal incorporating assignment digest 2e8d826fa6e577270a743f4b7139640e5dc543bb04caf229aea128b022183b5b. Calibrated subject e622f4cd2a2f13959a33a4510a006a1796a455c6 is still running [standalone](https://github.com/hculap/Proven/actions/runs/50628242810) and [protected](https://github.com/hculap/Proven/actions/runs/50628268612). Capture live check 156221112239 and authenticate both archives before issuing any new check on this subject. Run observer 174917771123305d06abccd62385943a84be911f, which reproduced the refused checker measurement byte for byte. Obtain three decisions on the new policy and register exactly one trial. Reproduce base and extension independently, audit four run trees, collect native and public evidence decisions and exercise actual release refusal controls before final review.
 
 ### 20 December 2026, 13:55 UTC
 
