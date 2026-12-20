@@ -428,7 +428,7 @@ pub(super) fn ordinary(
         });
     }
     check(
-        main && (!body || tests) && !sites.is_empty(),
+        (if body { main && tests } else { main || tests }) && !sites.is_empty(),
         "incomplete ordinary compiler failure",
     )?;
     Ok(ProgramFailure {

@@ -78,11 +78,16 @@ def authorize(role):
     return work, ticket, origin
 
 
-def verify_live(ticket, records, published):
+def verify_live(ticket, records, published, timing=None):
     sdk = ticket["sdk"]
     expected = ticket["github"]
+    references = q.spec(ticket)
+    if "timing" in ticket:
+        import recovery
+
+        references.pop(recovery.KEY)
     require(
-        q.completed(records, sdk) == q.spec(ticket)
+        q.completed(records, sdk) == references
         and published == ticket["published"]
         and RELEASE.review.reproduce.rows(records["jobs"]["jobs"], "name")
         == RELEASE.review.reproduce.rows(expected["jobs"]["jobs"], "name")
@@ -105,6 +110,11 @@ def verify_live(ticket, records, published):
         ),
         "fresh API result disagrees with independently sealed release records",
     )
+    if "timing" in ticket:
+        require(timing, "missing separate timing provenance")
+        recovery.unchanged(ticket, timing)
+    else:
+        require(timing is None, "unsolicited timing capture")
 
 
 def fetch(work, ticket):
@@ -113,10 +123,15 @@ def fetch(work, ticket):
     received = fresh(work / "input")
     for marker in ("start", "finish"):
         records, public = q.live(ticket["sdk"])
-        verify_live(ticket, records, public)
+        view = {"github": records, "publication": public}
+        if "timing" in ticket:
+            import recovery
+
+            view["timing"] = recovery.live(ticket["timing"]["github"]["run"]["id"])
+        verify_live(ticket, records, public, view.get("timing"))
         write(
             work / ("live-" + marker + ".json"),
-            {"github": records, "publication": public},
+            view,
         )
         if marker == "finish":
             break
@@ -142,6 +157,8 @@ def fetch(work, ticket):
             )
     for key, item in ticket["github"].items():
         write(received / (key + ".json"), item)
+    if "timing" in ticket:
+        write(received / "timing.json", ticket["timing"])
     for key, name in (("plan", "plan.json"), ("reviewSource", "review-source.txt")):
         q.write_once(received / name, ticket[key].encode())
     write(work / "input-hashes.json", tree(received))
@@ -360,7 +377,7 @@ def offline(work, control):
     )
     for marker in ("start", "finish"):
         live = read(work / ("live-" + marker + ".json"))
-        verify_live(ticket, live["github"], live["publication"])
+        verify_live(ticket, live["github"], live["publication"], live.get("timing"))
     for name, value in ticket["github"].items():
         require(
             read(work / "input" / (name + ".json")) == value,
@@ -393,6 +410,20 @@ def offline(work, control):
         logs / "import",
     )
     bind_signed(work, root, ticket)
+    if "timing" in ticket:
+        import recovery
+
+        require(read(work / "input/timing.json") == ticket["timing"], "changed timing record")
+        recovery.unpack(root, ticket)
+        check = [
+            "/usr/bin/python3",
+            "-IB",
+            HERE / "review.py",
+            "--root",
+            root,
+            "--timing-control",
+            control,
+        ]
     run(check, source, logs / "inventory")
     pin = sha(root / "inventory.json")
     print("Inventory", pin, "requires separate review", flush=True)
@@ -506,7 +537,7 @@ def export(work):
         for path in sorted((root / folder).glob("*")):
             if path.is_file():
                 retain(path)
-    for _, rel in RELEASE.review.families(True):
+    for _, rel in (*RELEASE.review.families(True), ("supplement", "first/supplement")):
         base = root / rel
         retain(base / "checksums.txt")
         for path in (
@@ -526,6 +557,9 @@ def export(work):
             "installed-verification.json",
             "download.json",
             "download.stdout",
+            "download.stderr",
+            "download-start",
+            "download-end",
             "previous.json",
             "previous.stdout",
         ):

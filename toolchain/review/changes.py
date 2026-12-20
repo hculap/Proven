@@ -279,10 +279,11 @@ def unmodified_surroundings(app, gen, post, staged, rights):
         target = location["source"]["path"]
         if target in rights["writable"] and app[target] != post[target]:
             delta = post[target].count(b"\n") - app[target].count(b"\n")
-            edits[target] = (location["generated"]["endLine"], delta)
+            span = location["generated"]
+            edits[target] = (span["path"], span["endLine"], delta)
 
-    def adjust(point):
-        return point + sum(count for end, count in edits.values() if point >= end)
+    def adjust(path, point):
+        return point + sum(count for file, end, count in edits.values() if path == file and point >= end)
 
     def apply(value):
         if isinstance(value, list):
@@ -290,11 +291,11 @@ def unmodified_surroundings(app, gen, post, staged, rights):
         if not isinstance(value, dict):
             return value
         out = {k: apply(v) for k, v in value.items()}
-        if value.get("path") == MAIN:
+        if value.get("path") in {MAIN, "app/proofs/Lib.antt"}:
             for k in ("line", "endLine"):
-                out[k] = adjust(value[k])
+                out[k] = adjust(value["path"], value[k])
         elif value.get("path") in edits:
-            out["endLine"] += edits[value["path"]][1]
+            out["endLine"] += edits[value["path"]][2]
         if "sha256" in value and value["source"]["path"] in edits:
             out["sha256"] = digest(post[value["source"]["path"]])
         return out
@@ -332,7 +333,8 @@ def semantic(baseline, trusted, candidate):
     names = ("application", "generated", "controller")
     for section in names:
         require(
-            hashes(trusted[section]) == baseline[section], f"external {section} differs from pinned revision"
+            hashes(trusted[section]) == baseline[section],
+            f"external {section} differs from pinned revision",
         )
     project = baseline["project"]
     a, b, c = (trusted[n] for n in names)

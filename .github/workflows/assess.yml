@@ -1,0 +1,138 @@
+name: Independent sealed SDK assessment
+on:
+  push:
+    branches: [ci/proven-assess]
+    paths: ['policy/assessment-runs.json']
+permissions:
+  contents: read
+jobs:
+  registry:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-assess' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      primary: ${{ steps.select.outputs.primary }}
+      replay: ${{ steps.select.outputs.replay }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate the ticket and both independent reviews without execution
+        id: select
+        run: python3 -IBS toolchain/trials/assess/ticket.py registry >>"$GITHUB_OUTPUT"
+
+  primary:
+    name: primary (${{ matrix.trial }})
+    needs: registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        trial: ${{ fromJSON(needs.registry.outputs.primary) }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare the clean runner
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/study/evidence out/build/{home,evidence}
+          git ls-files -z | xargs -0 sha256sum >out/study/evidence/inputs.sha256
+          cd out/build
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+      - name: Authenticate release and evidence sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IBS toolchain/trials/assess/hosted.py fetch
+      - name: Build the locked external inspector offline
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/trials/assess/rust.sh" 2>&1 | tee evidence/build.log
+          sha256sum --strict -c evidence/adjudicate.sha256
+      - name: Run only sealed SDK calls and independent offline observations
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/trials/assess/hosted.py run
+          sha256sum --strict --quiet -c out/study/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Preserve results and partial observations
+        run: toolchain/trials/assess/archive.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: assessment-primary-${{ matrix.trial }}-${{ github.run_attempt }}
+          path: out/study/assessment.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+
+  replay:
+    name: replay (${{ matrix.trial }})
+    needs: [registry, primary]
+    if: always() && needs.registry.result == 'success' && needs.registry.outputs.replay != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        trial: ${{ fromJSON(needs.registry.outputs.replay) }}
+    permissions:
+      contents: read
+      actions: read
+    env:
+      TRIAL: ${{ matrix.trial }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare the clean runner
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          toolchain/swap.sh
+          mkdir -p out/study/evidence out/build/{home,evidence}
+          git ls-files -z | xargs -0 sha256sum >out/study/evidence/inputs.sha256
+          cd out/build
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+      - name: Authenticate release and evidence sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IBS toolchain/trials/assess/hosted.py fetch
+      - name: Build the locked external inspector offline
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/trials/assess/rust.sh" 2>&1 | tee evidence/build.log
+          sha256sum --strict -c evidence/adjudicate.sha256
+      - name: Run only sealed SDK calls and independent offline observations
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/trials/assess/hosted.py run
+          sha256sum --strict --quiet -c out/study/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - if: always()
+        name: Preserve results and partial observations
+        run: toolchain/trials/assess/archive.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: assessment-replay-${{ matrix.trial }}-${{ github.run_attempt }}
+          path: out/study/assessment.tar.zst
+          if-no-files-found: error
+          compression-level: 0

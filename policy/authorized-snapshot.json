@@ -1,9 +1,9 @@
 {
-  "baseline": "e51b9bad7c6cacba276429e62f3adff4c116e736",
+  "baseline": "b74b54673819aca898c15fd008427fe68ecacf2f",
   "changes": {},
-  "expectedTree": "9c498c5141893cb7523c8a0f4a28168828878dff",
-  "inspection": "Reviewed native inventory PR calibration. Controller, compiler pins, application, independent oracle and policy tests are authored and inspected within the baseline construction mandate. No application exception or semantic approval.",
+  "expectedTree": "585dab39bba0ec60165f7c48bb967c8d7bd52609",
+  "inspection": "Reviewed R4 construction, native inventory, locked bootstraps, authority, original protected oracles and controls. Independent comparison supplement e1bd108 retained de28 and verified preimages, no application-rule edits. Thread corroboration applies only to positively observed build trials. No application exception or semantic change.",
   "purpose": "initial",
-  "subject": "e51b9bad7c6cacba276429e62f3adff4c116e736",
+  "subject": "b74b54673819aca898c15fd008427fe68ecacf2f",
   "version": 1
 }

@@ -141,7 +141,7 @@ def prepare(args):
         canonical(result) == canonical(sdk),
         "different independently reviewed candidate",
     )
-    return {
+    ticket = {
         "format": FORMAT,
         "source": object_id(args.source),
         "sdk": sdk,
@@ -151,6 +151,17 @@ def prepare(args):
         "reviewSource": direct(args.trust / "review-source.txt").read_bytes().decode(),
         "phase": "inventory",
     }
+    if args.timing_control is not None or args.timing_run is not None:
+        import recovery
+
+        require(args.timing_control and args.timing_run, "require timing control and run together")
+        ticket["format"] = recovery.FORMAT
+        ticket["timing"] = {
+            "control": object_id(args.timing_control),
+            "github": recovery.live(args.timing_run),
+        }
+        recovery.authorize(ticket)
+    return ticket
 
 
 def checked_reviews(files, pin):
@@ -246,9 +257,13 @@ def spec(ticket):
         keys.update({"inspection", "reviews", "reviewSha256"})
         object_id(ticket["inspection"])
         checked_reviews(ticket["reviews"], ticket["reviewSha256"])
+    if "timing" in ticket:
+        import recovery
+
+        keys.add("timing")
     require(
         ticket.keys() == keys
-        and ticket["format"] == FORMAT
+        and ticket["format"] == (recovery.FORMAT if "timing" in ticket else FORMAT)
         and ticket["phase"] in ("inventory", "qualification"),
         "unsupported replay ticket",
     )
@@ -267,7 +282,10 @@ def spec(ticket):
         and ticket["published"]["id"] == sdk["release"]["publication"]["id"],
         "submission requires the reviewed plan, source and public record",
     )
-    return completed(ticket["github"], sdk)
+    receipts = completed(ticket["github"], sdk)
+    if "timing" in ticket:
+        receipts[recovery.KEY] = recovery.authorize(ticket)
+    return receipts
 
 
 def verified(control):
@@ -299,6 +317,15 @@ def verified(control):
 def submit(ticket, previous, out):
     direct(out.parent, True)
     source = object_id(ticket["source"])
+    extra = ()
+    if "timing" in ticket:
+        extra = (
+            "toolchain/release/review.py",
+            "toolchain/release/recovery.py",
+            "toolchain/release/collect.py",
+            "toolchain/release/supplement.py",
+            ".github/workflows/sdk-timing.yml",
+        )
     require(
         not out.exists()
         and not out.is_symlink()
@@ -310,6 +337,7 @@ def submit(ticket, previous, out):
                 SCRIPT,
                 "toolchain/release/hosted.py",
                 "toolchain/trials/release_import.py",
+                *extra,
             )
         ),
         "review and submit from the exact controller revision",
@@ -338,6 +366,8 @@ def main():
             child.add_argument("--sdk", required=True, type=Path)
             child.add_argument("--sdk-sha256", required=True, type=checksum)
             child.add_argument("--trust", required=True, type=Path)
+            child.add_argument("--timing-control")
+            child.add_argument("--timing-run", type=int)
         else:
             child.add_argument("--inspection", required=True, type=Path)
             child.add_argument("--inspection-sha256", required=True, type=checksum)

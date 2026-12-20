@@ -1,0 +1,33 @@
+name: Measure a signed SDK after a recorded transfer failure
+on:
+  push:
+    branches: [ci/proven-timing]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  timing:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/ci/proven-timing' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Authenticate the signed source and the unfinished public transfer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB toolchain/release/supplement.py fetch
+      - run: toolchain/swap.sh
+      - name: Download anonymously and measure the signed SDK on an empty worker
+        run: python3 -IB toolchain/release/supplement.py measure
+      - if: always()
+        run: toolchain/release/capture.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: timing-supplement-${{ github.run_attempt }}
+          path: out/rehearsal/timing.tar.zst
+          compression-level: 0
+          if-no-files-found: error

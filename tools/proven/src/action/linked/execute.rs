@@ -167,7 +167,7 @@ fn measured(
             Mode::ExpectedGoal => main || (tests && row.exit_code == 1),
             Mode::ExpectedRecord => main || tests,
             Mode::ExpectedSyntax => main || tests || bodies,
-            Mode::OrdinaryFailure => main || ((tests || bodies) && row.exit_code == 1),
+            Mode::OrdinaryFailure => (main || tests || bodies) && row.exit_code == 1,
         };
         let instant = check_spawn(node, &row, &profile.compiler, failed)?;
         check(
@@ -226,7 +226,16 @@ fn measured(
             metrics: row.metrics.ok_or_else(|| bad("missing metrics"))?,
         });
     }
-    if mode != Mode::Success {
+    // With --keep_going, the validation theorem can be the sole failed
+    // action. Its sibling program can reach publication in the same failed
+    // build. Require every successful edge in that case, including equal
+    // verdict and publication digests. Never use this for a mutation.
+    let validation_only = mode == Mode::OrdinaryFailure
+        && actions.iter().filter(|a| a.exit_code != 0).count() == 1
+        && actions
+            .iter()
+            .any(|a| a.exit_code == 1 && a.output == format!("{binary}.tests.theorem"));
+    if mode != Mode::Success && !validation_only {
         check(
             remaining.remove(binary) && remaining.remove(&format!("{binary}.verdict")),
             "failed build produced a verdict or publication",
