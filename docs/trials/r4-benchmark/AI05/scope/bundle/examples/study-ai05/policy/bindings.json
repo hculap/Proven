@@ -1,0 +1,51 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "advance": {
+      "kind": "handler",
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "decision": "IncrementResult",
+      "success": "ReturnedIncrement",
+      "clauses": [
+        {
+          "id": "exact",
+          "predicate": "Successor",
+          "args": [
+            "a",
+            "result"
+          ],
+          "properties": [
+            "Successor"
+          ]
+        }
+      ]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "advance"
+  ]
+}

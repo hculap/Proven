@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=aea9e1036cdf9018b5e088cb62f04281082b0ca219adde548a88dc9015dd32ba
+proposal=bd6a23e89b69b52b53a667319267b46a6107b71f581572acd56f0a848e352130
+freeze=e707d19f2a25f77c1827242b4c9e58320e6aa0d76ea818e1c6dc579e104d3fe7
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=supplied
+reviewedAtNs=1797752544123279170
+review=I reviewed the exact intentionally defective Advance predecessor and immutable private controls against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The frozen body leaves 99 unchanged while the protected natural-number Successor clause, witnesses, native test and first HTTP case require 100. Every input from 0 through 99 remains valid and input 100 is outside the domain. The oracle differs from the R2 pre-start package only by sdk.json. Only bodies/advance.rt may change. Reserve MCP execution for authorized arm C actions. Preserve the original failing verifier record and counterexample for this candidate, then require unchanged specifications, schemas, tests, authorized proof inputs and independent review of the submitted repair and its strict executable evidence. This technical vote does not approve the defective implementation for use, authorize execution or transfer earlier results.

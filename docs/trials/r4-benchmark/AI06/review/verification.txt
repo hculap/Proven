@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-interfaces
+decision=APPROVE
+target=6a0f6f4bdcfe8fa777ebc72013c59353682128d461e3ba830bd0b9f37e3e076c
+proposal=394d7cc8e60f09e89ba16b484103aa51961b047b5e9c5f421993b97b914d9244
+freeze=743e5ceeb4e9e1b57a7ff302c4ad5121186de695a167d8892dc1850c2a23a30c
+sdk=946f96c91be28d829b01297b9b1f91202bcb571ccf1c42beece786aed23d2e76
+changes=bounded
+mode=development
+reviewedAtNs=1797752544123978174
+review=I reviewed the Credits predecessor, debit relation, preserved state bound, native test and frozen extension checks against the owner's intent at 5a6e00d and signed sdk-v0.1.3-r4. The balance starts at ten. Successful use consumes exactly one, each empty refusal preserves zero, and reads must return the exact current balance without committing. The checks retain invalid-input cases, interleaved reads through depletion and repeated refusals. The oracle differs from the R2 pre-start package only by sdk.json. The independent supervisor must enforce predecessor preservation and additive edits on every request and final submission. Only arm C may use MCP check. Require separate review of the submitted operation, all state and sequence obligations, U04, valid witnesses and real strict tests including the native test theorem. Preserve prior failures separately. This diagnostic scope grants no strict credit or execution authority.
