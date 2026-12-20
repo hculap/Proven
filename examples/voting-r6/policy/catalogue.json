@@ -1,0 +1,44 @@
+{
+  "format": 2,
+  "wire": "general-v1",
+  "profile": "general-v1",
+  "crateName": "voting",
+  "contracts": {
+    "CreateOnce": "transition",
+    "Lookup": "read",
+    "ReadTotals": "read",
+    "Cast": "transition"
+  },
+  "properties": {
+    "create_poll": [
+      "CreateZeros",
+      "CreateOtherUnchanged",
+      "DuplicateUnchanged"
+    ],
+    "get_poll": [
+      "LookupPresence",
+      "LookupIdentity"
+    ],
+    "results": [
+      "ResultsPresence",
+      "ResultsExact"
+    ],
+    "vote": [
+      "VotePresence",
+      "SelectedCapacity",
+      "IncrementExactly",
+      "VoteFrame",
+      "VoteRefusalUnchanged"
+    ],
+    "openapi": []
+  },
+  "reserved": [
+    "main",
+    "initial",
+    "dispatch",
+    "validate",
+    "render",
+    "prepare",
+    "serve"
+  ]
+}
