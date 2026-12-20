@@ -381,11 +381,43 @@ pub(super) fn execute(
 ) -> io::Result<u8> {
     let started = Instant::now();
     let json = args.iter().any(|arg| arg == "--json");
-    let cli = match parse(args, env) {
+    let cli = match parse(args.iter().cloned(), env.clone()) {
         Ok(cli) => cli,
         Err(errors) => {
-            let reply = Reply::failure(errors);
-            reply.write(output, "usage", json, started.elapsed())?;
+            let parsed = Arguments::read(args);
+            let strict = parsed.operands.first().is_some_and(|s| s == "report")
+                && parsed.flags.contains_key("--strict")
+                && !parsed.flags.contains_key("--help");
+            let reply = if strict {
+                let app = parsed
+                    .flags
+                    .get("--app")
+                    .map_or_else(|| PathBuf::from("."), PathBuf::from);
+                let id = env
+                    .as_deref()
+                    .and_then(|v| v.to_str())
+                    .filter(|s| valid_id(s))
+                    .or_else(|| {
+                        parsed
+                            .flags
+                            .get("--run-id")
+                            .map(String::as_str)
+                            .filter(|s| valid_id(s))
+                    });
+                let mut rejection = engine.refused_report(&app, id, errors.clone());
+                if rejection.exit_code() == 0 {
+                    rejection = Reply::failure(errors);
+                }
+                rejection
+            } else {
+                Reply::failure(errors)
+            };
+            reply.write(
+                output,
+                if strict { "report" } else { "usage" },
+                json,
+                started.elapsed(),
+            )?;
             return Ok(reply.exit_code());
         }
     };

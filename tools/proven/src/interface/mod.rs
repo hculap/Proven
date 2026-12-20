@@ -239,6 +239,16 @@ pub trait Engine: Send {
         events: &mut dyn FnMut(&Reply) -> io::Result<()>,
     ) -> Reply;
 
+    /// Archive a strict-report refusal discovered before dispatch. The
+    /// optional run ID is an untrusted hint only. The operator authenticates
+    /// it independently or issues a fresh failure ID. No execution here.
+    fn refused_report(
+        &mut self,
+        app: &Path,
+        run_id: Option<&str>,
+        causes: Vec<Diagnostic>,
+    ) -> Reply;
+
     /// Read current authority for a single call. No project execution here.
     fn mcp_access(&mut self, app: &Path) -> Result<Access, Vec<Diagnostic>>;
 }

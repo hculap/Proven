@@ -338,6 +338,12 @@ impl Default for Recorder {
 }
 
 impl Engine for Recorder {
+    fn refused_report(&mut self, app: &Path, id: Option<&str>, causes: Vec<Diagnostic>) -> Reply {
+        let mut reply = Reply::failure(causes);
+        reply.run_id = id.map(str::to_owned);
+        reply.data.insert("app".into(), json!(app));
+        reply
+    }
     fn mcp_access(&mut self, _: &Path) -> Result<Access, Vec<Diagnostic>> {
         Ok(self.access.clone())
     }
@@ -669,4 +675,28 @@ fn public_contracts_match_discovery() {
         assert_eq!(schemas["inputs"][name], tool["inputSchema"]);
         assert_eq!(schemas["result"], tool["outputSchema"]);
     }
+}
+
+#[test]
+fn conflicting_strict_report_requests_failure_archival_only() {
+    let mut engine = Recorder::default();
+    let mut out = Vec::new();
+    let code = super::cli::execute(
+        &mut engine,
+        [
+            "report", "--strict", "--app", "project", "--run-id", "foreign", "--json",
+        ]
+        .map(OsString::from)
+        .into(),
+        Some("operator".into()),
+        &mut out,
+    )
+    .unwrap();
+    let reply: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(code, 3);
+    assert_eq!(reply["runId"], "operator");
+    assert_eq!(reply["command"], "report");
+    assert_eq!(reply["data"]["app"], "project");
+    assert_eq!(reply["diagnostics"][0]["code"], "RUN_CONFLICT");
+    assert!(engine.requests.is_empty());
 }

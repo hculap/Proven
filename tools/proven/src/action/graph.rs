@@ -221,7 +221,8 @@ fn expand(sets: Vec<DepSet>) -> io::Result<BTreeMap<Id, BTreeSet<Id>>> {
     Ok(result)
 }
 
-pub(super) fn exclusions() -> BTreeMap<&'static str, &'static [&'static str]> {
+/// Pinned upstream proof exclusions checked in configured action arguments.
+pub fn exclusions() -> BTreeMap<&'static str, &'static [&'static str]> {
     BTreeMap::from([
         (
             "core",

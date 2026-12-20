@@ -7,3 +7,4 @@ pub mod generation;
 pub mod integrity;
 pub mod interface;
 pub mod manifest;
+pub mod report;

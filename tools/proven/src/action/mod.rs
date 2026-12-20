@@ -30,7 +30,7 @@ pub use failure::{
     ExpectedDiagnostic, FailureAction, FailureClass, FailureExpectation, FailureLibrary,
     PlannedEdit, Rejection, audit_failure,
 };
-pub use graph::Action;
+pub use graph::{Action, exclusions};
 pub use linked::{
     LinkedPlan, LinkedProfile, LinkedProgram, LinkedTests, TestReceipt, audit_linked,
     audit_linked_failure, audit_linked_tests,

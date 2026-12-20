@@ -1,0 +1,2570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:proven:report:v1",
+  "title": "Proven guarantee report v1",
+  "description": "Both views derive from this record. The trusted controller separately authenticates inputs, links, actions, identities, freshness and the acceptance decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run",
+    "inputs",
+    "build",
+    "operations",
+    "properties",
+    "checks",
+    "diagnostics"
+  ],
+  "properties": {
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs"
+    },
+    "build": {
+      "$ref": "#/$defs/build"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/property"
+      }
+    },
+    "checks": {
+      "$ref": "#/$defs/checks"
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "PASS",
+                  "PARTIAL",
+                  "FULL"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "exit": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "#/$defs/acceptedReport"
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "REJECTED",
+                  "FAIL"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "diagnostics": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "exit": {
+                  "enum": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "WORKING",
+                  "PASS"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "original": {
+                "const": "NOT_RUN"
+              },
+              "expanded": {
+                "const": "NOT_RUN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PARTIAL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "original": {
+                "const": "PARTIAL"
+              },
+              "bridge": {
+                "$ref": "#/$defs/bridge"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "FULL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "original": {
+                "const": "FULL"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "original": {
+                "const": "FULL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "enum": [
+                  "NATIVE_RELEASE",
+                  "PUBLIC_RELEASE"
+                ]
+              },
+              "transport": {
+                "const": "native"
+              },
+              "timings": {
+                "type": "object",
+                "properties": {
+                  "bootstrapMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18446744073709551615
+                  },
+                  "recheckMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 18446744073709551615
+                  }
+                }
+              },
+              "linkedRuns": {
+                "minItems": 2
+              }
+            }
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "gates": {
+                "type": "object",
+                "properties": {
+                  "G1": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "G2": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "G3": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "G4": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "G5": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "G6": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "#/$defs/acceptedReport"
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "expanded": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "PUBLIC_RELEASE"
+              },
+              "status": {
+                "const": "FULL"
+              }
+            }
+          },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "gates": {
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "PASS"
+                    }
+                  }
+                }
+              },
+              "additions": {
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "PASS"
+                    }
+                  }
+                }
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "PASS"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "PUBLIC_RELEASE"
+              },
+              "status": {
+                "const": "FULL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "expanded": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "relative": {
+      "type": "string",
+      "pattern": "^(?!\\.{1,2}(?:/|$))(?!.*\\/\\.{1,2}(?:/|$))(?!.*//)(?!.*\\/$)[^\\u0000-\\u001f\\u007f-\\u009f\\\\:#?%]+$"
+    },
+    "identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relative"
+      }
+    },
+    "strings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "roster": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/sha256"
+      },
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/sha256"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/relative"
+      }
+    },
+    "testStatus": {
+      "enum": [
+        "NOT_RUN",
+        "PASS",
+        "FAIL",
+        "ERROR"
+      ]
+    },
+    "proofStatus": {
+      "enum": [
+        "UNVERIFIED",
+        "PROVED",
+        "ASSUMED",
+        "OPEN",
+        "ERROR"
+      ]
+    },
+    "gateStatus": {
+      "enum": [
+        "PENDING",
+        "PASS",
+        "FAIL",
+        "BLOCKED"
+      ]
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rattle",
+        "antt",
+        "bazel",
+        "generator",
+        "image",
+        "versions",
+        "digests"
+      ],
+      "properties": {
+        "rattle": {
+          "type": "string"
+        },
+        "antt": {
+          "type": "string"
+        },
+        "bazel": {
+          "type": "string"
+        },
+        "generator": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "digests": {
+          "$ref": "#/$defs/hashes"
+        }
+      }
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bootstrapMs",
+        "fullProofMs",
+        "recheckMs",
+        "elapsedMs",
+        "peakKib",
+        "queueMs"
+      ],
+      "properties": {
+        "bootstrapMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fullProofMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recheckMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsedMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peakKib": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "queueMs": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "linkedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "runId",
+        "reportSha256",
+        "evidence"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "EXTENSION",
+            "REPRODUCTION",
+            "PARENT",
+            "TRIAL",
+            "DISTRIBUTION",
+            "BENCHMARK"
+          ]
+        },
+        "runId": {
+          "$ref": "#/$defs/identity"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "evidence": {
+          "$ref": "#/$defs/relative"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "runId",
+        "commit",
+        "profile",
+        "scope",
+        "transport",
+        "target",
+        "toolchain",
+        "timings",
+        "status",
+        "reason",
+        "invocationId",
+        "linkedRuns"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "runId": {
+          "$ref": "#/$defs/identity"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scope": {
+          "enum": [
+            "WORKING",
+            "STANDALONE",
+            "PR",
+            "NATIVE_RELEASE",
+            "PUBLIC_RELEASE"
+          ]
+        },
+        "transport": {
+          "enum": [
+            "native",
+            "bridge"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "toolchain": {
+          "$ref": "#/$defs/toolchain"
+        },
+        "timings": {
+          "$ref": "#/$defs/timings"
+        },
+        "status": {
+          "enum": [
+            "WORKING",
+            "REJECTED",
+            "PASS",
+            "FULL",
+            "PARTIAL",
+            "FAIL"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "invocationId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "linkedRuns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkedRun"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "WORKING"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "WORKING",
+                  "REJECTED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "enum": [
+                  "STANDALONE",
+                  "PR"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "PASS",
+                  "REJECTED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "NATIVE_RELEASE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "FULL",
+                  "PARTIAL",
+                  "FAIL",
+                  "REJECTED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "const": "PUBLIC_RELEASE"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "FULL",
+                  "FAIL",
+                  "REJECTED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PARTIAL"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "transport": {
+                "const": "bridge"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FULL"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "transport": {
+                "const": "native"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "sha256",
+        "after",
+        "afterSha256"
+      ],
+      "properties": {
+        "files": {
+          "$ref": "#/$defs/files"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after": {
+          "$ref": "#/$defs/files"
+        },
+        "afterSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "mnemonic",
+        "inputsSha256",
+        "outputs",
+        "exit",
+        "logRef"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "mnemonic": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "inputsSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "outputs": {
+          "$ref": "#/$defs/hashes"
+        },
+        "exit": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "logRef": {
+          "$ref": "#/$defs/relative"
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actions",
+        "labels",
+        "axioms",
+        "exclusions",
+        "exit",
+        "verdictSha256",
+        "publishedSha256",
+        "executedSha256",
+        "typeStatus",
+        "safetyStatus",
+        "reason",
+        "evidence"
+      ],
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "labels": {
+          "$ref": "#/$defs/strings"
+        },
+        "axioms": {
+          "$ref": "#/$defs/strings"
+        },
+        "exclusions": {
+          "$ref": "#/$defs/strings"
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdictSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishedSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executedSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "typeStatus": {
+          "$ref": "#/$defs/proofStatus"
+        },
+        "safetyStatus": {
+          "$ref": "#/$defs/proofStatus"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "method",
+        "template",
+        "symbol",
+        "callSites",
+        "access",
+        "modelRef",
+        "properties",
+        "assumptions",
+        "tests"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST"
+          ]
+        },
+        "template": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "callSites": {
+          "$ref": "#/$defs/strings"
+        },
+        "access": {
+          "enum": [
+            "none",
+            "read",
+            "transition"
+          ]
+        },
+        "modelRef": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "properties": {
+          "$ref": "#/$defs/strings"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/strings"
+        },
+        "tests": {
+          "$ref": "#/$defs/strings"
+        }
+      }
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "propertyId",
+        "symbol",
+        "clause",
+        "scope",
+        "required",
+        "proofStatus",
+        "testStatus",
+        "assumptions",
+        "evidence",
+        "reason",
+        "formulaSource",
+        "clauseSha256",
+        "dependencies",
+        "actionId",
+        "proofFile",
+        "automatic",
+        "dialect",
+        "operatorSemantics",
+        "checkedBody"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "propertyId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "clause": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "proofStatus": {
+          "$ref": "#/$defs/proofStatus"
+        },
+        "testStatus": {
+          "$ref": "#/$defs/testStatus"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/strings"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "formulaSource": {
+          "type": "string"
+        },
+        "clauseSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dependencies": {
+          "$ref": "#/$defs/hashes"
+        },
+        "actionId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proofFile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relative"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "automatic": {
+          "type": "boolean"
+        },
+        "dialect": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operatorSemantics": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checkedBody": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "proofStatus": {
+                "const": "PROVED"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "clause": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "assumptions": {
+                "type": "array",
+                "minItems": 1
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              },
+              "formulaSource": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "clauseSha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "dependencies": {
+                "type": "object",
+                "minProperties": 1
+              },
+              "actionId": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "automatic": {
+                    "const": true
+                  },
+                  "proofFile": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "automatic": {
+                    "const": false
+                  },
+                  "proofFile": {
+                    "$ref": "#/$defs/relative"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "automatic": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "proofFile": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "proofStatus": {
+                "const": "ASSUMED"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "assumptions": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "status",
+        "executedSha256",
+        "probeSha256",
+        "evidence",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "$ref": "#/$defs/testStatus"
+        },
+        "executedSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "probeSha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "mutation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "goal",
+        "propertyId",
+        "diff",
+        "witness",
+        "evidence",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "SEMANTIC",
+            "BINDING",
+            "GUARD",
+            "SYNTAX",
+            "INFRASTRUCTURE",
+            "UNCHANGED"
+          ]
+        },
+        "status": {
+          "enum": [
+            "NOT_RUN",
+            "KILLED",
+            "SURVIVED",
+            "INVALID",
+            "ERROR",
+            "PASSED",
+            "REJECTED"
+          ]
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "propertyId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relative"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "witness": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "owner",
+        "revision",
+        "scope",
+        "control",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "owner": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "control": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reason",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/gateStatus"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence",
+        "gap"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "SI01",
+            "SI02",
+            "SI03",
+            "SI04",
+            "SI05"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "HUMAN_REVIEW",
+            "FORMAL_PROOF",
+            "EXECUTION_TEST",
+            "TIMING",
+            "DISTRIBUTION"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/gateStatus"
+        },
+        "reviewer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "command": {
+          "$ref": "#/$defs/strings"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "gap": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "command": {
+                "type": "array",
+                "minItems": 1
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "runId": {
+                "$ref": "#/$defs/identity"
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              },
+              "gap": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "gap": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9"
+      ],
+      "properties": {
+        "G1": {
+          "$ref": "#/$defs/gate"
+        },
+        "G2": {
+          "$ref": "#/$defs/gate"
+        },
+        "G3": {
+          "$ref": "#/$defs/gate"
+        },
+        "G4": {
+          "$ref": "#/$defs/gate"
+        },
+        "G5": {
+          "$ref": "#/$defs/gate"
+        },
+        "G6": {
+          "$ref": "#/$defs/gate"
+        },
+        "G7": {
+          "$ref": "#/$defs/gate"
+        },
+        "G8": {
+          "$ref": "#/$defs/gate"
+        },
+        "G9": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    },
+    "additions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "SDK01",
+        "SDK02",
+        "SDK03",
+        "SDK04",
+        "SDK05",
+        "SDK06",
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "AG01",
+        "AG02",
+        "AG03",
+        "AG04",
+        "AG05",
+        "AG06",
+        "AIV01",
+        "AIV02",
+        "AIV03",
+        "AIV04",
+        "AIV05",
+        "AIV06",
+        "AI01",
+        "AI02",
+        "AI03",
+        "AI04",
+        "AI05",
+        "AI06",
+        "AI07",
+        "AI08",
+        "AI09",
+        "AI10",
+        "SI01",
+        "SI02",
+        "SI03",
+        "SI04",
+        "SI05"
+      ],
+      "properties": {
+        "SDK01": {
+          "$ref": "#/$defs/gate"
+        },
+        "SDK02": {
+          "$ref": "#/$defs/gate"
+        },
+        "SDK03": {
+          "$ref": "#/$defs/gate"
+        },
+        "SDK04": {
+          "$ref": "#/$defs/gate"
+        },
+        "SDK05": {
+          "$ref": "#/$defs/gate"
+        },
+        "SDK06": {
+          "$ref": "#/$defs/gate"
+        },
+        "U01": {
+          "$ref": "#/$defs/gate"
+        },
+        "U02": {
+          "$ref": "#/$defs/gate"
+        },
+        "U03": {
+          "$ref": "#/$defs/gate"
+        },
+        "U04": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG01": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG02": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG03": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG04": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG05": {
+          "$ref": "#/$defs/gate"
+        },
+        "AG06": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV01": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV02": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV03": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV04": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV05": {
+          "$ref": "#/$defs/gate"
+        },
+        "AIV06": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI01": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI02": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI03": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI04": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI05": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI06": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI07": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI08": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI09": {
+          "$ref": "#/$defs/gate"
+        },
+        "AI10": {
+          "$ref": "#/$defs/gate"
+        },
+        "SI01": {
+          "$ref": "#/$defs/gate"
+        },
+        "SI02": {
+          "$ref": "#/$defs/gate"
+        },
+        "SI03": {
+          "$ref": "#/$defs/gate"
+        },
+        "SI04": {
+          "$ref": "#/$defs/gate"
+        },
+        "SI05": {
+          "$ref": "#/$defs/gate"
+        }
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nativeFailure",
+        "cleanRepeatFailure",
+        "reason"
+      ],
+      "properties": {
+        "nativeFailure": {
+          "$ref": "#/$defs/relative"
+        },
+        "cleanRepeatFailure": {
+          "$ref": "#/$defs/relative"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tests",
+        "mutations",
+        "required",
+        "requiredTests",
+        "requiredMutations",
+        "present",
+        "missing",
+        "unexpected",
+        "assumptions",
+        "limitations",
+        "gates",
+        "additions",
+        "reviews",
+        "checkerReceipt",
+        "bridge",
+        "original",
+        "expanded",
+        "inlineLog"
+      ],
+      "properties": {
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        },
+        "mutations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mutation"
+          }
+        },
+        "required": {
+          "$ref": "#/$defs/roster"
+        },
+        "requiredTests": {
+          "$ref": "#/$defs/roster"
+        },
+        "requiredMutations": {
+          "$ref": "#/$defs/roster"
+        },
+        "present": {
+          "$ref": "#/$defs/roster"
+        },
+        "missing": {
+          "$ref": "#/$defs/roster"
+        },
+        "unexpected": {
+          "$ref": "#/$defs/roster"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "gates": {
+          "$ref": "#/$defs/gates"
+        },
+        "additions": {
+          "$ref": "#/$defs/additions"
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review"
+          },
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "checkerReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relative"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bridge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bridge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "original": {
+          "enum": [
+            "NOT_RUN",
+            "FULL",
+            "PARTIAL",
+            "FAIL"
+          ]
+        },
+        "expanded": {
+          "$ref": "#/$defs/testStatus"
+        },
+        "inlineLog": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "line",
+        "column",
+        "endLine",
+        "endColumn"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "code",
+        "severity",
+        "operationId",
+        "propertyId",
+        "goal",
+        "sourceSpan",
+        "generatedSpan",
+        "facts",
+        "message",
+        "logRef",
+        "suggestedAction",
+        "expectedClause",
+        "permittedEdits",
+        "protectedDependencies",
+        "exit"
+      ],
+      "properties": {
+        "phase": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "note",
+            "info"
+          ]
+        },
+        "operationId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "propertyId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceSpan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/span"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "generatedSpan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/span"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "facts": {
+          "$ref": "#/$defs/strings"
+        },
+        "message": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "logRef": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relative"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "suggestedAction": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "expectedClause": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "permittedEdits": {
+          "$ref": "#/$defs/strings"
+        },
+        "protectedDependencies": {
+          "$ref": "#/$defs/strings"
+        },
+        "exit": {
+          "enum": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "severity": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "exit": {
+                "enum": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "acceptedProperty": {
+      "type": "object",
+      "properties": {
+        "testStatus": {
+          "enum": [
+            "NOT_RUN",
+            "PASS"
+          ]
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "proofStatus": {
+            "const": "PROVED"
+          },
+          "testStatus": {
+            "const": "PASS"
+          }
+        }
+      }
+    },
+    "acceptedMutation": {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "type": "array",
+          "minItems": 1
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "SEMANTIC",
+                "GUARD"
+              ]
+            },
+            "status": {
+              "const": "KILLED"
+            },
+            "goal": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "propertyId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "witness": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "diff": {
+              "$ref": "#/$defs/relative"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "BINDING",
+                "GUARD"
+              ]
+            },
+            "status": {
+              "const": "REJECTED"
+            },
+            "diff": {
+              "$ref": "#/$defs/relative"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "SYNTAX"
+            },
+            "status": {
+              "const": "INVALID"
+            },
+            "diff": {
+              "$ref": "#/$defs/relative"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "INFRASTRUCTURE"
+            },
+            "status": {
+              "const": "ERROR"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "UNCHANGED"
+            },
+            "status": {
+              "const": "PASSED"
+            },
+            "diff": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "acceptedBuild": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "exit": {
+                "const": 0
+              },
+              "outputs": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          }
+        },
+        "labels": {
+          "type": "array",
+          "minItems": 1
+        },
+        "axioms": {
+          "maxItems": 0
+        },
+        "exit": {
+          "const": 0
+        },
+        "verdictSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "publishedSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "executedSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "typeStatus": {
+          "const": "PROVED"
+        },
+        "safetyStatus": {
+          "const": "PROVED"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    },
+    "acceptedChecks": {
+      "type": "object",
+      "properties": {
+        "required": {
+          "type": "array",
+          "minItems": 1
+        },
+        "requiredTests": {
+          "type": "array",
+          "minItems": 1
+        },
+        "requiredMutations": {
+          "type": "array",
+          "minItems": 1
+        },
+        "present": {
+          "type": "array",
+          "minItems": 1
+        },
+        "missing": {
+          "maxItems": 0
+        },
+        "unexpected": {
+          "maxItems": 0
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "PASS"
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          },
+          "contains": {
+            "type": "object",
+            "properties": {
+              "executedSha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        },
+        "mutations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/acceptedMutation"
+          }
+        },
+        "assumptions": {
+          "minItems": 6
+        },
+        "checkerReceipt": {
+          "$ref": "#/$defs/relative"
+        }
+      }
+    },
+    "acceptedReport": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": "object",
+          "properties": {
+            "invocationId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "commit": {
+              "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$"
+            },
+            "toolchain": {
+              "type": "object",
+              "properties": {
+                "digests": {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              }
+            },
+            "timings": {
+              "type": "object",
+              "properties": {
+                "fullProofMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18446744073709551615
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 18446744073709551615
+                },
+                "peakKib": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "type": "object",
+              "minProperties": 1
+            },
+            "after": {
+              "type": "object",
+              "minProperties": 1
+            }
+          }
+        },
+        "build": {
+          "$ref": "#/$defs/acceptedBuild"
+        },
+        "checks": {
+          "$ref": "#/$defs/acceptedChecks"
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1
+        },
+        "properties": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/acceptedProperty"
+          }
+        }
+      }
+    }
+  }
+}

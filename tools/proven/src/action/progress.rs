@@ -71,6 +71,21 @@ impl Stream {
     }
 }
 
+/// Test-only reorder of two existing nonempty progress nodes. Content and
+/// successor IDs remain unchanged, and the original file is never edited.
+#[cfg(test)]
+pub(super) fn exchanged(input: &str) -> String {
+    let mut lines: Vec<_> = input.lines().collect();
+    let mut ids = lines.iter().enumerate().filter_map(|(i, line)| {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        v["id"]["progress"]["opaqueCount"].as_u64().map(|n| (i, n))
+    });
+    let (a, _) = ids.find(|(_, n)| *n == 2).unwrap();
+    let (b, _) = ids.find(|(_, n)| *n == 3).unwrap();
+    lines.swap(a, b);
+    lines.join("\n") + "\n"
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,19 +136,4 @@ mod tests {
                 .is_err()
         );
     }
-}
-
-/// Test-only reorder of two existing nonempty progress nodes. Content and
-/// successor IDs remain unchanged, and the original file is never edited.
-#[cfg(test)]
-pub(super) fn exchanged(input: &str) -> String {
-    let mut lines: Vec<_> = input.lines().collect();
-    let mut ids = lines.iter().enumerate().filter_map(|(i, line)| {
-        let v: serde_json::Value = serde_json::from_str(line).unwrap();
-        v["id"]["progress"]["opaqueCount"].as_u64().map(|n| (i, n))
-    });
-    let (a, _) = ids.find(|(_, n)| *n == 2).unwrap();
-    let (b, _) = ids.find(|(_, n)| *n == 3).unwrap();
-    lines.swap(a, b);
-    lines.join("\n") + "\n"
 }
