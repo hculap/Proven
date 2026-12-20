@@ -40,7 +40,8 @@ def tracked(commit):
 
 def capture(run, commit, dest, workflow):
     meta = artifacts.run_info(run, commit, workflow)
-    require(meta["branch"] == "feat/proven-native", "unexpected operator branch")
+    branch = "ci/proven-acceptance" if workflow == "qualification" else "feat/proven-native"
+    require(meta["branch"] == branch, "unexpected operator branch")
     data = artifacts.lookup(run, workflow + "-" + str(meta["attempt"]))
     require(not dest.exists(), "use a new empty destination")
     artifacts.download(data, dest / "original")
@@ -50,15 +51,29 @@ def capture(run, commit, dest, workflow):
     evidence = dest / "review/evidence"
     run_id = "gh-{}-{}".format(run, meta["attempt"])
     require((evidence / "run-id").read_text() == run_id + "\n", "different run")
+    subject = commit
+    if workflow == "qualification":
+        from toolchain.ci.admission import verify
+
+        statement = (evidence / "admission/ticket.json").read_bytes()
+        grant = verify(commit, statement)
+        decision = library.read(evidence / "admission/decision.json")
+        require(decision == {
+            **grant, "status": "ADMITTED", "phase": "policy", "exit": 0, "candidateExecuted": False
+        }, "admission mismatch")
+        subject = grant["subject"]
+        meta["subject"] = subject
+        meta["baseline"] = grant["baseline"]
+        meta["admissionSha256"] = sha(evidence / "admission/decision.json")
     require(
         (evidence / "runner.txt").read_text().splitlines()[:3]
-        == [commit, str(run), str(meta["attempt"])],
+        == [subject, str(run), str(meta["attempt"])],
         "stale worker",
     )
     require(
         (evidence / "controller-status.log").read_bytes() == b"", "operator changed"
     )
-    inputs = tracked(commit)
+    inputs = tracked(subject)
     require(
         (evidence / "proven.sha256").read_text().splitlines()
         == [d + "  " + p for p, d in inputs.items()],
