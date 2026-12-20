@@ -1,0 +1,19 @@
+format = 2
+title = "Credits"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+state = "Credits"
+
+[scalar]
+Units = { base = "u32", min = 0, max = 10 }
+
+[model]
+Balance = { remaining = "Units" }
+
+[route.spend]
+post = "/use"
+ok = "Balance"
+errors = { empty = 409 }
+access = "transition"
+contract = "DebitOne"

@@ -172,6 +172,8 @@ def client_metadata(config, binary, link, pack):
         and re.fullmatch(r"gpt-[a-z0-9.\-]+", harness["model"])
         and harness["reasoning"] in ("low", "medium", "high", "xhigh")
         and harness["binary"] == isolation.sha(binary)
+        and harness["host"]
+        == isolation.sha(isolation.direct(binary.with_name("codex-code-mode-host")))
         and harness["link"] == isolation.sha(link)
         and harness["pack"] == identity(pack)
         and harness["permissions"]
@@ -229,7 +231,8 @@ def stage(scratch, config, binary, link, materials):
     )
     observation = session.probe()
     require(
-        observation["profileSha256"] == harness["permissions"],
+        observation["profileSha256"] == harness["permissions"]
+        and observation["hostSha256"] == harness["host"],
         "different isolation policy",
     )
     return session

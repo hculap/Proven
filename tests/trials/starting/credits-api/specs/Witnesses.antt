@@ -1,0 +1,13 @@
+abbrev pub no_fields : Args_spend
+no_fields = record {}
+
+abbrev pub Coverage : Type 0
+Coverage =
+  ValidState Seed × ValidArgs_spend no_fields
+  × ValidState (credits_at 1) × ValidState (credits_at 0)
+  × Rule_spend Seed no_fields (record { decision = Spent record { remaining = 9 }; next = credits_at 9 })
+  × Rule_spend (credits_at 1) no_fields (record { decision = Spent record { remaining = 0 }; next = credits_at 0 })
+  × Rule_spend (credits_at 0) no_fields (record { decision = Empty; next = credits_at 0 })
+
+pub witnesses : Coverage
+witnesses = grind_qf

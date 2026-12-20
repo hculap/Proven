@@ -1,0 +1,19 @@
+#[test]
+fn response() {
+    let a = dispatch(initial(), Command::Call_spend(Args_spend {}));
+    assert!(a.commit && a.after.units == 9);
+    match a.effect {
+        Effect::Ran_spend(_, UseResult { decision: Debit::Spent(v), .. }) => {
+            assert!(v.remaining == 9);
+        }
+        _ => assert!(false),
+    }
+    let b = dispatch(Credits { units: 1 }, Command::Call_spend(Args_spend {}));
+    assert!(b.commit && b.after.units == 0);
+    let c = dispatch(b.after, Command::Call_spend(Args_spend {}));
+    assert!(!c.commit && c.after.units == 0);
+    match c.effect {
+        Effect::Ran_spend(_, UseResult { decision: Debit::Empty, .. }) => (),
+        _ => assert!(false),
+    }
+}

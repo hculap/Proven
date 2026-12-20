@@ -1,0 +1,5 @@
+{
+  "//app:readiness_test": [
+    "readiness::witnesses::response"
+  ]
+}

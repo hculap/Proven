@@ -1,0 +1,10 @@
+{
+    if s.units == 0 {
+        return UseResult { decision: Debit::Empty, next: s };
+    }
+    let left = s.units - 1;
+    UseResult {
+        decision: Debit::Spent(Balance { remaining: left }),
+        next: Credits { units: left },
+    }
+}
