@@ -7,11 +7,13 @@
     "size_in_bytes": 6331455
   },
   "attempt": 1,
+  "bindingSha256": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
   "branch": "feat/proven-native",
   "checksumsSha256": "88c3cd0b81113da82338e3807ac45ff64454e7a9951e8d5d4c180dca6de37ad7",
   "commit": "20fba450a6ca98df2703015e5ff583c78a00befc",
   "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
   "inputsSha256": "ec5197bd8d86f6094551b89ac25d178662a0172fa175e487244be9c724fb2871",
+  "programSha256": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
   "repository": "hculap/Proven",
   "reuse": {
     "executed": 0,
@@ -19,6 +21,5 @@
   },
   "run": 50557174663,
   "runId": "gh-50557174663-1",
-  "workflow": ".github/workflows/acceptance.yml",
-  "programSha256": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d"
+  "workflow": ".github/workflows/acceptance.yml"
 }
