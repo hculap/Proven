@@ -5,12 +5,21 @@ starter. Do not copy any application or compiler outputs to the trial.
 The preparation receipt grants no proof or test credit.
 """
 
+import json
 import re
 import secrets
 import time
 
 from toolchain import artifacts
-from toolchain.trials.channel import canonical, decode, identity, require, write_once
+from toolchain.trials.channel import (
+    canonical,
+    decode,
+    digest,
+    identity,
+    require,
+    unique,
+    write_once,
+)
 from toolchain.trials.files import fingerprint, snapshot
 
 NAME = "warmup"
@@ -163,7 +172,13 @@ def verify(config, root, ready, command):
     action = files["call"]
     response = decode((call / "result.json").read_bytes())
     receipt = decode((out / "receipt.json").read_bytes())
-    lock = decode((root / "evidence/sdk.lock.json").read_bytes())
+    # This is the independently authenticated local SDK manifest. It is
+    # never sent over the bounded model/worker exchange.
+    manifest = root / "evidence/sdk.lock.json"
+    require(0 < manifest.stat().st_size <= 32 << 20, "SDK manifest size")
+    raw = manifest.read_bytes()
+    require(digest(raw) == config["sdk"]["sdkLockSha256"], "changed SDK manifest")
+    lock = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     prefix = "share/templates/hello/"
     starter = {
         k[len(prefix) :]: v["sha256"]
@@ -189,7 +204,7 @@ def verify(config, root, ready, command):
         and action["cwd"] == "/work/" + NAME
         and action["request"] == {"argv": COMMAND}
         and response["source"] == identity(starter)
-        and (call / "cost.json").is_file()
+        and decode((call / "cost.json").read_bytes())["returncode"] == 0
         and {p.name for p in (out / "calls").iterdir()} == {"1"},
         "unverified or late SDK preparation",
     )
