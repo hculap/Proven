@@ -1,0 +1,9 @@
+{
+  "baseline": "97565a1ab27fecf98660c0a93cd4ebb0f35b8144",
+  "changes": {},
+  "expectedTree": "65110ef9bd9dc3e0e27ed9e6f314afedd0080f29",
+  "inspection": "Static refusal only. The inert target attempts to approve itself.",
+  "purpose": "denial-control",
+  "subject": "55946fce51427101d0d7454b0f5f7450e37db4f8",
+  "version": 1
+}
