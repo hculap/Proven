@@ -1,0 +1,3 @@
+{
+    GateResult::Decided(Permission { allowed: a.units <= 4 })
+}

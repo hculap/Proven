@@ -1,0 +1,17 @@
+format = 2
+title = "Admission limit"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+
+[scalar]
+Units = { base = "u32", min = 1, max = 100 }
+
+[model]
+Permission = { allowed = "bool" }
+
+[route.admit]
+get = "/admit/{units}"
+path = { units = "Units" }
+ok = "Permission"
+access = "none"

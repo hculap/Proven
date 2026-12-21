@@ -1,0 +1,14 @@
+abbrev pub model_admit : Args_admit → GateResult
+model_admit x = Decided record { allowed = leb x.units Threshold }
+
+pub model_rule_admit : (x : Args_admit)
+    → ValidArgs_admit x → Rule_admit x (model_admit x)
+model_rule_admit x valid = refl
+
+pub model_unique_admit : (x : Args_admit) (o : GateResult)
+    → ValidArgs_admit x → Rule_admit x o → o ≡ model_admit x
+model_unique_admit x o valid rule = rule
+
+pub model_reply_admit : (x : Args_admit) (o : GateResult)
+    → ValidArgs_admit x → Rule_admit x o → Reply_admit o
+model_reply_admit x (Decided v) valid rule = (tt, tt)

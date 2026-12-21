@@ -1,0 +1,21 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "admit": {
+      "kind": "handler",
+      "decision": "GateResult",
+      "success": "Decided",
+      "clauses": [
+        {"id":"limit", "predicate":"Within", "args":["a","result"], "properties":["WithinLimit"]}
+      ],
+      "tests": ["response", "iteration"],
+      "assumptions": ["A01","A02","A03","A04","A05","A06"]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": ["iteration"],
+      "assumptions": ["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder": ["admit"]
+}

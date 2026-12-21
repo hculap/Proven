@@ -1,0 +1,38 @@
+#[test]
+fn response() {
+    match dispatch(initial(), Command::Call_admit(Args_admit { units: 1 })).effect {
+        Effect::Ran_admit(seen, GateResult::Decided(answer)) => {
+            assert!(seen.units == 1);
+            assert!(answer.allowed);
+        }
+        _ => assert!(false),
+    }
+    match dispatch(initial(), Command::Call_admit(Args_admit { units: 7 })).effect {
+        Effect::Ran_admit(seen, GateResult::Decided(answer)) => {
+            assert!(seen.units == 7);
+            assert!(answer.allowed);
+        }
+        _ => assert!(false),
+    }
+    match dispatch(initial(), Command::Call_admit(Args_admit { units: 8 })).effect {
+        Effect::Ran_admit(seen, GateResult::Decided(answer)) => {
+            assert!(seen.units == 8);
+            assert!(answer.allowed);
+        }
+        _ => assert!(false),
+    }
+    match dispatch(initial(), Command::Call_admit(Args_admit { units: 9 })).effect {
+        Effect::Ran_admit(seen, GateResult::Decided(answer)) => {
+            assert!(seen.units == 9);
+            assert!(!answer.allowed);
+        }
+        _ => assert!(false),
+    }
+    match dispatch(initial(), Command::Call_admit(Args_admit { units: 100 })).effect {
+        Effect::Ran_admit(seen, GateResult::Decided(answer)) => {
+            assert!(seen.units == 100);
+            assert!(!answer.allowed);
+        }
+        _ => assert!(false),
+    }
+}

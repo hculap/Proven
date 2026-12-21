@@ -1,0 +1,18 @@
+abbrev pub sample : ℕ → Args_admit
+sample n = record { units = n }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × ValidArgs_admit (sample 1) × Rule_admit (sample 1) (Decided record { allowed = true })
+    × ValidArgs_admit (sample 5) × Rule_admit (sample 5) (Decided record { allowed = true })
+    × ValidArgs_admit (sample 6) × Rule_admit (sample 6) (Decided record { allowed = true })
+    × ValidArgs_admit (sample 7) × Rule_admit (sample 7) (Decided record { allowed = false })
+    × ValidArgs_admit (sample 100) × Rule_admit (sample 100) (Decided record { allowed = false })
+
+pub witnesses : Coverage
+witnesses = (refl,
+    (G.request-exact g7-app D.key_admit (g7-pack-admit (sample 1))).0 refl, refl,
+    (G.request-exact g7-app D.key_admit (g7-pack-admit (sample 5))).0 refl, refl,
+    (G.request-exact g7-app D.key_admit (g7-pack-admit (sample 6))).0 refl, refl,
+    (G.request-exact g7-app D.key_admit (g7-pack-admit (sample 7))).0 refl, refl,
+    (G.request-exact g7-app D.key_admit (g7-pack-admit (sample 100))).0 refl, refl)

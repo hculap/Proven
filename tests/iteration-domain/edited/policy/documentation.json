@@ -1,0 +1,4 @@
+{
+  "examples": {"Permission": {"allowed": true}},
+  "parameters": {"admit": {"units": 1}}
+}

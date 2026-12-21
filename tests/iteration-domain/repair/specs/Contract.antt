@@ -1,0 +1,11 @@
+abbrev pub Seed : EmptyState
+Seed = record {}
+
+abbrev pub ValidState : EmptyState → Type 0
+ValidState state = state ≡ Seed
+
+abbrev pub Threshold : ℕ
+Threshold = 8
+
+abbrev pub Within : Args_admit → GateResult → Type 0
+Within x o = o ≡ Decided record { allowed = leb x.units Threshold }
