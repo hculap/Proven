@@ -523,8 +523,7 @@ def authenticate(peer, channel, hello, base, pin, driver, phase, build):
     require(
         h.domain(1) == []
         and h.domain(peer.pid) == [server["listener"]]
-        and f"socket:[{server['listener']['inode']}]"
-        in h.descriptor_sockets(server["pid"]).values(),
+        and h.action_listener(server["pid"], task, jvm, server["listener"]),
         "unexpected service listener or owner",
     )
     for n, image, expected in [

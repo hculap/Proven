@@ -105,6 +105,21 @@ def descriptor_sockets(pid):
     return result
 
 
+def action_listener(pid, task, identity, listener):
+    """Reacquire a complete FD snapshot when the active JVM closes a descriptor."""
+    for attempt in range(8):
+        require(task(pid) == identity, "Bazel process changed during listener check")
+        try:
+            snapshot = descriptor_sockets(pid)
+        except FileNotFoundError:
+            if attempt == 7:
+                raise
+            continue
+        require(task(pid) == identity, "Bazel process changed after listener check")
+        return f"socket:[{listener['inode']}]" in snapshot.values()
+    raise ValueError("unavailable JVM descriptor inventory")
+
+
 def bindings(app, build, holders, observer, peer, server_pid, address, native=False):
     require(not app and len(build) == int(server_pid is not None), "unexpected listener count")
     for pid, proc in ((1, observer), (peer["ids"][0], peer)):

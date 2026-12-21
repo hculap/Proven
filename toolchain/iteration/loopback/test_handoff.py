@@ -340,6 +340,27 @@ class NativeLaunch(unittest.TestCase):
 
 
 class Listening(unittest.TestCase):
+    def test_jvm_descriptor_churn_restarts_the_entire_snapshot(self):
+        lost = FileNotFoundError("fd closed between list and readlink")
+        with patch.object(o, "descriptor_sockets", side_effect=[lost, ACTIVE[9]]) as collect:
+            self.assertTrue(o.action_listener(9, lambda _: JAVA, JAVA, LISTEN))
+            self.assertEqual(collect.call_args_list, [call(9), call(9)])
+        with patch.object(o, "descriptor_sockets", side_effect=[lost, {}]):
+            self.assertFalse(o.action_listener(9, lambda _: JAVA, JAVA, LISTEN))
+        with patch.object(o, "descriptor_sockets", side_effect=lost) as collect:
+            self.assertRaises(FileNotFoundError, o.action_listener, 9, lambda _: JAVA, JAVA, LISTEN)
+            self.assertEqual(collect.call_count, 8)
+        with patch.object(o, "descriptor_sockets", side_effect=PermissionError) as collect:
+            self.assertRaises(PermissionError, o.action_listener, 9, lambda _: JAVA, JAVA, LISTEN)
+            self.assertEqual(collect.call_count, 1)
+
+    def test_jvm_replacement_during_descriptor_scan_is_terminal(self):
+        other = {**JAVA, "start": JAVA["start"] + 1}
+        for side in ([FileNotFoundError(), ACTIVE[9]], [ACTIVE[9]]):
+            with patch.object(o, "descriptor_sockets", side_effect=side):
+                task = Mock(side_effect=[JAVA, other])
+                self.assertRaises(ValueError, o.action_listener, 9, task, JAVA, LISTEN)
+
     def test_proc_records(self):
         for family, ip, text in o.FAMILIES:
 
