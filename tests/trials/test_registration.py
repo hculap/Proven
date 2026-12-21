@@ -142,6 +142,33 @@ class Registration(unittest.TestCase):
         batch = ("c" * 40, {"format": "proven.trials.v1", "trials": self.batch(0, 1)})
         with patch.object(reg, "confirm", return_value=self.order):
             reg.ordered([marker, batch], {})
+            other = (
+                "b" * 40,
+                {"format": "proven.trials.v1", "trials": {"id": {"task": "T13"}}},
+            )
+            with self.assertRaises(Refusal):
+                reg.ordered([marker, batch, other], {})
+            complete = [
+                (str(i), {"format": "proven.trials.v1", "trials": self.batch(i, i + 3)})
+                for i in range(0, 30, 3)
+            ]
+            pilots = [
+                (
+                    "d" * 40,
+                    {
+                        "format": "proven.trials.v1",
+                        "trials": {
+                            task: row[1] | {"exercise": "starter"}
+                            for task, row in self.pilots.items()
+                        },
+                    },
+                )
+            ]
+            reg.ordered([*pilots, marker, *complete, other], {})
+            late = copy.deepcopy(complete)
+            next(iter(late[-1][1]["trials"].values()))["trial"] = "d" * 32
+            with self.assertRaises(Refusal):
+                reg.ordered([*pilots, marker, *late], {})
             for rows in (
                 [batch],
                 [batch, marker],

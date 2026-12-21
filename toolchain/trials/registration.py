@@ -216,27 +216,34 @@ def consume(paper, order, offset, trials, pilots):
 
 def ordered(sequence, candidate):
     pilots, charts, positions = {}, {}, {}
+    active = None
     for control, ticket in sequence:
         if ticket["format"] == MARKER:
+            require(active is None, "unfinished campaign before another launch")
             paper = ticket["chart"]
             key = paper["group"]
             require(key not in charts, "another launch of the same campaign")
             charts[key] = (paper, confirm(paper, pilots, candidate))
             positions[key] = 0
+            active = key
             continue
         trials = ticket["trials"]
         first = next(iter(trials.values()))
         if first["task"] in ("calibration", "T13"):
+            require(active is None, "worker interleaved with a registered campaign")
             continue
         if first.get("exercise") == "starter":
+            require(active is None, "starter run interleaved with a campaign")
             for cfg in trials.values():
                 require(cfg["task"] not in pilots, "repeated starter measurement")
                 pilots[cfg["task"]] = (control, cfg)
             continue
         key = "voting" if first["task"] == "G7" else "benchmark"
-        require(key in charts, "missing published schedule")
+        require(key in charts and key == active, "missing or completed schedule")
         paper, order = charts[key]
         positions[key] = consume(paper, order, positions[key], trials, pilots)
+        if positions[key] == len(order):
+            active = None
 
 
 def announce(args):
@@ -270,9 +277,9 @@ def announce(args):
     enrollment.current(previous)
     history = enrollment.sequence(previous)
     enrollment.audit(enrollment.assignments(history), enrollment.retained(), decision)
-    ordered([*history, (None, entry)], decision["candidate"])
     tentative = []
-    for cfg in doc["cells"].values():
+    for row in doc["chart"]["order"]:
+        cfg = doc["cells"][row["id"]]
         tentative.append(
             {
                 "format": "proven.trials.v1",
@@ -282,6 +289,10 @@ def announce(args):
         )
     enrollment.audit(
         [*enrollment.assignments(history), *tentative], enrollment.retained(), decision
+    )
+    ordered(
+        [*history, (None, entry), *((None, t) for t in tentative)],
+        decision["candidate"],
     )
     control = overlay(
         previous,
