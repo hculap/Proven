@@ -36,7 +36,7 @@ ACTION_TOOLS = TOOLS + [
 
 
 def selected(marker):
-    if marker == b"rust-peer-01\n":
+    if marker in (b"rust-peer-01\n", b"rust-peer-02\n"):
         return True
     require(b"rust-peer" not in marker.lower(), "malformed native peer selector")
     return False
@@ -53,7 +53,9 @@ def exercise(root, sdk, build, manifest, session, controller):
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
-    (controls / "experiment.txt").write_bytes(marker if action or native else b"loopback-02\n")
+    (controls / "experiment.txt").write_bytes(
+        marker if action else b"rust-peer-01\n" if native else b"loopback-02\n"
+    )
     extra = {}
     if action:
         from toolchain.iteration.loopback import action_study

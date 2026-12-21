@@ -31,10 +31,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           mkdir -p out/iteration/evidence/engineering
           git ls-files -z | xargs -0 sha256sum -- > out/iteration/evidence/inputs.sha256
-          gh api repos/hculap/Proven/actions/artifacts/17478289103 >out/iteration/evidence/artifact.json
-          jq -e '.workflow_run.id == 50894959165 and .workflow_run.head_sha == "a30007a53a1bb7b4430ced5825f6213518ef7db2" and
-            .id == 17478289103 and .name == "unsigned-sdk-1" and .expired == false and
-            .digest == "sha256:1aa7e5ae752cea16e77619d69bc9690bdda90e13a251b99bdf24fa64c99186ef"' out/iteration/evidence/artifact.json
+          gh api repos/hculap/Proven/actions/artifacts/17481833579 >out/iteration/evidence/artifact.json
+          jq -e '.workflow_run.id == 50901441995 and .workflow_run.head_sha == "36de0465457423175307d7b6aa598dfa0162bcdd" and
+            .id == 17481833579 and .name == "unsigned-sdk-1" and .expired == false and
+            .digest == "sha256:3c268f1684f5254458bc16ac9d8c14e23b25d381f5487e8bae9dff5aa337d5f7"' out/iteration/evidence/artifact.json
       - name: Prepare disposable hosted workspace
         run: |
           toolchain/swap.sh
@@ -62,7 +62,7 @@ jobs:
           test "$(sha256sum <pilot-driver | cut -c1-64)" == "$(cat evidence/driver.sha256)"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          run-id: 50894959165
+          run-id: 50901441995
           github-token: ${{ github.token }}
           name: unsigned-sdk-1
           path: out/iteration/input

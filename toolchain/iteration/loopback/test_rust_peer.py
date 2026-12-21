@@ -58,8 +58,9 @@ class Sample(unittest.TestCase):
 class Enrollment(unittest.TestCase):
     def test_explicit_unsigned_tail_and_roster(self):
         self.assertTrue(prepare.selected(b"rust-peer-01\n"))
+        self.assertTrue(prepare.selected(b"rust-peer-02\n"))
         self.assertFalse(prepare.selected(b"sealed-01\n"))
-        for raw in [b"rust-peer-01", b" rust-peer-01\n", b"rust-peer-02\n", b"RUST-PEER-01\n"]:
+        for raw in [b"rust-peer-01", b" rust-peer-01\n", b"rust-peer-03\n", b"RUST-PEER-01\n"]:
             self.assertRaises(ValueError, prepare.selected, raw)
         self.assertEqual(prepare.NATIVE, run.PROFILE)
         self.assertEqual({p.name for p in prepare.NATIVE_TOOLS}, {
