@@ -24,7 +24,10 @@ ATTACH = """
 """
 CONFIRM = """
         if let Some(step) = &step {
-            step.consumed(&checked)?;
+            if let Err(why) = step.consumed(&checked) {
+                proven_lower::diagnose(&checked, &names, &modules, project);
+                return Err(why);
+            }
         }
 """
 RUST = r"""
@@ -95,6 +98,17 @@ mod proven_lower {
                         && it.origin.taken_from_its_file().is_some()
                 });
                 if !used {
+                    if let Some(m) = checked.module(name) {
+                        eprintln!(
+                            "lower-detail origin {} {:?} {:?} expected {:?} asked={} verdict={:?}",
+                            name,
+                            m.origin,
+                            m.checked_file_at,
+                            file,
+                            m.asked_for,
+                            m.verdict()
+                        );
+                    }
                     return Err(format!("did not consume lower file for {name}"));
                 }
             }
@@ -146,13 +160,65 @@ mod proven_lower {
         Ok((below, sums))
     }
 
+    // A crate prefix alone is insufficient. layouts.rt::imported looks at
+    // all linked crates, including later providers of types and functions.
+    // These typing modules belong to the full pass. Likewise defer a whole
+    // library (including every piece) if it imports any late library, whether
+    // directly or through other generated libraries. Never retry a rejection
+    // on a smaller set. No source or root of the final attempt is altered.
+    fn closed(
+        proposed: &BTreeMap<String, BTreeSet<String>>,
+        supplied: &BTreeSet<String>,
+    ) -> BTreeSet<String> {
+        let mut selected: BTreeSet<_> = proposed.keys().cloned().collect();
+        loop {
+            let mut deferred = BTreeSet::new();
+            for name in &selected {
+                let late = proposed[name]
+                    .iter()
+                    .filter(|dep| {
+                        !selected.contains(*dep)
+                            && (proposed.contains_key(*dep) || !supplied.contains(*dep))
+                    })
+                    .collect::<Vec<_>>();
+                let typing = CRATES.into_iter().any(|k| {
+                    let prefix = format!("Rattle-{k}-crate-typing");
+                    name == &prefix || name.starts_with(&format!("{prefix}-"))
+                });
+                if typing || !late.is_empty() {
+                    eprintln!("lower-detail defer {name} linked-typing={typing} late={late:?}");
+                    deferred.insert(name.clone());
+                }
+            }
+            if deferred.is_empty() {
+                return selected;
+            }
+            selected.retain(|name| !deferred.contains(name));
+        }
+    }
+
     // Regenerate the module set and marks from this verdict's real slicing
     // result. A new dependency, body, slice, layout or limit never inherits
     // authority from the previous build.
     fn modules(
         libraries: &[Arc<Library>],
         roots: &[String],
+        stable: &[Below],
+        project: &Project,
     ) -> Result<BTreeMap<String, String>, String> {
+        let mut supplied: BTreeSet<_> = project.folders.iter().map(|p| p.0.clone()).collect();
+        supplied.insert(BUILT_IN.to_owned());
+        for entry in stable {
+            if let Some(archive) = &entry.archive {
+                supplied.extend(
+                    archive
+                        .parts()
+                        .iter()
+                        .filter_map(|s| s.split('.').next().map(str::to_owned)),
+                );
+            }
+        }
+        let mut proposed = BTreeMap::new();
         let mut marks = BTreeMap::new();
         for name in roots {
             let library = name.split('.').next().ok_or("empty lower name")?;
@@ -169,6 +235,9 @@ mod proven_lower {
             let mark = source
                 .mark(name)
                 .ok_or_else(|| format!("no mark for {name}"))?;
+            proposed
+                .entry(source.name.clone())
+                .or_insert_with(|| source.imported());
             marks.insert(name.clone(), mark);
         }
         for krate in CRATES {
@@ -179,7 +248,108 @@ mod proven_lower {
                 }
             }
         }
+        let all = marks.len();
+        let selected = closed(&proposed, &supplied);
+        marks.retain(|name, _| {
+            name.split('.')
+                .next()
+                .is_some_and(|lib| selected.contains(lib))
+        });
+        eprintln!(
+            "lower-detail selected {} of {all} generated modules in {} of {} libraries",
+            marks.len(),
+            selected.len(),
+            proposed.len()
+        );
+        if marks.len() < 21 {
+            return Err("insufficient independent lower roots".into());
+        }
         Ok(marks)
+    }
+
+    // Preserve native diagnostics, including root-vs-support distinctions.
+    // Do not mistake every imported AcceptedWithAxioms for a root refusal.
+    pub(super) fn diagnose(
+        checked: &LibraryChecked,
+        paths: &Paths,
+        own: &BTreeMap<String, u32>,
+        project: &Project,
+    ) -> usize {
+        let mut count = 0;
+        for m in &checked.modules {
+            let file = own.get(&m.name).copied();
+            for error in errors_in(m, file, paths, &project.handles) {
+                count += 1;
+                eprintln!(
+                    "lower-detail error {} at={} {:?}",
+                    m.name,
+                    error.location_id(),
+                    error.message()
+                );
+            }
+        }
+        count
+    }
+
+    fn explain(checked: &LibraryChecked, own: &BTreeSet<String>, project: &Project) {
+        eprintln!(
+            "lower-detail verdict {:?} unusable={:?} carried={:?} packs_unwritten={:?}",
+            Verdict::of_file(&[], None, &checked.modules),
+            checked.unusable,
+            checked.carried,
+            checked.packs_unwritten
+        );
+        if let Some(attempt) = &checked.first_attempt {
+            eprintln!(
+                "lower-detail restarted {} {:?} {:?}",
+                attempt.module, attempt.why, attempt.came_upon
+            );
+        }
+        for (name, fault) in checked.all_caught() {
+            eprintln!(
+                "lower-detail fault {name} {:?} {:?}",
+                fault.declaration, fault.what
+            );
+        }
+        for name in own {
+            if checked.module(name).is_none() {
+                eprintln!("lower-detail missing {name}");
+            }
+        }
+        for m in &checked.modules {
+            if m.verdict() != Verdict::Accepted {
+                let rests = axioms_rested_on([m]);
+                let axioms: Vec<_> = rests
+                    .iter()
+                    .map(|a| (a.whole_name(), project.axioms.contains_key(a)))
+                    .collect();
+                eprintln!(
+                    "lower-detail module {} {:?} root={} asked={} axiom-name-and-allowed={axioms:?}",
+                    m.name,
+                    m.verdict(),
+                    own.contains(&m.name),
+                    m.asked_for
+                );
+                if let Some(stop) = &m.stopped {
+                    eprintln!(
+                        "lower-detail stopped {} {:?}",
+                        m.name,
+                        stop.message.finding()
+                    );
+                }
+                for d in &m.decls {
+                    for err in &d.errors {
+                        eprintln!(
+                            "lower-detail declaration {} {} {:?} {:?}",
+                            m.name,
+                            d.name,
+                            d.status,
+                            err.message.finding()
+                        );
+                    }
+                }
+            }
+        }
     }
 
     fn produce(
@@ -220,6 +390,9 @@ mod proven_lower {
         let checked = check_modules(&roots, &mut resolver, opts).map_err(|why| why.to_string())?;
         observe_proven_phase("end_lower");
         project.hashed.intact()?;
+        let paths = Paths::of(libraries.iter().map(|l| &l.name));
+        let positions = own.iter().map(|name| (name.clone(), NO_LOCATION)).collect();
+        let errors = diagnose(&checked, &paths, &positions, project);
         filed.were_taken(&checked.modules)?;
         // The entire lower output is generated standard-library data. Nothing
         // selected by name may pull a local program module into the seed.
@@ -240,7 +413,8 @@ mod proven_lower {
                     && !project.axioms.is_empty()
                     && used.iter().all(|it| project.axioms.contains_key(it))
         };
-        if !checked.unusable.is_empty()
+        if errors != 0
+            || !checked.unusable.is_empty()
             || !checked.all_caught().is_empty()
             || checked.first_attempt.is_some()
             || checked.packs_unwritten.is_some()
@@ -249,11 +423,7 @@ mod proven_lower {
                 .iter()
                 .all(|k| checked.module(k).is_some_and(|m| accepted(m.verdict())))
         {
-            for it in &checked.modules {
-                if !accepted(it.verdict()) {
-                    eprintln!("proven-lower rejected {} {:?}", it.name, it.verdict());
-                }
-            }
+            explain(&checked, own, project);
             return Err("lower check failed".into());
         }
         let parts = checked
@@ -299,9 +469,9 @@ mod proven_lower {
         let dir = base.join("step");
         let manifest = base.join("manifest");
         let proof = dir.join("record");
-        let marks = modules(libraries, roots)?;
-        let own: BTreeSet<_> = marks.keys().cloned().collect();
         let (stable, sums) = below(opts)?;
+        let marks = modules(libraries, roots, &stable, project)?;
+        let own: BTreeSet<_> = marks.keys().cloned().collect();
         if !antt_elab::artifact::build_is_identified() {
             return Err("unidentified compiler".into());
         }

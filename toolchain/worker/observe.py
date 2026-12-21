@@ -133,14 +133,14 @@ def main():
     )
     p.setup(signed_cache=False)
     phase = (p.INPUT / "experiment.txt").read_text()
-    if phase in ("phase-03\n", "phase-03b\n", "phase-04\n", "phase-05\n", "phase-06\n"):
+    if phase in ("phase-03\n", "phase-03b\n", "phase-04b\n", "phase-05\n", "phase-06\n"):
         import records
 
         return records.explore(
             p,
             DRIVER,
             build,
-            use_lower=(phase == "phase-04\n"),
+            use_lower=(phase == "phase-04b\n"),
             use_reader=(phase == "phase-05\n"),
             use_v3=(phase == "phase-06\n"),
         )
