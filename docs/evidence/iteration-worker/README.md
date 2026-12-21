@@ -21,8 +21,15 @@ Seconds below are `cases.*.elapsedNs` divided by one billion, rounded to six pla
 | [7](https://github.com/hculap/Proven/actions/runs/50876579650) resident requests | 5.990241 | 1.593067 | 2.541587 | Failed both theorem comparisons |
 | [8](https://github.com/hculap/Proven/actions/runs/50878379683) immutable decoding | 8.266622 | 2.188464 | 5.751435 | Failed both theorem comparisons |
 | [9](https://github.com/hculap/Proven/actions/runs/50883269017) lower source data | 6.363491 | 1.819339 | 3.367673 | Failed both theorem comparisons |
+| [10](https://github.com/hculap/Proven/actions/runs/50885971041) reset claims | 8.915765 | 2.316006 | 3.736727 | Matched |
 
 [Earlier phase 4](https://github.com/hculap/Proven/actions/runs/50863707737) stopped on `Rattle-alloc-crate-typing`. Phase 4b retained global typing in the final check. The [separate phase 7 review](REVIEW.md) with [independent evidence](audit.json) found a plausible cause in process-global claim accumulation. The affected archives contained hashes only for those files. No claim about the precise differing bytes is justified from them. The next studies reset the request-local log only at a quiescent boundary in the disposable projection and retain both products on a mismatch. A matching result still requires a separate trust review before deployment.
+
+### Request-local claim reset
+
+The [source projection](../../../toolchain/worker/claims/project.py) in phase 10 reinitializes the role's identifier log with a checked next ticket at a quiescent boundary. It retains collision checks within each proof. The rebuild starts again at the pinned stage-five compiler and recompiles every dependent crate. Revision `f75c671e3ac5fc51d49d6021a42bb292072238a2` job 157069565496 produced the separately identified image `0c55693a7bb2de23a86f1cb5e768ebb059ab941a2c3d5382f39d8d2b008a603b` with source ID `4b08e1fb94d24197`. The timing run used only the experimental image and its own freshly built libraries.
+
+The five successful comparisons cover baseline, change, serialized control, repeat and repair. The edited binary and verdict SHA-256 `eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f` also agree with the corresponding greeting in the [sealed installation study](../iteration-loopback/README.md#sealed-installation-and-four-actual-views). The corrected worker's change, repeat and repair each preserve all six main products. The retained cache maps are available separately from the six-product acceptance control. This closes the observed discrepancy for this sample only. The direct change and repair exceed the three-second window even before the other required work.
 
 ## Reproduction
 
@@ -46,3 +53,5 @@ python3 -IBS "$reader/records.py" "$STORE" | cmp - "$reader/records.json"
 ```
 
 Set `STORE` to an empty private directory, or use the final reader command with the preserved `r10/phases` directory. The reader needs Python 3 and zstd. The local read-only rerun `initial/phases-03b.json` matched the original seven-run projection with SHA-256 `58d5764663b4abd5533c3c7e83455a4a33849d50068e109d8b83a9fa4e060114`.
+
+The eight-run read including phase 10 produced `initial/phases-04.json` SHA-256 `1c8519950062e2d2ac9e79939f3cd4fd9f74eb5736ce8cb4ef6e001ee72bb12c`.
