@@ -5,6 +5,73 @@ use serde_json::json;
 const ID: &str = "6821af26-0202-46ac-8457-effc4a0d4c96";
 
 #[test]
+fn volatile_descriptor_observations_require_a_complete_scan() {
+    use std::cell::Cell;
+    for outcome in [false, true] {
+        let checks = Cell::new(0);
+        let mut scans = [None, None, Some(outcome)].into_iter();
+        let result = network::complete_census(
+            || {
+                checks.set(checks.get() + 1);
+                Ok(())
+            },
+            || Ok(scans.next().unwrap()),
+        );
+        assert_eq!(result.unwrap(), outcome);
+        assert_eq!(checks.get(), 6);
+        assert!(scans.next().is_none());
+    }
+    let mut scans = 0;
+    let result = network::complete_census(
+        || Ok(()),
+        || {
+            scans += 1;
+            Ok(None)
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(scans, 8);
+}
+
+#[test]
+fn disappearing_tasks_and_non_transient_errors_are_terminal() {
+    use std::cell::Cell;
+    for fault in 0..4 {
+        let checks = Cell::new(0);
+        let result = network::complete_census(
+            || {
+                let i = checks.get();
+                checks.set(i + 1);
+                if i == fault {
+                    Err(io::ErrorKind::NotFound.into())
+                } else {
+                    Ok(())
+                }
+            },
+            || Ok((checks.get() >= 3).then_some(true)),
+        );
+        assert_eq!(result.unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(checks.get(), fault + 1);
+    }
+    for kind in [
+        io::ErrorKind::NotFound,
+        io::ErrorKind::PermissionDenied,
+        io::ErrorKind::InvalidData,
+    ] {
+        let mut calls = 0;
+        let result = network::complete_census(
+            || Ok(()),
+            || {
+                calls += 1;
+                Err(kind.into())
+            },
+        );
+        assert_eq!(result.unwrap_err().kind(), kind);
+        assert_eq!(calls, 1);
+    }
+}
+
+#[test]
 fn only_canonical_uuid_v4_frames() {
     for role in [Role::Graph, Role::Upstream, Role::Program] {
         let frame = Frame::new(role, ID).unwrap();

@@ -86,14 +86,42 @@ fn listeners(peer: &Identity) -> io::Result<Vec<Listener>> {
     Ok(tcp4)
 }
 
+/// read_dir and readlink are separate system calls. A disappearing slot
+/// invalidates that entire observation. Never combine partial inventories.
+pub(super) fn complete_census(
+    same_task: impl Fn() -> io::Result<()>,
+    mut scan: impl FnMut() -> io::Result<Option<bool>>,
+) -> io::Result<bool> {
+    for _ in 0..8 {
+        same_task()?;
+        let result = scan()?;
+        same_task()?;
+        if let Some(found) = result {
+            return Ok(found);
+        }
+        std::thread::yield_now();
+    }
+    Err(bad("unstable socket owner descriptor inventory"))
+}
+
 fn owns(pid: u32, inode: u64) -> io::Result<bool> {
     let socket = PathBuf::from(format!("socket:[{inode}]"));
-    for entry in fs::read_dir(format!("/proc/{pid}/fd"))? {
-        if fs::read_link(entry?.path())? == socket {
-            return Ok(true);
-        }
-    }
-    Ok(false)
+    let task = PathBuf::from(format!("/proc/{pid}"));
+    let held = std::fs::File::open(&task)?;
+    complete_census(
+        || identity::still(&held, &task),
+        || {
+            let mut found = false;
+            for entry in fs::read_dir(task.join("fd"))? {
+                match fs::read_link(entry?.path()) {
+                    Ok(value) => found |= value == socket,
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+                    Err(error) => return Err(error),
+                }
+            }
+            Ok(Some(found))
+        },
+    )
 }
 
 pub(super) fn control(peer: &Identity) -> io::Result<()> {

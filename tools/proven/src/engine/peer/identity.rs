@@ -73,7 +73,7 @@ fn file_id(meta: &fs::Metadata) -> (u64, u64) {
     (meta.dev(), meta.ino())
 }
 
-fn still(held: &File, path: &Path) -> io::Result<()> {
+pub(super) fn still(held: &File, path: &Path) -> io::Result<()> {
     require(
         file_id(&held.metadata()?) == file_id(&path.metadata()?),
         "process changed",

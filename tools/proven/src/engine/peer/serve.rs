@@ -198,7 +198,12 @@ impl Peer {
     fn serve(&mut self, stream: UnixStream) -> io::Result<()> {
         let mut wire = Wire::open(stream)?;
         let caller = Guard::remote(&self.ctx, &wire.socket, false)?;
-        let packet = wire.fixed::<37>(&|| self.keep())?;
+        let packet = wire.fixed::<37>(&|| self.keep()).map_err(|e| {
+            bad(format!(
+                "request frame after {} commands: {e}",
+                self.schedule.seen.len()
+            ))
+        })?;
         if packet[0] == b'H' {
             return self.head(packet, wire, caller);
         }
@@ -263,7 +268,9 @@ impl Peer {
         protocol::quiet(&wire.socket)?;
         wire.send(&raw, &|| self.keep())?;
         require(
-            wire.fixed::<1>(&|| self.keep())? == *b"A",
+            wire.fixed::<1>(&|| self.keep())
+                .map_err(|e| bad(format!("command acknowledgement: {e}")))?
+                == *b"A",
             "client did not accept command",
         )?;
         caller.check(&self.ctx, &wire.socket, false)?;
@@ -299,7 +306,9 @@ impl Peer {
         record.push(b'\n');
         wire.send(&record, &|| self.keep())?;
         require(
-            wire.fixed::<1>(&|| self.keep())? == *b"A",
+            wire.fixed::<1>(&|| self.keep())
+                .map_err(|e| bad(format!("journal acknowledgement: {e}")))?
+                == *b"A",
             "tip not acknowledged",
         )?;
         caller.check(&self.ctx, &wire.socket, false)?;
