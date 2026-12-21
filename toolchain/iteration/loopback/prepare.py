@@ -52,7 +52,7 @@ def exercise(root, sdk, build, manifest, session, controller):
     watch = marker == b"reload-01\n"
     action = marker in (b"action-01\n", b"action-02\n", b"action-03\n", b"action-04\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
-    ticket = marker in (b"ticket-02\n", b"ticket-03\n")
+    ticket = marker in (b"ticket-02\n", b"ticket-03\n", b"ticket-04\n")
     require(ticket or b"ticket-" not in marker.lower(), "malformed ticket selector")
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     if watch:

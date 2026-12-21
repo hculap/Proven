@@ -23,6 +23,39 @@ import roster as r
 import tickets as t
 
 PILOT = r.parse((DRIVER / "pilot.json").read_bytes())
+
+
+class Boundaries(unittest.TestCase):
+    def test_idle_task_dispositions_are_distinct(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name)
+            (path / "cwd").symlink_to(path)
+            (path / "children").write_bytes(b"")
+            directory = path / "fd"
+            directory.mkdir()
+            for n in range(3):
+                (directory / str(n)).symlink_to(f"pipe:[{n+1}]")
+            fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+            other = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                t.between(path, path, fd)
+                with self.assertRaisesRegex(ValueError, "name drift"):
+                    t.between(path, directory, fd)
+                with self.assertRaisesRegex(ValueError, "inode drift"):
+                    t.between(path, path, other)
+                (path / "children").write_bytes(b"23\n")
+                with self.assertRaisesRegex(ValueError, "retained compiler child"):
+                    t.between(path, path, fd)
+                (path / "children").write_bytes(b"")
+                (directory / "3").symlink_to("/tmp/private")
+                with self.assertRaisesRegex(ValueError, "count=4") as err:
+                    t.between(path, path, fd)
+                self.assertNotIn("private", str(err.exception))
+            finally:
+                os.close(other)
+                os.close(fd)
+
+
 COLD = "87ff9930-e8df-4e84-9dd4-3c627f42b5c6"
 FAILURE = b"app/proofs/Lib.antt:9:41: this hole needs evidence\n"
 

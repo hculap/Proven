@@ -183,6 +183,29 @@ def wait_io(out, err, client, until, deadline):
     return bytes(message), bytes(errors)
 
 
+def between(task, cwd, held):
+    """Keep distinct evidence for a failed idle or entered boundary."""
+    at = task / "cwd"
+    require(os.readlink(at) == str(cwd), "compiler working directory name drift")
+    require(os.path.samestat(at.stat(), os.fstat(held)), "compiler directory inode drift")
+    require((task / "children").read_text().strip() == "", "retained compiler child")
+    numbers = sorted(os.listdir(task / "fd"), key=int)
+    if numbers != ["0", "1", "2"]:
+        # Never read the files. Report only sanitized, bounded identities from the
+        # enrolled worker's own namespace. A transient disappearance also fails.
+        details = []
+        for n in numbers[:12]:
+            try:
+                target = os.readlink(task / "fd" / n)
+            except FileNotFoundError:
+                target = "closed"
+            if not (re.fullmatch(r"(?:pipe|socket):\[[0-9]+\]|anon_inode:\[[a-z_-]+\]|closed", target)
+                    or re.fullmatch(r"/(?:work|sdk)/[A-Za-z0-9_.+/'-]{1,512}(?: \(deleted\))?", target)):
+                target = "other:" + r.sha(os.fsencode(target))
+            details.append((n, target))
+        raise ValueError(f"compiler descriptors tid={task.name} count={len(numbers)} {details!r}")
+
+
 def identity(process, pidfd, owner, argv, session, cwd, held, program):
     import handoff_observer as h
 
@@ -216,13 +239,7 @@ def identity(process, pidfd, owner, argv, session, cwd, held, program):
     [other] = [int(p.name) for p in roots if p.name != str(pid)]
     for task in roots:
         h.h.status(task, os.getuid(), os.getgid())
-        require(
-            os.readlink(task / "cwd") == str(cwd)
-            and os.path.samestat((task / "cwd").stat(), os.fstat(held))
-            and (task / "children").read_text().strip() == ""
-            and set(os.listdir(task / "fd")) == {"0", "1", "2"},
-            "retained compiler child, cwd or file",
-        )
+        between(task, cwd, held)
         for fd, pipe in enumerate(pipes):
             require(os.readlink(task / "fd" / str(fd)) == f"pipe:[{pipe}]", "wrong worker pipes")
     same_held(held, cwd)
