@@ -150,6 +150,10 @@ def seal():
 def enter(uid, gid, source, suite, pin, *tail):
     started = time.monotonic_ns()
     isolated(uid, gid)
+    dual = tail == ("loopback-probe",)
+    if dual:
+        require(suite in ("endpoint", "domain"), "wrong loopback probe suite")
+        tail = ()
     command(suite, pin, *tail)
     exclusive()
     os.closerange(3, 1 + max(map(int, os.listdir(TASK / "fd"))))
@@ -190,7 +194,10 @@ def enter(uid, gid, source, suite, pin, *tail):
     setup["sealedNs"] = time.monotonic_ns()
     PROFILE.mkdir(mode=0o755)
     setup["applianceFiles"] = {"enter.py": digest((HERE / "enter.py").read_bytes())}
-    for path in (HERE / "guard.py", HERE / "inventory.py", Path("/usr/bin/setpriv")):
+    helpers = (HERE / "guard.py", HERE / "inventory.py", Path("/usr/bin/setpriv"))
+    if dual:
+        helpers += (HERE / "handoff.py",)
+    for path in helpers:
         dest = PROFILE / path.name
         shutil.copyfile(path, dest)
         dest.chmod(0o555 if path.name == "setpriv" else 0o444)
@@ -200,6 +207,11 @@ def enter(uid, gid, source, suite, pin, *tail):
     with (PROFILE / "setup.json").open("xb") as stream:
         stream.write(encode(setup))
         os.fchmod(stream.fileno(), 0o444)
+    if dual:
+        import handoff
+
+        handoff.launch(uid, gid, suite, pin, drop)
+        raise RuntimeError("unexpected loopback handoff return")
     # Drop the capability bounding set after chroot, which needs SYS_CHROOT.
     # No extra launcher, resident or descriptor survives into the observer.
     argv = [

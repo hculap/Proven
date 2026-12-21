@@ -1,0 +1,185 @@
+"""Independent loopback/broker commissioning. No application or release result."""
+
+import os
+import re
+import sys
+import time
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).absolute().parent))
+import handoff_observer as handoff
+import hostcost
+import peer as wire
+import probe as p
+from probes import native, parse, require, sha
+
+
+def read_value(path):
+    identity = path.lstat()
+    require(
+        identity.st_uid == os.getuid()
+        and identity.st_nlink == 1
+        and path.resolve(strict=True) == path
+        and path.is_file()
+        and 0 < identity.st_size <= 96,
+        "unexpected server file " + path.name,
+    )
+    return path.read_bytes().decode("ascii").removesuffix("\n")
+
+
+def server(home, start):
+    """Only public endpoint metadata. Do not copy Bazel's private RPC files."""
+    [location] = home.glob(".cache/bazel/*/*/server/command_port")
+    base = location.parent
+    value = read_value(location)
+    pid = read_value(base / "server.pid.txt")
+    endpoint = re.fullmatch(r"(?:127\.0\.0\.1|\[::1\]):([1-9][0-9]{0,4})", value)
+    require(
+        endpoint
+        and 0 < int(endpoint[1]) <= 65535
+        and re.fullmatch("[1-9][0-9]*", pid)
+        and pid == str(start["serverPid"])
+        and start["workspaceDirectory"] == start["workingDirectory"] == str(p.MODULE)
+        and start["buildToolVersion"] == "9.3.1",
+        "unexpected daemon address or identity",
+    )
+    return {"address": value, "server_pid": int(pid), "java_sha256": handoff.JDK}
+
+
+class Operator:
+    """Supply the existing measurement reader with one remote command method."""
+
+    def __init__(self, linked):
+        self.peer = linked
+        self.completed = []
+        self.invocations = set()
+        self.address = None
+
+    def __getattr__(self, name):
+        return getattr(p, name)
+
+    def run(self, name, argv, cwd):
+        index = len(self.completed)
+        require(name == wire.SCHEDULE[index] and cwd == p.MODULE, "unexpected caller")
+        final = name == "shutdown"
+        if final:
+            invocation = uuid.UUID(int=0)
+        else:
+            [item] = [arg for arg in argv if arg.startswith("--invocation_id=")]
+            invocation = uuid.UUID(item.split("=", 1)[1])
+        require(
+            invocation not in self.invocations
+            and argv == wire.command(index, invocation),
+            "different client invocation",
+        )
+        self.invocations.add(invocation)
+        frame = bytes([index]) + invocation.bytes
+        channel = self.peer.socket
+        channel.settimeout(990 if name == "cold" else 390)
+        start = time.monotonic_ns()
+        channel.sendall(frame)
+        require(
+            wire.take(channel, len(frame)) == frame, "missing or wrong acknowledgment"
+        )
+        stop = time.monotonic_ns()
+        folder = p.RESULT / name
+        command = parse((folder / "command.json").read_bytes())
+        require(
+            command["argv"] == argv
+            and command["environment"] == p.ENV
+            and command["cwd"] == str(cwd)
+            and type(command["exit"]) is int
+            and command["exit"] == 0
+            and start <= command["startNs"] < command["stopNs"] <= stop
+            and command["elapsedNs"] == command["stopNs"] - command["startNs"],
+            "unrelated or failed client execution",
+        )
+        evidence = {
+            "name": name,
+            "sentNs": start,
+            "receivedNs": stop,
+            "commandSha256": sha(folder / "command.json"),
+            "releaseCredit": False,
+        }
+        if final:
+            evidence["drain"] = self.peer.finish()
+        else:
+            events = folder / "events.jsonl"
+            rows = [parse(data) for data in events.read_bytes().splitlines()]
+            [bep] = [row["started"] for row in rows if "started" in row]
+            require(
+                bep["uuid"] == str(invocation) and bep["command"] == argv[3],
+                "wrong BEP",
+            )
+            address = server(p.GUEST / "home", bep)
+            require(self.address is None or self.address == address, "server replaced")
+            self.address = address
+            evidence["eventsSha256"] = sha(events)
+            evidence["server"] = address
+            evidence["identity"] = self.peer.check(**address)
+            require(
+                address == server(p.GUEST / "home", bep),
+                "metadata changed during measurement",
+            )
+        p.record(folder / "transport.json", evidence)
+        self.completed.append(name)
+        return 0
+
+
+def main():
+    os.umask(0o077)
+    with handoff.accept() as peer:
+        p.record(p.RESULT / "admission.json", peer.admission)
+        expected = p.files(p.INPUT)
+        require(
+            expected.pop("plan.json") == sys.argv[2] and sys.argv[1] == "endpoint",
+            "wrong suite",
+        )
+        data = parse((p.INPUT / "plan.json").read_bytes())
+        require(
+            expected == data["inputs"]
+            and data["releaseCredit"] is False
+            and data["cliSha256"] == sha(Path("/sdk/bin/proven"))
+            and native(Path("/sdk/bin/bazel")) == hostcost.BAZEL
+            and sha(Path("/sdk/lib/upstream/rattle/build/rattle")) == p.COMPILER,
+            "changed engineering inputs",
+        )
+        p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
+        operator = Operator(peer)
+        p.setup()
+        p.generate("starter")
+        peer.check()
+        cold = hostcost.measure(
+            operator, "cold", "starter", None, hostcost.STARTER, True, False, None
+        )
+        control = parse((p.INPUT / "edit.json").read_bytes())
+        p.edit(p.APP, control["edit"])
+        saved = time.monotonic_ns()
+        p.generate("edited")
+        peer.check(**operator.address)
+        warm = hostcost.measure(
+            operator, "changed", "edited", saved, hostcost.EDITED, True, False, cold
+        )
+        operator.run("shutdown", [*wire.START, "shutdown"], p.MODULE)
+        require(
+            tuple(operator.completed) == wire.SCHEDULE
+            and warm["server"] == cold["server"],
+            "incomplete run",
+        )
+        p.record(
+            p.RESULT / "findings.json",
+            {
+                "format": data["loopbackProbe"]["format"],
+                "releaseCredit": False,
+                "commands": operator.completed,
+                "cold": cold["externalNs"],
+                "changed": warm["sinceSaveNs"],
+                "server": warm["server"],
+                "planSha256": sys.argv[2],
+            },
+        )
+
+
+if __name__ == "__main__":
+    main()

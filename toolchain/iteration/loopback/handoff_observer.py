@@ -1,0 +1,381 @@
+"""Dropped engineering observer. Only PID 1 can enroll or release a peer."""
+
+import os
+import re
+import select
+import socket
+import stat
+import sys
+import threading
+import time
+from pathlib import Path
+
+if Path(__file__).absolute().parent == Path("/operator/tools"):
+    sys.path.insert(0, "/operator/appliance")
+import handoff as h
+
+require = h.require
+# embedded_tools/jdk/bin/java in the Bazel ELF pinned by toolchain/pins.env.
+JDK = "89686531da3a4b84b66ced22d0642c930bc113a8ba70453bdffa452faa14eedf"
+CPU = {
+    "avx",
+    "avx2",
+    "bmi1",
+    "bmi2",
+    "f16c",
+    "fma",
+    "movbe",
+    "abm",
+    "sse4_2",
+    "popcnt",
+    "cx16",
+    "lahf_lm",
+}
+PROC = Path("/proc")
+PEER_LOG = Path("/result/peer.stderr")
+FAMILIES = (
+    ("tcp", "0100007F", "127.0.0.1"),
+    ("tcp6", "00000000000000000000000001000000", "[::1]"),
+)
+
+
+def platform():
+    flags = next(
+        row for row in (PROC / "cpuinfo").read_text().splitlines() if row.startswith("flags")
+    )
+    require(
+        os.uname().sysname == "Linux"
+        and os.uname().machine == "x86_64"
+        and CPU <= set(flags.split())
+        and [x for _, x in socket.if_nameindex()] == ["lo"]
+        and os.statvfs(PROC).f_flag & os.ST_RDONLY,
+        "unsupported CPU, network or process namespace",
+    )
+
+
+def table(raw, family, loopback, text, uid):
+    header, *rows = raw.splitlines()
+    require("local_address" in header and "inode" in header, "invalid TCP table")
+    for line in rows:
+        f = line.split()
+        require(len(f) >= 10 and re.fullmatch("[0-9A-F]{2}", f[3]), "invalid TCP state")
+        if f[3] != "0A":
+            continue
+        ip, port = f[1].split(":")
+        require(
+            ip == loopback
+            and re.fullmatch("[0-9A-F]{4}", port)
+            and int(port, 16)
+            and f[7] == str(uid)
+            and re.fullmatch("[1-9][0-9]*", f[9]),
+            "foreign listener address, UID or socket",
+        )
+        yield {"family": family, "address": f"{text}:{int(port, 16)}", "inode": int(f[9])}
+
+
+def domain(pid):
+    path = PROC / str(pid) / "net"
+    interfaces = [
+        line.split(":")[0].strip() for line in (path / "dev").read_text().splitlines()[2:]
+    ]
+    require(interfaces == ["lo"], "unexpected interface")
+    for name in ("udp", "udp6"):
+        lines = (path / name).read_text().splitlines()
+        require(len(lines) == 1 and "local_address" in lines[0], "unexpected UDP endpoint")
+    return [
+        row
+        for family, ip, text in FAMILIES
+        for row in table((path / family).read_text(), family, ip, text, os.getuid())
+    ]
+
+
+def descriptor_sockets(pid):
+    result = {}
+    root = PROC / str(pid) / "fd"
+    # listdir's own FD can disappear before readlink in the observer.
+    for fd in os.listdir(root):
+        try:
+            target = os.readlink(root / fd)
+        except FileNotFoundError:
+            if pid == 1:
+                continue
+            raise
+        if re.fullmatch(r"socket:\[[1-9][0-9]*\]", target):
+            result[int(fd)] = target
+    return result
+
+
+def bindings(app, build, holders, observer, peer, server_pid, address):
+    require(not app and len(build) == int(server_pid is not None), "unexpected listener count")
+    for pid, proc in ((1, observer), (peer["ids"][0], peer)):
+        endpoint = proc["stdin"]
+        require(
+            [
+                (owner, fd)
+                for owner, fds in holders.items()
+                for fd, value in fds.items()
+                if value == endpoint
+            ]
+            == [(pid, 0)],
+            "control channel leaked or replaced",
+        )
+    if server_pid is None:
+        require(address is None, "command port without a server")
+        return None
+    (item,) = build
+    endpoint = f"socket:[{item['inode']}]"
+    require(
+        item["address"] == address
+        and {pid for pid, fds in holders.items() if endpoint in fds.values()} == {server_pid},
+        "different JVM endpoint or owner",
+    )
+    return item
+
+
+def peer_stdio(pid):
+    root = PROC / str(pid) / "fd"
+    info = PEER_LOG.lstat()
+    require(
+        set(os.listdir(root)) == {"0", "1", "2"}
+        and os.path.samefile(root / "1", "/dev/null")
+        and stat.S_ISREG(info.st_mode)
+        and info.st_nlink == 1
+        and info.st_uid == os.getuid()
+        and stat.S_IMODE(info.st_mode) == 0o600
+        and os.path.samefile(root / "2", PEER_LOG),
+        "unexpected peer descriptors",
+    )
+
+
+def peer_cmd(pid):
+    return (PROC / str(pid) / "cmdline").read_bytes() == (
+        f"{h.PY}\x00-IBS\x00{h.PEER}\x00".encode()
+    )
+
+
+def peer_task(pid, uid, gid, observer):
+    peer = h.task(pid, uid, gid)
+    require(
+        peer["ids"] == [pid]
+        and pid > 1
+        and peer["parent"] == 0
+        and os.getsid(pid) == pid
+        and peer_cmd(pid)
+        and os.path.samefile(PROC / str(pid) / "exe", h.PY)
+        and peer["network"] != observer["network"]
+        and peer["mount"] == observer["mount"]
+        and peer["pidNamespace"] == observer["pidNamespace"]
+        and observer["stdin"] != peer["stdin"],
+        "unrelated peer",
+    )
+    peer_stdio(pid)
+    return peer
+
+
+def verify_java(row, peer, pid, image, expected):
+    require(
+        type(pid) is int
+        and pid > 1
+        and row["ids"] == [pid]
+        and row["parent"] == 1
+        and row["network"] == peer["network"]
+        and row["mount"] == peer["mount"]
+        and row["pidNamespace"] == peer["pidNamespace"]
+        and image == expected == JDK,
+        "unexpected daemon ancestry, namespace or executable",
+    )
+
+
+def idle_processes(pid, server_pid):
+    expected = [1, pid] if server_pid is None else [1, pid, server_pid]
+    require(
+        len(set(expected)) == len(expected) and h.roster() == sorted(expected),
+        "unexpected processes at quiescent boundary",
+    )
+
+
+class Peer:
+    def __init__(self, stream, pid, pin):
+        from guard import custody
+
+        self.socket, self.pid, self.pin = stream, pid, pin
+        self.uid, self.gid = os.getuid(), os.getgid()
+        self.owner = h.task(1, self.uid, self.gid)
+        self.peer = peer_task(pid, self.uid, self.gid, self.owner)
+        self.profile = h.profile(Path("/"), pin)
+        self.custody = custody(Path("/sdk"))
+        self.peerfd, self.javafd = os.pidfd_open(pid), None
+        self.server = self.reaper = self.status = self.exit_ns = None
+        self.complete = False
+        self.admission = self.check()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, trace):
+        self.socket.close()
+        for fd in (self.peerfd, self.javafd):
+            if fd is not None:
+                os.close(fd)
+        if kind is None:
+            require(self.complete, "peer.finish() required")
+
+    def reap(self, pid):
+        try:
+            self.status = os.waitpid(pid, 0)
+        except OSError:
+            self.status = (pid, -1)
+        self.exit_ns = h.timestamp()
+
+    def verify_identity(self):
+        from guard import custody, identity
+
+        identity(self.uid, self.gid)
+        require(
+            not self.complete
+            and not select.select([self.peerfd], [], [], 0)[0]
+            and self.profile == h.profile(Path("/"), self.pin)
+            and self.custody == custody(Path("/sdk"))
+            and self.owner == h.task(1, self.uid, self.gid)
+            and self.peer == peer_task(self.pid, self.uid, self.gid, self.owner),
+            "operator, peer, controls or SDK changed",
+        )
+
+    def check(self, *, server_pid=None, address=None, java_sha256=None):
+        """Check quiescence. Caller independently reads and verifies the server metadata."""
+        self.verify_identity()
+        if server_pid is None:
+            require(address is None and java_sha256 is None, "incomplete server identity")
+            if self.reaper is not None:
+                self.reaper.join(timeout=10)
+                require(self.status == (self.server["pid"], 0), "JVM still live or failed")
+        else:
+            require(
+                type(server_pid) is int
+                and server_pid > 1
+                and server_pid != self.pid
+                and type(address) is str
+                and java_sha256 == JDK
+                and self.status is None,
+                "invalid JVM request",
+            )
+        idle_processes(self.pid, server_pid)
+        app, build = domain(1), domain(self.pid)
+        holders = {pid: descriptor_sockets(pid) for pid in h.roster()}
+        listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address)
+        live = None
+        if listener is not None:
+            if self.javafd is None:
+                self.javafd = os.pidfd_open(server_pid)
+            proc = PROC / str(server_pid)
+            task = h.task(server_pid, self.uid, self.gid, control=False)
+            image = h.sha(proc / "exe")
+            verify_java(task, self.peer, server_pid, image, java_sha256)
+            live = {
+                "pid": server_pid,
+                "task": task,
+                "javaSha256": image,
+                "listener": listener,
+                "exe": os.readlink(proc / "exe"),
+            }
+            require(
+                task == h.task(server_pid, self.uid, self.gid, control=False)
+                and not select.select([self.javafd], [], [], 0)[0]
+                and (self.server is None or self.server == live),
+                "daemon identity changed",
+            )
+            if self.server is None:
+                self.server = live
+                self.reaper = threading.Thread(target=self.reap, args=(server_pid,), daemon=True)
+                self.reaper.start()
+        self.verify_identity()
+        idle_processes(self.pid, server_pid)
+        require(
+            (app, build) == (domain(1), domain(self.pid)), "listener changed during observation"
+        )
+        checked = {pid: descriptor_sockets(pid) for pid in h.roster()}
+        require(
+            bindings(app, build, checked, self.owner, self.peer, server_pid, address) == listener,
+            "listener holder changed",
+        )
+        if live is not None:
+            require(
+                self.status is None and not select.select([self.javafd], [], [], 0)[0],
+                "server exited during observation",
+            )
+        return {
+            **self.profile,
+            "atNs": h.timestamp(),
+            "observer": self.owner,
+            "peer": self.peer,
+            "serviceListeners": app,
+            "buildListeners": build,
+            "server": live,
+            "javaExit": self.status,
+            "javaExitObservedNs": self.exit_ns,
+            "custody": self.custody,
+        }
+
+    def finish(self):
+        """Peer must acknowledge shutdown and wait for EOF before exiting successfully."""
+        from guard import custody, exclusive, identity
+
+        before = self.check()
+        self.socket.settimeout(h.WAIT)
+        self.socket.shutdown(socket.SHUT_WR)
+        require(self.socket.recv(1) == b"", "unexpected terminal peer bytes")
+        require(select.select([self.peerfd], [], [], h.WAIT)[0], "peer did not exit")
+        deadline = time.monotonic() + h.WAIT
+        while (PROC / str(self.pid)).exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        exclusive()
+        identity(self.uid, self.gid)
+        require(
+            not domain(1)
+            and self.custody == custody(Path("/sdk"))
+            and self.profile == h.profile(Path("/"), self.pin)
+            and self.owner == h.task(1, self.uid, self.gid),
+            "unexpected terminal listener or operator change",
+        )
+        self.complete = True
+        return {
+            "drained": before,
+            "onlyObserver": True,
+            "serverObserved": self.server is not None,
+            "atNs": h.timestamp(),
+            "peerLogSha256": h.sha(PEER_LOG),
+            "releaseCredit": False,
+        }
+
+
+def accept():
+    """First action in the dedicated /operator/tools/run.py after the unchanged guard."""
+    from guard import custody, exclusive, identity
+
+    _, suite, pin = sys.argv
+    uid, gid = os.getuid(), os.getgid()
+    require(
+        suite in ("endpoint", "domain")
+        and sys.argv[0] == "/operator/tools/run.py"
+        and os.getppid() == 0
+        and os.readlink("/proc/self/exe") == h.PY,
+        "wrong observer launch",
+    )
+    exclusive()
+    identity(uid, gid)
+    platform()
+    custody(Path("/sdk"))
+    h.profile(Path("/"), pin)
+    require(not domain(1), "preexisting listener")
+    stream = h.channel(0)
+    stream.sendall(b"G")
+    pid = h.receive(stream, b"B", uid, gid)
+    require(pid > 1, "unexpected sibling")
+    idle_processes(pid, None)
+    stream.sendall(b"S")
+    # The final measured module reports readiness after its imports. This
+    # prevents a race with Python's temporary source and bytecode descriptors.
+    require(h.receive(stream, b"R", uid, gid) == pid, "wrong final peer")
+    stream.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 0)
+    stream.set_inheritable(False)
+    return Peer(stream, pid, pin)

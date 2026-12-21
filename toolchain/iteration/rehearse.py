@@ -23,7 +23,7 @@ SOURCE = "12b6335d7331775f4ab22aeffd2e98461e801b5b"
 FIXTURE = "a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035"
 TIMING = REPO / "tests/sdk/iteration"
 ADMISSION = HERE / "admission"
-MODES = ("endpoint", "domain", "prove", "build", "background", "admission")
+MODES = ("endpoint", "domain", "prove", "build", "background", "admission", "loopback")
 
 
 def exercise():
@@ -65,6 +65,15 @@ def exercise():
         and manifest["source"]["revision"] == SOURCE,
         "unexpected manifest or lock",
     )
+    if suite == "loopback":
+        from toolchain.iteration.loopback import prepare
+
+        try:
+            return prepare.exercise(ROOT, sdk, build, manifest, worker["runId"], worker["controller"])
+        finally:
+            after = package.inspect(sdk, manifest, lock)
+            write_once(EVIDENCE / "after.json", canonical(after))
+            require(after == before, "installation changed during commissioning")
     admission = suite == "admission"
     resident = suite in ("endpoint", "domain")
     tools = ADMISSION if admission else TIMING

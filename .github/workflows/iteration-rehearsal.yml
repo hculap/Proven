@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [endpoint, domain]
+        suite: [loopback]
     runs-on: ubuntu-24.04
     timeout-minutes: 195
     env:
@@ -44,6 +44,8 @@ jobs:
           python3 -IBS toolchain/iteration/admission/test_offline.py
           python3 -IBS toolchain/iteration/appliance/test_offline.py
           python3 -IBS toolchain/iteration/appliance/test_replay.py
+          python3 -IBS toolchain/iteration/loopback/test_handoff.py
+          python3 -IBS toolchain/iteration/loopback/test_protocol.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           run-id: 50872113723
@@ -58,6 +60,7 @@ jobs:
           set -euo pipefail
           cp --parents .github/workflows/iteration-rehearsal.yml toolchain/iteration/{rehearse.py,rehearse.txt,controls.py,seal.sh} \
             toolchain/iteration/appliance/*.py \
+            toolchain/iteration/loopback/{*.py,guest.sh} toolchain/iteration/{hostcost,probe}.py \
             toolchain/iteration/admission/{*.py,guest.sh} tests/sdk/{admission_guest,admission_review,test_admission_review}.py \
             tests/sdk/{probes.py,iteration/*.py,iteration/guest.sh,developer/*.py} out/iteration/evidence/engineering/
           bash toolchain/iteration/seal.sh
