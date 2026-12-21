@@ -183,6 +183,21 @@ def refusal(folder, actions, source, runtime):
         )
 
 
+def check_hole(baseline, source):
+    # The registered negative reverses the greeting edit before opening
+    # a proof. Its expected input is the first view except for that hole.
+    # This file digest also occurs in the independently observed installed
+    # rejection 50883023610 and the worker control 50869296119.
+    proof = "proofs/Lib.antt"
+    hole = "ac48423d2ba86996d41551f0c29afe480e29509d5018eef02d2be08de4bb7aa6"
+    require(
+        digest(baseline) == h.EDITED[0]
+        and baseline[proof] != hole
+        and source == {**baseline, proof: hole},
+        "unrelated generation change",
+    )
+
+
 def exercise(operator, view, expected, saved, runtime):
     if runtime:
         rebase_index(view)
@@ -193,12 +208,8 @@ def exercise(operator, view, expected, saved, runtime):
     if expected:
         require(digest(source) == expected[0], "generation changed")
     else:
-        edited = parse((p.RESULT / "edited.inputs.json").read_bytes())["app"]
-        require(
-            set(edited) == set(source)
-            and [k for k in edited if source[k] != edited[k]] == ["proofs/Lib.antt"],
-            "unrelated generation change",
-        )
+        baseline = parse((p.RESULT / "baseline.inputs.json").read_bytes())["app"]
+        check_hole(baseline, source)
     p.record(p.RESULT / (view + ".inputs.json"), snapshot)
     folder = call(operator, view + "-graph")
     actions, graph = h.plan((folder / "program.json").read_bytes())
