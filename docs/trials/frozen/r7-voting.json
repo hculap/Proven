@@ -1,0 +1,50 @@
+{
+  "cellDigests": {
+    "G7": "bfdc063d059e97ae57e25dfa3d18f0401b52bc5b8be53a0865727a47b8be64a3"
+  },
+  "chart": {
+    "order": [
+      {
+        "arm": "G7",
+        "id": "G7",
+        "task": "G7"
+      }
+    ],
+    "protocolSha256": "0980e3d4f2e3e7047e234373a96a26b7557cb9f2f7a9900d0c38dc7c2ef5bed9"
+  },
+  "group": "voting",
+  "protocol": {
+    "budget": {
+      "activeSeconds": 15900,
+      "iterations": 65,
+      "toolCalls": 400
+    },
+    "fixed": {
+      "client": "51cc8a7e7b0e404aaf1802648072cd9a73137cd5050b030397fffa900a56977d",
+      "controller": "2de3363bca1f43c898effa14018bd5acc14213bd07aa88e452d6dbe2b5987eee",
+      "interruptionRules": "57d1d3f9ff4e11398577fe188f73066319b7111a7894fe75e6dce199fc58c2bd",
+      "model": "gpt-6.3-astra",
+      "permissions": "1ea254629f8b7b379799dd0d7d34c7ded1e488989acb3a9b91a987ed2067158d",
+      "protocol": "28c8cc24825acfe4b10bed7a2b96e13453e40a95c02cb8f05ced28710c94801c",
+      "reasoning": "high",
+      "sdk": "88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024"
+    },
+    "format": 1,
+    "repetitions": 1,
+    "seed": "cf9e4d2137aaf9ac8a79a50d50b55f2bc5d6f6bef824126e8e910d82c3aa5b1b",
+    "tasks": {
+      "G7": {
+        "brief": "a10b127601dd9e71f5f0d5a2e560cb67591788181d98c345cba8b66078a5e57b",
+        "cache": "530fb99ccc0f1d5a2d59f717dd6c5da7edcf01d7c5b36d4b481e7e75a3e43d47",
+        "criteria": "5ff5319ee4b4b2663708a9ec24f152ab00e1b9d8683d52b1310fa0d7f9c29ac7",
+        "initial": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "instructions": "46ef6102fbf3d16168bfa132dc3b9a9d4bf53908bc16b6ff3c69dc6789ea98a4",
+        "oracle": "2381bb20be4ca5d2ddd1c5551b4e57e9a66eada762844335be6783bc1ceb648b",
+        "policy": "ba2a9ac6fb423a7525164acac84c76b09d3171a2628b1ae8528ffdeaa848cf54",
+        "review": "444ecd9a0d3045cc8cacc970a0de44a739de1d2e58f8b0d1b612c9043574b22a"
+      }
+    }
+  },
+  "scheduleSha256": "ffe2cfbbfdec97ec04731b7edaa9b4850445ff5f47f604071799b6dc100b6973",
+  "source": "c846a996ac050dc76f4984c870433159bf6333e6"
+}

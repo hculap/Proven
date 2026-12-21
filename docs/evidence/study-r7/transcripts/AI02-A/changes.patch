@@ -1,0 +1,200 @@
+--- a/api.toml
++++ b/api.toml
+@@ -6,8 +6,14 @@
+ 
+ [model]
+ Ready = { ready = "bool" }
++VersionInfo = { version = "u32" }
+ 
+ [route.ready]
+ get = "/ready"
+ ok = "Ready"
+ access = "none"
++
++[route.version]
++get = "/version"
++ok = "VersionInfo"
++access = "none"
+--- a/policy/bindings.json
++++ b/policy/bindings.json
+@@ -18,6 +18,23 @@
+         "ready": true
+       }
+     },
++    "version": {
++      "kind": "constant",
++      "tests": [
++        "response",
++        "quickstart"
++      ],
++      "assumptions": [
++        "A02",
++        "A03",
++        "A04",
++        "A05",
++        "A06"
++      ],
++      "value": {
++        "version": 1
++      }
++    },
+     "openapi": {
+       "kind": "schema",
+       "tests": [
+--- a/policy/catalogue.json
++++ b/policy/catalogue.json
+@@ -7,6 +7,9 @@
+   "properties": {
+     "ready": [
+       "ExactResponse"
++    ],
++    "version": [
++      "ExactVersion"
+     ],
+     "openapi": []
+   },
+--- a/policy/documentation.json
++++ b/policy/documentation.json
+@@ -2,6 +2,9 @@
+   "examples": {
+     "Ready": {
+       "ready": true
++    },
++    "VersionInfo": {
++      "version": 1
+     }
+   }
+ }
+--- a/policy/unit.json
++++ b/policy/unit.json
+@@ -1,5 +1,7 @@
+ {
+   "//app:readiness_test": [
+-    "readiness::witnesses::response"
++    "readiness::witnesses::response",
++    "readiness::witnesses::version_response",
++    "readiness::witnesses::rejected_fields"
+   ]
+ }
+--- a/proofs/Lib.antt
++++ b/proofs/Lib.antt
+@@ -5,7 +5,44 @@
+ use Rattle.readiness.crate.needs as needs
+ use Rattle.readiness.specs as specs
+ from std.Path use refl
++from std.Path use ◌≡◌
++from std.List use List, [], ◌∷◌
++use Rattle.readiness.specs.Generality as G
++use Rattle.readiness.specs.G7Declaration as D
+ 
+ pub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}
+ initial-returns-clause-examples known =
+     specs.witnesses specs.g7-fixed-ready specs.g7-fixed-valid-ready refl
++
++pub version-exact : specs.g7-fixed-version ≡ specs.version_example
++version-exact = refl
++
++-- Restrict the generated plan to its two original entries, then insert
++-- version at the end. Preservation includes invalid candidates on old paths.
++abbrev pub prior-keys : List D.Key
++prior-keys = [ D.key_openapi, D.key_ready ]
++
++abbrev pub prior-plan : List (G.Binding D.Key)
++prior-plan = [ D.entry_openapi, D.entry_ready ]
++
++pub prior-legal : G.WellFormed D.catalogue prior-keys
++prior-legal = (D.resolved D.key_openapi, (D.compatible-0-1, tt),
++    (D.resolved D.key_ready, tt, D.globals))
++
++pub version-admissible : G.Admissible D.catalogue prior-keys D.key_version
++version-admissible = (D.resolved D.key_version,
++    (G.compatible-sym D.catalogue D.key_openapi D.key_version D.compatible-0-2,
++    (G.compatible-sym D.catalogue D.key_ready D.key_version D.compatible-1-2, tt)))
++
++pub version-extension : G.Extension specs.g7-app prior-keys [] D.key_version
++    (specs.g7-spec specs.Seed) specs.g7-validator specs.g7-handlers
++    specs.g7-validator specs.g7-handlers prior-plan D.plan
++version-extension =
++    G.instantiate-extension specs.g7-app prior-keys [] D.key_version
++        prior-legal version-admissible (specs.g7-spec specs.Seed) refl
++        specs.g7-validator (specs.g7-correct D.key_openapi, (specs.g7-correct D.key_ready, tt))
++        specs.g7-handlers (specs.g7-local-openapi specs.Seed, (specs.g7-local-ready specs.Seed, tt))
++        specs.g7-validator specs.g7-handlers
++        (G.unchanged specs.g7-app prior-keys specs.g7-validator specs.g7-handlers)
++        (specs.g7-correct D.key_version) (specs.g7-local-version specs.Seed)
++        prior-plan D.plan (D.bound_openapi, (D.bound_ready, tt)) D.aligned
+--- a/specs/Witnesses.antt
++++ b/specs/Witnesses.antt
+@@ -1,11 +1,29 @@
+ abbrev pub request_ready : G.Request g7-app D.key_ready
+ request_ready = record { path = tt; query = tt; body = tt }
++
++abbrev pub request_version : G.Request g7-app D.key_version
++request_version = record { path = tt; query = tt; body = tt }
++
++abbrev pub version_example : VersionInfo
++version_example = record { version = 1 }
++
++abbrev pub VersionCoverage : Type 0
++VersionCoverage = G.Typed g7-app D.key_version request_version
++    × G.Conforms D.ty-VersionInfo (g7-pack-model-VersionInfo version_example)
++    × (version_example.version ≡ 1)
++
++pub version_witness : VersionCoverage
++version_witness =
++    ((G.request-exact g7-app D.key_version request_version).0 refl,
++     (G.value-exact D.ty-VersionInfo (g7-pack-model-VersionInfo version_example)).0 refl, refl)
+ 
+ abbrev pub Coverage : Type 0
+ Coverage = ValidState Seed × G.Typed g7-app D.key_ready request_ready
+     × (v : Ready) × G.Conforms D.ty-Ready (g7-pack-model-Ready v) × (v.ready ≡ true)
++    × VersionCoverage
+ 
+ pub witnesses : (v : Ready) → G.Conforms D.ty-Ready (g7-pack-model-Ready v)
+     → v.ready ≡ true → Coverage
+ witnesses v conforms online =
+-    (refl, (G.request-exact g7-app D.key_ready request_ready).0 refl, v, conforms, online)
++    (refl, (G.request-exact g7-app D.key_ready request_ready).0 refl, v, conforms, online,
++     version_witness)
+--- a/tests/caller.rt
++++ b/tests/caller.rt
+@@ -2,3 +2,39 @@
+ fn response() {
+     assert!(ready().ready);
+ }
++
++#[test]
++fn version_response() {
++    let number: u32 = version().version;
++    assert!(number == 1);
++    assert!(ready().ready);
++}
++
++// Both routes have zero captures. Invalid represents a rejected field set.
++#[test]
++fn rejected_fields() {
++    let r = proven_apply_ready(initial(), &[], ProvenInput::Invalid);
++    assert!(!r.commit);
++    match r.effect {
++        ProvenReply::InvalidInput => (),
++        _ => assert!(false),
++    }
++    let v = proven_apply_version(r.after, &[], ProvenInput::Invalid);
++    assert!(!v.commit);
++    match v.effect {
++        ProvenReply::InvalidInput => (),
++        _ => assert!(false),
++    }
++    let ok = proven_apply_version(v.after, &[], ProvenInput::Constant_version);
++    assert!(!ok.commit);
++    match ok.effect {
++        ProvenReply::Returned_version(info) => assert!(info.version == 1),
++        _ => assert!(false),
++    }
++    let again = proven_apply_ready(ok.after, &[], ProvenInput::Constant_ready);
++    assert!(!again.commit);
++    match again.effect {
++        ProvenReply::Returned_ready(status) => assert!(status.ready),
++        _ => assert!(false),
++    }
++}

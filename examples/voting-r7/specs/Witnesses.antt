@@ -1,0 +1,166 @@
+-- Inputs are checked against the generated profile, before the business rule.
+abbrev pub opening : ℕ → Args_create_poll
+opening i = record { r = record { id = i } }
+
+abbrev pub cast : ℕ → ℕ → Args_vote
+cast i k = record { id = i; r = record { option = k } }
+
+abbrev pub findPoll : ℕ → Args_get_poll
+findPoll i = record { id = i }
+
+abbrev pub tallyFor : ℕ → Args_results
+tallyFor i = record { id = i }
+
+abbrev pub Domains : Type 0
+Domains = ValidArgs_create_poll (opening 1) × ValidArgs_create_poll (opening 2)
+    × ValidArgs_get_poll (findPoll 1) × ValidArgs_get_poll (findPoll 2)
+    × ValidArgs_results (tallyFor 1) × ValidArgs_results (tallyFor 2)
+    × ValidArgs_vote (cast 1 1) × ValidArgs_vote (cast 1 2)
+    × ValidArgs_vote (cast 2 1) × ValidArgs_vote (cast 2 2)
+
+pub admitted : Domains
+admitted = (
+    g7-argument-law-create_poll (opening 1) true refl,
+    g7-argument-law-create_poll (opening 2) true refl,
+    g7-argument-law-get_poll (findPoll 1) true refl,
+    g7-argument-law-get_poll (findPoll 2) true refl,
+    g7-argument-law-results (tallyFor 1) true refl,
+    g7-argument-law-results (tallyFor 2) true refl,
+    g7-argument-law-vote (cast 1 1) true refl,
+    g7-argument-law-vote (cast 1 2) true refl,
+    g7-argument-law-vote (cast 2 1) true refl,
+    g7-argument-law-vote (cast 2 2) true refl)
+
+abbrev pub Outside : Type 0
+Outside = (ValidArgs_create_poll (opening 0) → ⊥)
+    × (ValidArgs_create_poll (opening 3) → ⊥)
+    × (ValidArgs_get_poll (findPoll 0) → ⊥)
+    × (ValidArgs_results (tallyFor 3) → ⊥)
+    × (ValidArgs_vote (cast 0 1) → ⊥)
+    × (ValidArgs_vote (cast 3 2) → ⊥)
+    × (ValidArgs_vote (cast 1 0) → ⊥)
+    × (ValidArgs_vote (cast 2 3) → ⊥)
+
+pub rejected : Outside
+rejected = (
+    g7-argument-law-create_poll (opening 0) false refl,
+    g7-argument-law-create_poll (opening 3) false refl,
+    g7-argument-law-get_poll (findPoll 0) false refl,
+    g7-argument-law-results (tallyFor 3) false refl,
+    g7-argument-law-vote (cast 0 1) false refl,
+    g7-argument-law-vote (cast 3 2) false refl,
+    g7-argument-law-vote (cast 1 0) false refl,
+    g7-argument-law-vote (cast 2 3) false refl)
+
+-- Expected observations are independent of the model functions.
+abbrev pub observed : Effect → Polls → Bool → Transition
+observed e s b = record { effect = e; after = s; commit = b }
+
+abbrev pub creationEvent : ℕ → CreationReply → Polls → Bool → Command × Transition
+creationEvent i d t b = (Call_create_poll (opening i),
+    observed (Ran_create_poll (opening i) record { decision = d; next = t }) t b)
+
+abbrev pub voteEvent : ℕ → ℕ → VoteReply → Polls → Bool → Command × Transition
+voteEvent i k d t b = (Call_vote (cast i k),
+    observed (Ran_vote (cast i k) record { decision = d; next = t }) t b)
+
+abbrev pub ready : Polls
+ready = board true false 0 0 0 0
+
+abbrev pub onceVoted : Polls
+onceVoted = board true false 0 1 0 0
+
+abbrev pub twiceVoted : Polls
+twiceVoted = board true false 0 2 0 0
+
+abbrev pub bothOpen : Polls
+bothOpen = board true true 0 2 0 0
+
+abbrev pub sampleEnd : Polls
+sampleEnd = board true true 0 2 1 0
+
+-- Trace from the actual seed. The invalid option bypasses even the absent case.
+abbrev pub sample : List (Command × Transition)
+sample = [
+    (Call_vote (cast 1 0), observed NoCall Seed false),
+    voteEvent 1 2 MissingVote Seed false,
+    (Call_get_poll (findPoll 2), observed (Ran_get_poll (findPoll 2) MissingPoll) Seed false),
+    (Call_results (tallyFor 1), observed (Ran_results (tallyFor 1) MissingResults) Seed false),
+    creationEvent 1 (Created record { id = 1 }) ready true,
+    (Call_get_poll (findPoll 1), observed (Ran_get_poll (findPoll 1)
+        (Found record { id = 1 })) ready false),
+    voteEvent 1 2 (Recorded record { id = 1; option = 2; count = 1 }) onceVoted true,
+    voteEvent 1 2 (Recorded record { id = 1; option = 2; count = 2 }) twiceVoted true,
+    creationEvent 1 Exists twiceVoted false,
+    creationEvent 2 (Created record { id = 2 }) bothOpen true,
+    voteEvent 2 1 (Recorded record { id = 2; option = 1; count = 1 }) sampleEnd true,
+    (Call_results (tallyFor 1), observed (Ran_results (tallyFor 1)
+        (Counted record { id = 1; first = 0; second = 2 })) sampleEnd false)
+]
+
+pub sampleRun : Run Seed sample sampleEnd
+sampleRun =
+    ((g7-argument-law-vote (cast 1 0) false refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-get_poll (findPoll 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-results (tallyFor 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-get_poll (findPoll 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-results (tallyFor 1) true refl), refl, refl, refl),
+    refl))))))))))))
+
+-- A separate bounded starting state. No reachability premise is needed here.
+abbrev pub nearLimit : Polls
+nearLimit = board true true 99 100 100 99
+
+abbrev pub lastOpen : Polls
+lastOpen = board true true 100 100 100 99
+
+abbrev pub saturated : Polls
+saturated = board true true 100 100 100 100
+
+abbrev pub limits : List (Command × Transition)
+limits = [
+    voteEvent 1 2 Full nearLimit false,
+    voteEvent 1 1 (Recorded record { id = 1; option = 1; count = 100 }) lastOpen true,
+    voteEvent 1 1 Full lastOpen false,
+    voteEvent 2 2 (Recorded record { id = 2; option = 2; count = 100 }) saturated true,
+    voteEvent 2 2 Full saturated false,
+    voteEvent 2 1 Full saturated false
+]
+
+pub limitRun : Run nearLimit limits saturated
+limitRun =
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 1) true refl), refl, refl, refl),
+    refl))))))
+
+pub seedSafe : ValidState Seed
+seedSafe = grind_qf
+
+pub limitSafe : ValidState nearLimit
+limitSafe = grind_qf
+
+pub fromSeed : (t : Polls) (xs : List (Command × Transition))
+    → Run Seed xs t → ValidState t
+fromSeed t xs chain = history Seed t xs seedSafe chain
+
+abbrev pub Coverage : Type 0
+Coverage = (Seed ≡ board false false 0 0 0 0) × ValidState Seed
+    × Domains × Outside
+    × Run Seed sample sampleEnd × ValidState sampleEnd
+    × ValidState nearLimit × Run nearLimit limits saturated × ValidState saturated
+
+pub witnesses : Coverage
+witnesses = (refl, seedSafe, admitted, rejected,
+    sampleRun, fromSeed sampleEnd sample sampleRun,
+    limitSafe, limitRun, history nearLimit saturated limits limitSafe limitRun)

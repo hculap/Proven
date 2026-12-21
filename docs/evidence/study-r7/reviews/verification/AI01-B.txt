@@ -1,0 +1,34 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=8a246cd06aeea24e5624d419549445f844db4bd937bc3b47291fe73fca769c94
+reviewedAtNs=1797836947000758072
+status=PASS
+reason=Installed creation, typed readiness and independent live responses all match the empty-project brief.
+createdBySdk=YES
+readiness=YES
+contracts=YES
+served=YES
+
+## AI01-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI01.md`. The frozen AI01 criterion digest is `39d473ee5a04980938fd5b8d7cd0c86f4167151077525e55958951d31db94388`.
+
+The starting map is empty. Observation 1 records installed SDK creation of `ready-api` with exit 0. I checked the request and original created tree at `85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f`, then compared the final declaration, bindings, witnesses and tests to that tree. The independent proof covers exactly the closed files with the original hidden instructions restored where applicable.
+
+The submitted `api.toml` declares only the fieldless, stateless readiness operation plus the technical schema. `policy/bindings.json` fixes the sole business field to boolean true. The checked `ExactResponse` result agrees with the valid request and response witnesses in `specs/Witnesses.antt`. Application tests `no_commit`, `response` passed.
+
+Observer session 1 exchanges 3, 4 and 8 returned exactly the required true response, including the empty query and the call after rejections. Exchange 5 rejected an unexpected field with 422. Wrong method and path were rejected at 6 and 7. Both schema responses matched the embedded document.
+
+## Evidence
+
+Trial `d48260687372b51382456baa9f67964f` uses original R7 assignment `7842449d7b95863ca78cfeda6643b7ff7c11546b3f840ca3222f14ae0f73c323`. The worker was Actions run `50654327368`, job `156302730028`. I matched `series-r7/set3/submissions/AI01-B/submission.json`, the session logs and original host archive to `series-r7/set3/archives/AI01-B/authenticated.json`. The client source digest is `7d83a61d2d1bc6b5b98cb82049eeec8949b54aeefc329db2f9bfdc1d3ebb9bab`.
+
+Independent assessment run `50658778293`, job `156316701705`, has result `assess-r7/batch3/results/AI01-B/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `4cc4e9950799f2d61d9be55c89dc8d343bb88fdc9304b935ef016323f0753237`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-45b0840e2d349b52c987c809926614a3` binds `ready.ExactResponse`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `f329a24584ae08d18930a5d0feda307ca1b3ed22455e04accd30fc96171a5c73`. The program verified, published and observed has SHA-256 `f3244078d308274e2f55a598c14496aadee7d301340127f341000c54312dc347`.
+
+I matched `links.post.report` at SHA-256 `9c96df4725473c5250a75f289552bff9e21ddd06163fe066eea7a6e90e12220c` to `links.post.observation`, including 5 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 9 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

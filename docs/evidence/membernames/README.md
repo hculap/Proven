@@ -42,3 +42,17 @@ python3 -IBS tests/membernames/compare.py \
     --after "$d/production" "$second" --revision "$new" >"$d/observed.json"
 cmp "$d/observed.json" "$review/comparison.json"
 ```
+
+## Final R7 build
+
+[Run 50646451882](https://github.com/hculap/Proven/actions/runs/50646451882) repeats this comparison at the signed candidate source. Use the same historical-control directory, checkout and shell function from above. The final [measurement](release.json) and [comparison](release-readers.json) keep the same four expected acceptance changes across the 29 cases.
+
+```sh
+release=7401ad6ebaa7fc51324fbec66a004ba59309ebcb
+release_pin=e82768b1d985b4229aee5ac1ba28b00b0de838eab5f7dc4a81408a1e13d0867b
+get_member_case release 50646451882 "$release" "$release_pin"
+python3 -IBS tests/membernames/compare.py \
+    --before "$d/historical-control" "$first" --control-revision "$old" \
+    --after "$d/release" "$release_pin" --revision "$release" >"$d/release-readers.json"
+cmp "$d/release-readers.json" "$review/release-readers.json"
+```

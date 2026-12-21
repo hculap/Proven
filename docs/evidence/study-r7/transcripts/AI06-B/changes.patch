@@ -1,0 +1,231 @@
+--- a/api.toml
++++ b/api.toml
+@@ -17,3 +17,9 @@
+ errors = { empty = 409 }
+ access = "transition"
+ contract = "DebitOne"
++
++[route.remaining]
++get = "/remaining"
++ok = "Balance"
++access = "read"
++contract = "ReadBalance"
+--- /dev/null
++++ b/bodies/remaining.rt
+@@ -0,0 +1,3 @@
++{
++    Reading::Shown(Balance { remaining: s.units })
++}
+--- a/policy/bindings.json
++++ b/policy/bindings.json
+@@ -46,6 +46,22 @@
+         }
+       ]
+     },
++    "remaining": {
++      "kind": "handler",
++      "tests": ["response", "quickstart"],
++      "assumptions": ["A01", "A02", "A03", "A04", "A05", "A06"],
++      "decision": "Reading",
++      "success": "Shown",
++      "errors": {},
++      "clauses": [
++        {
++          "id": "current_balance",
++          "predicate": "CurrentBalance",
++          "args": ["s", "result"],
++          "properties": ["CurrentBalance"]
++        }
++      ]
++    },
+     "openapi": {
+       "kind": "schema",
+       "tests": [
+@@ -61,6 +77,7 @@
+     }
+   },
+   "evidenceOrder": [
+-    "spend"
++    "spend",
++    "remaining"
+   ]
+ }
+--- a/policy/catalogue.json
++++ b/policy/catalogue.json
+@@ -4,12 +4,16 @@
+   "profile": "general-v1",
+   "crateName": "credits",
+   "contracts": {
+-    "DebitOne": "transition"
++    "DebitOne": "transition",
++    "ReadBalance": "read"
+   },
+   "properties": {
+     "spend": [
+       "UseCredit",
+       "PreserveLimit"
++    ],
++    "remaining": [
++      "CurrentBalance"
+     ],
+     "openapi": []
+   },
+--- a/policy/unit.json
++++ b/policy/unit.json
+@@ -1,5 +1,7 @@
+ {
+   "//app:credits_test": [
+-    "credits::witnesses::response"
++    "credits::witnesses::response",
++    "credits::witnesses::read_around_spend",
++    "credits::witnesses::last_credit_and_refusal"
+   ]
+ }
+--- a/specs/Contract.antt
++++ b/specs/Contract.antt
+@@ -16,3 +16,11 @@
+ 
+ abbrev pub ValidNext : UseResult → Type 0
+ ValidNext o = ValidState o.next
++
++-- Both argument records are empty. Under general-v1, /use requires a
++-- length-delimited application/json object {}. Zero bytes (400) and
++-- extra fields (422) fail before dispatch and cannot consume credit.
++-- /remaining takes no body or fields. Read access keeps the entire
++-- state and supplies no commit, including when units is zero.
++abbrev pub CurrentBalance : Credits → Reading → Type 0
++CurrentBalance s d = d ≡ Shown record { remaining = s.units }
+--- a/specs/Models.antt
++++ b/specs/Models.antt
+@@ -40,3 +40,18 @@
+ pub model_refusal_spend : (s : Credits) (a : Args_spend) (o : UseResult)
+     → ValidState s → ValidArgs_spend a → Rule_spend s a o → Unchanged_spend s o.next o.decision
+ model_refusal_spend s a o bounds valid rule = debit_refusal s o.next o.decision rule
++
++abbrev pub model_remaining : Credits → Args_remaining → Reading
++model_remaining s a = Shown record { remaining = s.units }
++
++pub model_rule_remaining : (s : Credits) (a : Args_remaining)
++    → ValidState s → ValidArgs_remaining a → Rule_remaining s a (model_remaining s a)
++model_rule_remaining s a bounds valid = refl
++
++pub model_unique_remaining : (s : Credits) (a : Args_remaining) (d : Reading)
++    → ValidState s → ValidArgs_remaining a → Rule_remaining s a d → d ≡ model_remaining s a
++model_unique_remaining s a d bounds valid rule = rule
++
++pub model_reply_remaining : (s : Credits) (a : Args_remaining) (d : Reading)
++    → ValidState s → ValidArgs_remaining a → Rule_remaining s a d → Reply_remaining d
++model_reply_remaining s a (Shown v) bounds valid rule = grind_qf
+--- a/specs/Witnesses.antt
++++ b/specs/Witnesses.antt
+@@ -1,5 +1,47 @@
+ abbrev pub no_fields : Args_spend
+ no_fields = record {}
++
++abbrev pub read_args : Args_remaining
++read_args = record {}
++
++-- Concrete read and spend examples below describe individual valid states.
++-- The separate Run witness connects them by checking each dispatch from Seed.
++abbrev pub ReadCoverage : Type 0
++ReadCoverage =
++  ValidArgs_remaining read_args
++  × Rule_remaining Seed read_args (Shown record { remaining = 10 })
++  × ValidState (credits_at 9)
++  × Rule_remaining (credits_at 9) read_args (Shown record { remaining = 9 })
++  × Rule_remaining (credits_at 1) read_args (Shown record { remaining = 1 })
++  × Rule_remaining (credits_at 0) read_args (Shown record { remaining = 0 })
++
++abbrev pub read_step : ℕ → Command × Transition
++read_step n = (Call_remaining read_args, record {
++  after = credits_at n; commit = false;
++  effect = Ran_remaining read_args (Shown record { remaining = n });
++})
++
++abbrev pub spend_step : ℕ → Command × Transition
++spend_step n = (Call_spend no_fields, record {
++  after = credits_at n; commit = true;
++  effect = Ran_spend no_fields record {
++    decision = Spent record { remaining = n }; next = credits_at n;
++  };
++})
++
++abbrev pub empty_step : Command × Transition
++empty_step = (Call_spend no_fields, record {
++  after = credits_at 0; commit = false;
++  effect = Ran_spend no_fields record { decision = Empty; next = credits_at 0 };
++})
++
++abbrev pub ExhaustionTrace : Type 0
++ExhaustionTrace = Run Seed [
++  read_step 10, spend_step 9, read_step 9,
++  spend_step 8, spend_step 7, spend_step 6, spend_step 5,
++  spend_step 4, spend_step 3, spend_step 2, spend_step 1,
++  read_step 1, spend_step 0, read_step 0, empty_step, read_step 0
++] (credits_at 0)
+ 
+ abbrev pub Coverage : Type 0
+ Coverage =
+@@ -8,6 +50,8 @@
+   × Rule_spend Seed no_fields (record { decision = Spent record { remaining = 9 }; next = credits_at 9 })
+   × Rule_spend (credits_at 1) no_fields (record { decision = Spent record { remaining = 0 }; next = credits_at 0 })
+   × Rule_spend (credits_at 0) no_fields (record { decision = Empty; next = credits_at 0 })
++  × ReadCoverage
++  × ExhaustionTrace
+ 
+ pub witnesses : Coverage
+ witnesses = grind_qf
+--- a/tests/caller.rt
++++ b/tests/caller.rt
+@@ -17,3 +17,51 @@
+         _ => assert!(false),
+     }
+ }
++
++#[test]
++fn read_around_spend() {
++    let before = dispatch(initial(), Command::Call_remaining(Args_remaining {}));
++    assert!(!before.commit && before.after.units == 10);
++    match before.effect {
++        Effect::Ran_remaining(_, Reading::Shown(v)) => assert!(v.remaining == 10),
++        _ => assert!(false),
++    }
++    let debit = dispatch(before.after, Command::Call_spend(Args_spend {}));
++    assert!(debit.commit && debit.after.units == 9);
++    let after = dispatch(debit.after, Command::Call_remaining(Args_remaining {}));
++    assert!(!after.commit && after.after.units == 9);
++    match after.effect {
++        Effect::Ran_remaining(_, Reading::Shown(v)) => assert!(v.remaining == 9),
++        _ => assert!(false),
++    }
++}
++
++#[test]
++fn last_credit_and_refusal() {
++    let last = dispatch(Credits { units: 1 }, Command::Call_remaining(Args_remaining {}));
++    assert!(!last.commit && last.after.units == 1);
++    match last.effect {
++        Effect::Ran_remaining(_, Reading::Shown(v)) => assert!(v.remaining == 1),
++        _ => assert!(false),
++    }
++    let used = dispatch(last.after, Command::Call_spend(Args_spend {}));
++    assert!(used.commit && used.after.units == 0);
++    match used.effect {
++        Effect::Ran_spend(_, UseResult { decision: Debit::Spent(v), .. }) => {
++            assert!(v.remaining == 0);
++        }
++        _ => assert!(false),
++    }
++    let refused = dispatch(used.after, Command::Call_spend(Args_spend {}));
++    assert!(!refused.commit && refused.after.units == 0);
++    match refused.effect {
++        Effect::Ran_spend(_, UseResult { decision: Debit::Empty, .. }) => (),
++        _ => assert!(false),
++    }
++    let empty = dispatch(refused.after, Command::Call_remaining(Args_remaining {}));
++    assert!(!empty.commit && empty.after.units == 0);
++    match empty.effect {
++        Effect::Ran_remaining(_, Reading::Shown(v)) => assert!(v.remaining == 0),
++        _ => assert!(false),
++    }
++}

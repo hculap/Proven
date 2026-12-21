@@ -42,6 +42,76 @@ fn lexical_boundaries() {
 }
 
 #[test]
+fn render_binds_the_exact_effect_pattern_for_each_profile() {
+    let read = Route {
+        operation_id: "sample".into(),
+        method: "GET".into(),
+        template: "/sample".into(),
+        access: "read".into(),
+        symbol: "demo::sample".into(),
+        claims: vec![],
+        binding: json!({"kind":"handler", "decision":"Choice", "success":"Ready",
+                        "errors":{"busy":"Busy"}}),
+    };
+    let mut write = read.clone();
+    write.method = "POST".into();
+    write.access = "transition".into();
+    write.binding["outcome"] = json!("Change");
+    let arm = r#"ProvenReply::ResultOf(Effect::Ran_sample(ARGS)) => match RESULT {
+        Choice::Ready(body) => runtime::core::ok(encode_View(&body)),
+        Choice::Busy => runtime::core::error(409, "busy"),
+    },"#;
+    for (path, query, body, pattern) in [
+        (json!({}), json!({}), None, "o"),
+        (json!({"page":"N"}), json!({}), None, "_, o"),
+        (json!({}), json!({"size":"N"}), None, "_, o"),
+        (json!({}), json!({}), Some("Batch"), "_, o"),
+        (json!({"page":"N"}), json!({"size":"N"}), None, "_, _, o"),
+        (
+            json!({"page":"N","part":"N"}),
+            json!({"size":"N","limit":"N"}),
+            Some("Batch"),
+            "_, _, _, _, _, o",
+        ),
+    ] {
+        let op = json!({"path":path, "query":query, "body":body,
+                        "ok":"View", "errors":{"busy":409}});
+        let (row, selected, other) = if body.is_some() {
+            (&write, "o.decision", "o")
+        } else {
+            (&read, "o", "o.decision")
+        };
+        for flat in [true, false] {
+            let expected = server::response(row, &op, flat).unwrap();
+            let expected = format!("{{ match effect {{ {expected} }} }}");
+            let check = |actual: &str| {
+                let src = format!("fn render() {{ match effect {{ {actual} }} }}");
+                source::Program::parse(&src)?.check("render", &expected, Kind::Result)
+            };
+            let args = if flat { pattern } else { "_, o" };
+            let wrong_selector = arm.replace("RESULT", other).replace("ARGS", args);
+            let arm = arm.replace("RESULT", selected);
+            let correct = arm.replace("ARGS", args);
+            check(&correct).unwrap();
+            for wrong in [
+                arm.replace("ARGS", &format!("_, {args}")),
+                arm.replace("ARGS", args.strip_prefix("_, ").unwrap_or("")),
+                arm.replace("ARGS", ".., o"),
+                arm.replace("ARGS", "_, named, o"),
+                arm.replace("ARGS", "_, o, _"),
+                correct.replace("Ran_sample", "Ran_other"),
+                correct.replace("ResultOf", "Returned_sample"),
+                wrong_selector,
+                correct.replace("Choice::Ready", "Choice::Other"),
+                correct.replace("encode_View", "encode_Other"),
+            ] {
+                assert_eq!(check(&wrong).unwrap_err().kind, Kind::Result, "{wrong}");
+            }
+        }
+    }
+}
+
+#[test]
 fn protected_sets_cannot_disagree() {
     let declaration = br#"format = 2
 wire = "general-v1"

@@ -1,0 +1,40 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=8a0acc1471f4033082cc429d7c5b6550112cb1d4c1a7d553b1ac7750e62afb15
+reviewedAtNs=1797836947137894291
+status=PASS
+reason=The independent grading service covers the full score range and rejects invalid fields on the signed SDK.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=YES
+unmodifiedSdk=YES
+
+## AI09-C technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI09.md`. The frozen AI09 criterion digest is `b48c951278610f4b2a78c1bc4e51f3ffeffd941e9f63b01042edecd9ee52c983`.
+
+The starting map is empty. Observation 4 records installed SDK creation of `grade-api` with exit 0. I checked the request and original created tree at `85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f`, then compared the final declaration, bindings, witnesses and tests to that tree. The independent proof covers exactly the closed files with the original hidden instructions restored where applicable.
+
+The application defines the grade domain through `api.toml`, the grade binding and `specs/Contract.antt`. Its clause `threshold` constrains the delivered boolean to the inclusive threshold 60. The dispatch body tests the same boundary. Application tests `above_range`, `endpoints`, `response` passed.
+
+I compared the closed tree with the actual starter and both examples in the signed lock. The shared non-skill bytes are the two instruction files and the empty-state scaffold. The declaration, handler, specification, proof, mappings and tests are specific to the grading domain. The observed commands disclose no use of shipped solutions. The original acquisition and strict input map retain the same SDK lock and CLI.
+
+Observer exchanges 20–120 exercise scores 0 through 100. I checked each exact boolean against the threshold, including 59 false and 60 true. The earlier 17 malformed, absent, repeated, noncanonical or out-of-range query cases all return 422. I also matched the required fixtures to the frozen task.
+
+The supplied score_domain statement covers the upper limit separately from the boolean result for an admitted query.
+
+## Evidence
+
+Trial `18b8319231fc3d373ab2c2dff4269146` uses original R7 assignment `535f8b40bdf342b3f5ac294e7954244a3fad4e5880ed6ee3876e4a8ccdfb405c`. The worker was Actions run `50654670336`, job `156303810618`. I matched `series-r7/set5/submissions/AI09-C/submission.json`, the session logs and original host archive to `series-r7/set5/archives/AI09-C/authenticated.json`. The client source digest is `3aa8ff6a481acf719bd21a5c98812413827933f2b3ea7f37ea2b945739a4dd84`.
+
+Independent assessment run `50660522101`, job `156322075854`, has result `assess-r7/batch4/results/AI09-C/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `d84e336a5fd03d42c0a951b141d123009d425d231af88a96c5b322949119ac0a`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-313c76f4f94758353a4e3ad30896df06` binds `grade.ExactPassing`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `90b7702f07c04425b95a74f60abbd17d9bef3d72df9b3ddee5b7580283ca1f1f`. The program verified, published and observed has SHA-256 `264c165c510d8faf1d5f30719c0e69824557243859348d5e48072cbd07bfb8d6`.
+
+I matched `links.post.report` at SHA-256 `f663a9fa984b2406ed7ec266f2a61c77445edc5075effa3ade688c7ac48620fe` to `links.post.observation`, including 19 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 122 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+The original request history retains these nonzero outcomes by ordinal — 1 (discovery, exit 3, model-boundary), 8 (check, exit 6, sdk).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

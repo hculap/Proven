@@ -1,0 +1,20 @@
+abbrev pub pair_at : ℕ → ℕ → Args_larger
+pair_at x y = record { r = record { x = x; y = y } }
+
+abbrev pub answer_at : ℕ → MaximumResult
+answer_at n = ReturnedMaximum record { value = n }
+
+abbrev pub Checks : ℕ → ℕ → ℕ → Type 0
+Checks x y expected =
+    ValidArgs_larger (pair_at x y)
+    × Rule_larger (pair_at x y) (answer_at expected)
+
+abbrev pub Coverage : Type 0
+Coverage =
+    ValidState Seed × Checks 0 0 0
+    × Checks 4294967295 0 4294967295
+    × Checks 0 4294967295 4294967295
+    × Checks 4294967295 4294967295 4294967295
+
+pub witnesses : Coverage
+witnesses = grind_qf
