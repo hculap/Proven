@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 17:48 UTC
+
+**FAIL remains the release decision.** The signed R9 qualification and [its independent review](evidence/qualification-r9/REVIEW.md) apply to the historical scope. The native [admission study](evidence/iteration-domain/REVIEW.md) has passed all three typed builds at a2ed0e123604788828d994ea78ed4d950971d9b1. Last integrated revision ebc115f2e4d6bb8894f8a21898f8c96d27625cbd adds offline-tested T12 retention, still awaiting a protected run. No trial has been released.
+
+The first profile at 9cbb5b9 showed that proof checking dominated compiler startup. Direct reuse of native AnTT declarations at 72cf8a3 still missed the entire LAT01 budget. Retain the checked products and rejected goal under `/mnt/data/projects/Proven/r10/{phases,probe}`. The [iteration limits](POC-ITERATION-SCOPE.md) apply to the full commands, including publication and real response.
+
+Engineering jobs at this checkpoint cover [unsigned packaging](https://github.com/hculap/Proven/actions/runs/50858962143), [internal timing](https://github.com/hculap/Proven/actions/runs/50860031960), [record retention](https://github.com/hculap/Proven/actions/runs/50861762930) and [Bazel overhead](https://github.com/hculap/Proven/actions/runs/50861891969). Collect and verify their receipts. Test a separate authenticated lower proof step and measure unchanged-host overhead. Complete independent review of the signed observer and both report views before integrating the fast path. Rebuild, sign and repeat all affected gates. Keep both trial transfers on hold until the new gates pass.
+
 ### 21 December 2026, 17:18 UTC
 
 Owner approval and independent verification of the business rule for the latency exercise are recorded at [intent](reviews/iteration-intent.md) and [technical assessment](evidence/iteration-study-r9/INTENT.md). The three generated OpenAPI documents match the independent reference digest 27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad. Native proof runs for these fixtures are pending. Historical R9 remains ineligible.

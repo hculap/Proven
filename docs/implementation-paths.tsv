@@ -46,3 +46,6 @@ T13 T14 B17 G7 G8 AG06	toolchain/developer/permit.py toolchain/developer/transfe
 LAT01 LAT02 LAT03 LAT04 G6 G9	docs/POC-ITERATION-SCOPE.md docs/reviews/iteration-decision.md docs/iteration-inputs.sha256 toolchain/iteration/experiment.py toolchain/iteration/probe.py .github/workflows/iteration-cost.yml tools/proven/src/host/build.rs tools/proven/src/engine
 LAT01 LAT02	tools/proven/src/host/watch.rs tools/proven/src/host/watch/service.rs docs/evidence/developer-r9/dev/replay.json
 LAT04	tools/proven/src/host/background.rs tools/proven/src/host/background/worker.rs
+LAT01 LAT02 LAT03 LAT04 SDK01	toolchain/worker toolchain/iteration/retained.py toolchain/iteration/hostcost.py .github/workflows/worker-study.yml
+SI01 SI02 SI03 LAT02 LAT03 LAT04	tests/iteration-domain docs/reviews/iteration-intent.md docs/evidence/iteration-domain toolchain/iteration/controls.py toolchain/iteration/controls_tests.py
+F12 N05 T12 B13	toolchain/cli/acceptance/attachment.py toolchain/cli/acceptance/test_attachment.py

@@ -1,0 +1,566 @@
+{
+  "attempt": 1,
+  "broken": {
+    "afterSha256": "d4798cece0f4cd176dd76e4a1dc38021952926f4370f19d1c832bd18ad5cc45b",
+    "beforeSha256": "c9eee1c4fee4d7b488b17779ade6ff33af75a744dca99819046ab45df9cf4c35",
+    "line": 9,
+    "observedNativeExecution": false,
+    "path": "proofs/Lib.antt",
+    "proofClause": "initial-returns-clause-examples",
+    "rule": "reviews/iteration-repair.json",
+    "sourceMapSha256": "ff2827690356b27bde4ea0581a44f5d58018f868b6c3ef01cc3560de907cd69f"
+  },
+  "github": {
+    "artifacts.json": "c2b406d09d420ced116fd444825e85c92b8f41a987421e7ef05d434a593030ce",
+    "jobs.json": "eee41f3500bd06276e14eb1c4e0ef4c111c8bfbd22ec9f57ada77bc05da1c70c",
+    "run.json": "c2b090f4998ea722e416840e73ec5301dda3de453cccf94a1af32bb962d519fe"
+  },
+  "hashConventions": {
+    "files": "SHA-256 of exact bytes. Source and generated ledgers include their stored formatting.",
+    "formula": "UTF-8 of the unique anchored Within block with trailing whitespace removed, per tools/proven/src/host/model.rs:70–116.",
+    "formulaDependenciesMap": "Same map convention. Prefix the 12 non-writable source entries with validation/iteration/<view>/. Add claims/iteration-<view>.json and framework/specs/Generality.antt. The proof file remains independently pinned.",
+    "generatedClause": "UTF-8 of the trimmed clause line 43 of app/src/main.rt.",
+    "sourceMap": "SHA-256 of compact, key-sorted UTF-8 JSON with relative source names mapped to file SHA-256. No trailing newline.",
+    "stagingLog": "The coordinator supplied the unsigned unit-test log. Its digest identifies that observation only.",
+    "testProgramReceipt": "SHA-256 of the compact, field-order-preserving program record from link/engine.json."
+  },
+  "intent": {
+    "priorVerificationIntentSha256": "2c2ba4985be7460e1959f1be050f001c3706adeead10e426f552ca38b41ecaa6",
+    "revision": "d5dadfbb71593b5e9b9f07364feb2c52d3388dab",
+    "sha256": "eb441ca4ed4082e11fff135cb74db7e709b9549686015e62fda72d87a6cf273f"
+  },
+  "policies": "2406c36ad25abd7a776ac94405370cd5eaddec9d",
+  "prior": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "registration": "5b97b64d3176fe1eb0b7ac0e8ee42f6f757f9f4d",
+  "run": 50856660266,
+  "scope": "Independent static admission comparison and native engineering evidence",
+  "shared": {
+    "appliedPolicyFiles": [
+      "checks",
+      "claims",
+      "mutations",
+      "references",
+      "reviews"
+    ],
+    "changedGeneratedPaths": [
+      "app/specs/Lib.antt",
+      "app/src/main.rt",
+      "app/src/witnesses.rt",
+      "bindings.json",
+      "instance.json",
+      "sources.json"
+    ],
+    "changedSourcePaths": [
+      "bodies/admit.rt",
+      "specs/Contract.antt",
+      "specs/Witnesses.antt",
+      "tests/caller.rt"
+    ],
+    "clauseIdentity": {
+      "arguments": [
+        "a",
+        "result"
+      ],
+      "clause": "limit",
+      "effect": "stateless, commit=false",
+      "input": "ValidArgs_admit",
+      "model": "model_admit",
+      "operation": "admit",
+      "predicate": "Within",
+      "property": "WithinLimit",
+      "symbol": "admission::admit"
+    },
+    "compilerLockSha256": "69803bd86c528fe7d1ef9f6a730bdc26268891f46a91ae5c5059076a50446ada",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "coordinatorTestLogSha256": "4937d58af0343ab6699b2294cc460da4ac5b9c22eea74ac8500a6057f3c636b9",
+    "expectedDifferences": {
+      "baselineToEdited": [
+        5,
+        6
+      ],
+      "editedToRepair": [
+        7,
+        8
+      ]
+    },
+    "formula": "abbrev pub Within : Args_admit → GateResult → Type 0\nWithin x o = o ≡ Decided record { allowed = leb x.units Threshold }",
+    "frameworkSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+    "generatedClause": "ensures limit { specs.Within a.now result }",
+    "libraryLockSha256": "ce882f01c0de1c5a14152b1fe9c1e98f30bb862b573390d63184b3c73b95d504",
+    "measurementSurfaces": [
+      "tests/iteration-domain/<view>/",
+      "toolchain/cli/inputs/<folder>/iteration-<view>.json",
+      "share/validation/iteration/<view>/",
+      "evidence/domain/"
+    ],
+    "nativeBoolSha256": "dc5cb44c519864b66031e2fa6524e430df885979aaf5772722bfd02b7f5d145d",
+    "registeredInvalidHttpInputs": [
+      "0",
+      "101",
+      "-1",
+      "01",
+      "4294967296"
+    ],
+    "runtimeInputs": {
+      "BUILD.bazel": "dcdc7e0259603d975f2950a1687b6180fbc9b8a67d34e20105532757483bee2b",
+      "proofs/Lib.antt": "2424b0c1ff7beb7598c10cd1ad5c12ba502e3e56764f34bdae0fcb9377bf81a4",
+      "specs/Lib.antt": "38a0805c41064cdd8843a14d7f1bdf57f826f8d4cada9847b2c0572f3b2da0f2",
+      "src/core.rt": "5e68ca5452963697900317ad3fb2f13dbe0c89bd125ded1363641f62ffa4064c",
+      "src/http.rt": "2c075b6eeb3329f0b1dffc2cef64a2c043a58be4062e177de663b3b315293ad8",
+      "src/http/framing.rt": "43485a6f86b5661f6e8871f16a77cd9a469cdfd956fa2ba6599ab622b5320d25",
+      "src/json.rt": "669befab51213c40f54ebf966c5ad8c2c99e15da6f7fceb6a958f5aa73f9c188",
+      "src/json/reader.rt": "6ce9c18f29ef7d738803f703289211a65f198c19738df071a4471ebe6271cc8f",
+      "src/lib.rt": "ba1d47109e9e153a9b878b91710cb8df7767170f6dd12608e7ea8e5136db3d00",
+      "src/router.rt": "e789bbc2cd08ea3f02bd98b6870bdbe9e7aead13fe4d71a3c784127258676c17",
+      "src/schema.rt": "7ebe17b99c542e2e40ab966dd0f447f7e91eb647db784f2c6eab65e977a1710a",
+      "src/tests.rt": "0bbfc72c52fee3cafc99cc5b1473d2d3967414f8337070075585e5fcaaa2abc2"
+    },
+    "staging": {
+      "toolchain/cli/hello-control.json": "a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035",
+      "toolchain/cli/share.py": "e54e9ae2e02e72511169dfd935a9d469b0e75b25e1d385c28920123985050a43",
+      "toolchain/iteration/controls.py": "4caefb5f72ceba8911024eb881789efd0e914a528ecb5fff56c085d374f7ca69",
+      "toolchain/iteration/controls_tests.py": "43ca5145dd8a8f9c7d6f52612c0a7b400788ba2f8be5251a9ce2bbbdabc63084",
+      "toolchain/trials/release_import.py": "15cdc8a4aa20a9dd599d4d0028a992d44d214e47daf43885c7971ef6a4c0116b",
+      "tools/proven/src/host/model.rs": "4bd11e11954d4bc5938317adb21419def2f4a1cc8d4193ab15887f2778f440e4",
+      "tools/proven/src/host/policy.rs": "9c1323cd9ebe2bb7cdf653673aa65bb751a478228341bb2f640d8d80c742b7ba"
+    },
+    "typedInputs": {
+      "base": "u32",
+      "max": 100,
+      "min": 1
+    },
+    "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+  },
+  "study": "a2ed0e123604788828d994ea78ed4d950971d9b1",
+  "trackedFiles": 3972,
+  "unobserved": [
+    "signed SDK installation and selection",
+    "execution of the registered single proof hole and repair sequence",
+    "negative semantic and policy controls for this application",
+    "live HTTP and socket behavior",
+    "mutation outcomes for these rules"
+  ],
+  "views": {
+    "baseline": {
+      "afterSha256": "17d629678d49e7a8deaa151172105a532a235228f06e2daa44035bdea74b4e63",
+      "beforeSha256": "1da218792bb0b9ce8f264ca4d5d4cf3f0dd086997f943e54c6fcef0579e97722",
+      "closureSha256": "f7d60ddfc3f114b235321a7a4680d1ca3d1907575e05684708c2cebf7fd92ab8",
+      "engineSha256": "8a7f039127cd7979fe4238de6c60c545cec2388d21ec069dd45b6e3554ee8473",
+      "evidence": {
+        "artifact": 17462870624,
+        "checksumsSha256": "4f78d225d70e1bd1d7aeee2f890118211d64a289581b3318efc6f29e42487756",
+        "job": 156967290874,
+        "jobLogSha256": "32f36dbf802aec64b1d4575b85873a6db0ca91f5e6aaf97845e2d4240fb8e748",
+        "payloadFiles": 157,
+        "tarZstSha256": "add03823408b5f57e5b8f4ad3350a1553c59f6594ad30e6ddfceb249f3834d89",
+        "trackedSha256": "80c12c0869669144cf3d7892549b87cd1458950a54f83c8d683e7015c40a334c",
+        "zipSha256": "bd64fa014a9d22d1947610d2ac9efd628d88986aeba1acf4aec5888268aedbe2"
+      },
+      "formulaDependenciesMapSha256": "9656413e3119831724a82b2f55706bec8dc9ff3988325c1baa55d95344383f18",
+      "formulaSha256": "c7a79a4e867fda60e6eae0368bf8b893f2b773c41106154adee8c10be91547cc",
+      "generated": {
+        "app/BUILD.bazel": "7065296c145887b5e341e3d30c3c7f2bc51bf7637aa18ba28e517313eeaf04c5",
+        "app/proofs/Invariants.antt": "0b804bcb3187313e39af76bf9583decaf70c51df88b1c5b248abb60e3a6e0c75",
+        "app/proofs/Lib.antt": "750f3e7f120715ecbca1b6dbb887c771e95211b05bc7678e6168544acc0df477",
+        "app/specs/G7Declaration.antt": "83114f4bad766c2308ed8cb488a1e573ce508b793881061eae1253720df05a4b",
+        "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+        "app/specs/Lib.antt": "089434367f8ef414c87e1b6b337d673c2b20b463913db09b7874d8a7c980fe32",
+        "app/src/main.rt": "e86949b0650b2a263b79e8bf6d520886984f555e40cbf0c1e088325c17704ff6",
+        "app/src/openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "app/src/witnesses.rt": "646e27c74fc70a0c146c6df8afdbfa4295cd8c4a81f74eac1b612813c440084c",
+        "bindings.json": "2d5005a4da7d5f312540a19a02c1299047e859e22b750a4522f01719a01155be",
+        "instance.json": "7cbb95fb1b7b4e866a9d1274941146511de13c7823e633ee02c134b67454077a",
+        "ir.json": "c51a79479fe16c6330174027057ce2b2306c3f1d9c21a3b082641dbdf8f4cbad",
+        "openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "sources.json": "0332d092361caa4ffe9199c4e08428ced816563b494bfd9de5be0d61f2b2a14d"
+      },
+      "generatedClauseSha256": "fc18146bc863cede3405f739a44f73e21f3dfcaec4fb05cf1674224d564c7a62",
+      "generatedLedgerSha256": "fc612b2b3c2e40aa32029dc3544eb89d68ee4701d5e90ccf54e52795906111ff",
+      "installedPolicies": {
+        "checks/iteration-baseline.json": "63a531a77ace8bea172e6da7e19219145398457dfc576b9668bbb2942d813d84",
+        "claims/iteration-baseline.json": "fa10f2f3208709319cba7c43e475db1fe2456aadd79cc667dc47e0e16766ccc6",
+        "mutations/iteration-baseline.json": "5a6c885abd6da10e576b26c61735b66e9592e15a737c97a98947c64bcaeee4a0",
+        "references/iteration-baseline.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "reviews/iteration-baseline.json": "e8afd18cfe1605ad61250b9fe99d2479e3e00ca5eedcfe532951893df1d3a70b"
+      },
+      "limit": 4,
+      "native": {
+        "applicationAndRuntimeInputsSha256": "3876f8cf144e16c55801e4cd73c3aabc62e009822cf565eed76fbf9751046163",
+        "program": {
+          "actions": {
+            "RattleBodies": 2,
+            "RattleContracts": 1,
+            "RattleInterface": 1,
+            "RattlePublish": 1,
+            "RattleTheorem": 4,
+            "RattleTyping": 1,
+            "RattleVerdict": 1
+          },
+          "binding": {
+            "bodies": {
+              "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+              "inputMapSha256": "42e4c17de5ab2c54c3ad44956bb1bae0d808089fbfc788eb7aed4201a72cac88",
+              "productSha256": "2c17230d253f72f3092bdf4f7a0775a18ef51875650aa0c7be4566fb4b1be01f"
+            },
+            "publish": {
+              "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+              "inputMapSha256": "0ddc04368e31d4c453578fe41af44662c40edce8488ae66929be306b133229aa",
+              "productSha256": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+            },
+            "theorem": {
+              "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+              "inputMapSha256": "1873ffc754218a9141177997966a2ac7dea084d1593fb15157c003a15624a126",
+              "productSha256": "e40b25c0083693b1f5975b846300eb9209213400f33878eab045579507b2e389"
+            },
+            "verdict": {
+              "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+              "inputMapSha256": "fab31e941e6a318982d85bfb5b4f249d237b1c4ad4e37eabe9ab096753a4e789",
+              "productSha256": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+            }
+          },
+          "invocation": "13f83f0f-5d8b-4d50-b994-d86278e6538d",
+          "querySha256": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "spawnsSha256": "6b514546208278bbaa97ac01610ad9f788b814f6d5ea7c4925dc2c0ded93898d"
+        },
+        "testProgramReceiptSha256": "2cf39d273358d3f1c9b124b090ffba78a068d55d040dfdc24b5d60a72268c8f9",
+        "tests": {
+          "actions": {
+            "RattleBodies": 6,
+            "RattleContracts": 2,
+            "RattleInterface": 2,
+            "RattlePublish": 4,
+            "RattleTestList": 2,
+            "RattleTheorem": 10,
+            "RattleVerdict": 4,
+            "TestRunner": 4
+          },
+          "invocation": "ca510e0f-4ad1-47cf-a75c-e8f5d2c91a65",
+          "querySha256": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "spawnsSha256": "652dcb871426b62bb4d7f437b3a37ddb4abc2b7c48d61c42dc7ce8776d44e53a",
+          "suites": {
+            "//app:admission_test": {
+              "count": 1,
+              "harnessSha256": "f523fee4b6344110a304472403019b4fe7f3cb4329548da5582749cfd994da54",
+              "logSha256": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+              "xmlSha256": "314caa7f3f520c67c81ba13794ed36e49a54e1b2bbcdc290c170b4db6d9f8421"
+            },
+            "//runtime:runtime_test": {
+              "count": 13,
+              "harnessSha256": "ebc0320de615acab1b3563d6a35354cffded9bcf739bbff1529fb8b5c7cb3081",
+              "logSha256": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+              "xmlSha256": "aebbcbce0a872704d61040accfa4213867aa6508a10d7d4860cbb3fd55f6a14b"
+            }
+          }
+        },
+        "upstreamReceiptSha256": "d316411e6d9c39fb4ab7cac291b8bbcd62080fd983ca8118e68c7dca6146d2d2",
+        "verdictAndElfSha256": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+      },
+      "sourceLedgerSha256": "5839ba0f8e97cb7c4ff629ebcaad856c7b8be959a9a36df6b2079be7dcc320bd",
+      "sourceMapSha256": "b9455260d78bfd26cfd88d2603f2cf1036bfb245affe38333d4219eb68db8399",
+      "sources": {
+        "api.toml": "ad3a5207d84b3c9736e278366a98ff84a0aa324ee59e2582560008d19912d29c",
+        "bodies/admit.rt": "21cacfca97ff38610e59f5b7c3344a2da0f00b2d3efd694a91bdf888c70fa358",
+        "policy/bindings.json": "8385fd8a96673bb5f422d160d9cc9c2c787b6d020848b9ed424bcb56c88bc1a4",
+        "policy/catalogue.json": "f17ef746129a4dc74d646b12e4ac34a2fe9284b3aa208b6cd9ec86cff9440935",
+        "policy/documentation.json": "b45a092fd5cbcb23883a4d2c921e0aa474fdbcc5aec22d1dcf7ad742288f0d60",
+        "policy/unit.json": "994af24523a2afaf09b6b8edf30e41e04316ac3e2ad6bbdce3a5ab1deeef3845",
+        "proofs/Lib.antt": "c9eee1c4fee4d7b488b17779ade6ff33af75a744dca99819046ab45df9cf4c35",
+        "specs/Contract.antt": "fd8b79dcf295d564600f2003da9458414fa936380291eb9485286477b4c56108",
+        "specs/Imports.antt": "7471f30d1689f0a1f64a21c36686df6222f186419f94a43b7e4994122e64b10f",
+        "specs/Models.antt": "4e6c014f431926c725f652ab76cbec46d9b6ef6a30eb545d938ace31595d8a77",
+        "specs/Witnesses.antt": "55461aa11bf3131b4945f9bc56c411959ae4188998f2c6cab8f8095c85a8210a",
+        "state/EmptyState.rt": "cea8b3b53a510a58a19b22b75b633604781d2046c3e5d1cb8f75a9bf98c42858",
+        "tests/caller.rt": "a7c99035adbc008a06647b888692dd55d701b637d3b09cb6f8d5e8cd77a04051"
+      },
+      "summarySha256": "35b0ad12a1c8a8910ed6d041d220dfca899a726f2180d99195746e0cb805e1a4",
+      "witnesses": {
+        "1": true,
+        "100": false,
+        "3": true,
+        "4": true,
+        "5": false
+      }
+    },
+    "edited": {
+      "afterSha256": "27930c72e401793d655351b3131e0510944434b966c1839a78b64e252c9d636b",
+      "beforeSha256": "9d52cac306a4949e25d2853a089e036aa545c71b1f85343870a1d06b7ef7d094",
+      "closureSha256": "29384dcdd2a2747095fcca9dc5cdaab25b0b3753f55cb7860025bce6d2ee97bb",
+      "engineSha256": "275b46d523c8793b9004cb44ab7f0e8511b75f119a98a8daf1e5a9dca6031951",
+      "evidence": {
+        "artifact": 17462910569,
+        "checksumsSha256": "d8eeec84eebe6f9019a309c666de2870ed9ba9ba8ebb8dc9ed41e849086d6c18",
+        "job": 156967290733,
+        "jobLogSha256": "0a5617db3f87a9f905d62d54e87a9eebea33c0695ec834e0d9523ba5ce2f6996",
+        "payloadFiles": 157,
+        "tarZstSha256": "f9cb7a7dbf3c21ef170e5a362e3e0f6b79bbb451bda36577c562dc382a2b6e26",
+        "trackedSha256": "80c12c0869669144cf3d7892549b87cd1458950a54f83c8d683e7015c40a334c",
+        "zipSha256": "edacfb268ec9630f04b7ca3713363a3d8111f0100a991e127ef96e6a781c8633"
+      },
+      "formulaDependenciesMapSha256": "6379b6edc4a8cb2ea6d1a27a32589427ec9c43c484e4858eda2e0db953f03244",
+      "formulaSha256": "c7a79a4e867fda60e6eae0368bf8b893f2b773c41106154adee8c10be91547cc",
+      "generated": {
+        "app/BUILD.bazel": "7065296c145887b5e341e3d30c3c7f2bc51bf7637aa18ba28e517313eeaf04c5",
+        "app/proofs/Invariants.antt": "0b804bcb3187313e39af76bf9583decaf70c51df88b1c5b248abb60e3a6e0c75",
+        "app/proofs/Lib.antt": "750f3e7f120715ecbca1b6dbb887c771e95211b05bc7678e6168544acc0df477",
+        "app/specs/G7Declaration.antt": "83114f4bad766c2308ed8cb488a1e573ce508b793881061eae1253720df05a4b",
+        "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+        "app/specs/Lib.antt": "f09bb70a6091174d7c6daba2f450848e3854d9018dd30f6efcdc53382c0fc1af",
+        "app/src/main.rt": "1553681c717849b867f3a92e61c61841ea488931ed50279a4aae6f6278f7fa70",
+        "app/src/openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "app/src/witnesses.rt": "3276d4a6a463a3ab102487cdb36d1d8dafa967106376ea1dd6de3b93c8faa408",
+        "bindings.json": "72f16d165220c716239484ea0ed72f6835ae2511ab440c529998d4cc5a910131",
+        "instance.json": "6b4802ba9dd25db420db9a9efd91929d87df97422c936b05f7f93e574b1269c0",
+        "ir.json": "c51a79479fe16c6330174027057ce2b2306c3f1d9c21a3b082641dbdf8f4cbad",
+        "openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "sources.json": "ab960430c0a2254da724a1c670f8aa7e4975a3c58e7c2c3fc331d3fc163ea41d"
+      },
+      "generatedClauseSha256": "fc18146bc863cede3405f739a44f73e21f3dfcaec4fb05cf1674224d564c7a62",
+      "generatedLedgerSha256": "8043ae5f86bc0d62a73840207073010b5262bb6e69b14279df83a3972a065b6b",
+      "installedPolicies": {
+        "checks/iteration-edited.json": "4efd3847cc7e814f6185c56c9651f5e9c3d4f32076ef0daa67dbb50b560f090f",
+        "claims/iteration-edited.json": "8fb8814a7d0993140dfa20a20a7c35fb9603edd2b987c3c9051d015cb1b8199e",
+        "mutations/iteration-edited.json": "9429d1e9628f3853b13fe0e6b6709cdfbb93795c90b0a209ca689584e412f850",
+        "references/iteration-edited.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "reviews/iteration-edited.json": "482ce7bdc32e9465b6cb74107f126d0193a76bf577bcb9096b9499cb9c4f4370"
+      },
+      "limit": 6,
+      "native": {
+        "applicationAndRuntimeInputsSha256": "76bfd393c2fc01d302076ddeed4816ff99e3b55f4cede243709ac70d037dfc7c",
+        "program": {
+          "actions": {
+            "RattleBodies": 2,
+            "RattleContracts": 1,
+            "RattleInterface": 1,
+            "RattlePublish": 1,
+            "RattleTheorem": 4,
+            "RattleTyping": 1,
+            "RattleVerdict": 1
+          },
+          "binding": {
+            "bodies": {
+              "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+              "inputMapSha256": "caddb62fc716b9475b74e57f7bd6624740dc81a2839d559ac2ef1833771d74c2",
+              "productSha256": "493fcfbde02ab3cf0edd52f3360ea979ea7d8e0ae907bfdb379c9c2b08b73586"
+            },
+            "publish": {
+              "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+              "inputMapSha256": "578cd82186bf2aa340a8dafe3b1a54791d16433941a42ece493b42ad1aae67c0",
+              "productSha256": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+            },
+            "theorem": {
+              "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+              "inputMapSha256": "9ed86cb333964652e05b314a5d6a3398b6565f385d55266902bab8f9beb0bb5f",
+              "productSha256": "b3e75556fc39fdc7cd20619f089550740193ce3a767efe385237fee09b920276"
+            },
+            "verdict": {
+              "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+              "inputMapSha256": "ecda93c564130389fb52017efcfae35e64d8718e9d31dcae0064f854c7f7f3c6",
+              "productSha256": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+            }
+          },
+          "invocation": "99518ea8-f0ef-4b45-b1c2-9fde00366561",
+          "querySha256": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "spawnsSha256": "c065bd4ee6503046cc33cbea9183514d8d640f17a549cffe55b0d681c2e9f200"
+        },
+        "testProgramReceiptSha256": "415c4dbcfe5bf38c14423349bcd3480f7df10dfc74d1809d5d88a4d8c9b4173b",
+        "tests": {
+          "actions": {
+            "RattleBodies": 6,
+            "RattleContracts": 2,
+            "RattleInterface": 2,
+            "RattlePublish": 4,
+            "RattleTestList": 2,
+            "RattleTheorem": 10,
+            "RattleVerdict": 4,
+            "TestRunner": 4
+          },
+          "invocation": "4f0979ec-470d-456c-94fd-99b51f6c33c9",
+          "querySha256": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "spawnsSha256": "c16d2edeba34dfb4b3f32c3db8382682e1c839bfda5c43fa27badbb2b7330550",
+          "suites": {
+            "//app:admission_test": {
+              "count": 1,
+              "harnessSha256": "f523fee4b6344110a304472403019b4fe7f3cb4329548da5582749cfd994da54",
+              "logSha256": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+              "xmlSha256": "314caa7f3f520c67c81ba13794ed36e49a54e1b2bbcdc290c170b4db6d9f8421"
+            },
+            "//runtime:runtime_test": {
+              "count": 13,
+              "harnessSha256": "ebc0320de615acab1b3563d6a35354cffded9bcf739bbff1529fb8b5c7cb3081",
+              "logSha256": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+              "xmlSha256": "aebbcbce0a872704d61040accfa4213867aa6508a10d7d4860cbb3fd55f6a14b"
+            }
+          }
+        },
+        "upstreamReceiptSha256": "9977b5c0926ae276ee6faa6c6732e3d7d91c29b972a4061c4720dcc9a7706e04",
+        "verdictAndElfSha256": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+      },
+      "sourceLedgerSha256": "67c3098eb948c4796bcfcf0e03200d20769c8414fede53737d95230129501f99",
+      "sourceMapSha256": "25b9f4e93bf0cc1d1e52669f6f37c2317b05162b3680825512ff37f0954645a8",
+      "sources": {
+        "api.toml": "ad3a5207d84b3c9736e278366a98ff84a0aa324ee59e2582560008d19912d29c",
+        "bodies/admit.rt": "c74bd50e29360049e6622f15d5ab4c9ba8c0f11e5221b0e053dd2096bef104a4",
+        "policy/bindings.json": "8385fd8a96673bb5f422d160d9cc9c2c787b6d020848b9ed424bcb56c88bc1a4",
+        "policy/catalogue.json": "f17ef746129a4dc74d646b12e4ac34a2fe9284b3aa208b6cd9ec86cff9440935",
+        "policy/documentation.json": "b45a092fd5cbcb23883a4d2c921e0aa474fdbcc5aec22d1dcf7ad742288f0d60",
+        "policy/unit.json": "994af24523a2afaf09b6b8edf30e41e04316ac3e2ad6bbdce3a5ab1deeef3845",
+        "proofs/Lib.antt": "c9eee1c4fee4d7b488b17779ade6ff33af75a744dca99819046ab45df9cf4c35",
+        "specs/Contract.antt": "17c1a56ebc2e4fe494723ccae5c7b45dc4a6c20a01b4698f72aae0f9fb00843a",
+        "specs/Imports.antt": "7471f30d1689f0a1f64a21c36686df6222f186419f94a43b7e4994122e64b10f",
+        "specs/Models.antt": "4e6c014f431926c725f652ab76cbec46d9b6ef6a30eb545d938ace31595d8a77",
+        "specs/Witnesses.antt": "6a50cb9968008b1f8b46a363731bf7abf6a678e69985ce414b2159e74ab4761f",
+        "state/EmptyState.rt": "cea8b3b53a510a58a19b22b75b633604781d2046c3e5d1cb8f75a9bf98c42858",
+        "tests/caller.rt": "a525cb888f223c91f9baab34f56d793961121eabf494fcc97f6db19f2395b6a0"
+      },
+      "summarySha256": "3cd0b2bc24d05e7af5e997471cb8044094b74c42c5c6afb096f65e63652453e0",
+      "witnesses": {
+        "1": true,
+        "100": false,
+        "5": true,
+        "6": true,
+        "7": false
+      }
+    },
+    "repair": {
+      "afterSha256": "505710dc0cc1649af3010a27def7cc3cd8fa104453fe8dd28a3b9a36f410694a",
+      "beforeSha256": "b459dbabb3285b26390124da6e47b92e6a1216e108bd6092aec2f692ac342320",
+      "closureSha256": "b3aad2d4133c975f2dbaa1c17ec98d6c0fcbaf6b28b639228a13899aca34de23",
+      "engineSha256": "1376b3ea09ace38d24be47f2a35df203803235a0ba354ef7bfeed4605178a567",
+      "evidence": {
+        "artifact": 17461934017,
+        "checksumsSha256": "ed3d2ff22b65ea4bdc05a28cdd72b40ef0fef3198b3a497654fdc59f95bcf7c4",
+        "job": 156967290117,
+        "jobLogSha256": "32cacff8e9a2d6f8dfc7a207b748056ac8b6dbe499d56dddea8a1ba8ba878a1d",
+        "payloadFiles": 157,
+        "tarZstSha256": "6e06c2b699abc2c30c3e4afc3134770d1681138be8a563aefb640fc903d4e93e",
+        "trackedSha256": "80c12c0869669144cf3d7892549b87cd1458950a54f83c8d683e7015c40a334c",
+        "zipSha256": "ae05354dd1688978738d07605a2b38ddc07dc2d57f0f03016cb033b1ab82c338"
+      },
+      "formulaDependenciesMapSha256": "d11cbb85c9069c73c90d37fffc46b5be38a8e8cc9235e801dd2c3c2d02c79bfe",
+      "formulaSha256": "c7a79a4e867fda60e6eae0368bf8b893f2b773c41106154adee8c10be91547cc",
+      "generated": {
+        "app/BUILD.bazel": "7065296c145887b5e341e3d30c3c7f2bc51bf7637aa18ba28e517313eeaf04c5",
+        "app/proofs/Invariants.antt": "0b804bcb3187313e39af76bf9583decaf70c51df88b1c5b248abb60e3a6e0c75",
+        "app/proofs/Lib.antt": "750f3e7f120715ecbca1b6dbb887c771e95211b05bc7678e6168544acc0df477",
+        "app/specs/G7Declaration.antt": "83114f4bad766c2308ed8cb488a1e573ce508b793881061eae1253720df05a4b",
+        "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+        "app/specs/Lib.antt": "c85af619c7041354e0f25334545ec689ac0f517b6b5773843bfdd1f3e3e347c7",
+        "app/src/main.rt": "cd73dbdac5e21b0c4bd939d8e85f9ab9262380d3cb083fc1f2e2123644c9290f",
+        "app/src/openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "app/src/witnesses.rt": "6daf426b09b3bd2050599004bc03a373d44341ef1eec82ba6046e76a64548aa6",
+        "bindings.json": "1b9684e692dfbd59af9c8ee13f111baaa9c18972667b55be5c61db61e3094679",
+        "instance.json": "391d89bcb355a318a25753268e1e82936e7149c06475ba1b7b4a542b5ca4e474",
+        "ir.json": "c51a79479fe16c6330174027057ce2b2306c3f1d9c21a3b082641dbdf8f4cbad",
+        "openapi.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "sources.json": "2321e34895a06fee1a36986ccabef11a027a8d9c5e795e0638c75f23c61ecae4"
+      },
+      "generatedClauseSha256": "fc18146bc863cede3405f739a44f73e21f3dfcaec4fb05cf1674224d564c7a62",
+      "generatedLedgerSha256": "5788ef53961fb0846b0ce794fb715765b500432b22e52075ea26344482632010",
+      "installedPolicies": {
+        "checks/iteration-repair.json": "564ba1e3f1c2edc94cd68289458661d47b529392463b35e883900a92875bb7aa",
+        "claims/iteration-repair.json": "06afb81cd44765580a7ee4691237785b3447b3db64e8b8b08d14b0efe739e2ac",
+        "mutations/iteration-repair.json": "a91a6e3766146b4ba764ecd405da3889dde1ca32bda73b1e7ad9a11192d55c6b",
+        "references/iteration-repair.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+        "reviews/iteration-repair.json": "902ca6e11fd0faaa86501b46197b3088cb7cb4895612636d62a022911c3aecc4"
+      },
+      "limit": 8,
+      "native": {
+        "applicationAndRuntimeInputsSha256": "a309bb22e8dff2f23dea481fc0a261836cb425fb94fd498d6e4be9a92d7a4b17",
+        "program": {
+          "actions": {
+            "RattleBodies": 2,
+            "RattleContracts": 1,
+            "RattleInterface": 1,
+            "RattlePublish": 1,
+            "RattleTheorem": 4,
+            "RattleTyping": 1,
+            "RattleVerdict": 1
+          },
+          "binding": {
+            "bodies": {
+              "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+              "inputMapSha256": "5397894eba4217c97d12b29d467e2bc62dcccce3a296733a2f5c3862592c1f67",
+              "productSha256": "a95d6c9b34ccc7c1988fc6788d8b40f3e8444f1cee71b374587a9d314decfadc"
+            },
+            "publish": {
+              "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+              "inputMapSha256": "0bb322ff540b2cde9dbbbd2bb9b9fefb47926c060c199f55bd54dbbccf275a86",
+              "productSha256": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+            },
+            "theorem": {
+              "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+              "inputMapSha256": "632edb2376839b43684aecb923b437385c668d020646b3541004335dae031a36",
+              "productSha256": "d65e8a509d75124094be6cb18363c338f2a23f34631431a8800b0bc2c642e43b"
+            },
+            "verdict": {
+              "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+              "inputMapSha256": "669ad043324535b67475c3507ad7bfa1200b3a2fd2fecb002886280b64c8acfd",
+              "productSha256": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+            }
+          },
+          "invocation": "4d705151-1ad6-451e-8628-20193fde658e",
+          "querySha256": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "spawnsSha256": "a2ac1cd88904250b61158b79358dd4ad847e71094fb5ce8a27194923f3494669"
+        },
+        "testProgramReceiptSha256": "cb9c8cac39e1a5a3243722b80b0704c3b40516d36db4b6b2270d38d1ed3ebf71",
+        "tests": {
+          "actions": {
+            "RattleBodies": 6,
+            "RattleContracts": 2,
+            "RattleInterface": 2,
+            "RattlePublish": 4,
+            "RattleTestList": 2,
+            "RattleTheorem": 10,
+            "RattleVerdict": 4,
+            "TestRunner": 4
+          },
+          "invocation": "2f5469e1-d5ef-4c75-b840-095f13e00c82",
+          "querySha256": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "spawnsSha256": "25327c18c76f7aae39b7d5c475c2ab5c30d44bf678940d66c72b8ff2f4bf8560",
+          "suites": {
+            "//app:admission_test": {
+              "count": 1,
+              "harnessSha256": "f523fee4b6344110a304472403019b4fe7f3cb4329548da5582749cfd994da54",
+              "logSha256": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+              "xmlSha256": "314caa7f3f520c67c81ba13794ed36e49a54e1b2bbcdc290c170b4db6d9f8421"
+            },
+            "//runtime:runtime_test": {
+              "count": 13,
+              "harnessSha256": "ebc0320de615acab1b3563d6a35354cffded9bcf739bbff1529fb8b5c7cb3081",
+              "logSha256": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+              "xmlSha256": "aebbcbce0a872704d61040accfa4213867aa6508a10d7d4860cbb3fd55f6a14b"
+            }
+          }
+        },
+        "upstreamReceiptSha256": "1db3304600cacea218ef05370315b197215e528157bc7973a8afb398024663b6",
+        "verdictAndElfSha256": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+      },
+      "sourceLedgerSha256": "3b443ac3832e158468378cdbccb7ce56c926011c7d38ac54f6bddd82b64bd520",
+      "sourceMapSha256": "0cf8b815760149c978d279323807c0f7c68943aa4b221a59d20126f94d18564e",
+      "sources": {
+        "api.toml": "ad3a5207d84b3c9736e278366a98ff84a0aa324ee59e2582560008d19912d29c",
+        "bodies/admit.rt": "86c707ed73162d1be01610891a73e304eaf2b26f3428cf80d6f5b5d3d1df2b19",
+        "policy/bindings.json": "8385fd8a96673bb5f422d160d9cc9c2c787b6d020848b9ed424bcb56c88bc1a4",
+        "policy/catalogue.json": "f17ef746129a4dc74d646b12e4ac34a2fe9284b3aa208b6cd9ec86cff9440935",
+        "policy/documentation.json": "b45a092fd5cbcb23883a4d2c921e0aa474fdbcc5aec22d1dcf7ad742288f0d60",
+        "policy/unit.json": "994af24523a2afaf09b6b8edf30e41e04316ac3e2ad6bbdce3a5ab1deeef3845",
+        "proofs/Lib.antt": "c9eee1c4fee4d7b488b17779ade6ff33af75a744dca99819046ab45df9cf4c35",
+        "specs/Contract.antt": "1db33cbddf5800cbbf0c74a2ff0741fd6a4340f6f7b6e7e1095be6d844f280af",
+        "specs/Imports.antt": "7471f30d1689f0a1f64a21c36686df6222f186419f94a43b7e4994122e64b10f",
+        "specs/Models.antt": "4e6c014f431926c725f652ab76cbec46d9b6ef6a30eb545d938ace31595d8a77",
+        "specs/Witnesses.antt": "75fc8d2a1ead9b75b5cd695118594c3d73817b7c25e0a673c94af9f2cbaca452",
+        "state/EmptyState.rt": "cea8b3b53a510a58a19b22b75b633604781d2046c3e5d1cb8f75a9bf98c42858",
+        "tests/caller.rt": "514dd738df1c586c70bb54c86efbecd6e6275b0ce52a8df9c8215cd1dba523c0"
+      },
+      "summarySha256": "6c112c7d798d98c4c045d2573c80a20ab0ae466ef3244c3ee75fca44eee1e01e",
+      "witnesses": {
+        "1": true,
+        "100": false,
+        "7": true,
+        "8": true,
+        "9": false
+      }
+    }
+  },
+  "workflowSha256": "af5e917c0223fd3ed719e7a3c77b8dfa8eea78cc0515c3a3802589f8e9ae24aa"
+}
