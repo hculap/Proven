@@ -31,8 +31,14 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-0[789]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|10)$ ]]; then
   python3 -IBS "$here/session.py"
+fi
+projection=(compiler/cli/rattle/src/{proofs,main}.rt)
+if [[ $(<"$here/study.txt") == phase-10 ]]; then
+  python3 -IBS "$here/claims/project.py" >"$evidence/claims.sources"
+  cmp "$here/claims/projected.sha256" "$evidence/claims.sources"
+  projection+=(compiler/base/src/{lib,item,item/claims}.rt)
 fi
 if [[ $(<"$here/study.txt") == phase-08 ]]; then
   python3 -IBS "$here/decoded/project.py" >"$evidence/decoder.sources"
@@ -67,19 +73,25 @@ hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
 compiler/cli/source-hash/quote.sh <"$evidence/projected-source.txt" >build/compiler/cli/source-hash/src/lib.rt
-for src in compiler/cli/rattle/src/{proofs,main}.rt; do
+for src in "${projection[@]}"; do
   sha256sum "$src" >>"$evidence/projection.sha256"
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
-cp -R build/stage5 build/profiling
 dir=build/profiling
-for crate in compiler/cli/source-hash:compiler_source compiler/cli compiler/cli/rattle; do
-  echo "Regenerating $crate"
-  for step_name in interface codegen-interface bodies; do
-    source_step "$compiler" "$dir" "$crate" "$step_name"
+if [[ $(<"$here/study.txt") == phase-10 ]]; then
+  # Changes to base can affect inlined code throughout the toolchain.
+  mkdir "$dir"
+  optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
+else
+  cp -R build/stage5 "$dir"
+  for crate in compiler/cli/source-hash:compiler_source compiler/cli compiler/cli/rattle; do
+    echo "Regenerating $crate"
+    for step_name in interface codegen-interface bodies; do
+      source_step "$compiler" "$dir" "$crate" "$step_name"
+    done
+    optimize_crate "$compiler" "$dir" "$crate" -O3 --profile compiler/cli/rattle/profile.txt
   done
-  optimize_crate "$compiler" "$dir" "$crate" -O3 --profile compiler/cli/rattle/profile.txt
-done
+fi
 musl_profile
 link "$compiler" "$dir" rattle --image "$musl_profile_image"
 test "$(hash_compiler)" = "$(<"$evidence/projected-source.txt")"

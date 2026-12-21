@@ -240,6 +240,7 @@ def scope(
 
 def compare(p, root, rows, folder):
     checked = {}
+    mismatches = []
     for role, row in rows.items():
         for product in row["listedOutputs"]:
             if not product.endswith(".cache"):
@@ -248,8 +249,22 @@ def compare(p, root, rows, folder):
                     p.sha(raw),
                     p.sha(genuine),
                 )
-                p.require(actual == expected, "differs from fresh build " + product)
+                if actual != expected:
+                    mismatches.append(product)
+                    for pin, path in ((actual, raw), (expected, genuine)):
+                        keep = p.RESULT / "differences" / pin
+                        keep.parent.mkdir(exist_ok=True)
+                        if not keep.exists():
+                            p.require(
+                                path.is_file() and not path.is_symlink()
+                                and 0 < path.stat().st_size <= 64 * 1024**2,
+                                "indirect or oversized discrepancy",
+                            )
+                            shutil.copyfile(path, keep)
+                        p.require(p.sha(keep) == pin, "changed discrepancy sample")
+    p.require(len(checked) == 6, "incomplete comparison roster")
     p.record(p.RESULT / (folder.name + ".comparisons.json"), checked)
+    return mismatches
 
 
 def explore(
@@ -321,7 +336,7 @@ def workload(
         sessions=sessions,
     )
     lower = lower_identity(p) if use_lower else None
-    compare(p, root, rows, first)
+    p.require(not compare(p, root, rows, first), "different baseline products")
     before = p.files(first)
     control = p.parse((p.INPUT / "edit.json").read_bytes())
     original = p.files(root / "app")
@@ -374,6 +389,10 @@ def workload(
     build("independent")
     p.require(current == p.files(root / "app"), "changed source")
     fresh = execution(p, "independent")
+    failures = []
     for folder in (changed, *controls, detail, further, repair):
-        compare(p, root, fresh, folder)
-    p.record(p.RESULT / "findings.json", {"failed": [], "releaseCredit": False})
+        failures.extend(
+            (folder.name, product) for product in compare(p, root, fresh, folder)
+        )
+    p.record(p.RESULT / "findings.json", {"failed": failures, "releaseCredit": False})
+    p.require(not failures, "different products from independent control " + str(failures))
