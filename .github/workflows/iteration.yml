@@ -1,0 +1,56 @@
+name: Installed SDK iteration limits
+on:
+  push:
+    branches: [ci/proven-iteration]
+    paths: ['toolchain/iteration/request.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  iteration:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/ci/proven-iteration' && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [endpoint, domain, prove, build, background]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Record reviewed source and validate exercise
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          mkdir -p out/iteration/evidence
+          git ls-files -z | xargs -0 sha256sum -- > out/iteration/evidence/inputs.sha256
+          python3 -IBS toolchain/iteration/request_tests.py
+          python3 -IBS tests/sdk/iteration/test_offline.py
+          toolchain/swap.sh
+      - name: Authenticate unchanged signed SDK and obtain public assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IBS toolchain/iteration/hosted.py fetch
+      - name: Install on a clean worker and exercise the isolated guest
+        run: python3 -IBS toolchain/iteration/hosted.py exercise
+      - name: Reconcile independent action and timing evidence
+        run: python3 -IBS toolchain/iteration/hosted.py audit
+      - name: Preserve measured results and failed observations
+        if: always()
+        run: |
+          set -euo pipefail
+          bash toolchain/iteration/seal.sh
+          sha256sum --strict --quiet -c out/iteration/evidence/inputs.sha256
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: iteration-${{ matrix.suite }}-${{ github.run_attempt }}
+          path: out/iteration.tar.zst
+          compression-level: 0
+          if-no-files-found: error

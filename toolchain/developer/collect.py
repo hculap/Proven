@@ -26,6 +26,7 @@ REPO_ID = 1503483368
 OWNER_ID = 2321124
 PILOT = ("quick", "full")
 SUITES = ("checks", "dev", "background", "strict")
+ITERATION = ("lat-endpoint", "lat-domain", "lat-prove", "lat-build", "lat-background")
 CHECKOUT = "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 UPLOAD = "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 PILOT_STEPS = (
@@ -148,7 +149,17 @@ def sha(path):
 
 
 def layout(lane):
-    require(lane in (*PILOT, *SUITES), "unknown acquisition role")
+    require(lane in (*PILOT, *SUITES, *ITERATION), "unknown acquisition role")
+    if lane in ITERATION:
+        suite = lane.removeprefix("lat-")
+        return {
+            "workflow": ".github/workflows/iteration.yml",
+            "branch": "ci/proven-iteration",
+            "request": "toolchain/iteration/request.json",
+            "job": f"iteration ({suite})",
+            "artifact": f"iteration-{suite}-1",
+            "stem": "iteration",
+        }
     if lane in PILOT:
         suffix = "-quick" if lane == "quick" else ""
         return {
@@ -182,6 +193,21 @@ def validate_request(args, raw):
         return {"suite": match[1].decode(), "number": int(match[2])}
     request = decode(raw)
     sdk = request["sdk"]
+    if args.lane in ITERATION:
+        from toolchain.iteration import assignment
+
+        selected = assignment.request(object_id(args.source), canonical(sdk), pin(args.sdk_sha256))
+        require(
+            canonical(selected) == raw
+            and selected["workflowSha256"] == pin(args.workflow_sha256)
+            and selected["suites"] == [x.removeprefix("lat-") for x in ITERATION],
+            "different signed iteration policy",
+        )
+        return {
+            "suite": args.lane.removeprefix("lat-"),
+            "sdkSha256": args.sdk_sha256,
+            "sdkRevision": sdk["identity"]["revision"],
+        }
     require(
         canonical(request) == raw
         and request.keys()
@@ -343,7 +369,7 @@ def verify_host(args, local, meta):
         "wrong GitHub source, repository, branch, actor, attempt or incomplete run",
     )
     jobs = rows(meta["jobs"], "jobs")
-    lanes = PILOT if args.lane in PILOT else SUITES
+    lanes = PILOT if args.lane in PILOT else ITERATION if args.lane in ITERATION else SUITES
     require(
         jobs.keys() == {layout(lane)["job"] for lane in lanes}, "unexpected job roster"
     )
@@ -394,7 +420,7 @@ def verify_host(args, local, meta):
         "run": args.run,
         "job": args.job,
         "attempt": 1,
-        "lane": args.lane,
+        "lane": args.lane.removeprefix("lat-"),
         "runConclusion": run["conclusion"],
         "jobConclusion": job["conclusion"],
         "failures": failures,
@@ -537,6 +563,10 @@ def permitted(name, lane):
         if name.startswith("developer-pilot/original/evidence/"):
             return True
         prefix = r"developer-pilot/state/(?:checks/|dev/|background/|strict/)?"
+    elif lane in ITERATION:
+        if name.startswith("iteration/evidence/"):
+            return True
+        prefix = "iteration/state/"
     else:
         if name.startswith("developer/evidence/"):
             return True
@@ -545,7 +575,9 @@ def permitted(name, lane):
     if not match:
         return False
     relative = name[match.end() :]
-    if relative.startswith("guest/my-api/"):
+    if relative.startswith("guest/my-api/") or (
+        lane in ITERATION and relative.startswith("guest/previous/")
+    ):
         return True
     state = re.match(STATE, relative)
     if not state:
@@ -787,7 +819,7 @@ def terminal_records(checked, files, legacy=False):
     jobs = 0
     seen = set()
     pattern = re.compile(
-        r"developer(?:-pilot)?/state/(?:checks/|dev/|background/|strict/)?"
+        r"(?:developer(?:-pilot)?|iteration)/state/(?:checks/|dev/|background/|strict/)?"
         + STATE
         + r"(background|checker/requests)/(.+)"
     )
@@ -872,9 +904,8 @@ def terminal_records(checked, files, legacy=False):
 def bind(args, local, host, tracked, checked, files):
     """Join capture to the job and reviewed files. No product behavior is inferred."""
     pilot = args.lane in PILOT
-    inputs = (
-        "build/evidence/proven.sha256" if pilot else "developer/evidence/inputs.sha256"
-    )
+    stem = layout(args.lane)["stem"]
+    inputs = "build/evidence/proven.sha256" if pilot else stem + "/evidence/inputs.sha256"
     expected, inputs_pin = source_bytes(tracked)
     require(files.get(inputs) == inputs_pin, "different checkout or partial input list")
     if pilot:
@@ -934,7 +965,7 @@ def bind(args, local, host, tracked, checked, files):
         else:
             require(host["jobConclusion"] == "failure", "missing pilot assignment")
     else:
-        root = "developer/evidence/"
+        root = stem + "/evidence/"
         require(
             files.get(root + "request.json") == args.request_sha256
             or (
@@ -949,11 +980,11 @@ def bind(args, local, host, tracked, checked, files):
         require(
             identity["runId"] == f"gh-{args.run}-1"
             and identity["controller"] == args.control
-            and identity["job"] == ("pilot" if pilot else "developer")
+            and identity["job"] == ("pilot" if pilot else stem)
             and (
                 identity["image"] == runner[3:]
                 if pilot
-                else identity["suite"] == args.lane
+                else identity["suite"] == args.lane.removeprefix("lat-")
             ),
             "foreign worker, pilot image or suite",
         )
@@ -962,7 +993,8 @@ def bind(args, local, host, tracked, checked, files):
     return {"sourcesSha256": inputs_pin, "workerSha256": files.get(worker)}
 
 
-def acquire(args, root):
+def acquire(args, root, *, iteration=None):
+    require((args.lane in ITERATION) == (iteration is not None), "wrong acquisition observer")
     local, tracked = source(args, root)
     meta = snapshot(args, root / "metadata")
     host = verify_host(args, local, meta)
@@ -1013,6 +1045,8 @@ def acquire(args, root):
         "archiveSha256": inner_pin,
         "metadataSha256": records,
     }
+    if iteration is not None:
+        receipt = iteration(args, receipt, checked, files, tracked)
     checked.rename(root / "checked")
     result = store(root / "authenticated.json", canonical(receipt))
     print(
@@ -1027,11 +1061,12 @@ def acquire(args, root):
     return 0 if host["jobConclusion"] == "success" else 5
 
 
-def main():
+def main(*, iteration=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--run", type=int, required=True)
     parser.add_argument("--job", type=int, required=True)
-    parser.add_argument("--lane", choices=(*PILOT, *SUITES), required=True)
+    options = (*PILOT, *SUITES) if iteration is None else tuple(x.removeprefix("lat-") for x in ITERATION)
+    parser.add_argument("--lane", choices=options, required=True)
     parser.add_argument("--control", required=True)
     parser.add_argument("--workflow-sha256", required=True)
     parser.add_argument("--request-sha256", required=True)
@@ -1039,6 +1074,8 @@ def main():
     parser.add_argument("--sdk-sha256")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if iteration is not None:
+        args.lane = "lat-" + args.lane
     require(args.run > 0 and args.job > 0, "invalid job or run")
     root = args.out
     require(
@@ -1047,7 +1084,7 @@ def main():
     )
     root.mkdir(mode=0o700, parents=True)
     try:
-        return acquire(args, root)
+        return acquire(args, root, iteration=iteration)
     except (
         OSError,
         ValueError,

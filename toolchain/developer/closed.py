@@ -19,7 +19,7 @@ CHECKER = {
 }
 JOB = re.compile(r"p-[0-9a-f]{32}")
 DIRECT = re.compile(
-    r"developer(?:-pilot)?/state/(?:((?:checks|dev|background|strict))/)?"
+    r"(?:developer(?:-pilot)?|iteration)/state/(?:((?:checks|dev|background|strict))/)?"
     r"(?:controller|guest/cache/proven/[a-f0-9]{64})"
 )
 
@@ -89,6 +89,6 @@ def emit(base):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["developer/state"], ["developer-pilot/state"]):
+    if sys.argv[1:] not in (["developer/state"], ["developer-pilot/state"], ["iteration/state"]):
         raise SystemExit(2)
     emit(sys.argv[1])
