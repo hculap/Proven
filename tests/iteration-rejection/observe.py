@@ -121,6 +121,18 @@ def comparison(folder, host, view, stage, changed=False):
     return read(folder / f"{stage}.report.json")
 
 
+def build_files(folder, base):
+    """Bind the contents cache to this authenticated, private build home."""
+    data = (folder / ".bazelrc").read_bytes()
+    exact = f"common --repo_contents_cache={base}/home/repos\n".encode()
+    original = f"common --repo_contents_cache={WORK}/admission/home/repos\n".encode()
+    return (
+        data.count(exact) == 1
+        and sha256(data.replace(exact, original)).hexdigest() == BUILD_FILES[".bazelrc"]
+        and sha(folder / "MODULE.bazel") == BUILD_FILES["MODULE.bazel"]
+    )
+
+
 def compiler_inputs(folder, host, generated, study, case=None):
     """Check cold input scope before looking at any diagnostic or verdict."""
     link = folder / "link"
@@ -167,7 +179,7 @@ def compiler_inputs(folder, host, generated, study, case=None):
     require(
         request == expected
         and engine_lines.count(seal) == 1
-        and all(sha(folder / k) == v for k, v in BUILD_FILES.items()),
+        and build_files(folder, base),
         "unreviewed engine request",
     )
     inputs = {

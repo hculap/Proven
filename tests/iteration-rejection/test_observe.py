@@ -12,8 +12,8 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "tests/iteration-rejection"), str(REPO)]
 
 from claims import LIMITS, MAIN, TARGET, cases, check_goal
-from observe import authority, isolated_change, refused, retained
-from records import VALIDATION, producers
+from observe import authority, build_files, isolated_change, refused, retained
+from records import VALIDATION, WORK, producers
 
 from toolchain.actions import spawns
 from toolchain.cli.prepare import read, sha, snapshot
@@ -43,6 +43,42 @@ def simulation(case, source):
 
 
 class ReaderTests(unittest.TestCase):
+    def test_isolated_contents_cache_is_the_only_build_file_difference(self):
+        private = WORK / "rejection-equality-abc12345"
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            module = (REPO / "MODULE.bazel").read_bytes().replace(
+                b'path = "upstream/rattle"', b'path = "../../upstream/rattle"'
+            )
+            (folder / "MODULE.bazel").write_bytes(module)
+            config = (
+                "build --define checked=off\n"
+                "build --incompatible_strict_action_env\n"
+                "build --sandbox_default_allow_network=false\n"
+                "build --jobs=4\nbuild --keep_going\n"
+                "test --nocache_test_results\ntest --test_output=all\n"
+                f"common --repository_cache={WORK}/home/.cache/bazel/_bazel_runner/cache/repos/v1\n"
+                f"common --repo_contents_cache={private}/home/repos\n"
+                "common --repository_disable_download\n"
+            ).encode()
+            path = folder / ".bazelrc"
+            path.write_bytes(config)
+            self.assertTrue(build_files(folder, private))
+            self.assertFalse(build_files(folder, WORK / "admission"))
+            self.assertFalse(build_files(folder, WORK / "rejection-equality-abc12346"))
+            for other in (
+                config.replace(b"checked=off", b"checked=take"),
+                config.replace(b"/repos/v1", b"/repos/v2"),
+                config.replace(b"home/repos", b"home/../home/repos"),
+                config + f"common --repo_contents_cache={private}/home/repos\n".encode(),
+                config + b"build --jobs=5\n",
+            ):
+                path.write_bytes(other)
+                self.assertFalse(build_files(folder, private))
+            path.write_bytes(config)
+            (folder / "MODULE.bazel").write_bytes(module + b"\n")
+            self.assertFalse(build_files(folder, private))
+
     def test_domain_and_effects(self):
         for view, limit in {"baseline": 4, "edited": 6, "repair": 8}.items():
             _, data = authority(view)
