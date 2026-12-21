@@ -476,11 +476,46 @@ class Offline(unittest.TestCase):
                 witness = dependency_witness(old, unit, rows)
                 self.assertEqual(witness["unaffected"], [prior])
                 self.assertEqual(witness["consumer"], consumer)
-                repaired = dependency_witness(
-                    unit, unit | {"inputs": old["inputs"]}, rows
+                restored = unit | {"inputs": old["inputs"]}
+                reason = (
+                    "its checked file states 1 declaration(s) that were refused: "
+                    "it is kept for the modules that import this one, and this module is checked again"
                 )
+                group = (
+                    f"antt: cache: {proof}: {GOAL}: reused (items admitted on trust)"
+                )
+                recovery = [
+                    rows[0],
+                    rows[1].replace("the source changed", reason),
+                    group,
+                    rows[2],
+                ]
+                repaired = dependency_witness(unit, restored, recovery, repair=True)
                 self.assertEqual(repaired["beforeProofSha256"], TWO)
                 self.assertEqual(repaired["afterProofSha256"], ONE)
+                self.assertEqual(repaired["groupRecords"], [group])
+                with self.assertRaisesRegex(ValueError, "named dependency"):
+                    dependency_witness(old, unit, recovery)
+                with self.assertRaisesRegex(ValueError, "named dependency"):
+                    dependency_witness(unit, restored, rows, repair=True)
+                for bad in (
+                    [
+                        line.replace("1 declaration", "2 declarations")
+                        for line in recovery
+                    ],
+                    recovery + [rows[1]],
+                    recovery[:-1],
+                ):
+                    with self.assertRaisesRegex(ValueError, "named dependency"):
+                        dependency_witness(unit, restored, bad, repair=True)
+                log.write_text("\n".join(recovery) + "\n")
+                trace = self.root / "omitted-repair.json"
+                write(trace, [row for row in recovery if row != group])
+                with self.assertRaisesRegex(ValueError, "incomplete named module"):
+                    observations(log, trace, restored)
+                shifted = dependency_witness(old, unit, rows, filter_changed=True)
+                self.assertTrue(shifted["filterChanged"])
+                self.assertIsNone(shifted["cause"])
                 with self.assertRaisesRegex(ValueError, "isolated"):
                     dependency_witness(
                         old,

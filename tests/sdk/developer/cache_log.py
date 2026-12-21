@@ -68,29 +68,49 @@ def proof_source(run, broken):
     return digest(generated.replace(term, b"", 1))
 
 
-def dependency_cause(trace):
-    """Prove that the consumer named this answer, within the final attempt."""
+def final_attempt(trace):
     events = []
     for row in trace:
         if row.endswith((": the check starts over", "; this attempt is given up")):
             events.clear()
         else:
             events.append(row)
-    edited = f"antt: cache: {PROOFS}: elaborating (the source changed)"
+    return events
+
+
+def dependency_cause(events, repair):
+    """Prove that the consumer named this answer, within the final attempt."""
+    # checking.rs checks file_states_a_refusal before source equality.
+    # Only an immediately preceding single rejected proof can explain that.
+    why = (
+        "its checked file states 1 declaration(s) that were refused: "
+        "it is kept for the modules that import this one, and this module is checked again"
+        if repair
+        else "the source changed"
+    )
+    edited = f"antt: cache: {PROOFS}: elaborating ({why})"
     dependent = (
         f"antt: cache: {THEOREMS}: elaborating (something that it read has changed: "
         f"scope {PROOFS}.{GOAL} reads differently)"
     )
     require(
-        events.count(edited) == 1
-        and events.count(dependent) == 1
-        and events.index(edited) < events.index(dependent),
+        [
+            row
+            for row in events
+            if row.startswith(
+                (
+                    f"antt: cache: {PROOFS}: elaborating (",
+                    f"antt: cache: {THEOREMS}: elaborating (",
+                )
+            )
+        ]
+        == [edited, dependent],
         "no named dependency on the edited answer in the final trace",
     )
     return [edited, dependent]
 
 
-def dependency_witness(old, unit, trace, *, filter_changed=False):
+def dependency_witness(old, unit, trace, *, filter_changed=False, repair=False):
     """Only direct observations of the affected pair and earlier work count."""
     proof = "app/" + PROOF
     require(
@@ -118,6 +138,7 @@ def dependency_witness(old, unit, trace, *, filter_changed=False):
         and unit["before"][module_file(name)] == unit["after"][module_file(name)]
     )
     require(unaffected, "no observed reuse of independent prerequisite")
+    events = final_attempt(trace)
     return {
         "beforeProofSha256": old["inputs"][proof],
         "afterProofSha256": unit["inputs"][proof],
@@ -125,7 +146,18 @@ def dependency_witness(old, unit, trace, *, filter_changed=False):
         "consumer": THEOREMS,
         "unaffected": unaffected,
         "filterChanged": filter_changed,
-        "cause": None if filter_changed else dependency_cause(trace),
+        "repair": repair,
+        "cause": None if filter_changed else dependency_cause(events, repair),
+        "groupRecords": [
+            row
+            for row in events
+            if row.startswith(
+                (
+                    f"antt: cache: {PROOFS}: {GOAL}: ",
+                    f"antt: cache: {THEOREMS}: initial: ",
+                )
+            )
+        ],
     }
 
 
@@ -189,6 +221,17 @@ def observations(log, trace_path, unit):
     require(
         all(line in iterator for line in trace), "cache records are absent or reordered"
     )
+
+    def named(rows):
+        return [
+            line
+            for line in final_attempt(rows)
+            if line.startswith(
+                (f"antt: cache: {PROOFS}: ", f"antt: cache: {THEOREMS}: ")
+            )
+        ]
+
+    require(named(trace) == named(raw), "incomplete named module evidence")
     used, rebuilt = cache_events(raw)
     require(
         cache_events(trace) == (used, rebuilt)

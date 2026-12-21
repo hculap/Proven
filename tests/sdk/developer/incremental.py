@@ -504,7 +504,13 @@ def trials(sequence, raw, subjects, seen, work):
                     # filter. Its theorem source may change independently.
                     # Never use that transition to infer an isolated cause.
                     mixed = only != sequence[origin][1]["only"]
-                    witness = dependency_witness(old, unit, trace, filter_changed=mixed)
+                    require(
+                        sequence[origin][1]["exit"] == (0 if bad else 4),
+                        "wrong preceding result for the isolated proof edit",
+                    )
+                    witness = dependency_witness(
+                        old, unit, trace, filter_changed=mixed, repair=not bad
+                    )
                     if index == 0 and not mixed:
                         transitions.add((only, bad))
             action = attempt(

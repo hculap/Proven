@@ -151,6 +151,14 @@ the unfiltered background pair. The first unfiltered MCP error also
 changes the filter, which can independently alter theorem text. Check the
 identities and invalidations there but omit causal attribution.
 
+On repair, the prior check must have rejected the same one-hole proof.
+The native checker reports one refused declaration before checking whether
+the source changed (`antt-elab/src/session/checking.rs`). The observer
+requires this exact repair reason and the named consumer. It records
+individual group decisions separately. A re-elaborated module can reuse
+an older valid group on exact restoration. Its module files still count
+as invalidated. This evidence does not imply fresh checks of every group.
+
 Cold launchers must use the exact SDK contract bytes from its pinned
 upstream cache, plus the outputs of the two uncached local runtime
 actions. Warm launches retain those pins. Replay hashes all final launcher,
