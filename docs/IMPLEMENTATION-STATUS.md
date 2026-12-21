@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 10:27 UTC
+
+**R8 distribution verified.** [SDK01–06 and SI04–05](evidence/sdk-r8/REVIEW.md) passed for 7dde37421827058d57ae24aa291c838d573a4dab after a [separate comparison](https://github.com/hculap/Proven/actions/runs/50778633733) of all reviewed records. The two original installation jobs retain failure status. [R8 Voting](https://github.com/hculap/Proven/actions/runs/50779177338) has two independent, limited scope reviews for plan fe6456d7e60b95cf77d92f2b59f0ebf44eb80655f7c6a6f73088c23e75c72f69. The primary assessor started. Require its clean replay and separate evidence review.
+
+**Owner decisions received.** [R8 may have a separate T13 policy review and the single transferred G8 replication](reviews/r8-studies.md). Do not dispatch R7B. Preserve [all prior history](trials/r8-admission-history.json). Require fresh R8 benchmark reviews and pilots, then freeze all 30 sessions before any starts. T13 remains blocked pending the protected baseline, a new policy, two independent reviewers and owner approval of that exact policy. R7 remains failed.
+
+The prepared checker replay at 8f46e39d7898b16734acd41f40411756f55ac68a8f1a25e1dbe4b2f8d78000a5 matched all 12 groups. Independently reacquire it and compare with the verifier. [CLI](https://github.com/hculap/Proven/actions/runs/50761926535) and [protected review](https://github.com/hculap/Proven/actions/runs/50762063801) remain in progress. Authenticate the protected observer before the second clean check.
+
 ### 21 December 2026, 10:18 UTC
 
 **R8 is under review.** On source 7dde37421827058d57ae24aa291c838d573a4dab the [installed checker controls](evidence/controls-r8/installed.md) passed, including separate acquisition and offline replay. Original signed [installation jobs](https://github.com/hculap/Proven/actions/runs/50764891098) both ended in failure after successful exercise. Each left 1,329 process observations requiring review. The [inventory cross-check](https://github.com/hculap/Proven/actions/runs/50777033832) succeeded with digest 6cb0039051b21eff2420fe3ef33447713c85044b807296399cb740602b716349. The technical decisions and my operator replay cover all those events. The [qualification worker](https://github.com/hculap/Proven/actions/runs/50778633733/job/156699019497) must authenticate them against fresh downloads. Keep both original failures.
