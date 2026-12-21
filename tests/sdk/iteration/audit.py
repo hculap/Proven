@@ -279,7 +279,9 @@ def audit(ns):
             "endpoint" if suite == "endpoint" else "domain",
         )
         require(
-            fixture.compiler == proofs.PIN["compilerSha256"]
+            fixture.resident == ns.resident_watcher
+            and (not fixture.resident or ns.suite in ("domain", "endpoint"))
+            and fixture.compiler == proofs.PIN["compilerSha256"]
             and fixture.bundle == ledger.share(read(ns.sdk_lock, fixture.lock))
             and (
                 release is None
@@ -324,6 +326,7 @@ def main():
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--manifest-sha256", type=checksum)
     parser.add_argument("--suite", choices=(*SUITES, "all"), required=True)
+    parser.add_argument("--resident-watcher", action="store_true")
     ns = parser.parse_args()
     try:
         record = audit(ns)

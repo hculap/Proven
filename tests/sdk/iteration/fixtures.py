@@ -69,9 +69,11 @@ class Fixtures:
         self.lock = checksum(plan["sdkLockSha256"])
         self.session = plan["session"]
         self.oracle = checksum(plan["oracleSha256"])
+        self.resident = plan.get("residentWatcher") is True
         require(
             set(plan)
-            == {
+            == ({"residentWatcher"} if self.resident else set())
+            | {
                 "format",
                 "session",
                 "revision",

@@ -17,9 +17,9 @@ from toolchain.trials.channel import canonical, write_once
 
 ROOT = REPO / "out/iteration"
 EVIDENCE = ROOT / "evidence"
-PREDECESSOR = 50858962143
-RECEIPT = "5af1434ab30fddd4a9e70b7a536866a4421a413136fc4a97f5e413f97a63e1ab"
-SOURCE = "72cf8a3ed4d2fc702add735df1f726dbbd1c8357"
+PREDECESSOR = 50872113723
+RECEIPT = "976870fc1ec07444ee81b9bf445a9f8966b6285e45db196cbd568bf79b1b78b0"
+SOURCE = "12b6335d7331775f4ab22aeffd2e98461e801b5b"
 FIXTURE = "a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035"
 TIMING = REPO / "tests/sdk/iteration"
 ADMISSION = HERE / "admission"
@@ -66,6 +66,7 @@ def exercise():
         "unexpected manifest or lock",
     )
     admission = suite == "admission"
+    resident = suite in ("endpoint", "domain")
     tools = ADMISSION if admission else TIMING
     audit = ["/usr/bin/python3", "-IBS", tools / "audit.py"]
     oracle = checksum(
@@ -85,7 +86,7 @@ def exercise():
         EVIDENCE / "experiment.json",
         {**inputs, "releaseCredit": False, "signed": False},
     )
-    plan = controls.prepare(EVIDENCE, sdk, inputs, worker["runId"])
+    plan = controls.prepare(EVIDENCE, sdk, inputs, worker["runId"], resident=resident)
     directory = EVIDENCE / "controls"
     raw = fresh(EVIDENCE / "result")
     state = fresh(ROOT / "state")
@@ -93,7 +94,7 @@ def exercise():
     tail = (
         ["engineering", plan, EVIDENCE / "manifest.json", manifest_pin, sha(lock)]
         if admission
-        else [suite, plan]
+        else [suite, plan, *(["resident-watcher"] if resident else [])]
     )
     try:
         job = capture(
@@ -113,10 +114,22 @@ def exercise():
             "installation or measurement policy changed",
         )
     require(job["exit"] in (0, 5), "incomplete guest exercise")
+    if resident:
+        from toolchain.iteration.appliance.replay import inspect
+
+        measured = inspect(
+            EVIDENCE,
+            suite,
+            plan,
+            manifest,
+            package.locks(manifest, lock),
+            sha(Path("/usr/bin/setpriv")),
+        )
+        write(EVIDENCE / "appliance.json", measured)
     mode = (
         ["--mode", "engineering", "--sdk-lock-sha256", sha(lock)]
         if admission
-        else ["--suite", suite]
+        else ["--suite", suite, *(["--resident-watcher"] if resident else [])]
     )
     report = capture(
         EVIDENCE,

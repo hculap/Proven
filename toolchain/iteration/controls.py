@@ -9,6 +9,7 @@ HERE = Path(__file__).absolute().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "toolchain/install-checks")]
 from common import direct, fresh, local, read, require, sha, tree, write
+
 from toolchain.trials.channel import digest, public, write_once
 
 PROOF = "proofs/Lib.antt"
@@ -83,7 +84,7 @@ def endpoint(folder, share, policies, fixture):
     return item
 
 
-def prepare(out, sdk, request, session):
+def prepare(out, sdk, request, session, *, resident=False):
     pinned = request["sdk"]
     share = direct(sdk / "share", True)
     projects = read(share / "projects.json")
@@ -110,6 +111,8 @@ def prepare(out, sdk, request, session):
         "oracleSha256": request["oracleSha256"],
         "projects": selected,
     }
+    if resident:
+        plan["residentWatcher"] = True
     write_once(folder / "plan.json", public(plan))
     write(out / "controls.json", tree(folder))
     return sha(folder / "plan.json")

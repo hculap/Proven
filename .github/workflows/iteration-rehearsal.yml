@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [admission]
+        suite: [endpoint, domain]
     runs-on: ubuntu-24.04
     timeout-minutes: 195
     env:
@@ -31,10 +31,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           mkdir -p out/iteration/evidence/engineering
           git ls-files -z | xargs -0 sha256sum -- > out/iteration/evidence/inputs.sha256
-          gh api repos/hculap/Proven/actions/artifacts/17462079992 >out/iteration/evidence/artifact.json
-          jq -e '.workflow_run.id == 50858962143 and .workflow_run.head_sha == "72cf8a3ed4d2fc702add735df1f726dbbd1c8357" and
-            .id == 17462079992 and .name == "unsigned-sdk-1" and .expired == false and
-            .digest == "sha256:1eaae473e1740ed099b0cd8749f561868774458f59c5c5017e231c85c2addc4c"' out/iteration/evidence/artifact.json
+          gh api repos/hculap/Proven/actions/artifacts/17469326883 >out/iteration/evidence/artifact.json
+          jq -e '.workflow_run.id == 50872113723 and .workflow_run.head_sha == "12b6335d7331775f4ab22aeffd2e98461e801b5b" and
+            .id == 17469326883 and .name == "unsigned-sdk-1" and .expired == false and
+            .digest == "sha256:2102a9df1e1b755fe7f08420bbfbe13b919575daf497a830409554219095affe"' out/iteration/evidence/artifact.json
       - name: Prepare disposable hosted workspace
         run: |
           toolchain/swap.sh
@@ -42,9 +42,11 @@ jobs:
           python3 -IBS tests/sdk/iteration/test_offline.py
           python3 -IBS tests/sdk/test_admission_review.py
           python3 -IBS toolchain/iteration/admission/test_offline.py
+          python3 -IBS toolchain/iteration/appliance/test_offline.py
+          python3 -IBS toolchain/iteration/appliance/test_replay.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          run-id: 50858962143
+          run-id: 50872113723
           github-token: ${{ github.token }}
           name: unsigned-sdk-1
           path: out/iteration/input
@@ -55,6 +57,7 @@ jobs:
         run: |
           set -euo pipefail
           cp --parents .github/workflows/iteration-rehearsal.yml toolchain/iteration/{rehearse.py,rehearse.txt,controls.py,seal.sh} \
+            toolchain/iteration/appliance/*.py \
             toolchain/iteration/admission/{*.py,guest.sh} tests/sdk/{admission_guest,admission_review,test_admission_review}.py \
             tests/sdk/{probes.py,iteration/*.py,iteration/guest.sh,developer/*.py} out/iteration/evidence/engineering/
           bash toolchain/iteration/seal.sh

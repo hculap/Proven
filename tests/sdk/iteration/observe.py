@@ -143,6 +143,10 @@ class Clock(Tape):
     def run(self, name, args, grant=None):
         require(args[-1] == "--json", "only structured replies are measured")
         proc = super().run(name, [*args[:-1], "--app", str(APP), "--json"], grant)
+        if proc.command == "dev" and self.subjects.resident:
+            # Identical on capture and replay. No inherited variables or
+            # application-supplied switches can select another profile.
+            proc.env["PROVEN_RESIDENT_SDK"] = "1"
         proc.cwd = GUEST
         return proc
 

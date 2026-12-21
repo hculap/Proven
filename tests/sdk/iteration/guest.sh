@@ -5,8 +5,9 @@ umask 077
 here=$(dirname "$(realpath "$0")")
 if ((EUID != 0)); then
     [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted &&
-       ${RUNNER_ARCH:-} == X64 && $(uname -m) == x86_64 && $# == 6 ]]
+       ${RUNNER_ARCH:-} == X64 && $(uname -m) == x86_64 && ( $# == 6 || $# == 7 ) ]]
     sdk=$1 controls=$2 data=$3 output=$4 suite=$5 pin=$6
+    [[ $# == 6 || ( $7 == resident-watcher && $suite =~ ^(domain|endpoint)$ ) ]]
     [[ $suite =~ ^(endpoint|domain|prove|build|background|all)$ && $pin =~ ^[0-9a-f]{64}$ ]]
     for d in "$sdk" "$controls" "$data" "$output"; do
         [[ -d $d && $d == /* && $d != / && $d != /mnt && $d != /mnt/* && $(realpath -e "$d") == "$d" ]]
@@ -30,8 +31,9 @@ if ((EUID != 0)); then
         /usr/bin/unshare --mount --pid --fork --kill-child --mount-proc --net --propagation private \
         /bin/bash -p "$here/guest.sh" --inside "$(id -u)" "$(id -g)" "$@"
 fi
-[[ $$ == 1 && $# == 9 && $1 == --inside && $2 != 0 && $3 != 0 ]]
+[[ $$ == 1 && ( $# == 9 || $# == 10 ) && $1 == --inside && $2 != 0 && $3 != 0 ]]
 uid=$2 gid=$3 sdk=$4 controls=$5 data=$6 output=$7 suite=$8 pin=$9
+[[ $# == 9 || ( ${10} == resident-watcher && $suite =~ ^(domain|endpoint)$ ) ]]
 umask 022
 ip link set lo up
 root=/mnt
@@ -77,10 +79,15 @@ done
 for module in fixtures limits observe scenarios run domain; do
     install -m444 "$here/$module.py" "$root/operator/tools/"
 done
-bind_ro "$sdk" /sdk
+if [[ $# == 9 ]]; then bind_ro "$sdk" /sdk; fi
 bind_ro "$controls" /operator/controls
 mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"
 mount --bind "$output" "$root/result"
+if [[ $# == 10 ]]; then
+    exec /usr/bin/setpriv --no-new-privs /usr/bin/python3 -IBS \
+        "$here/../../../toolchain/iteration/appliance/enter.py" \
+        "$uid" "$gid" "$sdk" "$suite" "$pin"
+fi
 exec /usr/bin/setpriv --no-new-privs /usr/sbin/chroot --userspec="$uid:$gid" --groups="$gid" \
     "$root" "$py" -IBS /operator/tools/run.py "$suite" "$pin"

@@ -100,6 +100,19 @@ def main(suite, pin):
             "endpoint" if suite == "endpoint" else "domain",
         )
         require(identity(files(HERE)) == fixture.oracle, "different operator scripts")
+        appliance = Path("/operator/appliance")
+        require(
+            fixture.resident == appliance.exists()
+            and (
+                not fixture.resident
+                or (
+                    suite in ("endpoint", "domain")
+                    and (appliance / "setup.json").is_file()
+                    and (appliance / "guard.py").is_file()
+                )
+            ),
+            "plan and operator SDK profile disagree",
+        )
         require(
             native(BINARY) == fixture.cli
             and native(SDK / "lib/upstream/rattle/build/rattle") == fixture.compiler
