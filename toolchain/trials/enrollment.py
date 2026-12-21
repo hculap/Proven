@@ -133,16 +133,36 @@ def read_ticket(control):
     return parents[0], ticket
 
 
-def history(parent):
+def sequence(parent):
     """Require the actual anchor on the first-parent chain, including failed starts."""
+    from toolchain.trials import registration
+
     chain = git("rev-list", "--first-parent", object_id(parent)).decode().splitlines()
     require(ANCESTOR in chain, "missing prior attempt history")
     rows = []
     for key in chain[: chain.index(ANCESTOR)]:
-        previous, ticket = read_ticket(key)
-        require(previous == chain[len(rows) + 1], "unrelated parent")
-        rows.append(ticket)
+        previous = chain[len(rows) + 1]
+        if (
+            git("show", "-s", "--format=%P", object_id(key)).decode().strip()
+            == previous
+        ):
+            row = registration.load_marker(key, previous)
+        else:
+            prior, row = read_ticket(key)
+            require(
+                prior == previous and row["format"] == "proven.trials.v1",
+                "unrelated parent",
+            )
+        rows.append((key, row))
     return list(reversed(rows))
+
+
+def assignments(rows):
+    return [ticket for _, ticket in rows if ticket["format"] == "proven.trials.v1"]
+
+
+def history(parent):
+    return assignments(sequence(parent))
 
 
 def extension(cfg, old, decision):
@@ -288,14 +308,27 @@ def audit(issued, retired, decision):
 
 
 def check(parent, ticket):
+    from toolchain.trials import registration
+
     config = next(iter(ticket["trials"].values()))
     decision = permit(config["sdk"])
-    audit([*history(parent), ticket], retained(), decision)
+    rows = [*sequence(parent), (None, ticket)]
+    previous = audit(assignments(rows), retained(), decision)
+    require(ticket["format"] == "proven.trials.v1", "not a worker ticket")
+    registration.ordered(rows, decision["candidate"])
     if config["task"] == "T13":
-        from toolchain.trials import endpoint
-
         require(len(ticket["trials"]) == 1, "extension must be a separate assignment")
-        endpoint.fixed(config)
+        require(previous[-1] == config, "different extension record")
+        action = subprocess.run(
+            ["/usr/bin/python3", "-IBS", ROOT / "toolchain/trials/admit_extension.py"],
+            cwd=ROOT,
+            input=canonical({"trial": config, "previous": previous[:-1]}),
+            env={"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"},
+            check=False,
+        )
+        require(
+            action.returncode == 0, "extension approval or submitted source mismatch"
+        )
 
 
 def prior_extension(parent, cfg):

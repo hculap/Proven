@@ -151,11 +151,9 @@ def materials(client, base, public_files):
     return pack, {**harness, "pack": identity(pack)}
 
 
-def register_session(config, base, training, binary, link, target):
-    pack, client = materials(campaign.runtime(binary, link), base, training)
-    cfg = {**config, "client": client}
-    measure.client_metadata(cfg, binary, link, pack)
-    spec = {
+def session_spec(cfg):
+    client = cfg["client"]
+    return {
         "format": 1,
         "repetitions": 1,
         "budget": cfg["budget"],
@@ -173,6 +171,13 @@ def register_session(config, base, training, binary, link, target):
             }
         },
     }
+
+
+def register_session(config, base, training, binary, link, target):
+    pack, client = materials(campaign.runtime(binary, link), base, training)
+    cfg = {**config, "client": client}
+    measure.client_metadata(cfg, binary, link, pack)
+    spec = session_spec(cfg)
     cfg["protocolSha256"] = identity(spec)
     schedule = {
         "format": campaign.SCHEME,
