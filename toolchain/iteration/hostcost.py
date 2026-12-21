@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import shutil
 import time
 import uuid
 from datetime import datetime
@@ -33,7 +34,8 @@ EDITED = (
     "8bf372fd47d91336beb0e8a0e1ceb3bd482b0f6c8252d96831fe303dbc71b9f1",
     "5e30b2a1a194c287538d921afea9da760e7cb870d0dce10aaba81cb67d187c93",
 )
-# Name, direct aquery output, default execution log sort. All warm builds omit --disk_cache.
+# Name, direct aquery output, default execution log sort. The disk action index
+# is replaced before each edit with the signed upstream index alone.
 SAMPLES = (
     ("direct", True, False),
     ("sorted", True, True),
@@ -234,7 +236,7 @@ def events(folder, mode, invocation, command, target, cold, sorted_log):
         and opts["sandbox_default_allow_network"] == ["false"]
         and opts["incompatible_strict_action_env"] == ["1"]
         and opts["spawn_strategy"] == ["sandboxed"]
-        and opts.get("disk_cache", []) == (["/work/cache"] if cold else [])
+        and opts.get("disk_cache", []) == ["/work/cache"]
         and not {"remote_cache", "remote_executor", "output_groups"}.intersection(opts)
         and opts["invocation_id"] == [invocation]
         and opts["build_event_json_file"] == [str(folder / "events.jsonl")],
@@ -292,8 +294,7 @@ def invoke(p, name, mode, cold, direct, sorted_log):
         "--invocation_id=" + invocation,
         f"--build_event_json_file={folder}/events.jsonl",
     ]
-    if cold:
-        argv.append("--disk_cache=/work/cache")
+    argv.append("--disk_cache=/work/cache")
     if mode == "aquery":
         argv += ["--include_commandline", "--include_param_files", "--output=jsonproto"]
         if direct:
@@ -363,6 +364,24 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         previous = p.GUEST / ("before-" + name)
         require(not previous.exists() and not previous.is_symlink(), "reused archive")
         outputs.rename(previous)
+        # Removing the --disk_cache flag invalidates ordinary upstream actions
+        # (50861891969). Keep the configuration fixed. Retire *all* disk action
+        # mappings from the previous invocation and start from signed mappings.
+        index = Path("/work/cache/ac")
+        seed = Path("/sdk/lib/upstream-cache/ac")
+        detached = p.GUEST / ("index-" + name)
+        require(
+            index.resolve(strict=True) == index
+            and index.is_dir()
+            and not detached.exists()
+            and not detached.is_symlink(),
+            "unexpected disk cache",
+        )
+        index.rename(detached)
+        shutil.copytree(seed, index, copy_function=shutil.copyfile)
+        measured = p.files(index)
+        require(measured and measured == p.files(seed), "foreign upstream action index")
+        p.record(p.RESULT / (name + "-index.json"), measured)
     graph = name + "-graph"
     query = invoke(p, graph, "aquery", cold, direct, sorted_log)
     folder = p.RESULT / graph
