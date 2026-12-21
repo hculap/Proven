@@ -132,10 +132,11 @@ def main():
         {**p.host(), **p.capacity(), "driverSha256": p.sha(DRIVER)},
     )
     p.setup(signed_cache=False)
-    if (p.INPUT / "experiment.txt").read_text() == "phase-03\n":
+    phase = (p.INPUT / "experiment.txt").read_text()
+    if phase in ("phase-03\n", "phase-03b\n", "phase-04\n"):
         import records
 
-        return records.explore(p, DRIVER, build)
+        return records.explore(p, DRIVER, build, use_lower=(phase == "phase-04\n"))
     p.generate("starter")
     p.edit(p.APP, p.parse((p.INPUT / "edit.json").read_bytes())["edit"])
     p.generate("edited")

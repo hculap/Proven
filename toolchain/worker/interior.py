@@ -113,7 +113,7 @@ def timing():
                 "elaborating",
             ),
             ("    if more.is_some_and(held::More::has_handed_over)", "elaborated"),
-            ("    let globals = crate::second_reading::modules_are_checked", "review"),
+            ("    #[cfg(antt_second_reading)]\n    let globals = crate::second_reading::modules_are_checked", "review"),
             ("    let stood = match (front, &opts.cache)", "cache"),
             ("    let carried = opts.carry.as_ref().map", "carry"),
             ("    let done = std::mem::take(&mut graph.done);", "finalizing"),

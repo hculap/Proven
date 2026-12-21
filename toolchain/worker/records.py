@@ -11,6 +11,21 @@ from pathlib import Path
 
 PROOFS = ("theorem", "tests", "verdict")
 KINDS = ("RattleBodies", "RattleTheorem", "RattleVerdict", "RattlePublish")
+LOWER = Path("/work/lower-step")
+
+
+def lower_identity(p):
+    p.require(
+        LOWER.is_dir() and LOWER.resolve(strict=True) == LOWER, "missing lower proof"
+    )
+    for path in LOWER.rglob("*"):
+        p.require(
+            not path.is_symlink() and (path.is_dir() or path.is_file()),
+            "irregular proof data",
+        )
+    identity = p.files(LOWER)
+    p.require("manifest" in identity and len(identity) > 1, "empty lower proof")
+    return identity
 
 
 def execution(p, phase):
@@ -86,8 +101,21 @@ def prepare(p, driver, root, rows, label, previous=None):
     return out, outputs, jobs
 
 
-def scope(p, driver, root, rows, name, prior=None, *, overlap=False, broken=False):
+def scope(
+    p, driver, root, rows, name, prior=None, *, overlap=False, broken=False, lower=None
+):
     out, outputs, jobs = prepare(p, driver, root, rows, name, prior)
+    seed = lower == "seed"
+    if lower is not None:
+        env = jobs["verdict"][1]
+        if seed:
+            p.require(
+                not LOWER.exists() and not LOWER.is_symlink(), "existing lower proof"
+            )
+            env["PROVEN_LOWER"] = "seed"
+        else:
+            p.require(lower_identity(p) == lower, "changed lower producer")
+            env.update(PROVEN_LOWER="use", PROVEN_LOWER_SHA256=lower["manifest"])
 
     def step(kind):
         argv, env = jobs[kind]
@@ -129,6 +157,15 @@ def scope(p, driver, root, rows, name, prior=None, *, overlap=False, broken=Fals
             == p.sha(out / Path(outputs["publish"]).name),
             "publication drift",
         )
+    if lower is not None:
+        after = lower_identity(p)
+        p.require(seed or lower == after, "modified lower producer")
+        if seed:
+            p.record(p.RESULT / "lower.json", after)
+            shutil.copyfile(LOWER / "manifest", p.RESULT / "lower.manifest")
+        if not broken:
+            trace = (p.RESULT / (name + "-verdict") / "stderr").read_bytes()
+            p.require(b"proven-lower" in trace, "missing lower check")
     p.record(
         p.RESULT / (name + ".outputs.json"),
         {
@@ -158,13 +195,16 @@ def compare(p, root, rows, folder):
     p.record(p.RESULT / (folder.name + ".comparisons.json"), checked)
 
 
-def explore(p, driver, build):
+def explore(p, driver, build, *, use_lower=False):
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
     p.require(root.name == "_main" and root.parent.name == "execroot", "wrong root")
     rows = execution(p, "production")
-    first = scope(p, driver, root, rows, "baseline")
+    first = scope(
+        p, driver, root, rows, "baseline", lower="seed" if use_lower else None
+    )
+    lower = lower_identity(p) if use_lower else None
     compare(p, root, rows, first)
     before = p.files(first)
     control = p.parse((p.INPUT / "edit.json").read_bytes())
@@ -173,9 +213,9 @@ def explore(p, driver, build):
     p.generate("edited")
     current = p.files(p.MODULE / "app")
     p.require(original != current == p.files(root / "app"), "wrong fresh app")
-    changed = scope(p, driver, root, rows, "change", first, overlap=True)
-    detail = scope(p, driver, root, rows, "detail", first)
-    further = scope(p, driver, root, rows, "repeat", first, overlap=True)
+    changed = scope(p, driver, root, rows, "change", first, overlap=True, lower=lower)
+    detail = scope(p, driver, root, rows, "detail", first, lower=lower)
+    further = scope(p, driver, root, rows, "repeat", first, overlap=True, lower=lower)
     proof = p.MODULE / "app/proofs/Lib.antt"
     old = proof.read_bytes()
     source = p.APP / "proofs/Lib.antt"
@@ -184,11 +224,11 @@ def explore(p, driver, build):
     p.edit(p.APP, control["broken"])
     try:
         proof.write_bytes(source.read_bytes() + old[len(saved) :])
-        scope(p, driver, root, rows, "broken", changed, broken=True)
+        scope(p, driver, root, rows, "broken", changed, broken=True, lower=lower)
     finally:
         proof.write_bytes(old)
         source.write_bytes(saved)
-    repair = scope(p, driver, root, rows, "repair", changed, overlap=True)
+    repair = scope(p, driver, root, rows, "repair", changed, overlap=True, lower=lower)
     p.require(before == p.files(first), "modified warm producer")
     build("independent")
     p.require(current == p.files(root / "app"), "changed source")
