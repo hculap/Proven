@@ -1,0 +1,1792 @@
+{
+  "experiments": {
+    "01": {
+      "artifact": 17459322168,
+      "builds": {
+        "cold": {
+          "actions": {
+            "Publish": {
+              "bytes": 316480,
+              "sha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+              "totalTime": "0.069s"
+            },
+            "Theorem": {
+              "bytes": 5381990,
+              "sha256": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+              "totalTime": "7.301s"
+            },
+            "Verdict": {
+              "bytes": 316480,
+              "sha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+              "totalTime": "6.858s"
+            }
+          },
+          "elapsedNs": 99713693892,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c"
+        },
+        "rule-baseline": {
+          "actions": {
+            "Publish": {
+              "bytes": 819024,
+              "sha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+              "totalTime": "0.006s"
+            },
+            "Verdict": {
+              "bytes": 819024,
+              "sha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+              "totalTime": "4.621s"
+            }
+          },
+          "elapsedNs": 5227466486,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        },
+        "rule-fuel": {
+          "actions": {
+            "Publish": {
+              "bytes": 616928,
+              "sha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+              "totalTime": "0.005s"
+            },
+            "Verdict": {
+              "bytes": 616928,
+              "sha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+              "totalTime": "4.607s"
+            }
+          },
+          "elapsedNs": 5250127859,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        },
+        "warm": {
+          "actions": {
+            "Publish": {
+              "bytes": 316480,
+              "sha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+              "totalTime": "0.006s"
+            },
+            "Theorem": {
+              "bytes": 5382038,
+              "sha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+              "totalTime": "3.499s"
+            },
+            "Verdict": {
+              "bytes": 316480,
+              "sha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+              "totalTime": "8.320s"
+            }
+          },
+          "elapsedNs": 13349316906,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        }
+      },
+      "capacity": null,
+      "changedGeneratedFiles": [
+        "specs/Lib.antt",
+        "src/main.rt",
+        "src/openapi.json",
+        "src/witnesses.rt"
+      ],
+      "comparisons": {
+        "warm": {
+          "minimumCombinedCpuUs": 13793866,
+          "minimumCombinedElapsedNs": 7344450629,
+          "pairedSums": [
+            {
+              "cpuSumUs": 20277808,
+              "elapsedSumNs": 12038786488,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-default",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 19824779,
+              "elapsedSumNs": 8790196522,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-zero",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 19896012,
+              "elapsedSumNs": 8810594804,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-baseline",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 19450404,
+              "elapsedSumNs": 8282699585,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-default",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 18998526,
+              "elapsedSumNs": 7366435725,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-zero",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 18957898,
+              "elapsedSumNs": 7572229202,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-baseline",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 15602361,
+              "elapsedSumNs": 8578366208,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-default",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 15299779,
+              "elapsedSumNs": 8923164733,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-zero",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 15189045,
+              "elapsedSumNs": 8423008733,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-baseline",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 14180243,
+              "elapsedSumNs": 14475661005,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-default",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 13950455,
+              "elapsedSumNs": 14275114778,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-zero",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 13793866,
+              "elapsedSumNs": 14022637470,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-baseline",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 19392587,
+              "elapsedSumNs": 7687734355,
+              "executableVariant": true,
+              "index": 4,
+              "second": "pass-4-Verdict-4-default",
+              "theorem": "pass-4-Theorem-4-default",
+              "threads": 4,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 18811278,
+              "elapsedSumNs": 7444992103,
+              "executableVariant": true,
+              "index": 4,
+              "second": "pass-4-Verdict-4-zero",
+              "theorem": "pass-4-Theorem-4-default",
+              "threads": 4,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 18748666,
+              "elapsedSumNs": 7344450629,
+              "executableVariant": true,
+              "index": 4,
+              "second": "pass-4-Verdict-4-baseline",
+              "theorem": "pass-4-Theorem-4-default",
+              "threads": 4,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 20178104,
+              "elapsedSumNs": 7755127231,
+              "executableVariant": true,
+              "index": 5,
+              "second": "pass-5-Verdict-12-default",
+              "theorem": "pass-5-Theorem-12-default",
+              "threads": 12,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 19715482,
+              "elapsedSumNs": 7663348811,
+              "executableVariant": true,
+              "index": 5,
+              "second": "pass-5-Verdict-12-zero",
+              "theorem": "pass-5-Theorem-12-default",
+              "threads": 12,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 19743175,
+              "elapsedSumNs": 7429299099,
+              "executableVariant": true,
+              "index": 5,
+              "second": "pass-5-Verdict-12-baseline",
+              "theorem": "pass-5-Theorem-12-default",
+              "threads": 12,
+              "variant": "baseline"
+            }
+          ],
+          "samples": {
+            "baseline": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5500858216,
+                "majorFaults": 1,
+                "matchesBazel": true,
+                "minorFaults": 454512,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-0-Verdict-12-baseline",
+                "startNs": 419520667029,
+                "stopNs": 425021525245,
+                "systemSeconds": 1.5128609999999991,
+                "threads": 12,
+                "userSeconds": 11.808639999999997
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4817882828,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 404665,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-1-Verdict-4-baseline",
+                "startNs": 439505496337,
+                "stopNs": 444323379165,
+                "systemSeconds": 1.349857,
+                "threads": 4,
+                "userSeconds": 11.21465599999999
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5367344249,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 375186,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-2-Verdict-2-baseline",
+                "startNs": 459804755596,
+                "stopNs": 465172099845,
+                "systemSeconds": 1.1313220000000008,
+                "threads": 2,
+                "userSeconds": 8.657121999999987
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 8622478023,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 351815,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-3-Verdict-1-baseline",
+                "startNs": 489004277256,
+                "stopNs": 497626755279,
+                "systemSeconds": 0.9944740000000003,
+                "threads": 1,
+                "userSeconds": 7.82986600000001
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4281499354,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 399639,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-4-Verdict-4-baseline",
+                "startNs": 510207590778,
+                "stopNs": 514489090132,
+                "systemSeconds": 1.389479999999999,
+                "threads": 4,
+                "userSeconds": 10.964463000000023
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4532084622,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 450062,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-5-Verdict-12-baseline",
+                "startNs": 528031167719,
+                "stopNs": 532563252341,
+                "systemSeconds": 1.5120280000000008,
+                "threads": 12,
+                "userSeconds": 11.730491
+              }
+            ],
+            "default": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 8729049900,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 469910,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-0-Verdict-12-default",
+                "startNs": 404598608196,
+                "stopNs": 413327658096,
+                "systemSeconds": 1.7617249999999993,
+                "threads": 12,
+                "userSeconds": 11.941572
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5528353211,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 419540,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-1-Verdict-4-default",
+                "startNs": 428092547300,
+                "stopNs": 433620900511,
+                "systemSeconds": 1.5473429999999997,
+                "threads": 4,
+                "userSeconds": 11.509675999999999
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5522701724,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 385930,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-2-Verdict-2-default",
+                "startNs": 447727889279,
+                "stopNs": 453250591003,
+                "systemSeconds": 1.2866630000000008,
+                "threads": 2,
+                "userSeconds": 8.915096999999989
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 9075501558,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 359289,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-3-Verdict-1-default",
+                "startNs": 470777388732,
+                "stopNs": 479852890290,
+                "systemSeconds": 1.0631979999999999,
+                "threads": 1,
+                "userSeconds": 8.147518999999988
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4624783080,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 419776,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-4-Verdict-4-default",
+                "startNs": 500896266092,
+                "stopNs": 505521049172,
+                "systemSeconds": 1.4288650000000018,
+                "threads": 4,
+                "userSeconds": 11.568998999999991
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4857912754,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 473197,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-5-Verdict-12-default",
+                "startNs": 517592483211,
+                "stopNs": 522450395965,
+                "systemSeconds": 1.6091119999999997,
+                "threads": 12,
+                "userSeconds": 12.068335999999988
+              }
+            ],
+            "theorem": [
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 3309736588,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 235597,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-0-Theorem-12-default",
+                "startNs": 401120710986,
+                "stopNs": 404430447574,
+                "systemSeconds": 0.870584,
+                "threads": 12,
+                "userSeconds": 5.703927
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 2754346374,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 211756,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-1-Theorem-4-default",
+                "startNs": 425237143023,
+                "stopNs": 427991489397,
+                "systemSeconds": 0.8406010000000013,
+                "threads": 4,
+                "userSeconds": 5.552784000000003
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 3055664484,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 199624,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-2-Theorem-2-default",
+                "startNs": 444571020014,
+                "stopNs": 447626684498,
+                "systemSeconds": 0.7206140000000012,
+                "threads": 2,
+                "userSeconds": 4.679987000000011
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 5400159447,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 186599,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-3-Theorem-1-default",
+                "startNs": 465275949025,
+                "stopNs": 470676108472,
+                "systemSeconds": 0.6241920000000007,
+                "threads": 1,
+                "userSeconds": 4.345334000000008
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 3062951275,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 213007,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-4-Theorem-4-default",
+                "startNs": 497730770279,
+                "stopNs": 500793721554,
+                "systemSeconds": 0.7469019999999986,
+                "threads": 4,
+                "userSeconds": 5.647820999999993
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 2897214477,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 233614,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-5-Theorem-12-default",
+                "startNs": 514593067835,
+                "stopNs": 517490282312,
+                "systemSeconds": 0.8781670000000013,
+                "threads": 12,
+                "userSeconds": 5.622489000000002
+              }
+            ],
+            "zero": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5480459934,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 456640,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-0-Verdict-12-zero",
+                "startNs": 413572656659,
+                "stopNs": 419053116593,
+                "systemSeconds": 1.7893310000000007,
+                "threads": 12,
+                "userSeconds": 11.460937000000001
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4612089351,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 404911,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-1-Verdict-4-zero",
+                "startNs": 434789857055,
+                "stopNs": 439401946406,
+                "systemSeconds": 1.4021299999999997,
+                "threads": 4,
+                "userSeconds": 11.203011000000004
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 5867500249,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 377986,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-2-Verdict-2-zero",
+                "startNs": 453606436673,
+                "stopNs": 459473936922,
+                "systemSeconds": 1.166083999999998,
+                "threads": 2,
+                "userSeconds": 8.733094000000008
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 8874955331,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 355011,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-3-Verdict-1-zero",
+                "startNs": 480017331740,
+                "stopNs": 488892287071,
+                "systemSeconds": 1.0735139999999994,
+                "threads": 1,
+                "userSeconds": 7.9074150000000145
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4382040828,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 405832,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-4-Verdict-4-zero",
+                "startNs": 505722216544,
+                "stopNs": 510104257372,
+                "systemSeconds": 1.3645999999999994,
+                "threads": 4,
+                "userSeconds": 11.051954999999992
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4766134334,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 458652,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-5-Verdict-12-zero",
+                "startNs": 523161049597,
+                "stopNs": 527927183931,
+                "systemSeconds": 1.5157469999999975,
+                "threads": 12,
+                "userSeconds": 11.699079000000012
+              }
+            ]
+          },
+          "summary": {
+            "baseline": {
+              "count": 6,
+              "maximumNs": 8622478023,
+              "medianNs": 5092613538.5,
+              "minimumNs": 4281499354,
+              "role": "baseline"
+            },
+            "default": {
+              "count": 6,
+              "maximumNs": 9075501558,
+              "medianNs": 5525527467.5,
+              "minimumNs": 4624783080,
+              "role": "default"
+            },
+            "theorem": {
+              "count": 6,
+              "maximumNs": 5400159447,
+              "medianNs": 3059307879.5,
+              "minimumNs": 2754346374,
+              "role": "theorem"
+            },
+            "zero": {
+              "count": 6,
+              "maximumNs": 8874955331,
+              "medianNs": 5123297134.0,
+              "minimumNs": 4382040828,
+              "role": "zero"
+            }
+          }
+        }
+      },
+      "controller": "f0d512f5d4d4d471115ff8de566b35d21d6646f5",
+      "descriptorSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+      "engineeringInputsSha256": "706f9dc1c34402f70b0a60500877fa02f732cdbfda5ffd9c83648899ec2f5209",
+      "files": 191,
+      "job": 156941053106,
+      "marker": "01",
+      "outerCommandsNs": {
+        "edited": 19016183901,
+        "graph": 3247544840,
+        "new": 17222362520,
+        "starter": 8455883823
+      },
+      "payloadBytes": 96103197,
+      "releaseCredit": false,
+      "run": 50849092909,
+      "sdk": {
+        "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "members": 101009,
+        "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+        "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+      },
+      "tarZstSha256": "3a56d227629e31a3b0b79a9dbb78d7f7bb4ebff5084f614afe7af41a0df5f091",
+      "zipSha256": "769dafd1d26abb839f6a6daf1176ec8a8fd39ce4b430cc3c378529def43f48f8"
+    },
+    "02": {
+      "artifact": 17460096299,
+      "builds": {
+        "cold": {
+          "actions": {
+            "Publish": {
+              "bytes": 316480,
+              "sha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+              "totalTime": "0.013s"
+            },
+            "Theorem": {
+              "bytes": 5381990,
+              "sha256": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+              "totalTime": "6.376s"
+            },
+            "Verdict": {
+              "bytes": 316480,
+              "sha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+              "totalTime": "4.514s"
+            }
+          },
+          "elapsedNs": 50489577784,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c"
+        },
+        "rule-baseline": {
+          "actions": {
+            "Publish": {
+              "bytes": 819024,
+              "sha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+              "totalTime": "0.005s"
+            },
+            "Verdict": {
+              "bytes": 819024,
+              "sha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+              "totalTime": "4.043s"
+            }
+          },
+          "elapsedNs": 12290168731,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        },
+        "rule-fuel": {
+          "actions": {
+            "Publish": {
+              "bytes": 616928,
+              "sha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+              "totalTime": "0.003s"
+            },
+            "Verdict": {
+              "bytes": 616928,
+              "sha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+              "totalTime": "4.001s"
+            }
+          },
+          "elapsedNs": 12115005112,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        },
+        "warm": {
+          "actions": {
+            "Publish": {
+              "bytes": 316480,
+              "sha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+              "totalTime": "0.004s"
+            },
+            "Theorem": {
+              "bytes": 5382038,
+              "sha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+              "totalTime": "3.893s"
+            },
+            "Verdict": {
+              "bytes": 316480,
+              "sha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+              "totalTime": "4.373s"
+            }
+          },
+          "elapsedNs": 16780219223,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206"
+        }
+      },
+      "capacity": null,
+      "changedGeneratedFiles": [
+        "specs/Lib.antt",
+        "src/main.rt",
+        "src/openapi.json",
+        "src/witnesses.rt"
+      ],
+      "comparisons": {
+        "warm": {
+          "minimumCombinedCpuUs": 12237229,
+          "minimumCombinedElapsedNs": 6363754202,
+          "pairedSums": [
+            {
+              "cpuSumUs": 18287386,
+              "elapsedSumNs": 6811979655,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-default",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 17719872,
+              "elapsedSumNs": 6712822500,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-zero",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 17681961,
+              "elapsedSumNs": 6655838395,
+              "executableVariant": true,
+              "index": 0,
+              "second": "pass-0-Verdict-12-baseline",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 17670960,
+              "elapsedSumNs": 6664567111,
+              "executableVariant": false,
+              "index": 0,
+              "second": "pass-0-Verdict-12-mir",
+              "theorem": "pass-0-Theorem-12-default",
+              "threads": 12,
+              "variant": "mir"
+            },
+            {
+              "cpuSumUs": 17568638,
+              "elapsedSumNs": 6516036709,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-default",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 17071689,
+              "elapsedSumNs": 6414580445,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-zero",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 17012614,
+              "elapsedSumNs": 6363754202,
+              "executableVariant": true,
+              "index": 1,
+              "second": "pass-1-Verdict-4-baseline",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 17140541,
+              "elapsedSumNs": 6417021662,
+              "executableVariant": false,
+              "index": 1,
+              "second": "pass-1-Verdict-4-mir",
+              "theorem": "pass-1-Theorem-4-default",
+              "threads": 4,
+              "variant": "mir"
+            },
+            {
+              "cpuSumUs": 13920951,
+              "elapsedSumNs": 7652085886,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-default",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 13611686,
+              "elapsedSumNs": 7502619494,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-zero",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 13609186,
+              "elapsedSumNs": 7549812306,
+              "executableVariant": true,
+              "index": 2,
+              "second": "pass-2-Verdict-2-baseline",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 13614030,
+              "elapsedSumNs": 7551372721,
+              "executableVariant": false,
+              "index": 2,
+              "second": "pass-2-Verdict-2-mir",
+              "theorem": "pass-2-Theorem-2-default",
+              "threads": 2,
+              "variant": "mir"
+            },
+            {
+              "cpuSumUs": 12602084,
+              "elapsedSumNs": 12013854922,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-default",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 12328841,
+              "elapsedSumNs": 11712177791,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-zero",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "zero"
+            },
+            {
+              "cpuSumUs": 12237229,
+              "elapsedSumNs": 11660547656,
+              "executableVariant": true,
+              "index": 3,
+              "second": "pass-3-Verdict-1-baseline",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "baseline"
+            },
+            {
+              "cpuSumUs": 12331376,
+              "elapsedSumNs": 11760141616,
+              "executableVariant": false,
+              "index": 3,
+              "second": "pass-3-Verdict-1-mir",
+              "theorem": "pass-3-Theorem-1-default",
+              "threads": 1,
+              "variant": "mir"
+            }
+          ],
+          "samples": {
+            "baseline": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4014668397,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 460961,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-0-Verdict-12-baseline",
+                "startNs": 910509524517,
+                "stopNs": 914524192914,
+                "systemSeconds": 1.255192000000001,
+                "threads": 12,
+                "userSeconds": 10.465955000000008
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 3886078040,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 400307,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-1-Verdict-4-baseline",
+                "startNs": 929503858985,
+                "stopNs": 933389937025,
+                "systemSeconds": 1.187415999999999,
+                "threads": 4,
+                "userSeconds": 10.064481000000029
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4775899883,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 374979,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-2-Verdict-2-baseline",
+                "startNs": 950212668582,
+                "stopNs": 954988568465,
+                "systemSeconds": 0.9990129999999979,
+                "threads": 2,
+                "userSeconds": 7.837844000000018
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 7433971800,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 351755,
+                "outputBytes": 819024,
+                "outputSha256": "97847f4757d1b7d55e3db21d1ce41eef93a4504ff1cd2e28d991141bcd724fdf",
+                "sample": "pass-3-Verdict-1-baseline",
+                "startNs": 979768601064,
+                "stopNs": 987202572864,
+                "systemSeconds": 0.8981369999999984,
+                "threads": 1,
+                "userSeconds": 6.931047000000035
+              }
+            ],
+            "default": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4170809657,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 473315,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-0-Verdict-12-default",
+                "startNs": 902069687905,
+                "stopNs": 906240497562,
+                "systemSeconds": 1.3266899999999993,
+                "threads": 12,
+                "userSeconds": 10.999882000000014
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4038360547,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 417777,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-1-Verdict-4-default",
+                "startNs": 921332113675,
+                "stopNs": 925370474222,
+                "systemSeconds": 1.234724,
+                "threads": 4,
+                "userSeconds": 10.573196999999993
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4878173463,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 386194,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-2-Verdict-2-default",
+                "startNs": 940409499772,
+                "stopNs": 945287673235,
+                "systemSeconds": 1.0524139999999989,
+                "threads": 2,
+                "userSeconds": 8.096208000000047
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 7787279066,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 359209,
+                "outputBytes": 316480,
+                "outputSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+                "sample": "pass-3-Verdict-1-default",
+                "startNs": 964299138745,
+                "stopNs": 972086417811,
+                "systemSeconds": 0.9685980000000001,
+                "threads": 1,
+                "userSeconds": 7.225440999999989
+              }
+            ],
+            "mir": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4023397113,
+                "majorFaults": 0,
+                "matchesBazel": null,
+                "minorFaults": 458542,
+                "outputBytes": 10019534,
+                "outputSha256": "7c30068409d53bc729ec2f13a704dbb3d7df0cf5ce2b286ae31907fc0f38f7d4",
+                "sample": "pass-0-Verdict-12-mir",
+                "startNs": 914622837123,
+                "stopNs": 918646234236,
+                "systemSeconds": 1.2746549999999992,
+                "threads": 12,
+                "userSeconds": 10.435490999999985
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 3939345500,
+                "majorFaults": 0,
+                "matchesBazel": null,
+                "minorFaults": 410568,
+                "outputBytes": 10019534,
+                "outputSha256": "7c30068409d53bc729ec2f13a704dbb3d7df0cf5ce2b286ae31907fc0f38f7d4",
+                "sample": "pass-1-Verdict-4-mir",
+                "startNs": 933488798970,
+                "stopNs": 937428144470,
+                "systemSeconds": 1.206116999999999,
+                "threads": 4,
+                "userSeconds": 10.173706999999979
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4777460298,
+                "majorFaults": 0,
+                "matchesBazel": null,
+                "minorFaults": 379947,
+                "outputBytes": 10019534,
+                "outputSha256": "7c30068409d53bc729ec2f13a704dbb3d7df0cf5ce2b286ae31907fc0f38f7d4",
+                "sample": "pass-2-Verdict-2-mir",
+                "startNs": 955086734203,
+                "stopNs": 959864194501,
+                "systemSeconds": 1.027706000000002,
+                "threads": 2,
+                "userSeconds": 7.813994999999977
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 7533565760,
+                "majorFaults": 0,
+                "matchesBazel": null,
+                "minorFaults": 356466,
+                "outputBytes": 10019534,
+                "outputSha256": "7c30068409d53bc729ec2f13a704dbb3d7df0cf5ce2b286ae31907fc0f38f7d4",
+                "sample": "pass-3-Verdict-1-mir",
+                "startNs": 987301077933,
+                "stopNs": 994834643693,
+                "systemSeconds": 0.9236119999999985,
+                "threads": 1,
+                "userSeconds": 6.9997189999999705
+              }
+            ],
+            "theorem": [
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 2641169998,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 237153,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-0-Theorem-12-default",
+                "startNs": 899328682372,
+                "stopNs": 901969852370,
+                "systemSeconds": 0.779599000000001,
+                "threads": 12,
+                "userSeconds": 5.18121499999998
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 2477676162,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 210701,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-1-Theorem-4-default",
+                "startNs": 918756652874,
+                "stopNs": 921234329036,
+                "systemSeconds": 0.680501999999997,
+                "threads": 4,
+                "userSeconds": 5.08021500000001
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 2773912423,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 199905,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-2-Theorem-2-default",
+                "startNs": 937538179295,
+                "stopNs": 940312091718,
+                "systemSeconds": 0.5457820000000027,
+                "threads": 2,
+                "userSeconds": 4.226546999999982
+              },
+              {
+                "cacheFiles": 121,
+                "elapsedNs": 4226575856,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 186493,
+                "outputBytes": 5382038,
+                "outputSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+                "sample": "pass-3-Theorem-1-default",
+                "startNs": 959974687199,
+                "stopNs": 964201263055,
+                "systemSeconds": 0.5185940000000002,
+                "threads": 1,
+                "userSeconds": 3.889451000000008
+              }
+            ],
+            "zero": [
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4071652502,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 466067,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-0-Verdict-12-zero",
+                "startNs": 906339506836,
+                "stopNs": 910411159338,
+                "systemSeconds": 1.307454,
+                "threads": 12,
+                "userSeconds": 10.451604000000003
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 3936904283,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 404975,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-1-Verdict-4-zero",
+                "startNs": 925468400508,
+                "stopNs": 929405304791,
+                "systemSeconds": 1.2045080000000041,
+                "threads": 4,
+                "userSeconds": 10.106463999999988
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 4728707071,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 379387,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-2-Verdict-2-zero",
+                "startNs": 945385518426,
+                "stopNs": 950114225497,
+                "systemSeconds": 1.006132000000001,
+                "threads": 2,
+                "userSeconds": 7.83322499999997
+              },
+              {
+                "cacheFiles": 165,
+                "elapsedNs": 7485601935,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 355522,
+                "outputBytes": 616928,
+                "outputSha256": "1dd43c8f8649e41dc48bd0963c0c92b8fe9b8c8ebbccd85eb9bc777222ca9836",
+                "sample": "pass-3-Verdict-1-zero",
+                "startNs": 972184727144,
+                "stopNs": 979670329079,
+                "systemSeconds": 0.8915289999999985,
+                "threads": 1,
+                "userSeconds": 7.029267000000004
+              }
+            ]
+          },
+          "summary": {
+            "baseline": {
+              "count": 4,
+              "maximumNs": 7433971800,
+              "medianNs": 4395284140.0,
+              "minimumNs": 3886078040,
+              "role": "baseline"
+            },
+            "default": {
+              "count": 4,
+              "maximumNs": 7787279066,
+              "medianNs": 4524491560.0,
+              "minimumNs": 4038360547,
+              "role": "default"
+            },
+            "mir": {
+              "count": 4,
+              "maximumNs": 7533565760,
+              "medianNs": 4400428705.5,
+              "minimumNs": 3939345500,
+              "role": "mir"
+            },
+            "theorem": {
+              "count": 4,
+              "maximumNs": 4226575856,
+              "medianNs": 2707541210.5,
+              "minimumNs": 2477676162,
+              "role": "theorem"
+            },
+            "zero": {
+              "count": 4,
+              "maximumNs": 7485601935,
+              "medianNs": 4400179786.5,
+              "minimumNs": 3936904283,
+              "role": "zero"
+            }
+          }
+        }
+      },
+      "controller": "13245e8cd1d65cf5b51b4bcd88d9eb1465672d3b",
+      "descriptorSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+      "engineeringInputsSha256": "ab88822a1130feb1c65482feb874ca9fb1a67f22aabb1ccc45a3013577bac6b4",
+      "files": 175,
+      "job": 156947943017,
+      "marker": "02",
+      "outerCommandsNs": {
+        "edited": 14453020189,
+        "graph": 5758856819,
+        "new": 9035437168,
+        "starter": 7084077575
+      },
+      "payloadBytes": 96032174,
+      "releaseCredit": false,
+      "run": 50851069298,
+      "sdk": {
+        "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "members": 101009,
+        "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+        "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+      },
+      "tarZstSha256": "8abe3ee5cb2e7a2ef7255f1e2f4c1a13b31afb15386cd36dcdc7d90eb18e8894",
+      "zipSha256": "eb5fcf77cf21108b66f1959df9637121f32c01edd5c32edbce4d8a41f39c2704"
+    },
+    "03": {
+      "artifact": 17460975933,
+      "builds": {
+        "tiny": {
+          "actions": {
+            "Publish": {
+              "bytes": 78968,
+              "sha256": "25a2b2ba2f2725365a478662484c28f69dcb2a825b1ff5e3e0c4badb3c27429e",
+              "totalTime": "0.007s"
+            },
+            "Theorem": {
+              "bytes": 1378764,
+              "sha256": "21c49c08b315f475beebd95ac0a407ecad345d893413bf2db18b3d692281021b",
+              "totalTime": "1.405s"
+            },
+            "Verdict": {
+              "bytes": 78968,
+              "sha256": "25a2b2ba2f2725365a478662484c28f69dcb2a825b1ff5e3e0c4badb3c27429e",
+              "totalTime": "1.346s"
+            }
+          },
+          "elapsedNs": 38514863326,
+          "standardTheorems": [
+            "core.theorem"
+          ],
+          "theoremInputSha256": "21c49c08b315f475beebd95ac0a407ecad345d893413bf2db18b3d692281021b"
+        },
+        "trivial": {
+          "actions": {
+            "Publish": {
+              "bytes": 79528,
+              "sha256": "d79c8fcdc260d528077cdf6ba3726aa5d6be1158838e63625382ab92ab8db882",
+              "totalTime": "0.085s"
+            },
+            "Theorem": {
+              "bytes": 2720231,
+              "sha256": "36ae2739d91bd99c12409043e4242d4e11240880df41fac623a8b80e8da0ba6d",
+              "totalTime": "1.992s"
+            },
+            "Verdict": {
+              "bytes": 79528,
+              "sha256": "d79c8fcdc260d528077cdf6ba3726aa5d6be1158838e63625382ab92ab8db882",
+              "totalTime": "5.601s"
+            }
+          },
+          "elapsedNs": 26583418458,
+          "standardTheorems": [
+            "access.theorem",
+            "alloc.theorem",
+            "core.theorem",
+            "global.theorem",
+            "heap.theorem",
+            "os.theorem",
+            "std.theorem"
+          ],
+          "theoremInputSha256": "36ae2739d91bd99c12409043e4242d4e11240880df41fac623a8b80e8da0ba6d"
+        }
+      },
+      "capacity": {
+        "available": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "limits": {
+          "cpuset.cpus.effective": "0-3"
+        },
+        "model": [
+          "model name\t: AMD EPYC 9V74 80-Core Processor"
+        ]
+      },
+      "comparisons": {
+        "tiny": {
+          "minimumCombinedCpuUs": 4989803,
+          "minimumCombinedElapsedNs": 2340010322,
+          "pairedSums": [
+            {
+              "cpuSumUs": 5178005,
+              "elapsedSumNs": 2552414780,
+              "executableVariant": true,
+              "index": 0,
+              "second": "tiny-0-RattleVerdict-12",
+              "theorem": "tiny-0-RattleTheorem-12",
+              "threads": 12,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 5074798,
+              "elapsedSumNs": 2340010322,
+              "executableVariant": true,
+              "index": 1,
+              "second": "tiny-1-RattleVerdict-4",
+              "theorem": "tiny-1-RattleTheorem-4",
+              "threads": 4,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 4989803,
+              "elapsedSumNs": 2343675781,
+              "executableVariant": true,
+              "index": 2,
+              "second": "tiny-2-RattleVerdict-4",
+              "theorem": "tiny-2-RattleTheorem-4",
+              "threads": 4,
+              "variant": "default"
+            }
+          ],
+          "samples": {
+            "default": [
+              {
+                "cacheFiles": 7,
+                "elapsedNs": 1325430090,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 150516,
+                "outputBytes": 78968,
+                "outputSha256": "25a2b2ba2f2725365a478662484c28f69dcb2a825b1ff5e3e0c4badb3c27429e",
+                "sample": "tiny-0-RattleVerdict-12",
+                "startNs": 204528552987,
+                "stopNs": 205853983077,
+                "systemSeconds": 0.6665539999999996,
+                "threads": 12,
+                "userSeconds": 1.9915930000000017
+              },
+              {
+                "cacheFiles": 7,
+                "elapsedNs": 1219506909,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 145075,
+                "outputBytes": 78968,
+                "outputSha256": "25a2b2ba2f2725365a478662484c28f69dcb2a825b1ff5e3e0c4badb3c27429e",
+                "sample": "tiny-1-RattleVerdict-4",
+                "startNs": 207163599267,
+                "stopNs": 208383106176,
+                "systemSeconds": 0.6557019999999998,
+                "threads": 4,
+                "userSeconds": 1.9751389999999986
+              },
+              {
+                "cacheFiles": 7,
+                "elapsedNs": 1223050586,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 146298,
+                "outputBytes": 78968,
+                "outputSha256": "25a2b2ba2f2725365a478662484c28f69dcb2a825b1ff5e3e0c4badb3c27429e",
+                "sample": "tiny-2-RattleVerdict-4",
+                "startNs": 209691853255,
+                "stopNs": 210914903841,
+                "systemSeconds": 0.636768,
+                "threads": 4,
+                "userSeconds": 1.960206999999997
+              }
+            ],
+            "theorem": [
+              {
+                "cacheFiles": 25,
+                "elapsedNs": 1226984690,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 105029,
+                "outputBytes": 1378764,
+                "outputSha256": "21c49c08b315f475beebd95ac0a407ecad345d893413bf2db18b3d692281021b",
+                "sample": "tiny-0-RattleTheorem-12",
+                "startNs": 203205264862,
+                "stopNs": 204432249552,
+                "systemSeconds": 0.5677700000000012,
+                "threads": 12,
+                "userSeconds": 1.9520879999999963
+              },
+              {
+                "cacheFiles": 25,
+                "elapsedNs": 1120503413,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 101376,
+                "outputBytes": 1378764,
+                "outputSha256": "21c49c08b315f475beebd95ac0a407ecad345d893413bf2db18b3d692281021b",
+                "sample": "tiny-1-RattleTheorem-4",
+                "startNs": 205946301641,
+                "stopNs": 207066805054,
+                "systemSeconds": 0.46738999999999997,
+                "threads": 4,
+                "userSeconds": 1.9765669999999957
+              },
+              {
+                "cacheFiles": 25,
+                "elapsedNs": 1120625195,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 100503,
+                "outputBytes": 1378764,
+                "outputSha256": "21c49c08b315f475beebd95ac0a407ecad345d893413bf2db18b3d692281021b",
+                "sample": "tiny-2-RattleTheorem-4",
+                "startNs": 208475196353,
+                "stopNs": 209595821548,
+                "systemSeconds": 0.4994589999999999,
+                "threads": 4,
+                "userSeconds": 1.893369000000007
+              }
+            ]
+          },
+          "summary": {
+            "default": {
+              "count": 3,
+              "maximumNs": 1325430090,
+              "medianNs": 1223050586,
+              "minimumNs": 1219506909,
+              "role": "default"
+            },
+            "theorem": {
+              "count": 3,
+              "maximumNs": 1226984690,
+              "medianNs": 1120625195,
+              "minimumNs": 1120503413,
+              "role": "theorem"
+            }
+          }
+        },
+        "trivial": {
+          "minimumCombinedCpuUs": 10218296,
+          "minimumCombinedElapsedNs": 4248609147,
+          "pairedSums": [
+            {
+              "cpuSumUs": 10762493,
+              "elapsedSumNs": 5045876432,
+              "executableVariant": true,
+              "index": 0,
+              "second": "trivial-0-RattleVerdict-12",
+              "theorem": "trivial-0-RattleTheorem-12",
+              "threads": 12,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 10344860,
+              "elapsedSumNs": 4248876969,
+              "executableVariant": true,
+              "index": 1,
+              "second": "trivial-1-RattleVerdict-4",
+              "theorem": "trivial-1-RattleTheorem-4",
+              "threads": 4,
+              "variant": "default"
+            },
+            {
+              "cpuSumUs": 10218296,
+              "elapsedSumNs": 4248609147,
+              "executableVariant": true,
+              "index": 2,
+              "second": "trivial-2-RattleVerdict-4",
+              "theorem": "trivial-2-RattleTheorem-4",
+              "threads": 4,
+              "variant": "default"
+            }
+          ],
+          "samples": {
+            "default": [
+              {
+                "cacheFiles": 77,
+                "elapsedNs": 2804602702,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 294211,
+                "outputBytes": 79528,
+                "outputSha256": "d79c8fcdc260d528077cdf6ba3726aa5d6be1158838e63625382ab92ab8db882",
+                "sample": "trivial-0-RattleVerdict-12",
+                "startNs": 240237157245,
+                "stopNs": 243041759947,
+                "systemSeconds": 1.4061969999999988,
+                "threads": 12,
+                "userSeconds": 5.918666000000002
+              },
+              {
+                "cacheFiles": 77,
+                "elapsedNs": 2726314870,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 277183,
+                "outputBytes": 79528,
+                "outputSha256": "d79c8fcdc260d528077cdf6ba3726aa5d6be1158838e63625382ab92ab8db882",
+                "sample": "trivial-1-RattleVerdict-4",
+                "startNs": 244776552093,
+                "stopNs": 247502866963,
+                "systemSeconds": 1.2680089999999993,
+                "threads": 4,
+                "userSeconds": 5.794038999999998
+              },
+              {
+                "cacheFiles": 77,
+                "elapsedNs": 2728023939,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 276565,
+                "outputBytes": 79528,
+                "outputSha256": "d79c8fcdc260d528077cdf6ba3726aa5d6be1158838e63625382ab92ab8db882",
+                "sample": "trivial-2-RattleVerdict-4",
+                "startNs": 249230802186,
+                "stopNs": 251958826125,
+                "systemSeconds": 1.2122659999999996,
+                "threads": 4,
+                "userSeconds": 5.809652
+              }
+            ],
+            "theorem": [
+              {
+                "cacheFiles": 46,
+                "elapsedNs": 2241273730,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 153446,
+                "outputBytes": 2720231,
+                "outputSha256": "36ae2739d91bd99c12409043e4242d4e11240880df41fac623a8b80e8da0ba6d",
+                "sample": "trivial-0-RattleTheorem-12",
+                "startNs": 237881424389,
+                "stopNs": 240122698119,
+                "systemSeconds": 0.9490389999999991,
+                "threads": 12,
+                "userSeconds": 2.4885909999999996
+              },
+              {
+                "cacheFiles": 46,
+                "elapsedNs": 1522562099,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 140185,
+                "outputBytes": 2720231,
+                "outputSha256": "36ae2739d91bd99c12409043e4242d4e11240880df41fac623a8b80e8da0ba6d",
+                "sample": "trivial-1-RattleTheorem-4",
+                "startNs": 243151880173,
+                "stopNs": 244674442272,
+                "systemSeconds": 0.7090390000000006,
+                "threads": 4,
+                "userSeconds": 2.5737729999999885
+              },
+              {
+                "cacheFiles": 46,
+                "elapsedNs": 1520585208,
+                "majorFaults": 0,
+                "matchesBazel": true,
+                "minorFaults": 140666,
+                "outputBytes": 2720231,
+                "outputSha256": "36ae2739d91bd99c12409043e4242d4e11240880df41fac623a8b80e8da0ba6d",
+                "sample": "trivial-2-RattleTheorem-4",
+                "startNs": 247607871043,
+                "stopNs": 249128456251,
+                "systemSeconds": 0.694344000000001,
+                "threads": 4,
+                "userSeconds": 2.502034000000009
+              }
+            ]
+          },
+          "summary": {
+            "default": {
+              "count": 3,
+              "maximumNs": 2804602702,
+              "medianNs": 2728023939,
+              "minimumNs": 2726314870,
+              "role": "default"
+            },
+            "theorem": {
+              "count": 3,
+              "maximumNs": 2241273730,
+              "medianNs": 1522562099,
+              "minimumNs": 1520585208,
+              "role": "theorem"
+            }
+          }
+        }
+      },
+      "controller": "2f0082a3b17860ba15c8af5f69dccc9cde00315c",
+      "descriptorSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+      "engineeringInputsSha256": "fb7f7c1f6872b51a3edea02c4867d190e40b2e29dd4cb868b2b7cd80ae7d9713",
+      "files": 124,
+      "job": 156951143611,
+      "marker": "03",
+      "payloadBytes": 82314476,
+      "releaseCredit": false,
+      "run": 50851980854,
+      "sdk": {
+        "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "members": 101009,
+        "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+        "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+      },
+      "tarZstSha256": "8bcb28812f81894b3b5aa4074359e8ad4a026fe67f3aec58138a0eca458bd562",
+      "zipSha256": "5b9588f5a5c77cd74bd22e4c46f63c4007e98e5eaf058f5487ecc4e40453d514"
+    }
+  },
+  "format": "proven.iteration.engineering.v1",
+  "releaseCredit": false
+}

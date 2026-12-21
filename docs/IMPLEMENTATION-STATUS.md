@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 17:18 UTC
+
+Owner approval and independent verification of the business rule for the latency exercise are recorded at [intent](reviews/iteration-intent.md) and [technical assessment](evidence/iteration-study-r9/INTENT.md). The three generated OpenAPI documents match the independent reference digest 27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad. Native proof runs for these fixtures are pending. Historical R9 remains ineligible.
+
+All three [cost observations](evidence/iteration-study-r9/REVIEW.md) were independently reproduced. Even the shortest paired Hello proof and verdict exceeds the whole LAT01 ceiling. The [self-build](https://github.com/hculap/Proven/actions/runs/50854355563) at d5dadfbb71593b5e9b9f07364feb2c52d3388dab reproduced the pristine pinned compiler. These engineering jobs have concluded. No release or trial jobs are active. Preserved evidence under the operator's r10/probe and r10/kernel directories.
+
+Next measure phases in a separately identified build on a clean runner, review the authority boundary for any resident process, run each admission proof, and verify both LAT receipt readers and release views. Retain the missing transient checker records identified in T12 for the successor. Historical R9 PR evidence and the fresh worker each need separate review. Keep T13 and the single AG06 replication on hold.
+
 ### 21 December 2026, 16:45 UTC
 
 **R9 fails LAT01.** The owner made [LAT01–04](POC-ITERATION-SCOPE.md) immediately mandatory. The [R9 reload replay](evidence/developer-r9/dev/replay.json) for eb28db19e760a4a5729c2cd87b154959b521aa1c already exceeds the first ceiling in the generation phase alone. The amended ledger lists 63 verified, 52 implemented but unverified, 11 blocked and 5 pending rows in the expanded profile. Native P0 remains 39 verified out of 83. The [transfer](../toolchain/developer/transfer.json) remains on hold. Preserve the old attempts and the signed candidate. No R9 study or release.
