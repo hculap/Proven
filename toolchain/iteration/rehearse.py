@@ -17,9 +17,9 @@ from toolchain.trials.channel import canonical, write_once
 
 ROOT = REPO / "out/iteration"
 EVIDENCE = ROOT / "evidence"
-PREDECESSOR = 50901441995
-RECEIPT = "3d552627298d2648d66c7af9faa2d1eb3ec0b73bccd05ed9df100de3abb59f4b"
-SOURCE = "36de0465457423175307d7b6aa598dfa0162bcdd"
+PREDECESSOR = 50907033029
+RECEIPT = "57bea4e1e3693e00461696f96d33ed2a8fe236d97c87ab8e9c90351a021a48fb"
+SOURCE = "769f88f940f47ae81dce288aae2d73da86b61bbe"
 FIXTURE = "a43d45132daeb613d4200ddec8c8fd454de668756e1f60fbb4c63b9a747f0035"
 TIMING = REPO / "tests/sdk/iteration"
 ADMISSION = HERE / "admission"
