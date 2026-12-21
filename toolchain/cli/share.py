@@ -23,6 +23,11 @@ from toolchain.cli.prepare import (
 )
 from toolchain.distribution.payload import projects, runner
 
+ADMISSION = {
+    f"reviews/iteration-{view}.json": (f"validation/iteration/{view}", f"tests/iteration-domain/{view}")
+    for view in ("baseline", "edited", "repair")
+}
+
 
 def alternate(destination, tracked):
     """Apply the exact reviewed test edit. Ship no incomplete proof source."""
@@ -59,7 +64,7 @@ def stage(destination, tracked, identity):
         "revision": identity["revision"],
         "image": identity["image"],
         "starter": "examples/hello",
-        "policies": ["reviews/hello.json", "reviews/hello-edited.json"],
+        "policies": ["reviews/hello.json", "reviews/hello-edited.json", *ADMISSION],
     }
     sources = {}
     for key in registry["policies"]:
@@ -69,9 +74,13 @@ def stage(destination, tracked, identity):
         )
         sources[key] = INPUTS + key
         for directory in [rule["baseline"], *rule.get("parents", [])]:
+            target, source = ADMISSION.get(key, (directory, directory))
+            require(directory == target, "different reviewed project path")
             for path in tracked:
-                if path.startswith(relative(directory) + "/"):
-                    sources[path] = path
+                if path.startswith(relative(source) + "/"):
+                    destination_key = relative(target + path[len(source):])
+                    require(sources.get(destination_key, path) == path, "conflicting reviewed input")
+                    sources[destination_key] = path
         for field in ("claims", "mutations", "tests", "reference"):
             path = relative(rule[field])
             sources[path] = INPUTS + path

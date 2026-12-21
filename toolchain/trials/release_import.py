@@ -556,6 +556,43 @@ def fetch(config, base, evidence):
     )
 
 
+def installed_reviews(root, revision):
+    """Derive the permitted fixture inventory from the authenticated Git revision.
+
+    Earlier SDKs had only the two Hello policies. Adding a fixture must not
+    change either starter tree or introduce a trial project into the SDK.
+    """
+    require(trust.REV.fullmatch(revision), "unapproved revision")
+    policies = ["reviews/hello.json", "reviews/hello-edited.json"]
+    prefix = "tests/iteration-domain/"
+    paths = subprocess.check_output(
+        ["git", "-C", REPO, "ls-tree", "-r", "--name-only", revision, "--", prefix]
+    ).decode("ascii").splitlines()
+    fixtures = root / "share/validation"
+    if not paths:
+        require(not fixtures.exists() and not fixtures.is_symlink(), "unapproved SDK projects")
+        return policies
+    required = (
+        "api.toml", "bodies/admit.rt", "policy/bindings.json", "policy/catalogue.json",
+        "policy/documentation.json", "policy/unit.json", "proofs/Lib.antt",
+        "specs/Contract.antt", "specs/Imports.antt", "specs/Models.antt",
+        "specs/Witnesses.antt", "state/EmptyState.rt", "tests/caller.rt",
+    )
+    views = ("baseline", "edited", "repair")
+    require(set(paths) == {prefix + v + "/" + p for v in views for p in required},
+            "unexpected validation project layout")
+    expected = {"iteration/" + p[len(prefix):]: digest(blob(revision, p)) for p in paths}
+    require(tree(fixtures) == expected, "different installed validation projects")
+    for view in views:
+        name = f"iteration-{view}.json"
+        policies.append("reviews/" + name)
+        for folder in ("reviews", "references", "checks", "claims", "mutations"):
+            path = folder + "/" + name
+            require(sha(root / "share" / path) == digest(blob(revision, "toolchain/cli/inputs/" + path)),
+                    "different reviewed validation policy")
+    return policies
+
+
 def inspect_starter(root, revision, pin):
     expected = starter(revision)
     registry = read(root / "share/projects.json")
@@ -569,7 +606,7 @@ def inspect_starter(root, revision, pin):
         and {p.name for p in (root / "share/templates").iterdir()} == {"hello"}
         and registry["revision"] == revision
         and registry["starter"] == "examples/hello"
-        and registry["policies"] == ["reviews/hello.json", "reviews/hello-edited.json"],
+        and registry["policies"] == installed_reviews(root, revision),
         "unexpected project or agent materials in signed release",
     )
 
