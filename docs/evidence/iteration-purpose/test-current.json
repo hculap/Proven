@@ -1,0 +1,348 @@
+{
+  "approval": false,
+  "ciCredit": false,
+  "decisionsIssued": 0,
+  "enrollmentSha256": "84c196c4966c84c9211bfd954a460a952b97ba26ecaa7e289e998e7dd86fc85d",
+  "format": "proven.diagnostic-tests.v1",
+  "negativeCount": 67,
+  "negatives": [
+    {
+      "control": "wrong-enrollment",
+      "expected": "enrollment-hash",
+      "observed": "enrollment-hash"
+    },
+    {
+      "control": "duplicate-key",
+      "expected": "duplicate-key",
+      "observed": "duplicate-key"
+    },
+    {
+      "control": "changed-observer-exit",
+      "expected": "original-disposition",
+      "observed": "original-disposition"
+    },
+    {
+      "control": "rebound-observation",
+      "expected": "original-disposition",
+      "observed": "original-disposition"
+    },
+    {
+      "control": "omitted-pending-event",
+      "expected": "pending-roster",
+      "observed": "pending-roster"
+    },
+    {
+      "control": "perf-loss-record",
+      "expected": "perf-kind-size-or-loss",
+      "observed": "perf-kind-size-or-loss"
+    },
+    {
+      "control": "perf-truncated",
+      "expected": "perf-kind-size-or-loss",
+      "observed": "perf-kind-size-or-loss"
+    },
+    {
+      "control": "ambiguous-pid-reuse",
+      "expected": "missing-parent-or-pid-reuse",
+      "observed": "missing-parent-or-pid-reuse"
+    },
+    {
+      "control": "gap-erased",
+      "expected": "gap-change",
+      "observed": "gap-change"
+    },
+    {
+      "control": "another-gap",
+      "expected": "gap-change",
+      "observed": "gap-change"
+    },
+    {
+      "control": "invented-compiler-reference",
+      "expected": "pending-attribution",
+      "observed": "pending-attribution"
+    },
+    {
+      "control": "different-worker",
+      "expected": "trial-worker",
+      "observed": "trial-worker"
+    },
+    {
+      "control": "different-run",
+      "expected": "trial-run-identity",
+      "observed": "trial-run-identity"
+    },
+    {
+      "control": "wrong-bazel-target",
+      "expected": "trial-bazel-scope",
+      "observed": "trial-bazel-scope"
+    },
+    {
+      "control": "nonempty-test-spawn-log",
+      "expected": "gap-log",
+      "observed": "gap-log"
+    },
+    {
+      "control": "conflicting-test-spawn-summary",
+      "expected": "gap-log",
+      "observed": "gap-log"
+    },
+    {
+      "control": "device-major",
+      "expected": "compiler-identity",
+      "observed": "compiler-identity"
+    },
+    {
+      "control": "device-minor",
+      "expected": "compiler-identity",
+      "observed": "compiler-identity"
+    },
+    {
+      "control": "inode",
+      "expected": "compiler-identity",
+      "observed": "compiler-identity"
+    },
+    {
+      "control": "compiler-path",
+      "expected": "compiler-identity",
+      "observed": "compiler-identity"
+    },
+    {
+      "control": "prior-inode-drift",
+      "expected": "compiler-identity",
+      "observed": "compiler-identity"
+    },
+    {
+      "control": "missing-prior-launch",
+      "expected": "development-lineage",
+      "observed": "development-lineage"
+    },
+    {
+      "control": "cross-command-image-alias",
+      "expected": "conflicting-compiler-alias",
+      "observed": "conflicting-compiler-alias"
+    },
+    {
+      "control": "foreign-parent",
+      "expected": "development-lineage",
+      "observed": "development-lineage"
+    },
+    {
+      "control": "uncovered-diagnostic-exec",
+      "expected": "uncovered-diagnostic-execution",
+      "observed": "uncovered-diagnostic-execution"
+    },
+    {
+      "control": "different-shell-inode",
+      "expected": "shell-identity",
+      "observed": "shell-identity"
+    },
+    {
+      "control": "same-pid-compiler",
+      "expected": "development-lineage",
+      "observed": "development-lineage"
+    },
+    {
+      "control": "claimed-verdict",
+      "expected": "trial-not-verdict",
+      "observed": "trial-not-verdict"
+    },
+    {
+      "control": "claimed-proof",
+      "expected": "trial-not-verdict",
+      "observed": "trial-not-verdict"
+    },
+    {
+      "control": "warm-cache",
+      "expected": "trial-cache-scope",
+      "observed": "trial-cache-scope"
+    },
+    {
+      "control": "strict-result",
+      "expected": "trial-cache-scope",
+      "observed": "trial-cache-scope"
+    },
+    {
+      "control": "different-current-source",
+      "expected": "starter-inputs",
+      "observed": "starter-inputs"
+    },
+    {
+      "control": "stale-toolchain-world",
+      "expected": "current-world",
+      "observed": "current-world"
+    },
+    {
+      "control": "compiler-copy-substitution",
+      "expected": "bootstrap-copy",
+      "observed": "bootstrap-copy"
+    },
+    {
+      "control": "altered-template",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "stale-trial-source",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "substituted-runfile",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "launcher-hash",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "stale-records",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "omitted-test-source",
+      "expected": "current-unit-inputs",
+      "observed": "current-unit-inputs"
+    },
+    {
+      "control": "omitted-proof-input",
+      "expected": "complete-runfiles",
+      "observed": "complete-runfiles"
+    },
+    {
+      "control": "different-unit-launcher",
+      "expected": "unit-identity-or-reuse",
+      "observed": "unit-identity-or-reuse"
+    },
+    {
+      "control": "removed-tests-flag",
+      "expected": "unsupported-theorem",
+      "observed": "unsupported-theorem"
+    },
+    {
+      "control": "extra-theorem-flag",
+      "expected": "unsupported-theorem",
+      "observed": "unsupported-theorem"
+    },
+    {
+      "control": "ambiguous-theorem",
+      "expected": "ambiguous-graph-action",
+      "observed": "ambiguous-graph-action"
+    },
+    {
+      "control": "wrong-bazel-server",
+      "expected": "bep-session",
+      "observed": "bep-session"
+    },
+    {
+      "control": "wrong-command-root",
+      "expected": "bep-session",
+      "observed": "bep-session"
+    },
+    {
+      "control": "unsuccessful-build",
+      "expected": "bep-session",
+      "observed": "bep-session"
+    },
+    {
+      "control": "duplicate-exec-request",
+      "expected": "bep-reachability",
+      "observed": "bep-reachability"
+    },
+    {
+      "control": "missing-exec-request",
+      "expected": "bep-uncovered",
+      "observed": "bep-uncovered"
+    },
+    {
+      "control": "premature-exec",
+      "expected": "post-build-order",
+      "observed": "post-build-order"
+    },
+    {
+      "control": "foreign-target-kind",
+      "expected": "configured-rule",
+      "observed": "configured-rule"
+    },
+    {
+      "control": "failed-target",
+      "expected": "completed-output",
+      "observed": "completed-output"
+    },
+    {
+      "control": "different-output-digest",
+      "expected": "launcher-bytes",
+      "observed": "launcher-bytes"
+    },
+    {
+      "control": "different-output-length",
+      "expected": "launcher-bytes",
+      "observed": "launcher-bytes"
+    },
+    {
+      "control": "different-output-uri",
+      "expected": "launcher-bytes",
+      "observed": "launcher-bytes"
+    },
+    {
+      "control": "changed-job-count",
+      "expected": "command-profile",
+      "observed": "command-profile"
+    },
+    {
+      "control": "wrong-canonical-residual",
+      "expected": "command-profile",
+      "observed": "command-profile"
+    },
+    {
+      "control": "exec-shouldExec",
+      "expected": "post-build-exec-request",
+      "observed": "post-build-exec-request"
+    },
+    {
+      "control": "exec-workingDirectory",
+      "expected": "post-build-exec-request",
+      "observed": "post-build-exec-request"
+    },
+    {
+      "control": "exec-environmentVariable",
+      "expected": "post-build-exec-request",
+      "observed": "post-build-exec-request"
+    },
+    {
+      "control": "exec-environmentVariableToClear",
+      "expected": "post-build-exec-request",
+      "observed": "post-build-exec-request"
+    },
+    {
+      "control": "exec-argv",
+      "expected": "post-build-exec-request",
+      "observed": "post-build-exec-request"
+    },
+    {
+      "control": "injected-stderr",
+      "expected": "launch-stderr",
+      "observed": "launch-stderr"
+    },
+    {
+      "control": "injected-progress",
+      "expected": "launch-stderr",
+      "observed": "launch-stderr"
+    },
+    {
+      "control": "production-stdout",
+      "expected": "trial-stdout",
+      "observed": "trial-stdout"
+    },
+    {
+      "control": "extra-executed-action",
+      "expected": "runner-counts",
+      "observed": "runner-counts"
+    }
+  ],
+  "originalObserverExit": 6,
+  "positive": "CONSISTENT_WITH_NATIVE_TRIAL",
+  "reportCanonicalSha256": "e175a654d8650ac7057f848e0c0578fa08201b083400cae831a64bfc7f007cd3"
+}

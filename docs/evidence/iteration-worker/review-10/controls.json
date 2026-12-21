@@ -1,0 +1,25 @@
+{
+  "count": 19,
+  "denied": {
+    "accepted-broken": "handshake",
+    "broken-publish": "products",
+    "coverage": "extra records",
+    "cross-role": "request",
+    "false-release": "role outcome",
+    "hidden-consumer": "incomplete role evidence",
+    "image": "role image",
+    "missing-record": "missing member",
+    "mixed-ELF": "fresh conflict",
+    "negative": "negative",
+    "order": "invocation",
+    "pid": "process history",
+    "pin": "source",
+    "prior-generation": "wrong cache predecessor",
+    "request": "request",
+    "retained-only": "repeat identity",
+    "stderr": "session close",
+    "stdout": "handshake",
+    "worker-age": "process history"
+  },
+  "unchanged": "25d6a4fb8ffe92be6ee08df27408432660bbac1ca5b34f3530b41af9c4724817"
+}

@@ -22,6 +22,7 @@ Seconds below are `cases.*.elapsedNs` divided by one billion, rounded to six pla
 | [8](https://github.com/hculap/Proven/actions/runs/50878379683) immutable decoding | 8.266622 | 2.188464 | 5.751435 | Failed both theorem comparisons |
 | [9](https://github.com/hculap/Proven/actions/runs/50883269017) lower source data | 6.363491 | 1.819339 | 3.367673 | Failed both theorem comparisons |
 | [10](https://github.com/hculap/Proven/actions/runs/50885971041) reset claims | 8.915765 | 2.316006 | 3.736727 | Matched |
+| [11](https://github.com/hculap/Proven/actions/runs/50890801892) immutable input tables | 5.993281 | 1.634438 | 4.551843 | Matched |
 
 [Earlier phase 4](https://github.com/hculap/Proven/actions/runs/50863707737) stopped on `Rattle-alloc-crate-typing`. Phase 4b retained global typing in the final check. The [separate phase 7 review](REVIEW.md) with [independent evidence](audit.json) found a plausible cause in process-global claim accumulation. The affected archives contained hashes only for those files. No claim about the precise differing bytes is justified from them. The next studies reset the request-local log only at a quiescent boundary in the disposable projection and retain both products on a mismatch. A matching result still requires a separate trust review before deployment.
 
@@ -55,3 +56,16 @@ python3 -IBS "$reader/records.py" "$STORE" | cmp - "$reader/records.json"
 Set `STORE` to an empty private directory, or use the final reader command with the preserved `r10/phases` directory. The reader needs Python 3 and zstd. The local read-only rerun `initial/phases-03b.json` matched the original seven-run projection with SHA-256 `58d5764663b4abd5533c3c7e83455a4a33849d50068e109d8b83a9fa4e060114`.
 
 The eight-run read including phase 10 produced `initial/phases-04.json` SHA-256 `1c8519950062e2d2ac9e79939f3cd4fd9f74eb5736ce8cb4ef6e001ee72bb12c`.
+
+### Rechecking the reset and exercising immutable tables
+
+The [independent phase 10 review](review-10/REVIEW.md) reads six archives and retains the phase 7 failure. I reproduced both [the report](review-10/replay.json) and [the controls](review-10/controls.json) byte for byte with the commands below. Set `ROOT` to the directory containing the authenticated `phases` and `probe` captures from [captures.json](review-10/captures.json).
+
+```bash
+review=docs/evidence/iteration-worker/review-10
+(cd "$review" && sha256sum --strict -c PUBLIC.sha256)
+python3 -IBS "$review/check.py" "$ROOT" | cmp - "$review/replay.json"
+python3 -IBS "$review/controls.py" "$ROOT" | cmp - "$review/controls.json"
+```
+
+Phase 11 on `6457c2fc464b4ba0639609df5d50006fbbcf2b5a` kept the reset and tested [unresolved wire tables](../../../toolchain/worker/wire/project.py) with a new image and independent fresh controls. The new image SHA-256 was `dac7ff27f73f70439f86986a21eb1c06cd8953630b1b15377192e260bb314c4b`. [Job 157086262652](https://github.com/hculap/Proven/actions/runs/50890801892/job/157086262652) recorded 4,486 table hits across 36,372 owned packet calls during the changed verdict. The 31,886 budget fallbacks took the ordinary decoding route. See `result/change-verdict/stderr` and the bound decoder record. The nine-run replay through this observation, `initial/phases-05.json`, hashes to `6f7dc6245e63441af902264171e2ba711167b046ee3612642fdcc2d3279b255b`. Independent runners vary. This experiment establishes neither a causal speedup nor compliance.

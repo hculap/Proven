@@ -80,3 +80,25 @@ cargo clippy --locked --offline --all-targets -- -D warnings
 ```
 
 The offline hosted-capture test passed on ARM64. It checked the actual BEPs, graphs, 56 upstream restores, the control spawns, both publications, rejection, repair and wrong inputs. The test substitutes process identities and clock envelopes only to exercise these data readers. It does not exercise IPC, namespace isolation or an installed client. Local log `rust/reports/rt-peer-raw-01.log` SHA-256 `e9815a73bd40bc5ee30e5e33ec98fdbb5f8242f7147efb8b62bd90dff4e89a33`. The earlier complete default test log `rust/reports/combined-03.log` recorded 170 passes, 45 ignored and no failures before adding that capture test. The Clippy log `rust/reports/combined-clippy-02.log` hashes to `c2a0558bf8cda8e88daae378465e4d04a44256867791e62b9bdbb57a9f19480e`. The separate installed protocol run is required.
+
+## Installed Rust peer measurements
+
+[Run 50898946730](https://github.com/hculap/Proven/actions/runs/50898946730/job/157114130467) exercised the installed Rust client and native peer at `2cd1c4522c92f5370afa245bf23267323827871f`. It used the [unsigned SDK](https://github.com/hculap/Proven/actions/runs/50894959165/job/157100493186) at `a30007a53a1bb7b4430ced5825f6213518ef7db2` with CLI SHA-256 `0c774b9ec7e13974e493304f799b9cb1b04d26c5cc4d49628e699a29286f7364` and the original compiler. The [machine breakdown](installed.json) binds all four strict prove calls. The [reader](installed.py) checks the transport and inventory pins, request chain, individual raw files, upstream restores, sandboxed actions, receipt stages, both verdict and publication bytes, the private copy and absence of a published result on rejection.
+
+| Hello view | External seconds | Graph seconds | Program seconds | CLI seconds outside the peer calls | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| First | 110.395967 | 25.219445 | 38.570203 | 42.260687 | PROVED |
+| Edited | 19.887877 | 0.889644 | 13.586214 | 5.411839 | PROVED |
+| Broken | 11.087996 | 0.785334 | 5.976507 | 4.325966 | REJECTED |
+| Repaired | 20.111170 | 0.687222 | 13.214163 | 6.209568 | PROVED |
+
+Seconds are rounded from the recorded monotonic nanoseconds. The last duration column uses the CLI interval less the nested command durations, including a separate 4.345405-second upstream command on the first invocation. The externally measured column also includes the time between saving and starting the client. The graph is queried for every input. All 56 initial upstream entries were measured disk-cache restores. Runtime actions ran in the first program. Application actions ran for every view. Both current theorems rejected the bad proof. No signed release decision, business-domain measurement, live reload or LAT credit follows from these figures.
+
+To repeat, use a private directory `STORE` with one subdirectory per run from `PINS`. Save the original Actions API responses as `run.json` and `artifacts.json`. Download the pinned artifact into `rehearsal-loopback.zip`, verify its digest against the reader, and extract the single `iteration.tar.zst` member into `rehearsal-loopback/` with a data-only tar reader. The reader needs no executable from the capture.
+
+```bash
+reader=docs/evidence/iteration-loopback
+python3 -IBS "$reader/installed.py" "$STORE" | cmp - "$reader/installed.json"
+```
+
+The first two local projections of this capture agreed, with SHA-256 `44769f3c581e9fcfc1d0fe689c63f2cdc5f6c3d789cab9893f309f5966c8b874` after including the private publications.

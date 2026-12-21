@@ -1,0 +1,219 @@
+{
+  "approval": false,
+  "ciCredit": false,
+  "compilerTrialSources": {
+    "cli/rattle/src/main.rt": "c2fab01e080672a54ba3634a203d8919f1f95e1c693834431a3bf4bb59c11121",
+    "cli/rattle/src/proofs.rt": "545cff92ab260f45bce015d4ca0c1768df073d3b8ee8ee7819b049a431ed290b",
+    "cli/src/arguments.rt": "66ccaa0803bda63c84cd3e6a9134533cb3eaf84ff34332234c8cec7d25b2211b",
+    "proving/prover/src/theorem.rt": "e3bf1ec5c94e96b9e1fad17749e76ed6e115864783b16829c6b254dad132ca2a",
+    "proving/prover/src/theorem/checking.rt": "60a54c3acde38b84b728a98f290f7cce0ef39f773caa14b94f22280788d82378"
+  },
+  "coverage": {
+    "bazelRoots": 36,
+    "classes": {
+      "live": 2,
+      "native": 3713,
+      "unclassified": 1329
+    },
+    "pending": 1329,
+    "pendingByExpectedLocation": {
+      "bazel-out/k8-fastbuild/bin/app/hello_test_harness": 1,
+      "bazel-out/k8-fastbuild/bin/external/rattle+/rattle": 128,
+      "bazel-out/k8-fastbuild/bin/runtime/runtime_test_harness": 13,
+      "embedded_tools/jdk/bin/java": 36,
+      "embedded_tools/jdk/lib/jspawnhelper": 576,
+      "linux-sandbox": 36,
+      "process-wrapper": 538,
+      "published application": 1
+    },
+    "pendingIdsSha256": "a97c13945397775b3dfbe52076b2429fa65187213d83da2cdef6697c62861155",
+    "perfEvents": 29158,
+    "rawHashes": {
+      "images": "0b4c416494c04eb53a322ceb4e2dd430625970a22a92197ba1555197da58c599",
+      "metadata": "458457bc0abffc16c2db7fa6cfa023ca2d7c6dd6bc7a4987744570dc530b0c1d",
+      "session": "118e944b56feeae5a201833e468bf1e01258eedeb248f7dffafa231d8e63da22",
+      "stream": "e1882f51dc229fc2fa55a8463d762e855d8a7ac2c6779c935f0ca5f9f776b29c"
+    },
+    "steps": 45,
+    "subjects": 5044,
+    "uncachedCompilerSpawns": 126
+  },
+  "decisionsIssued": 0,
+  "directMeasurement": {
+    "compilerExecArgv": false,
+    "gapSpawnInput": false,
+    "launcherAtExecBytes": false,
+    "mappingPathDeviceInode": true,
+    "perfAncestry": true,
+    "retainedFullSdkRehashed": false,
+    "transientCompilerBytes": false
+  },
+  "enrollmentSha256": "7e21085b89f2683ef3b27752492ab3eb3b6471a34eb878043944f83aa7eb4e34",
+  "finding": "CONSISTENT_WITH_NATIVE_TRIAL",
+  "format": "proven.diagnostic-corroboration.v1",
+  "installed": {
+    "files": 1513,
+    "job": 157083394913,
+    "payloadSha256": "175a8b292911daa1c93f3aa7e34d487856f9ce1c20c8faf4e02f033ffb39e609"
+  },
+  "original": {
+    "gaps": [
+      {
+        "eventId": "check/432",
+        "reason": "compiler path without a matching spawn input"
+      }
+    ],
+    "indexerSha256": "9b828ab4abfe98b3cc17f98729bbd12afadf02fc44ce53354d06600eac97a4b7",
+    "observationId": "25e1bffb0f34003119d5b7ded480c29e71dec4117044631c966fd1ba99c15c70",
+    "observationSha256": "56d233001e134d221bd8b673fa04e7301e1a9fd49fda352c9e5180fb42ab1c41",
+    "observerExit": 6,
+    "pendingRetained": 1329,
+    "releaseResult": "NEEDS_PURPOSE_REVIEW",
+    "runnerExit": 0,
+    "sessionExit": 0,
+    "status": "UNREVIEWED"
+  },
+  "prerequisites": {
+    "cachedActions": 11,
+    "compilerBytes": 111869920,
+    "compilerInputs": 11,
+    "compilerOutputs": 1,
+    "graphActionsSha256": "180c73aa875f371ccabd10afce153149df28c82bfd542b75257c9fbbf16af6e6",
+    "graphSha256": "1780bf5fb5cfaa9171d664ce89722227b2ea2d763982932dfde6acbb19d9ca78",
+    "logicFiles": 3114,
+    "logicSources": 1749,
+    "templateFileSha256": "e0adafc2c724fb154809fe6dfa6e332460076c727278331945e9a6c32809be2c",
+    "uncachedActions": {
+      "RattleContracts": 1,
+      "RattleInterface": 1
+    }
+  },
+  "process": {
+    "launches": [
+      {
+        "ancestry": [
+          "check/0",
+          "check/399",
+          "check/400",
+          "check/409",
+          "check/410",
+          "check/411"
+        ],
+        "bazel": "check/399",
+        "child": "check/418",
+        "executions": 20,
+        "launcher": "check/411"
+      },
+      {
+        "ancestry": [
+          "check/0",
+          "check/419",
+          "check/420",
+          "check/423",
+          "check/424",
+          "check/425"
+        ],
+        "bazel": "check/419",
+        "child": "check/432",
+        "executions": 14,
+        "launcher": "check/425"
+      }
+    ],
+    "mappingSha256": "6137b22c0296ccc8ecefb7b450508ac27221420f8f905d8962c7251482f0f2ea",
+    "sameFileEarlier": [
+      "check/405",
+      "check/408",
+      "check/418"
+    ]
+  },
+  "productionProof": false,
+  "ruleSetSha256": "f01caf10bb0592f95483ae0a91987a4144b37819b522bfd846ad9548dd141275",
+  "scope": {
+    "cold": true,
+    "command": "check",
+    "event": "check/432",
+    "target": "//app:hello.tests.dev"
+  },
+  "signed": false,
+  "subject": {
+    "artifact": 17479476688,
+    "attempt": 1,
+    "bazelSha256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+    "buildReceiptSha256": "5d2dd7f98bd27cb166081253818c0e2cf285c34655980958e8abe44d1b2730a8",
+    "checkInputsSha256": "3bedf12b8344d53df22c9e8898b326af6f7cc3e2598aff8d323fba6f50502c3b",
+    "checkWorldSha256": "6aebfd2bd6ff4abe06ba6fbbe3dea53f06e373bf7606852e661ab4ec9642a619",
+    "cliSha256": "05226c9559296d0cd0fb4ba96e38863886045ccfdfeb18a9231b8a2de99935af",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "controllerSourcesSha256": "68c911876c61f020ea9d1caf8a08043890bdb345646ee757b9f40bb2d9a7e5a3",
+    "format": "proven.diagnostic-enrollment.v1",
+    "indexSha256": "3aaa815613c501a750d527188581160e4f0a088a3ef6d135317eeaf5d062f5c4",
+    "installedSha256": "5ccfb0c3202dfede9d5f0988b6939f3be414b198f387b93897a81fc96a9be75a",
+    "rattleRevision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "repository": "hculap/Proven",
+    "revision": "81afd0439245150df060b26ec0698d33f8293041",
+    "run": 50886952420,
+    "sdkArchiveSha256": "437ef3adfce07cc38e6c6ef431ab0d58d7f2e937e0fb2b0f93da2527a8c8cd3a",
+    "sdkLockSha256": "71577b1b0b58419a9d9aba8784cbfddb0062f886c299202a8009107546fbec6b",
+    "sourceBlobsSha256": "bc9ec0973cf0861aeaf08927a83e7ab8859090d9086347c33f1b8ea994a6eb6f",
+    "trialInputsSha256": "8222a6d1a97bf5c7cfccef99160af31cd1ed9b6721f168dfcfa20a3ea91bee6f"
+  },
+  "trial": {
+    "authorityFiles": 737,
+    "checkStderrSha256": "a87cf5fa3a082b0b0c9f81859d37c3a90ffbe732094a97e6a17584ac384c5bae",
+    "checkStdoutSha256": "b77af8f7da488807eea99c77f7ea7419a531a5110e22a38a1d6fd9eb9fbc2264",
+    "generatedFiles": 14,
+    "generatedSha256": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2",
+    "incrementalSha256": "05651bd1b508d5619edd605c83d330a756caa86797287d2688ccd07371dc37fa",
+    "runtimeFiles": 12,
+    "sourceFiles": 31,
+    "sourceSha256": "4b637dcf378de157e45764bba4687ac88c57d0112e464996aeba603090ee30e6",
+    "worldFiles": 787
+  },
+  "units": [
+    {
+      "bepSha256": "2435c79db16a132c709ec4307e1d72d2c7ff79aba1ce4a19307ee6890cf4ece6",
+      "commandSha256": "ff69a64e39bc3b8c98f4f7f21ac2da51d08ac9654d4068d85d29365416d283c9",
+      "compilerReferences": 12,
+      "compilerRunfileSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "currentFiles": 8,
+      "execRequestSha256": "1906eb03f37e526c3976547bead3f57f347fc3c6af3e49a302b359574324a04b",
+      "launcherBytes": 4495,
+      "launcherSha256": "f8b83ce552fd3c8adfe2bf90469193473e176de4d4f78d1c4777a47786ffed06",
+      "metricsSha256": "05a54312d2fbafbb75e1174e84064196a8fe5a37439aa978202781d6c52b6afc",
+      "progressSha256": "bf608a928008e9ff9432d4c0b188cd9bb2b7aab1ecca7563195eb3c63c12a513",
+      "runfiles": 4901,
+      "runfilesSha256": "9543745ab49e80b2da3118b19afd03113c5b8cf13fd1a52be4c8a746972ce996",
+      "spawnBytes": 15401228,
+      "spawnsSha256": "949e9d5df51f6e3607bd0e5d381b3f70a566cfa002e782a6998fc2f955869d98",
+      "stderrSha256": "b06d11952012f8ff2867ff2496d6ea1178ad740fe032744c4b645962d77afd4f",
+      "stdoutSha256": "f6f6a5e4b3026c3d446402e3ca4dbdd24f5f8976098db36851bf106b9b9be748",
+      "target": "//app:hello.dev",
+      "theoremArgsSha256": "21a3a41b62465afd4d5272b40af24bd19278d1f0af680eece17ccafa288885f5"
+    },
+    {
+      "bepSha256": "752ea6fcfbb814341aeaceaa0c02e45913cba5dfeed93ed2130814f79d55abff",
+      "commandSha256": "d082358f83a9a1fde76fb55ca70bb3d74ffdd83c6afe2babd13c45f3e57770bb",
+      "compilerReferences": 0,
+      "compilerRunfileSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "currentFiles": 8,
+      "execRequestSha256": "f7a01d453348d60b4d0888f055dd41f24161c55c3c5f4248d68ad165f018e64a",
+      "launcherBytes": 4505,
+      "launcherSha256": "5ab0aef9ecaac8dda91b0abe5539674c7e5b0e7aa6ab50062297d1363d9fa7cc",
+      "metricsSha256": "5174da04d9a1a3b14a0a3f31ff201e5cd74a6de45ba4e70d09471560d15bf107",
+      "progressSha256": "04f76e321e94a63e4bfc27e198b191241dc61e679a233749e61473cc7943f86c",
+      "runfiles": 4901,
+      "runfilesSha256": "c9b8060b5835bb07f2ee535cd3076a5953c38bf8aae359b070dec1b28bb81db9",
+      "spawnBytes": 0,
+      "spawnsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "9b9cc1a90cc37f85a0868811076e33701568f4c863fdbe9826de4136a0cedeb5",
+      "stdoutSha256": "f6f6a5e4b3026c3d446402e3ca4dbdd24f5f8976098db36851bf106b9b9be748",
+      "target": "//app:hello.tests.dev",
+      "theoremArgsSha256": "479b72efe116e43ffa82d9d63c521a5a9f073565349a35f943a14fb318a332f3"
+    }
+  ],
+  "upstream": {
+    "executed": 0,
+    "projectionSha256": "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa",
+    "reused": 56
+  }
+}

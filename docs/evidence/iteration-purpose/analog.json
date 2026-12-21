@@ -1,0 +1,22 @@
+{
+  "artifact": 17473125921,
+  "attempt": 1,
+  "bazelSha256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+  "buildReceiptSha256": "976870fc1ec07444ee81b9bf445a9f8966b6285e45db196cbd568bf79b1b78b0",
+  "checkInputsSha256": "3bedf12b8344d53df22c9e8898b326af6f7cc3e2598aff8d323fba6f50502c3b",
+  "checkWorldSha256": "07204ce6a5e297de60ea08f7ab6dcb0494b51b7d9182d2ff7d81e6e7e968d448",
+  "cliSha256": "770cde39ee097d3eb8060e2b9eb0b57facf35bb6f36122eb2c4cc1048b88e599",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "controllerSourcesSha256": "b8b4b2d7047d7dca7d4c905dba77b2d24f966c4417d70250d4002c0bfe4aae66",
+  "format": "proven.diagnostic-enrollment.v1",
+  "indexSha256": "02203d5b97b83f36a7478dc63306b0f985826b899591c2b896bedea5fee2f39d",
+  "installedSha256": "1ab5437e6bd5ff04efcef371e8af4e5ff9f8b6d35510cc83062185c4721aa3bf",
+  "rattleRevision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "repository": "hculap/Proven",
+  "revision": "12b6335d7331775f4ab22aeffd2e98461e801b5b",
+  "run": 50872113723,
+  "sdkArchiveSha256": "9b887b33deebe1e56360313a253425e504c4d49a4bfaec609aa168a4265b6f2f",
+  "sdkLockSha256": "ac51f24ecfd033d1cc27f5e86c293153c99e1a84636972d736aed19b1fcceb0a",
+  "sourceBlobsSha256": "8ba1964ce5241db02ede6ab507c11433e712793fed7b823377a3c8501ac6005c",
+  "trialInputsSha256": "8222a6d1a97bf5c7cfccef99160af31cd1ed9b6721f168dfcfa20a3ea91bee6f"
+}

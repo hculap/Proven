@@ -1,0 +1,794 @@
+{
+  "phases/50876579650": {
+    "controls": "85de115ca86e2fe95b2877aa5b9572855303716c3db04b31247bd3f12c7e323d",
+    "driver": "155c60e730438e3bb5ee58bff0422865f2f0fea1f134a269dd1e8ea571624c31",
+    "guestExit": 1,
+    "independent": {
+      "fixed": "7f2b8232d9e3806ced7d587cb5ce02505dd27a226edacb18b6ecf8270d44c96d",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+        "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+        "hello.tests.theorem": "c4fdc7007cc4165d0917cdab0f7d9633fb9b888ce5f556b5c17cfbe3bc2f9c44",
+        "hello.theorem": "4ee21057eb3cf5204c309922cd75d35789e1e6b9059e3d8a65d072be41f76e5b",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "fc9076536607f0cc73aec233e97d6053dfca41c62a5361d064c72e91217c3da7",
+      "spawns": "85e84fe94e1bac6de55d20b4229a37a345e23a93ed9b6c30d90c925147a7ae4d"
+    },
+    "independentReview": {
+      "changedItems": 62,
+      "negatives": [
+        "diagnostic",
+        "expired",
+        "partial",
+        "truncated"
+      ],
+      "partialWrite": [
+        "hello.theorem.cache/Rattle-hello-crate-gathered.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-link.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-proofs.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-theorems.oantt"
+      ],
+      "records": {
+        "baseline": {
+          "ancillary": "0a1bb7b658c685624fa6472608ce21a6769cfd1fad904d4d884865010d558b33",
+          "caches": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "input": "651092bc3b815d42718a7aa13377eac5538c2973d8dda37c46f67b9c5c4adac5",
+          "products": {
+            "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+            "hello.rtb": "d9356cac5cc715874c4e328c9fbd9f1853cd964f161511df5b3e91cec11cd646",
+            "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+            "hello.tests.theorem": "d714eb6813198a3e94d1046b250324049409d468e9215cb62dc4afac7e26a904",
+            "hello.theorem": "b49ceefeb140dc41c1b4fc907823bad2b290697f32f67693680e8b6568d67912",
+            "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+          },
+          "times": {
+            "bodies": 15394493,
+            "publish": 4206200,
+            "tests": 2370145051,
+            "theorem": 2227449264,
+            "verdict": 3810321378
+          },
+          "workNs": 8430271849
+        },
+        "broken": {
+          "ancillary": "bfc44debf3ef8b2507026807b0bed6638ff733b26df60fbfaa4e0bfbd436e4cd",
+          "caches": "c1b759e423d92ed6aecdfc14795d1b4928587af8d466468c329d8c6870741da7",
+          "input": "cac7a302b46c821f73289429e9c74ec150a5327d9d4081e1207d40d20c9159ea",
+          "products": {},
+          "times": {
+            "theorem": 1530691100
+          },
+          "workNs": 1593066606
+        },
+        "change": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+            "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+            "hello.tests.theorem": "4ef25109e6f9b5c8a776cd07d15e131fa51ed4d6d23c8409afaa2d559dc30e8d",
+            "hello.theorem": "ac694ddee51ba649181e0b4d85cc4a7830536e43e01d5f0e1be0f3affb256bcd",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 16433384,
+            "publish": 3531193,
+            "tests": 2517885892,
+            "theorem": 2414463045,
+            "verdict": 3566429032
+          },
+          "workNs": 5990240614
+        },
+        "detail": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+            "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+            "hello.tests.theorem": "c4fdc7007cc4165d0917cdab0f7d9633fb9b888ce5f556b5c17cfbe3bc2f9c44",
+            "hello.theorem": "4ee21057eb3cf5204c309922cd75d35789e1e6b9059e3d8a65d072be41f76e5b",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 15816894,
+            "publish": 3483170,
+            "tests": 1920562188,
+            "theorem": 1922804842,
+            "verdict": 3532998536
+          },
+          "workNs": 7397689882
+        },
+        "repair": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "c1b759e423d92ed6aecdfc14795d1b4928587af8d466468c329d8c6870741da7",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+            "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+            "hello.tests.theorem": "c4fdc7007cc4165d0917cdab0f7d9633fb9b888ce5f556b5c17cfbe3bc2f9c44",
+            "hello.theorem": "4ee21057eb3cf5204c309922cd75d35789e1e6b9059e3d8a65d072be41f76e5b",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 16789306,
+            "publish": 4225030,
+            "tests": 1777094819,
+            "theorem": 1837275429,
+            "verdict": 697833915
+          },
+          "workNs": 2541586887
+        },
+        "repeat": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+            "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+            "hello.tests.theorem": "4ef25109e6f9b5c8a776cd07d15e131fa51ed4d6d23c8409afaa2d559dc30e8d",
+            "hello.theorem": "ac694ddee51ba649181e0b4d85cc4a7830536e43e01d5f0e1be0f3affb256bcd",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 16847905,
+            "publish": 3460400,
+            "tests": 2447696593,
+            "theorem": 2352264509,
+            "verdict": 3585520643
+          },
+          "workNs": 5943423659
+        }
+      },
+      "replayDifferences": [
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "requests": 13,
+      "sessions": {
+        "1-theorem": {
+          "aborted": false,
+          "exit": 1,
+          "pid": 9067,
+          "requests": 4,
+          "stderr": "7a4a87e4a2c33c372f4aeef40ebdf66b89cdb094458925879d3415ff41232c0c",
+          "unexpected": ""
+        },
+        "2-tests": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 9179,
+          "requests": 3,
+          "stderr": "4d804f5f781ff4d2be892ae51d4dc830ecccedafa37693eb6f91db4f8529cc87",
+          "unexpected": ""
+        },
+        "3-verdict": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 9285,
+          "requests": 3,
+          "stderr": "f243331aa00c72839a5bd25187ef5772d84f5f42a09b85647507acfe94e15b69",
+          "unexpected": ""
+        },
+        "4-theorem": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 10785,
+          "requests": 1,
+          "stderr": "69a5628d86d2961b80b0b009ac96144bb07293df4e3cfc317536ceb0b88f769e",
+          "unexpected": ""
+        },
+        "5-tests": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 10783,
+          "requests": 1,
+          "stderr": "029541f80589920cdb4929ef5f52820a69f060c0ec1bde19ce7575db8992afd7",
+          "unexpected": ""
+        },
+        "6-verdict": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 11017,
+          "requests": 1,
+          "stderr": "5cafe98ccdcf2acf5301dec23214e6f0677c7211bc58061f4d2205aa013a6998",
+          "unexpected": ""
+        }
+      }
+    },
+    "members": 257,
+    "production": {
+      "fixed": "7f2b8232d9e3806ced7d587cb5ce02505dd27a226edacb18b6ecf8270d44c96d",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "d9356cac5cc715874c4e328c9fbd9f1853cd964f161511df5b3e91cec11cd646",
+        "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+        "hello.tests.theorem": "d714eb6813198a3e94d1046b250324049409d468e9215cb62dc4afac7e26a904",
+        "hello.theorem": "b49ceefeb140dc41c1b4fc907823bad2b290697f32f67693680e8b6568d67912",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "8e613dd843f2111be46c4fc29bccca0e3dd4fb3f5fe766e8ac14d3a9b57a6ead",
+      "spawns": "b7b3ee35dde3b7cf739a5fa4554006c2752383f6f6a2bdd4863e2e9928a5fd24"
+    },
+    "request": "eb2ed8e19958d538d650b0b12db867aeb6a96975685936579cd2fa69e1ea991c",
+    "roster": "3f7bbb791e1fd40d4fa1770c8b5dadbbc3f7e49bcb999c315cd6caf42bc5c785",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 98974312
+  },
+  "phases/50885971041": {
+    "controls": "07aa949bee15b3b6610a34faf6f8b01a405510d57c93d163ab72f57074df374f",
+    "driver": "0c55693a7bb2de23a86f1cb5e768ebb059ab941a2c3d5382f39d8d2b008a603b",
+    "guestExit": 0,
+    "independent": {
+      "fixed": "b8cad365136c79b8a3710e00b1e0245d6441ee667f55172e40f84ef0db62836c",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "d60881163f2178ccdbee55bff68bed76ffa9ab51d2e5fde61a3b9e30709860d6",
+        "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+        "hello.tests.theorem": "91ef3c36a2fb1552466a037384e3d3517f7dcfbf680533f7efc897810e456b47",
+        "hello.theorem": "36ab28456252920654702646e8c8df6b31c77e002b9d6659e6f20e0262e84a23",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "4dd330be175c21094c62cfe26db8c782b859e58e4f0eaeb7fc90fd25e4fdf300",
+      "spawns": "dc6d502b075b94c15b9bd20dfdae07e628e8f63cccaff67ce930760e8bc8aa73"
+    },
+    "independentReview": {
+      "changedItems": 62,
+      "negatives": [
+        "diagnostic",
+        "expired",
+        "partial",
+        "truncated"
+      ],
+      "partialWrite": [
+        "hello.theorem.cache/Rattle-hello-crate-gathered.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-link.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-proofs.oantt",
+        "hello.theorem.cache/Rattle-hello-crate-theorems.oantt"
+      ],
+      "records": {
+        "baseline": {
+          "ancillary": "0a1bb7b658c685624fa6472608ce21a6769cfd1fad904d4d884865010d558b33",
+          "caches": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "input": "651092bc3b815d42718a7aa13377eac5538c2973d8dda37c46f67b9c5c4adac5",
+          "products": {
+            "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+            "hello.rtb": "6ae1f7dd03420546cbffe847a9ac3c2b3b586b2afb59161cc591a99943b6b6a6",
+            "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+            "hello.tests.theorem": "c0867d16a7ab9b450df08b9c5fd0725bbbd52ba629461b6555fb9515df957a7f",
+            "hello.theorem": "1850feba4028426c1ae07d0e9c21186d890c33b0e381e1f2bb0d2adbee7fcd9c",
+            "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+          },
+          "times": {
+            "bodies": 15483483,
+            "publish": 3501454,
+            "tests": 3554627388,
+            "theorem": 3515405414,
+            "verdict": 5757131340
+          },
+          "workNs": 12849418200
+        },
+        "broken": {
+          "ancillary": "bfc44debf3ef8b2507026807b0bed6638ff733b26df60fbfaa4e0bfbd436e4cd",
+          "caches": "c1b759e423d92ed6aecdfc14795d1b4928587af8d466468c329d8c6870741da7",
+          "input": "cac7a302b46c821f73289429e9c74ec150a5327d9d4081e1207d40d20c9159ea",
+          "products": {},
+          "times": {
+            "theorem": 2223376133
+          },
+          "workNs": 2316006487
+        },
+        "change": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "d60881163f2178ccdbee55bff68bed76ffa9ab51d2e5fde61a3b9e30709860d6",
+            "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+            "hello.tests.theorem": "91ef3c36a2fb1552466a037384e3d3517f7dcfbf680533f7efc897810e456b47",
+            "hello.theorem": "36ab28456252920654702646e8c8df6b31c77e002b9d6659e6f20e0262e84a23",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 16915668,
+            "publish": 3504711,
+            "tests": 3404207017,
+            "theorem": 3447316287,
+            "verdict": 5420695284
+          },
+          "workNs": 8915764948
+        },
+        "detail": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "d60881163f2178ccdbee55bff68bed76ffa9ab51d2e5fde61a3b9e30709860d6",
+            "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+            "hello.tests.theorem": "91ef3c36a2fb1552466a037384e3d3517f7dcfbf680533f7efc897810e456b47",
+            "hello.theorem": "36ab28456252920654702646e8c8df6b31c77e002b9d6659e6f20e0262e84a23",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 15836442,
+            "publish": 3518610,
+            "tests": 2673426559,
+            "theorem": 2675112334,
+            "verdict": 5185507865
+          },
+          "workNs": 10555507219
+        },
+        "repair": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "c1b759e423d92ed6aecdfc14795d1b4928587af8d466468c329d8c6870741da7",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "d60881163f2178ccdbee55bff68bed76ffa9ab51d2e5fde61a3b9e30709860d6",
+            "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+            "hello.tests.theorem": "91ef3c36a2fb1552466a037384e3d3517f7dcfbf680533f7efc897810e456b47",
+            "hello.theorem": "36ab28456252920654702646e8c8df6b31c77e002b9d6659e6f20e0262e84a23",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 17434192,
+            "publish": 3529476,
+            "tests": 2683358591,
+            "theorem": 2622046330,
+            "verdict": 1108393259
+          },
+          "workNs": 3736726653
+        },
+        "repeat": {
+          "ancillary": "f19da5deef2194693bb4e3bc5925a4daa5fc5933db3a912977901b20a2cefc84",
+          "caches": "8a9e327148078ce1453f61f2dd28d901c109ab8d5589f603663c41e63b88a73d",
+          "input": "c85da2589866cc880e3d389e0072db0272b250c89bcee44dfe6974bb2276ed66",
+          "products": {
+            "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+            "hello.rtb": "d60881163f2178ccdbee55bff68bed76ffa9ab51d2e5fde61a3b9e30709860d6",
+            "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+            "hello.tests.theorem": "91ef3c36a2fb1552466a037384e3d3517f7dcfbf680533f7efc897810e456b47",
+            "hello.theorem": "36ab28456252920654702646e8c8df6b31c77e002b9d6659e6f20e0262e84a23",
+            "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+          },
+          "times": {
+            "bodies": 16629516,
+            "publish": 3535656,
+            "tests": 3479926131,
+            "theorem": 3366689941,
+            "verdict": 5336820040
+          },
+          "workNs": 8709874201
+        }
+      },
+      "replayDifferences": [],
+      "requests": 13,
+      "sessions": {
+        "1-theorem": {
+          "aborted": false,
+          "exit": 1,
+          "pid": 9110,
+          "requests": 4,
+          "stderr": "34db49daaeeef3e851da69288e404171e03bce0f01c7d2a99794d3b0253a0721",
+          "unexpected": ""
+        },
+        "2-tests": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 9222,
+          "requests": 3,
+          "stderr": "e05f88b8d920133593c7d01a2c931a62205c0be76f93f39da5e3feb9ffc748f1",
+          "unexpected": ""
+        },
+        "3-verdict": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 9328,
+          "requests": 3,
+          "stderr": "993bf85d21c0389da1d97ad9ae20b663f2561a5c5e52adf965b23e815cf89ca0",
+          "unexpected": ""
+        },
+        "4-theorem": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 10829,
+          "requests": 1,
+          "stderr": "8b7ea9968379ee10b6188889bc6c462dc68f8a4c3ef58a217b2328cd916ee6dd",
+          "unexpected": ""
+        },
+        "5-tests": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 10828,
+          "requests": 1,
+          "stderr": "7d9d317a3567dc9809764d5cfff7fc4631994ac31fd9109ef16e8a27dfcedb03",
+          "unexpected": ""
+        },
+        "6-verdict": {
+          "aborted": false,
+          "exit": 0,
+          "pid": 11055,
+          "requests": 1,
+          "stderr": "8638e1e7475f9971d57dc73bdb9a34917f1b54992151196c3999c5495bdf77f5",
+          "unexpected": ""
+        }
+      }
+    },
+    "members": 276,
+    "production": {
+      "fixed": "b8cad365136c79b8a3710e00b1e0245d6441ee667f55172e40f84ef0db62836c",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "6ae1f7dd03420546cbffe847a9ac3c2b3b586b2afb59161cc591a99943b6b6a6",
+        "hello.rtg": "96319ac0aa71f42a8027f32e9f994c1f867c4b42c4ae57805a8f29002241a864",
+        "hello.tests.theorem": "c0867d16a7ab9b450df08b9c5fd0725bbbd52ba629461b6555fb9515df957a7f",
+        "hello.theorem": "1850feba4028426c1ae07d0e9c21186d890c33b0e381e1f2bb0d2adbee7fcd9c",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "2ff6b771e46d7710f09b26f45c09976fb455628a2062da181d2060067a499a9d",
+      "spawns": "c134257be50af378a39e434c505ebaedd85e44330e1b2ae3b14bef1bf7e8b43f"
+    },
+    "request": "c2794ab9033cc99ee72d6de383d679806f7a06d8d1719f02a9dd9a5a79549476",
+    "roster": "578fc0726dbd11c1a39fa5e2a33c53b09f1d814424a080e2a31463c95ec82032",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 99124010,
+    "vsPhase7": {
+      "baseline": [
+        "hello.rtb",
+        "hello.rtg",
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "broken": [],
+      "change": [
+        "hello.rtb",
+        "hello.rtg",
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "detail": [
+        "hello.rtb",
+        "hello.rtg",
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "repair": [
+        "hello.rtb",
+        "hello.rtg",
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "repeat": [
+        "hello.rtb",
+        "hello.rtg",
+        "hello.tests.theorem",
+        "hello.theorem"
+      ]
+    }
+  },
+  "probe/1": {
+    "cold": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+        "hello.theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "3bf4d55ca3c926c95f970ef07ffb4dece9f6266ce11f4b926a8ba991345e60c8",
+      "spawns": "29a37ea0b26439d356aa2a6bfae79f4b38a984c493381abd7fd3e2839f975151"
+    },
+    "controls": "da20e9d3bdea54d8d7b846be346b5f8f3f2cdd03f348f62ead7a12327f165789",
+    "driver": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "guestExit": 0,
+    "members": 191,
+    "request": "a2d64488723c0bcb249569e04bfb228772e336b97bb5859ce56f2aa2a3d3cfe6",
+    "roster": "b90b88d736b4029343b22f711f3895f46d00f94caed37e86b19215920642e94f",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 96103197,
+    "vsPhase10": [
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      },
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      }
+    ],
+    "warm": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+        "hello.theorem": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "1b86e77844540141f7840fefa6e3b929e1d9dab1711493373c5d390594e956df",
+      "spawns": "15014936d5434c0420adf186f5cf1bbea0f98ca0fdc986f6a9ba91e9cf3fe158"
+    }
+  },
+  "probe/2": {
+    "cold": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+        "hello.theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "3bf4d55ca3c926c95f970ef07ffb4dece9f6266ce11f4b926a8ba991345e60c8",
+      "spawns": "0fd39322967315699d5e88fb3063fd8ef99c7906be6307a60c9a5d6360bdbb14"
+    },
+    "controls": "05db0d275a61ecc3939d0715cf7a1214a5b7206b1a4b32f68df10a940b00ea96",
+    "driver": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "guestExit": 0,
+    "members": 175,
+    "request": "c8867fd5eda90f4e1bd891f3a63012b8f8804b1bd935df74ed85341c510ca98d",
+    "roster": "9fe5f49590527cdb161b7218fc98891adad396aef79e1f79c59080bac490f541",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 96032174,
+    "vsPhase10": [
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      },
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      }
+    ],
+    "warm": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+        "hello.theorem": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "1b86e77844540141f7840fefa6e3b929e1d9dab1711493373c5d390594e956df",
+      "spawns": "7fe6ae3c365864d7d80156b5a1104c7a5813c2d7f2c6b53f91de8dc39d3ef1ce"
+    }
+  },
+  "probe/4": {
+    "changed": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+        "hello.theorem": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "1b86e77844540141f7840fefa6e3b929e1d9dab1711493373c5d390594e956df",
+      "spawns": "40b776d0188bbd92eccc831d873bd68a6a3423c5c583490c8a1ff0de9176a002"
+    },
+    "cold": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+        "hello.theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "3bf4d55ca3c926c95f970ef07ffb4dece9f6266ce11f4b926a8ba991345e60c8",
+      "spawns": "5cdd597e6c0c8436c766f2edea74c0fd329b284440bf00e5f63a505255b1105d"
+    },
+    "controls": "92ee3b650d2d723ef7eb760a6d61716bc31e0fcd7050ef1b83e7c04ee7494a88",
+    "driver": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "guestExit": 0,
+    "members": 157,
+    "request": "faf81c3d1c12f94b3600e7e8a2378e393b19d392ea76bbfb6a0dcceb25651f68",
+    "roster": "8c2b3a9f19f95fdbac4e7d255c970873e1ec58dc97cfb54dcaeb706ef2efe103",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 89548099,
+    "vsPhase10": [
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      },
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      }
+    ]
+  },
+  "probe/5": {
+    "changed": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "248295fcec9fa47c40358d174d0827132a84f1654e9b144922112c62c2fd4a84",
+      "members": 388,
+      "products": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+        "hello.theorem": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      },
+      "roster": "1b86e77844540141f7840fefa6e3b929e1d9dab1711493373c5d390594e956df",
+      "spawns": "e83a3159720a40b642b1c2a7deb0147e65cd525c772c4bcdb9ad39076a49a773"
+    },
+    "cold": {
+      "fixed": "c1899fe29d7dfd9d0d6ecc99d3c11fa4242e577d9159e8dc6da69d14a8317029",
+      "inputs": "82ae3ff33384a8f35dd76dae618788379a322904aa43e107b38a2270f4ea7fbb",
+      "members": 388,
+      "products": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+        "hello.rtg": "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+        "hello.tests.theorem": "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+        "hello.theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      },
+      "roster": "3bf4d55ca3c926c95f970ef07ffb4dece9f6266ce11f4b926a8ba991345e60c8",
+      "spawns": "0f99015db7938f1aded37e706e9c1af7beb3baa6345a0acd5bcd2390bb4fe3a7"
+    },
+    "controls": "c4a29b111cbb3a074bdd93ccee73bb20c792f5d3cee2cfe9589279b78cf0ae93",
+    "driver": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "guestExit": 0,
+    "members": 157,
+    "request": "4c6fdee93d7fc705a308fa6231ca12401c23a46579e9d00c3cf6e6aaed7e744d",
+    "roster": "1b8180c805bc79c21b3a9060ce1697d25ad801c3e333a2cdd8344c6c141492b1",
+    "sdk": {
+      "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "members": 101009,
+      "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "sourceRevision": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+    },
+    "size": 95528561,
+    "vsPhase10": [
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      },
+      {
+        "matched": [
+          "hello",
+          "hello.verdict"
+        ],
+        "otherListed": 382,
+        "otherProducts": [
+          "hello.rtb",
+          "hello.rtg",
+          "hello.tests.theorem",
+          "hello.theorem"
+        ]
+      }
+    ]
+  }
+}

@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 21:23 UTC
+
+**FAIL.** The current signed SDK remains R9 at eb28db19. The latest hosted Rust engineering client on a30007a53a1bb7b4430ced5825f6213518ef7db2 and controller 2cd1c4522c92f5370afa245bf23267323827871f completed [50898946730](evidence/iteration-loopback/README.md#installed-rust-peer-measurements). Its private and published bytes matched the measured spawns. The edit, refusal and repair each missed even ten seconds on Hello. No domain, reload or release credit. The next local change 87e14b1c passed 178 ARM tests and Clippy, with 46 ignored tests. The receipt for [50886952420](evidence/iteration-purpose/REVIEW.md) remains unreviewed despite a consistent launch attribution.
+
+[Compiler work](evidence/iteration-worker/README.md) reproduced the independent phase 10 six-archive review and phase 11 matched both theorem products. No compiler under study is approved for deployment. On the first attempt at profiling 69 calls, the local Rust compiler rejected a hook inside an Opens pattern at checking.rs line 5201 (r10/native/out/meter-compile1/check.log, SHA-256 3663b7b2b264c8ada630aa92eeff2319830864c103ef383e3df61cebdc51e6c8). Keep 50899890964 as a separate probe. Revision 80989877 selects the function body after all parameter parentheses. The same pinned offline check passed in fixed.log (be54f243bff9924584c8f7c6c2b950d7b3267279b39428ff26a08195ea6cd433), and six Rattle interface and body generation steps passed.
+
+Running jobs at this checkpoint include the SDK 50894959165 install and timing, immutable syntax 50896884056, call measurements 50899890964 and 50900848219, and unsigned SDK 50901441995. Collect original bundles by digest. Pin the next installed experiment only after verifying its new receipt. Compare the hot client windows, implement and challenge the authenticated action driver and improve native proof costs. Keep T13, Voting and the one benchmark replication unissued until the first eligible signed release and independent reviews. No T14 credit.
+
 ### 21 December 2026, 20:48 UTC
 
 **FAIL.** The performance amendment applies to every candidate. Keep T13, Voting and the single extra 30-session replication on hold. R9 remains disqualified. No owner approval is inferred from experimental compiler or operator changes.
