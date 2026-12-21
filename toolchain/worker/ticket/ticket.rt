@@ -1,0 +1,75 @@
+// The only variable path component is the authenticated, positive processwrapper id.
+// PID 1 holds the private pipes. It must observe the exact live sandbox and wait
+// for the driver to confirm both directory identities before it sends PG.
+
+#[unconfined]
+fn proven_position(directory: &str) -> Result<(), String> {
+    let path = std::env::current_dir().map_err(|_| String::from("error: unknown session directory"))?;
+    if path.as_path().to_str() != Some(directory) {
+        return Err(String::from("error: wrong session directory"));
+    }
+    Ok(())
+}
+
+#[unconfined]
+fn proven_move(directory: &str) -> Result<(), String> {
+    std::env::set_current_dir(directory)
+        .map_err(|_| String::from("error: unable to enter session directory"))?;
+    proven_position(directory)
+}
+
+#[unconfined]
+fn proven_answer(kind: u8, ticket: u8, nonce: &[u8; 32]) -> Result<(), String> {
+    use std::io::Write;
+    let mut output = std::io::stdout();
+    output.write_all(&[80u8, kind, 2u8, ticket])
+        .map_err(|_| String::from("error: session write"))?;
+    output.write_all(nonce).map_err(|_| String::from("error: session write"))?;
+    output.flush().map_err(|_| String::from("error: session flush"))?;
+    Ok(())
+}
+
+#[unconfined]
+fn proven_enter(ticket: u8, idle: &str) -> Result<Option<(String, [u8; 32])>, String> {
+    use std::io::Read;
+    proven_position(idle)?;
+    let mut input = std::io::stdin();
+    let mut command = [0u8];
+    input.read_exact(&mut command).map_err(|_| String::from("error: incomplete session"))?;
+    if command == [0u8] {
+        return Ok(None);
+    }
+    if ticket > 7 || command != [ticket] {
+        return Err(String::from("error: wrong session ticket"));
+    }
+    let mut identifier = [0u8; 4];
+    input.read_exact(&mut identifier).map_err(|_| String::from("error: missing sandbox"))?;
+    let number = u32::from_be_bytes(identifier);
+    if number == 0 {
+        return Err(String::from("error: invalid sandbox"));
+    }
+    let mut nonce = [0u8; 32];
+    input.read_exact(&mut nonce).map_err(|_| String::from("error: missing ticket nonce"))?;
+    let active = format!("/work/guest/home/.cache/bazel/_bazel_tester/ec754d40a506e7809bd8b5ea8888a4f2/sandbox/processwrapper-sandbox/{number}/execroot/_main");
+    proven_move(active.as_str())?;
+    proven_answer(65u8, ticket, &nonce)?;
+    let mut permission = [0u8; 4];
+    let mut check = [0u8; 32];
+    input.read_exact(&mut permission).map_err(|_| String::from("error: missing activation"))?;
+    input.read_exact(&mut check).map_err(|_| String::from("error: incomplete activation"))?;
+    if permission != [80u8, 71u8, 2u8, ticket] || check != nonce {
+        return Err(String::from("error: invalid activation"));
+    }
+    proven_position(active.as_str())?;
+    Ok(Some((active, nonce)))
+}
+
+#[unconfined]
+fn proven_leave(ticket: u8, idle: &str, active: &str, nonce: &[u8; 32], result: Result<(), String>) -> Result<(), String> {
+    proven_position(active)?;
+    proven_move(idle)?;
+    // PF is a failed, completed step. It always propagates the original error.
+    let kind = if result.is_ok() { 86u8 } else { 70u8 };
+    proven_answer(kind, ticket, nonce)?;
+    result
+}

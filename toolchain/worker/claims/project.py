@@ -83,7 +83,7 @@ def regular(path):
     return path.resolve(strict=True) == path and path.is_file() and path.stat().st_nlink == 1
 
 
-def project():
+def project(*, activation=False):
     here = Path.cwd()
     root = here.parent
     marker = root / ".disposable-observer"
@@ -96,8 +96,14 @@ def project():
     ):
         raise ValueError("use only isolated projection")
 
+    before = dict(BEFORE)
+    if activation:
+        # A separate service derives its cwd from the sandbox id. Start
+        # from uninstrumented proofs and the private v2 entry point.
+        before[PROOFS] = "545cff92ab260f45bce015d4ca0c1768df073d3b8ee8ee7819b049a431ed290b"
+        before[MAIN] = "01675b3676a7dbf308d227424044875986c4dfabb2650050acad39748cb54c76"
     sources = {}
-    for location, digest in BEFORE.items():
+    for location, digest in before.items():
         path = here / location
         if not regular(path):
             raise ValueError("indirect source")
@@ -131,7 +137,11 @@ def project():
         patch(where, ", start_claims};", ", start_claims, start_ticket_claims};")
     patch(MAIN, "    proven_step(words.as_slice())", "    proven_step(words.as_slice(), 0)")
     patch(MAIN, "fn proven_step(words: &[String])", "fn proven_step(words: &[String], ticket: u8)")
-    patch(MAIN, "        proven_step(words)?;", "        proven_step(words, ticket)?;")
+    if activation:
+        patch(MAIN, "        let result = proven_step(words);",
+              "        let result = proven_step(words, ticket);")
+    else:
+        patch(MAIN, "        proven_step(words)?;", "        proven_step(words, ticket)?;")
     # Keep the ordinary path exactly once for each step. The session flag
     # already excludes trial, unproved, conditional, and other kinds.
     for variant in ("Theorem", "Verdict"):
@@ -175,6 +185,6 @@ fn start_with_ticket(arguments: &Arguments<'_>, ticket: u8) -> Result<(Prover, K
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1:
-        raise ValueError("no arguments expected")
-    project()
+    if sys.argv[1:] not in ([], ["--ticket-v2"]):
+        raise ValueError("unexpected projection")
+    project(activation=bool(sys.argv[1:]))

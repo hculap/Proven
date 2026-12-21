@@ -1,0 +1,61 @@
+#!/bin/bash
+# Engineering only. The original, self-reproduced objects include the exact
+# Rust image used by the pinned compiler. No changes to the kernel or AnTT.
+set -euo pipefail
+umask 077
+here=$(realpath "$(dirname "$0")")
+source "$here/../../pins.env"
+work=$PWD
+evidence=$work/evidence
+[[ $(id -u) != 0 && $(uname -m) == x86_64 && $(ip -o link show | cut -d: -f2 | xargs) == lo ]]
+ss -lntup >"$evidence/listeners"
+pristine() (
+  cd "$work/upstream"
+  [[ $(git rev-parse HEAD) == "$RATTLE_REV" && $(git rev-parse HEAD^{tree}) == "$RATTLE_TREE" ]]
+  [[ -z $(git status --porcelain --untracked-files=all) ]]
+  sha256sum --strict --quiet -c "$here/../../upstream.sha256"
+)
+pristine
+echo "87af93174a1111d980a4b0d3f626ebe696cd3991c07f078a59dc1a1886356e5e  objects/base.tar.zst" | sha256sum --strict -c -
+mkdir copy
+touch copy/.disposable-observer
+cp -R upstream/rattle copy/rattle
+cd copy/rattle
+test ! -e build
+tar --zstd --keep-old-files -xf "$work/objects/base.tar.zst"
+compiler=$PWD/build/stage5/rattle
+echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  $compiler" | sha256sum --strict -c -
+source bootstrap/steps.sh
+echo "9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  $image" | sha256sum --strict -c -
+grep '  build/compiler/' build/generated.sha256 | sha256sum --strict -c -
+test "$(hash_compiler)" = 178810e5606b0129
+sha256sum "$image" "$compiler" compiler/cli/rattle/profile.txt >"$evidence/base-inputs.sha256"
+python3 -IBS "$here/project.py" >"$evidence/activation.sources"
+python3 -IBS "$here/../claims/project.py" --ticket-v2 >"$evidence/claims.sources"
+cmp "$here/projected.sha256" "$evidence/claims.sources"
+echo "1bd89fae7f66ba9bbeed51c9d4d02cd785ed9648fa42427eade75acb5647c42f  $evidence/claims.sources" | sha256sum --strict -c -
+for src in compiler/base/src/{lib,item,item/claims}.rt compiler/cli/rattle/src/{proofs,main}.rt; do
+  sha256sum "$src" >>"$evidence/projection.sha256"
+  diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
+done
+cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
+hash_compiler >"$evidence/projected-source.txt"
+identity=$(<"$evidence/projected-source.txt")
+[[ $identity =~ ^[0-9a-f]{16}$ && $identity != 178810e5606b0129 ]]
+compiler/cli/source-hash/quote.sh <"$evidence/projected-source.txt" >build/compiler/cli/source-hash/src/lib.rt
+dir=build/ticket
+mkdir "$dir"
+optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
+link "$compiler" "$dir" rattle --image "$image"
+test "$(hash_compiler)" = "$identity"
+test -x "$dir/rattle"
+[[ $(sha256sum <"$compiler") != "$(sha256sum <"$dir/rattle")" ]]
+sha256sum --strict -c "$evidence/base-inputs.sha256"
+sha256sum --strict -c "$evidence/projection.sha256"
+pristine
+install -m 0555 "$dir/rattle" "$work/worker"
+cd "$work"
+sha256sum worker | tee evidence/identity.sha256
+readelf -hl worker >evidence/elf.log
+grep -q 'X86-64' evidence/elf.log
+if grep -q INTERP evidence/elf.log; then exit 6; fi
