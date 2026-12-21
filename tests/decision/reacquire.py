@@ -27,6 +27,10 @@ RELEASES = {
         "6906e68049a8929bf9d03fcc1c82f8c8f7b0f8fe27d469acfaf4848b0a510cfb",
         "7dde37421827058d57ae24aa291c838d573a4dab",
     ),
+    "r9": (
+        "c86319b728cd4824f4b82571075df116bc7b17df014953b98a2fe5603e26fe98",
+        "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    ),
 }
 COLLECTOR = "toolchain/decision_controls/collect.py"
 AUDITOR = "tests/decision/audit.py"
