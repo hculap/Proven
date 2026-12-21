@@ -181,3 +181,22 @@ fn denial_retains_the_original_diagnostic_and_never_advertises_a_live_elf() {
         assert!(doc[name].is_null());
     }
 }
+
+#[test]
+fn blocked_event_reader_does_not_hold_a_stale_service() {
+    let (closed, observed) = mpsc::channel();
+    let result = deliver(
+        Some(17),
+        &Shutdown::default(),
+        |_| Ok(false),
+        move |service| closed.send(service).map_err(tool),
+        || {
+            // The producer cannot return until the guard has actually
+            // stopped the superseded service on the other thread.
+            assert_eq!(observed.recv_timeout(Duration::from_secs(3)).unwrap(), 17);
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert!(result.is_none());
+}

@@ -227,6 +227,45 @@ fn settle(app: &Path, outer: &Control, stop: &Shutdown) -> Checks<Checks<Map>> {
     }
 }
 
+/// A slow reader of stdout must not keep an old service alive after an
+/// edit. The event writer stays on its original thread. Its guard owns the
+/// child until delivery finishes, so an error in the guard also reaps it.
+fn deliver<T: Send>(
+    active: Option<T>,
+    stop: &Shutdown,
+    mut current: impl FnMut(&mut T) -> Checks<bool> + Send,
+    retire: impl FnOnce(T) -> Checks<()> + Send,
+    emit: impl FnOnce() -> io::Result<()>,
+) -> Checks<Option<T>> {
+    thread::scope(|scope| {
+        let (done, receive) = mpsc::channel::<()>();
+        let guard = thread::Builder::new()
+            .name("proven-service-guard".into())
+            .spawn_scoped(scope, move || -> Checks<Option<T>> {
+                let mut live = active;
+                let mut retire = Some(retire);
+                while let Err(mpsc::RecvTimeoutError::Timeout) = receive.recv_timeout(POLL) {
+                    if let Some(service) = &mut live
+                        && (stop.signal() != 0 || !current(service)?)
+                        && let (Some(service), Some(reap)) = (live.take(), retire.take())
+                    {
+                        reap(service)?;
+                    }
+                    stop.finish()?;
+                }
+                Ok(live)
+            })
+            .map_err(tool)?;
+        let result = emit();
+        drop(done);
+        let service = guard
+            .join()
+            .map_err(|_| tool("Event guard stopped unexpectedly"))??;
+        result.map_err(tool)?;
+        Ok(service)
+    })
+}
+
 fn session(
     request: &Request,
     outer: &Control,
@@ -274,8 +313,18 @@ fn session(
             reply.result = "RELOAD_FAILED".into();
         }
         generation(&mut reply, number);
-        events(&reply).map_err(tool)?;
-        if !superseded {
+        let had_service = service.is_some();
+        service = deliver(
+            service,
+            stop,
+            |active| {
+                stop.check(outer)?;
+                Ok(sample(&request.app) == inputs && active.poll()?)
+            },
+            Service::stop,
+            || events(&reply),
+        )?;
+        if !superseded && (!had_service || service.is_some()) {
             loop {
                 stop.check(outer)?;
                 if sample(&request.app) != inputs {
@@ -298,7 +347,13 @@ fn session(
             .ok_or_else(|| tool("Too many reloads"))?;
         let mut changing = Reply::new("RELOADING");
         generation(&mut changing, number);
-        events(&changing).map_err(tool)?;
+        deliver(
+            None::<()>,
+            stop,
+            |_| Ok(true),
+            |_| Ok(()),
+            || events(&changing),
+        )?;
         inputs = settle(&request.app, outer, stop)?;
     }
 }

@@ -281,8 +281,8 @@ impl Manifest {
             .entries
             .retain(|name, _| name.starts_with("share/") || name.starts_with("bin/"));
         let compiler = root.join(RATTLE);
-        if signed.entries != observed
-            || compiler.canonicalize()? != compiler
+        verify_entries(&signed.entries, &observed)?;
+        if compiler.canonicalize()? != compiler
             || file_digest(&compiler)? != signed.origin.compiler_sha256
             || compiler.metadata()?.permissions().mode() & 0o111 == 0
             || compiler.metadata()?.permissions().mode() & 0o6000 != 0
@@ -300,15 +300,46 @@ impl Manifest {
             return Err(bad("noncanonical SDK manifest"));
         }
         let actual = measure(root)?;
-        if result.entries != actual {
-            let mismatch = result
-                .entries
-                .keys()
-                .chain(actual.keys())
-                .find(|k| result.entries.get(*k) != actual.get(*k))
-                .ok_or_else(|| bad("inconsistent SDK inventory"))?;
-            return Err(bad(format!("SDK input changed at {mismatch}")));
-        }
+        verify_entries(&result.entries, &actual)?;
         Ok(result)
+    }
+}
+
+fn verify_entries(signed: &Inventory, actual: &Inventory) -> io::Result<()> {
+    if signed != actual {
+        let mismatch = signed
+            .keys()
+            .chain(actual.keys())
+            .find(|k| signed.get(*k) != actual.get(*k))
+            .ok_or_else(|| bad("inconsistent SDK inventory"))?;
+        return Err(bad(format!("SDK input changed at {mismatch}")));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn diagnostic_and_complete_inventory_report_the_same_checker_path() {
+        let checker = "share/checker/program";
+        let entries = |data: &[u8]| {
+            Inventory::from([(
+                checker.to_owned(),
+                Entry::File {
+                    sha256: digest(data),
+                    executable: true,
+                },
+            )])
+        };
+        let signed = entries(b"expected");
+        verify_entries(&signed, &signed).unwrap();
+        for other in [Inventory::new(), entries(b"substituted")] {
+            assert_eq!(
+                verify_entries(&signed, &other).unwrap_err().to_string(),
+                "SDK input changed at share/checker/program"
+            );
+        }
     }
 }
