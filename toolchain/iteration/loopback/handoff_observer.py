@@ -284,12 +284,15 @@ class Peer:
         self.peerfd, self.javafd = os.pidfd_open(pid), None
         self.server = self.reaper = self.status = self.exit_ns = None
         self.complete = False
+        self.ticket_guard = None
         self.admission = self.check()
 
     def __enter__(self):
         return self
 
     def __exit__(self, kind, value, trace):
+        if kind is not None and self.ticket_guard is not None:
+            self.ticket_guard.abort()
         self.socket.close()
         for fd in (self.peerfd, self.javafd):
             if fd is not None:
@@ -318,6 +321,32 @@ class Peer:
             "operator, peer, controls or SDK changed",
         )
 
+    def idle_workers(self, server_pid):
+        if self.ticket_guard is None:
+            idle_processes(self.pid, server_pid)
+            return {}
+        from tickets import Fleet
+
+        require(
+            type(self.ticket_guard) is Fleet
+            and self.ticket_guard.study.peer is self
+            and self.ticket_guard.study.pin == self.pin
+            and not self.native,
+            "invalid ticket ownership",
+        )
+        workers = self.ticket_guard.snapshot()
+        expected = [1, self.pid]
+        if server_pid is not None:
+            expected.append(server_pid)
+        require(not workers or server_pid is not None, "worker without an observed daemon")
+        for value in workers.values():
+            expected.append(value["identity"]["pid"])
+        require(
+            len(expected) == len(set(expected)) and sorted(expected) == h.roster(),
+            "unexpected process at ticket boundary",
+        )
+        return workers
+
     def check(self, *, server_pid=None, address=None, java_sha256=None):
         """Check quiescence. Caller independently reads and verifies the server metadata."""
         self.verify_identity()
@@ -336,7 +365,7 @@ class Peer:
                 and self.status is None,
                 "invalid JVM request",
             )
-        idle_processes(self.pid, server_pid)
+        workers = self.idle_workers(server_pid)
         app, build = domain(1), domain(self.pid)
         holders = {pid: descriptor_sockets(pid) for pid in h.roster()}
         listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address, self.native)
@@ -366,7 +395,7 @@ class Peer:
                 self.reaper = threading.Thread(target=self.reap, args=(server_pid,), daemon=True)
                 self.reaper.start()
         self.verify_identity()
-        idle_processes(self.pid, server_pid)
+        require(workers == self.idle_workers(server_pid), "worker roster changed")
         require(
             (app, build) == (domain(1), domain(self.pid)), "listener changed during observation"
         )
@@ -391,12 +420,15 @@ class Peer:
             "javaExit": self.status,
             "javaExitObservedNs": self.exit_ns,
             "custody": self.custody,
+            **({"ticketWorkers": workers} if self.ticket_guard is not None else {}),
         }
 
     def finish(self):
         """Peer must acknowledge shutdown and wait for EOF before exiting successfully."""
         from guard import custody, exclusive, identity
 
+        if self.ticket_guard is not None:
+            self.ticket_guard.complete()
         if self.native:
             require(self.server is not None, "native JVM never observed")
             self.check(

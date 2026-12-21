@@ -169,8 +169,11 @@ def main():
             return rust_run.experiment(peer, data, sys.argv[2], server)
         import peer as wire
 
-        if marker == b"action-01\n":
+        if marker in (b"action-01\n", b"ticket-02\n"):
             import pilot
+            require(("rattleTicket" in data) == (marker == b"ticket-02\n")
+                    and ("rattleAction" in data) == (marker == b"action-01\n"),
+                    "unbound controller selection")
 
             return pilot.experiment(Operator(peer, wire.PILOT), data, sys.argv[2])
         if marker == b"loopback-02\n":

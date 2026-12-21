@@ -67,7 +67,7 @@ impl Permit {
                 && hello["argvSha256"] == s.argv_sha256,
             "wrong invocation",
         )?;
-        let pins: Pins = serde_json::from_slice(include_bytes!("pins.json"))?;
+        let pins: Pins = serde_json::from_slice(COMMITMENTS)?;
         let key = &s.argv_sha256;
         require(
             fingerprint(s)? == approved(&pins, &self.phase, key)?.0,

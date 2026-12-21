@@ -22,6 +22,12 @@ case "$1" in
     echo "$RUST_MANIFEST_SHA256  rust.toml" | sha256sum --strict -c -
     echo "$RUSTUP_SHA256  rustup-init" | sha256sum --strict -c -
     echo "9f07e1d82b1fdfce53d35194db7f548aaf8e9d2211cf3205237ae57de287d469  $here/pilot.json" | sha256sum --strict -c -
+    echo "6be12f728fa529459d7e59f607baf52994521265b594dbad2dac104a441291a6  $here/ticket/pilot.json" | sha256sum --strict -c -
+    case "$(<"$here/../rehearse.txt")" in
+      action-0[123]) name=proven-action-driver ;;
+      ticket-02) name=proven-ticket-driver ;;
+      *) exit 2 ;;
+    esac
     cmp "$repo/tools/proven/Cargo.lock" "$here/action/Cargo.lock"
     export CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 CARGO_TARGET_DIR="$work/pilot"
     export CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true
@@ -32,10 +38,10 @@ case "$1" in
       sha256sum "$(rustup which rustc)" "$(rustup which cargo)"
       cargo tree --locked --offline --target "$MUSL"
     } > "$work/evidence/versions.log"
-    sha256sum Cargo.toml Cargo.lock src/* >"$work/evidence/inputs.sha256"
+    sha256sum Cargo.toml Cargo.lock src/* ticket/* >"$work/evidence/inputs.sha256"
     cargo test --offline --locked --all-targets -- --test-threads=1
-    cargo build --locked --offline --release --target "$MUSL" --bin proven-action-driver
-    bin="$CARGO_TARGET_DIR/$MUSL/release/proven-action-driver"
+    cargo build --locked --offline --release --target "$MUSL" --bin "$name"
+    bin="$CARGO_TARGET_DIR/$MUSL/release/$name"
     readelf -h -l -d "$bin" >"$work/evidence/elf.log"
     grep -q 'X86-64' "$work/evidence/elf.log"
     if grep -Eq 'INTERP|NEEDED' "$work/evidence/elf.log"; then exit 6; fi

@@ -39,7 +39,7 @@ def invoke(operator, name):
     return p.RESULT / name
 
 
-def check_products(folder, app, phase):
+def check_products(folder, app, phase, products=EXPECTED):
     for name in PRODUCTS:
         candidate = app / name
         require(not candidate.is_symlink() and not (app / (name + ".axioms")).exists(),
@@ -51,7 +51,7 @@ def check_products(folder, app, phase):
                 "unattributed refusal or stale output")
         return {}
     values = {key: sha(local(app, key)) for key in PRODUCTS}
-    expected = EXPECTED["cold" if phase == "cold" else "changed"]
+    expected = products["cold" if phase == "cold" else "changed"]
     require(tuple(values.values()) == (*expected, expected[0]), "different worker outputs")
     return values
 
@@ -59,13 +59,26 @@ def check_products(folder, app, phase):
 def experiment(operator, data, pin):
     from actions import Study
 
+    ticket = "rattleTicket" in data
+    require(ticket != ("rattleAction" in data), "ambiguous worker choice")
+    profile = data["rattleTicket" if ticket else "rattleAction"]
+    products = EXPECTED
+    if ticket:
+        import ticket_profile
+        require(profile["compilerSha256"] == ticket_profile.COMPILER == sha(p.INPUT / "worker")
+                and profile["pristineSha256"] == p.COMPILER
+                and profile["projectionSha256"] == ticket_profile.PROJECTION
+                and all(v[0] == EXPECTED[k][0] and v[1:] != EXPECTED[k][1:]
+                        for k, v in ticket_profile.EXPECTED.items()),
+                "wrong ticket engine or product controls")
+        products = ticket_profile.EXPECTED
     require(
         operator.schedule == peer.PILOT and not operator.peer.native
         and data["signed"] is False and data["releaseCredit"] is False
-        and "rustPeer" not in data and data["rattleAction"]["graphSha256"] == GRAPH
-        and data["rattleAction"]["releaseCredit"] is False
-        and data["rattleAction"]["driverSha256"] == sha(p.INPUT / "observed")
-        and data["rattleAction"]["rosterSha256"] == sha(p.INPUT / "pilot.json"),
+        and "rustPeer" not in data and profile["graphSha256"] == GRAPH
+        and profile["releaseCredit"] is False
+        and profile["driverSha256"] == sha(p.INPUT / "observed")
+        and profile["rosterSha256"] == sha(p.INPUT / "pilot.json"),
         "wrong pilot scope",
     )
     p.setup(signed_cache=False)
@@ -111,7 +124,7 @@ def experiment(operator, data, pin):
             "unexpected cache, alias or source change",
         )
         views[name] = {
-            "outputs": check_products(result, app, name),
+            "outputs": check_products(result, app, name, products),
             "elapsedNs": end - start,
             "graphNs": parse((graph / "command.json").read_bytes())["elapsedNs"],
             "buildNs": parse((result / "command.json").read_bytes())["elapsedNs"],
@@ -121,6 +134,6 @@ def experiment(operator, data, pin):
     invoke(operator, "shutdown")
     require(tuple(operator.completed) == peer.PILOT, "truncated action sequence")
     p.record(p.RESULT / "findings.json", {
-        "format": data["rattleAction"]["format"], "commands": operator.completed,
+        "format": profile["format"], "commands": operator.completed,
         "releaseCredit": False, "signed": False, "planSha256": pin, "views": views,
     })

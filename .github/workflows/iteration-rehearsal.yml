@@ -52,7 +52,7 @@ jobs:
       - name: Build and verify the separate action driver for its engineering lane
         run: |
           set -euo pipefail
-          if [[ ! $(<toolchain/iteration/rehearse.txt) =~ ^action-0[123]$ ]]; then exit 0; fi
+          if [[ ! $(<toolchain/iteration/rehearse.txt) =~ ^(action-0[123]|ticket-02)$ ]]; then exit 0; fi
           python3 -IBS toolchain/iteration/loopback/test_action_study.py
           mkdir out/build
           cd out/build
@@ -60,6 +60,14 @@ jobs:
           env -i PATH=/usr/bin:/bin:/usr/sbin /bin/bash "$script" fetch
           "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash "$script" build 2>&1 | tee evidence/driver.log
           test "$(sha256sum <pilot-driver | cut -c1-64)" == "$(cat evidence/driver.sha256)"
+      - name: Authenticate private Rattle worker for the separate ticket study
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ $(<toolchain/iteration/rehearse.txt) == ticket-02 ]]; then
+            python3 -IBS toolchain/worker/ticket/acquire.py
+          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           run-id: 50907033029
@@ -77,9 +85,10 @@ jobs:
             toolchain/iteration/loopback/{*.py,guest.sh} toolchain/iteration/{hostcost,probe}.py \
             toolchain/iteration/admission/{*.py,guest.sh} tests/sdk/{admission_guest,admission_review,test_admission_review}.py \
             tests/sdk/{probes.py,iteration/*.py,iteration/guest.sh,developer/*.py} out/iteration/evidence/engineering/
-          if [[ $(<toolchain/iteration/rehearse.txt) =~ ^action-0[123]$ ]]; then
-            cp --parents toolchain/iteration/driver/build.sh toolchain/iteration/driver/action/{Cargo.*,src/*} \
-              toolchain/iteration/driver/operator/*.py toolchain/{guest.sh,pins.env,cycle/rust.sh,sdk/rust.sh} \
+          if [[ $(<toolchain/iteration/rehearse.txt) =~ ^(action-0[123]|ticket-02)$ ]]; then
+            cp --parents toolchain/iteration/driver/build.sh toolchain/iteration/driver/action/{Cargo.*,src/*,ticket/*} \
+              toolchain/iteration/driver/{operator,ticket/operator}/*.py toolchain/{guest.sh,pins.env,cycle/rust.sh,sdk/rust.sh} \
+              toolchain/worker/ticket/{acquire.py,projected.sha256} toolchain/iteration/driver/ticket/derive.py \
               out/iteration/evidence/engineering/
             if test -d out/build/evidence; then
               cp -R out/build/evidence out/iteration/evidence/driver

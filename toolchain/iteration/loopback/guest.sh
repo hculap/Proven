@@ -30,7 +30,9 @@ uid=$2 gid=$3 sdk=$4 controls=$5 data=$6 output=$7 suite=$8 pin=$9
 umask 022
 ip link set lo up
 root=/mnt
-mount -t tmpfs -o size=160m,nosuid,nodev,mode=0755 tmpfs "$root"
+space=160m
+if [[ $(<"$controls/experiment.txt") == ticket-02 ]]; then space=320m; fi
+mount -t tmpfs -o size="$space",nosuid,nodev,mode=0755 tmpfs "$root"
 mkdir -p "$root"/{usr/bin,usr/lib,dev/shm,tmp,proc,operator/python/bin,result,etc,work}
 bind_ro() {
     local src=$1 dest=$root$2
@@ -82,6 +84,14 @@ else
     install -m444 "$here/peer.py" "$root/operator/tools/"
     if [[ $(<"$controls/experiment.txt") == action-01 ]]; then
         install -m444 "$here/pilot.py" "$here/../driver/operator/"{actions,roster}.py \
+            "$root/operator/tools/"
+    elif [[ $(<"$controls/experiment.txt") == ticket-02 ]]; then
+        [[ -f $controls/worker && ! -L $controls/worker ]]
+        echo "19cf540ab0bdd142737f5bb611b5e2c4ad41b36becc0bf9ee588d8a744fecc7f  $controls/worker" | sha256sum --strict -c -
+        mkdir -m0755 "$root/operator/worker"
+        install -m0555 "$controls/worker" "$root/operator/worker/rattle"
+        cmp "$root/operator/worker/rattle" "$controls/worker"
+        install -m444 "$here/"{pilot,ticket_profile}.py "$here/../driver/ticket/operator/"{actions,roster,tickets}.py \
             "$root/operator/tools/"
     fi
 fi

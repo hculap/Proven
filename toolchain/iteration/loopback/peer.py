@@ -154,6 +154,7 @@ if __name__ == "__main__":
             "wrong channel",
         )
         marker = (p.INPUT / "experiment.txt").read_bytes()
-        schedules = {b"loopback-01\n": SCHEDULE, b"loopback-02\n": CHAIN, b"action-01\n": PILOT}
+        schedules = {b"loopback-01\n": SCHEDULE, b"loopback-02\n": CHAIN,
+                     b"action-01\n": PILOT, b"ticket-02\n": PILOT}
         require(marker in schedules, "unknown experiment")
         serve(connection, p.run, schedules[marker])

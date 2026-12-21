@@ -30,6 +30,7 @@ const COMPILER: &str = "/sdk/lib/upstream/rattle/build/rattle";
 const PIN: &str = "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0";
 const GRAPH: &str = "d77cc1ff3b97e7aa3d39ac75813b084a77b7204465b991a277dd80ff4f8e1a16";
 const ROSTER: &str = include_str!("roster.sha256");
+const COMMITMENTS: &[u8] = include_bytes!("pins.json");
 const PROFILE: &str = "proven.rattle-action.v1";
 const ROOT: &str = "/work/actions";
 const SOCKET: &str = "/work/actions/control";

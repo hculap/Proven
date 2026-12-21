@@ -22,3 +22,7 @@ strip = "debuginfo"
 [[bin]]
 name = "proven-action-driver"
 path = "src/main.rs"
+
+[[bin]]
+name = "proven-ticket-driver"
+path = "ticket/main.rs"
