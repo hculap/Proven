@@ -31,6 +31,7 @@ INPUTS = (
     "docs/developer-inputs.sha256",
     "tests/sdk/warm_latency.py",
     "tests/sdk/probes.py",
+    "tests/decision/audit.py",
     WORKFLOW,
     "toolchain/developer/assignment.py",
     "toolchain/developer/request_tests.py",
@@ -39,7 +40,13 @@ INPUTS = (
     "toolchain/developer/hosted_signed.py",
     "toolchain/trials/release_import.py",
 )
-TREES = ("tools/proven/", "tests/sdk/developer/", "toolchain/install-checks/")
+TREES = (
+    "tools/proven/",
+    "tests/sdk/developer/",
+    "toolchain/install-checks/",
+    "toolchain/cli/inputs/",
+    "examples/hello/",
+)
 
 
 def freeze(files):

@@ -73,6 +73,7 @@ FROZEN = {
     "docs/developer-inputs.sha256",
     "tests/sdk/warm_latency.py",
     "tests/sdk/probes.py",
+    "tests/decision/audit.py",
     ".github/workflows/developer.yml",
     ".github/workflows/release.yml",
     "toolchain/developer/assignment.py",
@@ -88,7 +89,13 @@ FROZEN = {
     "toolchain/library.lock.json",
     "toolchain/cycle/acceptance.lock.json",
 }
-TREES = ("tools/proven/", "tests/sdk/developer/", "toolchain/install-checks/")
+TREES = (
+    "tools/proven/",
+    "tests/sdk/developer/",
+    "toolchain/install-checks/",
+    "toolchain/cli/inputs/",
+    "examples/hello/",
+)
 
 
 def pin(value):

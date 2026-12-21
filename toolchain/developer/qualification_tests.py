@@ -2,6 +2,7 @@
 
 import copy
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,6 +45,64 @@ class Qualification(unittest.TestCase):
 
     def bind(self):
         return q.bind_release(self.sdk, self.timing, self.result, self.pin)
+
+    def test_guest_must_use_the_planned_session_and_exact_sdk(self):
+        manifest = {
+            "archive": {"members": 1, "sha256": self.sdk["archiveSha256"]},
+            "source": {"revision": self.revision},
+        }
+        sdk = copy.deepcopy(self.sdk)
+        sdk["release"]["manifestSha256"] = q.digest(q.canonical(manifest))
+        before = {
+            "sourceRevision": self.revision,
+            "members": 1,
+            **{k: sdk[k] for k in ("cliSha256", "compilerSha256", "sdkLockSha256")},
+        }
+        process = {
+            "exit": 0,
+            "startNs": 100,
+            "endNs": 200,
+            "elapsedNs": 100,
+            "stdoutSha256": q.digest(b"example"),
+            "stderrSha256": q.digest(b""),
+        }
+        plan = {"session": "local"}
+        observed = {
+            "worker": {"runId": "local"},
+            "planSha256": q.digest(q.canonical(plan)),
+            "guest": process,
+        }
+        files = {
+            "guest/stdout": b"example",
+            "guest/stderr": b"",
+            "guest/process.json": q.canonical(process),
+            "controls/plan.json": q.canonical(plan),
+            "manifest.json": q.canonical(manifest),
+            "before.json": q.canonical(before),
+            "after.json": q.canonical(before),
+        }
+        with tempfile.TemporaryDirectory() as work:
+            ev = Path(work).resolve()
+            for name, raw in files.items():
+                q.write_once(ev / name, raw)
+            q.installed(ev, sdk, observed)
+            for name, raw in files.items():
+                with self.subTest(name=name):
+                    (ev / name).write_bytes(b"{}")
+                    with self.assertRaises((KeyError, ValueError)):
+                        q.installed(ev, sdk, observed)
+                    (ev / name).write_bytes(raw)
+            for replacement in [
+                {"worker": {"runId": "foreign"}},
+                {"guest": process | {"elapsedNs": 50}},
+                {"guest": process | {"exit": False}},
+            ]:
+                with self.subTest(change=replacement), self.assertRaises(ValueError):
+                    q.installed(ev, sdk, observed | replacement)
+            for name in ("before.json", "after.json"):
+                (ev / name).write_bytes(q.canonical(before | {"cliSha256": PIN}))
+            with self.assertRaises(ValueError):
+                q.installed(ev, sdk, observed)
 
     def test_historical_refusal_joins_all_actual_release_pins(self):
         self.assertEqual(self.pin, q.collect.sha(SDK / "timings.json"))

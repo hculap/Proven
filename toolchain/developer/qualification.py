@@ -184,6 +184,33 @@ def reconcile(lane, replay, sdk, plan, used):
     return {k: v for k, v in data.items() if k != "runs"} | {"runIds": sorted(live)}
 
 
+def installed(ev, sdk, observed):
+    """Rejoin guest execution to this workflow and the signed installation."""
+    plan = record(ev / "controls/plan.json", observed["planSha256"])
+    process = record(ev / "guest/process.json")
+    manifest = record(ev / "manifest.json", sdk["release"]["manifestSha256"])
+    expected = {
+        "sourceRevision": sdk["identity"]["revision"],
+        "members": manifest["archive"]["members"],
+        **{key: sdk[key] for key in ("cliSha256", "compilerSha256", "sdkLockSha256")},
+    }
+    require(
+        plan["session"] == observed["worker"]["runId"]
+        and canonical(process) == canonical(observed["guest"])
+        and type(process["exit"]) is int
+        and process["exit"] == 0
+        and process["stdoutSha256"] == collect.sha(direct(ev / "guest/stdout"))
+        and process["stderrSha256"] == collect.sha(direct(ev / "guest/stderr"))
+        and process["endNs"] - process["startNs"] == process["elapsedNs"] > 0
+        and manifest["source"]["revision"] == expected["sourceRevision"]
+        and manifest["archive"]["sha256"] == sdk["archiveSha256"]
+        and direct(ev / "before.json").read_bytes()
+        == direct(ev / "after.json").read_bytes()
+        == canonical(expected),
+        "guest, timing, installed contents or workflow session changed",
+    )
+
+
 def exercise(args, temp, doc, receipt, location, lane, used):
     """Expand again, validate all checksums, and rerun the independent reader."""
     packed = direct(location / "raw/developer.tar.zst")
@@ -202,19 +229,16 @@ def exercise(args, temp, doc, receipt, location, lane, used):
     observed = record(ev / "exercise.json")
     result = ev / "result"
     plan = collect.pin(observed["planSha256"])
+    installed(ev, sdk, observed)
     require(
         observed["format"] == "proven.developer.exercise.v1"
-        and observed["guest"]["exit"] == 0
         and observed["worker"] == record(ev / "worker.json", receipt["workerSha256"])
         and observed["worker"]["controller"] == args.control
         and observed["worker"]["suite"] == lane
         and observed["worker"]["runId"] == f"gh-{args.run}-1"
         and observed["requestSha256"] == args.request_sha256
         and observed["sessionSha256"] == collect.sha(result / "session.json")
-        and collect.sha(ev / "controls/plan.json") == plan
         and direct(ev / "request.json").read_bytes() == canonical(doc)
-        and direct(ev / "before.json").read_bytes()
-        == direct(ev / "after.json").read_bytes()
         and collect.sha(ev / "sdk.lock.json") == sdk["sdkLockSha256"],
         "different job, plan, measurements or installed bytes",
     )
