@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 21 December 2026 · R7 failed acceptance and R8 is in verification
+## 21 December 2026 · R7 failed acceptance and R9 is in verification
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 21 December 2026, 13:08 UTC
+
+R9 is the signed prerelease [sdk-v0.1.8-r9](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.8-r9), commit eb28db19e760a4a5729c2cd87b154959b521aa1c. Both builds in [50803165632](https://github.com/hculap/Proven/actions/runs/50803165632) matched the manifest 2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb and archive c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e. The detached offline Sigstore check and source census succeeded. Signed descriptor SHA-256 6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3. These identify inputs to the remaining tests.
+
+The [four installed suites](https://github.com/hculap/Proven/actions/runs/50807289345) are running with ticket 0964981ba35e641a3366f24af8acc3cacbad2a7b351cd6503f63f07e00c57696 at 38c848f71af841f77ffb909f02790b93fa75224a. [AG05 installed checks](https://github.com/hculap/Proven/actions/runs/50807461579) started at cc59191a8c54b886d42a7e4cac1c47283d1dc519. Signed installation and SI05 observers, the protected base, standalone CLI and decision captures remain open. R9 M3, MCP and sensitivity receipts arrived. Reconcile signed observations, run the independent developer replays and validate the clean base before any participation. The reviewed operator must also lift the hold in toolchain/developer/transfer.json. At 1153c75, the admission check explicitly refused participation. No R9 T13 or G8 participant is enrolled. R7 outcomes and R7B registration are preserved.
 
 ### 21 December 2026, 12:40 UTC
 
