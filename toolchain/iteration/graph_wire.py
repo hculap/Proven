@@ -1,6 +1,8 @@
-"""Private graph-01 differential. JSON remains the sole proof-plan input."""
+"""Private graph-02 differential. JSON remains the sole proof-plan input."""
 
 import hashlib
+from collections import Counter
+from graphlib import TopologicalSorter
 from pathlib import Path
 
 import hostcost as h
@@ -110,40 +112,208 @@ def fields(kind, row):
     require(seen == len(row), "unknown graph attribute")
 
 
-def compare(data, wire):
-    """Match every wire byte against a deterministic encoding of JSON.
+ROOT = "ActionGraphContainer"
 
-    Bazel can interleave fields of the outer container in its streaming
-    writer. Preserve the exact order within each repeated field, including
-    rows with unrelated actions and individual command or parameter words.
-    Refuse alternate nested encodings, unknown tags and extra bytes.
+
+class Decoder:
+    """Bounded decoder for the pinned, non-streamed ActionGraphContainer."""
+
+    def __init__(self, data):
+        self.data = data
+        self.pos = 0
+        self.budget = 500_000
+
+    def read(self, end):
+        value = 0
+        for shift in range(0, 35, 7):
+            require(self.pos < end, "truncated varint")
+            byte = self.data[self.pos]
+            self.pos += 1
+            value |= (byte & 127) << shift
+            if byte < 128:
+                require(value < 2**32 and (not shift or byte), "invalid uint32")
+                return value
+        raise ValueError("overlong integer")
+
+    def message(self, kind, end):
+        row = {}
+        last = 0
+        while self.pos < end:
+            self.budget -= 1
+            require(self.budget >= 0, "oversize wire graph")
+            index, form = divmod(self.read(end), 8)
+            require(1 <= index <= len(FIELDS[kind]), "unknown protobuf field")
+            name, spec = FIELDS[kind][index - 1]
+            repeated = spec.startswith("*")
+            scalar = spec.lstrip("*?")
+            require(
+                kind == ROOT or index >= last,
+                "noncanonical nested field order",
+            )
+            last = index
+            require(repeated or name not in row, "duplicate protobuf field")
+            if spec in ("uint32", "bool"):
+                require(form == 0, "wrong varint type")
+                value = self.read(end)
+                require(value and (spec != "bool" or value == 1), "invalid scalar")
+                row[name] = True if spec == "bool" else value
+                continue
+            require(form == 2, "wrong length-delimited type")
+            size = self.read(end)
+            stop = self.pos + size
+            require(stop <= end, "truncated protobuf field")
+            if spec == "*uint32":
+                require(size and name not in row, "invalid packed reference array")
+                row[name] = []
+                while self.pos < stop:
+                    self.budget -= 1
+                    require(self.budget >= 0, "too many references")
+                    row[name].append(self.read(stop))
+                continue
+            if scalar == "string":
+                require(size or spec != "string", "noncanonical empty string")
+                value = self.data[self.pos : stop].decode("utf-8")
+                self.pos = stop
+            else:
+                value = self.message(scalar, stop)
+            if repeated:
+                row.setdefault(name, []).append(value)
+            else:
+                row[name] = value
+        return row
+
+
+def index(rows):
+    table = {row["id"]: row for row in rows}
+    require(len(table) == len(rows) and 0 not in table, "ambiguous graph ID")
+    return table
+
+
+def assign(mapping, source, target):
+    require(source not in mapping, "repeated graph identity")
+    mapping[source] = target
+
+
+def ordered(table, references):
+    dag = {}
+    for key, row in table.items():
+        parents = references(row)
+        require(all(p in table for p in parents), "dangling graph edge")
+        dag[key] = parents
+    return TopologicalSorter(dag).static_order()
+
+
+def remap(graph, reference):
+    """Produce a bijection witness, then rename just IDs in the wire graph.
+
+    A missing or ambiguous anchor is a refusal. Full comparison of the
+    renamed rows below is mandatory, including references and duplicates.
     """
+    tables = {}
+
+    def bind(kind, anchor, parents=None):
+        left = index(reference.get(kind, []))
+        right = index(graph.get(kind, []))
+        by_key = {}
+        for identifier, row in left.items():
+            assign(by_key, anchor(row), identifier)
+        names = tables[kind] = {}
+        order = ordered(right, parents) if parents else right
+        for identifier in order:
+            row = right[identifier]
+            if parents and "parentId" in row:
+                row["parentId"] = names[row["parentId"]]
+            mapped = by_key.pop(anchor(row), None)
+            require(mapped is not None, f"unmatched {kind} anchor")
+            row["id"] = names[identifier] = mapped
+        require(not by_key, f"missing {kind} rows")
+
+    def link(row, key, kind):
+        if key in row:
+            names = tables[kind]
+            values = row[key] if key.endswith("Ids") else [row[key]]
+            require(all(i in names for i in values), f"dangling {key}")
+            mapped = [names[i] for i in values]
+            row[key] = mapped if key.endswith("Ids") else mapped[0]
+
+    bind("ruleClasses", lambda r: r["name"])
+    for row in graph.get("targets", []):
+        link(row, "ruleClassId", "ruleClasses")
+    bind("targets", lambda r: r["label"])
+    bind("configuration", lambda r: r["checksum"])
+    bind("aspectDescriptors", lambda r: payload("AspectDescriptor", r, "id"))
+    bind(
+        "pathFragments",
+        lambda r: (r.get("parentId"), r["label"]),
+        lambda r: [r["parentId"]] if "parentId" in r else [],
+    )
+    for row in graph.get("artifacts", []):
+        link(row, "pathFragmentId", "pathFragments")
+    bind("artifacts", lambda r: r["pathFragmentId"])
+    for row in graph["actions"]:
+        link(row, "targetId", "targets")
+        link(row, "configurationId", "configuration")
+        link(row, "aspectDescriptorIds", "aspectDescriptors")
+        link(row, "primaryOutputId", "artifacts")
+        link(row, "outputIds", "artifacts")
+
+    # Depsets can have identical definitions but different sharing. A
+    # declared edge's position, anchored at an exact action, forces its ID.
+    left = index(reference.get("depSetOfFiles", []))
+    right = index(graph.get("depSetOfFiles", []))
+    list(ordered(right, lambda r: r.get("transitiveDepSetIds", [])))
+    roots = {}
+    for row in reference["actions"]:
+        key = payload("Action", row, "inputDepSetIds")
+        ids = row.get("inputDepSetIds", [])
+        require(roots.setdefault(key, ids) == ids, "ambiguous action roots")
+    pending = []
+    for row in graph["actions"]:
+        key = payload("Action", row, "inputDepSetIds")
+        require(key in roots, "different action payload")
+        pending.extend(zip(row.get("inputDepSetIds", []), roots[key], strict=True))
+    names = tables["depSetOfFiles"] = {}
+    taken = set()
+    while pending:
+        source, target = pending.pop()
+        require(source in right and target in left, "missing depset")
+        if source in names:
+            require(names[source] == target, "different depset sharing")
+            continue
+        require(target not in taken, "merged depset identities")
+        taken.add(target)
+        names[source] = target
+        pending.extend(
+            zip(
+                right[source].get("transitiveDepSetIds", []),
+                left[target].get("transitiveDepSetIds", []),
+                strict=True,
+            )
+        )
+    require(len(right) == len(names) == len(left), "unbound depset")
+    for identifier, row in right.items():
+        row["id"] = names[identifier]
+        link(row, "directArtifactIds", "artifacts")
+        link(row, "transitiveDepSetIds", "depSetOfFiles")
+    for row in graph["actions"]:
+        link(row, "inputDepSetIds", "depSetOfFiles")
+
+
+def payload(kind, row, ignored):
+    values = {key: value for key, value in row.items() if key != ignored}
+    return b"".join(chunk for _, chunk in fields(kind, values))
+
+
+def compare(data, wire):
+    """Ignore outer emission order and local IDs only. Every edge survives."""
     require(0 < len(data) <= LIMIT and 0 < len(wire) <= LIMIT, "graph size")
     graph = parse(data)
-    kind = "ActionGraphContainer"
-    expected = {i: [] for i in range(1, len(FIELDS[kind]) + 1)}
-    for index, encoded in fields(kind, graph):
-        expected[index].append(encoded)
-    counts = dict.fromkeys(expected, 0)
-    offset = 0
-    while offset < len(wire):
-        index, form = divmod(wire[offset], 8)
-        require(
-            form == 2 and index in expected and counts[index] < len(expected[index]),
-            "unknown or extra wire record",
-        )
-        row = expected[index][counts[index]]
-        require(
-            wire.startswith(row, offset),
-            f"wire disagreement in {FIELDS[kind][index - 1][0]} row {counts[index]}",
-        )
-        offset += len(row)
-        counts[index] += 1
-    require(
-        all(len(records) == counts[index] for index, records in expected.items()),
-        "truncated wire graph",
-    )
-    return {key: counts[index] for index, (key, _) in enumerate(FIELDS[kind], 1)}
+    expected = Counter(fields(ROOT, graph))
+    binary = Decoder(wire).message(ROOT, len(wire))
+    require(graph.get("actions") and binary.get("actions"), "empty graph")
+    remap(binary, graph)
+    require(expected == Counter(fields(ROOT, binary)), "different action graph")
+    return {key: len(graph.get(key, [])) for key, _ in FIELDS[ROOT]}
 
 
 def regular(path):
@@ -160,7 +330,7 @@ def regular(path):
 def pair(p, name, sources, outputs):
     require(
         name in FIRST
-        and (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n"
+        and (p.INPUT / "experiment.txt").read_bytes() == b"graph-02\n"
         and p.RESULT == Path("/result")
         and p.MODULE == Path("/work/module")
         and p.TARGET == "//app:hello",

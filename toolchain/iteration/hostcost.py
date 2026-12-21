@@ -317,7 +317,7 @@ def invoke(p, name, mode, cold, direct, sorted_log, *, transport=None):
             and direct
             and not sorted_log
             and transport in ("proto", "jsonproto")
-            and (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n",
+            and (p.INPUT / "experiment.txt").read_bytes() == b"graph-02\n",
             "transport control outside graph study",
         )
     folder = p.RESULT / name
@@ -475,7 +475,7 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         p.record(p.RESULT / (name + "-index.json"), measured)
     graph = name + "-graph"
     paired = None
-    if not cold and (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n":
+    if not cold and (p.INPUT / "experiment.txt").read_bytes() == b"graph-02\n":
         from graph_wire import pair
 
         require(direct and not sorted_log, "wrong graph study settings")
@@ -614,7 +614,7 @@ def experiment(p):
         phase = "cold"
         prior = measure(p, phase, "starter", None, STARTER, True, True, None)
         schedule = SAMPLES
-        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n":
+        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-02\n":
             import graph_wire
 
             schedule = graph_wire.SAMPLES
