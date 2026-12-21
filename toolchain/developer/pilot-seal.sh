@@ -30,7 +30,7 @@ complete() {
     # theorem caches for comparison with the per-command snapshots.
     if [[ -d developer-pilot/state ]]; then
         find -P developer-pilot/state -regextype posix-extended -type f \
-            -regex 'developer-pilot/state(/(checks|dev|background|strict))?/(guest/my-api|controller/development|guest/cache/proven/[^/]+/development)/.+' \
+            -regex 'developer-pilot/state(/(checks|dev|background|strict))?/(guest/my-api/.+|(controller|guest/cache/proven/[^/]+)/(development/.+|checker/requests/.+|background/(head-[0-9a-f]{64}|p-[0-9a-f]{32})\.json))' \
             -print0
     fi
 }
