@@ -1,0 +1,50 @@
+{
+    if a.id == 1 {
+        if !s.one {
+            return VoteStep { decision: VoteReply::MissingVote, next: s };
+        }
+        if a.r.option == 1 {
+            if s.first1 >= 100 {
+                return VoteStep { decision: VoteReply::Full, next: s };
+            }
+            let incremented = s.first1 + 1;
+            return VoteStep {
+                decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+                next: Polls { one: s.one, two: s.two, first1: incremented, second1: s.second1,
+                              first2: s.first2, second2: s.second2 },
+            };
+        }
+        if s.second1 >= 100 {
+            return VoteStep { decision: VoteReply::Full, next: s };
+        }
+        let incremented = s.second1 + 1;
+        return VoteStep {
+            decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+            next: Polls { one: s.one, two: s.two, first1: s.first1, second1: incremented,
+                          first2: s.first2, second2: s.second2 },
+        };
+    }
+    if !s.two {
+        return VoteStep { decision: VoteReply::MissingVote, next: s };
+    }
+    if a.r.option == 1 {
+        if s.first2 >= 100 {
+            return VoteStep { decision: VoteReply::Full, next: s };
+        }
+        let incremented = s.first2 + 1;
+        return VoteStep {
+            decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+            next: Polls { one: s.one, two: s.two, first1: s.first1, second1: s.second1,
+                          first2: incremented, second2: s.second2 },
+        };
+    }
+    if s.second2 >= 100 {
+        return VoteStep { decision: VoteReply::Full, next: s };
+    }
+    let incremented = s.second2 + 1;
+    VoteStep {
+        decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+        next: Polls { one: s.one, two: s.two, first1: s.first1, second1: s.second1,
+                      first2: s.first2, second2: incremented },
+    }
+}

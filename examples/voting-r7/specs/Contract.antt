@@ -1,0 +1,63 @@
+-- All four counters are naturals, including the private slots of absent polls.
+abbrev pub board : Bool → Bool → ℕ → ℕ → ℕ → ℕ → Polls
+board p q x y u v = record {
+    one = p; two = q; first1 = x; second1 = y; first2 = u; second2 = v
+}
+
+abbrev pub Seed : Polls
+Seed = board false false 0 0 0 0
+
+abbrev pub ValidState : Polls → Type 0
+ValidState s = (s.first1 ≤ 100) × (s.second1 ≤ 100)
+    × (s.first2 ≤ 100) × (s.second2 ≤ 100)
+
+-- The generated ValidArgs predicates restrict each id and option to [1,2].
+-- Every result equality below includes the entire payload and proposed state.
+abbrev pub create : Polls → ℕ → CreationStep
+create s i =
+    let duplicate : CreationStep = record { decision = Exists; next = s } in
+    let fresh = Created record { id = i } in
+    cond (eqb i 1)
+        (cond s.one duplicate record {
+            decision = fresh; next = board true s.two 0 0 s.first2 s.second2 })
+        (cond s.two duplicate record {
+            decision = fresh; next = board s.one true s.first1 s.second1 0 0 })
+
+abbrev pub Creates : Polls → Args_create_poll → CreationStep → Type 0
+Creates s a o = o ≡ create s a.r.id
+
+abbrev pub lookup : Polls → ℕ → LookupReply
+lookup s i = cond (cond (eqb i 1) s.one s.two) (Found record { id = i }) MissingPoll
+
+abbrev pub LooksUp : Polls → Args_get_poll → LookupReply → Type 0
+LooksUp s a d = d ≡ lookup s a.id
+
+abbrev pub report : Polls → ℕ → ResultsReply
+report s i = cond (eqb i 1)
+    (cond s.one (Counted record { id = i; first = s.first1; second = s.second1 }) MissingResults)
+    (cond s.two (Counted record { id = i; first = s.first2; second = s.second2 }) MissingResults)
+
+abbrev pub Reports : Polls → Args_results → ResultsReply → Type 0
+Reports s a d = d ≡ report s a.id
+
+abbrev pub attempt : Polls → ℕ → ℕ → ℕ → Polls → VoteStep
+attempt s i k n updated = cond (leb 100 n)
+    record { decision = Full; next = s }
+    record { decision = Recorded record { id = i; option = k; count = n + 1 }; next = updated }
+
+abbrev pub ballot : Polls → ℕ → ℕ → VoteStep
+ballot s i k =
+    let missing : VoteStep = record { decision = MissingVote; next = s } in
+    let x = s.first1 in let y = s.second1 in
+    let u = s.first2 in let v = s.second2 in
+    let counts = board s.one s.two in
+    cond (eqb i 1)
+        (cond s.one (cond (eqb k 1)
+            (attempt s i k x (counts (x + 1) y u v))
+            (attempt s i k y (counts x (y + 1) u v))) missing)
+        (cond s.two (cond (eqb k 1)
+            (attempt s i k u (counts x y (u + 1) v))
+            (attempt s i k v (counts x y u (v + 1)))) missing)
+
+abbrev pub Casts : Polls → Args_vote → VoteStep → Type 0
+Casts s a o = o ≡ ballot s a.id a.r.option
