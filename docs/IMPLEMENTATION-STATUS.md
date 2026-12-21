@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 21:55 UTC
+
+**FAIL.** Last signed SDK eb28db19 fails LAT01 and lacks LAT02–04 measurements. [Independent archive reads](evidence/iteration-loopback/README.md#measured-sdk-file-custody) on unsigned 36de0465 under af9adb1a matched the installed client and all four Hello command outcomes in 50906454302. Edited and repaired proof windows both exceeded 16 seconds. Additional history changes in 0084d049 passed local checks. Installation of a30007a5 stopped pending purpose review. [Compiler observation](evidence/iteration-worker/README.md#reader-layout-and-profiling) on 90c17328 matched fresh builds, while the subsequent profiler failed compilation before execution.
+
+Running at this checkpoint are profiler 50900848219, reader layout 50906071955, install 50901441995, new history reader distribution 50907033029, isolated driver 50906558369 and private Rattle build 50908240245. Check each original artifact and preserve disagreements. Next measure the Rust driver and the independent compiler sections, establish the separate worker's cold dependency identity and retry the installed peer with the history reader. Keep all signed, observer, technical review, trial and clean replay gates. No new agent sessions issued.
+
 ### 21 December 2026, 21:23 UTC
 
 **FAIL.** The current signed SDK remains R9 at eb28db19. The latest hosted Rust engineering client on a30007a53a1bb7b4430ced5825f6213518ef7db2 and controller 2cd1c4522c92f5370afa245bf23267323827871f completed [50898946730](evidence/iteration-loopback/README.md#installed-rust-peer-measurements). Its private and published bytes matched the measured spawns. The edit, refusal and repair each missed even ten seconds on Hello. No domain, reload or release credit. The next local change 87e14b1c passed 178 ARM tests and Clippy, with 46 ignored tests. The receipt for [50886952420](evidence/iteration-purpose/REVIEW.md) remains unreviewed despite a consistent launch attribution.
