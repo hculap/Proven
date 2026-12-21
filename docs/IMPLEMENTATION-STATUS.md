@@ -1,10 +1,16 @@
 # Proven PoC 0.1 implementation status
 
-## 21 December 2026 · R7 failed acceptance and R9 is in verification
+## 21 December 2026 · R7 failed acceptance and R9 misses the mandatory reload budget
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
+
+### 21 December 2026, 16:45 UTC
+
+**R9 fails LAT01.** The owner made [LAT01–04](POC-ITERATION-SCOPE.md) immediately mandatory. The [R9 reload replay](evidence/developer-r9/dev/replay.json) for eb28db19e760a4a5729c2cd87b154959b521aa1c already exceeds the first ceiling in the generation phase alone. The amended ledger lists 63 verified, 52 implemented but unverified, 11 blocked and 5 pending rows in the expanded profile. Native P0 remains 39 verified out of 83. The [transfer](../toolchain/developer/transfer.json) remains on hold. Preserve the old attempts and the signed candidate. No R9 study or release.
+
+[Engineering run 50849092909](https://github.com/hculap/Proven/actions/runs/50849092909) at f0d512f5d4d4d471115ff8de566b35d21d6646f5 measures isolated compiler actions with empty fresh AnTT step caches. No acceptance or study credit. [Protected R9 primary](https://github.com/hculap/Proven/actions/runs/50800418236) still running for its original scope. Next authenticate both results, investigate the production theorem and verdict costs, bind strict edit measurements and independent review to the assignment and release controllers and qualify a new signed candidate. The business timing fixture requires prior intent review.
 
 ### 21 December 2026, 16:30 UTC
 

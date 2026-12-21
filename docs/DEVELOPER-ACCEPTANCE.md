@@ -1,6 +1,10 @@
 # Mandatory developer workflow
 
-**Verified for the signed R9 SDK.** The [owner decision](reviews/developer-decision.md) and [input hashes](developer-inputs.sha256) apply from this candidate onward. This is the first signed candidate to satisfy the independent [developer review](evidence/developer-r9/review.json). The [PRD matrix](REQUIREMENTS-MATRIX.md) and expanded gates retain separate decisions. The developer check alone permits neither trial issuance nor public release.
+**Release blocked.** The [mandatory edit-to-reload and full proof limits](POC-ITERATION-SCOPE.md) apply immediately. R9 fails LAT01. LAT02–04 require separate end-to-end evidence. The earlier speed decision is insufficient for the amended PoC.
+
+## Original R9 qualification
+
+The [original owner decision](reviews/developer-decision.md) and [input hashes](developer-inputs.sha256) define the scope of the [signed R9 review](evidence/developer-r9/review.json) below. The [PRD matrix](REQUIREMENTS-MATRIX.md) and expanded gates retain separate decisions. The developer check alone permits neither trial issuance nor public release.
 
 | Requirement | Status | Implementation and checks | Result |
 |---|---|---|---|
