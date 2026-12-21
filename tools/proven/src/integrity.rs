@@ -373,6 +373,66 @@ mod tests {
     use super::*;
 
     #[test]
+    fn parsed_diagnostic_lock_never_authorizes_a_changed_installation() {
+        let root = std::env::temp_dir().join(format!(
+            "proven-lock-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir(&root).unwrap();
+        let mut header = [0; 20];
+        header[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
+        header[16..].copy_from_slice(&[2, 0, 62, 0]);
+        let lockfile = "share/locks/Cargo.lock";
+        let bootstrap = "share/locks/compiler.lock.json";
+        let checker = "share/checker/program";
+        for path in [RATTLE, BAZEL, lockfile, bootstrap, checker] {
+            let file = root.join(path);
+            fs::create_dir_all(file.parent().unwrap()).unwrap();
+            fs::write(&file, header).unwrap();
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        let origin = Origin {
+            version: env!("CARGO_PKG_VERSION").into(),
+            source_revision: "a".repeat(40),
+            rattle_revision: "b".repeat(40),
+            bootstrap_run: 1,
+            bootstrap_lock_sha256: digest(&header),
+            compiler_sha256: digest(&header),
+            bazel_sha256: digest(&header),
+            cargo_lock_sha256: digest(&header),
+        };
+        let raw = Manifest::from_staging(&root, origin)
+            .unwrap()
+            .bytes()
+            .unwrap();
+        let pin = digest(&raw);
+        fs::write(root.join(MANIFEST), &raw).unwrap();
+        Manifest::verify(&root, &pin).unwrap();
+        for path in [RATTLE, BAZEL, checker, lockfile, bootstrap, MANIFEST] {
+            Manifest::verify_development(&root, &pin).unwrap();
+            let input = root.join(path);
+            let mut changed = fs::read(&input).unwrap();
+            let prior = changed.clone();
+            changed.push(b' ');
+            fs::write(&input, &changed).unwrap();
+            assert!(Manifest::verify_development(&root, &pin).is_err(), "{path}");
+            assert!(Manifest::verify(&root, &pin).is_err(), "{path}");
+            fs::write(&input, prior).unwrap();
+        }
+        fs::write(root.join("share/unexpected"), b"extra").unwrap();
+        assert!(Manifest::verify_development(&root, &pin).is_err());
+        fs::remove_file(root.join("share/unexpected")).unwrap();
+        fs::write(root.join("lib/unrelated"), b"outside diagnostic inputs").unwrap();
+        Manifest::verify_development(&root, &pin).unwrap();
+        assert!(Manifest::verify(&root, &pin).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn diagnostic_and_complete_inventory_report_the_same_checker_path() {
         let checker = "share/checker/program";
         let entries = |data: &[u8]| {
