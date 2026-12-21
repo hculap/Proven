@@ -484,6 +484,9 @@ def run(args):
         ),
         "different coordinator",
     )
+    from toolchain.trials import enrollment
+
+    enrollment.participant(record, config, args.offline)
     material = decode(args.pack.read_bytes())
     require(identity(material) == config["client"]["pack"], "different client inputs")
     folder = args.out.absolute()

@@ -9,7 +9,7 @@ REPO = Path(__file__).absolute().parents[2]
 sys.path.insert(0, str(REPO))
 from toolchain.ci.admission import git, inventory, object_id
 from toolchain.ci.ticket import overlay
-from toolchain.trials import warm
+from toolchain.trials import enrollment, warm
 from toolchain.trials.channel import (
     TRIAL,
     canonical,
@@ -59,6 +59,13 @@ def register(revision, previous, projects):
         warm.enabled(trials[trial], marker)
     require(1 <= len(trials) <= 12, "job count")
     spec = {"format": "proven.trials.v1", "source": revision, "trials": trials}
+    require(
+        git("rev-parse", "HEAD").decode().strip() == revision
+        and not git("status", "--porcelain", "--untracked-files=all"),
+        "issue only from the reviewed operator checkout",
+    )
+    enrollment.current(parent)
+    enrollment.check(parent, spec)
     raw = canonical(spec)
     control = overlay(
         revision,

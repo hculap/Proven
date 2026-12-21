@@ -21,7 +21,7 @@ from overlay import HERE as ADAPTER
 from storage import tree
 
 from toolchain.ci.admission import git, object_id
-from toolchain.trials import archive, campaign, endpoint, exercise, measure, submit
+from toolchain.trials import archive, campaign, endpoint, enrollment, exercise, measure, submit
 from toolchain.trials.channel import (
     PIN,
     canonical,
@@ -94,6 +94,7 @@ def baseline(path, sdk, pin):
         digest(prereq["subject.json"]) == pin
         and sdk["format"] == "proven.operator.sdk.v1"
         and sdk["signed"] is True
+        and sdk["identity"]["revision"] == subject["revision"]
         and all(
             sdk[k] == subject[k]
             for k in ("sdkLockSha256", "cliSha256", "operatorSha256")
@@ -255,7 +256,7 @@ def register(args):
         )
         cfg.update(policySha256=args.policy_sha256, reviewSha256=args.review_sha256)
     endpoint.fixed(cfg)
-    previous = list(roster(args.previous))
+    previous = enrollment.prior_extension(args.previous, cfg)
     unique(previous, cfg)
     target = campaign.fresh(args.out.absolute())
     extra = {}

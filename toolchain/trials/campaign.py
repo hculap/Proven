@@ -385,6 +385,9 @@ def launch(args):
     )
     sdk = decode(file(args.sdk))
     require(identity(sdk) == meta["sdkSha256"] and sdk["signed"] is True, "signed SDK")
+    from toolchain.trials import enrollment
+
+    enrollment.permit(sdk)
     starter = snapshot(safe(args.starter))
     docs = {Path(key).name: file(REPO / key).decode() for key in PUBLIC}
     client = runtime(args.binary, args.link)

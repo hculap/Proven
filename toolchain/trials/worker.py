@@ -19,7 +19,7 @@ import package
 from common import sha
 
 from toolchain import artifacts
-from toolchain.trials import warm
+from toolchain.trials import enrollment, warm
 from toolchain.trials.channel import (
     PIN,
     TRIAL,
@@ -85,6 +85,7 @@ def assignment():
         and not git("status", "--porcelain", "--untracked-files=no"),
         "unreviewed execution inputs",
     )
+    enrollment.verify(os.environ["GITHUB_SHA"], ticket)
     config = ticket["trials"][trial]
     require(
         config["trial"] == trial
