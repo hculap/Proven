@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, BufRead, BufReader, Read};
 use std::path::Path;
 
+mod scheduler;
+
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 struct SpawnExit {
@@ -270,6 +272,7 @@ fn compiler_tail<'a>(stderr: &'a str, node: &Action, detail: &Detail) -> io::Res
     let (header, block) = stderr
         .split_once(&marker)
         .ok_or_else(|| bad("missing compiler failure context"))?;
+    let block = scheduler::before_error(block, &node.mnemonic, &node.arguments)?;
     check(
         header
             .lines()
