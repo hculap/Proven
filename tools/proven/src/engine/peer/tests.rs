@@ -418,3 +418,51 @@ fn command_receipt_requires_the_live_identities_recipe_and_paths() {
     extra["approval"] = json!(true);
     assert!(serde_json::from_value::<Receipt>(extra).is_err());
 }
+
+#[test]
+fn reload_uses_a_separate_live_project_and_observer_grant() {
+    use serde_json::json;
+    let digest = "d".repeat(64);
+    let valid = json!({
+        "signed": false,
+        "releaseCredit": false,
+        "loopbackProbe":{"tools":{
+            "run.py":digest,"handoff_observer.py":digest,"rust_reload.py":digest
+        }},
+        "rustPeer":{"format":"proven.rust-peer.v1","project":"Example_42","releaseCredit":false},
+        "reload":{"format":"proven.reload.v1","project":"Example_42","releaseCredit":false}
+    });
+    reload_profile(&valid).unwrap();
+    for field in [
+        "signed",
+        "releaseCredit",
+        "reload",
+        "rustPeer",
+        "loopbackProbe",
+    ] {
+        let mut wrong = valid.clone();
+        wrong.as_object_mut().unwrap().remove(field);
+        assert!(reload_profile(&wrong).is_err());
+    }
+    for (field, replacement) in [
+        ("/signed", json!(true)),
+        ("/releaseCredit", json!(0)),
+        ("/reload/format", json!("proven.rust-peer.v1")),
+        ("/reload/project", json!("Other")),
+        ("/reload/releaseCredit", json!(true)),
+        ("/rustPeer/project", json!("Other")),
+        ("/loopbackProbe/tools/rust_reload.py", json!("wrong digest")),
+    ] {
+        let mut wrong = valid.clone();
+        *wrong.pointer_mut(field).unwrap() = replacement;
+        assert!(reload_profile(&wrong).is_err());
+    }
+    let mut extra = valid.clone();
+    extra["reload"]["argv"] = json!([]);
+    assert!(reload_profile(&extra).is_err());
+    for name in ["rattleAction", "rattleTicket"] {
+        let mut mixed = valid.clone();
+        mixed[name] = json!(null);
+        assert!(reload_profile(&mixed).is_err());
+    }
+}

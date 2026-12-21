@@ -292,7 +292,12 @@ fn session(
     // The operator may opt in to keeping the fully measured SDK on a
     // dedicated immutable filesystem. Never carry an external grant across
     // reloads. Ordinary installations continue with full verification.
-    let custody = if let Some(selected) = std::env::var_os("PROVEN_RESIDENT_SDK") {
+    let custody = if let Some(session) =
+        integrity::resident::Session::sealed().map_err(|e| deny("SDK_MODE", e.to_string()))?
+    {
+        engine::peer::verify_reload(&session).map_err(|e| deny("SDK_MODE", e.to_string()))?;
+        Some(Arc::new(session))
+    } else if let Some(selected) = std::env::var_os("PROVEN_RESIDENT_SDK") {
         require(
             selected == "1"
                 && std::env::var_os("PROVEN_AUTHORITY").is_none()

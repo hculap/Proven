@@ -368,9 +368,10 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
     control.check()?;
     if std::env::var_os("PROVEN_SEALED_SDK").is_some() {
         require(
-            matches!(r.client, interface::Client::Cli) && !matches!(r.command, Command::Dev),
+            matches!(r.client, interface::Client::Cli)
+                && option_env!("PROVEN_SDK_DIGEST").is_some(),
             "SDK_MODE",
-            "The sealed profile is exclusive to standalone installed CLI commands",
+            "The sealed profile is exclusive to installed CLI commands",
         )?;
     }
     if let Command::New { name } = &r.command {

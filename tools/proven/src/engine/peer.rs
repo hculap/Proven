@@ -40,6 +40,35 @@ const MAXIMUM: Duration = Duration::from_secs(5400);
 const HANDSHAKE: Duration = Duration::from_secs(120);
 const TICK: Duration = Duration::from_millis(10);
 
+// A reload spans requests in one supervisor. A strict one-shot client
+// enrollment alone never permits preserving the measured SDK in dev.
+fn reload_profile(plan: &serde_json::Value) -> io::Result<()> {
+    let name = identity::project(plan)?;
+    require(
+        plan["signed"] == false
+            && plan["releaseCredit"] == false
+            && plan["reload"]
+                == serde_json::json!({
+                    "format":"proven.reload.v1", "project":name, "releaseCredit":false
+                })
+            && plan["loopbackProbe"]["tools"]["rust_reload.py"]
+                .as_str()
+                .is_some_and(crate::integrity::is_digest)
+            && plan.get("rattleTicket").is_none()
+            && plan.get("rattleAction").is_none(),
+        "unapproved developer profile",
+    )
+}
+
+/// Require a live, separately enrolled reload supervisor in this process.
+pub fn verify_reload(session: &Session) -> io::Result<()> {
+    require(
+        session.is_sealed() && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none(),
+        "ambiguous Bazel supervision",
+    )?;
+    reload_profile(&serde_json::from_slice(&session.peer_plan(false)?.raw)?)
+}
+
 pub(super) fn selected(session: &Session, name: &str) -> io::Result<bool> {
     if !session.is_sealed() && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none() {
         return Ok(false);
