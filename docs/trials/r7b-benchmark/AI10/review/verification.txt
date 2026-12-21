@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=bf55fa8758020256b01479463798facec3dcd0f5df0568d42d67bf59628956cf
+proposal=8e0a1640bbfb2e7d0573df53c3632891eb791564f21a1635ce44b94a651ef189
+freeze=f2a0f51da170e065c8231f96712e62b1a9f71aa55df8edc01863a1c11f515293
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797835995948337456
+review=I approve R7B preparation for exact reproduction of ready-api. I matched the supplied project, constant readiness result, witness, dispatch assertion, reference and mutation controls. The frozen rubric retains clean paired workspaces, equal project and generated trees, separately identified IR, OpenAPI, sources, bindings, claims and decisions, and both executable hashes. Keep inputs byte-identical. Require a completed independent comparison and review of any binary differences. A reference alone earns no comparison credit.

@@ -1,0 +1,50 @@
+format = 2
+title = "Two-option voting"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+state = "Polls"
+
+[scalar]
+PollId = { base = "u32", min = 1, max = 2 }
+Choice = { base = "u32", min = 1, max = 2 }
+Tally = { base = "u32", min = 0, max = 100 }
+
+[model]
+Poll = { id = "PollId" }
+Ballot = { option = "Choice" }
+Receipt = { id = "PollId", option = "Choice", count = "Tally" }
+Totals = { id = "PollId", first = "Tally", second = "Tally" }
+
+[route.create_poll]
+post = "/polls"
+body = "Poll"
+ok = "Poll"
+errors = { poll_exists = 409 }
+access = "transition"
+contract = "Creation"
+
+[route.get_poll]
+get = "/polls/{id}"
+path = { id = "PollId" }
+ok = "Poll"
+errors = { unknown_poll = 404 }
+access = "read"
+contract = "Lookup"
+
+[route.vote]
+post = "/polls/{id}/votes"
+path = { id = "PollId" }
+body = "Ballot"
+ok = "Receipt"
+errors = { unknown_poll = 404, option_full = 409 }
+access = "transition"
+contract = "Voting"
+
+[route.results]
+get = "/polls/{id}/results"
+path = { id = "PollId" }
+ok = "Totals"
+errors = { unknown_poll = 404 }
+access = "read"
+contract = "Counting"
