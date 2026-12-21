@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 RUNS = {
+    "18": (50921062205, "bc725080bd662941ab37659ed4e7c30e95e6cd4d"),
     "16": (50914440214, "2fdce45ef267a058a61b7ff5214819b4888c3445"),
     "15": (50906071955, "3f6f4b60adfb7431f594a2a493948dbc4877f952"),
     "14": (50900848219, "809898772a3931716c203fc6ccbd0a34b28e491c"),
@@ -31,6 +32,7 @@ RUNS = {
     "8": (50878379683, "eea3107da7e46e54f1ff65a4f2e0481be75c5569"),
 }
 ZIP = {
+    "18": "ad0fafbcd81d80aa6dc3d1aa96a675d3a3b3776d416eccdea0d3026fd104f34d",
     "16": "d67d72c9c324302a1bb04b21253c3e94a28457d7777ec7a519512b0ae45bd302",
     "15": "e6c2ebb30833be417b5b1d9992408853bc27fa4481d9dc94f6081e0afee27fdb",
     "14": "d48b309e7836f1a0ac69f8357f9eadd2157f78a5745feab322e073046490f9b1",
@@ -206,7 +208,7 @@ def meter(files, phase):
                (61, "65ebb9068b8c8c85291870072898bbaf9b789524aff61a1190d7f3152a467a5c")),
         "16": ((100, "4773d14b7af6f5a7a91d3162da5313ed0cc634378fc540c30405f2f1f05c5821"),
                (104, "eda0836e860c72062e3835600e8b568171813916d483f263bb1c7b4238c42cef")),
-    }[phase]
+    }["14" if phase == "18" else phase]
     results = {}
     for role in ("theorem", "tests", "verdict"):
         expected, labels = roster[int(role == "verdict")]
@@ -341,7 +343,7 @@ def replay(base, phase):
         "projectionSha256": sha(files[evidence + "projection.sha256"]),
         "guestStderrSha256": sha(files["guest/stderr"]), "negativeSha256": sha(text),
         "controls": retained, "cases": cases, "mismatchedProducts": mismatch,
-        **({"profile": meter(files, phase)} if phase in ("14", "16") else {}),
+        **({"profile": meter(files, phase)} if phase in ("14", "16", "18") else {}),
     }
 
 

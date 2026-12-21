@@ -118,3 +118,26 @@ The serial diagnostic `result/detail-verdict/stderr` measured 26,099
 `groups.admit_group_here` calls with 661,740,698 inclusive ns. Work on
 multiple threads and nested calls can overlap. These measurements guide
 loader changes and carry no end-to-end or release credit.
+
+## Free span retention study
+
+[Phase 18](https://github.com/hculap/Proven/actions/runs/50921062205) at
+`bc725080bd662941ab37659ed4e7c30e95e6cd4d` tested a change to the allocator's
+free span limit from 8 to 128 MiB with the phase 14 measurement points.
+Job 157189644759, artifact 17492322675, ZIP SHA-256 `ad0fafbcd81d80aa6dc3d1aa96a675d3a3b3776d416eccdea0d3026fd104f34d`,
+inner tar.zst `c0818d63a4a0ba2113966f24b91cd5976154b3f4ed97e5d73b3dd5fb66aba88a`.
+The separate native compiler SHA-256 was
+`74a6ba75a33d4f6772c4b854336c8fe30fa528936ce3372a287b30b9f6466d46`.
+Original and altered allocator controls passed three checks each on ARM
+(local `native/out/pool18a/trial.log` SHA-256
+`a449c0494338a56eb6bc7ac99885efc5dc2fd380996485eb216b8e6c81bf996c`).
+
+The [phase 18 record](records.json) shows matching primary and auxiliary
+products in every comparison with a clean build. The direct role intervals
+were 7.508167431 s cold, 5.021584510 s edited, 4.884548277 s repeated,
+1.343352312 s rejected and 2.246301722 s repaired. The two reads of
+fourteen original ZIPs both produced
+`184710c6e620dc529322c21633ee67a1d061b52cc9a29d9e2bf039b1e9a79c79`.
+Different hardware, scheduling and work in flight can affect this duration.
+We cannot attribute the difference between jobs solely to the allocator.
+The edited direct compiler path alone was over the LAT01 ceiling.

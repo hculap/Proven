@@ -187,3 +187,37 @@ python3 -IBS toolchain/iteration/loopback/test_reload_review.py -v
   in each available dump, with zero argument or parameter file rows.
   A dump alone fails §15.2 even in those successful builds. Keep the
   targeted query with complete arguments on every view.
+
+## Completed anchored process observations
+
+Both captures use [unsigned build 50923936909](https://github.com/hculap/Proven/actions/runs/50923936909) at
+`ace63fad67cb066c8ff38df051a52c417ba3887a`, receipt SHA-256 `7b696e4e2ec57fa65282e2b149c9d70620f816b690aa53d7c1db395eba1d4eba`,
+CLI `ae8763cbcefbace9da63b6d5c3d6dc93a76221cdef41043fabcd21d26227f2db`. Commit `27beeee440225ef2e8adf5a598328f191c0f51bb`
+restarts a complete descriptor census on a vanished link under the same held
+process directory. It permits up to eight attempts, preserves the checks on
+every live handle and refuses access errors or unstable directories. The two
+new successes do not establish the exact cause of the earlier EOF.
+
+Mount the extracted `iteration/state` at `/state` read-only. For each
+observer call `review(out, sha(plan), read(plan), read(out / "native-inventory.json"), (out / "guest/stdout").read_bytes().splitlines())`
+where `out` is the extracted `iteration/evidence` directory and `plan`
+is its `controls/plan.json`. The entry points are `loopback.rust_review`
+and `loopback.reload_review`. Both coordinator replays matched each
+receipt before and after the separate transport observer update. Durations
+below are in seconds in order of cold, edit, rejection, repair. These are
+Hello observations. Neither capture exercises the LAT02–04 domain.
+
+* [strict 50926278111](https://github.com/hculap/Proven/actions/runs/50926278111) at
+  `3b9ed0b4aba9c373cc9b149128ddcfb130f0ea49`. Artifact `17491129292` ZIP SHA-256
+  `ec4739b75f6807fd85a602995c92330d58b2d04eb3b77aac265cedbf198d264b`, inner tar.zst
+  `94a8f887d9fcbccfdfa028d6a2e82ba88ee01687cca85e1d688790b08ec716f4`.
+  [Original receipt](strict-18.json) SHA-256
+  `8f9f8f2744cdda7db5b28d599bdcdf492df62f729bbae3b6ac98b9b5d97cc75b`.
+  Elapsed 107.850423774, 12.648711691, 6.820922946, 11.678734383.
+* [reload 50926296326](https://github.com/hculap/Proven/actions/runs/50926296326) at
+  `f3221b55cb65803289c325e665259b5ea6517d9f`. Artifact `17491748368` ZIP SHA-256
+  `dcb55b8b7e3685bf3e09f47d398c360c2abdf0047c910069e747b99ea3396820`, inner tar.zst
+  `45b9196ea62e69876a8aa46cd6883eb79fffc0d466bb128a465161c8d0e0c441`.
+  [Original receipt](reload-19.json) SHA-256
+  `39dbdc950c94da5dad94d682c69cf1488721ae42ed8f4b5224981917a29848e1`.
+  Elapsed 109.209033902, 16.966922077, 9.264861212, 17.414299407. Every warm interval exceeds LAT01.

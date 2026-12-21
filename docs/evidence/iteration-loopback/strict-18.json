@@ -1,0 +1,56 @@
+{
+  "elapsedNs": {
+    "baseline": 107850423774,
+    "broken": 6820922946,
+    "edited": 12648711691,
+    "repair": 11678734383
+  },
+  "inventorySha256": "20f0e2b49ea04147532909a2136e94259e8bf6ec5ffeebe272de97c65e9a9720",
+  "planSha256": "79c7cddb7b8c3a66cff1ca2414a6d0023e84a27b5c4836f7ccfa492ccde9223d",
+  "releaseCredit": false,
+  "requests": [
+    [
+      "a530c831-3fb0-4d95-8540-03bb0eeefe78",
+      "5e2d0abcb97ae53cad904a0037a9311c7a45ea67eee861c52306e5df39928450"
+    ],
+    [
+      "55017453-3da4-48b0-8541-9d8f88a3f4b4",
+      "3f5ff7ad2691c954db9526ca1b90ec2f31253aa2a1165bf14d13330aced8f8f5"
+    ],
+    [
+      "fbf5c49c-89f9-47d3-bab4-deed06ced02a",
+      "c0593074b981ace649a65aae3ca9f3d09779186c162db1450f2100bb5073489c"
+    ],
+    [
+      "ddee623f-f020-4f5f-bb6c-71d025202579",
+      "525f899b50963c323573ffe415abfc619ac414aa5d6818310c7b96b1ead0579f"
+    ],
+    [
+      "fef85f5e-4e2f-4061-afc8-3c6e0b62e9d6",
+      "1ef374857a5213a0004b2e0667f205804aa29b58c40b7a29dc0ea61b00e3cbd0"
+    ],
+    [
+      "d1b5d81c-f877-4912-b693-8bb9685f1502",
+      "37dbc84fa94668fb4550a89061b8693310eba6b5c6edd93e6788ef0782f6df94"
+    ],
+    [
+      "046a4b70-003a-44d8-a710-cc2acc5c2be6",
+      "0de45a3590e4a4723d930928ecbb37091b1cee4f7b98bbe0595fdf459d5ef285"
+    ],
+    [
+      "ad27720b-1f91-4d7d-930d-c5bcefd99ebb",
+      "04de8fbe5f12f793d7a6e45357cefd2a48ceeafa08c9f2a27c05d9c5fe30fbfe"
+    ],
+    [
+      "31686cc8-e2fb-43f7-b922-44e4d3889346",
+      "a65507ea3bb57cb65804703facde0fe1f444684fcc4df54c9c7b5c3d17dbd2b2"
+    ]
+  ],
+  "runs": {
+    "baseline": "p-7eb52fb0b705540bad1222ad44553be0",
+    "broken": "p-0b4db974670f932ab3136a8ab594fd26",
+    "edited": "p-d630943e44ba17edea7aeea8c988f5b7",
+    "repair": "p-65bfd10cd433e5ef373138fb470784ae"
+  },
+  "signed": false
+}
