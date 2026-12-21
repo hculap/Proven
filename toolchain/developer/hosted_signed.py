@@ -14,6 +14,7 @@ import measure
 from common import capture, fresh, hosted, read, require, sha, tree, write
 
 from toolchain.trials import release_import as release
+from toolchain.trials.channel import canonical, write_once
 
 BASE = REPO / "out/developer"
 EVIDENCE = BASE / "evidence"
@@ -107,7 +108,9 @@ def exercise(doc, worker):
         )
     finally:
         after = release.package.inspect(sdk, manifest, EVIDENCE / "sdk.lock.json")
-        write(EVIDENCE / "after.json", after)
+        # release.install emits canonical JSON for before.json. Preserve a
+        # byte-for-byte comparison across independently measured inventories.
+        write_once(EVIDENCE / "after.json", canonical(after))
         require(
             after == before
             and sha(CONTROLS / "plan.json") == plan
