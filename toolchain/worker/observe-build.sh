@@ -31,6 +31,9 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
+if [[ $(<"$here/study.txt") == phase-04 ]]; then
+  python3 -IBS "$here/lower.py"
+fi
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt

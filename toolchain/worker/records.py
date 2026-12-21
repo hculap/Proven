@@ -165,7 +165,20 @@ def scope(
             shutil.copyfile(LOWER / "manifest", p.RESULT / "lower.manifest")
         if not broken:
             trace = (p.RESULT / (name + "-verdict") / "stderr").read_bytes()
-            p.require(b"proven-lower" in trace, "missing lower check")
+            lines = [
+                line.split()
+                for line in trace.splitlines()
+                if line.startswith(b"proven-lower ")
+            ]
+            p.require(
+                len(lines) == 2
+                and len(lines[0]) == 5
+                and lines[0][1] == (b"seed" if seed else b"use")
+                and int(lines[0][2]) >= 21
+                and lines[0][4] == after["manifest"].encode()
+                and lines[1] == [b"proven-lower", b"consumed", lines[0][2]],
+                "missing lower check or different lower origin",
+            )
     p.record(
         p.RESULT / (name + ".outputs.json"),
         {
