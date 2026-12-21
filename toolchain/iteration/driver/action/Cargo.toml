@@ -1,0 +1,24 @@
+[package]
+name = "proven"
+version = "0.1.8"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10.9"
+signal-hook = { version = "=0.3.18", default-features = false }
+toml_edit = { version = "0.23", default-features = false, features = ["parse"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+debug = false
+strip = "debuginfo"
+
+[[bin]]
+name = "proven-action-driver"
+path = "src/main.rs"

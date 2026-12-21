@@ -29,6 +29,10 @@ NATIVE_TOOLS = [p for p in TOOLS if p.name != "peer.py"] + [
 ]
 PROFILE = "proven.loopback-probe.v1"
 NATIVE = {"format": "proven.rust-peer.v1", "releaseCredit": False, "project": "hello"}
+DRIVER = HERE.parent / "driver"
+ACTION_TOOLS = TOOLS + [
+    HERE / "pilot.py", DRIVER / "operator/roster.py", DRIVER / "operator/actions.py",
+]
 
 
 def selected(marker):
@@ -39,14 +43,21 @@ def selected(marker):
 
 
 def exercise(root, sdk, build, manifest, session, controller):
-    native = selected((HERE.parent / "rehearse.txt").read_bytes())
-    tools = NATIVE_TOOLS if native else TOOLS
+    marker = (HERE.parent / "rehearse.txt").read_bytes()
+    native = selected(marker)
+    action = marker == b"action-01\n"
+    require(action or b"action-" not in marker.lower(), "malformed action selector")
+    tools = ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     out = root / "evidence"
     controls = fresh(out / "controls")
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
-    (controls / "experiment.txt").write_bytes(b"rust-peer-01\n" if native else b"loopback-02\n")
+    (controls / "experiment.txt").write_bytes(marker if action or native else b"loopback-02\n")
+    extra = {}
+    if action:
+        from toolchain.iteration.loopback import action_study
+        extra["rattleAction"] = action_study.inputs(REPO, DRIVER, controls)
     inputs = {
         "format": "proven.iteration.v1",
         "session": session,
@@ -62,6 +73,7 @@ def exercise(root, sdk, build, manifest, session, controller):
             "releaseCredit": False,
         },
         **({"rustPeer": NATIVE} if native else {}),
+        **extra,
         "signed": False,
         "releaseCredit": False,
     }
@@ -98,6 +110,8 @@ def exercise(root, sdk, build, manifest, session, controller):
             markers=True,
         )
     finally:
+        if action:
+            action_study.retain(state, out)
         if native:
             from toolchain.iteration.loopback.rust_review import retain
 
@@ -113,6 +127,11 @@ def exercise(root, sdk, build, manifest, session, controller):
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if action:
+        checked = action_study.review(raw, pin, inputs)
+        write(out / "action-review.json", checked)
+        print("Unsigned action study", checked["timesNs"], "ns", flush=True)
+        return 0
     if native:
         from toolchain.iteration.loopback.rust_review import review
 

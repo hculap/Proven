@@ -80,6 +80,10 @@ if (( $# == 10 )); then
     tail+=(rust-peer-v1)
 else
     install -m444 "$here/peer.py" "$root/operator/tools/"
+    if [[ $(<"$controls/experiment.txt") == action-01 ]]; then
+        install -m444 "$here/pilot.py" "$here/../driver/operator/"{actions,roster}.py \
+            "$root/operator/tools/"
+    fi
 fi
 bind_ro "$controls" /operator/controls
 mount --bind "$data" "$root/work"

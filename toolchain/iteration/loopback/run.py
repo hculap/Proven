@@ -5,6 +5,7 @@ import re
 import sys
 import time
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).absolute().parent))
@@ -54,8 +55,9 @@ class Operator:
 
         if schedule is None:
             schedule = wire.SCHEDULE
-        require(schedule in (wire.CHAIN, wire.SCHEDULE), "unexpected schedule")
+        require(schedule in (wire.CHAIN, wire.SCHEDULE, wire.PILOT), "unexpected schedule")
         self.schedule = schedule
+        self.study = None
         self.peer = linked
         self.completed = []
         self.invocations = set()
@@ -83,13 +85,18 @@ class Operator:
         self.invocations.add(invocation)
         frame = bytes([index]) + invocation.bytes
         channel = self.peer.socket
-        channel.settimeout(990 if name in ("cold", "upstream", "baseline") else 390)
-        start = time.monotonic_ns()
-        channel.sendall(frame)
-        require(
-            wire.take(channel, len(frame)) == frame, "missing or wrong acknowledgment"
-        )
-        stop = time.monotonic_ns()
+        limit = 990 if name in ("cold", "upstream", "baseline") else 390
+        pilot = self.schedule == wire.PILOT
+        require(pilot == (self.study is not None), "unbound pilot schedule")
+        channel.settimeout(2430 if pilot and name == "cold" else limit)
+        measure = pilot and not final and not name.endswith("-graph")
+        with (self.study.open(name, invocation) if measure else nullcontext()) as trial:
+            start = time.monotonic_ns()
+            channel.sendall(frame)
+            require(
+                wire.take(channel, len(frame)) == frame, "missing or wrong acknowledgment"
+            )
+            stop = time.monotonic_ns()
         folder = p.RESULT / name
         command = parse((folder / "command.json").read_bytes())
         require(
@@ -129,6 +136,8 @@ class Operator:
                 address == server(p.GUEST / "home", bep),
                 "metadata changed during measurement",
             )
+        if measure:
+            trial.finish(command["exit"])
         p.record(folder / "transport.json", evidence)
         self.completed.append(name)
         return command["exit"]
@@ -160,6 +169,10 @@ def main():
             return rust_run.experiment(peer, data, sys.argv[2], server)
         import peer as wire
 
+        if marker == b"action-01\n":
+            import pilot
+
+            return pilot.experiment(Operator(peer, wire.PILOT), data, sys.argv[2])
         if marker == b"loopback-02\n":
             import chain
 

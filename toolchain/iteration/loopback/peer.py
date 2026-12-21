@@ -29,6 +29,8 @@ CHAIN = (
     "shutdown",
 )
 START = ["/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc"]
+PILOT = ("cold-graph", "cold", "changed-graph", "changed", "broken-graph",
+         "broken", "repair-graph", "repair", "control-graph", "control", "shutdown")
 
 
 def take(channel, count):
@@ -41,7 +43,7 @@ def take(channel, count):
 
 
 def command(index, invocation, schedule=SCHEDULE):
-    require(schedule in (SCHEDULE, CHAIN), "unknown workload")
+    require(schedule in (SCHEDULE, CHAIN, PILOT), "unknown workload")
     require(type(index) is int and 0 <= index < len(schedule), "wrong command")
     phase = schedule[index]
     if phase == "shutdown":
@@ -53,6 +55,23 @@ def command(index, invocation, schedule=SCHEDULE):
     )
     base = p.RESULT / phase
     graph = phase.endswith("-graph")
+    if schedule == PILOT:
+        # Fixed fresh dependency universe. No paths or flags from the caller.
+        return [
+            *START, "aquery" if graph else "build", "--define", "checked=off",
+            "--lockfile_mode=error", "--jobs=4", "--disk_cache=",
+            "--spawn_strategy=sandboxed",
+            "--@rattle//bazel:rattle=//trusted:driver",
+            "--invocation_id=" + str(invocation),
+            f"--build_event_json_file={base}/events.jsonl",
+            *(
+                ["--include_commandline", "--include_param_files", "--output=jsonproto",
+                 f"--output_file={base}/program.json", "deps(//app:hello)"]
+                if graph else
+                ["--noexecution_log_sort", f"--execution_log_json_file={base}/spawns.json",
+                 "//app:hello"]
+            ),
+        ]
     argv = [
         *START,
         "aquery" if graph else "build",
@@ -88,7 +107,7 @@ def command(index, invocation, schedule=SCHEDULE):
 
 
 def serve(channel, execute, schedule=SCHEDULE):
-    require(schedule in (SCHEDULE, CHAIN), "unknown workload")
+    require(schedule in (SCHEDULE, CHAIN, PILOT), "unknown workload")
     channel.sendall(b"R")
     seen = set()
     for i, phase in enumerate(schedule):
@@ -104,7 +123,8 @@ def serve(channel, execute, schedule=SCHEDULE):
             phase,
             argv,
             p.MODULE,
-            timeout=960 if phase in ("cold", "upstream", "baseline") else 360,
+            timeout=2400 if schedule == PILOT and phase == "cold"
+            else 960 if phase in ("cold", "upstream", "baseline") else 360,
             strict=not expected,
         )
         require(
@@ -134,5 +154,6 @@ if __name__ == "__main__":
             "wrong channel",
         )
         marker = (p.INPUT / "experiment.txt").read_bytes()
-        require(marker in (b"loopback-01\n", b"loopback-02\n"), "unknown experiment")
-        serve(connection, p.run, CHAIN if marker == b"loopback-02\n" else SCHEDULE)
+        schedules = {b"loopback-01\n": SCHEDULE, b"loopback-02\n": CHAIN, b"action-01\n": PILOT}
+        require(marker in schedules, "unknown experiment")
+        serve(connection, p.run, schedules[marker])
