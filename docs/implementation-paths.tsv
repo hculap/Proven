@@ -39,3 +39,7 @@ SI01 SI02 V01 V02 V03 V04 V05 V06 V07 V08 V09 V10 G9	toolchain/review/intent.py 
 SI03 A01 A05 G9	toolchain/review/authority.py toolchain/review/compare.py toolchain/review/refresh.py toolchain/review/baselines
 SI05 G9	toolchain/install-checks tests/sdk/observer
 G7 SI03	tests/membernames toolchain/membernames docs/reviews/r7-member-names.md docs/reviews/r6/MEMBER-NAMES.md
+G6 G9 SI05 F10 F13 N05 SDK03 SDK04	tools/proven/src/host/watch.rs tools/proven/src/host/watch tools/proven/src/host/background.rs tools/proven/src/host/background tools/proven/src/host/incremental.rs tools/proven/src/host/incremental tools/proven/src/engine/dev.rs tools/proven/src/engine/dev/trace.rs
+G6 G9 SI05	toolchain/developer/eligibility.py toolchain/developer/qualification.py toolchain/adjudication/development.py toolchain/adjudication/publication.py tests/sdk/developer tests/sdk/warm_latency.py docs/POC-DEVELOPER-SCOPE.md docs/DEVELOPER-ACCEPTANCE.md docs/evidence/developer-r9
+G8 G9 AG05 AIV03 AIV05	toolchain/developer/faults tests/decision/development .github/workflows/developer-faults.yml
+T13 T14 B17 G7 G8 AG06	toolchain/developer/permit.py toolchain/developer/transfer.json toolchain/trials/enrollment.py toolchain/trials/admit_extension.py toolchain/trials/registration.py toolchain/trials/TRANSFER.md tests/trials/test_enrollment.py tests/trials/test_registration.py

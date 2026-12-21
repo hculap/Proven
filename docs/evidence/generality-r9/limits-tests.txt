@@ -1,0 +1,10 @@
+test_empty_or_wrong_failure (__main__.Boundaries.test_empty_or_wrong_failure) ... ok
+test_exact_capture (__main__.Boundaries.test_exact_capture) ... ok
+test_mixed_diagnostic (__main__.Boundaries.test_mixed_diagnostic) ... ok
+test_unchanged_expectations (__main__.Boundaries.test_unchanged_expectations) ... ok
+test_wrong_span (__main__.Boundaries.test_wrong_span) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK

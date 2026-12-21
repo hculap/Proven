@@ -1,0 +1,869 @@
+{
+  "algorithm": "SHA-256",
+  "source": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "files": 3545,
+  "fileList": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db",
+  "shared": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+  "scope": "3798354cd43866c65c7913db7296a436f700bc9f087b8b27484e0d1fac778267",
+  "sdk": {
+    "tag": "sdk-v0.1.8-r9",
+    "run": 50803165632,
+    "descriptor": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+    "qualification": "1203f367e22daba3f1da71a3a07b9446b971d0e13acd1463896d4f7a845a3d29",
+    "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+    "archiveSha256": "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+    "observations": {
+      "installed": {
+        "artifact": 17443645597,
+        "zip": "7a292669aa364bc2534289aec46cf1a1bd2a37f7f723cfd69b01b26129eb039f",
+        "archive": "368886b51821dc60294b89a7ee7429022c470b58e28ac995de96992982f9245c",
+        "checksums": "17554e8c748396cc0fddd8d8061d781b4ee614d1988e190ed8b7b949d5ec97cd",
+        "files": 1524,
+        "published": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "session": "a9b6409aac1102d720914619dfcd540ac8346dac10f6ac4bef86687f014da179",
+        "actions": "a7cc1522f15d3c5256d38722dde0c927e1d628faa5139aab30275e9ee6592666",
+        "observationExit": 6
+      },
+      "second": {
+        "artifact": 17441914390,
+        "zip": "3b475d0c15679e21bae40c06396e5a1a987f58d4329ecdc064ca590e801a4e46",
+        "archive": "829fcc6859f09485799a936dbe11b2bc7e86836892ecaa0b3a87c5529c9945e7",
+        "checksums": "8d3eca54fc8fcebfa5a7aa1787d1773d709f87195f01a684843a67a92e01247a",
+        "files": 1524,
+        "published": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "session": "6f99db4cf717d0efd41750055803b4be38fcf84c591ce90d2daa5ff0663b04de",
+        "actions": "29237eb552a9e53c9e0150aab04c6f9c148cc638b5584969987cb5eb3b6fb952",
+        "observationExit": 6
+      }
+    }
+  },
+  "archives": {
+    "50800249698": {
+      "retainedFiles": 449,
+      "archiveSha256": "b0b4f00204a65ccf9e2f238275a9518fde432f08d8a7a2efd213aad381c86668",
+      "checksumsSha256": "2a662de1a4974c9abd158dff9aa32ea5a992e130ef87174590cb21298896bda4",
+      "acquisitionSha256": "14705e97401747be0278b98282eb8ce11eeee143ba07f206bf3c3576dbef379f",
+      "artifactId": 17437922311,
+      "workflow": "history.yml"
+    },
+    "50800249727": {
+      "retainedFiles": 2344,
+      "archiveSha256": "eb81f2f6d768068df979b9eb1426344016946533d9e2ebeb4606002325c7f590",
+      "checksumsSha256": "b0b28ad686430c89c6313c4ed2a07da728662a7ef7bb2c9cbbaa70b294987221",
+      "acquisitionSha256": "c57699cc64b45d07055bb18438ab76bf72408ab53344fdf51e4ae9f739d97aa6",
+      "artifactId": 17445164542,
+      "workflow": "cli.yml"
+    },
+    "50800249767": {
+      "retainedFiles": 200,
+      "archiveSha256": "b0306a63caa98c99a00d031f7918e14aa461ee8c20f963edb60181f19a2138a6",
+      "checksumsSha256": "b391ec21f25754994a902056c41a40fc3ebd445c340f6312b962c589e6e750d9",
+      "acquisitionSha256": "04fcb9ed7424849306789aca65cf9c766a431cd1e62fe981796f7ab3ded69312",
+      "artifactId": 17437707878,
+      "workflow": "samples.yml"
+    },
+    "50800249768": {
+      "retainedFiles": 165,
+      "archiveSha256": "d8fac9568dafabf4c7bd061b4f19d846136fa04f75ef381e18f3daf0801dd386",
+      "checksumsSha256": "76a7fa0b3d2fb1428b0844462a203394a1f9ce594df218dd01abf056ff0ba493",
+      "acquisitionSha256": "7137931e0744dd82a31d482b400a9b879ab58d0db6ab086ff970566f639622bb",
+      "artifactId": 17437619200,
+      "workflow": "membernames.yml"
+    },
+    "50800249793": {
+      "retainedFiles": 1123,
+      "archiveSha256": "e2a9154ae5f7c99c5c0953ddeaa927446ca893f34eb39235ab8ca26d3263dfa7",
+      "checksumsSha256": "31bed3d22b57a015c8814aa408e09714468df0fa2ecdbff5ec41fd1a5101f384",
+      "acquisitionSha256": "06b3cabf1ea94f32117b489b4e3a9c1a5f4b466f057f5325aefc7c1f6f6cab3d",
+      "artifactId": 17439401978,
+      "workflow": "sensitivity.yml"
+    },
+    "50800249794": {
+      "retainedFiles": 2347,
+      "archiveSha256": "37b89fbae1711488134d58a658f59da7e7bede09744c67a8f616965bd738a64d",
+      "checksumsSha256": "58540044c7231f28d7296db4532280470b19cb1bf67abd48f7d0df661147805e",
+      "acquisitionSha256": "839a0eeac4ac13d7cfe86e945ea65992c5c7cec809d55511471edfcee6ff21f0",
+      "artifactId": 17438636161,
+      "workflow": "m3.yml"
+    },
+    "50800249838": {
+      "retainedFiles": 186,
+      "archiveSha256": "f6b2bc9525827559c02e77373ecb68053ade186ef62e6999b82d29f87d6a3090",
+      "checksumsSha256": "2ecf4a8501306e3ec6f7d4328ec137389641e14586745696d9e6866dc4e5163c",
+      "acquisitionSha256": "ef53846310c2a0c9c8bf86762d80d4906f001e66c8e7d81ab8df8a03371e8a32",
+      "artifactId": 17438330627,
+      "workflow": "pathorder.yml"
+    },
+    "50802437334": {
+      "retainedFiles": 28,
+      "archiveSha256": "5f428111b99905aacf71fefdda98ade0cd4cf4069086ee7698c28320638cb14a",
+      "checksumsSha256": "80f5692915f6e7dc10d1e33b070c39bbc5a8ad6487a532d9676b4a0d6d8f31e4",
+      "acquisitionSha256": "e6b977fd277f26e2701f5cc839e25eef6c416ed1ccb2c8f6f93fcabd8802bd69",
+      "artifactId": 17437488781,
+      "workflow": "intent-wire.yml"
+    }
+  },
+  "helloObserver": {
+    "source": "fa88259764b9e5a96d202e7cf12e391ec33c8bff",
+    "origin": "04fcb9ed7424849306789aca65cf9c766a431cd1e62fe981796f7ab3ded69312",
+    "listener": "373184350fde0a12557ea6d99ca8b864de5a7313ecbb98d9f3c9e06ba3bc79ad",
+    "observations": "8861ae40bcf72c768bced244f440699e419654f516e342dbeba630faf6f918ff",
+    "exchanges": {
+      "after": 200,
+      "empty-query": 200,
+      "extra-path": 404,
+      "literal": 200,
+      "published": 200,
+      "repeated": 422,
+      "unexpected": 422,
+      "wrong-HEAD": 405,
+      "wrong-POST": 405
+    }
+  },
+  "sources": {
+    "inventory": {
+      "api": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "instance": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "declaration": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "spec": "8a787802758508d5530eb1844f190502526eb86818ca7e36cb346a9d65d45d76",
+      "proof": "303732debf625c477262bf2dac042eebc06f5c224cbdbb49215d38859f1eca51",
+      "rattle": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+      "openapi": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "calls": {
+        "get_inventory": "let o = get_inventory(s, id);",
+        "health": "health()",
+        "openapi": "technical",
+        "reserve": "let o = reserve(s, r);"
+      },
+      "sources": "pinned Git"
+    },
+    "hello": {
+      "api": "77d396c8e6f1ab4a2cc4fe5a47229b75588f355d881a38a7333c98bc1a0146cc",
+      "instance": "9105093f33d8055fa324be4f64bc8c74a1eb92d3f28247c503eb999e075a214c",
+      "declaration": "101d484821cd14f11942abc7f4ca6bfb93bdbae79e311fb21af0ed5d28c75a31",
+      "spec": "92e38424a331ffac83cc6b3ba52aa647fa3be13c8f3255fa2b13999eb29b6ab3",
+      "proof": "70d3f63b3fbe5f253035eb626f14ff5b8934a60cee60b8aeee5b28df77a00af1",
+      "rattle": "15fb4c20c1f3dee4a952181ebcbd02bb10c519d4310cba7ef9cb4342076b3e16",
+      "openapi": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+      "calls": {
+        "hello": "hello()",
+        "openapi": "technical"
+      },
+      "sources": "pinned Git"
+    },
+    "echo": {
+      "api": "d4a16ccd580d8d580edc074f45cfd9cb273313a26ca3e2bf98ce06cde902239e",
+      "instance": "ce443bfa956f1139c60b0ee398103ae3dd115c6879a6372883a554386c643b7d",
+      "declaration": "6faaf13e71181937b67ab3342ce08cc1f01c67deca3ca82d0225bc34f1178f89",
+      "spec": "48020ef233cedddb26fd91afdd0a21232101d69badb49ad633697145cc48dc61",
+      "proof": "c5795cdb6521133b879e462c538636ec1a295ca02ca134b638ac8a79e16b5d6c",
+      "rattle": "8f88f435244ae68be51020e51172e10186efd851950ee5dbb5b9ecfce105af9c",
+      "openapi": "8ea2ac38b891dbf3bfcb21ec381473562a243449c411cc25f38505acedaacb7d",
+      "calls": {
+        "echo": "let o = echo(&a);",
+        "openapi": "technical"
+      },
+      "sources": "pinned Git"
+    },
+    "membernames": {
+      "api": "65a4abb75e0d4966c9d4ab69b9741e1f038cce71d5a2fcf9e759e264036ffa7c",
+      "instance": "5a6953941938c7fe975e77db846c078180447f71a995e420f4310c7e3d38fbe0",
+      "declaration": "503e1e71b8e84e11a03b2e68422357475f6c058bb345773d87da2e195d35556d",
+      "spec": "e60582fad5f7f9fb0100d7ac9f7a59ec901c96ede2314fa239139514e4644f56",
+      "proof": "c1eabe07df063245381e6e39cb1698eebe75b07be6d974c0c19b0f4d95f003d4",
+      "rattle": "55d820b1e1949b1814273e690403987692f0bffe4727a3e3ca4a3efee8610b2e",
+      "openapi": "c3ff22f325abcc67674a3563803749f3bfc4f3d14ea6e0debda17e0755c0f116",
+      "calls": {
+        "boundary": "let o = boundary(&a);",
+        "openapi": "technical",
+        "values": "let o = values(&a);",
+        "wider": "let o = wider(&a);"
+      },
+      "sources": "pinned Git"
+    },
+    "pathorder": {
+      "api": "9f23c06c98c7058c6479b60adc70c791d5621a88e53781e0e40f63da63806066",
+      "instance": "765bf61a9712ea09fc64ba2c04127a1acba96868cd9e080d2618bce3a4395624",
+      "declaration": "a8db8dd567f64b26df322570b94100f738b4853d8342086972d3193487b93bd4",
+      "spec": "1636cabe2da55690e34098c9f56719b270d6632aca5ed709be2da9e5749016e4",
+      "proof": "e1ccf823ae7923d43ac272cb9905c08f75b580824975dbb865f7923a01ab1b88",
+      "rattle": "8866821a439bba1982dcd91686529f78e43f2c93ef0e86b8c9e2ed785e8ccd24",
+      "openapi": "521c39f0ccc6413e4583d8b161379f7871206380ff6cac556c1f5462aa505a0c",
+      "calls": {
+        "openapi": "technical",
+        "pair": "let o = pair(&a);"
+      },
+      "sources": "pinned Git"
+    },
+    "inventory-stage-1": {
+      "api": "e9d7684165b32956ea185976352a5d661724678cb95e17d4fb4b9c0257e6072c",
+      "instance": "b2c2914bc074a256afb8b24cf940f9affed897399b85391edd63a5e42a358af8",
+      "declaration": "ced7a0e3815fd370d8f48bfe448df98ea5fc833a9949ae9e3e9828f978e89300",
+      "spec": "fb663a5d45ea8dea081b87bed1b92fdaeb7cc6234ab2675abda7ade7bb88b90a",
+      "proof": "e00504f2962eed2fa1786065844a43e0b25a5783f357ee64974d95abb93e4f86",
+      "rattle": "62da710229a37f7900472eba15626a70d19d10109fb73fe14438662f6163216a",
+      "openapi": "d10fd8f8f77a2042f1d09d25148f74e3c9988a80941e2bc146eee270dbc8f5ee",
+      "calls": {
+        "alpha": "alpha()",
+        "get_inventory": "let o = get_inventory(s, id);",
+        "health": "health()",
+        "openapi": "technical",
+        "reserve": "let o = reserve(s, r);"
+      },
+      "sources": "history"
+    },
+    "echo-stage-1": {
+      "api": "1994f505cbb1e780098242fdaf795d65c8e44ae5d41349cd64b3c55cf09eb898",
+      "instance": "b041788337c37f1f292417e7743691a61f20d4fb919564be8c9214b095b6256b",
+      "declaration": "e7ba2c442584d94e00b1ab33bf1c7b5381634681d8f19e3a5f9b2c74c88eded2",
+      "spec": "6469d26ea29d655dc1f9c24626997baabbe121ed82187af0f32e35db478e02d6",
+      "proof": "6729714f5bc93bad51b0a8911235724532d57d12271f264d8e80aa152cd4d64b",
+      "rattle": "5d705a2032700f2271464bf1f5dc1e8d5c40249185b8fef9f6343c668bb83c78",
+      "openapi": "eb00947f5a70fff97d21c995a0d55a3cb9cf64745b50a16427091ffacf8f44df",
+      "calls": {
+        "alpha": "alpha()",
+        "echo": "let o = echo(&a);",
+        "openapi": "technical"
+      },
+      "sources": "history"
+    },
+    "echo-stage-2": {
+      "api": "f11eb01e37866aa3493ba43c23683238d81cbcce6900249a1119be5ab479da49",
+      "instance": "ebe278830912bfc31ad53624b4b01ab860e50c20aaae9d20044a12eb01966f54",
+      "declaration": "a585d3a3c01518b7be5c5ca144ae8408e1831e04885a7da03dc0a206d27ed342",
+      "spec": "bfc19f65350d2360309798ee69599082608c3c2bf5f75491ed26059944c28a2b",
+      "proof": "6729714f5bc93bad51b0a8911235724532d57d12271f264d8e80aa152cd4d64b",
+      "rattle": "5e1983878284415774d0d1814d3bd955569485276595d99b2224e98faa714220",
+      "openapi": "a1d22465b80925a44ced7035e91fa4a5297e404b890bf165ad9a685f7be6b603",
+      "calls": {
+        "alpha": "alpha()",
+        "echo": "let o = echo(&a);",
+        "openapi": "technical",
+        "zulu": "zulu()"
+      },
+      "sources": "history"
+    }
+  },
+  "programs": {
+    "inventory-cli": {
+      "invocation": "846b4add-d545-467b-b4c3-1bf243fde59e",
+      "spawns": "55f14fed196db8e106b99c56869015da62ff72299a1be7f81198d9b22abb7bcb",
+      "inputs": "5d8287549b7e7132c1920bea8617bbdceda06d84864cc0324dee80808ec1316d",
+      "theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4",
+      "bodies": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+      "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "run": "50800249727",
+      "source": "inventory",
+      "nativeTests": {
+        "invocation": "e58b84d2-8d73-4dbb-bcab-eb3c186e4fda",
+        "spawns": "615b306bfa677331c0339b8961453649db1f96331b2bf21e36151612b775f6b3",
+        "passed": {
+          "runtime": 13,
+          "app": 2
+        }
+      },
+      "observation": {
+        "eventsSha256": "325080b6e19b4503e59de0690a117ffc7bc01755e69b6ab13ab85ef20ca75bf7",
+        "run": "p-e784fde80dedf0b83461fd8e40426a44",
+        "live": 3,
+        "status": {
+          "200": 623,
+          "422": 100,
+          "404": 100,
+          "409": 186
+        },
+        "matched": 1009,
+        "schemaFetches": 0,
+        "reports": {
+          "md": "7a94ce6cf81bd966a4c7a7c56c399406de967fd2889fd171163b82f586798197",
+          "json": "70d9afceedd59509a5e148dad4dc8ea5f7d4bdfa5781d58eb4c127d532c69f99"
+        }
+      }
+    },
+    "inventory-m3": {
+      "invocation": "2edc1a86-45cc-4836-abb7-f64509425cd2",
+      "spawns": "e7765d998f787e01e6eb24906264c58d72b54224b987df8c734d4c43c6d7adad",
+      "inputs": "140d920dc2b1c8eef1357b46204116092eee7399ce75817a98b2909f89cce06c",
+      "theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4",
+      "bodies": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+      "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "run": "50800249794",
+      "source": "inventory",
+      "nativeTests": {
+        "invocation": "7dac0003-6a41-4455-a7d3-68e49b49db3e",
+        "spawns": "72f49c058dbc7739b24b5da81011e243e8262724fba8f3001ee9a27b96de93d8",
+        "passed": {
+          "runtime": 13,
+          "app": 2
+        }
+      },
+      "observation": {
+        "eventsSha256": "3ae630541f1c4f73503133031bcb293ce58bfb2ef6ac5d947deabf74cd51e012",
+        "run": "gh-50800249794-1",
+        "live": 3,
+        "status": {
+          "200": 623,
+          "422": 100,
+          "404": 100,
+          "409": 186
+        },
+        "matched": 1009,
+        "schemaFetches": 0
+      }
+    },
+    "sample-hello": {
+      "invocation": "51f8e4cb-27bf-450c-a98d-8ec359d9fadd",
+      "spawns": "289198baa3014012ee3874f2577385e9345887038bb0bd14e2d208d10f081a5d",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "run": "50800249767",
+      "source": "hello",
+      "nativeTests": {
+        "invocation": "5ffb5858-12f7-4a8a-a7c3-a20d903fe853",
+        "spawns": "3a42db9a874297f97a6320d9bcfd43f28757094610a8b49d6deee0359226cc07",
+        "passed": {
+          "runtime": 13,
+          "app": 1
+        }
+      },
+      "observation": {
+        "observation": "1485bf39f15cd81e66e6661510de1a3e552bb975a2903347d88230236baa56d4",
+        "responses": {
+          "hello": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+          "openapi.json": "0a4a5483635be67c80cf13ce44a1460c280527be9f191db372bae784cc801cfd"
+        }
+      }
+    },
+    "sample-echo": {
+      "invocation": "a0f32e0b-609c-46b7-943e-8187c2716dac",
+      "spawns": "0f02048503b81ac70b936b4a294e8dfdc6527f85949953041a917e38a5fdd964",
+      "inputs": "6122f46eafa0f68d990063b3f4c6e457bb213d856ef1f663231fa4a487f1a0e5",
+      "theorem": "f9d500c0411f499fa75f0fdb6857b98f74906beeb9f373ae061cb0dc3decaccc",
+      "bodies": "2ebb732a79ad0fd24bfcd61ce4f88f63cbd9b65751d610fdd3535e2db0ece131",
+      "elf": "f885cb5edcc469d1e0f17a786bebeb26dd5d2c5ea640c0fb48206d3ff2281801",
+      "run": "50800249767",
+      "source": "echo",
+      "nativeTests": {
+        "invocation": "48aad0d0-8443-4dfb-a51a-25033c49c9be",
+        "spawns": "c71753162a01dac0a664e96babd9a7dc924068f6ffe5084f2c54150b4f3db9fa",
+        "passed": {
+          "runtime": 13,
+          "app": 1
+        }
+      },
+      "observation": {
+        "eventsSha256": "548fe9a4b5eb2abf9b559a9efe617d336fc3332d4dbed67244092b4cd57503b3",
+        "run": "gh-50800249767-1",
+        "live": 1,
+        "status": {
+          "200": 52,
+          "422": 112,
+          "400": 49,
+          "404": 1,
+          "411": 1,
+          "413": 1,
+          "415": 1,
+          "431": 1,
+          "405": 2
+        },
+        "matched": 220,
+        "schemaFetches": 2
+      }
+    },
+    "history-inventory": {
+      "invocation": "0e13b1bb-553b-4281-9a0b-ede27c4e5c6f",
+      "spawns": "b1a6e13eb026de282c7234f2a388af7ed5d0b9f785ae5af13d4af91d8cd3148e",
+      "inputs": "76faa96d8a31964786bf21552bac9cb20159a35ec7d0d5946bd3a5697fe4e5fc",
+      "theorem": "9fd6dda42695ad32122f5390bbb00bc66820021568a99513700fa5703cd88dc9",
+      "bodies": "84ce263303a390a26933f4c910b25eb822cd49048a2f58211b754df5c755fec8",
+      "elf": "f9044f72d8bf57984925760553e84227965ffd272c63095e4a922ba7982d8791",
+      "run": "50800249698",
+      "source": "inventory-stage-1",
+      "nativeTests": {
+        "invocation": "cbf0f96b-d92e-4588-9c8f-558d4d636c9c",
+        "spawns": "72f135d33621ff4e7e14c2de474ec094dfe96d55aa44e8014d124c951921dd62",
+        "passed": {
+          "runtime": 13,
+          "app": 2
+        }
+      },
+      "observation": {
+        "eventsSha256": "03646ef0dbd0319e3768cca7007f2979853ab2d517ca065733378d4ecd74039d",
+        "run": "gh-50800249698-1",
+        "live": 2,
+        "status": {
+          "200": 10,
+          "405": 1,
+          "409": 2,
+          "404": 1,
+          "422": 1
+        },
+        "matched": 15,
+        "schemaFetches": 1
+      }
+    },
+    "history-echo": {
+      "invocation": "b96d012d-7042-4696-b3c2-6f8b1dad3e2c",
+      "spawns": "c32812e38ad470f2dfe05f037f0dca2c59303db10f008df1af53d6ae5d3f5254",
+      "inputs": "597413f83bcc54e03a2a98820237c74dfc279dc294c286792994efeeb9f5d611",
+      "theorem": "49e518301b7cc6abd00b2d5e5375c78a20f4cf9ef8060a5237473032a58dda1a",
+      "bodies": "3343696712f28a8e4fa25fe952f9420679e846efbe2b6a5b9ca63db5821eae07",
+      "elf": "948dbf913e13aea20ade7b6f3ab02888055e42ec812533372e9b4dad67946d7d",
+      "run": "50800249698",
+      "source": "echo-stage-2",
+      "nativeTests": {
+        "invocation": "424c86db-6432-45f9-a659-06ef8aba2ea4",
+        "spawns": "6f572aebf9e284a0b7d30f19b9a1e52529ce56b7f9547cff875ecc35e48205a5",
+        "passed": {
+          "runtime": 13,
+          "app": 1
+        }
+      },
+      "observation": {
+        "eventsSha256": "0c8c0d713ab5701986fe0555b57e25b4aea149a6a1c369dfc95864050f0e3b30",
+        "run": "gh-50800249698-1",
+        "live": 1,
+        "status": {
+          "200": 56,
+          "422": 114,
+          "405": 4,
+          "400": 49,
+          "404": 1,
+          "411": 1,
+          "413": 1,
+          "415": 1,
+          "431": 1
+        },
+        "matched": 228,
+        "schemaFetches": 2
+      }
+    },
+    "pathorder": {
+      "invocation": "39af2d80-4a36-429d-8520-4c04e98bc9ca",
+      "spawns": "f0b5b443a6769716c1fc8aa014a1a6863415fb3beba3d79abe1faa3a8610d09a",
+      "inputs": "cfbc185a44e6943018fd2e6de05b58f9712ec1cce9fb437187df3b2fd3901a1a",
+      "theorem": "2a27d19fca47269f165bf50365ab69d98b8c9bea8f43af7674f5d24a6e96de4e",
+      "bodies": "e4e2e4183304aef47a6654005ff0dc116446a69abc11178f6b5923aa3943fb4c",
+      "elf": "f9b8ae70f61631be19b33e9d9ad532c5db5a978a0910503ed829f08efeedaa31",
+      "run": "50800249838",
+      "source": "pathorder",
+      "nativeTests": {
+        "invocation": "a4dabac8-c897-4013-b609-fe37395b639f",
+        "spawns": "09c48f2bff6fa6210af8c711f50410e648dfb77f2996fa9bfb58d42738d7547e",
+        "passed": {
+          "runtime": 13,
+          "app": 2
+        }
+      },
+      "observation": {
+        "eventsSha256": "f3c2015302d2923d2e2030540a5b797737273e897aa6b7deba54974a2b203977",
+        "run": "gh-50800249838-1",
+        "live": 1,
+        "status": {
+          "200": 8,
+          "422": 16,
+          "404": 5,
+          "405": 2
+        },
+        "matched": 31,
+        "schemaFetches": 1
+      }
+    },
+    "membernames": {
+      "invocation": "bea3927d-2e14-4151-ad4b-912a3fd2d046",
+      "spawns": "f0a85190ef60fe92bae1da6248ddb5ef5da707eed2d36eae120fa666024ba4a9",
+      "inputs": "8c73bdd226b4cd48809b4337b24633c02e00c8462f514935226a6e8c738cfb79",
+      "theorem": "400fb0dbebc2cbc1e0426d8c42c9f99a7c3279808234369afe04f85058f5ab98",
+      "bodies": "e30aa0b7a480e31d1053dfe06cbc44e32a9a954db04f3b9927c8fd5050b0dc8f",
+      "elf": "7e5cfd846c913fb5b987f4f2651a00332b2def2b987f1cb91a130b876f30450d",
+      "run": "50800249768",
+      "source": "membernames",
+      "nativeTests": {
+        "invocation": "63a2d868-c436-43e1-bab3-65e776a89326",
+        "spawns": "7246e02d1c4e0ff6b9e2f98894a449ce3f05c4850a3e2de2a925faf25f2327ed",
+        "passed": {
+          "runtime": 13,
+          "app": 3
+        }
+      },
+      "observation": {
+        "eventsSha256": "6108807fd7a13007463eb968f1d8522b9fc3555c73aa5a458cabc9e416f9e69e",
+        "run": "gh-50800249768-1",
+        "live": 1,
+        "status": {
+          "200": 12,
+          "422": 9,
+          "400": 6,
+          "413": 2
+        },
+        "matched": 0,
+        "schemaFetches": 1
+      }
+    },
+    "unchanged-inventory": {
+      "invocation": "dd831783-fc08-4d85-b99b-803c76222c35",
+      "spawns": "07d12f993b7e2f370d26f2e7dde9afdb0aa0d6ad66b1548b052ca21e09c8937b",
+      "inputs": "5d8287549b7e7132c1920bea8617bbdceda06d84864cc0324dee80808ec1316d",
+      "theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4",
+      "bodies": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+      "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "run": "50800249793",
+      "source": "inventory",
+      "nativeTests": {
+        "invocation": "0584ee4c-0d09-46cc-a436-4b490010193e",
+        "spawns": "9d66e224a38c61e7ac5cc26b673a71591202a289ccf2e0d046d9218571d7e839",
+        "passed": {
+          "runtime": 13,
+          "app": 2
+        }
+      },
+      "observation": {
+        "eventsSha256": "523891974f13907e3033ccae9878e411dfa1f902c90533b98528f5bc18202787",
+        "run": "gh-50800249793-1",
+        "live": 2,
+        "status": {
+          "200": 13,
+          "409": 5,
+          "404": 2,
+          "422": 1
+        },
+        "matched": 21,
+        "schemaFetches": 1
+      }
+    },
+    "unchanged-echo": {
+      "invocation": "1a6536a8-cd42-4a4f-a0ec-2d9671c9692d",
+      "spawns": "e1df64f4b166d98ae97e593bcb482ae8d1c9cb51e5a763a5ef0f1d024cf21df5",
+      "inputs": "6122f46eafa0f68d990063b3f4c6e457bb213d856ef1f663231fa4a487f1a0e5",
+      "theorem": "f9d500c0411f499fa75f0fdb6857b98f74906beeb9f373ae061cb0dc3decaccc",
+      "bodies": "2ebb732a79ad0fd24bfcd61ce4f88f63cbd9b65751d610fdd3535e2db0ece131",
+      "elf": "f885cb5edcc469d1e0f17a786bebeb26dd5d2c5ea640c0fb48206d3ff2281801",
+      "run": "50800249793",
+      "source": "echo",
+      "nativeTests": {
+        "invocation": "4c5d6b08-578f-4ea8-b691-e1e973d4b127",
+        "spawns": "51b018db548745553911cbcf111cc01c79ea8755e56ef3fcd5d806c7123bed53",
+        "passed": {
+          "runtime": 13,
+          "app": 1
+        }
+      },
+      "observation": {
+        "eventsSha256": "15e31b030ce9d8e142891b61fe60edeb2edb31d4bec332ed8c2c9ecbe936b898",
+        "run": "gh-50800249793-1",
+        "live": 1,
+        "status": {
+          "200": 51,
+          "422": 112,
+          "400": 49,
+          "404": 1,
+          "411": 1,
+          "413": 1,
+          "415": 1,
+          "431": 1,
+          "405": 2
+        },
+        "matched": 219,
+        "schemaFetches": 1
+      }
+    },
+    "installed-dev": {
+      "invocation": "7466557f-11f1-410b-a11f-af9d171d39bc",
+      "spawns": "4db297cd0db38ff843c2052099cda36646c3918a8f52fa1106e3ea0cf1efc389",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-8d11409719bed434144fafa0ce713e85",
+      "run": "50803165632",
+      "observation": {
+        "installation": "f269cf6a3d0ab9896c1c5fe0bd1a139f0880892b3ca9a4b7060a157c76a57738",
+        "responses": {
+          "hello": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+          "openapi.json": "0a4a5483635be67c80cf13ce44a1460c280527be9f191db372bae784cc801cfd"
+        }
+      }
+    },
+    "installed-build": {
+      "invocation": "9dc20aa1-32f3-4e39-b736-cd432fd925a1",
+      "spawns": "481289154687f563cb64ed443b3d7db2079d3ecd187787dbe9c45dc31b4d0b53",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-15c89152df4662db01628e53ce6f42a2",
+      "run": "50803165632"
+    },
+    "installed-prove": {
+      "invocation": "25d53de3-f6ff-46de-ab69-b48e222ae01a",
+      "spawns": "6619467ee2c37b74c55ed2f27e1c87d56be47793fc9aab47066c2dc032f61d7b",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-a7a9e20b82b4f81ce6f352ea36c55fed",
+      "run": "50803165632",
+      "observation": {
+        "reports": {
+          "md": "5d9c7e62d7faea5768eb8af9dbcdc2b79d068317a58c303b84d87a358a5a12cb",
+          "json": "cc787fc649674ed3f552823eccfc4c9e9d2d3aa9e799712a8091af0ab24f55bf"
+        }
+      }
+    },
+    "second-dev": {
+      "invocation": "f8a4a36e-33e8-4012-9263-7e28a917f85a",
+      "spawns": "3195878596a243c6bdf5f6affa64c876668aa3dda9f2e926bd9b07159a6e0342",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-f4db29a59f367fbd77f28a36856e9fd3",
+      "run": "50803165632",
+      "observation": {
+        "installation": "f269cf6a3d0ab9896c1c5fe0bd1a139f0880892b3ca9a4b7060a157c76a57738",
+        "responses": {
+          "hello": "707d1ae72a27acf4d88b7fd5de934a81859077c7e8ce83086e4bd27846cc452c",
+          "openapi.json": "0a4a5483635be67c80cf13ce44a1460c280527be9f191db372bae784cc801cfd"
+        }
+      }
+    },
+    "second-build": {
+      "invocation": "a02739bb-09e9-42d2-8a62-3d401809664d",
+      "spawns": "9944b4afbecc07395c58fe3861ec16f676bd1588f0f518839d50d2edc0cce1ee",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-460f4fd38464d5b69e0f88d29e4a6c8d",
+      "run": "50803165632"
+    },
+    "second-prove": {
+      "invocation": "78392267-541a-4bc7-8a87-b84ea309f017",
+      "spawns": "434ed8694c6093de84bc9a1f7f355a319690b9964056dbd75c765a4106c6e4b5",
+      "inputs": "5e20833222e7647f350ddfd78c7d0a600a656306c82d5b00e547beed62de8c78",
+      "theorem": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+      "bodies": "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+      "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "source": "hello",
+      "projectRun": "p-90d8ff65b1b53e8899dd41c9fc924b28",
+      "run": "50803165632",
+      "observation": {
+        "reports": {
+          "md": "072251fe12b29996e2a92cd8de79e2df8bb24cc3a8d012d8d1a6580467753b17",
+          "json": "46bf661a1ca0e6d77e6c0ba7d9e10f2fead9ffc23c62c8050f669e799ac341ab"
+        }
+      }
+    }
+  },
+  "negative": {
+    "run": "50800249793",
+    "cases": {
+      "echo/stateless-write": {
+        "expected": "b1a3472a054698fc2a785364f4786c61884d499337ac537b47e9b63903288d25",
+        "diff": "9c7950e52cf585b936b6febfbf2d590199a7a0c407d43e8978944791b18935d2",
+        "witness": "POST /echo with the admitted sample. A commit is forbidden.",
+        "site": {
+          "app/src/main.rt": 82
+        },
+        "result": "b2049e5e0dac6f413b48c59ea2dc20b966e1b8adcd802aa50e3712391b23f7c2",
+        "diagnostic": "129ed6d3a0e7dd850c5208d39d2d93a0c087b9e4b4e4ebe518482058ffdf4afb",
+        "log": "7cc89c3ba513740c50e7e9ab1b34d323811a0b0b599748348495636ffaeb73ef",
+        "invocation": "f66008cd-6f80-4413-837b-683655c33b79",
+        "spawns": "272f502e54c450c356481417944c75812c7c7b5ad37047616c8033a7068a248f",
+        "inputs": "3767ad15d79c440df0dcc59fcb2f07f62a1dd8baf2df0780cf3be896f88984e8",
+        "diagnosticKind": "openGoal",
+        "reason": "result",
+        "diagnosticSite": {
+          "path": "app/src/main.rt",
+          "line": 71,
+          "column": 1,
+          "endLine": 71,
+          "endColumn": 2
+        },
+        "openGoals": [
+          {
+            "id": "returns-clause-step",
+            "line": 84,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_echo fields_of-cmd.field-0 echo-o.result; }"
+          }
+        ]
+      },
+      "inventory/argument": {
+        "expected": "8aaac3994a46101dd07e7556b1e9eeae8e508e542b48f8f492f6532d39e6d3a0",
+        "diff": "a75a75966f0ab002c64706817838019ee950ca8d447cf80011259fc412459e5a",
+        "witness": "Seed, GET /inventory/1. Product 1 has 10, product 2 has 4.",
+        "site": {
+          "app/src/main.rt": 181
+        },
+        "result": "9b8220ca3ca71830d4e4c1d8d9e6630c3d5f2cad02f8f3c2841252940d8cb001",
+        "diagnostic": "8b621bd3a1b3b61c00894bc88ba8ad77b78f9b51f9b35d737ad44cee739c8692",
+        "log": "bbabba378a6858ea2286a0605d78c75297df40f4a8507bf7d2c1ca52d0d9acc2",
+        "invocation": "849bfe63-38ab-48cf-b638-d5995872bc27",
+        "spawns": "dd819c9a4b9de8251d174d77fccd0b54986883d7423b6eb7577114e6e70ea422",
+        "inputs": "f04ecf36b261754df235e7296b8b04fc6b6962c2c8ccd212ae281c405f320fb4",
+        "diagnosticKind": "openGoal",
+        "reason": "arguments",
+        "diagnosticSite": {
+          "path": "app/src/main.rt",
+          "line": 172,
+          "column": 1,
+          "endLine": 172,
+          "endColumn": 2
+        },
+        "openGoals": [
+          {
+            "id": "returns-clause-step",
+            "line": 196,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = match-cmd.value"
+          }
+        ]
+      },
+      "inventory/handler": {
+        "expected": "10205432c38c4a55928f4963bad222e16343c66374feb801a25135edb1488ad3",
+        "diff": "398d38b6e3b53fc5886cd2bdba4ff0d3a1bacbb22863d0b4bd6b09e3bf17b77a",
+        "witness": "GET /inventory/1 selects get_inventory. reserve rejects this command.",
+        "site": {
+          "app/src/main.rt": 536
+        },
+        "result": "d060b2c9e7c6d81550e55f34aa445862422d0dab435d790fffffeca76f486a72",
+        "diagnostic": "e8d8f2e056fefaa6b4bd78951f530cae4075fa40104e6fa02d276838ee152226",
+        "log": "58ff5e582aac71392100545c4fe6faae8625544f46bf07f8667294240f78d225",
+        "invocation": "e81f68bb-255b-4a75-b977-8608c680c7b5",
+        "spawns": "7b10a91fd514f34ecf1d0934e2fd660bd005386cae5d2935fedd03585bf8a577",
+        "inputs": "c6aca8c894526e07f7b7f62d858bc4deeb578c82f850bdc251fc2db2cb085bd6",
+        "diagnosticKind": "openGoal",
+        "reason": "coverage",
+        "diagnosticSite": {
+          "path": "app/src/main.rt",
+          "line": 526,
+          "column": 1,
+          "endLine": 526,
+          "endColumn": 2
+        },
+        "openGoals": [
+          {
+            "id": "returns-clause-applied",
+            "line": 540,
+            "statement": "⟦specs.g7-applied s segments.now scan.0 scan.1 scan.2 input result⟧ where s = args.s, segments = args.segments, scan = args.scan, input = args.input, result = match-scan.value"
+          }
+        ]
+      },
+      "inventory/route": {
+        "expected": "21e63fdc36ef0fef4306eb8505b55846b222bb5b2cf3c18e3d80d070bd330913",
+        "diff": "443ef52e10197e28a558607bf44b1585c5a646bf447a8657f7b2f991468616d7",
+        "witness": "GET /health selects health. Skipping its scan misses this endpoint.",
+        "site": {
+          "app/src/main.rt": 319
+        },
+        "result": "a892b2892685ce7708ed4a88d66d2110ea3092aae4c3cd33e5e78d929ecf90ee",
+        "diagnostic": "a0e1e753a9bb711b101f20a097d99b293c45a6cc94bf8f87559ec9f7bb653ca5",
+        "log": "7975c958ac92e0fd1bded7b601d51527b978344e5e65671904df4e94c2ea5d19",
+        "invocation": "09e9dff7-6561-46e3-93ec-4cf8c262f9c1",
+        "spawns": "9d95508460fda463f6adafebdd6657caa0e9b382338bdbbb13b0ee712b255851",
+        "inputs": "92c06d9f9fe4fe29a9d27bb35385a7acbdf1718fe434f288649342aa69b3de7e",
+        "diagnosticKind": "openGoal",
+        "reason": "coverage",
+        "diagnosticSite": {
+          "path": "app/src/main.rt",
+          "line": 315,
+          "column": 1,
+          "endLine": 315,
+          "endColumn": 2
+        },
+        "openGoals": [
+          {
+            "id": "returns",
+            "line": 319,
+            "statement": "⟦result ≡ specs.g7-scan-1 method.now segments.now⟧ where method = args.method, segments = args.segments, result = proven_scan_2-rest.result"
+          }
+        ]
+      },
+      "inventory/shared": {
+        "expected": "aa01af14bc2141629db09d4f6f664151c6b509cabbca7ab0d7d213d0f6c77f03",
+        "diff": "b3203ec58e29386a6c3feefeddb28206c83b4851074899a95670ff689795a443",
+        "witness": "The initial invariant alone cannot instantiate G.Instance.",
+        "site": {
+          "app/specs/Lib.antt": 784
+        },
+        "result": "42fdac56bccadc7e9f9fede185b2f0e38a92b6d6d1879600668c895acad85e66",
+        "diagnostic": "83f50bcf5cb74739ae7eb04008ba8edcf6d005adb1528645305fc3aff6008608",
+        "log": "e5a31e66110215cb9a7e77fa5275d79651020fd36bd43859405ca2efa4ddb454",
+        "invocation": "02587df5-3670-493d-a324-7493ab93d8f0",
+        "spawns": "bf91fa1a09fe3e1336d201224a8cb43955cd9cf3244a1a6be53a8f967381fc07",
+        "inputs": "927c9ec3c9b84bbc53bcbc2ec7e39b18b5cfafc8eeb0107285d3d2f7491a3ce9",
+        "diagnosticKind": "rejectedProof",
+        "reason": "theorem",
+        "diagnosticSite": {
+          "path": "app/specs/Lib.antt",
+          "line": 784,
+          "column": 3,
+          "endLine": 784,
+          "endColumn": 5
+        },
+        "openGoals": []
+      },
+      "inventory/write": {
+        "expected": "cf2fa528f5bd245ccc3c47ad756fd66c089e2010c6d5325b35e54915310d4ad4",
+        "diff": "9071a1779a292cc498cf0520c4a4da7d996eca7a9f0c7ac146280b743e8712eb",
+        "witness": "Seed, GET /inventory/1. Keep (10,4). The edit commits (0,4).",
+        "site": {
+          "app/src/main.rt": 182
+        },
+        "result": "8bc80649cb85d1740c57c5a1513c18f47cd99307abf5bc86be5608df77d69771",
+        "diagnostic": "3ea34a70e9f594d53512de3dba5f4c0a82366286ee4a871508bb5aab728ace42",
+        "log": "110f25ff315d30649d355e32b78f3e745a1f18b21e7e8f750a65615a5dad6275",
+        "invocation": "a425c396-4e5a-4d65-be8c-79c563f6537c",
+        "spawns": "e9b8272ebef7a6c96aea81dd43a7f03b0d638bd56f464537f14cec5573f4aa9b",
+        "inputs": "5522bae5b03da2917a99de56847ef8a73d7f28fd8b128b84e3002a78b3313384",
+        "diagnosticKind": "openGoal",
+        "reason": "result",
+        "diagnosticSite": {
+          "path": "app/src/main.rt",
+          "line": 172,
+          "column": 1,
+          "endLine": 172,
+          "endColumn": 2
+        },
+        "openGoals": [
+          {
+            "id": "returns-clause-step",
+            "line": 196,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = match-cmd.value"
+          }
+        ]
+      }
+    }
+  },
+  "structural": {
+    "history-echo": {
+      "before": "bc29fdd77757e4d86e96a5a5a94a9dc2032be3c0d507e79743496956c0cec917",
+      "after": "589360f98073b997865f17d01937ecea7e2f2aa28a9b691e9ebe2c4c07df2d00",
+      "pairs": 2
+    },
+    "history-inventory": {
+      "before": "f265396a7894be32126f6dea9747c66e5cbd9ca49b2720e81c13c0d5729be63c",
+      "after": "f8c220a05d1c8d2408b6177e25d822837c3ca942fde3119339e7fbe672855c72",
+      "pairs": 1
+    },
+    "captureOrder": {
+      "swapped": "1f9856b8860bb2e453476aa584f7cb1a04fa76083be4d27d9400bc8352a3e6fc",
+      "report": "c144c51e7a48086779ded8f0d294fc33116c047d4141ffe3e66e2bb9ad4a423e"
+    },
+    "membernames": {
+      "summary": "ba3ee258ebde4499ee57a7fe88add9ca88a875e95d06ac17eaace1a23da8fa56",
+      "assessments": {
+        "CONTROL_MATCH": 18,
+        "OBSERVED": 11
+      }
+    }
+  }
+}

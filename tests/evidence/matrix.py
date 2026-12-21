@@ -31,9 +31,10 @@ ALL = NATIVE | groups(EXTRA) | {"G7", "G8", "G9"} | DETAIL
 
 def inputs():
     files = ("Proven-PRD.md", "Proven-Backlog.yaml", "docs/POC-SDK-SCOPE.md",
-             "docs/POC-AGENT-SCOPE.md", "docs/POC-TRUST-SCOPE.md")
+             "docs/POC-AGENT-SCOPE.md", "docs/POC-TRUST-SCOPE.md",
+             "docs/POC-DEVELOPER-SCOPE.md", "tests/sdk/warm_latency.py")
     found = {}
-    for index in ("review-inputs", "addendum-inputs"):
+    for index in ("review-inputs", "addendum-inputs", "developer-inputs"):
         for line in (ROOT / f"docs/{index}.sha256").read_text().splitlines():
             pin, path = line.split("  ", 1)
             if path in files:

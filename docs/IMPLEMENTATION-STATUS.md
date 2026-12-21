@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 15:27 UTC
+
+R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c has [independent G7 theorem and execution checks](evidence/generality-r9/REVIEW.md) with a new [parser observation](evidence/generality-r9/limits.md). The four reusable U statements, author interface and separate wire profile have evidence. The overall binding and G7 experiment remain open until the new application and relevant extension joins. The [ledger](REQUIREMENTS-MATRIX.md) lookup also checks the two developer input hashes. Expanded profile currently has 47 verified, 68 implemented but unverified, 10 blocked and 2 pending rows.
+
+[Additional developer fault controls](../toolchain/developer/faults/README.md) at 2e50791d26dc1e698856b4d02d8ebf4393ca6dcd are running on 50829653815. The primary 50800418236 and whole-group supplemental 50815967676 are also active. Obtain authenticated results and independent reviews. Capture the primary and its external observer before another T14 dispatch. The signed speed and qualification findings remain separate. Only a passing, reviewed base can be used to admit model-free calibration, pilot controls and the T13 policy freeze. Keep the owner approval and both independent votes specific to that policy. No transferred sessions have started.
+
 ### 21 December 2026, 15:00 UTC
 
 [R9 diagnostics](evidence/cli-r9/REVIEW.md) and [the two signed starter examples](observations/ag03-50803165632/README.md) verified against eb28db19e760a4a5729c2cd87b154959b521aa1c. Receipt set at 2a0f68cc8e5ac72d0f2c6bab3c6cb9999edcbec9. T12, F13, AG03 and AG04 closed. Independent [proof reviews](evidence/controls-r9/independent.md) confirm the conditional AIV interpretation. R9 enrollment is still held. [Voting](trials/r9-voting/reviews.json) and [benchmark](trials/r9-benchmark/reviews.json) scope reviews at 258d9559f312e2ed39a97917e2dbfee3f28bfab1 issued no grants. No new participant has started.

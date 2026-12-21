@@ -1,0 +1,83 @@
+{
+  "cases": {
+    "list-cap-64": {
+      "codes": [],
+      "exit": 0,
+      "expectedAcceptance": true,
+      "input": "d4a16ccd580d8d580edc074f45cfd9cb273313a26ca3e2bf98ce06cde902239e",
+      "stdout": "045e260e04331b5ab2d7977bd74ed961ecec4e0ed81859900c19c54d3a9f7e93"
+    },
+    "list-cap-65": {
+      "codes": [
+        "DECL_BOUND"
+      ],
+      "exit": 2,
+      "expectedAcceptance": false,
+      "input": "d0c99c193209d1bfa517bd8c498cc5c33186942e440ba8f6b3dd03442a5c76eb",
+      "stdout": "15b35f0bf7cdf855e352fb61f4ec7c67e2148f2087d10dcd022ee22b29df7f94"
+    },
+    "object-depth-8": {
+      "codes": [],
+      "exit": 0,
+      "expectedAcceptance": true,
+      "input": "1383e3ba19b18918a42e7e71b1f955c3d2335780511eed8b863553ce002cf627",
+      "stdout": "045e260e04331b5ab2d7977bd74ed961ecec4e0ed81859900c19c54d3a9f7e93"
+    },
+    "object-depth-9": {
+      "codes": [
+        "DECL_DEPTH",
+        "DECL_DEPTH"
+      ],
+      "exit": 2,
+      "expectedAcceptance": false,
+      "input": "8003be01f64128856e166d2abc278e2da0d7a91de077f981e3a54f7520331444",
+      "stdout": "b0335c41d3b5ff7e2c7592a5e5da7dfbe5def62684784fb4f6fdfb17f386bad4"
+    }
+  },
+  "driverSha256": "e4c973b0d0ddafcd21c41a94073c7a6bf0eadbde7d8b076cf09c55e4fc8ce807",
+  "host": "aarch64",
+  "inspectorSha256": "5518b882e9558c4a492f275bfc4cdbc2be3ad690ac5f9c64dfcaf8fce3f146ea",
+  "logs": {
+    "build.command.json": "f5f223aa30a91b546299851da2c3ac2edfaf7e8680b2cfc513aaceace7a5b7bd",
+    "build.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "build.stderr": "6335f98c7ff7d07e60a689b9448adeb80b0137cf26d8effb9c7a7562ba4ea9f1",
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cargo.command.json": "59bc33b05048f37c94685dc53cb7a42ad27e1e14281fc3596a9a61d5560ca57b",
+    "cargo.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "cargo.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cargo.stdout": "856fddc80382a207a6517c8b0d57023d59d8eb0ebdaa45e214ebd85e32d9a736",
+    "cases.command.json": "e25fef853e096b85f2dbbd02ada2d07a8be7354972ab7c7483e3cc900530f85f",
+    "cases.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "cases.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cases.stdout": "569cc136dd2c7e608b4e9ffab5b2d74975b0a47a425e8db6c03fd39fec1cd178",
+    "inputs.json": "3af654a88c4d7a2b4fde7b7a54e7d22302f5838275480ccd21ba2817132e89fa",
+    "list-cap-64/fixture/api.toml": "d4a16ccd580d8d580edc074f45cfd9cb273313a26ca3e2bf98ce06cde902239e",
+    "list-cap-64/inspect.command.json": "8be5be330f89804595a858a4f1f9384dd8cec3befe2d10d715fd906041197989",
+    "list-cap-64/inspect.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "list-cap-64/inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "list-cap-64/inspect.stdout": "045e260e04331b5ab2d7977bd74ed961ecec4e0ed81859900c19c54d3a9f7e93",
+    "list-cap-65/fixture/api.toml": "d0c99c193209d1bfa517bd8c498cc5c33186942e440ba8f6b3dd03442a5c76eb",
+    "list-cap-65/inspect.command.json": "24ef6f6c3f924c1f41cba0a393211ac7ebd6f22fda45b0bd6c629c9b4df96d9b",
+    "list-cap-65/inspect.exit": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "list-cap-65/inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "list-cap-65/inspect.stdout": "15b35f0bf7cdf855e352fb61f4ec7c67e2148f2087d10dcd022ee22b29df7f94",
+    "object-depth-8/fixture/api.toml": "1383e3ba19b18918a42e7e71b1f955c3d2335780511eed8b863553ce002cf627",
+    "object-depth-8/inspect.command.json": "f20dc71496874ecbe7334180659e122e7ad055ce3ae241486a116f82743449e8",
+    "object-depth-8/inspect.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "object-depth-8/inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "object-depth-8/inspect.stdout": "045e260e04331b5ab2d7977bd74ed961ecec4e0ed81859900c19c54d3a9f7e93",
+    "object-depth-9/fixture/api.toml": "8003be01f64128856e166d2abc278e2da0d7a91de077f981e3a54f7520331444",
+    "object-depth-9/inspect.command.json": "efd398fc0a00e8940689fa6912780e34eddafd86f8b3b9a448e9a31261659fe7",
+    "object-depth-9/inspect.exit": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+    "object-depth-9/inspect.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "object-depth-9/inspect.stdout": "b0335c41d3b5ff7e2c7592a5e5da7dfbe5def62684784fb4f6fdfb17f386bad4",
+    "rustc.command.json": "d3ca29237ceee021d4d6efa94b0122de386092a1db3fb97b00cb1d5337bfb50d",
+    "rustc.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "rustc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rustc.stdout": "5f3be92679048f92c33f1084049869eb0d4643e52924b0b04113e1e4bb75a860"
+  },
+  "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "runId": "g7-limits-r9-1",
+  "scope": "declaration only",
+  "status": "PASS"
+}
