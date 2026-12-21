@@ -150,12 +150,41 @@ def bind_roles(rows, permit):
     enrollment.extension(trials["replay"], originals, permit)
 
 
-def confirm(rows, files):
+def reconstruct(ticket, audit, files, *, assembled):
+    """Rebuild the public catalogue and transport records from the prior audit."""
+    from . import catalogue
+
+    index = decode(files["support/catalogue.json"].encode())
+    findings = {
+        "format": "proven.external.findings.v1",
+        "scope": "public",
+        "auditSha256": identity(audit),
+        "records": index["findings"],
+    }
+    _, grants = catalogue.queue.subjects(audit, ticket["roles"])
+    views = {"support/catalogue.json", "support/catalogue.md"}
+    support = {
+        name.removeprefix("support/"): value.encode()
+        for name, value in files.items()
+        if name.startswith("support/") and name not in views and name not in grants
+    }
+    rebuilt = catalogue.prepare(findings, audit, ticket, support)
+    if assembled:
+        # Both packaging and queue validation separately authenticate docket.json
+        # and its per-record digest map before checking these derived files.
+        rebuilt.update(grants)
+        rebuilt["docket.json"] = files["docket.json"]
+    require(rebuilt == files, "public package differs from the audited findings")
+
+
+def confirm(ticket, audit, files, *, assembled):
     """Check all public bytes, direct links and both catalogue views."""
     from . import catalogue
 
     permit = reviewed()
+    rows = ticket["roles"]
     bind_roles(rows, permit)
+    reconstruct(ticket, audit, files, assembled=assembled)
     verify(rows, files, permit, attachments(permit), catalogue)
 
 

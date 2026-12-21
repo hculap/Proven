@@ -163,7 +163,7 @@ def main():
     if review["scope"] == "public":
         from . import development
 
-        development.confirm(original["roles"], payload["files"])
+        development.confirm(original, audit, payload["files"], assembled=True)
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     for name, body in payload["files"].items():

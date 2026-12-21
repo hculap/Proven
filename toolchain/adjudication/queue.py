@@ -291,7 +291,7 @@ def validate(doc):
         if mode == "public":
             from . import development
 
-            development.confirm(doc["roles"], doc["docket"]["files"])
+            development.confirm(original, audit, doc["docket"]["files"], assembled=True)
     else:
         require(
             doc["docket"] is None and doc["audit"] is None, "unexpected release records"

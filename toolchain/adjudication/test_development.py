@@ -25,6 +25,8 @@ class PublicCondition(unittest.TestCase):
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         self.rows = fixture.rows
+        self.audit = fixture.audit
+        self.ticket = fixture.ticket
         revision = self.rows["base"]["commit"]
         self.sdk = {"identity": {"revision": revision}}
         eligibility = {
@@ -118,7 +120,60 @@ class PublicCondition(unittest.TestCase):
             ),
             self.assertRaises(Refusal),
         ):
-            gate.confirm(self.rows, self.files)
+            gate.confirm(self.ticket, self.audit, self.files, assembled=False)
+
+    def test_complete_reconstruction_before_and_after_packaging(self):
+        gate.reconstruct(self.ticket, self.audit, self.files, assembled=False)
+        _, grants = c.queue.subjects(self.audit, self.rows)
+        assembled = self.files | grants | {"docket.json": "{}\n"}
+        gate.reconstruct(self.ticket, self.audit, assembled, assembled=True)
+        for name in (
+            *grants,
+            "records/F15.json",
+            "records/G7.json",
+            "records/T14.json",
+        ):
+            with self.subTest(name=name), self.assertRaises(Refusal):
+                gate.reconstruct(
+                    self.ticket, self.audit, assembled | {name: "{}\n"}, assembled=True
+                )
+        with self.assertRaises(Refusal):
+            gate.reconstruct(self.ticket, self.audit, assembled, assembled=False)
+
+    def test_reject_consistently_rerendered_drift(self):
+        for kind in ("missing", "extra", "reference", "audit", "role", "parent"):
+            with self.subTest(kind=kind):
+                changed = self.files.copy()
+                index = decode(changed["support/catalogue.json"].encode())
+                if kind == "missing":
+                    del index["findings"]["A01"]
+                elif kind == "extra":
+                    index["findings"]["A07"] = index["findings"]["A02"].copy()
+                elif kind == "reference":
+                    index["findings"]["T14"]["evidence"] = {}
+                elif kind == "audit":
+                    index["auditSha256"] = identity("unrelated")
+                elif kind == "role":
+                    index["acquisitions"]["base"]["reportSha256"] = identity("other")
+                else:
+                    index["alsoCoveredBy"]["A01"] = "G7"
+                views = {
+                    "catalogue.json": public(index),
+                    "catalogue.md": c.render(index),
+                }
+                g6 = decode(changed["records/G6.json"].encode())
+                for name, data in views.items():
+                    changed["support/" + name] = data.decode()
+                    g6["evidence"][name] = digest(data)
+                changed["records/G6.json"] = public(g6).decode()
+                if kind in ("missing", "extra"):
+                    reason = "wrong audit, scope or criterion roster"
+                elif kind == "reference":
+                    reason = "missing review or unresolved finding for T14"
+                else:
+                    reason = "public package differs from the audited findings"
+                with self.assertRaisesRegex(ValueError, "^" + reason + "$"):
+                    gate.reconstruct(self.ticket, self.audit, changed, assembled=False)
 
     def test_other_scope_or_qualification_cannot_supply_a_public_role(self):
         for name in self.rows:

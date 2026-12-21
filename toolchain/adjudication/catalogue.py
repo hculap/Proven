@@ -266,7 +266,7 @@ def main():
     if findings["scope"] == "public":
         from . import development
 
-        development.confirm(ticket["roles"], files)
+        development.confirm(ticket, audit, files, assembled=False)
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     for path, data in files.items():
