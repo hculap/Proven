@@ -198,13 +198,18 @@ def record(path, obj):
     return sha(data)
 
 
-def collect(root, limit=800, max_size=CACHE_LIMIT, cache=False):
+def collect(root, limit=800, max_size=CACHE_LIMIT, cache=False, *, internal=False):
     seen = {}
+    if internal:
+        import runfiles
+        require(root == runfiles.APP and not cache, "invalid internal tree")
 
     def walk(folder, depth):
         directory(folder)
         require(depth <= 16)
         for path in folder.iterdir():
+            if internal and not depth and path.name in runfiles.ROOTS:
+                continue
             mode = path.lstat().st_mode
             require(len(seen) < limit and not stat.S_ISLNK(mode), "unexpected tree size or symlink")
             if stat.S_ISDIR(mode):
@@ -931,7 +936,10 @@ class Trial:
         require(sha(read(RESULT / (phase + "-graph") / "program.json", 8 << 20)) == r.GRAPH)
         for key, pin in self.observed.items():
             require(sha(read(self.folder / (key + ".json"))) == pin, "receipt changed")
-        current = collect(self.app) if os.path.lexists(self.app) else {}
+        import runfiles
+        current, auxiliary = {}, {}
+        if os.path.lexists(self.app):
+            current, auxiliary = runfiles.check(self.app, read, bool(code), collect)
         expected = {
             k.removeprefix(r.APP): v
             for row in r.expand(s.table, phase)
@@ -971,6 +979,7 @@ class Trial:
             "commandSha256": sha(command),
             "actions": self.observed,
             "products": current,
+            "runfiles": auxiliary,
             "previousSha256": s.journal,
         }
         receipt = record(self.folder / "accepted.json", evidence)

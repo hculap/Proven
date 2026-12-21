@@ -83,7 +83,7 @@ if (( $# == 10 )); then
 else
     install -m444 "$here/peer.py" "$root/operator/tools/"
     if [[ $(<"$controls/experiment.txt") == action-01 ]]; then
-        install -m444 "$here/pilot.py" "$here/../driver/operator/"{actions,roster}.py \
+        install -m444 "$here/"{pilot,runfiles}.py "$here/../driver/operator/"{actions,roster}.py \
             "$root/operator/tools/"
     elif [[ $(<"$controls/experiment.txt") == ticket-02 ]]; then
         [[ -f $controls/worker && ! -L $controls/worker ]]
@@ -91,7 +91,7 @@ else
         mkdir -m0755 "$root/operator/worker"
         install -m0555 "$controls/worker" "$root/operator/worker/rattle"
         cmp "$root/operator/worker/rattle" "$controls/worker"
-        install -m444 "$here/"{pilot,ticket_profile}.py "$here/../driver/ticket/operator/"{actions,roster,tickets}.py \
+        install -m444 "$here/"{pilot,ticket_profile,runfiles}.py "$here/../driver/ticket/operator/"{actions,roster,tickets}.py \
             "$root/operator/tools/"
     fi
 fi

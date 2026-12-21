@@ -24,8 +24,8 @@ case "$1" in
     echo "9f07e1d82b1fdfce53d35194db7f548aaf8e9d2211cf3205237ae57de287d469  $here/pilot.json" | sha256sum --strict -c -
     echo "6be12f728fa529459d7e59f607baf52994521265b594dbad2dac104a441291a6  $here/ticket/pilot.json" | sha256sum --strict -c -
     case "$(<"$here/../rehearse.txt")" in
-      action-0[123]) name=proven-action-driver ;;
-      ticket-02) name=proven-ticket-driver ;;
+      action-0[1234]) name=proven-action-driver ;;
+      ticket-0[23]) name=proven-ticket-driver ;;
       *) exit 2 ;;
     esac
     cmp "$repo/tools/proven/Cargo.lock" "$here/action/Cargo.lock"
