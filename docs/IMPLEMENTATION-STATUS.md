@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 13:28 UTC
+
+[Installed R9 workers](DEVELOPER-ACCEPTANCE.md) have four successful hosted conclusions on 50807289345. All captures re-expanded and matched the independent guest audit. The isolated exercise log digest is 4c532672a9db1f82e564296d0a24304fd0f64345fd3b01f3461f6920f61a916f. The original signed [SI05 observation](https://github.com/hculap/Proven/actions/runs/50803165632/job/156794409498) has four short intervals inside five seconds. The release qualification is still open. Keep the four workflow windows of interest distinct from SI05. The maximum over all 16 developer windows was 4.145 s. A full automatic reload still took minutes.
+
+[Base examples, wire and native observations](evidence/intent-r9/README.md) and [MCP transcripts](evidence/mcp-r9/README.md) are recorded at 22cac2a. Local enrollment and SDK receipt tests at 24d3f33 returned 64 passes and two environment-specific skips, log SHA-256 6a3e211e0a53ef694977f6639f172e0d964ed32042f5f5f107e18273097d2196. The [queue procedure](../toolchain/trials/TRANSFER.md) binds the entire chart on the protected branch before issuing any cells. The operator validates distinct authority decisions, original replay inputs, the canonical pilot review, contiguous slices and all subsequent slot hashes. T13 and benchmark admission remain on hold.
+
+Next collect both signed installations, standalone and replay results, qualify the process inventory and independently replay developer eligibility. The protected positive and separate CLI, decision and installed controls require final capture. Authenticate the primary live subject and observer before issuing a second clean T14 check. No candidate has release approval.
+
 ### 21 December 2026, 13:08 UTC
 
 R9 is the signed prerelease [sdk-v0.1.8-r9](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.8-r9), commit eb28db19e760a4a5729c2cd87b154959b521aa1c. Both builds in [50803165632](https://github.com/hculap/Proven/actions/runs/50803165632) matched the manifest 2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb and archive c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e. The detached offline Sigstore check and source census succeeded. Signed descriptor SHA-256 6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3. These identify inputs to the remaining tests.
