@@ -43,7 +43,12 @@ def run(name, args, cwd, env=ENV, strict=True):
     with (path / "stdout").open("xb") as out, (path / "stderr").open("xb") as err:
         before = resource.getrusage(resource.RUSAGE_CHILDREN)
         start = time.monotonic_ns()
-        process = subprocess.run(args, cwd=cwd, stdin=subprocess.DEVNULL, env=env, stdout=out, stderr=err)
+        try:
+            process = subprocess.run(args, cwd=cwd, stdin=subprocess.DEVNULL, env=env,
+                                     stdout=out, stderr=err, timeout=360)
+        except subprocess.TimeoutExpired:
+            record(path / "timeout.json", {"argv": args, "startNs": start, "stopNs": time.monotonic_ns()})
+            raise
         stop = time.monotonic_ns()
         after = resource.getrusage(resource.RUSAGE_CHILDREN)
     code = process.returncode
@@ -103,7 +108,7 @@ def setup():
 
 
 def bazel(name, query=False, strict=True):
-    args = ["/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc", "aquery" if query else "build",
+    args = ["/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc", "--batch", "aquery" if query else "build",
             "--define", "checked=off", "--lockfile_mode=error", "--jobs=4", "--disk_cache=/work/cache"]
     folder = RESULT / name
     if query:
@@ -176,8 +181,9 @@ def main():
     inputs = {x["mnemonic"]: x for x in actions(RESULT / "warm/spawns.json")}
     require(len(inputs) == 2, "edited build did not rerun both proof actions")
     failures = []
-    for index, n in enumerate((12, 4, 2, 1, 4, 12)):
-        for kind, variant in (("Theorem", ""), ("Verdict", ""), ("Verdict", "zero"), ("Verdict", "baseline")):
+    for index, n in enumerate((12, 4, 2, 1)):
+        for kind, variant in (("Theorem", ""), ("Verdict", ""), ("Verdict", "zero"),
+                              ("Verdict", "baseline"), ("Verdict", "mir")):
             name = f"pass-{index}-{kind}-{n}-{variant or 'default'}"
             if probe(root, inputs["Rattle" + kind], name, n, variant):
                 failures.append(name)
