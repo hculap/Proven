@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 07:46 UTC
+
+**[T13 policy approved](trials/r7-eligibility/README.md).** The owner approved the exact 78d62e9 policy. Both independent technical decisions and the [sealed record](trials/r7-eligibility/review/review.json) bind that same digest. The single T13 client takes priority over [the frozen R7B schedule](trials/frozen/r7b-benchmark.json) published at 8e2533f. The first R7B ticket was prepared and offline-probed only. It must be reparented to the actual protected queue head before dispatch, preserving its three assignments and order unchanged. No R7B client has been launched.
+
+Next issue T13 from a fresh checkout, isolate and measure the entire attempt, authenticate and review its submission, then run the independent clean replay if successful. The T14 base worker is running on the unchanged R7 source. Last verified protected base 7401ad6. All trial and release decisions remain open.
+
 ### 21 December 2026, 07:44 UTC
 
 **[R7B order frozen](trials/frozen/r7b-benchmark.json) before participant dispatch.** The clean controller at 4f19bcf79954e270de852653c8e42a022c77b52f used the signed R7 SDK. All 30 new trial IDs are distinct and every visible input pack is byte-identical to its original counterpart. The [prospective rule](reviews/r7b-study-controller.md) requires all first outcomes and forbids replacements. An initial test discovery pattern matched no tests at the controller root. Explicit campaign, isolation, scoring, transcript and evaluator suites passed 55 tests, with 33 additional assessment and written-task checks. No measurement credit for discovery or pilots.
