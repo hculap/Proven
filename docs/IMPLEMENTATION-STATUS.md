@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 16:26 UTC
+
+[Direct CLI checks](evidence/cli-findings-r9/REVIEW.md) identify all five post-preflight cases and both empty change directories needed for an independent T11 replay. Corrected the earlier account of 51 first-stage refusals. Fifty failed at preflight, one at the strict report, and four produced in-run failures. F10 and B16 have independent observations. Protected CI is still a separate decision. Current expanded counts are 51 verified, 64 implemented but unverified, 10 blocked and 2 pending.
+
+The [extension observer](../toolchain/trials/extension/README.md) at the signed R9 revision and the [disposable operator observer](../toolchain/release_controls/README.md) at 6c9e531871d64ee1caecf25cdfeffccbf330c0dc passed offline controls. The separate operator build receipt 2115be70731fbe3c97d428bd6dc665d7175c9129b74c59806f84e2b22bfb3c02 matched under the immutable operator and its observer. The adjudication history is still on 764fa8b90fdafd79491af6248460a7815f118bbd. No measured trial, new check on the primary subject or disposable release run started. Continue with authentication and the CI observer when [50800418236](https://github.com/hculap/Proven/actions/runs/50800418236) completes.
+
 ### 21 December 2026, 16:09 UTC
 
 R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c passed the G2 base behavior audit and the [AG01–04 comparison](evidence/agent-r9/REVIEW.md). The [prepared](evidence/controls-r9/README.md) and [signed developer](evidence/controls-r9/developer/README.md) checker controls each have a second acquisition and independent verification. The supplementary [release reader](../tests/release_views/README.md) passed 35 offline cases on the validation environment. A real release report comparison remains outstanding. The expanded ledger has 49 verified, 66 implemented but unverified, 10 blocked and 2 pending entries. A complete acceptance verdict remains unavailable.

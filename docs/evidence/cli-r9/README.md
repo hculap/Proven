@@ -76,7 +76,11 @@ cmp "$D/refusals.json" docs/evidence/cli-r9/standalone-cli9.json
 The index binds the files to the standalone policy. The direct role
 selects `reviews/inventory.json` and cannot stand in for the protected
 `reviews/inventory-ci.json`. The [matched replay](standalone-cli9.json)
-contains 51 first-stage refusals and four failures within a run.
+contains 51 reports in refusal directories and four in-run rejections.
+Of the 55 cases, 50 failed preflight with exit 3. Five passed preflight.
+Among those five, `conflict-report` then exited 3 at `report --strict`,
+which wrote the additional refusal directory. The other four were
+`conflict-test`, `open`, `survived` and `timeout`.
 
 ## Independent negative test
 
