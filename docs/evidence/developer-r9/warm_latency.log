@@ -1,0 +1,5 @@
+eb28db19e760a4a5729c2cd87b154959b521aa1c  warm diagnostic budget 5 s
+editThroughDiagnostic  1.845 s  within
+broken-cli  1.828 s  within
+broken-mcp  1.536 s  within
+repairThroughCheck  1.831 s  within

@@ -1,14 +1,14 @@
 # Mandatory developer workflow
 
-**Release blocked.** [Owner decision](reviews/developer-decision.md) and [exact inputs](developer-inputs.sha256). This hold is cumulative with [the PRD matrix](REQUIREMENTS-MATRIX.md) and every SDK, G7, G8 and G9 row. Verification requires independent review of a single installed candidate.
+**Verified for the signed R9 SDK.** The [owner decision](reviews/developer-decision.md) and [input hashes](developer-inputs.sha256) apply from this candidate onward. This is the first signed candidate to satisfy the independent [developer review](evidence/developer-r9/review.json). The [PRD matrix](REQUIREMENTS-MATRIX.md) and expanded gates retain separate decisions. The developer check alone permits neither trial issuance nor public release.
 
-| Requirement | Status | Implementation and checks | Result or gap |
+| Requirement | Status | Implementation and checks | Result |
 |---|---|---|---|
-| [Automatic loopback reload](../tools/proven/src/host/watch.rs) | IMPLEMENTED_UNVERIFIED | `proven dev` and tests/sdk/developer suite dev | Need one session with a valid edit, failed edit and repair, response, run, snapshot, published ELF and process identity per transition, stale and shutdown controls. |
-| [Warm CLI and MCP diagnostics](../tools/proven/src/host/incremental.rs) | IMPLEMENTED_UNVERIFIED | `python3 -IBS tests/sdk/warm_latency.py docs/evidence/sdk-r8/timings.json` and suite checks | R8 at 7dde374, signed run [50764891098](https://github.com/hculap/Proven/actions/runs/50764891098). [Exit 1](evidence/developer-r8/warm_latency.exit), [143.796 s edit, 143.783 s CLI, 149.347 s MCP, 138.143 s repair](evidence/developer-r8/warm_latency.log). Need all four within 5 s plus measured diagnostic content and same-function edit and repair through both clients. |
-| [Incremental background proofs](../tools/proven/src/host/background.rs) | IMPLEMENTED_UNVERIFIED | `proven prove --background`, status and cancel, suite background | Require actual AnTT reuse and invalidation through the dependency closure, stale changes, supersession, cancellation, failure, replacement and valid proof. |
-| [Fresh strict builds](../tools/proven/src/host/build.rs) | IMPLEMENTED_UNVERIFIED | `proven build --strict` and suite strict | Need executed full-program verdict, publication, exact ELF, warm positive followed by broken proof and stale dependency controls. No credit for diagnostics or prior evidence. |
-| Clean installation and independent review | PENDING | Signed distribution and offline audit, all four suites | Need cold and warm timings separately, command logs, SDK and source pins, cache origin, diagnostic and action records, executable identities and review of the final candidate. |
+| [Automatic loopback reload](../tools/proven/src/host/watch.rs) | VERIFIED | `proven dev` and [watcher replay](evidence/developer-r9/dev/replay.json) | One session, edited response, failed reload without publication, repair, shutdown and sampled socket ownership. |
+| [Warm CLI and MCP diagnostics](../tools/proven/src/host/incremental.rs) | VERIFIED | [Checks replay](evidence/developer-r9/checks/replay.json) and [SI05 screen](evidence/developer-r9/warm_latency.log) | All 16 warm windows and all four SI05 intervals met the provisional five-second budget. Matched changed function, diagnostic, dependency state and repair. |
+| [Incremental background proofs](../tools/proven/src/host/background.rs) | VERIFIED | `proven prove --background`, status and cancel, [background replay](evidence/developer-r9/background/replay.json) | Measured AnTT hits and affected dependency rebuilding. Failed, stale, superseded and cancelled jobs conferred no verdict. |
+| [Fresh strict builds](../tools/proven/src/host/build.rs) | VERIFIED | `proven build --strict` and [strict replay](evidence/developer-r9/strict/replay.json) | Measured separate cold, repeat and repair actions, broken proof refusal and stale dependency control. |
+| Clean installation and independent review | VERIFIED | [SDK](evidence/sdk-r9/REVIEW.md), [joined observations](evidence/developer-r9/observations.json), [eligibility](evidence/developer-r9/eligibility.json) | Only for source `eb28db19e760a4a5729c2cd87b154959b521aa1c` and signed descriptor `6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3`. |
 
 [Development commands and status meanings](sdk/DEVELOPMENT.md) · [Collection and qualification](../toolchain/developer/collection.md)
 
@@ -27,7 +27,28 @@ The [signed SDK](https://github.com/hculap/Proven/releases/tag/sdk-v0.1.8-r9) at
 * Automatic reload required 163–172 s per full generation on the dev worker. Initial ELF `a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc` changed to `eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f`. The broken edit exited 4 with no executable. Repair restored the edited executable. The strict worker recorded the same repaired digest after fresh verification.
 * The background worker submitted six jobs in 0.544–0.689 s each. Cold, replacement and repaired inputs published. Broken, superseded and cancelled inputs carried no positive verdict. The four transport records closed 227 checker records in total.
 
-Keep the hold until the final SI05 and installation decisions are linked to these exact bytes, the full qualification reader passes and an independent reviewer signs off all conditions.
+## Independent result and scope
+
+The [initial readback](evidence/developer-r9/REVIEW-50807289345.md) and [independent summary](evidence/developer-r9/observation-50807289345-public.json) preceded installation qualification. I re-expanded all four raw archives in a clean network-isolated environment after [qualification](evidence/sdk-r9/qualification.json). Each replay matched its original hosted output. The resulting [request for review](evidence/developer-r9/observations.json) remains `NEEDS_INDEPENDENT_REVIEW`. The [separate decision](evidence/developer-r9/review.json) binds its exact digest. The [independent reconciliation](evidence/developer-r9/final-binding.json) records the inputs. The reviewer counted 25 distinct measured IDs, including one stale refusal that created no invocation directory. The background exercise measured cancellation and supersession in the queue. Socket checks sample loopback. The standalone SI05 repair value is a recorded duration without a separate start timestamp. The original process classification limits for [both installations](evidence/sdk-r9/REVIEW.md) still apply.
+
+Run from a trusted checkout. Reacquire the large captures using [the collection instructions](../toolchain/developer/collection.md). The following offline check uses the reviewed packet and independent pins.
+
+~~~bash
+set -euo pipefail
+umask 077
+D=$(mktemp -d)
+python3 -IBS tests/sdk/warm_latency.py docs/evidence/sdk-r9/timings.json
+python3 -IBS toolchain/developer/eligibility.py \
+    --evidence "$PWD/docs/evidence/developer-r9" \
+    --sdk "$PWD/docs/evidence/sdk-r9" \
+    --revision eb28db19e760a4a5729c2cd87b154959b521aa1c \
+    --reviewer codex-oas_tests \
+    --review-sha256 a72f07756598964117ad0c1d4e0b0f2a6c5d41beddab34b6e06165b81b81b650 > "$D/eligibility.json"
+echo "a7bc4bc3af3ce1e34ae0ebb3df35ed2d90dbab076c05f2d5071a536c7a412341  $D/eligibility.json" | sha256sum --strict -c -
+cmp "$D/eligibility.json" docs/evidence/developer-r9/eligibility.json
+~~~
+
+The [public submission check](../toolchain/adjudication/DOSSIER.md) also checks the active trial decision, authenticated baseline, full catalogue and trial histories. Its [independent review](reviews/r9-public-preflight.md) used inert inputs. The [R8 timing refusal](evidence/developer-r8/warm_latency.log) and original [exit 1](evidence/developer-r8/warm_latency.exit) remain in the release history.
 
 ## Engineering checks
 

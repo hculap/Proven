@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 14:20 UTC
+
+[Developer acceptance](DEVELOPER-ACCEPTANCE.md) independently verified for eb28db19e760a4a5729c2cd87b154959b521aa1c. Signed observation 3f808b018aa7b7d88e29965a7ee8eb453695990dadd298f92abfa08146842256, reviewer a72f07756598964117ad0c1d4e0b0f2a6c5d41beddab34b6e06165b81b81b650, eligibility a7bc4bc3af3ce1e34ae0ebb3df35ed2d90dbab076c05f2d5071a536c7a412341. The original R8 refusal stands. R9 is the first candidate eligible under the new speed condition. [The additional public operator](reviews/r9-public-preflight.md) at 4d27251 passed 55 local checks. The final control log (SHA-256 8f2cf50c8b9de2e2a144d458b562cad19a664886de407ac68868831e883d913d) covers the four adjudication test files, tests/trials/test_registration.py and test_enrollment.py, and toolchain/developer/qualification_tests.py.
+
+R9 measurements in progress include 50800418236 protected base, 50800249727 standalone CLI and 50815967676 modern late AG05. The original matrix 50800249825 rejected exactly one incomplete group. Retain the protected result and observer before issuing T14. After the baseline independently passes, bind its subject in the external decision. Only then can the model-free trial setup begin. Two technical reviewers are inspecting the G7 and G8 materials. T13 remains a separate single attempt subject to owner approval of its exact policy. No transferred participant has started and there is no release approval.
+
 ### 21 December 2026, 14:08 UTC
 
 Signed SDK01–06 and SI04–05 verified at eb28db19e760a4a5729c2cd87b154959b521aa1c. [Final qualification](evidence/sdk-r9/README.md) run 50816927275, worker 156829242499, operator index 330b306f2ebbd1e2e4ee559a36135d518f8b24b2748e209c28fd642b94058f3d. Both the independent SDK reader and coordinator verified the same 155 export records and the nine comparison fields. The original process-review stops are retained. The four installed developer suites were re-expanded and joined to the signed measurements. Their [separate decision](DEVELOPER-ACCEPTANCE.md) awaits independent review. Public operator f09e329 adds a pre-submission condition. Strengthen direct-ticket reconstruction after the independent review.

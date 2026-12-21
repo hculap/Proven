@@ -1,0 +1,668 @@
+{
+  "control": "38c848f71af841f77ffb909f02790b93fa75224a",
+  "descriptor": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+  "driver": "060decdf03a7192d6ce1546bd0202c9d22bc4fb894fcf3b2bf13f84ff6804186",
+  "frozenReader": "9f4f14f1353e29658f4524b6120437845c836637b82170169ab5783b4df2447a",
+  "identities": {
+    "bazelInvocations": 11,
+    "closedCheckerRecords": 227,
+    "distinctLogicalWorkspaces": 11,
+    "distinctRequestAndNonceValues": 454,
+    "openGoalDetailsSha256": "e9fbd30d87e364851c4780d065db17aded83c7806331d16b9e329543241e4918",
+    "published": 9,
+    "recordsSha256": "c6d1edf6e647f64ef302547ee9e8579f5ba5cd615de4cdc9602329f748f22a56",
+    "uniqueRunIds": 25,
+    "unpublishedTheoremFailures": 2
+  },
+  "installation": {
+    "archiveSha256": "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e",
+    "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc"
+  },
+  "observation": "9f62bb0c32e33a27d692a4043ee7cc73992081799f64caca77bd79025bf55ec7",
+  "projector": "fdc251334e06fb30408b645aa9f795d0ddfa6d275fc1539fb2f548b63094591c",
+  "releaseCredit": false,
+  "request": "0964981ba35e641a3366f24af8acc3cacbad2a7b351cd6503f63f07e00c57696",
+  "run": 50807289345,
+  "scope": "Independent readback of installed developer workflow and separate original timing observations",
+  "separateTimingSample": {
+    "cacheAndClock": {
+      "baseline-check": {
+        "elapsedNs": 107599178486,
+        "mode": "COLD",
+        "reason": "EMPTY",
+        "receipt": "c3bfdb8c17302f80cd6660c32b80e6ad6e303f4ad5d744af6d66e79d977f34a3"
+      },
+      "broken-cli": {
+        "elapsedNs": 1828322436,
+        "mode": "WARM",
+        "reason": null,
+        "receipt": "ef012becd43cc37b898a6f17ee7362c9542ad55d6e8acc9f8bfc4068d6bfaab8"
+      },
+      "broken-mcp": {
+        "elapsedNs": 1535859435,
+        "mode": "WARM",
+        "reason": null,
+        "receipt": "5dc23369a833ec3bb9e96697f291e917a974995fddac71695e3558e84ef25304"
+      },
+      "restored-check": {
+        "elapsedNs": 1819634790,
+        "mode": "WARM",
+        "reason": null,
+        "receipt": "d1e82cead247b5b65e461a98e5b9b6c558d525267572702b72f589f35d48bdce"
+      },
+      "restored-unfiltered": {
+        "elapsedNs": 111039450546,
+        "mode": "COLD",
+        "reason": "MISSING_UNIT",
+        "receipt": "c3f9f5e8370eb1fa54a2020201145e25c90dbb21873ea897df48adf36f0d7d56"
+      }
+    },
+    "comparisonsIncludedNs": 26344363925,
+    "directDurations": 20,
+    "files": 11657,
+    "inner": "a7ab9f94ed2701c13a7046ee14ebc61cf1cd316df289dde207ecd29c467b829f",
+    "intervalsNs": {
+      "broken-cli": 1828322436,
+      "broken-mcp": 1535859435,
+      "editThroughDiagnostic": 1845265901,
+      "repairThroughCheck": 1831309121
+    },
+    "inventory": "66688a781a947479f4ac702a2ddabf96a51d68087f8dfdd0580c731b8a451ac8",
+    "publishedElf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+    "repairOrigin": "recorded duration. independently bounded by surrounding events, no separate mark persisted",
+    "result": "13a28e5fa6310c481bceb8197b3e37a21a1bf4cfd97058934ec6335c52000c47",
+    "review": "0bf336a14cacceec4237a388515c45b9217ade820a13d7e811382f2186bdd8b8",
+    "run": 50803165632,
+    "session": "0608f3e21baaea08728425f63fdc76ba8f10beb2bf4093035b764a229074c7e2",
+    "source": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    "zip": "fc9ac0162f129acc0f0aba8ea4b0ec7a26b7e7803d92b408adddb41d755a02f3"
+  },
+  "si05Qualification": null,
+  "signedManifest": "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb",
+  "source": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "suite": {
+    "background": {
+      "archive": "97109f7fe4f2daa29efc7022ab2476e3e9476aa4cc5fd06d99e658e42ccbf8da",
+      "artifact": 17441281626,
+      "checkerDispositions": {
+        "authorize/consumed": 19,
+        "display/consumed": 155,
+        "display/refused": 1,
+        "prove/consumed": 3
+      },
+      "closedCheckerRecords": 178,
+      "elapsedNs": {
+        "broken": 17423092598,
+        "broken-submit": 551326743,
+        "cancelled-submit": 547059675,
+        "cold": 325514661889,
+        "cold-submit": 564659738,
+        "new": 8371514082,
+        "repair": 177158045077,
+        "repair-submit": 543748189,
+        "replacement": 175138641089,
+        "replacement-submit": 689186507,
+        "superseded-submit": 575248228
+      },
+      "eventsSha256": "7dc9bb0a85be42720a52489263d4570150382dbeb3f7f39f5e7b3975ea49c57e",
+      "externalObservation": "9d540160b8669283909d209c2f2291602f4d1f28698999f9d6e7567455735def",
+      "hostedReplay": "7db6d88a627f9608fb63a428428814e01308fee4d176a30a19bc884c8087fb4d",
+      "incremental": {
+        "broken": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "94a333c0baba3ef05eb71f702a1428a1023f757e1837e70a8657234c20c29a23",
+          "targets": [
+            {
+              "command": "4f76fed61f1052daccac00e568f340b12c0ab3791540466b05f6a05b07501ed4",
+              "dependency": {
+                "differentFilter": false,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": true,
+                "unchanged": [
+                  "Rattle-hello-specs",
+                  "Rattle-hello-crate-needs",
+                  "Rattle-hello-crate-given",
+                  "Rattle-hello-crate-goals"
+                ]
+              },
+              "rawLog": "da9bbe968062638da3f925b30f97ba8fa26ca4affd7ebb226569b72d6a3ec307",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "cold": {
+          "mode": "COLD",
+          "reason": "EMPTY",
+          "receiptSha256": "3d8349dd8e929f37ed0c73eb482c2336752d930f5e76aae3a6eb5e30d0209e83",
+          "targets": [
+            {
+              "command": "412b061e40e9e499970e00e00cc82501dd60ffaad33a9301e373f2105b70fb95",
+              "dependency": null,
+              "rawLog": "7056169f01d6555fdabfa75525d19157c4ad1b53ee44a10e55bd90972a212346",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "f03d7768bae9f08cc2f25a6c0b626474c45f06fe0ac56f87d3ed270dfe152acd",
+              "dependency": null,
+              "rawLog": "acb113e36aae3cbc288b67a80be7ce7a92b3e9d7d994abeae91e5fac378c5162",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        },
+        "repair": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "fc08d909f9844925c575decf07fac03401147eee11edbb22d05b1174e85c909b",
+          "targets": [
+            {
+              "command": "1052b8bb018e2804a5ae1d79c06a898cf096e935a657964f0948f51e58b5436c",
+              "dependency": {
+                "differentFilter": false,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": true,
+                "unchanged": [
+                  "Rattle-hello-specs",
+                  "Rattle-hello-crate-needs",
+                  "Rattle-hello-crate-given",
+                  "Rattle-hello-crate-goals"
+                ]
+              },
+              "rawLog": "c1f2b7131d33e59be7ee5edb171b437dea202f6fe29a6e203780dea345e8118a",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "462bd3fabf4a58031277ebac951db11a237f2a9c95cb3e5d5ba8eccb98533267",
+              "dependency": null,
+              "rawLog": "e2c211124730028db859768ba2a98ef78930f3fe293605f82a4fd1bf5ffccc08",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        },
+        "replacement": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "0c32f9aa57bce03bccd9700f1852ab62cc4fc8f7a6be779355597fccc95f3a20",
+          "targets": [
+            {
+              "command": "f08bbd1ea8331ef46b25639870772f6106b8b94ef0922de20ef2232fb1fcd140",
+              "dependency": null,
+              "rawLog": "4ec6a27fd436566afc4c32b58d227264a2b0559b543e782713f45650e0710f7e",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "5866d6c1c66f93a3920e1214ec82b8fa8420c687a85cc2645df958049984311d",
+              "dependency": null,
+              "rawLog": "e2c211124730028db859768ba2a98ef78930f3fe293605f82a4fd1bf5ffccc08",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        }
+      },
+      "inputSessionSha256": "d6a31b0194f72b330d6f730b4e38f132507a3dcd2b93c95c31cd2c567c4a3ac0",
+      "job": 156796174001,
+      "manifest": "317cd9d6830a48e0814025b89a36b5dd83c4c8c3330c4b28450b7337f9ab196d",
+      "measuredSha256": "6a0fc2b32d32648d4b80a4dad68d59b125e3db1762699cdfdd487a3c35a1f29e",
+      "receipt": "3d4bdf4b1cbafb6ab298a196ad03ea7dfdcaaa7785ad58cbb12a75505d9e9670",
+      "sourceReceipt": "6253a5e25b6629b9b6ba40caa7847b70d12e8789bc77e1708dbdd21ebe5cd54d",
+      "stale": {
+        "stale-status": [
+          "CHECKER_REJECTED"
+        ],
+        "stale-submit": [
+          "REVIEW_DRIFT",
+          "REVIEW_DRIFT",
+          "REVIEW_DRIFT",
+          "REVIEW_DRIFT"
+        ]
+      },
+      "strictActionLinks": {
+        "cold": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "d4ca6cd8964ef1f0601e73347d173efadfcdcfbd3202802ee014c18a684d9b3b",
+          "plan": "3827d48b8cdff5b900c44175797f8d27f5ef7232ab4e990e6f4b50b31023e247",
+          "publication": "c5c34f48c208f642887c8b0a332b80bdc1bbbcbb3a71091299bda54952fdb110",
+          "spawns": "c1bf07c83810ba40bc741b26fb46332a12adde2cb6bafa28dff7b868909bfe93"
+        },
+        "repair": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "b725f30acd9b05270a8fac59af25c102477497ce6fbd1ee9491b7f03bca0476a",
+          "plan": "c092abb8c5d0afc598e7c7d6f01e0dfbdbd170cee811672cf4531f2d90a10af5",
+          "publication": "24d775fb76a5555e826989bcf864bb77e3ca2215517341e4cce60c7f17f7c057",
+          "spawns": "4b6564d13375f19c38754f592299b19e268d5bd5ddb0fd1a4592a07e71abccd4"
+        },
+        "replacement": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "ad272e473d6b33b529268ea6af2ff1dc674bef380305eb6ecf2d6245591fda32",
+          "plan": "e4475e6fc56547c1369055aea57a67fbae1e44be7cac2b60609683ddc9caa3f5",
+          "publication": "89a9b36d9a5c7df53e00269c2a74be4e04fd85be4f8f10a9544ed61c652d1aeb",
+          "spawns": "2ca6104cfdb78177c3784c08b4ba66b5e35e4ff1168561fa8820373f3086f574"
+        }
+      },
+      "terminal": {
+        "broken": "FAILED",
+        "cancelled": "CANCELLED",
+        "cold": "PROVED",
+        "repair": "PROVED",
+        "replacement": "PROVED",
+        "superseded": "SUPERSEDED"
+      },
+      "transportFiles": 12652,
+      "zip": "8f92993524431d39a1e40948874ed9a2497b2f2c1373f054a3beed97c3a2f837"
+    },
+    "checks": {
+      "archive": "cd53c9adff2cc18d7fbd518d8a162be033eb6c0c399d4c8d306ec7a02973156a",
+      "artifact": 17438939969,
+      "checkerDispositions": {
+        "authorize/consumed": 21,
+        "display/consumed": 4
+      },
+      "clockNs": {
+        "baseline": 3634848677,
+        "broken-cli": 2644716518,
+        "broken-cli-full": 1945987897,
+        "broken-mcp": 2027926937,
+        "broken-mcp-full": 3689734452,
+        "broken-mcp-full-including-startup": 4140894403,
+        "broken-mcp-including-startup": 2822195534,
+        "cold": 182498434847,
+        "editThroughDiagnostic": 2710952744,
+        "editThroughDiagnosticMcp": 4144760100,
+        "new": 7419894912,
+        "repairThroughCheck": 2238639989,
+        "repairThroughCheckMcp": 4037535584,
+        "restored-cli": 2234792438,
+        "restored-cli-full": 2512297341,
+        "restored-mcp": 2202763299,
+        "restored-mcp-full": 3581551874,
+        "restored-mcp-full-including-startup": 4033403406,
+        "restored-mcp-including-startup": 2796942385
+      },
+      "closedCheckerRecords": 25,
+      "eventsSha256": "70c0fbdcf6cac2a7f8a10033c2134a0ebced4bf31e4824157a861f73965fd912",
+      "externalObservation": "05e4e97ed3419b801a27cf2513ec0aa0b5f7d59a726534fb02167866aa824254",
+      "hostedReplay": "0fd714d50eb17ec8e1e4d6300df3a533ba8363973c3bbdba2e43f5e8ae3768d4",
+      "incremental": {
+        "baseline": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "b3972dba2684eee547842ae520b1f0b889c1213a366a7ab5c64bd1eef7f1d39e",
+          "targets": [
+            {
+              "command": "fdecb0bc3c28d6cd9345fa17165d61e069cc92177cda5ad658cb8735eb334ff3",
+              "dependency": null,
+              "rawLog": "1b7d8044e513d70a82471d5e5972f2d28c856cff007a1ef63c7d366d74c87d33",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "broken-cli": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "6925166a8125e13de2e4db947ea3cb95613df1fe00dcc8db30cbe3c3937b615e",
+          "targets": [
+            {
+              "command": "855aeef28f1096d9ff037ef11e35c998177fa6708eec1b2d17a973e6b62efe35",
+              "dependency": {
+                "differentFilter": false,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": true,
+                "unchanged": [
+                  "Rattle-hello-specs",
+                  "Rattle-hello-crate-needs",
+                  "Rattle-hello-crate-given",
+                  "Rattle-hello-crate-goals"
+                ]
+              },
+              "rawLog": "e78bb370708835bf03d847cd7e3503f5a0d5fbf80ba2c0b36f60af8fa9e0e01e",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "broken-cli-full": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "615f28d6249d07b9feac03142dbaeffdb37c1b7dd836859eee6ef008bb720c47",
+          "targets": [
+            {
+              "command": "af7c51096f4e7bc7e0167061a2e06916c84386028528576a784746a204a1d74a",
+              "dependency": null,
+              "rawLog": "7ed696e9ae020ac67ab5aedac0debf5135a24c977dbb8d1437832147d9e9dd3a",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "broken-mcp": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "5d66e2c165c03d6b92a97e39473bd005fa85e41c250819baaaa6b5c680226119",
+          "targets": [
+            {
+              "command": "645b40a0085835b81eb48bb0308e23991b6f4fed135dfeba1575b8aff0056b3b",
+              "dependency": null,
+              "rawLog": "ee5bee7b4ad87506b11640f2c847d4b819ca97c1af0bbd5196b8bf20c9aa83b2",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "broken-mcp-full": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "e000b067b54ab7a23b114077b2e06a598900a8f6dddad992c4179af9e9aa5a0b",
+          "targets": [
+            {
+              "command": "20a0b7ac5323776214216be016497633b23360a6fb94b9bf6117ddda47d5a251",
+              "dependency": {
+                "differentFilter": true,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": false,
+                "unchanged": [
+                  "Rattle-hello-specs"
+                ]
+              },
+              "rawLog": "39abb80aaedb3df9c786120d46d140e5bb3422b76ba687bf7c3b3f4af32cbf82",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "cold": {
+          "mode": "COLD",
+          "reason": "EMPTY",
+          "receiptSha256": "68ef8d50f0cf200a2f9bb45771e4b8f9ad69d6061d1a6deed3bd02b74e8861c4",
+          "targets": [
+            {
+              "command": "04c502cd5d1137530d44d87119b17ea56897983b17ecab9e163facb42ff50efc",
+              "dependency": null,
+              "rawLog": "bbc442def35cd4edfeb025505a94948c189deafddc8d045b09e516dac722486b",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "5fe438a2631a4b1564349ab344ff5ac7c3cc3615da29f5db870d7e608448e6c7",
+              "dependency": null,
+              "rawLog": "860c95b9f6a94fada62971cc24c6a4a8306dae2cff256d8193ad1b2af4f28681",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        },
+        "restored-cli": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "7b74d8ed7ed4b4f70b1f063b69a93800612b5881d6953726d2c04b94dcf5cdd0",
+          "targets": [
+            {
+              "command": "5cd9866597ffe70cd7055500836ab978aa603403d949b72530c2b5d09b8a5a11",
+              "dependency": {
+                "differentFilter": false,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": true,
+                "unchanged": [
+                  "Rattle-hello-specs",
+                  "Rattle-hello-crate-needs",
+                  "Rattle-hello-crate-given",
+                  "Rattle-hello-crate-goals"
+                ]
+              },
+              "rawLog": "cc3b8f2e6c9e7c97383f745a16967afb04d377fa26cca80401e3e0cf12160f5f",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "restored-cli-full": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "e35ec7e38e0a3c2d49099c8066f455266401fdd70adfc40fb35278114ae539d4",
+          "targets": [
+            {
+              "command": "0b2cb92f67335d4e2d7edd8c4c5bb34d33959cac5142d80e5c41bd06da135b6f",
+              "dependency": null,
+              "rawLog": "4ec6a27fd436566afc4c32b58d227264a2b0559b543e782713f45650e0710f7e",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "fbbb34e37ed5f0e00cf32d8681e720236d16154141b208fcdddb62cb16854f80",
+              "dependency": null,
+              "rawLog": "e2c211124730028db859768ba2a98ef78930f3fe293605f82a4fd1bf5ffccc08",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        },
+        "restored-mcp": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "632f1cf920fce23399ad2075cab36ebe8336e45f6d6c9b7bfd83a50f7ec54f34",
+          "targets": [
+            {
+              "command": "e49dcd8d984ba7c25bb35ef49989ebaae853f19d4f7b713c4a42b22a568f8a92",
+              "dependency": null,
+              "rawLog": "f3d545be9885f39f75c7f9bdaac67fe6f642b25684b47d768c10d121bac9938d",
+              "target": "//app:hello.dev"
+            }
+          ]
+        },
+        "restored-mcp-full": {
+          "mode": "WARM",
+          "reason": null,
+          "receiptSha256": "29d12d42a4647939ddc0a0ff7b93254caae7b01e4f2389f2407cfb9d4d71a7b3",
+          "targets": [
+            {
+              "command": "3601f416f4583d6152df271fcea5b7750222075585afe5760fdd57ee90a98c99",
+              "dependency": {
+                "differentFilter": false,
+                "rebuilt": [
+                  "Rattle-hello-crate-proofs",
+                  "Rattle-hello-crate-theorems"
+                ],
+                "singleCauseObserved": true,
+                "unchanged": [
+                  "Rattle-hello-specs",
+                  "Rattle-hello-crate-needs",
+                  "Rattle-hello-crate-given",
+                  "Rattle-hello-crate-goals"
+                ]
+              },
+              "rawLog": "0973948556aefb89c0b27c67aa80a9e645f2293f1a155d48a4c898455929a316",
+              "target": "//app:hello.dev"
+            },
+            {
+              "command": "bc96573bc901e2b74e887074d4b797c02480c59996b2f490d9662fd7074dabc0",
+              "dependency": null,
+              "rawLog": "e2c211124730028db859768ba2a98ef78930f3fe293605f82a4fd1bf5ffccc08",
+              "target": "//app:hello.tests.dev"
+            }
+          ]
+        }
+      },
+      "inputSessionSha256": "c1cbe63f8c70942373188e160e8235d16d145a19d8083b92a305de9390dbb9c2",
+      "job": 156796174308,
+      "longestWarmLabel": "editThroughDiagnosticMcp",
+      "longestWarmNs": 4144760100,
+      "manifest": "d70ff220770d2895387e5b6c4063e5e6d5a4580e577a3b8e1b76cd3a542c6b2b",
+      "measuredSha256": "81b1fb70669bea171e8cf9734fa72723e5a6c0b09ac8b6c04dfddfc69d3ec1ff",
+      "receipt": "4fefda4955173e2018d839e0ce07b1e9e0fb78cb0c52c5b3b7f0e3ae2b55670f",
+      "sourceReceipt": "49c6fce9bdf10cf8d993b0373aff1533f4e579af6dc7b3ac51385c97a59b605d",
+      "strictActionLinks": {},
+      "transportFiles": 11469,
+      "warmSampleCount": 16,
+      "zip": "26929b8b31037a646d693fa1cc70a5d64572074295ec71cc717de493fbd2146e"
+    },
+    "dev": {
+      "archive": "d581995e959e6a4a5c70ed7042f79683e160bc3ec127bc938ffc718d382f3261",
+      "artifact": 17440972168,
+      "checkerDispositions": {
+        "authorize/consumed": 9,
+        "prove/consumed": 3
+      },
+      "closedCheckerRecords": 12,
+      "elapsedNs": {
+        "generation-1": 172122657861,
+        "generation-2": 163264790203,
+        "generation-3": 163752335445,
+        "generation-4": 172163869637,
+        "new": 8277459026
+      },
+      "events": [
+        "STARTING",
+        "RELOADING",
+        "RELOADED",
+        "RELOADING",
+        "RELOAD_FAILED",
+        "RELOADING",
+        "RELOADED"
+      ],
+      "eventsSha256": "978eb2dbdf0c3e8ba042e4c32f1e4d65b6eb496776af02df36fa0e6283dac6c4",
+      "externalObservation": "671b7fad1a326cd7b274c5a622e63947203743499fd7c502de3b8702530fe69d",
+      "hostedReplay": "d559310c3a1f58c7bbef0d309fb3596cfe9bfc2c3237a33ef26c61d1d61cf236",
+      "inputSessionSha256": "36bcfa271f6e498c98a7d7ba5653811e1189beaa0802a0363d6780fec0f09f1d",
+      "job": 156796173618,
+      "listenerObservations": [
+        {
+          "answer": "Hello, world!",
+          "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          "generation": 1,
+          "wire": "2fff39fd224a78655bf5402d69569a4b0e42851c88718222e49d4bc627f83320"
+        },
+        {
+          "answer": "Hello, Proven!",
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "generation": 2,
+          "wire": "5f73e829e1b5fc6cd44e97ae00c706893e6d023765e18388c6024e0fdb453431"
+        },
+        {
+          "answer": "Hello, Proven!",
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "generation": 4,
+          "wire": "5f73e829e1b5fc6cd44e97ae00c706893e6d023765e18388c6024e0fdb453431"
+        }
+      ],
+      "manifest": "b1a201db45012d95f6cf75684911b3c97ba6cf4886ab64e0c9c9f1d1df752575",
+      "measuredSha256": "9c1f423e52ce5f2c8c915b656add116a11510c06aa47043feecb77bec31d3bfa",
+      "receipt": "bc7c4f4788876c0d0a0cf0a235b85e2dc851007c4099072b8d78d2337034d312",
+      "sourceReceipt": "8ae7477d790ccefca4dc692e0ec04dbaa0aa245be1dadcd298b069533b4465a3",
+      "strictActionLinks": {
+        "generation-1": {
+          "actions": 11,
+          "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          "events": "f698f46c623f390d7d2b138405ebb9fc753fee752784e2f5fc5c585e75882c4a",
+          "plan": "74f1d9b3d6d30d550070b180c43e899bc0537d125a4eceba97b8eca0c435878a",
+          "publication": "13d08fdc259d37990f4ed7de20b917795862c870f852a4dd757eed8c7ad10003",
+          "spawns": "149b17cbf47aa09ea52128c534da82a9adeeb3be70f63a81df418719b6cab167"
+        },
+        "generation-2": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "4f836d39cc30363942dfd3f45eff3ca0440dd60403f5fdd628b8e2a250109955",
+          "plan": "6f5efd0213781271f759a7d461c5664116ab09e995056115b2a7b84bc4c021be",
+          "publication": "94bc6562647c41d69107a9682e2ab26f450d236d365b41f9b88c67420b676e0a",
+          "spawns": "9b74465221f91e465f2bb77bfcb0430891c13c007c619aad5eb65a4460f3bb9f"
+        },
+        "generation-3": {
+          "actions": 9,
+          "elf": null,
+          "events": "b1ab39324b295650a3a7e639001e6b11c6cfc4e11ae050964b045e0150c8c7dc",
+          "plan": "e10ef58158875c03face47413039c24fba2cab4e41575969af0ece29e614c2e5",
+          "publication": null,
+          "spawns": "9b43896d0bb4bd77c3e861fa871a6d38ff68e40328b516a720477c180b9fa51e"
+        },
+        "generation-4": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "9953b9a9cfbfe8de03009bf5367de318ab11b2e0deebe2d64e818a5f4e66b6c2",
+          "plan": "c5b22c339ef6636e8b8d2b7bff185d982d4c1a73798c7e7c3c3ecd3c12df24dc",
+          "publication": "72d7b4e4c66894c289bbe8ae08c070addc880cdfe2743cde5316fa73f69d8816",
+          "spawns": "68dc8fe7402c33921839017fbde4d5b5c40f0338091ed27be21c8ba4ffa0993c"
+        }
+      },
+      "transportFiles": 660,
+      "zip": "3a0e7aa245580a4f3c5d35b3b51cc117c4a58eaf49dd7fb02f85c01fc6a54699"
+    },
+    "strict": {
+      "archive": "d174a648eb6f268e4748720a139c544c886f948ae91b23d58ca3a35f09a18529",
+      "artifact": 17441880675,
+      "checkerDispositions": {
+        "authorize/consumed": 9,
+        "prove/consumed": 3
+      },
+      "closedCheckerRecords": 12,
+      "elapsedNs": {
+        "broken": 153805215691,
+        "cold": 165412993597,
+        "new": 6354371536,
+        "repair": 153780105963,
+        "repeat": 166724841587,
+        "stale": 6305812971
+      },
+      "eventsSha256": "d77b070cd97dc44cde34700cb5ab308b72eb6f599fa594fd5cef0b6b7406e09a",
+      "externalObservation": "84d2409084caa9f3594d1a9d4ddce53610471eca6fb03339c51a9259bb002fc9",
+      "hostedReplay": "db91fa511dfff5d8620cb0b40f182f9a6f926901611deba25fd5db31af1c30e9",
+      "inputSessionSha256": "f00c040df46abd3807a9cab4d5758c48ab45f803c7714e64cc4e6cadde69236f",
+      "job": 156796174068,
+      "manifest": "0e760c41bd7bd779442750451d485eb895fa78b97d8c3f453c371d0bae88b2bc",
+      "measuredSha256": "d43f3113ba7f607e7f3cd1ee8e042b44a64ba8984ee3641928d87648fce2b35b",
+      "receipt": "06e9d1cf6742a401c7ee5964d918ff711fbdcdeecaa45ebd780a8cdcf66b206d",
+      "sourceReceipt": "37d3bbf3bbc8e563daead6f515bd06f503d2ae323b37d1b942a5f36b03231651",
+      "stale": "REVIEW_DRIFT",
+      "strictActionLinks": {
+        "broken": {
+          "actions": 9,
+          "elf": null,
+          "events": "48f4d552131cb5717f28816a2d7a3c16fa916821b494c593ad3b71cf6de8d12f",
+          "plan": "a555e4a02a6badee0de99a3ea9487f22c16cef711949cc39537aaf5738e91e66",
+          "publication": null,
+          "spawns": "0454d51a13eb97cd2d1d04d02a60ff491c3aeaece1aa410927f4ddd414b18844"
+        },
+        "cold": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "9697eb59020d08919c629cba8a61eb01bbbe06e5eb98b1870f40227b79f7135f",
+          "plan": "6d961ec3a850c13930e6e8be096b2e0537af1fa89870aa0991cdf17fea6bb03f",
+          "publication": "5d5644abb68718f4755d4462ff3de1133cb23c4841bf99a1b3a0636f923490fc",
+          "spawns": "e129d4537c32de7150f06ece8fe6f91363f26afe9c0c26642846c1083b4eec4e"
+        },
+        "repair": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "572e63806c4ad86a6bcd69d579510e0f51408adf6959653489db1e3df47c2e01",
+          "plan": "ade0cadcdd9357b1012d71faebf6a6285a2711654aded6d5233aa126b2762b3e",
+          "publication": "69e191c38586fefc22a9469414c33d82f689e641c0b2d8a4ae2d28ae56de09df",
+          "spawns": "7398e123e48a8a72f13a0d38358af430d48e40aaf5c5008c49ce2524ac55cd2b"
+        },
+        "repeat": {
+          "actions": 11,
+          "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "events": "44ab6e20e3baf08b622fce61a70f6a38569c9da3fd1313d06333a5f8979f6a1c",
+          "plan": "174cca9908bf425ee6149e602e6ea95fe74594950c7c4113c76f9a1f6583909a",
+          "publication": "cb5c5f22df8a53b36137a1b3941b7f7e6122c72d75efc4318d6cea3dd1f31fc2",
+          "spawns": "ff0237e1e484e7af0f72c87d22a8f2771fdd5cb8d02ce931c458bd68a700f658"
+        }
+      },
+      "transportFiles": 653,
+      "zip": "61223a390ec421ded0fa5f77aedd3e04c67e19dc773bc9b5c8c22723cff0356a"
+    }
+  },
+  "viewsSha256": {
+    "broken": "1c380534c57ef11f4b6afe10a26fd9dcee6596042aedd081f928731cc7d7b669",
+    "restored": "465e817b00eadf039a9e11d63b1c3aa07accc1c84adbf19ec07b72a322faaaf8",
+    "stale": "32d203fcc03f78f4c756b70586be06048bab893e88dd0da22fe735ce85a8ce62",
+    "starter": "3bedf12b8344d53df22c9e8898b326af6f7cc3e2598aff8d323fba6f50502c3b"
+  }
+}

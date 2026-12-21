@@ -1,0 +1,157 @@
+{
+  "defaults": {
+    "can_approve_pull_request_reviews": false,
+    "default_workflow_permissions": "read"
+  },
+  "effective": {
+    "refs/heads/ci/proven-acceptance": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-adjudication": {
+      "responseSha256": "2d5f90e5092a29cd9bffe171180c88d8dee7d87d82db659f84fd17ea6482d1c9",
+      "ruleset": "30032175"
+    },
+    "refs/heads/ci/proven-assess": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-decision-checks": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-extension": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-release-controls": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-studies": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/ci/proven-written": {
+      "responseSha256": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "ruleset": "30047488"
+    },
+    "refs/heads/main": {
+      "responseSha256": "cc97bca87ddc24798051c79b7f7f155d5ade1599147d97d174ad9b296ede1bad",
+      "ruleset": "30019232"
+    }
+  },
+  "observedUtc": "2026-12-21T14:11:42Z",
+  "repository": "hculap/Proven",
+  "rulesets": {
+    "30019232": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/main"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "Proven mandatory reviewed PR acceptance",
+      "responseSha256": "4aa4433f4f3900c1eb000c246aebcd323211adf66dc7b197ad346929dc861e1f",
+      "rules": [
+        {
+          "parameters": {
+            "do_not_enforce_on_create": false,
+            "required_status_checks": [
+              {
+                "context": "Proven / reviewed-acceptance",
+                "integration_id": 15368
+              }
+            ],
+            "strict_required_status_checks_policy": true
+          },
+          "type": "required_status_checks"
+        }
+      ],
+      "target": "branch",
+      "updated_at": "2026-12-20T03:47:46.825+01:00"
+    },
+    "30021823": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/tags/sdk-v*"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "Proven signed SDK tags",
+      "responseSha256": "3dd35d0d0536f09223b67c358fe8fd69b8f5abae9a264b6d03f37e6f0a38fbee",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "update"
+        }
+      ],
+      "target": "tag",
+      "updated_at": "2026-12-20T04:36:15.410+01:00"
+    },
+    "30032175": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/ci/proven-adjudication"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "Proven adjudication history",
+      "responseSha256": "7f3b2237f51941df61a5d9398b74ed03b0d7d347a72bca2ccafd409a9fdc3af3",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        }
+      ],
+      "target": "branch",
+      "updated_at": "2026-12-20T08:45:01.414+01:00"
+    },
+    "30047488": {
+      "bypass_actors": [],
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": [
+            "refs/heads/ci/proven-acceptance",
+            "refs/heads/ci/proven-assess",
+            "refs/heads/ci/proven-studies",
+            "refs/heads/ci/proven-written",
+            "refs/heads/ci/proven-decision-checks",
+            "refs/heads/ci/proven-extension",
+            "refs/heads/ci/proven-release-controls"
+          ]
+        }
+      },
+      "enforcement": "active",
+      "name": "Proven acceptance and trial queue histories",
+      "responseSha256": "b15bad9681c087a9f49ab6a6305a0a7c47da7fd6fd06b37ed598192113fca2de",
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        }
+      ],
+      "target": "branch",
+      "updated_at": "2026-12-20T14:30:22.906+01:00"
+    }
+  }
+}
