@@ -31,11 +31,11 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|1[0123])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|1[01234])$ ]]; then
   python3 -IBS "$here/session.py"
 fi
 projection=(compiler/cli/rattle/src/{proofs,main}.rt)
-if [[ $(<"$here/study.txt") =~ ^phase-1[0123]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[01234]$ ]]; then
   python3 -IBS "$here/claims/project.py" >"$evidence/claims.sources"
   cmp "$here/claims/projected.sha256" "$evidence/claims.sources"
   projection+=(compiler/base/src/{lib,item,item/claims}.rt)
@@ -81,7 +81,7 @@ if [[ $(<"$here/study.txt") == phase-06 ]]; then
 compile_error!("the selected timing image needs the v3 target");
 RUST
 fi
-if [[ $(<"$here/study.txt") == phase-13 ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[34]$ ]]; then
   python3 -IBS "$here/meter/project.py" >"$evidence/meter.sources"
   cmp "$here/meter/projected.sha256" "$evidence/meter.sources"
   printf '\n// SDK call timers %s\n' "$(sha256sum <"$evidence/meter.sources" | cut -c1-64)" \
@@ -96,7 +96,7 @@ for src in "${projection[@]}"; do
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
 dir=build/profiling
-if [[ $(<"$here/study.txt") =~ ^phase-1[0123]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[01234]$ ]]; then
   # Changes to base can affect inlined code throughout the toolchain.
   mkdir "$dir"
   optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt

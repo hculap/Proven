@@ -74,7 +74,14 @@ def project():
             if len(matches) != 1:
                 raise RuntimeError(f"unreviewed function {key}")
             start = matches[0].start()
-            at = data.index("{", start)
+            # open_what_it_reaches destructures Opens in its parameters.
+            # Select the body only after all argument parentheses close.
+            depth = 1
+            cursor = data.index("(", start) + 1
+            while depth:
+                depth += (data[cursor] == "(") - (data[cursor] == ")")
+                cursor += 1
+            at = data.index("{", cursor)
             if ";\n" in data[start:at] or data[at + 1] != "\n":
                 raise RuntimeError(f"unreviewed opening at {key}")
             end = ""

@@ -75,7 +75,7 @@ program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
     install -m444 "$here/../worker/records.py" "$root/operator/tools/"
-    if [[ $(<"$controls/experiment.txt") =~ ^phase-(0[789]|1[0123])$ ]]; then
+    if [[ $(<"$controls/experiment.txt") =~ ^phase-(0[789]|1[01234])$ ]]; then
         install -m444 "$here/../worker/workerpipes.py" "$root/operator/tools/"
     fi
     if [[ $(<"$controls/experiment.txt") == phase-12 ]]; then
