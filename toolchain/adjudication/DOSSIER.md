@@ -48,6 +48,39 @@ In `differences` explain any observed executable mismatch under
 The Rust operator recomputes both comparisons and rejects unexplained
 or spurious differences.
 
+## Public release and the developer workflow
+
+The [owner's release condition](../../docs/POC-DEVELOPER-SCOPE.md) applies
+to the public release. Use a clean, separately reviewed checkout at
+`$REVIEW_SOURCE` with the active [transfer decision](../trials/TRANSFER.md).
+Fetch the history for both study and adjudication controllers there. Keep
+the [approved executable operator](README.md) in `$OPERATOR_REPO` at
+`b7d0697fab4effd6552ca9917ee98c455f1c3e6f`. The latter cannot certify the
+new requirement on its own. The separate operator below must clear the
+ticket before the maintainer submits it.
+
+```bash
+set -euo pipefail
+umask 077
+git fetch --no-tags --no-write-fetch-head origin \
+  refs/heads/ci/proven-studies refs/heads/ci/proven-adjudication
+public=(python3 -IBS toolchain/adjudication/publication.py --review-source "$REVIEW_SOURCE")
+"${public[@]}" export --out "$SUPPORT" >"$D/developer-index.json"
+```
+
+Use a fresh support directory. Export independently rechecks the approved
+baseline, review and measurement bindings. Any active hold stops export.
+Reference every exported `developer/` file directly from the G9 finding,
+including the separate decision, four pairs of authenticated and replayed
+records, review, request, observations, timing log and requirement. The
+exported log has a `.txt` suffix and retains its exact bytes. Cite the
+matching SDK's descriptor, qualification, differences and review directly
+in SI04. In SI05 cite timings, qualification and review. Use the same
+product revision in all three findings. Add the remaining reviewed files
+and keep all of the original findings, including the SI05 observations.
+The catalogue displays a separate developer decision and preserves the
+operator's original roster.
+
 ## Indexing the individual findings
 
 Use [catalogue.py](catalogue.py) to prepare the authored directory from
@@ -91,3 +124,26 @@ including disclosure checks. Authenticate `docket.json` and use the exact
 directory in the [release phase](README.md#external-decision-and-release).
 A packaging failure changes no decision. Preserve its logs and use a
 fresh output path for the next reviewed input.
+
+## Before submitting the public ticket
+
+After the original operator prepares the public ticket, pause before
+pushing. In the separate review checkout, use the externally inspected
+control, ticket, docket and predecessor pins. Import the prepared commit
+without changing the worktree.
+
+```bash
+git fetch --no-tags --no-write-fetch-head "$OPERATOR_REPO" "$CONTROL"
+"${public[@]}" inspect --ticket "$D/public.json" "$RELEASE_TICKET_SHA" \
+  --control "$CONTROL" --previous "$TIP" --docket-sha256 "$DOCKET_PIN" \
+  >"$D/inspected-public.json"
+test "$(git ls-remote origin refs/heads/ci/proven-adjudication | cut -f1)" = "$TIP"
+```
+
+Compare the returned pins with the reviewed ticket. The outer check
+authenticates the original operator build and the exact commit, matches
+the two trial roles against the enrolled original and replay, and checks
+the public support bytes, direct links and both catalogue views. A local
+inspection never signs or submits a ticket. Retain the output with the
+operator records. Only submit the inspected commit if the separate
+review and the live predecessor still agree.

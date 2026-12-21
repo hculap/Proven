@@ -102,6 +102,27 @@ def render(doc):
             f"Report SHA-256 {code(subject['reportSha256'])}. "
             f"Files SHA-256 {code(subject['filesSha256'])}."
         )
+    if "developer" in doc:
+        row = doc["developer"]
+        text.extend(
+            [
+                "",
+                "## Developer workflow",
+                "",
+                "The [separate decision](./developer/eligibility.json) is "
+                + code(row["developerWorkflow"])
+                + " for revision "
+                + code(row["revision"])
+                + ".",
+                "Reviewer "
+                + code(row["reviewer"])
+                + " examined the [four suites](./developer/observations.json)"
+                + " under the [owner requirement](./developer/requirement.md).",
+                "The [review](./developer/review.json) has SHA-256 "
+                + code(row["reviewSha256"])
+                + ". G9 carries the reviewed evidence. This finding alone cannot authorize release.",
+            ]
+        )
     text.extend(["", "## Criterion findings", ""])
     for key, row in sorted(doc["findings"].items()):
         parent = doc["alsoCoveredBy"].get(key)
@@ -181,6 +202,11 @@ def prepare(findings, audit, ticket, support):
         "acquisitions": inputs,
         "alsoCoveredBy": {**links, "T14-replay": "T14"},
     }
+    if scope == "public":
+        from . import development
+
+        if development.OFFER in support:
+            catalogue["developer"] = development.summary(support[development.OFFER])
     # The catalogue commits to the original findings. Only the transport
     # copies carry references to this catalogue, avoiding a cyclic hash.
     views = {"catalogue.json": public(catalogue), "catalogue.md": render(catalogue)}
@@ -237,6 +263,10 @@ def main():
     findings = read(Path(args.findings[0]), args.findings[1])
     require(identity(findings) == args.findings[1], "noncanonical findings")
     files = prepare(findings, audit, ticket, snapshot(args.support))
+    if findings["scope"] == "public":
+        from . import development
+
+        development.confirm(ticket["roles"], files)
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     for path, data in files.items():

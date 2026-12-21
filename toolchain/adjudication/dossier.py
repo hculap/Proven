@@ -160,6 +160,10 @@ def main():
     queue.validate(original)
     review = read(Path(args.review[0]), args.review[1])
     payload = assemble(review, audit, original, args.authored)
+    if review["scope"] == "public":
+        from . import development
+
+        development.confirm(original["roles"], payload["files"])
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     for name, body in payload["files"].items():
