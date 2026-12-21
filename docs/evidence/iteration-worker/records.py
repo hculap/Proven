@@ -1,0 +1,294 @@
+"""Replay direct Rattle timing evidence and recompute each primary comparison.
+
+Only read pinned platform ZIPs and API replies. No imported target code. These
+are measurements, never a proof or a release decision. A recorded failure is
+part of the expected history and remains a failure in the returned ledger.
+"""
+
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+import tarfile
+import zipfile
+from pathlib import Path, PurePosixPath
+
+RUNS = {
+    "9": (50883269017, "a9cc00e23249746c516dc0f9fb22b3b26216ca34"),
+    "3b": (50862851183, "cf16e8fb7b72a6c5c9e57b344ecf5a789235a58c"),
+    "4b": (50874423504, "f06fc80feb37cba0e836104d8de8eb685c674b65"),
+    "5": (50870803290, "54e4af2fc65b27dc1007222adc3f9493872bc872"),
+    "6": (50871517483, "82dd0f9078138c70b36b234e23cb8afeec4b7c97"),
+    "7": (50876579650, "a2a9e015c82dff6c3c63244ab8baede4c7d6203c"),
+    "8": (50878379683, "eea3107da7e46e54f1ff65a4f2e0481be75c5569"),
+}
+ZIP = {
+    "9": "34abe94b9f804a3033a19c34504636047fc9bfca54f16ae5232a754842ac76c4",
+    "3b": "ea515a5a9bf36be96d47442c57bb6181a72da8d71e03561d83b34ebebf7232df",
+    "4b": "2d9ff5a1af1866def8af5ff3190483b439009b2ac7da92b0d8661e66538c56d6",
+    "5": "ffbffc9e0c32a99aa384a5fc640cfbde2cc9f7a88ddb4952dd990b235bd41551",
+    "6": "674cb664a7af3e6e368d2c4ab234cad156fb91dc31e4f6f7e73806b1773cb54b",
+    "7": "b4092444e79a1acb49e595431fd7836008d27007982dd65210a72d2cf4d92c0b",
+    "8": "8c69ba762b05ff0ea325283fc487f9eaae0f0b0261702b28e6fef3e08cb778b8",
+}
+PROVENANCE = "bazel-out/k8-fastbuild/bin/"
+COMPILER = PROVENANCE + "trusted/compiler"
+FILES = {"hello" + s for s in ["", ".rtb", ".rtg", ".theorem", ".tests.theorem", ".verdict"]}
+THEOREMS = {"hello.theorem", "hello.tests.theorem"}
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def pairs(rows):
+    obj = dict(rows)
+    require(len(obj) == len(rows), "duplicate JSON key")
+    return obj
+
+
+def parse(data):
+    return json.loads(data, object_pairs_hook=pairs)
+
+
+def valid(value):
+    return re.fullmatch(r"[a-f0-9]{64}", value) is not None
+
+
+def read(folder, phase):
+    run, revision = RUNS[phase]
+    meta = parse((folder / "run.json").read_bytes())
+    [job] = parse((folder / "jobs.json").read_bytes())["jobs"]
+    [item] = [
+        a for a in parse((folder / "artifacts.json").read_bytes())["artifacts"]
+        if a["name"] == "worker-study-1"
+    ]
+    require(
+        meta["id"] == job["run_id"] == item["workflow_run"]["id"] == run
+        and meta["head_sha"] == job["head_sha"] == item["workflow_run"]["head_sha"] == revision
+        and meta["run_attempt"] == job["run_attempt"] == 1
+        and meta["path"] == ".github/workflows/worker-study.yml"
+        and meta["status"] == job["status"] == "completed"
+        and meta["actor"]["login"] == meta["triggering_actor"]["login"] == "hculap"
+        and meta["head_branch"] == "feat/proven-native"
+        and meta["conclusion"] == job["conclusion"] in ("success", "failure")
+        and job["name"] == "phases",
+        "platform metadata",
+    )
+    raw = (folder / "worker-study.zip").read_bytes()
+    require(
+        sha(raw) == ZIP[phase] and item["digest"] == "sha256:" + ZIP[phase]
+        and len(raw) == item["size_in_bytes"], "wrong capture",
+    )
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        require(archive.namelist() == ["iteration.tar.zst"], "unexpected package")
+        packed = archive.read("iteration.tar.zst")
+    with subprocess.Popen(
+        ["/usr/bin/zstd", "-dc"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={}
+    ) as z:
+        data, _ = z.communicate(packed)
+        require(z.returncode == 0, "bad zstd")
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+        for member in tar:
+            path = PurePosixPath(member.name)
+            require(
+                not path.is_absolute() and ".." not in path.parts
+                and (member.isdir() or member.isfile()), "irregular evidence",
+            )
+            if member.isdir():
+                continue
+            key = path.as_posix()
+            require(key not in files, "repeated record")
+            files[key] = tar.extractfile(member).read()
+    require(parse(files["runner.json"])["controller"] == revision, "unrelated controller")
+    require(parse(files["runner.json"])["runId"] == f"gh-{run}-1", "run id mismatch")
+    return files, {
+        "id": run, "revision": revision, "conclusion": job["conclusion"], "job": job["id"],
+        "artifact": item["id"], "zip": ZIP[phase], "packed": sha(packed),
+    }
+
+
+def spawns(data):
+    text = data.decode()
+    decoder = json.JSONDecoder(object_pairs_hook=pairs)
+    i = 0
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+            continue
+        row, i = decoder.raw_decode(text, i)
+        if row["targetLabel"].startswith("//app:"):
+            yield row
+
+
+def control(files, role, driver):
+    prefix = f"result/{role}/"
+    command = parse(files[prefix + "command.json"])
+    require(
+        command["exit"] == 0 and command["argv"] == [
+            "/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc", "--batch", "build",
+            "--define", "checked=off", "--lockfile_mode=error", "--jobs=4", "--disk_cache=",
+            "--@rattle//bazel:rattle=//trusted:driver",
+            f"--execution_log_json_file=/result/{role}/spawns.json",
+            f"--build_event_json_file=/result/{role}/events.jsonl", "//app:hello",
+        ], "different control command",
+    )
+    raw = files[prefix + "spawns.json"]
+    expected = {"hello" + k: v for k, v in [
+        ("", "RattlePublish"), (".rtb", "RattleBodies"), (".theorem", "RattleTheorem"),
+        (".tests.theorem", "RattleTheorem"), (".verdict", "RattleVerdict"),
+    ]}
+    products = {}
+    for row in spawns(raw):
+        keys = [k for k in expected if PROVENANCE + "app/" + k in row["listedOutputs"]]
+        [key] = keys
+        require(
+            row["runner"] in ("linux-sandbox", "processwrapper-sandbox")
+            and row["cacheHit"] is False and row["exitCode"] == 0 and not row["status"]
+            and row["mnemonic"] == expected.pop(key)
+            and row["targetLabel"] == ("//app:hello.tests" if key.endswith(".tests.theorem") else "//app:hello"),
+            "control is not a fresh application action",
+        )
+        inputs = pairs([(v["path"], v.get("digest", {}).get("hash")) for v in row["inputs"]])
+        if key == "hello":
+            require(
+                row["commandArgs"] == [
+                    "/bin/bash", "-c", 'cp "$1" "$2"', "",
+                    PROVENANCE + "app/hello.verdict", PROVENANCE + "app/hello",
+                ], "different publisher",
+            )
+            copied = inputs[PROVENANCE + "app/hello.verdict"]
+        else:
+            require(row["commandArgs"][0] == COMPILER and inputs[COMPILER] == driver, "wrong executable")
+        for value in row["actualOutputs"]:
+            name = value["path"].removeprefix(PROVENANCE + "app/")
+            if name in FILES:
+                token = value["digest"]["hash"]
+                require(valid(token) and name not in products, "duplicate control output")
+                products[name] = token
+            else:
+                require(".cache/" in name, "unexpected control output")
+    require(
+        not expected and products.keys() == FILES and products["hello"] == products["hello.verdict"] == copied,
+        "missing verdict, theorem or publication",
+    )
+    return {
+        "products": products, "spawns": sha(raw), "bep": sha(files[prefix + "events.jsonl"]),
+        "command": sha(files[prefix + "command.json"]), "elapsedNs": command["elapsedNs"],
+    }
+
+
+def replay(base, phase):
+    files, meta = read(base / str(RUNS[phase][0]), phase)
+    evidence = "engineering/evidence/"
+    compiler = files[evidence + "identity.sha256"].decode().split()[0]
+    require(valid(compiler), "wrong compiler")
+    retained = {}
+    for folder in ("production", "independent"):
+        retained[folder] = control(files, folder, compiler)
+    guest = parse(files["guest/process.json"])
+    require(
+        guest["stderrSha256"] == sha(files["guest/stderr"])
+        and guest["stdoutSha256"] == sha(files["guest/stdout"])
+        and guest["endNs"] - guest["startNs"] == guest["elapsedNs"] > 0,
+        "guest records changed",
+    )
+    cases = {}
+    reports = sorted(k for k in files if k.startswith("result/") and k.endswith(".outputs.json"))
+    mismatch = {}
+    proofs = {}
+    for name in reports:
+        label = name.split("/")[1].removesuffix(".outputs.json")
+        prefix = "result/" + label
+        plan = parse(files[prefix + ".inputs.json"])
+        raw = parse(files[name])
+        hashes = raw["files"]
+        require(
+            raw["releaseCredit"] is plan["releaseCredit"] is False
+            and raw["elapsedNs"] == raw["finishedNs"] - raw["startedNs"] > 0
+            and all(valid(value) for value in hashes.values()), "invalid measured action sequence",
+        )
+        selected = {k: v for k, v in hashes.items() if ".cache/" not in k}
+        proofs[label] = plan["source"]
+        wanted = retained["production" if label == "baseline" else "independent"]["products"]
+        if label == "broken":
+            text = files["result/broken-theorem/stderr"]
+            require(
+                raw["outcomes"] == {"theorem": 1}
+                and not selected and b"error: this hole needs " in text
+                and b"app/proofs/Lib.antt:9:41" in text,
+                "different refusal",
+            )
+        else:
+            require(
+                raw["outcomes"] == {k: 0 for k in ("bodies", "theorem", "tests", "verdict", "publish")}
+                and selected.keys() == FILES and selected["hello"] == selected["hello.verdict"],
+                "incomplete positive observation",
+            )
+            diff = {k: v for k, v in selected.items() if v != wanted[k]}
+            if diff:
+                mismatch[label] = diff
+            key = prefix + ".comparisons.json"
+            if key in files:
+                actual = parse(files[key])
+                require(
+                    len(actual) == 6 and {Path(k).name for k in actual} == FILES
+                    and all(v == [selected[Path(k).name], wanted[Path(k).name]] for k, v in actual.items()),
+                    "changed comparison",
+                )
+            else:
+                require(phase in ("7", "8", "9") and label != "baseline", "missing comparison")
+        caches = {k: v for k, v in hashes.items() if k not in selected}
+        cases[label] = {
+            "inputsSha256": sha(files[prefix + ".inputs.json"]), "outputsSha256": sha(files[name]),
+            "elapsedNs": raw["elapsedNs"], "parallel": raw["parallel"], "cacheFiles": len(caches),
+            "cacheMapSha256": sha(json.dumps(caches, sort_keys=True, separators=(",", ":")).encode()),
+            "compared": len(selected),
+        }
+        decoder = prefix + ".decoder.json"
+        if decoder in files:
+            cases[label]["decoderSha256"] = sha(files[decoder])
+    require(
+        {"baseline", "change", "broken", "repair", "repeat", "detail"} <= cases.keys()
+        and proofs["baseline"] != proofs["change"]
+        and proofs["broken"] == {
+            **proofs["change"],
+            "proofs/Lib.antt": "ac48423d2ba86996d41551f0c29afe480e29509d5018eef02d2be08de4bb7aa6",
+        }
+        and all(proofs[k] == proofs["change"] for k in cases if k not in ("broken", "baseline")),
+        "different view sequence",
+    )
+    if mismatch:
+        require(
+            meta["conclusion"] == "failure" and guest["exit"] != 0
+            and mismatch.keys() == {"change", "repeat"}
+            and all(row.keys() == THEOREMS for row in mismatch.values())
+            and b"differs from fresh build" in files["guest/stderr"],
+            "unrecognized discrepancy",
+        )
+    else:
+        require(
+            meta["conclusion"] == "success" and guest["exit"] == 0
+            and parse(files["result/findings.json"]) == {"failed": [], "releaseCredit": False},
+            "unsuccessful control",
+        )
+    return {
+        **meta, "releaseCredit": False, "driver": compiler,
+        "sourceId": files[evidence + "projected-source.txt"].decode().strip(),
+        "sourcePatchSha256": sha(files[evidence + "source.patch"]),
+        "projectionSha256": sha(files[evidence + "projection.sha256"]),
+        "guestStderrSha256": sha(files["guest/stderr"]), "negativeSha256": sha(text),
+        "controls": retained, "cases": cases, "mismatchedProducts": mismatch,
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps({k: replay(Path(sys.argv[1]), k) for k in RUNS}, sort_keys=True, indent=2))

@@ -49,3 +49,34 @@ cargo test --locked --offline --lib action::linked::resident::tests:: -- --ignor
 ```
 
 The coordinator's ARM reader replay passed both tests. Full local log SHA-256 `6013d8e0308307fee8e1d5134b6cbbe59087e3f5f26bf484f2a669f1deb01db8` is stored as `rust/reports/rt-origin-02.log` under the R10 evidence root.
+
+## Sealed installation and four actual views
+
+[Run 50890217734](https://github.com/hculap/Proven/actions/runs/50890217734) job 157084245737 at `2351dea5a1a1dcf5ce95482341926c1cf22c801c` used the unsigned distribution from [run 50886952420](https://github.com/hculap/Proven/actions/runs/50886952420), revision `81afd0439245150df060b26ec0698d33f8293041`. Original artifact 17476739462 ZIP SHA-256 `89fb7a9a05cb3860eab25f225ecbe6ce5ca5a34689252d6c3d84ba94b5de923b` contains `rehearsal-loopback.tar.zst` SHA-256 `84d5ffd3d8ed255780f69e18b7275587cd0861be003c6b9995e34817dd0c338a`. All measurements below are from `iteration/evidence`. The observer retained the initial full installation measurement separately. `lease-review.json` SHA-256 `87c306eaff6ac046f8e9bc884492afb7e34f0ecf53d2bb4e934c410373c7d83d` records 7.950909790 seconds and the process-bound measurement digest.
+
+The following seconds are `elapsedNs` divided by one billion from `result/{generate-VIEW,VIEW-graph,VIEW}/command.json` and `result/VIEW/receipt.json` respectively. `result/findings.json` SHA-256 `cd1df761876a7a04d2e9572502fe05dad5f1ae22512c836c2fc04aa93a7cc3e5` contains the observed sequence. These windows omit deployment and HTTP. The independent Python operator drove Bazel. This is separate from the subsequent product integration.
+
+| View | CLI generation | Analysis | Bazel build | From save |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 1.115801768 | 27.661670645 | 41.304824516 | 75.302169458 |
+| Edited | 1.165977030 | 1.220621572 | 12.497854018 | 15.286940649 |
+| Broken | 1.165884064 | 0.921568572 | 5.978372995 | 8.306144088 |
+| Repair | 1.115554004 | 0.919432111 | 12.371889239 | 14.811186502 |
+
+The baseline and repair executable SHA-256 is `eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f`. The changed executable is `a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc`. The failed edit produced no publication and a proof-hole diagnostic at `app/proofs/Lib.antt:9:41`. Every change exceeds LAT01 before the service starts.
+
+## Native peer integration
+
+At `52f13a007ec652c174cc8e014592fe7aa18ae0f4` the installed Rust client uses a separate guest profile selected by an explicit operator plan. The native peer under `tools/proven/src/engine/peer` is the only Bazel launcher in this profile. It limits clients to one graph, one dedicated upstream restore and a program build, then a graph and program pair per subsequent edit. Each command names its predecessor's SHA-256 and binds the live observer, client, peer, JVM, listener, approved input map and the raw stdout, stderr, BEP and query or execution log. A read-only challenge retrieves the committed count and last command digest from the same live peer. A digest on a file alone cannot authorize a build. On admission, both ends check the live identities, SDK custody and current inputs. Concurrent access and partial sequences are errors.
+
+[Workspace](../../../tools/proven/src/engine/iteration.rs) retires the whole prior application output directory and action index, copies the measured SDK-only index, and stages the current sources. [Replay](../../../tools/proven/src/engine/iteration/replay.rs) verifies previous views in order, even a rejected one. The cold runtime is re-established from six actual producers and their dependencies. [The command audit](../../../tools/proven/src/action/linked/persistent.rs) checks the fresh application rows, event chronology and copied product bytes. Only successful current evidence can reach the original checked publication path. This experimental profile explicitly excludes release credit.
+
+From `tools/proven` in the pinned development environment, set `PROVEN_RETAINED_CAPTURE` to the authenticated `iteration/evidence/result` above and use a disposable temporary directory.
+
+```bash
+cargo test --locked --offline --lib engine::iteration::tests::hosted -- --ignored --nocapture
+cargo test --locked --offline --all-targets -- --test-threads=2
+cargo clippy --locked --offline --all-targets -- -D warnings
+```
+
+The offline hosted-capture test passed on ARM64. It checked the actual BEPs, graphs, 56 upstream restores, the control spawns, both publications, rejection, repair and wrong inputs. The test substitutes process identities and clock envelopes only to exercise these data readers. It does not exercise IPC, namespace isolation or an installed client. Local log `rust/reports/rt-peer-raw-01.log` SHA-256 `e9815a73bd40bc5ee30e5e33ec98fdbb5f8242f7147efb8b62bd90dff4e89a33`. The earlier complete default test log `rust/reports/combined-03.log` recorded 170 passes, 45 ignored and no failures before adding that capture test. The Clippy log `rust/reports/combined-clippy-02.log` hashes to `c2a0558bf8cda8e88daae378465e4d04a44256867791e62b9bdbb57a9f19480e`. The separate installed protocol run is required.

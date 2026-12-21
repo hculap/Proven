@@ -1,0 +1,134 @@
+{
+  "archive": "bae34d66f4f607749ca09642ca823e929fb22286673045f425befa7688647ebb",
+  "compiler": "155c60e730438e3bb5ee58bff0422865f2f0fea1f134a269dd1e8ea571624c31",
+  "counts": {
+    "baseline": 735,
+    "broken": 729,
+    "change": 735,
+    "detail": 735,
+    "repair": 735,
+    "repeat": 735
+  },
+  "differences": {
+    "change": [
+      "hello.tests.theorem",
+      "hello.theorem"
+    ],
+    "repeat": [
+      "hello.tests.theorem",
+      "hello.theorem"
+    ]
+  },
+  "expanded": 257,
+  "fresh": {
+    "independent": {
+      "actionSources": {
+        "app/proofs/Invariants.antt": "e7e5e01490fd123c4d4860747093369c77ffcafb9911106278035359aa209f9d",
+        "app/proofs/Lib.antt": "70d3f63b3fbe5f253035eb626f14ff5b8934a60cee60b8aeee5b28df77a00af1",
+        "app/specs/G7Declaration.antt": "101d484821cd14f11942abc7f4ca6bfb93bdbae79e311fb21af0ed5d28c75a31",
+        "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+        "app/specs/Lib.antt": "b87cd7b11c77efef3d2a44e8baeda1f403f4148fe8f5d5ce0b3ace0b018391c9",
+        "app/src/main.rt": "e632b054af1c37b44931c96537ab20e6072faf84f835a75f6f9f5592a8507182",
+        "app/src/openapi.json": "e006323c1155d237cf1f1472f2c33102a0b7cd5f15d59ce2379dbd8d6cd99834",
+        "app/src/witnesses.rt": "5ed6a7a537ec8565c2da6360f84e1ac9b74452d47975c71ac8da9acdcac10f09"
+      },
+      "fresh": {
+        "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "hello.rtb": "f04a67c74ae807f7037175865ea921ced0fb2721704f961e8c91d218b2857d32",
+        "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+        "hello.tests.theorem": "c4fdc7007cc4165d0917cdab0f7d9633fb9b888ce5f556b5c17cfbe3bc2f9c44",
+        "hello.theorem": "4ee21057eb3cf5204c309922cd75d35789e1e6b9059e3d8a65d072be41f76e5b",
+        "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+      }
+    },
+    "production": {
+      "actionSources": {
+        "app/proofs/Invariants.antt": "e7e5e01490fd123c4d4860747093369c77ffcafb9911106278035359aa209f9d",
+        "app/proofs/Lib.antt": "70d3f63b3fbe5f253035eb626f14ff5b8934a60cee60b8aeee5b28df77a00af1",
+        "app/specs/G7Declaration.antt": "101d484821cd14f11942abc7f4ca6bfb93bdbae79e311fb21af0ed5d28c75a31",
+        "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+        "app/specs/Lib.antt": "92e38424a331ffac83cc6b3ba52aa647fa3be13c8f3255fa2b13999eb29b6ab3",
+        "app/src/main.rt": "15fb4c20c1f3dee4a952181ebcbd02bb10c519d4310cba7ef9cb4342076b3e16",
+        "app/src/openapi.json": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+        "app/src/witnesses.rt": "c7674a709240be7b92836f52fa053bab831c20432ea901908e167716f0b9b39b"
+      },
+      "fresh": {
+        "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "hello.rtb": "d9356cac5cc715874c4e328c9fbd9f1853cd964f161511df5b3e91cec11cd646",
+        "hello.rtg": "f5bd5724fae58381e288d1e06d5b2259401b33050d5a6a8c866ffbd8a50d9326",
+        "hello.tests.theorem": "d714eb6813198a3e94d1046b250324049409d468e9215cb62dc4afac7e26a904",
+        "hello.theorem": "b49ceefeb140dc41c1b4fc907823bad2b290697f32f67693680e8b6568d67912",
+        "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+      }
+    }
+  },
+  "job": 157036909960,
+  "releaseCredit": false,
+  "resident": {
+    "hello.tests.theorem": "4ef25109e6f9b5c8a776cd07d15e131fa51ed4d6d23c8409afaa2d559dc30e8d",
+    "hello.theorem": "ac694ddee51ba649181e0b4d85cc4a7830536e43e01d5f0e1be0f3affb256bcd"
+  },
+  "revision": "a2a9e015c82dff6c3c63244ab8baede4c7d6203c",
+  "run": 50876579650,
+  "sessions": {
+    "1-theorem": {
+      "calls": [
+        "baseline",
+        "change",
+        "repeat",
+        "broken"
+      ],
+      "pid": 9067,
+      "start": 215530
+    },
+    "2-tests": {
+      "calls": [
+        "baseline",
+        "change",
+        "repeat"
+      ],
+      "pid": 9179,
+      "start": 215753
+    },
+    "3-verdict": {
+      "calls": [
+        "baseline",
+        "change",
+        "repeat"
+      ],
+      "pid": 9285,
+      "start": 215990
+    },
+    "4-theorem": {
+      "calls": [
+        "repair"
+      ],
+      "pid": 10785,
+      "start": 222840
+    },
+    "5-tests": {
+      "calls": [
+        "repair"
+      ],
+      "pid": 10783,
+      "start": 222840
+    },
+    "6-verdict": {
+      "calls": [
+        "repair"
+      ],
+      "pid": 11017,
+      "start": 223023
+    }
+  },
+  "stages": [
+    "baseline",
+    "change",
+    "detail",
+    "repeat",
+    "broken",
+    "repair"
+  ],
+  "status": "THEOREM_DIVERGENCE",
+  "zip": "b4092444e79a1acb49e595431fd7836008d27007982dd65210a72d2cf4d92c0b"
+}
