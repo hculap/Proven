@@ -547,6 +547,18 @@ def selection(doc, first, count):
     return [doc["cells"][name] for name in chosen]
 
 
+def match_registration(doc, previous):
+    from toolchain.trials import enrollment, registration
+
+    published = [
+        row["chart"]
+        for _, row in enrollment.sequence(previous)
+        if row["format"] == registration.MARKER
+        and row["chart"]["group"] == doc["group"]
+    ]
+    require(published == [registration.projected(doc)], "different registered schedule")
+
+
 def batch(args):
     path = safe(args.schedule)
     raw = file(path)
@@ -558,6 +570,7 @@ def batch(args):
         "different controller revision",
     )
     verify_preparation(doc)
+    match_registration(doc, args.previous)
     group = submit.register(doc["source"], args.previous, configs)
     write_once(args.out, public(group))
     return {"control": group["control"], "trials": list(group["assignment"]["trials"])}

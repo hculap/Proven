@@ -212,6 +212,21 @@ class Registration(unittest.TestCase):
             with self.assertRaises(Refusal):
                 admit_extension.roles(bad)
 
+    def test_batch_compares_unselected_cells_and_full_schedule_identity(self):
+        from toolchain.trials import campaign, enrollment
+
+        doc = {k: self.paper[k] for k in ("source", "group", "chart", "protocol")}
+        doc.update(cells=self.slots, createdAtNs=12)
+        marker = ("3" * 40, {"format": reg.MARKER, "chart": reg.projected(doc)})
+        with patch.object(enrollment, "sequence", return_value=[marker]):
+            campaign.match_registration(doc, "3" * 40)
+            with self.assertRaises(Refusal):
+                campaign.match_registration(doc | {"createdAtNs": 13}, "3" * 40)
+            changed = copy.deepcopy(doc)
+            changed["cells"][self.order[-1]]["trial"] = "b" * 32
+            with self.assertRaises(Refusal):
+                campaign.match_registration(changed, "3" * 40)
+
 
 if __name__ == "__main__":
     unittest.main()
