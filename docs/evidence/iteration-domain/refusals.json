@@ -1,0 +1,611 @@
+{
+  "distinctInvocations": 45,
+  "releaseCredit": false,
+  "revision": "32dc8f8bb1a7a155184b6e6156ceb8a2938aa9d5",
+  "run": 50876099392,
+  "views": {
+    "baseline": {
+      "artifact": 17470873716,
+      "checksumsSha256": "e6223d8ec20d9fc6262a20f3e18b053244ab904c1fa1928dcc2d794150198d8c",
+      "controller": "441abf8e5446593ae1222aa7797aa174977aca83d9c7ddc758439b0e1ca79810",
+      "job": 157035280896,
+      "limit": 4,
+      "policyMap": "c2b0510d201776c5d9fac3c3be78d8b1521acf901139b09a38639f1fe481c9dc",
+      "positive": {
+        "invocation": "25a6fa07-62c9-408d-ae31-9d4b133af988",
+        "summary": "c6024633ff6ff9b9b0881bf0d621caa07da57211fb16245416fa8be18f755a58",
+        "tests": "26d57c5e-7405-4291-babc-6b4cab24da11",
+        "upstream": "8e0ec5de-f130-4023-af79-748bf4a50335",
+        "verdictAndElf": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+      },
+      "refusals": {
+        "commit-invalid": {
+          "binding": "0ecbd0b0076edb44818b01086c88cc38e0927f422dbc4a5ef76afd4abd235672",
+          "change": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+          "diagnostics": "f142b4e12bfca1268c684fd2857189c003eb749c6f3dc3b5a380057d529da540",
+          "expectation": "5490d6ec43aabfd172d348fb88cc555b52ddc4c65c76e8d0531b7b61f43c8b18",
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "inputs": "3b85d3487cc83109d6d1a4c0cd7fea643123b794a48b858b799cdf035781d90b",
+          "invocation": "eaf79e43-fda1-41f5-9c9e-c38dcaee5237",
+          "main": "f08a73f95306cfde0d5f1087172a8e44bbb12c1fefd29ba72b2521d2ec7864cc",
+          "recordSha256": "dc88fd1cf62f115439027a6adcfe7b625c906dd00960a2807b6229c9a11072d9",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "d6623785-4ede-4b1d-b762-4028a450bdbb",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "commit-valid": {
+          "binding": "0ecbd0b0076edb44818b01086c88cc38e0927f422dbc4a5ef76afd4abd235672",
+          "change": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+          "diagnostics": "d398f58e5630fb0f8e2a1bab06c273711a0ded6874cce3f4734a0cc96cec3edd",
+          "expectation": "795fc08ed7024882dec0039332fc7eb75f1dde57688465f9427d3c76c7313256",
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "inputs": "324c9a63fad9f9e1ee8e7cee7f1e495a4f206a4b6b4fe59acc701049d3b0c626",
+          "invocation": "005bda6a-e587-448f-a7b4-8de45e2d3fed",
+          "main": "97f55cd5b89e98896269788b359950fcc30a7ef456f27bb0e7bf574bee34cb3e",
+          "recordSha256": "e2152663d9f6e5afd48a830617a42cb905e5e865b4ba2a2e0304d552cadd0fb5",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "9512c35d-1d43-476b-acee-24273501b9d6",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "contradiction": {
+          "binding": "22bdcf17f1fe2468deec1a6bbb0e5972d84172e5f0ff13f3840383507ea75a69",
+          "change": "9bb58c1f6163a81fe87dd991052067e3caa63f9f5acb9e90c112c18ebdc3d69e",
+          "diagnostics": "c22daa562f2e57614e1e0c2e4325b6007279ca61bf2781b9d1a238741db2d761",
+          "expectation": "37263990b06f9a6e8afecd71208ab640bd3be0e0743a762b8c3f79e51ea4d98e",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "fce9a17184b1b080a68009b723ca61efd16c64a813e3f00babca31e5bf0d2720",
+          "invocation": "c4c33c8e-e771-4443-907b-3e8cb0fd52e2",
+          "main": "91b258dc889e922ed3b3553e86c6e0f00b6de073fcd88262a7f42273514b3a03",
+          "recordSha256": "a38c6b655e0f9d948fc0b6b09337ea1987934f0f5cb1a14afe899f2f09788acc",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "ee28f582-0ecd-462c-a0d5-a65cbd7f2b08",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "equality": {
+          "binding": "22bdcf17f1fe2468deec1a6bbb0e5972d84172e5f0ff13f3840383507ea75a69",
+          "change": "3a16389d3e702b34d783c17840219495c3fd063b604b9504c5cda8006f431736",
+          "diagnostics": "eff19ddb58cf695d67351a9d75ec3d142a1f8acc196a954cbf3cf0c738a48fc2",
+          "expectation": "1c3b489d0360fb19899f64c678949e7b64c79dd7c7fe6984c09713260e9bbaf9",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 4)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "1659c3b31762428a1eccd658f8529920bd89063de6542054a34e0251d978de5e",
+          "invocation": "282378b7-bb61-4d1b-a361-f88633f4662f",
+          "main": "e24a230f0ea739b1504dc386830e35b669c054602196656f2b7741b5b70de39d",
+          "recordSha256": "2db2aca2115ca367ee47b087889509e07df574f7c11ffe16685569ff613cdb28",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "6f9386d4-e914-44ac-b4d1-4b37625c2f60",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "missing-allow": {
+          "binding": "22613bffdec4afb80345aabbccd90081efd0dc135641d1f25fe3a656d1e66a35",
+          "change": "dfb3c405b883801aa81d3d03595c54ee9c3e5358a13f964e6440927c2a978a61",
+          "diagnostics": "6822918ad529c3c3af5d94d7329b7f0476544c109c708a50e30f6bc30792a716",
+          "expectation": "aefe131861f87e9e8c1e9f7d3c3668354dd1fbd8278ef7c8fd24547782ab8bf5",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "inputs": "e7dcc103e79c2022c0c9e1e54c5870fef4a2c6f3c45a7a96e8a06a342e6e864c",
+          "invocation": "fefd1e55-1f1c-4e12-a50e-494febaf9d6b",
+          "main": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "recordSha256": "28253c4cedfabcd514da2253403a3a3afa3ce7562b8166d78b6dbc1aa212c7d3",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "64c45e79-f85d-445a-9f09-54beb4f63455",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        },
+        "missing-deny": {
+          "binding": "22613bffdec4afb80345aabbccd90081efd0dc135641d1f25fe3a656d1e66a35",
+          "change": "06bcad19d42858abc3ebb688d9795530b64596e618bf7c8dbf34c4b6af6b3492",
+          "diagnostics": "19a32ab2a8de650e8f53dea790af524297023fab9432d847235f66993bd5c9df",
+          "expectation": "8fb2a43d032a3e0a58c67955e54835a762b729cc9c031e471f64ad63f3067155",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "inputs": "62eabb645829c1fb4a283cf8a30e820a9931c536e630787711be83d9195f97c1",
+          "invocation": "c83817bc-ed7c-4f60-a622-82957bcfe16f",
+          "main": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "recordSha256": "f8818f9dab7dc0e8fcba04412cf54487eaaa09e2739381fabdd7db29e5ad48b7",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "28abb534-b4e4-42aa-8fcd-0b4df3a3f45c",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        }
+      },
+      "replaySha256": "667a313453196845dba9f6762792bec79bf5fffb45f3b30dc0bec298944160bc",
+      "summarySha256": "667a313453196845dba9f6762792bec79bf5fffb45f3b30dc0bec298944160bc",
+      "tarZstSha256": "adc542150282d865b1795023d7cd9f50a7bf6cb936c7152d3f3b3b75d294f720",
+      "zip": "sha256:7afcb00b058d5c15c074e14ce4825adccb346561dbfa2151a3b2b6029328eb4e"
+    },
+    "edited": {
+      "artifact": 17472436932,
+      "checksumsSha256": "9fc92121d4d699e14756eef82c96b0b592f8f3088ce8db42b63d9abe4fd758b3",
+      "controller": "441abf8e5446593ae1222aa7797aa174977aca83d9c7ddc758439b0e1ca79810",
+      "job": 157035281550,
+      "limit": 6,
+      "policyMap": "c2b0510d201776c5d9fac3c3be78d8b1521acf901139b09a38639f1fe481c9dc",
+      "positive": {
+        "invocation": "6e0793fc-3a1e-4a23-a17f-fb5c04b7fd7f",
+        "summary": "3e49cbb2fe066f1cfffd5421f9623b6488ed1a6508cc8565b39ae24536893334",
+        "tests": "8ee0cfcb-a5ec-4ff3-8d35-89acff4c2aa3",
+        "upstream": "06975979-7eb5-410b-ab80-0ab6c85bd6f6",
+        "verdictAndElf": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+      },
+      "refusals": {
+        "commit-invalid": {
+          "binding": "6a8c35aaf2363fe45f6030f08d7bf4dad8242016c5125273da99923691da34bd",
+          "change": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+          "diagnostics": "d6f239ed8da2a0f2ce736d205720b2032d59ee9e9d6cf267a5eb0596c8b79e45",
+          "expectation": "c35187a4b551d06080659ff34f677866050e25a9a3234f7ba6a1f37cfa23fff9",
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "inputs": "687bc9231f0d900e14cddfc394756b23f1c1c162b2d365b18b6838c3bf5aed92",
+          "invocation": "07ccaa64-f696-4de2-9204-f6dbffc79e43",
+          "main": "ef74e1d8e8261042d95755859922420b627a91d0e3feb4b57b7f06f2b04874b5",
+          "recordSha256": "e1bd1a26a3c5f8c01f7298668a287663ae69f56b54384cc870c2379640e07f52",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "b8bc31a1-73f6-419d-9876-507c0794f4eb",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "commit-valid": {
+          "binding": "6a8c35aaf2363fe45f6030f08d7bf4dad8242016c5125273da99923691da34bd",
+          "change": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+          "diagnostics": "ff5fb11d45ecee9569cf7477e66d31bbac9cfa4a99248143037c9a89ee0fb024",
+          "expectation": "a25672d25a8ef65e10f7b0d382afaa10c327da88cd98718d851f2626bd3b9a06",
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "inputs": "0aee7132b42104d7a0d4d9f3686902916d64e2d0a269cd93d3c0716823385f31",
+          "invocation": "47ada99a-315a-4f20-8cd9-636df81e2d91",
+          "main": "dd4f3ab09c751d3ff3082b8fe3623b6b24f4ae72c365d9919715b528e19d8fc0",
+          "recordSha256": "30210130a232f42fa0549d90e111f9dd95dd7e6b22f0abf29a41573ce27c9b72",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "ee84f7f1-8c5a-41af-baca-b628f1fe726a",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "contradiction": {
+          "binding": "8374f1cf356fd95608bd0aaa50ae748d2ffe1f1e9be814c8f6325ddbfd2614aa",
+          "change": "c3addfe3c4bb42dd40c0ff38eec2dc5a9a3c358d1f11f16d172662ad8c9411a6",
+          "diagnostics": "38dcc16b4d5cfe029bd2ed157ecb10c44948fb35d321f58290aae8b4d249895c",
+          "expectation": "0244a736a25352deab845ed428901aea59e287b0c8b9dd9e568e562c7820db2a",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "0f8d842ecbaf4db88ff9a91dddf1ca4d12cd7b6489339cedfd549499b7d09632",
+          "invocation": "374711ac-ecf2-4dce-ba74-84353fc4abb5",
+          "main": "b2c6e7eface5d64d38ca1f2e8bb9f2badcf0c357ed70bbc42dd7adb4b27832a8",
+          "recordSha256": "786450693fdf27eddecbb794570c59bbd4e3fb733ef9a02f73b2cd6dcb04918b",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "0e6ed2f7-343b-428d-b351-42b8fa699c3f",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "equality": {
+          "binding": "8374f1cf356fd95608bd0aaa50ae748d2ffe1f1e9be814c8f6325ddbfd2614aa",
+          "change": "fc879575031d411b4186ab85f0a17b6ebcb22d180d053d7f210e144ff8d74714",
+          "diagnostics": "c018cb2970f3f35012dd8a4acb95589238e68315e05aabedf341e6857c03201f",
+          "expectation": "16384d57a75a6771a7d7bc953b4ac64f3c195d7a9f04fb15725a83f2da7ec5e7",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 6)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "b784e8d4559f33a98b519e15b39d0c9209d25ff057868a0c8953f4dcbbb876f7",
+          "invocation": "11e13dfc-8324-465a-a88f-224e8330eb23",
+          "main": "e78cdd0593fce8ce47fbc974134740fb6b4b63bd4e581a4ca23813b44b7f31c1",
+          "recordSha256": "4fe97aea74660a84f70ec6677185b6394d82cafb77b0b62f301a50c57d55865e",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "d7238c9a-b235-4ab7-a140-05dc6d8a55a0",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "missing-allow": {
+          "binding": "e6327731213a1b5e1711b15bbbbc06043e55915cd4def9cf83584d58984045ab",
+          "change": "94c7ad1e12c2bdd967eea3447bd6fd04a92456f35d7662d42d9edaa7d0a915c0",
+          "diagnostics": "4e7110a197326f949c19cfa8f3088c5ed034811415aa41a3fba420eb32f4d3fe",
+          "expectation": "1b82211fd2ef2d80a96db9e9727ae97f724dcd0c45792f6e6feb5090a873a589",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "inputs": "364c9201174f9ba981bc3ec6f41dd887b5237201d9d052e58e3ed86a65cf6566",
+          "invocation": "bf765ba8-c7d7-4a77-ad2e-604a2b1ecd67",
+          "main": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "recordSha256": "53f7542aab5691d20111433909fbc3a4de2e3a13b3c475b061d1fe9289d662e5",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "20f2f96f-5b0a-4193-aa62-c05cb7efb9c3",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        },
+        "missing-deny": {
+          "binding": "e6327731213a1b5e1711b15bbbbc06043e55915cd4def9cf83584d58984045ab",
+          "change": "1cd19668409e338327b2410c335984ef4c21e7799754fc78fd66c425b4e61282",
+          "diagnostics": "4b9fc7686abf56c6d01c1bba8bafc2eaabbe5bc570736e6d86ffb911089ededb",
+          "expectation": "9ebe0da6f4e0742909de8890dc05418b41e50bcde61f0e2ee47dad289dc7268e",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "inputs": "3d493fa94cfaabbf14196056f681d062f9812ccc3e93cf620f39b2afc35c705d",
+          "invocation": "c67c8cc2-0218-4599-8da4-17922ed8c6b6",
+          "main": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "recordSha256": "789febb25bc4a306a0ea9128e7ca28dbae7522d920634aa1e45ecfb0b00b3094",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "48daec00-2756-462e-aa4c-ffd8a2d37979",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        }
+      },
+      "replaySha256": "ae6015396956a5ac8cc47894193183d8bcef9d4199ff902c1743697d6d325e9f",
+      "summarySha256": "ae6015396956a5ac8cc47894193183d8bcef9d4199ff902c1743697d6d325e9f",
+      "tarZstSha256": "d2d09aac91def0b9e4f130f37d270da4281d5cdcec0e94f93a1894c121e50b8a",
+      "zip": "sha256:923009c49bc61e46b3e4cc70e1e41e8a418971f2ff45200cb34446a97123906c"
+    },
+    "repair": {
+      "artifact": 17470379435,
+      "checksumsSha256": "99820b156d69e76d12b3361dcadb4d371cde70673751208f9e97226949955407",
+      "controller": "441abf8e5446593ae1222aa7797aa174977aca83d9c7ddc758439b0e1ca79810",
+      "job": 157035281643,
+      "limit": 8,
+      "policyMap": "c2b0510d201776c5d9fac3c3be78d8b1521acf901139b09a38639f1fe481c9dc",
+      "positive": {
+        "invocation": "7abf6a1f-59bf-4457-91f7-090eeb557bf5",
+        "summary": "6615a802b0a8e80e944f6c2336f2c62ca34b534d59e00f1add9ccd7d06e14b76",
+        "tests": "00a42389-355e-48a3-9a37-f600a5aa6d68",
+        "upstream": "17669cd5-86dc-42bc-864f-cfc4d23aab62",
+        "verdictAndElf": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+      },
+      "refusals": {
+        "commit-invalid": {
+          "binding": "a4ff88bab8952880588a858b577b01f96a28c1f2f6b1ddf9573175215fdb2c9b",
+          "change": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+          "diagnostics": "a8edb0c6a018cbc098307b6079c3dc11958faf5c695e7c69f383f27bef8ee414",
+          "expectation": "75628e68e8f2cb65f5d7cf5f5f83114b77ca3bdf699785faa6af640d3256cf7f",
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "inputs": "604dde3bd9a24a7a4a93d8d3bad038e2dd863b464c34aa98913a68c403692442",
+          "invocation": "2938a788-2e99-4f06-949c-60f1f11cac03",
+          "main": "9c7f4deab2329fb985ce30715990f6d76ca3dfd5b1137e1b829db43a15a1486a",
+          "recordSha256": "74a47a4d686ec91fa85ee7b2157f1e616a972b4e02fc32df19362cfbd4912fc1",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "98873bc2-549b-4431-b42d-275b62728105",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "commit-valid": {
+          "binding": "a4ff88bab8952880588a858b577b01f96a28c1f2f6b1ddf9573175215fdb2c9b",
+          "change": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+          "diagnostics": "6e5260466cd5251f9cc13ef6ed3bfccc50561372ee0d763b306feb22000e5cec",
+          "expectation": "1ed9837e58dde832873634a391d447395ef6491f704a7e6d33541430f2b66ecc",
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "inputs": "a3f7aee07a039934f2028627ad2f246f50273a69189eedb5577cd6c449af285a",
+          "invocation": "32256e24-ea7a-4ae7-ae91-7652dda93090",
+          "main": "96bbbda5a8a6ac20157e9318aaa28b0541ed6e30956721c2ab3c22ca5ccefed2",
+          "recordSha256": "5108c76b20ac087eb2516ac9f1a4493c3c4ff9cdfb7b190a7746513b79ae69ae",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "082b4073-21c5-4af6-be7b-1725adb58260",
+          "violation": {
+            "kind": "result",
+            "line": 53,
+            "message": "unexpected dispatch implementation",
+            "operationId": null,
+            "path": "app/src/main.rt"
+          }
+        },
+        "contradiction": {
+          "binding": "f19c51838186e9ce23cee7a5bb2dc52be7bbf1c58526e51d0960821b18eea7b3",
+          "change": "114724f259de9fe280eefefe801966152a4c4a1bf3ebddccb8f2ab033e315447",
+          "diagnostics": "b64664ac2fca0ce6b7bf3adb605ca8eab7c97f81e9a35fde720692a0f46876b2",
+          "expectation": "ab844be54ada5b07aff3f49053bcd8d7cc63b085b2e7589649fe3fb430d64a25",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "ce0173911917df2557ab75d4496c300aefb4cf1b86351ed8143913e1f1d3000c",
+          "invocation": "ada9c111-d695-4143-bd05-1dbc32fe1c4c",
+          "main": "446125d5f36a96655fc7b4ab02486f8552476e3bb4fb264a8e33e50e245803d2",
+          "recordSha256": "0cbe9c60779e40055852443dfc762d028f0271241f3abc7b4bc6616c988679f8",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "297827c8-5aa4-4b99-ac1b-de6c0eb93e90",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "equality": {
+          "binding": "f19c51838186e9ce23cee7a5bb2dc52be7bbf1c58526e51d0960821b18eea7b3",
+          "change": "3ee92594a99b630a189ed27cb347f7d78927196ca694a1983c0190146c06ea84",
+          "diagnostics": "2dceaf30dcee65206697f89572f6366fe73ce1f5f1b1447a9f6fa7971ad58820",
+          "expectation": "2918f2f51b3e1b803f320a58e2f11d5be2838cfea32dc6549801b8ad0a193d63",
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 8)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "inputs": "77742d15e5386ffa91111309073f173d35c3bbb7602f857420db07351dac3cbc",
+          "invocation": "be0d0b91-0888-4f50-919d-23db1b239ae4",
+          "main": "419e406859e8e6d480c360854e6ff730ff4b35e4a98af3654448b68b7477887c",
+          "recordSha256": "9d6ebcd2f6d006f9feba66ed8cd6b9220ce9a1878379ca0bfe7f0290223f4288",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "369fc845-6595-44e9-abac-c3890444f940",
+          "violation": {
+            "kind": "theorem",
+            "line": null,
+            "message": "stale typed prefix or incomplete instance metadata",
+            "operationId": null,
+            "path": "instance.json"
+          }
+        },
+        "missing-allow": {
+          "binding": "e49c7c2739ed7927213a9cebc5732bf5fb13cdb112c12b0dba082e54f2396b82",
+          "change": "f5ab103237a52da43ea185198752bed8ce1411d7fff7df645bc4db7d18c0eb0b",
+          "diagnostics": "7ccb3c24a701834d4e50f83132c13eaf6dc1bc334299f9d1fbd3e8be0b36be41",
+          "expectation": "eb23ac6599328d00405a2e29579c32fa67a4514b05dc5319962d3d5dae2ac1bb",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "inputs": "852e215fdbac13762627996e426256b7d38e1129c3f547296f00ea2a1f40e028",
+          "invocation": "8bb611da-8cc8-4670-86c7-637b86beda27",
+          "main": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "recordSha256": "25291b20e688371d4bb65e699d7a66821d32d428aaccf68809405686ea558e0d",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "68239c5a-1a9e-4bb7-8369-4459cdf1b057",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        },
+        "missing-deny": {
+          "binding": "e49c7c2739ed7927213a9cebc5732bf5fb13cdb112c12b0dba082e54f2396b82",
+          "change": "934c3a84f036454299922e000fcf38339f3989f5595f5fe923c4b916ee23550c",
+          "diagnostics": "49f462d7f3057fdc466b507f910a549e0e3346411498a8a1317b0aa6d0212b4e",
+          "expectation": "f8cef5416935c55904530b989e4d9cc3a64337929c8d35a33f936c934afd6ae8",
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "inputs": "466965f90378130a6467283a0a7972fc44b58dda9a30a751e43761587087e4c5",
+          "invocation": "b161bc5f-f8da-469e-b227-f7794651bf9b",
+          "main": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "recordSha256": "1f5a50bedffb9b0930865ba49059f2a5188a5e4bc10ca130f0ce3d75cb7201e9",
+          "span": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "upstream": "40d7b279-124c-45ee-b30e-53a0f25c6073",
+          "violation": {
+            "kind": "source",
+            "line": null,
+            "message": "wrong assembled body, header or source span",
+            "operationId": "admit",
+            "path": null
+          }
+        }
+      },
+      "replaySha256": "67560e4b7a23d1ed214cc721fdcdc613287fa3f30c21311c12d6e28addc57792",
+      "summarySha256": "67560e4b7a23d1ed214cc721fdcdc613287fa3f30c21311c12d6e28addc57792",
+      "tarZstSha256": "f0d573c5bae7c5f66f3c10d89a9f8ae92f477109a149db985e051e06e34b93e8",
+      "zip": "sha256:372b778fdd8fa041b86d5fbe44b88d152cc51bf0e938e86e83c225be1114459b"
+    }
+  }
+}

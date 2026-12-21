@@ -56,3 +56,6 @@ F10 F13 N02 N05 SDK01 LAT01 LAT02 T11 T12	tools/proven/src/integrity/resident.rs
 LAT01 LAT02 LAT03 LAT04 SDK01	toolchain/worker/hot toolchain/iteration/relay.py toolchain/iteration/relay.sh .github/workflows/iteration-cost.yml
 F10 F13 SDK01 T11 LAT01 LAT02	toolchain/iteration/appliance tests/sdk/iteration/guest.sh tests/sdk/iteration/run.py tests/sdk/iteration/audit.py tests/sdk/iteration/observe.py tests/sdk/iteration/fixtures.py
 F10 A03 SDK01 LAT01 LAT02 LAT03 LAT04	toolchain/worker/lower.py toolchain/worker/records.py toolchain/worker/observe-build.sh toolchain/worker/observe.py .github/workflows/worker-study.yml
+SI02 SI03 LAT02 LAT03 LAT04	tests/iteration-rejection/observe.py tests/iteration-rejection/test_observe.py docs/evidence/iteration-domain/REFUSALS.md docs/evidence/iteration-domain/refusals.json
+F10 F13 T11 N05 LAT01 LAT02 SDK01	tools/proven/src/action/failure/events/scheduler.rs toolchain/install-checks/test_scheduler_note.py toolchain/install-checks/proofs.py docs/evidence/iteration-resident/records.json
+SDK01 LAT01 LAT02 LAT03 LAT04	toolchain/worker/session.rt toolchain/worker/session.py toolchain/worker/workerpipes.py toolchain/worker/decoded toolchain/iteration/loopback toolchain/iteration/appliance/handoff.py
