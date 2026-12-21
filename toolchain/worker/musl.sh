@@ -98,7 +98,12 @@ musl_build() (
     grep -Fxq 'target_feature="avx2"' "$note/target.cfg"
   fi
   printf '%s\n' "$RUSTFLAGS" >"$note/rustflags"
-  build_image
+  if [[ $role == profile && $(<"$here/study.txt") == phase-18 ]]; then
+    source "$here/pool.sh"
+    pool_build
+  else
+    build_image
+  fi
   require_plain_files "$target/$musl/release/image" "$workspace/Cargo.lock"
   cp "$workspace/Cargo.lock" "$note/image.Cargo.lock"
   sha256sum "$note"/{image.Cargo.lock,source.patch,antt.shims,rattle.imports} \
