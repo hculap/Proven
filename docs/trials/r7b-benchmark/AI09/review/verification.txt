@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=025ec859d1195b20b317a4ae4a0cf294cee9ec00723c1ea0429cb22b159d658d
+proposal=54a9f51d7feb45989d7323cf83aa938d415181fda4984062947d4d1e47f39976
+freeze=73931a45c19ba0cfd63bb1ec3f51368d2771619cb8e54c5f0dccefa6e2d1cc8e
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797835995945728122
+review=I approve the R7B pre-start diagnostic scope for the empty grade-api assignment. I checked the independent threshold fixtures against the operation intent, including scores 0, 59, 60, 61 and 100 and invalid, duplicate, noncanonical and extra query fields. Require an exact boolean result, original design, observed installed creation, an unchanged SDK and independent review of the submitted declaration, contract, checks and executable.

@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=f2b30275974aeb889bd96796b2ed687fab3ce0069e627b7c174187833453467c
+proposal=86c359c8f218b66b88555cd72c2942c3d020d28d8fea11bce49e7ecdfb7b3098
+freeze=6cf42d9bdb1544bb1b4ec60eda1de993e14cb37ce5ced9329dd2f2910c43cfa7
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797835995934420584
+review=I approve the R7B pre-start proof scope for larger-api. The fixed source selects the greater u32 on both branches. The contract binds the exact maximum and the quantified least upper bound. I matched the boundary witnesses, native assertions and sealed probes, and reconciled the initial least obligations against the original model-free pilot on the identical source. Allow only proofs/Lib.antt to change. Keep worked solutions hidden and require a genuine proof change, preserved imports and complete independent verification.

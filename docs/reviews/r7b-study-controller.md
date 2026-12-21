@@ -19,3 +19,7 @@ A passing R7B requires all 30 measurements and assessments, all ten independent 
 ## Proposal inputs
 
 The model-free capture with the unchanged controller produced proposal manifest `23385d8c2fededb9ab20f15f00382e2830231987e1502236e345fe7bb6248187` and no grant. I compared the ten task directories and the installed starter with the original capture `933ff87e965b0410d79b4ab2973f501c4c7a62518ef920c0698020c0bf9525c5`. The only pre-review changes for the eight application scopes were freeze and proposal timestamps and the resulting hashes. The written-only scopes and starter were byte-identical. The original reviewer votes and seals are excluded. This document fixes the prospective rule. Approval of individual scopes and registration of the new schedule remain separate.
+
+## Scope review
+
+I checked all 16 role-specific SHA-256 values supplied by the two reviewers and sealed the [eight scope decisions](../trials/r7b-benchmark/reviews.json) at `b4c23b6903a400a947bc7ebd8b8f5dad47f2f3d526a1d63287655b2ecbc7db77`. The [verification](../trials/r7b-benchmark/AI04/review/verification.txt) and [execution](../trials/r7b-benchmark/AI04/review/execution.txt) decisions for AI04 illustrate the independent identities. AI03 and AI07 are written-only. Sealing returned `grant: null`. A separate admission record must check the prerequisites and exact schedule before issuing any new measurement.

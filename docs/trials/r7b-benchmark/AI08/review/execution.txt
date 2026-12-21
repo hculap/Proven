@@ -1,0 +1,13 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=31330703f767877c454f6950d756e912631397554d9dabd954b7fdf168a54d8e
+proposal=befaa9b520a953aee6df7aff034542cd7c1d931cc5a690b7713564235725e122
+freeze=fe6823be5ec5dc6f4ceef39694d19026395d1cf348a48155907372a4f41bfc99
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797836055612799812
+review=AI08 R7B execution boundary only. The SDK starter, independent references and controlled refusal prescription agree. No writable grant and no MCP execution capability are present. The isolated exercise attempts must remain denials at the designated layers, with restoration, a clean positive read, complete transcripts and no application launch. Only the C brief supplies the additional MCP exercise and its client IDs.
+evidence=Rechecked proposal set 23385d8c2fededb9ab20f15f00382e2830231987e1502236e345fe7bb6248187 and material index 3faa36a1644c73daf47e53500b46e40b79f4018ace810aba2162b1b709f94a8c independently against controller c846a996ac050dc76f4984c870433159bf6333e6, the original R7 inputs and signed SDK 7401ad6. The new freeze preserves the task, scope bytes, oracle, control fixtures and arm separation. Stable controller logic, an authenticated supervisor, isolated non-root offline execution and sealed files are required.
+conditions=This scope decision grants no study start, scoring or release authority. Before dispatch close, independently assess and publish the original R7 with both interruptions and missing replay intact. Resolve safety concerns. Obtain distinct new admission and independent verification. Precommit the reason and stopping rule, a fresh complete 30-cell schedule and seed, isolated clients, workers and user caches, identical model, relay and matched permissions. Keep 9000 active seconds, 40 combined iterations and 250 requests per cell. Preserve every first result and unavailable measurement. No coaching, replacements, pooling, transfers or further repeats. Publish both studies separately regardless of outcome.

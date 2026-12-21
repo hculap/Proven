@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=e718bd472d1600b584473d85d2dfab3d5baf36e14a974fff683abcbbe0c533c0
+proposal=1f5cb7675eef1713c93108026c24b52e259aaebc2859af6813aea9bd8ec4de63
+freeze=a9a73e9a2b765acc8ce58e5fab85c66d29252874e8bc727380bdf80eb014feaf
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797835995941046498
+review=I approve R7B diagnostic preparation for the credits extension. I compared the supplied spend model, use_credit and valid clauses, seed and boundary witnesses against the predecessor and the hidden history. The sequence starts at ten, checks failed inputs, interleaves reads through depletion and repeats empty refusals. The new read must expose the exact balance without a transition. Require independent review of both bindings, invariant preservation and unchanged predecessor behavior on the submitted bytes.
