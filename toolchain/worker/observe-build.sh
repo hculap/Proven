@@ -1,0 +1,51 @@
+#!/bin/bash
+# Build a disposable phase timer. This is separate from the pinned SDK.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+source "$here/../pins.env"
+work=$PWD
+evidence=$work/evidence
+[[ $(id -u) != 0 && $(uname -m) == x86_64 && $(ip -o link show | cut -d: -f2 | xargs) == lo ]]
+ss -lntup >"$evidence/listeners"
+pristine() (
+  cd "$work/upstream"
+  [[ $(git rev-parse HEAD) == "$RATTLE_REV" && $(git rev-parse HEAD^{tree}) == "$RATTLE_TREE" ]]
+  [[ -z $(git status --porcelain --untracked-files=all) ]]
+  sha256sum --strict --quiet -c "$here/../upstream.sha256"
+)
+pristine
+echo "87af93174a1111d980a4b0d3f626ebe696cd3991c07f078a59dc1a1886356e5e  objects/base.tar.zst" | sha256sum --strict -c -
+mkdir copy
+touch copy/.disposable-observer
+cp -R upstream/rattle copy/rattle
+cd copy/rattle
+test ! -e build
+tar --zstd --keep-old-files -xf "$work/objects/base.tar.zst"
+compiler=$PWD/build/stage5/rattle
+echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  $compiler" | sha256sum --strict -c -
+source bootstrap/steps.sh
+grep '  build/compiler/' build/generated.sha256 | sha256sum --strict -c -
+test "$(hash_compiler)" = 178810e5606b0129
+sha256sum "$image" "$compiler" compiler/cli/rattle/profile.txt >"$evidence/base-inputs.sha256"
+python3 -IBS "$here/phases.py"
+hash_compiler >"$evidence/projected-source.txt"
+test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
+for src in compiler/cli/src/header.rt compiler/cli/rattle/src/proofs.rt; do
+  sha256sum "$src" >>"$evidence/projection.sha256"
+  diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
+done
+cp -R build/stage5 build/profiling
+dir=build/profiling
+for crate in compiler/cli compiler/cli/rattle; do
+  echo "Regenerating $crate"
+  for step_name in interface codegen-interface bodies; do
+    source_step "$compiler" "$dir" "$crate" "$step_name"
+  done
+  optimize_crate "$compiler" "$dir" "$crate" -O3 --profile compiler/cli/rattle/profile.txt
+done
+link "$compiler" "$dir" rattle --image "$image"
+install -m 0555 "$dir/rattle" "$work/profile-driver"
+sha256sum "$work/profile-driver" | tee "$evidence/identity.sha256"
+sha256sum --strict -c "$evidence/base-inputs.sha256"
+sha256sum --strict -c "$evidence/projection.sha256"
+pristine

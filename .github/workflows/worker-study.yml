@@ -1,0 +1,63 @@
+name: Worker phase timings (no release credit)
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/worker/study.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  phases:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Identify the engineering revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
+          toolchain/swap.sh
+      - name: Pin the R9 distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -IBS toolchain/iteration/experiment.py fetch
+          python3 -IBS toolchain/worker/objects.py
+      - name: Fetch and authenticate the complete pinned checkout
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/usr/sbin:/bin:/sbin /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/sources.sh"
+      - name: Build a separate timing executable with an incompatible output marker
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v -o evidence/cost.log -- "$GITHUB_WORKSPACE/toolchain/guest.sh" \
+            /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/observe-build.sh" 2>&1 | tee evidence/rebuild.log
+          sha256sum --strict -c evidence/identity.sha256
+      - name: Verify the offline SDK and sample inside a separate namespace
+        run: python3 -IBS toolchain/iteration/experiment.py run
+      - name: Seal the observations and check all inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/iteration/evidence/engineering
+          cp -R out/build/evidence out/iteration/evidence/engineering/
+          cp --parents .github/workflows/worker-study.yml toolchain/worker/{observe-build.sh,observe.py,objects.py,phases.py,study.txt} toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py} \
+            tests/sdk/probes.py out/iteration/evidence/engineering/
+          tar -C out/iteration/evidence --exclude=./control/profile-driver -cf - . | zstd -T2 -o out/iteration.tar.zst
+          sha256sum out/iteration.tar.zst
+          sha256sum --strict --quiet -c out/build/evidence/proven.sha256
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: worker-study-${{ github.run_attempt }}
+          path: out/iteration.tar.zst
+          compression-level: 0
+          if-no-files-found: error

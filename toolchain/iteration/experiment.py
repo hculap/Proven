@@ -21,6 +21,9 @@ PIN = "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3"
 SOURCE = "eb28db19e760a4a5729c2cd87b154959b521aa1c"
 FILES = (".bazelrc", ".bazelversion", "MODULE.bazel", "MODULE.bazel.lock")
 FIXTURE = REPO / "toolchain/cli/hello-control.json"
+WORKER = HERE.parent / "worker"
+STUDY = os.environ.get("GITHUB_JOB") == "phases"
+MARKER = WORKER / "study.txt" if STUDY else HERE / "cost.txt"
 
 
 def git(*args):
@@ -32,7 +35,7 @@ def assignment():
     env = os.environ
     require(
         meta["controller"] == git("rev-parse", "HEAD").decode().strip()
-        and meta["job"] == "cost"
+        and meta["job"] in ("cost", "phases")
         and env["GITHUB_REPOSITORY"] == "hculap/Proven"
         and env["GITHUB_REPOSITORY_ID"] == "1503483368"
         and env["GITHUB_REF"] == "refs/heads/feat/proven-native"
@@ -51,7 +54,7 @@ def assignment():
         "format": "proven.compiler.observations.v1",
         "controller": meta["controller"],
         "run": meta["runId"],
-        "experiment": (HERE / "cost.txt").read_text().strip(),
+        "experiment": MARKER.read_text().strip(),
         "sdk": sdk,
         "releaseCredit": False,
     }
@@ -77,7 +80,15 @@ def main(action):
     for p in FILES:
         shutil.copyfile(REPO / p, inputs / p)
     shutil.copyfile(FIXTURE, inputs / "edit.json")
-    shutil.copyfile(HERE / "cost.txt", inputs / "experiment.txt")
+    shutil.copyfile(MARKER, inputs / "experiment.txt")
+    if STUDY:
+        base = REPO / "out/build"
+        driver = base / "profile-driver"
+        require((base / "evidence/identity.sha256").read_text() == f"{sha(driver)}  {driver}\n",
+                "wrong observer image")
+        installed = shutil.copyfile(driver, inputs / "profile-driver")
+        installed.chmod(0o555)
+        require(sha(driver) == sha(installed), "observer copy drift")
     pin = write(inputs / "plan.json", {"inputs": tree(inputs), "request": identity(doc)})
     state = fresh(ROOT / "state")
     fresh(state / "tmp")
@@ -86,7 +97,7 @@ def main(action):
         process = capture(
             EVIDENCE,
             "guest",
-            ["/bin/bash", "-p", HERE / "guest.sh", sdk, inputs, state, raw, "cost", pin],
+            ["/bin/bash", "-p", HERE / "guest.sh", sdk, inputs, state, raw, "phases" if STUDY else "cost", pin],
             allow=(0, 1, 2, 3, 4, 5, 6),
             markers=True,
         )

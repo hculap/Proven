@@ -7,7 +7,7 @@ if ((EUID != 0)); then
     [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted &&
        ${RUNNER_ARCH:-} == X64 && $(uname -m) == x86_64 && $# == 6 ]]
     sdk=$1 controls=$2 data=$3 output=$4 suite=$5 pin=$6
-    [[ $suite == cost && $pin =~ ^[0-9a-f]{64}$ ]]
+    [[ $suite =~ ^(cost|phases)$ && $pin =~ ^[0-9a-f]{64}$ ]]
     for d in "$sdk" "$controls" "$data" "$output"; do
         [[ -d $d && $d == /* && $d != / && $d != /mnt && $d != /mnt/* && $(realpath -e "$d") == "$d" ]]
         for other in "$sdk" "$controls" "$data" "$output"; do
@@ -64,10 +64,15 @@ bind_ro /usr/lib/python3.12 /operator/python/lib/python3.12
 mkdir -p "$root/operator/tools"
 install -m444 "$here/../../tests/sdk/probes.py" "$root/operator/tools/"
 install -m444 "$here/probe.py" "$root/operator/tools/"
+program=probe.py
+if [[ $suite == phases ]]; then
+    install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
+    program=observe.py
+fi
 bind_ro "$sdk" /sdk
 bind_ro "$controls" /operator/controls
 mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"
 mount --bind "$output" "$root/result"
 exec /usr/bin/setpriv --no-new-privs /usr/sbin/chroot --userspec="$uid:$gid" --groups="$gid" \
-    "$root" "$py" -IBS /operator/tools/probe.py "$suite" "$pin"
+    "$root" "$py" -IBS "/operator/tools/$program" "$suite" "$pin"
