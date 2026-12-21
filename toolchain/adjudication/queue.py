@@ -230,7 +230,7 @@ def check_commit(control, doc):
         git("show", "-s", "--format=%P", object_id(control)).decode().split() == parents
         and git("diff", "--no-renames", "--name-status", base, control)
         == ("A\t" + s.POLICY + "\n").encode()
-        and committed(control) == doc,
+        and canonical(committed(control)) == canonical(doc),
         "unreviewed overlay or branch parent",
     )
 
@@ -283,8 +283,8 @@ def validate(doc):
             and audit["mode"] == "audit"
             and audit["source"] == doc["source"]
             and audit["operatorSha256"] == op["operatorSha256"]
-            and original["operator"] == op
-            and original["roles"] == doc["roles"],
+            and canonical(original["operator"]) == canonical(op)
+            and canonical(original["roles"]) == canonical(doc["roles"]),
             "unrelated audit",
         )
         check_docket(doc)

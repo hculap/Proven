@@ -8,7 +8,7 @@ reviewed input tree, before authoring a proposal, packaging or allowing a push.
 import subprocess
 from pathlib import Path
 
-from toolchain.ci.admission import git, object_id
+from toolchain.ci.admission import object_id
 from toolchain.trials.channel import (
     canonical,
     decode,
@@ -112,7 +112,7 @@ def summary(offer):
 
 
 def bind_roles(rows, permit):
-    from toolchain.trials import enrollment
+    from toolchain.trials import enrollment, registration
 
     active = permit["candidate"]
     baseline = permit["baseline"]
@@ -122,10 +122,21 @@ def bind_roles(rows, permit):
         and baseline["controllerRun"] == "gh-" + str(rows["base"]["run"]) + "-1",
         "unrelated candidate or initial qualification",
     )
+    # Include the replay ticket itself. A matching payload on a second
+    # branch is not evidence that the measured participant was enrolled.
+    chain = enrollment.sequence(object_id(rows["replay"]["control"]))
+    originals = enrollment.audit(
+        enrollment.assignments(chain), enrollment.retained(), permit
+    )
+    registration.ordered(chain, active)
+    history = dict(chain)
     trials = {}
     for role, profile in (("extension", "t13"), ("replay", "t13-replay")):
         row = rows[role]
-        _, ticket = enrollment.read_ticket(object_id(row["control"]))
+        control = object_id(row["control"])
+        require(control in history, "trial outside the enrolled first-parent history")
+        ticket = history[control]
+        require(ticket["format"] == "proven.trials.v1", "expected a worker ticket")
         require(set(ticket["trials"]) == {row["trial"]}, "different trial")
         cfg = ticket["trials"][row["trial"]]
         require(
@@ -139,15 +150,11 @@ def bind_roles(rows, permit):
             "unrelated SDK or trial subject",
         )
         trials[role] = cfg
-    prior = enrollment.history(
-        git("rev-parse", rows["replay"]["control"] + "^1").decode().strip()
-    )
-    originals = enrollment.audit(prior, enrollment.retained(), permit)
     require(
-        len(originals) == 2 and originals[1] == trials["extension"],
-        "unrelated original attempt",
+        len(originals) == 3
+        and originals[1:] == [trials["extension"], trials["replay"]],
+        "unrelated original attempt or replay",
     )
-    enrollment.extension(trials["replay"], originals, permit)
 
 
 def reconstruct(ticket, audit, files, *, assembled):

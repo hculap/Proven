@@ -186,53 +186,132 @@ class PublicCondition(unittest.TestCase):
                 self.rows, self.decision | {"baseline": {"controllerRun": "unknown"}}
             )
 
-    def test_substituted_replay_descriptor_or_original(self):
+    def enrolled(self):
         rows = copy.deepcopy(self.rows)
-        original = {}
-        tickets = {}
-        for i, (name, profile) in enumerate(
-            (("extension", "t13"), ("replay", "t13-replay"))
-        ):
-            key = str(i) * 32
-            control = str(i) * 40
-            row = rows[name]
-            row.update(
-                trial=key,
-                control=control,
-                commit=self.decision["candidate"]["revision"],
-            )
+        sdk = self.sdk | {"signed": True}
+        decision = copy.deepcopy(self.decision)
+        decision["candidate"]["sdkSha256"] = identity(sdk)
+        chain = []
+        for i, phase in enumerate(enrollment.MODES):
             cfg = {
                 "task": "T13",
-                "trial": key,
-                "profile": profile,
-                "sdk": self.sdk,
-                "subjectSha256": self.decision["baseline"]["subjectSha256"],
+                "arm": "T13",
+                "trial": f"{i + 1:032x}",
+                "profile": phase,
+                "sdk": sdk,
+                "source": "a" * 40,
+                "commandSeconds": 5400,
+                "format": enrollment.CELL,
+                "budget": {"activeSeconds": 7200, "iterations": 30, "toolCalls": 400},
+                "project": "inventory",
+                "start": "supplied",
+                "approvalPath": "docs/trials/r9-eligibility",
+                "subjectSha256": decision["baseline"]["subjectSha256"],
             }
-            tickets[control] = ("parent", {"trials": {key: cfg}})
-            row["assignmentSha256"] = identity(cfg)
-            if not i:
-                original = cfg
+            if i:
+                cfg.update(policySha256="1" * 64, reviewSha256="2" * 64)
+            if i == 1:
+                cfg["client"] = {"pack": "a" * 64}
+            if i == 2:
+                cfg.update(
+                    format=enrollment.EXERCISE,
+                    exercise="reproduction",
+                    originalSha256="3" * 64,
+                    exerciseInputs="4" * 64,
+                )
+            control = str(i + 1) * 40
+            chain.append(
+                (
+                    control,
+                    {
+                        "format": "proven.trials.v1",
+                        "source": cfg["source"],
+                        "trials": {cfg["trial"]: cfg},
+                    },
+                )
+            )
+            if i:
+                rows[("extension", "replay")[i - 1]].update(
+                    trial=cfg["trial"], control=control, assignmentSha256=identity(cfg)
+                )
+        return rows, chain, decision
+
+    def check_roles(self, rows, chain, decision, retired=()):
         with (
-            patch.object(enrollment, "read_ticket", side_effect=tickets.__getitem__),
-            patch.object(enrollment, "history", return_value=[]),
-            patch.object(enrollment, "retained", return_value=set()),
-            patch.object(enrollment, "audit", return_value=[{}, original]),
-            patch.object(enrollment, "extension") as extension,
-            patch.object(gate, "git", return_value=b"parent"),
+            patch.object(enrollment, "sequence", return_value=chain) as read,
+            patch.object(enrollment, "retained", return_value=set(retired)),
         ):
-            gate.bind_roles(rows, self.decision)
-            extension.assert_called_once()
-            for field, value in (
-                ("subjectSha256", "f" * 64),
-                ("sdk", self.sdk | {"extra": "new"}),
+            gate.bind_roles(rows, decision)
+            read.assert_called_once_with(rows["replay"]["control"])
+
+    def test_substituted_replay_descriptor_or_original(self):
+        self.check_roles(*self.enrolled())
+        for field in (
+            "control",
+            "policySha256",
+            "subjectSha256",
+            "source",
+            "commandSeconds",
+            "sdk",
+            "format",
+            "profile",
+            "trial",
+        ):
+            rows, chain, decision = self.enrolled()
+            cfg = chain[-1][1]["trials"][rows["replay"]["trial"]]
+            if field == "control":
+                rows["extension"]["control"] = "9" * 40
+            elif field == "format":
+                chain[-1][1]["format"] = "unknown"
+            elif field == "trial":
+                rows["replay"]["trial"] = "8" * 32
+            else:
+                cfg[field] = {
+                    "source": "9" * 40,
+                    "commandSeconds": 5300,
+                    "sdk": cfg["sdk"] | {"extra": True},
+                    "profile": "t13",
+                }.get(field, "f" * 64)
+                rows["replay"]["assignmentSha256"] = identity(cfg)
+            with self.subTest(field=field), self.assertRaises(Refusal):
+                self.check_roles(rows, chain, decision)
+
+    def test_retired_replay_and_prior_unregistered_campaign(self):
+        rows, chain, decision = self.enrolled()
+        with self.assertRaisesRegex(Refusal, "reused ID"):
+            self.check_roles(rows, chain, decision, [rows["replay"]["trial"]])
+        original = chain[1][1]
+        cfg = next(iter(original["trials"].values())) | {
+            "task": "G7",
+            "arm": "G7",
+            "trial": "c" * 32,
+            "profile": "operator",
+            "protocolSha256": "d" * 64,
+            "budget": {"activeSeconds": 15900, "iterations": 65, "toolCalls": 400},
+        }
+        chain.insert(0, ("c" * 40, original | {"trials": {cfg["trial"]: cfg}}))
+        with self.assertRaisesRegex(Refusal, "missing or completed schedule"):
+            self.check_roles(rows, chain, decision)
+
+    def test_committed_assignment_must_match_json_types(self):
+        source, parent, ctrl = "a" * 40, "b" * 40, "c" * 40
+        doc = {"source": source, "previous": parent, "origin": {"attempt": 1}}
+        for value in (1, True, 1.0):
+            stored = doc | {"origin": {"attempt": value}}
+            answers = [
+                f"{parent} {source}\n".encode(),
+                f"A\t{c.queue.s.POLICY}\n".encode(),
+                public(stored),
+            ]
+            with (
+                self.subTest(value=value),
+                patch.object(c.queue, "git", side_effect=answers),
             ):
-                sample = tickets["1" * 40][1]["trials"]
-                old = sample["1" * 32]
-                sample["1" * 32] = old | {field: value}
-                rows["replay"]["assignmentSha256"] = identity(sample["1" * 32])
-                with self.assertRaises(Refusal):
-                    gate.bind_roles(rows, self.decision)
-                sample["1" * 32] = old
+                if type(value) is int:
+                    c.queue.check_commit(ctrl, doc)
+                else:
+                    with self.assertRaisesRegex(Refusal, "unreviewed overlay"):
+                        c.queue.check_commit(ctrl, doc)
 
     def test_disallow_unrelated_authority_and_nested_docket(self):
         data = {
