@@ -96,10 +96,14 @@ def spawns(path):
             yield row
 
 
-def verify(p, name, failure, relay):
+def verify(p, name, failure, relay, projected=None):
     root, folder = root_of(p), p.RESULT / name
     app = root / BIN / "app"
     require(sha(root / DRIVER) == relay and sha(TOOL) == p.COMPILER, "compiler drift")
+    if projected is not None:
+        projected.authenticate(p, relay)
+        require(sha(p.RESULT / (name + "-graph/program.json")) == projected.GRAPH,
+                "changed projected graph")
     rows = list(spawns(folder / "spawns.json"))
     require(
         rows
@@ -151,11 +155,11 @@ def verify(p, name, failure, relay):
             ]
             require(outputs[role] == entry["digest"]["hash"], "digest mismatch")
         pins = EXPECTED["original" if name == "cold" else "changed"]
-        require(
-            tuple(outputs.values()) == (*pins, pins[0])
-            and not list(app.glob("*.axioms")),
-            "different program products",
-        )
+        require(not list(app.glob("*.axioms")), "unexpected axioms")
+        if projected is None:
+            require(tuple(outputs.values()) == (*pins, pins[0]), "different program products")
+        else:
+            projected.compare(p, name, pins, outputs, relay)
     markers = sorted(
         line.split("AnTT input ")[1].strip()
         for line in text.splitlines()
@@ -181,9 +185,10 @@ def verify(p, name, failure, relay):
     return app
 
 
-def transfer(p, app, name):
+def transfer(p, app, name, projected=None):
     require(not PREVIOUS.exists(), "stale seed")
     PREVIOUS.mkdir()
+    observed = {}
     for role in ROLES[2:]:
         src = app / (role + ".cache")
         dst = PREVIOUS / src.name
@@ -194,14 +199,35 @@ def transfer(p, app, name):
             and p.files(src),
             "faulted cache",
         )
-        shutil.copytree(src, dst)
-        require(p.files(src) == p.files(dst), "AnTT copy failed")
+        if projected is None:
+            shutil.copytree(src, dst)
+            require(p.files(src) == p.files(dst), "AnTT copy failed")
+        else:
+            before = p.files(src)
+            dst.mkdir()
+            for path, digest in before.items():
+                observed[src.name + "/" + path] = digest
+                if projected.eligible(role, path):
+                    target = dst / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(src / path, target)
+            require(before == p.files(src), "changed source cache")
     prior = p.files(PREVIOUS)
-    p.record(p.RESULT / (name + "-transit.json"), prior)
+    if projected is None:
+        p.record(p.RESULT / (name + "-transit.json"), prior)
+    else:
+        require(prior == projected.observed(p, name, observed), "different declaration inputs")
     return prior
 
 
 def experiment(p):
+    projected = None
+    marker = (p.INPUT / "experiment.txt").read_bytes()
+    require(marker in (b"09\n", b"origin-01\n"), "unknown compiler choice")
+    if marker == b"origin-01\n":
+        import ticket_control as projected
+
+        projected.authenticate(p, sha(p.INPUT / "relay.sh"))
     p.generate("starter")
     driver = p.INPUT / "relay.sh"
     home = p.MODULE / "trusted"
@@ -247,7 +273,7 @@ def experiment(p):
         p.record(p.RESULT / (name + "-files.json"), current)
         invoke(p, name + "-graph", query=True)
         invoke(p, name, failure=broken)
-        app = verify(p, name, broken, relay)
+        app = verify(p, name, broken, relay, projected)
         require(current == p.files(source), "changed source")
         if seed:
             require(seed == p.files(PREVIOUS), "changed seed")
@@ -255,7 +281,7 @@ def experiment(p):
                 PREVIOUS.rename(p.GUEST / ("input-" + name))
                 seed = None
         if name in ("cold", "changed"):
-            seed = transfer(p, app, name)
+            seed = transfer(p, app, name, projected)
         data[name] = {
             k: p.parse((p.RESULT / (name + k) / "command.json").read_bytes())[
                 "elapsedNs"

@@ -83,6 +83,9 @@ def main(action):
     shutil.copyfile(MARKER, inputs / "experiment.txt")
     if not STUDY and doc["experiment"] == "09":
         shutil.copyfile(HERE / "relay.sh", inputs / "relay.sh")
+    if not STUDY and doc["experiment"] == "origin-01":
+        from toolchain.worker.ticket import acquire
+        acquire.stage(acquire.ROOT, inputs, EVIDENCE, relay=HERE / "relay.sh")
     if STUDY:
         base = REPO / "out/build"
         driver = base / "profile-driver"
