@@ -24,6 +24,7 @@ PY = "/operator/python/bin/python3.12"
 ENV = {"PATH": "/usr/bin:/usr/sbin:/bin:/sbin"}
 PROBE = "proven.loopback-probe.v1"
 PEER = str(TOOLS / "peer.py")
+NATIVE = ("/sdk/bin/proven", "--operator-bazel-peer")
 WAIT = 120
 CREDENTIAL = struct.Struct("=iII")
 
@@ -54,13 +55,35 @@ def controlled(path):
     return sha(path)
 
 
-def profile_match(config, files):
+def native_profile(plan):
+    if "rustPeer" not in plan:
+        return None
+    item = plan["rustPeer"]
+    require(
+        type(item) is dict
+        and set(item) == {"format", "releaseCredit", "project"}
+        and item["format"] == "proven.rust-peer.v1"
+        and item["releaseCredit"] is False
+        and type(item["project"]) is str
+        and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]{0,254}", item["project"])
+        and item["project"] != "runtime"
+        and plan["signed"] is False
+        and plan["releaseCredit"] is False
+        and plan["sealedSdk"] == {"format": "proven.sealed-sdk.v1", "releaseCredit": False}
+        and plan["sealedSdk"]["releaseCredit"] is False,
+        "different unsigned native peer profile",
+    )
+    return item
+
+
+def profile_match(config, files, native=False):
     require(
         type(config) is dict
         and set(config) == {"format", "tools", "releaseCredit"}
         and config["format"] == PROBE
         and config["releaseCredit"] is False
-        and {"run.py", "peer.py", "handoff_observer.py"} <= files.keys()
+        and {"run.py", "handoff_observer.py"} <= files.keys()
+        and ("peer.py" in files) is (not native)
         and config["tools"] == files,
         "different unsigned probe or tool roster",
     )
@@ -75,12 +98,14 @@ def profile(root, pin):
     require(plan["signed"] is False and plan["releaseCredit"] is False, "unsigned engineering plan required")
     folder = direct(root / "operator/tools")
     files = {f.name: controlled(f) for f in folder.iterdir()}
-    profile_match(plan["loopbackProbe"], files)
+    native = native_profile(plan)
+    profile_match(plan["loopbackProbe"], files, native is not None)
     return {
         "format": PROBE,
         "planSha256": pin,
         "releaseCredit": False,
         "tools": files,
+        **({"rustPeer": native} if native is not None else {}),
         "pythonSha256": controlled(root / PY[1:]),
         "handoffSha256": controlled(root / "operator/appliance/handoff.py"),
     }
@@ -156,7 +181,7 @@ def bootstrap(argv, stream, gate=None):
     os.execve(argv[0], argv, ENV)
 
 
-def launch(uid, gid, suite, pin, drop, *, leased=False):
+def launch(uid, gid, suite, pin, drop, *, leased=False, native=False):
     """Call only in the trusted, private hosted guest after the original seal."""
     from guard import command, custody, exclusive, mount_id, mount_row
 
@@ -192,6 +217,10 @@ def launch(uid, gid, suite, pin, drop, *, leased=False):
     from inventory import pinned
     plan = pinned(ROOT / "operator/controls/plan.json", pin)
     require(("sealedSdk" in plan) is leased, "different requested custody profile")
+    require(
+        ("rustPeer" in reviewed) is native and (not native or leased),
+        "different requested peer profile",
+    )
     if leased:
         import lease
 
@@ -380,6 +409,80 @@ def waiter(uid, gid, suite, pin, init, child, *, leased=False):
     )
 
 
+def native_argv(uid, gid, suite, pin, reviewed):
+    # The workstation has no transition into this path. This interpreter is
+    # already dropped, in the designated sibling namespace, on the private
+    # procfs. Validate the installed CLI again before transferring control.
+    from guard import custody, identity, mount_id
+    from inventory import decode, direct, encode, pinned
+    from lease import check_launch_file, selected
+
+    root = Path("/sdk")
+    plan = pinned(Path("/operator/controls/plan.json"), pin)
+    selected(plan, True)
+    identity(uid, gid)
+    setup = decode((PROFILE / "setup.json").read_bytes())
+    original = setup["inventory"]
+    observer = task(1, uid, gid)
+    require(
+        os.getppid() == 0
+        and os.getsid(0) == os.getpid()
+        and observer["ids"] == [1]
+        and observer["parent"] == 0
+        and observer["network"] != network(Path("/proc/self"))
+        and os.path.samefile("/proc/1/exe", PY)
+        and Path("/proc/1/cmdline").read_bytes()
+        == f"{PY}\x00-IBS\x00/operator/tools/run.py\x00{suite}\x00{pin}\x00".encode()
+        and profile(Path("/"), pin) == reviewed
+        and native_profile(plan) == reviewed["rustPeer"],
+        "changed native peer observer",
+    )
+    number = mount_id(root)
+    for name, mode, key in (
+        ("bin/proven", 0o555, "cliSha256"),
+        ("sdk.lock.json", 0o444, "sdkLockSha256"),
+    ):
+        require(original[key] == plan[key], "changed native SDK inventory")
+        check_launch_file(root / name, uid, gid, mode, plan[key], number)
+    mark = direct(Path("/operator/lease"))
+    record = mark / "measurement.json"
+    expected = {
+        "format": "proven.sealed-sdk.v1",
+        "releaseCredit": False,
+        "suite": suite,
+        "planSha256": pin,
+        "sdkLockSha256": plan["sdkLockSha256"],
+        "cliSha256": plan["cliSha256"],
+        "entries": original["members"] - 2,
+        "uid": uid,
+        "gid": gid,
+        "sdkMount": custody(root)["mount"],
+        "sdkDevice": root.stat().st_dev,
+        "sdkInode": root.stat().st_ino,
+        "mountNamespace": observer["mount"],
+        "pidNamespace": observer["pidNamespace"],
+        "network": observer["network"],
+        "userNamespace": os.readlink("/proc/1/ns/user"),
+        "observerStart": observer["start"],
+        "pythonSha256": reviewed["pythonSha256"],
+    }
+    info, marker = mark.lstat(), record.lstat()
+    require(
+        set(mark.iterdir()) == {record}
+        and info.st_uid == info.st_gid == marker.st_uid == marker.st_gid == 0
+        and stat.S_IMODE(info.st_mode) == 0o555
+        and stat.S_ISREG(marker.st_mode)
+        and marker.st_nlink == 1
+        and stat.S_IMODE(marker.st_mode) == 0o444
+        and 0 < marker.st_size <= 4096
+        and os.statvfs(mark).f_flag & os.ST_RDONLY
+        and mount_id(mark) == mount_id(record)
+        and record.read_bytes() == encode(expected) + b"\n",
+        "missing or different native SDK enrollment",
+    )
+    return list(NATIVE)
+
+
 def ready(uid, gid, suite, pin):
     from guard import custody, identity
 
@@ -395,7 +498,7 @@ def ready(uid, gid, suite, pin):
     )
     identity(uid, gid)
     custody(Path("/sdk"))
-    profile(Path("/"), pin)
+    reviewed = profile(Path("/"), pin)
     fd = os.open("/result/peer.stderr", os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
     os.dup2(fd, 2, inheritable=True)
     os.close(fd)
@@ -407,10 +510,15 @@ def ready(uid, gid, suite, pin):
     stream.sendall(b"B")
     require(receive(stream, b"S", uid, gid) == 1, "unexpected observer")
     stream.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 0)
+    argv = (
+        native_argv(uid, gid, suite, pin, reviewed)
+        if "rustPeer" in reviewed
+        else [PY, "-IBS", PEER]
+    )
     stream.detach()
     os.set_inheritable(0, True)
     descriptors(3)
-    os.execve(PY, [PY, "-IBS", PEER], ENV)
+    os.execve(argv[0], argv, ENV)
 
 
 if __name__ == "__main__":

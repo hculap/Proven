@@ -105,19 +105,34 @@ def descriptor_sockets(pid):
     return result
 
 
-def bindings(app, build, holders, observer, peer, server_pid, address):
+def bindings(app, build, holders, observer, peer, server_pid, address, native=False):
     require(not app and len(build) == int(server_pid is not None), "unexpected listener count")
     for pid, proc in ((1, observer), (peer["ids"][0], peer)):
         endpoint = proc["stdin"]
+        expected = [(pid, 0)]
+        if native and pid != 1:
+            expected.append((pid, 3))
         require(
-            [
+            sorted(
                 (owner, fd)
                 for owner, fds in holders.items()
                 for fd, value in fds.items()
                 if value == endpoint
-            ]
-            == [(pid, 0)],
+            )
+            == expected,
             "control channel leaked or replaced",
+        )
+    if native:
+        listener = peer["control"]["socket"]
+        require(
+            sorted(
+                (owner, fd)
+                for owner, fds in holders.items()
+                for fd, value in fds.items()
+                if value == listener
+            )
+            == [(peer["ids"][0], 7)],
+            "native control listener leaked or replaced",
         )
     if server_pid is None:
         require(address is None, "command port without a server")
@@ -132,11 +147,66 @@ def bindings(app, build, holders, observer, peer, server_pid, address):
     return item
 
 
-def peer_stdio(pid):
+def native_listener(raw):
+    header, *rows = raw.splitlines()
+    require("Inode" in header and "Path" in header, "invalid Unix table")
+    listeners = []
+    for line in rows:
+        fields = line.split()
+        require(len(fields) >= 7, "invalid Unix socket")
+        if fields[3] == "00010000":
+            require(
+                len(fields) == 8
+                and fields[4:6] == ["0001", "01"]
+                and re.fullmatch(r"[1-9][0-9]*", fields[6])
+                and fields[7] == "/work/broker/control",
+                "unexpected native listener",
+            )
+            listeners.append(f"socket:[{fields[6]}]")
+    require(len(listeners) == 1, "wrong local listener count")
+    return listeners[0]
+
+
+def native_descriptors(pid):
+    source = PROC / str(pid)
+    root = source / "fd"
+    unix = native_listener((source / "net/unix").read_text())
+    control = Path("/work/broker/control")
+    info = control.lstat()
+    directory = control.parent.lstat()
+    require(
+        control.resolve(strict=True) == control
+        and stat.S_ISDIR(directory.st_mode)
+        and stat.S_IMODE(directory.st_mode) == 0o700
+        and stat.S_ISSOCK(info.st_mode)
+        and info.st_nlink == 1
+        and stat.S_IMODE(info.st_mode) == 0o600
+        and info.st_uid == directory.st_uid == os.getuid()
+        and info.st_gid == directory.st_gid == os.getgid()
+        and os.path.samefile(root / "0", root / "3")
+        and os.path.samefile(root / "4", h.NATIVE[0])
+        and os.path.samefile(root / "5", source / "ns/mnt")
+        and os.path.samefile(root / "6", "/sdk")
+        and os.readlink(root / "7") == unix,
+        "unexpected native control or custody descriptor",
+    )
+    for fd in range(3, 8):
+        raw = (source / "fdinfo" / str(fd)).read_text()
+        (flags,) = re.findall(r"^flags:\s+([0-7]+)$", raw, re.MULTILINE)
+        require(int(flags, 8) & os.O_CLOEXEC, "native descriptor survives exec")
+    return {
+        "socket": unix,
+        "device": info.st_dev,
+        "inode": info.st_ino,
+        "directory": directory.st_ino,
+    }
+
+
+def peer_stdio(pid, native=False):
     root = PROC / str(pid) / "fd"
     info = PEER_LOG.lstat()
     require(
-        set(os.listdir(root)) == {"0", "1", "2"}
+        set(os.listdir(root)) == set(map(str, range(8 if native else 3)))
         and os.path.samefile(root / "1", "/dev/null")
         and stat.S_ISREG(info.st_mode)
         and info.st_nlink == 1
@@ -147,28 +217,34 @@ def peer_stdio(pid):
     )
 
 
-def peer_cmd(pid):
+def peer_cmd(pid, native=False):
+    if native:
+        return (PROC / str(pid) / "cmdline").read_bytes() == (
+            "\x00".join((*h.NATIVE, "")).encode()
+        )
     return (PROC / str(pid) / "cmdline").read_bytes() == (
         f"{h.PY}\x00-IBS\x00{h.PEER}\x00".encode()
     )
 
 
-def peer_task(pid, uid, gid, observer):
+def peer_task(pid, uid, gid, observer, native=False):
     peer = h.task(pid, uid, gid)
     require(
         peer["ids"] == [pid]
         and pid > 1
         and peer["parent"] == 0
         and os.getsid(pid) == pid
-        and peer_cmd(pid)
-        and os.path.samefile(PROC / str(pid) / "exe", h.PY)
+        and peer_cmd(pid, native)
+        and os.path.samefile(PROC / str(pid) / "exe", h.NATIVE[0] if native else h.PY)
         and peer["network"] != observer["network"]
         and peer["mount"] == observer["mount"]
         and peer["pidNamespace"] == observer["pidNamespace"]
         and observer["stdin"] != peer["stdin"],
         "unrelated peer",
     )
-    peer_stdio(pid)
+    peer_stdio(pid, native)
+    if native:
+        peer["control"] = native_descriptors(pid)
     return peer
 
 
@@ -201,8 +277,9 @@ class Peer:
         self.socket, self.pid, self.pin = stream, pid, pin
         self.uid, self.gid = os.getuid(), os.getgid()
         self.owner = h.task(1, self.uid, self.gid)
-        self.peer = peer_task(pid, self.uid, self.gid, self.owner)
         self.profile = h.profile(Path("/"), pin)
+        self.native = "rustPeer" in self.profile
+        self.peer = peer_task(pid, self.uid, self.gid, self.owner, self.native)
         self.custody = custody(Path("/sdk"))
         self.peerfd, self.javafd = os.pidfd_open(pid), None
         self.server = self.reaper = self.status = self.exit_ns = None
@@ -237,7 +314,7 @@ class Peer:
             and self.profile == h.profile(Path("/"), self.pin)
             and self.custody == custody(Path("/sdk"))
             and self.owner == h.task(1, self.uid, self.gid)
-            and self.peer == peer_task(self.pid, self.uid, self.gid, self.owner),
+            and self.peer == peer_task(self.pid, self.uid, self.gid, self.owner, self.native),
             "operator, peer, controls or SDK changed",
         )
 
@@ -262,7 +339,7 @@ class Peer:
         idle_processes(self.pid, server_pid)
         app, build = domain(1), domain(self.pid)
         holders = {pid: descriptor_sockets(pid) for pid in h.roster()}
-        listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address)
+        listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address, self.native)
         live = None
         if listener is not None:
             if self.javafd is None:
@@ -295,7 +372,7 @@ class Peer:
         )
         checked = {pid: descriptor_sockets(pid) for pid in h.roster()}
         require(
-            bindings(app, build, checked, self.owner, self.peer, server_pid, address) == listener,
+            bindings(app, build, checked, self.owner, self.peer, server_pid, address, self.native) == listener,
             "listener holder changed",
         )
         if live is not None:
@@ -320,6 +397,16 @@ class Peer:
         """Peer must acknowledge shutdown and wait for EOF before exiting successfully."""
         from guard import custody, exclusive, identity
 
+        if self.native:
+            require(self.server is not None, "native JVM never observed")
+            self.check(
+                server_pid=self.server["pid"],
+                address=self.server["listener"]["address"],
+                java_sha256=self.server["javaSha256"],
+            )
+            self.socket.settimeout(2 * h.WAIT)
+            self.socket.sendall(b"Q")
+            require(self.socket.recv(2) == b"D", "missing native shutdown acknowledgement")
         before = self.check()
         self.socket.settimeout(h.WAIT)
         self.socket.shutdown(socket.SHUT_WR)

@@ -70,21 +70,28 @@ impl Tools<'_> {
 /// Generate this exact file in the approved workspace. The caller supplies
 /// the same absolute home and SDK/repository paths for the subsequent build.
 pub fn bazelrc(build: &Build<'_>) -> io::Result<String> {
+    layout_rc(build.home, build.tools)
+}
+
+fn layout_rc(home: &Path, tools: Tools<'_>) -> io::Result<String> {
     let mut text = RC.to_owned();
-    if let Tools::Installed { sdk, .. } | Tools::Resident { sdk, .. } = build.tools {
+    if let Tools::Installed { sdk, .. } | Tools::Resident { sdk, .. } = tools {
         text.push_str(&format!("common --repo_env=CC={}/bin/cc\n", path(sdk)?));
     }
     text.push_str(&format!(
         "common --repository_cache={}\ncommon --repo_contents_cache={}/repos\ncommon --repository_disable_download\n",
-        path(&build.tools.repositories())?,path(build.home)?));
+        path(&tools.repositories())?,path(home)?));
     Ok(text)
 }
 
 pub(super) fn verify_workspace(build: &Build<'_>) -> io::Result<()> {
-    let cwd = build.workspace;
+    verify_layout(build.workspace, build.home, build.tools)
+}
+
+pub(super) fn verify_layout(cwd: &Path, home: &Path, tools: Tools<'_>) -> io::Result<()> {
     direct(cwd)?;
     for (name, expected) in [
-        (".bazelrc", digest(bazelrc(build)?.as_bytes())),
+        (".bazelrc", digest(layout_rc(home, tools)?.as_bytes())),
         (".bazelversion", digest(VERSION.as_bytes())),
         ("MODULE.bazel.lock", digest(LOCK)),
     ] {
@@ -109,7 +116,7 @@ pub(super) fn verify_workspace(build: &Build<'_>) -> io::Result<()> {
         .ok_or_else(|| bad("unexpected module declaration"))?;
     require(
         !target.contains(['"', '\\', '\n', '\r'])
-            && cwd.join(target).canonicalize()? == build.tools.upstream(),
+            && cwd.join(target).canonicalize()? == tools.upstream(),
         "module override differs from authenticated Rattle source",
     )
 }

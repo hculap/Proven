@@ -1,4 +1,6 @@
 //! Shared host-side integrity checks for the Proven SDK and its operator.
+// Linux SO_PEERCRED through the pinned nightly's safe standard library.
+#![feature(peer_credentials_unix_socket)]
 pub mod action;
 pub mod checker;
 pub mod diagnostic;

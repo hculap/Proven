@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, call, patch
+from unittest.mock import MagicMock, Mock, call, patch
 
 D = Path(__file__).absolute().parent
 sys.path[:0] = [str(D), str(D.parent / "appliance")]
@@ -55,6 +55,57 @@ class Intake(unittest.TestCase):
         ]:
             self.assertRaises(ValueError, h.profile_match, actual, files)
         self.assertRaises(ValueError, h.profile_match, config, {**files, "other": PLAN})
+
+    def test_native_requires_explicit_unsigned_enrollment_without_python_peer(self):
+        item = {"format": "proven.rust-peer.v1", "releaseCredit": False, "project": "Example_1"}
+        plan = {
+            "signed": False,
+            "releaseCredit": False,
+            "rustPeer": item,
+            "sealedSdk": {"format": "proven.sealed-sdk.v1", "releaseCredit": False},
+        }
+        self.assertIsNone(h.native_profile({}))
+        self.assertEqual(h.native_profile(plan), item)
+        for key in ["signed", "releaseCredit", "rustPeer", "sealedSdk"]:
+            for value in [True, 0, {}, None]:
+                self.assertRaises(ValueError, h.native_profile, {**plan, key: value})
+        for key, value in [
+            ("project", True), ("project", "x/y"), ("project", "runtime"),
+            ("project", "a" * 256), ("project", "--foo"), ("format", "other"),
+            ("releaseCredit", 0), ("releaseCredit", True), ("argv", []),
+        ]:
+            self.assertRaises(
+                ValueError, h.native_profile, {**plan, "rustPeer": {**item, key: value}}
+            )
+        files = {f: PLAN for f in ("run.py", "handoff_observer.py")}
+        config = {"tools": files, "format": h.PROBE, "releaseCredit": False}
+        h.profile_match(config, files, True)
+        self.assertRaises(ValueError, h.profile_match, config, files)
+        other = {**files, "peer.py": PLAN}
+        self.assertRaises(ValueError, h.profile_match, {**config, "tools": other}, other, True)
+
+    def test_explicit_native_launch_before_exec(self):
+        path = D.parent / "appliance"
+        tree = ast.parse((path / "handoff.py").read_bytes())
+        functions = {f.name: f for f in tree.body if isinstance(f, ast.FunctionDef)}
+        self.assertEqual(h.NATIVE, ("/sdk/bin/proven", "--operator-bazel-peer"))
+        ready = ast.unparse(functions["ready"])
+        sequence = [
+            'profile(Path(', "gate.sendall(", "receive(stream,", "native_argv(",
+            "stream.detach()", "descriptors(3)", "os.execve(argv[0], argv, ENV)",
+        ]
+        self.assertEqual([ready.index(s) for s in sequence], sorted(ready.index(s) for s in sequence))
+        gate = ast.unparse(functions["native_argv"])
+        for word in [
+            "identity(uid, gid)", "selected(plan, True)", "task(1, uid, gid)",
+            "check_launch_file(", "custody(root)", "mount_id(mark) == mount_id(record)",
+            "record.read_bytes() == encode(expected)", "return list(NATIVE)",
+        ]:
+            self.assertIn(word, gate)
+        entry = (path / "enter.py").read_text()
+        self.assertIn('native = tail == ("loopback-probe", "sealed-sdk-v1", "rust-peer-v1")', entry)
+        self.assertIn("leased=leased, native=native", entry)
+        self.assertIn('("rustPeer" in reviewed) is native', (path / "handoff.py").read_text())
 
     def test_kernel_authentication(self):
         self.assertEqual(h.credentials(b"R", [record()], 0, b"R", UID, GID), 3)
@@ -186,6 +237,108 @@ class Intake(unittest.TestCase):
             self.assertFalse(selected(name, {"os.unshare", "os.fork", "subprocess.run"}))
 
 
+class NativeLaunch(unittest.TestCase):
+    def setUp(self):
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        item = {"format": "proven.rust-peer.v1", "releaseCredit": False, "project": "Example_1"}
+        self.plan = {
+            "signed": False,
+            "releaseCredit": False,
+            "rustPeer": item,
+            "sealedSdk": {"format": "proven.sealed-sdk.v1", "releaseCredit": False},
+            "cliSha256": "b" * 64,
+            "sdkLockSha256": "c" * 64,
+        }
+        self.reviewed = {"rustPeer": item, "pythonSha256": "d" * 64}
+        self.args = (UID, GID, "domain", PLAN, self.reviewed)
+        self.command = MagicMock()
+        self.command.read_bytes.return_value = (
+            f"{h.PY}\x00-IBS\x00/operator/tools/run.py\x00domain\x00{PLAN}\x00".encode()
+        )
+        self.root = MagicMock()
+        self.root.stat.return_value = SimpleNamespace(st_dev=54, st_ino=5)
+        self.root.__truediv__.side_effect = lambda name: Path("/sdk", name)
+        self.dir = MagicMock()
+        self.record = self.dir.__truediv__.return_value
+        self.dir.iterdir.return_value = [self.record]
+        self.dir.lstat.return_value = SimpleNamespace(st_uid=0, st_gid=0, st_mode=0o40555)
+        self.record.lstat.return_value = SimpleNamespace(
+            st_uid=0, st_gid=0, st_mode=0o100444, st_nlink=1, st_size=11
+        )
+        self.record.read_bytes.return_value = b"enrollment\n"
+        self.check_launch_file = Mock()
+        self.encode = Mock(return_value=b"enrollment")
+        self.inventory = {
+            "cliSha256": self.plan["cliSha256"],
+            "sdkLockSha256": self.plan["sdkLockSha256"],
+            "members": 23,
+        }
+        self.guard = Mock()
+        self.guard.custody.return_value = {"mount": "sdk mount"}
+        self.guard.mount_id.return_value = 81
+        self.fake = Mock()
+        self.fake.ST_RDONLY = os.ST_RDONLY
+        self.fake.statvfs.return_value.f_flag = os.ST_RDONLY
+        self.fake.getpid.return_value = self.fake.getsid.return_value = 3
+        self.fake.getppid.return_value = 0
+        self.fake.path.samefile.return_value = True
+        self.fake.readlink.return_value = "user:[80]"
+        paths = {"/sdk": self.root, "/proc/1/cmdline": self.command, "/operator/lease": self.dir}
+        stack.enter_context(patch.object(h, "PROFILE", MagicMock()))
+        stack.enter_context(patch.object(h, "Path", lambda path: paths.get(path, path)))
+        stack.enter_context(patch.object(h, "profile", return_value=self.reviewed))
+        stack.enter_context(patch.object(h, "network", return_value=PEER["network"]))
+        stack.enter_context(patch.object(h, "task", return_value=OBSERVER))
+        stack.enter_context(patch.object(h, "os", self.fake))
+        stack.enter_context(patch.dict(sys.modules, {
+            "guard": self.guard,
+            "lease": SimpleNamespace(selected=Mock(), check_launch_file=self.check_launch_file),
+            "inventory": SimpleNamespace(
+                direct=lambda path: path,
+                encode=self.encode,
+                decode=lambda _: {"inventory": self.inventory},
+                pinned=lambda *_: self.plan,
+            ),
+        }))
+
+    def test_only_the_two_reviewed_file_pins_and_fixed_argv(self):
+        self.assertEqual(h.native_argv(*self.args), list(h.NATIVE))
+        self.assertEqual(self.check_launch_file.call_args_list, [
+            call(Path("/sdk/bin/proven"), UID, GID, 0o555, "b" * 64, 81),
+            call(Path("/sdk/sdk.lock.json"), UID, GID, 0o444, "c" * 64, 81),
+        ])
+        self.guard.identity.assert_called_once_with(UID, GID)
+        expected = self.encode.call_args.args[0]
+        self.assertEqual(expected["observerStart"], OBSERVER["start"])
+        self.assertEqual(expected["network"], OBSERVER["network"])
+        self.assertEqual(expected["planSha256"], PLAN)
+        self.assertEqual(expected["entries"], 21)
+        self.assertEqual(expected["sdkInode"], 5)
+        self.assertEqual(expected["pythonSha256"], self.reviewed["pythonSha256"])
+
+    def test_missing_or_changed_measurement_fails(self):
+        for changed in [b"", b"enrollment", b"enrollment\nX", b"other\n"]:
+            self.record.read_bytes.return_value = changed
+            self.assertRaises(ValueError, h.native_argv, *self.args)
+        self.record.read_bytes.return_value = b"enrollment\n"
+        self.guard.mount_id.side_effect = [81, 82, 83]
+        self.assertRaises(ValueError, h.native_argv, *self.args)
+        self.guard.mount_id.side_effect = None
+        self.fake.statvfs.return_value.f_flag = 0
+        self.assertRaises(ValueError, h.native_argv, *self.args)
+
+    def test_reject_substituted_observer_cli_lock_or_owner(self):
+        for key in ["cliSha256", "sdkLockSha256"]:
+            with patch.dict(self.inventory, {key: "e" * 64}):
+                self.assertRaises(ValueError, h.native_argv, *self.args)
+        self.guard.identity.side_effect = ValueError()
+        self.assertRaises(ValueError, h.native_argv, *self.args)
+        self.guard.identity.side_effect = None
+        self.command.read_bytes.return_value = b"other\x00"
+        self.assertRaises(ValueError, h.native_argv, *self.args)
+
+
 class Listening(unittest.TestCase):
     def test_proc_records(self):
         for family, ip, text in o.FAMILIES:
@@ -227,6 +380,38 @@ class Listening(unittest.TestCase):
             {**ACTIVE, 3: {}},
         ]:
             self.assertRaises(ValueError, check, [LISTEN], holders)
+
+    def test_native_channel_and_listener_owner(self):
+        table = (
+            "Num RefCount Protocol Flags Type St Inode Path\n"
+            "001: 00000002 00000000 00010000 0001 01 63242 /work/broker/control\n"
+            "002: 00000003 00000000 00000000 0001 03 10495\n"
+        )
+        self.assertEqual(o.native_listener(table), "socket:[63242]")
+        for wrong in [
+            table.replace("63242", "0"),
+            table.replace("/control", "/test"),
+            table.replace("00010000", "00000000"),
+            table.replace("0001 01", "0002 01"),
+            table + table.splitlines()[1],
+        ]:
+            self.assertRaises(ValueError, o.native_listener, wrong)
+        peer = {0: PEER["stdin"], 3: PEER["stdin"], 7: "socket:[63242]"}
+        holders = {**ACTIVE, 3: peer}
+        native = {**PEER, "control": {"socket": peer[7]}}
+        args = [OBSERVER, native, 9, LISTEN["address"]]
+        self.assertEqual(o.bindings([], [LISTEN], holders, *args, True), LISTEN)
+        for wrong in [
+            {**holders, 3: {0: PEER["stdin"]}},
+            {**holders, 3: {**peer, 8: PEER["stdin"]}},
+            {**holders, 9: {20: "socket:[800]", 3: PEER["stdin"]}},
+            {**holders, 1: {**holders[1], 3: PEER["stdin"]}},
+            {**holders, 3: {**peer, 3: OBSERVER["stdin"]}},
+            {**holders, 3: {**peer, 7: "socket:[98765]"}},
+            {**holders, 9: {**holders[9], 7: peer[7]}},
+        ]:
+            self.assertRaises(ValueError, o.bindings, [], [LISTEN], wrong, *args, True)
+        self.assertRaises(ValueError, o.bindings, [], [LISTEN], holders, *args, False)
 
     def test_adopted_java(self):
         o.verify_java(JAVA, PEER, 9, o.JDK, o.JDK)
@@ -318,6 +503,52 @@ class Lifecycle(unittest.TestCase):
         self.guard.exclusive.assert_called_once()
         self.socket.shutdown.assert_called_once_with(socket.SHUT_WR)
         self.assertRaises(ValueError, session.finish)
+
+    def native_session(self):
+        self.swap(h, "profile", lambda *a: {"releaseCredit": False, "rustPeer": {"project": "x"}})
+        by_fd = {0: PEER["stdin"], 3: PEER["stdin"], 7: "socket:[63242]"}
+        self.swap(
+            o, "descriptor_sockets",
+            lambda pid: by_fd if pid == 3 else (ACTIVE if self.active else IDLE)[pid],
+        )
+        self.swap(o, "peer_task", lambda *a: {**PEER, "control": {"socket": by_fd[7]}})
+        return o.Peer(self.socket, 3, PLAN)
+
+    def test_native_ack_and_targeted_drain(self):
+        session = self.native_session()
+        self.assertRaises(ValueError, session.finish)
+        self.socket.sendall.assert_not_called()
+        self.active = True
+        session.check(**QUERY)
+        self.poll.side_effect = lambda x, y, z, t: (x if t else [], [], [])
+        fake_path = Mock()
+        proc = Mock(exists=lambda: False)
+        proc.__truediv__ = Mock(return_value=Path("/synthetic/exe"))
+        fake_path.__truediv__ = Mock(return_value=proc)
+        self.swap(o, "PROC", fake_path)
+
+        def reply(limit):
+            if self.active:
+                self.assertEqual(limit, 2)
+                self.active = False
+                return b"D"
+            return b""
+
+        self.socket.recv.side_effect = reply
+        result = session.finish()
+        self.assertEqual(result["drained"]["javaExit"], (9, 0))
+        self.socket.sendall.assert_called_once_with(b"Q")
+        self.fake.waitpid.assert_called_once_with(9, 0)
+        self.socket.shutdown.assert_called_once_with(socket.SHUT_WR)
+        self.guard.exclusive.assert_called_once()
+
+    def test_native_shutdown_rejects_bad_ack(self):
+        session = self.native_session()
+        self.active = True
+        session.check(**QUERY)
+        self.socket.recv.return_value = b"DX"
+        self.assertRaises(ValueError, session.finish)
+        self.socket.shutdown.assert_not_called()
 
     def test_replacements_fail_closed(self):
         session = o.Peer(self.socket, 3, PLAN)

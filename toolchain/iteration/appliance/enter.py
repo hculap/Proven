@@ -150,7 +150,8 @@ def seal():
 def enter(uid, gid, source, suite, pin, *tail):
     started = time.monotonic_ns()
     isolated(uid, gid)
-    leased = tail == ("loopback-probe", "sealed-sdk-v1")
+    native = tail == ("loopback-probe", "sealed-sdk-v1", "rust-peer-v1")
+    leased = native or tail == ("loopback-probe", "sealed-sdk-v1")
     dual = leased or tail == ("loopback-probe",)
     if dual:
         require(suite in ("endpoint", "domain"), "wrong loopback probe suite")
@@ -213,7 +214,7 @@ def enter(uid, gid, source, suite, pin, *tail):
     if dual:
         import handoff
 
-        handoff.launch(uid, gid, suite, pin, drop, leased=leased)
+        handoff.launch(uid, gid, suite, pin, drop, leased=leased, native=native)
         raise RuntimeError("unexpected loopback handoff return")
     # Drop the capability bounding set after chroot, which needs SYS_CHROOT.
     # No extra launcher, resident or descriptor survives into the observer.

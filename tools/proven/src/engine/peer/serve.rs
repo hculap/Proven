@@ -1,0 +1,326 @@
+use super::*;
+use std::collections::BTreeSet;
+use std::os::fd::{AsFd, AsRawFd};
+use std::process::{Child, Command, Stdio};
+
+#[derive(Default)]
+pub(super) struct Schedule {
+    seen: BTreeSet<String>,
+    next: Option<Role>,
+    warm: bool,
+    last: Option<Role>,
+}
+
+impl Schedule {
+    pub fn admit(&mut self, frame: &Frame) -> io::Result<()> {
+        require(
+            frame.role == self.next.unwrap_or(Role::Graph)
+                && self.seen.insert(frame.invocation.clone()),
+            "out-of-order request or reused UUID",
+        )?;
+        self.next = Some(match frame.role {
+            Role::Graph if !self.warm => Role::Upstream,
+            Role::Graph => Role::Program,
+            Role::Upstream => Role::Program,
+            Role::Program => {
+                self.warm = true;
+                Role::Graph
+            }
+        });
+        self.last = Some(frame.role);
+        Ok(())
+    }
+
+    pub fn done(&self) -> bool {
+        self.last == Some(Role::Program)
+    }
+}
+
+// Own the direct, unreaped child throughout. Aborting the session also
+// fails the outer waiter, whose PID namespace teardown covers descendants.
+// Never signal a PID reconstructed from a receipt or a server text file.
+struct Running(Option<Child>);
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        if let Some(mut child) = self.0.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+struct Completed {
+    command: Identity,
+    argv: Vec<String>,
+    start_ns: u64,
+    stop_ns: u64,
+    elapsed_ns: u64,
+    code: i32,
+}
+
+fn execute(ctx: &Context, frame: Option<&Frame>, poll: Poll<'_>) -> io::Result<Completed> {
+    let (dir, argv, timeout) = match frame {
+        Some(f) => (f.directory(), f.argv(&ctx.name), MAXIMUM),
+        None => (
+            Path::new(ROOT).join("shutdown"),
+            protocol::shutdown(),
+            HANDSHAKE,
+        ),
+    };
+    directory(&dir)?;
+    ctx.private(&dir)?;
+    let stdout = create(&dir.join("stdout"))?;
+    let stderr = create(&dir.join("stderr"))?;
+    let mut command = Command::new(BAZEL);
+    command
+        .args(&argv[1..])
+        .current_dir(WORKSPACE)
+        .env_clear()
+        .envs(protocol::environment())
+        .stdin(Stdio::null())
+        .stdout(stdout)
+        .stderr(stderr);
+    poll()?;
+    let start_ns = protocol::now()?;
+    let start = Instant::now();
+    let mut running = Running(Some(command.spawn()?));
+    let child = running
+        .0
+        .as_mut()
+        .ok_or_else(|| bad("missing Bazel client"))?;
+    let command = ctx.command(child.id())?;
+    let exit = protocol::retry(timeout, poll, || {
+        child
+            .try_wait()?
+            .ok_or_else(|| io::ErrorKind::WouldBlock.into())
+    })?;
+    running.0 = None;
+    let elapsed_ns = protocol::nanos(start.elapsed())?;
+    let stop_ns = protocol::now()?;
+    let code = exit
+        .code()
+        .ok_or_else(|| bad("Bazel client terminated by signal"))?;
+    require(
+        stop_ns >= start_ns && elapsed_ns > 0,
+        "invalid command interval",
+    )?;
+    Ok(Completed {
+        command,
+        argv,
+        start_ns,
+        stop_ns,
+        elapsed_ns,
+        code,
+    })
+}
+
+struct Peer {
+    session: Session,
+    ctx: Context,
+    lifetime: UnixStream,
+    listener: UnixListener,
+    endpoint: (u64, u64),
+    schedule: Schedule,
+    live: Option<network::Live>,
+}
+
+impl Peer {
+    fn exclusive(&self) -> io::Result<()> {
+        match self.listener.accept() {
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => Ok(()),
+            Err(e) => Err(e),
+            Ok(_) => Err(bad("overlapping peer requests")),
+        }
+    }
+
+    fn keep(&self) -> io::Result<()> {
+        protocol::quiet(&self.lifetime)?;
+        self.exclusive()
+    }
+
+    fn stable(&self) -> io::Result<()> {
+        self.ctx.check(&self.session)?;
+        self.ctx.workspace(&self.session)?;
+        require(
+            self.ctx.socket()? == self.endpoint,
+            "changed local endpoint",
+        )?;
+        network::control(&self.ctx.here)
+    }
+
+    fn observe(&self) -> io::Result<Option<network::Live>> {
+        let live = network::observe(&self.ctx, &self.ctx.here)?;
+        require(
+            self.live
+                .as_ref()
+                .is_none_or(|old| Some(old) == live.as_ref()),
+            "lost or replaced Bazel daemon",
+        )?;
+        Ok(live)
+    }
+
+    fn serve(&mut self, stream: UnixStream) -> io::Result<()> {
+        let mut wire = Wire::open(stream)?;
+        let caller = Guard::remote(&self.ctx, &wire.socket, false)?;
+        let frame = Frame::parse(&wire.fixed::<37>(&|| self.keep())?)?;
+        self.schedule.admit(&frame)?;
+        self.stable()?;
+        require(
+            self.observe()? == self.live,
+            "wrong pre-command daemon state",
+        )?;
+        caller.check(&self.ctx, &wire.socket, false)?;
+        let result = execute(&self.ctx, Some(&frame), &|| {
+            self.keep()?;
+            caller.alive()?;
+            protocol::quiet(&wire.socket)
+        })?;
+        let live = self.observe()?.ok_or_else(|| bad("missing daemon"))?;
+        self.stable()?;
+        caller.check(&self.ctx, &wire.socket, false)?;
+        let directory = frame.directory();
+        let receipt = Receipt {
+            role: frame.role,
+            invocation: frame.invocation.clone(),
+            name: self.ctx.name.clone(),
+            stdout: directory.join("stdout"),
+            stderr: directory.join("stderr"),
+            metadata: directory.join("command.json"),
+            events: directory.join("events.jsonl"),
+            output: frame.output(),
+            directory,
+            argv: result.argv,
+            cwd: WORKSPACE.into(),
+            environment: protocol::environment(),
+            code: result.code,
+            start: protocol::stamp(result.start_ns)?,
+            end: protocol::stamp(result.stop_ns)?,
+            start_ns: result.start_ns,
+            stop_ns: result.stop_ns,
+            elapsed_ns: result.elapsed_ns,
+            plan_sha256: self.ctx.plan.clone(),
+            observer: self.ctx.owner.clone(),
+            peer: self.ctx.here.clone(),
+            client: caller.identity.clone(),
+            command: result.command,
+            server: live.server.clone(),
+            listener: live.listener.clone(),
+        };
+        let raw = receipt.encode()?;
+        create(&receipt.metadata)?.write_all(&raw)?;
+        self.ctx.outputs(&receipt, &raw)?;
+        protocol::quiet(&wire.socket)?;
+        wire.send(&raw, &|| self.keep())?;
+        require(
+            wire.fixed::<1>(&|| self.keep())? == *b"A",
+            "client did not accept command",
+        )?;
+        caller.check(&self.ctx, &wire.socket, false)?;
+        protocol::quiet(&wire.socket)?;
+        require(
+            self.observe()?.as_ref() == Some(&live),
+            "daemon changed before commit",
+        )?;
+        self.live = Some(live);
+        wire.send(b"K", &|| self.keep())?;
+        require(
+            receipt.code == 0 || (frame.role == Role::Program && receipt.code == 1),
+            "unexpected command exit, refusing further requests",
+        )
+    }
+
+    fn finish(&mut self) -> io::Result<()> {
+        require(
+            self.schedule.done() && self.live.is_some(),
+            "incomplete request schedule",
+        )?;
+        self.stable()?;
+        self.observe()?;
+        let result = execute(&self.ctx, None, &|| self.keep())?;
+        require(result.code == 0, "Bazel shutdown failed")?;
+        let raw = serde_json::json!({
+            "argv":result.argv, "cwd":WORKSPACE, "environment":protocol::environment(),
+            "command":result.command, "code":result.code, "startNs":result.start_ns,
+            "stopNs":result.stop_ns,"elapsedNs":result.elapsed_ns,"server":self.live.as_ref().map(|live|&live.server)
+        });
+        writeln!(
+            create(&Path::new(ROOT).join("shutdown/command.json"))?,
+            "{raw}"
+        )?;
+        // PID 1 already holds a pidfd and owns the targeted waitpid.
+        self.stable()?;
+        network::empty(&self.ctx)?;
+        self.keep()?;
+        self.lifetime.write_all(b"D")?;
+        let n = protocol::retry(HANDSHAKE, &|| self.exclusive(), || {
+            (&self.lifetime).read(&mut [0; 1])
+        })?;
+        require(n == 0, "unexpected lifetime data after shutdown")?;
+        self.stable()?;
+        network::empty(&self.ctx)?;
+        self.exclusive()?;
+        fs::remove_file(CONTROL)
+    }
+
+    fn dispatch(&mut self) -> io::Result<()> {
+        self.lifetime.write_all(b"R")?;
+        loop {
+            let mut byte = [0];
+            match self.lifetime.read(&mut byte) {
+                Ok(1) if byte == *b"Q" => return self.finish(),
+                Ok(_) => return Err(bad("lost or invalid observer channel")),
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
+                Err(e) => return Err(e),
+            }
+            match self.listener.accept() {
+                Ok((stream, _)) => self.serve(stream)?,
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => std::thread::sleep(TICK),
+                Err(e) => return Err(e),
+            }
+        }
+    }
+}
+
+pub(super) fn run() -> io::Result<()> {
+    require(
+        cfg!(all(target_os = "linux", target_arch = "x86_64"))
+            && std::env::args_os().eq([CLI, OPTION])
+            && std::env::vars_os().eq([("PATH".into(), "/usr/bin:/usr/sbin:/bin:/sbin".into())]),
+        "unexpected peer invocation",
+    )?;
+    // The operator authenticated PID 1 and this sibling over SO_PASSCRED
+    // immediately before exec. The inherited socketpair is unnamed. Its
+    // creator credentials are not the identities of the current endpoints.
+    let lifetime = UnixStream::from(io::stdin().as_fd().try_clone_to_owned()?);
+    require(
+        lifetime.as_raw_fd() == 3
+            && lifetime.local_addr()?.is_unnamed()
+            && lifetime.peer_addr()?.is_unnamed(),
+        "unexpected inherited observer channel",
+    )?;
+    lifetime.set_nonblocking(true)?;
+    protocol::quiet(&lifetime)?;
+    let session =
+        Session::acquire()?.ok_or_else(|| bad("full peer SDK verification unavailable"))?;
+    let ctx = Context::open(&session, true)?;
+    network::empty(&ctx)?;
+    directory(Path::new(ROOT))?;
+    directory(Path::new(REQUESTS))?;
+    let listener = UnixListener::bind(CONTROL)?;
+    fs::set_permissions(CONTROL, fs::Permissions::from_mode(0o600))?;
+    listener.set_nonblocking(true)?;
+    let endpoint = ctx.socket()?;
+    network::control(&ctx.here)?;
+    protocol::quiet(&lifetime)?;
+    Peer {
+        session,
+        ctx,
+        lifetime,
+        listener,
+        endpoint,
+        schedule: Schedule::default(),
+        live: None,
+    }
+    .dispatch()
+}

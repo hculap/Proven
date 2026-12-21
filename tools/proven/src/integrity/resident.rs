@@ -15,6 +15,7 @@
 
 mod sealed;
 pub use sealed::measurement_request;
+pub(crate) use sealed::{peer_namespace, peer_status};
 
 use super::{CLI, Entry, MANIFEST, Manifest, bad, check_elf, file_digest};
 use std::fs::{self, File};

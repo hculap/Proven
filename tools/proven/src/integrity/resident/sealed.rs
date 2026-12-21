@@ -249,11 +249,48 @@ struct Measurement<'a> {
     python_sha256: String,
 }
 
-fn inspect(custody: &Custody, pin: &str, entries: usize, cold: bool) -> io::Result<Vec<u8>> {
+// Only broker revalidation may opt into the additional contexts. The
+// standalone seal cannot be obtained in either of those contexts.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Context {
+    Measure,
+    Sealed,
+    Watcher,
+    Sibling,
+}
+
+impl Context {
+    fn allowed(self) -> bool {
+        if self == Self::Watcher {
+            std::env::var_os("PROVEN_AUTHORITY").is_none()
+                && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none()
+                && std::env::var_os(OPT_IN).is_none()
+                && std::env::var_os("PROVEN_RESIDENT_SDK").as_deref() == Some(OsStr::new("1"))
+        } else {
+            independent()
+        }
+    }
+
+    fn parent(self) -> Option<u32> {
+        matches!(self, Self::Measure | Self::Sibling).then_some(0)
+    }
+}
+
+pub(crate) fn peer_status(status: &str, user: (u32, u32), pid: u32, parent: u32) -> bool {
+    status_ok(status, user, pid, Some(parent))
+        && field(status, "Pid") == Some(pid.to_string().as_str())
+        && field(status, "NSpid") == field(status, "Pid")
+}
+
+pub(crate) fn peer_namespace(pid: u32, kind: &str) -> io::Result<String> {
+    namespace(&format!("/proc/{pid}"), kind, fs::metadata("/proc")?.dev())
+}
+
+fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io::Result<Vec<u8>> {
     require(
         cfg!(all(target_os = "linux", target_arch = "x86_64"))
             && custody.process > 1
-            && independent()
+            && context.allowed()
             && entries > 0
             && is_digest(pin),
     )?;
@@ -268,7 +305,7 @@ fn inspect(custody: &Custody, pin: &str, entries: usize, cold: bool) -> io::Resu
     )?;
     let status = proc_file("/proc/thread-self/status", &procfs)?;
     require(
-        status_ok(&status, custody.user, custody.process, cold.then_some(0))
+        status_ok(&status, custody.user, custody.process, context.parent())
             && status_ok(
                 &proc_file("/proc/1/status", &procfs)?,
                 custody.user,
@@ -320,7 +357,13 @@ fn inspect(custody: &Custody, pin: &str, entries: usize, cold: bool) -> io::Resu
         sdk_inode: sdk.ino(),
         mount_namespace: pair("mnt")?,
         pid_namespace: pair("pid")?,
-        network: pair("net")?,
+        network: if context == Context::Sibling {
+            let outer = namespace("/proc/1", "net", device)?;
+            require(namespace(TASK, "net", device)? != outer)?;
+            outer
+        } else {
+            pair("net")?
+        },
         user_namespace: pair("user")?,
         observer_start,
         python_sha256: file_digest(Path::new(PYTHON))?,
@@ -346,12 +389,16 @@ pub(super) struct Witness {
 
 impl Witness {
     fn open(custody: &Custody, pin: &str, entries: usize) -> io::Result<Self> {
+        Self::open_as(custody, pin, entries, Context::Sealed)
+    }
+
+    fn open_as(custody: &Custody, pin: &str, entries: usize, context: Context) -> io::Result<Self> {
         let root = directory("/", 0o755)?;
         directory("/operator", 0o755)?;
         let dir = directory(DIRECTORY, 0o555)?;
         let table = fs::read_to_string("/proc/thread-self/mountinfo")?;
         let row = row(&table, DIRECTORY, mount_id(&dir)?)?.to_owned();
-        let record = inspect(custody, pin, entries, false)?;
+        let record = inspect(custody, pin, entries, context)?;
         let file = protected_record(&dir, &record)?;
         Ok(Self {
             owner: File::open("/proc/1")?,
@@ -406,7 +453,7 @@ fn measure() -> io::Result<()> {
     exclusive()?;
     let verified = Manifest::verify(&root, pin)?;
     require(confined(&verified.entries))?;
-    let bytes = inspect(&custody, pin, verified.entries.len(), true)?;
+    let bytes = inspect(&custody, pin, verified.entries.len(), Context::Measure)?;
     custody.check(&root)?;
     exclusive()?;
     io::stdout().lock().write_all(&bytes)
@@ -425,6 +472,13 @@ pub fn measurement_request() -> Option<u8> {
             3
         }
     })
+}
+
+pub(crate) struct PeerPlan {
+    pub raw: Vec<u8>,
+    pub user: (u32, u32),
+    pub bazel: String,
+    pub python: String,
 }
 
 impl Session {
@@ -457,6 +511,60 @@ impl Session {
             witness: Some(witness),
         };
         Ok(Some(Self(Mutex::new(sdk), true)))
+    }
+
+    /// Revalidate an existing, process-bound session against the live
+    /// launcher measurement. Never creates a session or lends out its guard.
+    pub(crate) fn peer_plan(&self, sibling: bool) -> io::Result<PeerPlan> {
+        let pin = option_env!("PROVEN_SDK_DIGEST").ok_or_else(|| bad("uninstalled CLI"))?;
+        let mut sdk = self.0.lock().map_err(|_| bad("SDK supervisor failed"))?;
+        let mut validate = || {
+            require(sdk.root() == Path::new(SDK) && sdk.pin == pin)?;
+            let entries = sdk.manifest()?.entries.len();
+            let custody = sdk.custody.as_ref().ok_or_else(|| bad("lost SDK"))?;
+            let context = match (self.is_sealed(), sibling) {
+                (true, false) => {
+                    require(std::env::var_os(OPT_IN).as_deref() == Some(OsStr::new("1")))?;
+                    Context::Sealed
+                }
+                (false, true) => {
+                    require(std::env::var_os(OPT_IN).is_none())?;
+                    Context::Sibling
+                }
+                (false, false) => Context::Watcher,
+                (true, true) => return Err(bad("sibling needs independent full verification")),
+            };
+            // manifest() has just revalidated the held witness on both
+            // sides of the lock and header checks. Full-inventory sessions
+            // have no such witness and must inspect the operator seal now.
+            let fresh;
+            let witness = match (&sdk.witness, context) {
+                (Some(held), Context::Sealed) => held,
+                (None, Context::Sibling | Context::Watcher) => {
+                    fresh = Witness::open_as(custody, pin, entries, context)?;
+                    &fresh
+                }
+                _ => return Err(bad("inconsistent sealed SDK context")),
+            };
+            let record: serde_json::Value = serde_json::from_slice(&witness.record)?;
+            let raw = fs::read(PLAN)?;
+            require(crate::integrity::digest(&raw) == record["planSha256"])?;
+            custody.check(Path::new(SDK))?;
+            Ok(PeerPlan {
+                raw,
+                user: custody.user,
+                bazel: sdk.verified.origin.bazel_sha256.clone(),
+                python: record["pythonSha256"]
+                    .as_str()
+                    .ok_or_else(|| bad("observer pin missing"))?
+                    .to_owned(),
+            })
+        };
+        let result = validate();
+        if result.is_err() {
+            sdk.custody = None;
+        }
+        result
     }
 
     pub fn is_sealed(&self) -> bool {

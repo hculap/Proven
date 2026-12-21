@@ -1,0 +1,191 @@
+//! Explicit, unsigned hosted engineering profile. One dropped peer runs a
+//! fixed Bazel schedule. Neither the transport nor a receipt authorizes a
+//! source edit, proves an action, publishes a binary or gives release credit.
+//! The operator must independently enforce the enrolled source and cache
+//! policy, exclusive namespaces, application listeners and final drain.
+
+mod identity;
+mod network;
+mod protocol;
+mod serve;
+#[cfg(test)]
+mod tests;
+
+use super::{Poll, bad, create, directory, file_digest, fs, invoke, io, require, tools};
+use crate::integrity::{digest, resident::Session};
+use identity::{Context, Guard};
+use protocol::{Frame, Wire};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+use std::ffi::OsStr;
+use std::io::{Read, Write};
+use std::os::unix::fs::{FileTypeExt, MetadataExt, PermissionsExt};
+use std::os::unix::net::{UnixListener, UnixStream};
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+const SDK: &str = "/sdk";
+const CLI: &str = "/sdk/bin/proven";
+const OPTION: &str = "--operator-bazel-peer";
+const BAZEL: &str = "/sdk/bin/bazel";
+const ROOT: &str = "/work/broker";
+const REQUESTS: &str = "/work/broker/requests";
+const CONTROL: &str = "/work/broker/control";
+const WORKSPACE: &str = "/work/module";
+const HOME: &str = "/work/guest/home";
+const CACHE: &str = "/work/cache";
+const MAXIMUM: Duration = Duration::from_secs(5400);
+const HANDSHAKE: Duration = Duration::from_secs(120);
+const TICK: Duration = Duration::from_millis(10);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Role {
+    Graph,
+    Upstream,
+    Program,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Identity {
+    pub pid: u32,
+    /// Kernel clock ticks from /proc/<pid>/stat.
+    pub start: u64,
+    pub parent: u32,
+    pub uid: u32,
+    pub gid: u32,
+    pub network: String,
+    pub pid_namespace: String,
+    pub mount: String,
+    pub user_namespace: String,
+    pub exe: PathBuf,
+    pub exe_sha256: String,
+    pub device: u64,
+    pub inode: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Listener {
+    pub family: String,
+    pub address: String,
+    pub inode: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Receipt {
+    pub role: Role,
+    pub invocation: String,
+    pub name: String,
+    pub directory: PathBuf,
+    pub stdout: PathBuf,
+    pub stderr: PathBuf,
+    pub metadata: PathBuf,
+    pub events: PathBuf,
+    /// Graph JSON for Graph, unsorted execution log for either build.
+    pub output: PathBuf,
+    pub argv: Vec<String>,
+    pub cwd: PathBuf,
+    pub environment: BTreeMap<String, String>,
+    pub code: i32,
+    pub start: String,
+    pub end: String,
+    /// UNIX wall clock. elapsed_ns is measured separately via Instant.
+    pub start_ns: u64,
+    pub stop_ns: u64,
+    pub elapsed_ns: u64,
+    pub plan_sha256: String,
+    pub observer: Identity,
+    pub peer: Identity,
+    pub client: Identity,
+    pub command: Identity,
+    pub server: Identity,
+    pub listener: Listener,
+}
+
+/// Available only to installed callers with a current process-local session,
+/// after the trusted launcher explicitly enrolled this project. The installed
+/// client must independently audit every action and artifact before use.
+pub fn request_in(
+    session: &Session,
+    role: Role,
+    invocation: &str,
+    name: &str,
+    poll: Poll<'_>,
+) -> io::Result<Receipt> {
+    poll()?;
+    let frame = Frame::new(role, invocation)?;
+    let ctx = Context::open(session, false)?;
+    require(name == ctx.name, "project not enrolled by observer")?;
+    ctx.workspace(session)?;
+    let control = ctx.socket()?;
+    let mut wire = Wire::open(UnixStream::connect(CONTROL)?)?;
+    let peer = Guard::remote(&ctx, &wire.socket, true)?;
+    require(ctx.socket()? == control, "peer control socket replaced")?;
+    network::control(&peer.identity)?;
+    let before = network::observe(&ctx, &peer.identity)?;
+    require(
+        before.is_some() || role == Role::Graph,
+        "missing warm daemon",
+    )?;
+    let directory = frame.directory();
+    require(
+        matches!(directory.symlink_metadata(),Err(e) if e.kind()==io::ErrorKind::NotFound),
+        "existing invocation directory",
+    )?;
+    poll()?;
+    let earliest = protocol::now()?;
+    let began = Instant::now();
+    wire.send(&frame.encode(), poll)?;
+    let raw = wire.receive(poll)?;
+    let latest = protocol::now()?;
+    let receipt: Receipt = serde_json::from_slice(&raw)?;
+    let after =
+        network::observe(&ctx, &peer.identity)?.ok_or_else(|| bad("Bazel did not remain live"))?;
+    require(
+        before.as_ref().is_none_or(|old| old == &after),
+        "Bazel daemon changed",
+    )?;
+    let bazel = fs::metadata(BAZEL)?;
+    receipt.check(
+        &ctx,
+        &peer.identity,
+        &frame,
+        &after,
+        (bazel.dev(), bazel.ino()),
+    )?;
+    require(
+        receipt.start_ns >= earliest
+            && receipt.stop_ns <= latest
+            && u128::from(receipt.elapsed_ns) <= began.elapsed().as_nanos()
+            && receipt.encode()? == raw,
+        "unexpected peer command interval or encoding",
+    )?;
+    ctx.outputs(&receipt, &raw)?;
+    ctx.check(session)?;
+    ctx.workspace(session)?;
+    peer.check(&ctx, &wire.socket, true)?;
+    network::control(&peer.identity)?;
+    require(ctx.socket()? == control, "control endpoint changed")?;
+    poll()?;
+    wire.send(b"A", poll)?;
+    wire.confirm(poll)?;
+    Ok(receipt)
+}
+
+/// Private dispatch before the ordinary CLI parser. A recognized request
+/// never falls back to another command, even in an unavailable profile.
+pub fn operator_request() -> Option<u8> {
+    if std::env::args_os().nth(1).as_deref() != Some(OsStr::new(OPTION)) {
+        return None;
+    }
+    Some(match serve::run() {
+        Ok(()) => 0,
+        Err(e) => {
+            eprintln!("operator Bazel peer failed: {e}");
+            3
+        }
+    })
+}

@@ -83,7 +83,7 @@ fn uuid() -> io::Result<String> {
     ))
 }
 
-fn timestamp(time: SystemTime) -> io::Result<String> {
+pub(super) fn timestamp(time: SystemTime) -> io::Result<String> {
     let elapsed = time
         .duration_since(UNIX_EPOCH)
         .map_err(|_| bad("system clock before 1970"))?;
