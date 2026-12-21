@@ -214,6 +214,10 @@ def main():
             parse((INPUT / "plan.json").read_bytes())["inputs"] == controls, "changed controls")
     record(RESULT / "host.json", {**host(), **capacity()})
     setup()
+    if (INPUT / "experiment.txt").read_text() == "06\n":
+        from hostcost import experiment
+
+        return experiment(sys.modules[__name__])
     if (INPUT / "experiment.txt").read_text() == "03\n":
         return minimum()
     if (INPUT / "experiment.txt").read_text() in ("04\n", "05\n"):
