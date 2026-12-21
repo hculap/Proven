@@ -6,6 +6,24 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 20 December 2026, 18:00 UTC
+
+**R7 remains unqualified.** The [first standalone attempt](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/1) failed on an interrupted process trace during the deliberate timeout. The trace and both incomplete assessments remain in the ledger. [Attempt two](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/2) is a fresh full job on the same 7401ad6 source. No timeout or observer rule changed. The [protected baseline](https://github.com/hculap/Proven/actions/runs/50646508453) is still running. Authenticate it, record the independent CI observer and require a successful protected baseline before submitting a T13 policy for review.
+
+Both [R7 Voting assessments](https://github.com/hculap/Proven/actions/runs/50655606013) matched the submitted source and ELF. Independent review precedes publication of the example. All [prepared decision groups](https://github.com/hculap/Proven/actions/runs/50646451915) matched an independent full replay. Eight written benchmark decisions have authenticated results. The [last campaign group](https://github.com/hculap/Proven/actions/runs/50658766220) is in progress. Complete the remaining seals, hidden assessments and disclosure review before scoring. The catalogue packager has passed its offline controls and cannot award a release.
+
+### 20 December 2026, 17:26 UTC
+
+**R7 distribution verified.** [Corrected qualification 50655972580](evidence/sdk-r7/README.md) at controller 1627c90 and signed source 7401ad6 passed. The independent [technical review](evidence/sdk-r7/REVIEW.md) covers SDK01–06, SI04 and SI05. Both original observer failures remain visible. Original ticket 50655760836 overstated the publication count. The corrected review separates twelve successful publications from two failed theorem builds, with the same unaltered technical evidence.
+
+The Voting session is closed. Separate post-submission reviews allowed assessment and clean replay in 50655606013. Benchmark groups one through three have closed, four through eight have been issued and nine and ten remain. First benchmark grading group 50656138314 is running. Preserve source, failed calls, arm history and every reviewer decision. The remaining AG05 group, controlled base 50646508453 and CLI 50646451944 are active. Capture each independently, then start the protected extension freeze and T14 base comparison only after the controlled approval.
+
+### 20 December 2026, 17:08 UTC
+
+**R7 trials under way.** The [frozen schedules](trials/frozen/) at 8389153 bind signed SDK 0.1.6. Voting 50652656559 and the first benchmark group 50652812499 closed. Independent grading and clean replay are outstanding. Groups 50652887831, 50654327368 and 50654425783 have started. Keep each session, including failures, and use the registered order. The [MCP review](evidence/mcp-r7/README.md) and [SI01 map](evidence/intent-r7/REVIEW.md) correspond to the same source 7401ad6. The last published review revision was 2e4f24b.
+
+**Signed installer audit.** Installed controls 50650343600 passed and replayed. In 50648173839 timing, upgrade and standalone passed. The installed observer stopped for purpose review at check/432 after a successful quickstart. Reconcile both raw histories and the signed package before seeking qualification. Base 50646508453, CLI 50646451944 and the remaining AG05 controls in 50646451915 are still running. After receipt review, record the base subject for T13 and request approval for its exact protected extension policy. No T13 agent has been started.
+
 ### 20 December 2026, 16:43 UTC
 
 **R7 published as a prerelease.** [Candidate](evidence/sdk-r7/README.md) at 7401ad6ebaa7fc51324fbec66a004ba59309ebcb has two equal build outputs, independent signature and publication checks, and verified trust kit 11e29f5b5622eb720cab5787b033f3cedf893cc7f16f3768fb6be891ea8c8c4a. Both the release operator and the independent reviewer reconstructed [the descriptor](evidence/sdk-r7/descriptor.json) 88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024. The unsigned install command 50646451923 exited 6 after the quickstart because one compiler path remained unclassified. Preserve that finding. The signed update passed, including nine negative cases. The separate signed install pair, timing and technical purpose audit remain open under 50648173839.
