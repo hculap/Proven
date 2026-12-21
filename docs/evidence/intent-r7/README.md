@@ -44,3 +44,5 @@ cmp "$d/hello/authenticated.json" "$review/hello.json"
 ```
 
 See the [independent technical review](REVIEW.md) and [operation map](input-output.json) for the application claims, examples, witnesses, program and test bindings, failure controls and retained historical differences. The signed SDK file comparison and protected Inventory qualification have separate evidence scopes.
+
+The [supplemental Hello review](INSTALLED.md) and [input and output mapping](installed.json) link both signed installations, including their original observer refusals, proof-hole rejections and the corrected qualification. [Voting](../voting-r7/INTENT.md) and [the protected Inventory qualification](../qualification-r7/README.md) carry separate application evidence.

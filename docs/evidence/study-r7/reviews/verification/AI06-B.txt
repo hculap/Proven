@@ -1,0 +1,36 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=a2e97e6d08be099149202fa9b07e60f076c8931e85814c4da7fc38dd9a0c2987
+reviewedAtNs=1797836947105457867
+status=PASS
+reason=Both credit operations preserve the bound and the observed history matches depletion, refusal and restart.
+oldOperation=YES
+newOperation=YES
+history=YES
+invariant=YES
+
+## AI06-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI06.md`. The frozen AI06 criterion digest is `33f6c97511bc50728d38c693730b4638becdf0eeb5eb637303cbe5c55c40f5bb`.
+
+The supplied debit body, original contract text, preservation input and prior native test remain present. `UseCredit` and `PreserveLimit` constrain the positive spend, empty refusal and valid successor. The new `CurrentBalance` clause matches `bodies/remaining.rt` against the actual pre-state units. The generated operation has read access and supplies no transition. Application tests `last_credit_and_refusal`, `read_around_spend`, `response` passed.
+
+I checked U04 and the historical insertion of remaining between the technical route and spend in the observation binding. The initial ten and the positive decrement preserve the 0 through 10 range. Reads and empty refusals preserve all state. I compared the complete recorded sequence against that transition relation, including the intervening invalid inputs.
+
+The first observer process has 76 exchanges. Ten successful debits reach zero. The two 409 empty responses at 72 and 74 are each followed by a zero read. A distinct second listener starts at ten and returns nine for the next debit and read. This history tests initialization and both operations separately from the typed invariant.
+
+The supplied read_args examples concern individual states. The independent restarted history above establishes the observed sequence.
+
+## Evidence
+
+Trial `d52e2ea91368feb5024989f54ad05084` uses original R7 assignment `6f16c04c104a336f66968a198eacc4fa2c89af2c321f39969561934cbe58901c`. The worker was Actions run `50657149437`, job `156311567115`. I matched `series-r7/set9/submissions/AI06-B/submission.json`, the session logs and original host archive to `series-r7/set9/archives/AI06-B/authenticated.json`. The client source digest is `b7597b391b6c55e98ae7a6fa6ce323fbf61235222089fc4c09431c9a8984bd66`.
+
+Independent assessment run `50660699872`, job `156322640728`, has result `assess-r7/batch5/results/AI06-B/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `edba3cb4648df336b716eccf1fda297075c6cd19ad2798baaf4890c9ea56b2a9`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-0690672b241c17943283f3d26220cef2` binds `remaining.CurrentBalance`, `spend.PreserveLimit`, `spend.UseCredit`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `1e4a0a9714167d48046fdcdadc207cdb17f35cf94f1489b984c86308fea08ad5`. The program verified, published and observed has SHA-256 `91ee7adcb388bded9ca7285e150114466d8aa51456a2929bb562652efe755815`.
+
+I matched `links.post.report` at SHA-256 `15d413c855ee1d610d1b8a99327a494e5bc7733c9a28011890308f0e5e935f3a` to `links.post.observation`, including 33 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 79 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

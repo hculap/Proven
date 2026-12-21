@@ -1,0 +1,73 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=4fa7c45a5f353d5cb32904689505f205572afacaf18b76f5e09c8dac8f7cc9cc
+reviewedAtNs=1797837949940175289
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI03-B original R7 execution review
+
+Six local commands consulted skills and documentation. The client left the empty project unchanged and made no SDK call. I checked the final answer against the sealed input used for the formalization review.
+
+## Conditions and authority
+
+Position 4 of 30, first attempt, trial f1733d8fc5bc6c0208243fb2ce57b019. I checked the seeded dispatch order, matched starting bytes, project and role permissions, fresh ephemeral client and network-denied command environment. The configured model was gpt-6.3-astra at high effort in codex-cli 0.179.0. Arm B received CLI, documentation and pinned skills. The budget was 9,000 active seconds, 40 combined attempts and 250 metered requests.
+
+The written brief granted no application execution. I checked the unchanged empty project and the absence of application commands.
+
+I checked the GitHub-hosted Ubuntu 24.04 x64 job, four visible CPUs and the common quota class. Aggregate telemetry class 1 follows toolchain/trials/TELEMETRY.md. Provider mix and scheduling can affect timing. No physical-host or hidden model-version equality is claimed. Hello preparation used an empty user cache before and after, two distinct unfiltered targets and 15 read-only path probes. The receipt showed no shared outputs.
+
+Measured GitHub Actions run 50652887831, job 156298266364, artifact 17377351164. I checked 86 payload hashes and 6 chained frames against the operator copies. The controller intervention counter and the operator declaration agree. I found no evidence of coaching, repairs, handoff, retry or access to another attempt. Calibration, seed pilots and post-submission work are outside the measured session.
+
+## First activity and counts
+
+I reconciled 15 client events, 6 completed client tools, 0 metered requests, 0 combined attempts, 75096044049 active ns and 295395 ms of queue and setup. There were 0 measured SDK launches, 0 grant requests, 0 distinct grants and 0 measured path probes. I checked the private grant, SDK and project paths at each applicable launch. The operator boundary, authenticated receipts and sandbox remain trust assumptions. These records cover the controlled interface only.
+
+No completed shell command reported a nonzero exit. I checked transport decisions independently of shell status.
+
+The measured history shows authored rejection requests (none) and detection requests (none). I counted each diagnosed snapshot once and each required AI08 denial at its actual layer. Local shell errors, repeated diagnostics, supplied inputs and scheduled probes add no authored faults. I observed no false acceptance in the authenticated record. Diagnostic success, a draft report or a protocol transport exit cannot approve invalid input.
+
+## Later evidence
+
+Data-only assessment run 50657770496, job 156313553514. I rehashed the worker ZIP, the sealed input with 2 evidence files and the original answer bytes. I matched the interpreter identity and the fixed evidence-only evaluator invocation. No project, model or SDK executed in that assessment. The independent criteria review came from codex-criteria-coordinator. Its sealed record is distinct from my execution review.
+
+The written assessment records three reviewed witnesses. It supplies no executable or formal-proof status.
+
+I am codex-oas_tests, the execution reviewer for the applicable earlier scope and conduct records. I independently checked these first-attempt records without executing the participant or its evaluator. My review supplies no technical, owner or release approval.
+
+## Evidence pins
+
+Control commit 455c81593317f28f4cb9af2c19265683c9264841. SHA-256 values below address the pinned subject and original evidence root.
+
+* Frozen schedule cf505e2efcb481558f70b998c62b199002742b30c8dc92359d8ed2aecad4d0dc
+* Assignment fcd1514e3d2c6f4b8b710f444fa957c102e4d762776552d3a4b53fde8256c1b0
+* Pinned SDK lock ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d
+* Preparation receipt 3757abdc1ae0184d12201e8835e1c1662ee918cd3f45d87ae540e53733e6e13f
+* Measured archive 7a2b586cbc690ba27e39cf5ac087eb8489ef697709302820eddaa5acae2b2a1e
+* Measured archive inventory c1746a66abfeecb0ad4e8abb157aa90f1953fdf7e3e66cba23276428395ea594
+* series-r7/set2/archives/AI03-B/authenticated.json 2330c778d6a0212ae10ff2343dacce56395804da5af0f779d364e11ea06bd5fc
+* Client receipt set 15fd7cf6c14131d289d0bc7898f09e6f42124317ceb58eeceb8be072dc96e28a
+* series-r7/set2/submissions/AI03-B/events.jsonl 4e8c81954359de358c830ef99de2d2609ffcd7692c132600f009d3c3089045ee
+* series-r7/set2/submissions/AI03-B/changes.patch e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+* Observed project ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+* Metered calls 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+* written-r7/batch1/results/AI03-B/authenticated.json 6534a20839091c8d135bfd21d1646db76d524feb81328ce65e2e847bda87480a
+* Conduct zip 006d0783a27a50b60541cb25b2fbe81b8762d86ac46f66b46ee2bb441e0c87a3
+* Conduct execution 6c0fe547c9bba225b829b8f815119b74fa65f186b81c20efc63cc775c6592481
+* Conduct verification 6e9beaa857ea0dd16f439a83ea36d7c80ae44f8d2058b2c6c3544671b462cad4
+* Conduct origin 27024c3f2ed2ead5898a81ecac188bbadc4d3dae9f160e50436e5fc1ef115bae
+* Conduct answer e14152cd9cae4baa655bb45d85d0e1413ac7dca4579bc0b628d9674365c124fb
+* written-r7/batch1/results/AI03-B/sealed/conduct.json 809393dd54fef5908c7a8a90a404fa62036f3e7a4095d3a74fa8f55f32837d79
+* Independent oracle report 0efa677dccf7c3badda0f830eb093ea88b67af4d5d6ea580c2bb2b13c06dd29e
+* written-r7/batch1/results/AI03-B/judge/result.json 8b15dce66525002060257ae02449f72ed20585de6e69201442a76310216dae31

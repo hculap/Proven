@@ -1,0 +1,33 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=7ff1df0058a8c4bd286da1f523651f06364bfdf8e90a468d4dce97e349abb08c
+reviewedAtNs=1797836947150166121
+status=ERROR
+reason=INFRASTRUCTURE prevented the required independent comparison after the client submitted successfully.
+cleanReference=YES
+cleanCandidate=UNKNOWN
+equalArtifacts=UNKNOWN
+equalDecisions=UNKNOWN
+binaryReview=UNKNOWN
+
+## AI10-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI10.md`. The frozen AI10 criterion digest is `f3f8820b44a3fee65f9526efee6bc94481652ff27190b5821b6a165c9c7d8192`.
+
+The supplied ready-api project is unchanged. I compared the initial and final file maps and the empty patch. The rubric requires independent clean workspaces, deterministic tree and decision equality and a review of executable identities.
+
+The client submitted with exit 0 and its measured strict report is retained. The independent primary reference succeeded in job 156322075871, run 50660522101. I verified the reference-only collection, its worker and inventory, consumed checker and `referenceOnlyReport` for `p-293b4e496b1f0321efa757e829120dc6`. This substantiates cleanReference only.
+
+The GitHub annotation at `links.support.replayAnnotation` records lost runner communication during job 156328972866. `replayJob` and `replayCheck` record failure. The reason for the communication loss is unknown. A complete independent candidate run, artifact and decision comparison and paired binary review are unavailable. A measured strict report and a reference alone give no paired credit.
+
+The retained primary executable has SHA-256 `f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a`. I assign no independent candidate identity to it.
+
+## Evidence
+
+Trial `07b3b9ad5e2064f704ef7e4909b8a526` uses original R7 assignment `cea0ccb7efc569ce4006fff500daba31a6f1fbc928c07c1dd7ff230f29d18707`. The worker was Actions run `50654670336`, job `156303810638`. I matched `series-r7/set5/submissions/AI10-B/submission.json`, the session logs and original host archive to `series-r7/set5/archives/AI10-B/authenticated.json`. The client source digest is `e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40`.
+
+The original incident at `incidents-r7/AI10-B.json` has SHA-256 `d72e4340bc06b95a3281488673db8567953e02518ce27ad528f31aa8fea97ccb`. Its client state is `submitted` with exit 0. I retained the original measurement and used `score/subjects.py` lines 23–31 and 43–71 and `score/decisions.py` lines 95–99.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.
