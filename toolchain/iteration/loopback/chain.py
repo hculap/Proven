@@ -201,7 +201,7 @@ def check_hole(baseline, source):
 def exercise(operator, view, expected, saved, runtime):
     if runtime:
         rebase_index(view)
-    p.generate("generate-" + view)
+    p.generate("generate-" + view, sealed=True)
     source = p.files(p.MODULE / "app")
     snapshot = {"app": source, "runtime": p.files(p.MODULE / "runtime")}
     require(digest(snapshot["runtime"]) == h.RUNTIME_SOURCES, "runtime changed")
@@ -268,11 +268,19 @@ def exercise(operator, view, expected, saved, runtime):
 
 
 def experiment(operator, data, pin):
+    require(
+        data["sealedSdk"] == {"format": "proven.sealed-sdk.v1", "releaseCredit": False}
+        and data["sealedSdk"]["releaseCredit"] is False
+        and data["releaseCredit"] is False
+        and data["signed"] is False,
+        "unsigned sealed engineering profile required",
+    )
     p.setup()
     control = parse((p.INPUT / "edit.json").read_bytes())
     env = dict(
         p.ENV, TMPDIR=str(p.GUEST / "tmp"), XDG_CACHE_HOME=str(p.GUEST / "cache")
     )
+    env["PROVEN_SEALED_SDK"] = "1"
     p.run("new", ["/sdk/bin/proven", "new", "my-api", "--json"], p.GUEST, env)
     # Match the order of the independent endpoint exercise. No starter build
     # or generation of a later view before its own save.

@@ -31,10 +31,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           mkdir -p out/iteration/evidence/engineering
           git ls-files -z | xargs -0 sha256sum -- > out/iteration/evidence/inputs.sha256
-          gh api repos/hculap/Proven/actions/artifacts/17473741130 >out/iteration/evidence/artifact.json
-          jq -e '.workflow_run.id == 50879897637 and .workflow_run.head_sha == "a5bf7fa756cccee7e827ef1ac05725ed32321117" and
-            .id == 17473741130 and .name == "unsigned-sdk-1" and .expired == false and
-            .digest == "sha256:fa4f3f6f5fcf638b269ae5426049a781757a438ff2837fee9d8ee3ab90b3257d"' out/iteration/evidence/artifact.json
+          gh api repos/hculap/Proven/actions/artifacts/17476725797 >out/iteration/evidence/artifact.json
+          jq -e '.workflow_run.id == 50886952420 and .workflow_run.head_sha == "81afd0439245150df060b26ec0698d33f8293041" and
+            .id == 17476725797 and .name == "unsigned-sdk-1" and .expired == false and
+            .digest == "sha256:6a29082049698f0e842022b03a0e5ed001d0ee94f07827db534c40530c0dde78"' out/iteration/evidence/artifact.json
       - name: Prepare disposable hosted workspace
         run: |
           toolchain/swap.sh
@@ -44,11 +44,13 @@ jobs:
           python3 -IBS toolchain/iteration/admission/test_offline.py
           python3 -IBS toolchain/iteration/appliance/test_offline.py
           python3 -IBS toolchain/iteration/appliance/test_replay.py
+          python3 -IBS toolchain/iteration/appliance/test_lease.py
+          python3 -IBS toolchain/iteration/appliance/test_review_lease.py
           python3 -IBS toolchain/iteration/loopback/test_handoff.py
           python3 -IBS toolchain/iteration/loopback/test_protocol.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          run-id: 50879897637
+          run-id: 50886952420
           github-token: ${{ github.token }}
           name: unsigned-sdk-1
           path: out/iteration/input

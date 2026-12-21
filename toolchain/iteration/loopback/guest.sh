@@ -75,4 +75,4 @@ mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"
 mount --bind "$output" "$root/result"
 exec /usr/bin/setpriv --no-new-privs /usr/bin/python3 -IBS \
-    "$here/../appliance/enter.py" "$uid" "$gid" "$sdk" "$suite" "$pin" loopback-probe
+    "$here/../appliance/enter.py" "$uid" "$gid" "$sdk" "$suite" "$pin" loopback-probe sealed-sdk-v1

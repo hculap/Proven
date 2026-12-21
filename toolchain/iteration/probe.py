@@ -64,8 +64,10 @@ def run(name, args, cwd, env=ENV, strict=True, timeout=360):
     return code
 
 
-def generate(name):
+def generate(name, *, sealed=False):
     env = dict(ENV, TMPDIR=str(GUEST / "tmp"), XDG_CACHE_HOME=str(GUEST / "cache"))
+    if sealed:
+        env["PROVEN_SEALED_SDK"] = "1"
     if not APP.exists():
         run("new", ["/sdk/bin/proven", "new", "my-api", "--json"], GUEST, env)
     old = set(APP.glob("out/*/generated/app"))
