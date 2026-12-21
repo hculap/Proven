@@ -151,6 +151,7 @@ def main():
         "phase-16\n",
         "phase-17\n",
         "phase-18\n",
+        "phase-19\n",
     ):
         import records
 
@@ -161,8 +162,8 @@ def main():
             use_lower=(phase == "phase-04b\n"),
             use_reader=(phase == "phase-05\n"),
             use_v3=(phase == "phase-06\n"),
-            resident=(phase in ("phase-07\n", "phase-08\n", "phase-09\n", "phase-10\n", "phase-11\n", "phase-12\n", "phase-13\n", "phase-14\n", "phase-15\n", "phase-16\n", "phase-17\n", "phase-18\n")),
-            decode=(phase in ("phase-08\n", "phase-09\n", "phase-11\n", "phase-12\n", "phase-15\n", "phase-17\n")),
+            resident=(phase in ("phase-07\n", "phase-08\n", "phase-09\n", "phase-10\n", "phase-11\n", "phase-12\n", "phase-13\n", "phase-14\n", "phase-15\n", "phase-16\n", "phase-17\n", "phase-18\n", "phase-19\n")),
+            decode=(phase in ("phase-08\n", "phase-09\n", "phase-11\n", "phase-12\n", "phase-15\n", "phase-17\n", "phase-19\n")),
         )
     p.generate("starter")
     p.edit(p.APP, p.parse((p.INPUT / "edit.json").read_bytes())["edit"])
