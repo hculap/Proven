@@ -60,7 +60,7 @@ jobs:
           set -euo pipefail
           mkdir -p out/iteration/evidence/engineering
           cp -R out/build/evidence out/iteration/evidence/engineering/
-          cp --parents .github/workflows/worker-study.yml toolchain/worker/{observe-build.sh,observe.py,objects.py,phases.py,study.txt,musl.sh,musl-fetch.sh,interior.py,records.py,lower.py,session.py,session.rt,workerpipes.py} toolchain/worker/decoded/{project.py,scope.rs,parts.rs,decoder.py,projected.sha256} toolchain/worker/hot/{project.py,reader.rs,bridge.py} toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py} \
+          cp --parents .github/workflows/worker-study.yml toolchain/worker/{observe-build.sh,observe.py,objects.py,phases.py,study.txt,musl.sh,musl-fetch.sh,interior.py,records.py,lower.py,session.py,session.rt,workerpipes.py} toolchain/worker/lower-ram/{ram.rs,apart.rs,tables.rs,decoder.py,project.py,projected.sha256} toolchain/worker/decoded/{project.py,scope.rs,parts.rs,decoder.py,projected.sha256} toolchain/worker/hot/{project.py,reader.rs,bridge.py} toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py} \
             tests/sdk/probes.py out/iteration/evidence/engineering/
           tar -C out/iteration/evidence --exclude=./control/profile-driver -cf - . | zstd -T2 -o out/iteration.tar.zst
           sha256sum out/iteration.tar.zst

@@ -31,7 +31,7 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-0[78]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-0[789]$ ]]; then
   python3 -IBS "$here/session.py"
 fi
 if [[ $(<"$here/study.txt") == phase-08 ]]; then
@@ -39,6 +39,13 @@ if [[ $(<"$here/study.txt") == phase-08 ]]; then
   cmp "$here/decoded/projected.sha256" "$evidence/decoder.sources"
   # Include this Rust projection in the Rattle source identifier as well.
   printf '\n// Decoded input study %s\n' "$(sha256sum <"$evidence/decoder.sources" | cut -d' ' -f1)" \
+      >>compiler/cli/rattle/src/main.rt
+fi
+if [[ $(<"$here/study.txt") == phase-09 ]]; then
+  python3 -IBS "$here/lower-ram/project.py" >"$evidence/decoder.sources"
+  cmp "$here/lower-ram/projected.sha256" "$evidence/decoder.sources"
+  # Include this Rust projection in the Rattle source identifier as well.
+  printf '\n// Lower input study %s\n' "$(sha256sum <"$evidence/decoder.sources" | cut -d' ' -f1)" \
       >>compiler/cli/rattle/src/main.rt
 fi
 if [[ $(<"$here/study.txt") == phase-04b ]]; then
