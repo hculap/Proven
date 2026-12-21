@@ -14,7 +14,7 @@ enum Event<'a> {
 }
 
 fn count(s: &str) -> Option<u64> {
-    if s.bytes().all(|b| b.is_ascii_digit()) {
+    if !(s.len() > 1 && s.starts_with('0')) && s.bytes().all(|b| b.is_ascii_digit()) {
         s.parse().ok()
     } else {
         None
@@ -50,7 +50,10 @@ fn reused(outcome: &str) -> bool {
     else {
         return false;
     };
-    matches!((count(taken), count(total)), (Some(n), Some(m)) if n <= m)
+    // antt-elab/src/session/files.rs open_by_need emits loader.brought's
+    // delta across dependencies followed by the local header.items.
+    // They describe different sets. The first can exceed the second.
+    count(taken).is_some() && count(total).is_some()
 }
 
 fn event(line: &str) -> Option<Event<'_>> {
@@ -257,10 +260,25 @@ mod tests {
     }
 
     #[test]
+    fn by_need_loading_counts_include_lower_modules() {
+        let (log, trace) = split(concat!(
+            "antt: cache: RattleGenerated.Prelude: loaded (888 of 25 kernel items, admitted on trust; the others when they are asked for)\n",
+            "antt: cache: lib.A: loaded (3 of 1 kernel items, admitted on trust; the others when they are asked for)\n",
+            "error: this hole needs a term\n"
+        ));
+        assert_eq!(log, "error: this hole needs a term\n");
+        assert_eq!(
+            cache_hits(&trace),
+            BTreeSet::from(["RattleGenerated.Prelude", "lib.A"].map(str::to_owned))
+        );
+    }
+
+    #[test]
     fn incomplete_counts_paths_and_quoted_outcomes_are_not_hits() {
         let forged = [
             "antt: cache: ../A: loaded (when it was needed)",
-            "antt: cache: lib.A: loaded (3 of 1 kernel items, admitted on trust; the others when they are asked for)",
+            "antt: cache: lib.A: loaded (03 of 1 kernel items, admitted on trust; the others when they are asked for)",
+            "antt: cache: lib.A: loaded (3 of 18446744073709551616 kernel items, admitted on trust; the others when they are asked for)",
             "antt: cache: lib.A: loaded (-1 kernel items, admitted on trust)",
             "antt: cache: lib.A: loaded (1 kernel items, admitted on trust) extra",
             "antt: cache: lib.A: artifact refused: loaded (when it was needed)",
