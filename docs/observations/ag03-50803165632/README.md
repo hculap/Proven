@@ -1,5 +1,7 @@
 # R9 project and agent materials
 
+The [independent review](AG03.md) and its [measurement pins](ag03.json) retain the original sources and limits.
+
 [Build](https://github.com/hculap/Proven/actions/runs/50803165632/job/156782358528) and [repeat](https://github.com/hculap/Proven/actions/runs/50803165632/job/156782358553) each ran `proven new sample --json` on the signed candidate source. The [first extraction](build.json) and [second extraction](repeat.json) agree with each other and the [original project](../ag03-50568272083/starter.json) at every one of the 31 project paths and 21 procedure paths. Their `executed` hashes differ because each covers that job's own request, invocation ID and elapsed time. All remaining fields in the two underlying creation records are identical.
 
 The [Codex](../ag03-50568272083/codex.json) and [Claude Code](../ag03-50568272083/claude.json) captures document discovery and use of these exact procedure files. The comparison uses those historical client observations. No additional inference was charged for R9.

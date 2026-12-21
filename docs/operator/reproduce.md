@@ -1,12 +1,12 @@
 # Reproducing the native candidate
 
-Use these steps for R8. The [R7 comparison](../evidence/reproduction-r7/README.md) retains its own [exact procedure](https://github.com/hculap/Proven/blob/7dde37421827058d57ae24aa291c838d573a4dab/docs/operator/reproduce.md) and failure. The [R6 review](../reviews/r6/general.md) explains why that earlier rehearsal cannot serve as one member of the pair.
+Use these steps for R9. The [R7 comparison](../evidence/reproduction-r7/README.md) retains its own [exact procedure](https://github.com/hculap/Proven/blob/7dde37421827058d57ae24aa291c838d573a4dab/docs/operator/reproduce.md) and failure. The [R6 review](../reviews/r6/general.md) explains why that earlier rehearsal cannot serve as one member of the pair.
 
-Use the [signed installation procedure](../evidence/sdk-r8/README.md) for a new application, the [Inventory walkthrough](../INVENTORY.md) for the service and the [Rattle bootstrap procedure](../../toolchain/README.md) to rebuild the compiler. This page covers the separate protected qualification and clean reproduction required by [T14](../../Proven-PRD.md#151-mutations-and-sensitivity-of-the-checks). It grants no permissions or results.
+Use the [signed installation procedure](../evidence/sdk-r9/README.md) for a new application, the [Inventory walkthrough](../INVENTORY.md) for the service and the [Rattle bootstrap procedure](../../toolchain/README.md) to rebuild the compiler. This page covers the separate protected qualification and clean reproduction required by [T14](../../Proven-PRD.md#151-mutations-and-sensitivity-of-the-checks). It grants no permissions or results.
 
 ## Start in a second checkout
 
-Use a new private directory for each pass. Keep the first directory or its authenticated archive separately. The selected subject here is `7dde3742`. Both base runs and the T13 prerequisite must bind that exact commit. The earlier [33b8dca run](../evidence/qualification-r6b/README.md) records the first protected success. It cannot serve as one member of this pair.
+Use a new private directory for each pass. Keep the first directory or its authenticated archive separately. The selected subject here is `eb28db19`. Both base runs and the T13 prerequisite must bind that exact commit. The earlier [33b8dca run](../evidence/qualification-r6b/README.md) records the first protected success. It cannot serve as one member of this pair.
 
 Work from a reviewed machine with Git, Python 3.12, jq, zstd, coreutils and an authenticated GitHub reader. The connected operator reads GitHub artifacts and checks. Only the isolated x86-64-v3 workers with AVX2 execute application builds and tests. They fetch the pinned compiler, library and checker before offline execution. Never use a developer cache or send model credentials to a test. Keep every output outside the checkout.
 
@@ -17,20 +17,34 @@ umask 077
 D=$(mktemp -d)
 git clone --no-checkout https://github.com/hculap/Proven.git "$D/source"
 cd "$D/source"
-S=7dde37421827058d57ae24aa291c838d573a4dab
+S=eb28db19e760a4a5729c2cd87b154959b521aa1c
 git switch --detach "$S"
 test "$(git rev-parse HEAD)" = "$S"
-test "$(git rev-parse HEAD^{tree})" = 483c0c1244a943ff13e2fb609c83dd53be8363ef
+test "$(git rev-parse HEAD^{tree})" = bb376e5f33ced7a53dff6e60b54a325f4c249f82
 test -z "$(git status --porcelain --untracked-files=all)"
 git fsck --connectivity-only --no-dangling
-test "$(git rev-parse 'refs/tags/sdk-v0.1.7-r8^{commit}')" = "$S"
-git show e1cc3f074ad3973c5d56b385baf94aa31a685b99:policy/assessments.json \
-  | jq -cS '.trials[] | .sdk' >"$D/sdk.json"
-echo "eaafe72ff54eca6f9be726e9ef308f1774b134fa1ce623493ba1dd6025c60704  $D/sdk.json" \
-  | sha256sum --strict -c -
+test "$(git rev-parse 'refs/tags/sdk-v0.1.8-r9^{commit}')" = "$S"
+ticket=38c848f71af841f77ffb909f02790b93fa75224a
+test "$(git log -1 --format=%P "$ticket")" = "$S"
+test "$(git diff --name-status "$S" "$ticket")" = "$(printf 'A\ttoolchain/developer/request.json')"
+git show "$ticket:toolchain/developer/request.json" >"$D/request.json"
+echo "0964981ba35e641a3366f24af8acc3cacbad2a7b351cd6503f63f07e00c57696  $D/request.json" | sha256sum --strict -c -
+jq -ecS '.sdk' "$D/request.json" >"$D/sdk.json"
+echo "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3  $D/sdk.json" | sha256sum --strict -c -
+jq -e --arg rev "$S" '
+  .format == "proven.operator.sdk.v1" and .signed == true and
+  .identity.revision == $rev and .identity.run == 50803165632 and .identity.attempt == 1 and
+  .identity.sourcesSha256 == "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db" and
+  .identity.ref == "refs/tags/sdk-v0.1.8-r9" and .release.tag == "sdk-v0.1.8-r9" and
+  .release.manifestSha256 == "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb" and
+  .archiveSha256 == "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e" and
+  .sdkLockSha256 == "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc" and
+  .cliSha256 == "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a" and
+  .operatorSha256 == "9460554cd96e66fef9cfe66e684e3f57d07507b1cc1961387f1a09f8b8e3d774"
+' "$D/sdk.json"
 ```
 
-The controller record supplies the public SDK descriptor. Its digest must also agree with the [independently reviewed R8 inputs](../evidence/sdk-r8/README.md). The tag and the base qualification point to the same Git commit. Record the distinct repository revisions, guest identity, development host CLI, installed SDK CLI, controller, review tools and application hashes separately.
+The developer assignment supplies the signed SDK descriptor. Recheck it before importing the live status because the historical qualification tool copies three supplied fields into the prerequisite record. Its digest must also agree with the [independently reviewed R9 inputs](../evidence/sdk-r9/README.md). The tag and the base qualification point to the same Git commit. Record the distinct repository revisions, guest identity, development host CLI, installed SDK CLI, controller, review tools and application hashes separately.
 
 ## Issue a new base qualification
 
@@ -63,7 +77,7 @@ gh run list --repo hculap/Proven --branch ci/proven-acceptance --commit "$C" \
   --json databaseId,headSha,workflowName,status,conclusion
 ```
 
-Record the independent workflow ID as `RUN`, the evaluation job ID and the external check ID. The [workflow](https://github.com/hculap/Proven/blob/7dde37421827058d57ae24aa291c838d573a4dab/.github/workflows/qualification.yml) admits the immutable snapshot, opens the check, uses a clean hosted checkout, records all tracked digests, builds the real host, executes the PR profile and preserves both success and failure evidence. Check each outcome including publication of the required status. An evaluation failure cannot earn release credit.
+Record the independent workflow ID as `RUN`, the evaluation job ID and the external check ID. The [workflow](https://github.com/hculap/Proven/blob/eb28db19e760a4a5729c2cd87b154959b521aa1c/.github/workflows/qualification.yml) admits the immutable snapshot, opens the check, uses a clean hosted checkout, records all tracked digests, builds the real host, executes the PR profile and preserves both success and failure evidence. Check each outcome including publication of the required status. An evaluation failure cannot earn release credit.
 
 ## Authenticate a successful run
 
@@ -71,6 +85,18 @@ Record the independent workflow ID as `RUN`, the evaluation job ID and the exter
 gh run watch "${RUN:?set the recorded Actions run ID}" --repo hculap/Proven --exit-status
 python3 -IB toolchain/cycle/measurement.py qualification "$RUN" "$C" "$D/worker" \
   >"$D/measurement.json"
+echo "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3  $D/sdk.json" | sha256sum --strict -c -
+jq -e --arg rev "$S" '
+  .format == "proven.operator.sdk.v1" and .signed == true and
+  .identity.revision == $rev and .identity.run == 50803165632 and .identity.attempt == 1 and
+  .identity.sourcesSha256 == "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db" and
+  .identity.ref == "refs/tags/sdk-v0.1.8-r9" and .release.tag == "sdk-v0.1.8-r9" and
+  .release.manifestSha256 == "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb" and
+  .archiveSha256 == "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e" and
+  .sdkLockSha256 == "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc" and
+  .cliSha256 == "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a" and
+  .operatorSha256 == "9460554cd96e66fef9cfe66e684e3f57d07507b1cc1961387f1a09f8b8e3d774"
+' "$D/sdk.json"
 python3 -IB toolchain/ci/qualification.py --directory "$D/worker/review" \
   --measurement "$D/measurement.json" --sdk "$D/sdk.json" --controller "$C" \
   --out "$D/qualified"
@@ -88,7 +114,7 @@ jq -r '.checks.checkerReceipt' "$P/report.json"
 sha256sum "$P"/{inputs,ir,openapi,bindings,report}.json "$P/report.md" "$P/bin/inventory"
 ```
 
-Inspect the strict checker record in the same directory as the referenced receipt, including its consumed status. Read T11 and T12 transcripts, actual verifier verdict and publication, action logs, measured socket list, restart, framing limits, invalid-input behavior and independent state history. Check the original [control classifications](../evidence/qualification-r6b/README.md). A timeout, malformed proof or syntax error cannot kill M-EXACT. Review [dependencies and assumptions](../ASSUMPTIONS.md), [license](../../LICENSE), [notices](../../NOTICE) and [distribution evidence](../evidence/sdk-r8/README.md).
+Inspect the strict checker record in the same directory as the referenced receipt, including its consumed status. Read T11 and T12 transcripts, actual verifier verdict and publication, action logs, measured socket list, restart, framing limits, invalid-input behavior and independent state history. Check the original [control classifications](../evidence/qualification-r6b/README.md). A timeout, malformed proof or syntax error cannot kill M-EXACT. Review [dependencies and assumptions](../ASSUMPTIONS.md), [license](../../LICENSE), [notices](../../NOTICE) and [distribution evidence](../evidence/sdk-r9/README.md).
 
 ## Replay the extension and compare
 

@@ -1,8 +1,8 @@
 # Model-free Inventory replay
 
-This is the extension half of [clean reproduction](reproduce.md). It requires a submitted, successful original attempt. Keep the original credentials, model, transcript and evaluator outside the replay. Use a protected operator checkout and the original signed R8 descriptor. The network-facing transport exchanges only the reviewed assignment, files, commands and results. The [offline adapter](../../toolchain/trials/t13/README.md#replay) verifies the grant and submitted bytes. This procedure never calls `measure.py` or starts an agent.
+This is the extension half of [clean reproduction](reproduce.md). It requires a submitted, successful original attempt. Keep the original credentials, model, transcript and evaluator outside the replay. Use a protected operator checkout and the original signed R9 descriptor. The network-facing transport exchanges only the reviewed assignment, files, commands and results. The [offline adapter](../../toolchain/trials/t13/README.md#replay) verifies the grant and submitted bytes. This procedure never calls `measure.py` or starts an agent.
 
-This R8 procedure applies only if that candidate has an independently authorized, successful T13 session. The [failed R7 trial](../evidence/eligibility-r7/README.md) cannot be used. The recorded participant files must come only from the same signed assignment and SDK.
+This R9 procedure applies only if that candidate has an independently authorized, successful T13 session. The [failed R7 trial](../evidence/eligibility-r7/README.md) cannot be used. The recorded participant files must come only from the same signed assignment and SDK.
 
 ## Export the original once
 
@@ -45,7 +45,7 @@ test "$previous" = "$(git ls-remote origin "$ref" | cut -f1)"
 python3 -IBS "$T/independent.py" replay --source "$SOURCE" --previous "$previous" \
   --approval "$APPROVAL" --subject-sha256 "$SUBJECT" \
   --policy-sha256 "$POLICY" --review-sha256 "$REVIEW" \
-  --sdk "$SDK" --sdk-sha256 eaafe72ff54eca6f9be726e9ef308f1774b134fa1ce623493ba1dd6025c60704 \
+  --sdk "$SDK" --sdk-sha256 6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3 \
   --original-sha256 "$RECEIPT" --out "$WORK/register" >"$WORK/register.json"
 C=$(jq -er .control "$WORK/register.json")
 PIN=$(jq -er .ticketSha256 "$WORK/register.json")

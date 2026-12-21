@@ -1,0 +1,82 @@
+{
+  "archiveSha256": "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e",
+  "checkedReferences": {
+    "build": 19,
+    "repeat": 19
+  },
+  "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+  "comparisonSha256": "d89b922ae3607c914b24cb81e79deda860808244819c696816f78171b31249d6",
+  "creationRecordDifferences": [
+    "invocationId",
+    "elapsedMs",
+    "data.request"
+  ],
+  "files": 31,
+  "lanes": {
+    "build": {
+      "archiveSha256": "5ec878c769b44f680218ff2f7d6caa165602f117067e1c97e03a4ca0f179f638",
+      "artifact": 17440261710,
+      "checksumsSha256": "1d809403047edb13d48d534bf4a974c9a2fed5435378f77dea18ce43f6a75c5a",
+      "elapsedMs": 32342,
+      "executed": "c5328edac1c49aa1e347be93905229dee8abd7dcfd20c2333390125b04222fc3",
+      "invocationId": "p-aef49d6fe4d2de4a8566ffc63eabc4c0",
+      "job": 156782358528,
+      "memberCount": 257,
+      "metricsSha256": "20183da6295d23aaaf71971bf5653c6d8e2c8b8e9a2b26520d86c47bfdf4b0f0",
+      "request": "7703070405437715531",
+      "resultSha256": "87bee6cf0ef0c4dd5d049dfbf8d3de88443bf0e7fb2ee86c7a20dde9f870a174",
+      "sdkVerificationBeforeAndAfter": {
+        "after-creation": "0228ba3249eaf416fe3b292bd169332ac5cfd8650cd3d6638a306d10084ac336",
+        "replayed": "0228ba3249eaf416fe3b292bd169332ac5cfd8650cd3d6638a306d10084ac336"
+      },
+      "snapshot": "d791ac236f0220eed1e0f69668789d81b7bc8b122513041ce89b8c9ad5c14c01",
+      "summarySha256": "a68c7b85496d83d34f63b71fa8d61e421c41ee777fd00f68252fe1aa282a4690",
+      "zipSha256": "f9d29640aced8c149351df3d90846148edea5340d9223d84feaa77e625936b7c"
+    },
+    "repeat": {
+      "archiveSha256": "7662c49c86855a9d7957907e882703fb11634a4c23d36c61d8097ae97617b06a",
+      "artifact": 17438943252,
+      "checksumsSha256": "e4cf5b7fb5c56ebe789beef7c9df06400346054e37568bd293a67682f741958b",
+      "elapsedMs": 32825,
+      "executed": "1d2230accca4748719ffe47852eac7bc1be70a196eed11a3c15504d519f7a4c0",
+      "invocationId": "p-cd273717dd5ef2fbfe2545088c015798",
+      "job": 156782358553,
+      "memberCount": 257,
+      "metricsSha256": "72c5b9047a47f07ed7de1ec7da2fad60bfe14594a0f9a2304658e4b88346f3ad",
+      "request": "1326036510669979131",
+      "resultSha256": "f73e72b00c1701b462cf796062a1a86ddf6cd8a15920db54500c2748b208f87a",
+      "sdkVerificationBeforeAndAfter": {
+        "after-creation": "0228ba3249eaf416fe3b292bd169332ac5cfd8650cd3d6638a306d10084ac336",
+        "replayed": "0228ba3249eaf416fe3b292bd169332ac5cfd8650cd3d6638a306d10084ac336"
+      },
+      "snapshot": "d791ac236f0220eed1e0f69668789d81b7bc8b122513041ce89b8c9ad5c14c01",
+      "summarySha256": "269896b401b5142c991dfc78b7e954353682972c1e6ba6a78d75414d8584040b",
+      "zipSha256": "b6d39220ebc052fa42115abbf3ac6673e702d784eb5c950c821b57db0978778c"
+    }
+  },
+  "manifestSha256": "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb",
+  "operatorSha256": "9460554cd96e66fef9cfe66e684e3f57d07507b1cc1961387f1a09f8b8e3d774",
+  "prior": {
+    "clients": {
+      "claude": "52c5a13b36915e48600b0fd787cb0fa31449b27a16e277f2396038ccefc8974e",
+      "codex": "5ab2329016d8ff96b3ff33fb324341b710c00e5c750251b04159e58d0b99005c"
+    },
+    "executed": "fd970b0e0385ab77a79e5ebbdb6d94d2fbe6cef8618b191931614fb7dde7010f",
+    "mode": "preflight",
+    "newClientRuns": false,
+    "revision": "b7680b591a0aef181a4cf6ca439da5eda43c0357",
+    "run": 50568272083,
+    "sameStarterAndProcedures": true,
+    "sampleRecordSha256": "c381f148bde2dd38d6544801905f36846fa4020b396cf213657b70b680006e0a"
+  },
+  "procedures": 21,
+  "publicationRecordSha256": "77e2a4a9d67a14080f5fdab27503c382f8bb32d78e197691fad5afb2031bdc9f",
+  "releaseId": 491221559,
+  "releaseTag": "sdk-v0.1.8-r9",
+  "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "run": 50803165632,
+  "sdkDescriptorSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+  "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+  "signedReceiptSha256": "07fb75e657e0381c65bfd7f265bf25762e6512842f2bd0ac5e5f911d2433a0cd",
+  "starterSha256": "6f745d00f4e630d0e64ded1487d162cf72703680db9934e2e9de21d2ebaab6a7"
+}
