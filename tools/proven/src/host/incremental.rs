@@ -8,6 +8,7 @@ use std::os::unix::fs::OpenOptionsExt;
 
 mod capture;
 mod evidence;
+mod immutable;
 
 pub(super) fn check(
     driver: &Driver<'_>,
@@ -109,7 +110,7 @@ fn inspect(root: &Path, key: &str, targets: &[String]) -> Checks<(Seal, Option<&
     require(
         previous.key == key
             && !previous.origins.is_empty()
-            && snapshot(&data_root, &[])? == previous.files,
+            && immutable::measure(root, &data_root, Some(&previous.files))? == previous.files,
         "DEVELOPMENT_DRIFT",
         "A measured diagnostic dependency or AnTT cache was changed",
     )?;
@@ -206,7 +207,11 @@ impl Session {
             origins.insert(target.clone(), run.id().into());
             used.push((target, attempts));
         }
-        let files = snapshot(&self.data, &[])?;
+        let files = immutable::measure(
+            &self.root,
+            &self.data,
+            self.miss.is_none().then_some(&self.prepared),
+        )?;
         if self.miss.is_none() {
             require(
                 capture::static_files(&self.prepared) == capture::static_files(&files),
