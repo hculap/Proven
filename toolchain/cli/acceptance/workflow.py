@@ -8,6 +8,7 @@ import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 
+from attachment import retain
 from capture import (
     copy,
     decode,
@@ -174,7 +175,7 @@ def location(pilot, event, prior):
     return next(iter(paths)).parent if paths else pilot.selected
 
 
-def attach(pilot, event, prior, raw):
+def attach(pilot, event, prior, raw, *, ledger=None):
     destination = location(pilot, event, prior)
     require(destination.name == pilot.run_id, "different refusal subject")
     for field, name in (
@@ -186,6 +187,12 @@ def attach(pilot, event, prior, raw):
         event[field] = path.read_bytes().decode()
         copy(path, raw / name)
     external_validator("tests/report/validate.py", [destination], raw / "schema")
+    if ledger is not None:
+        # T11 bundles its own policy captures. T12 needs the named decision
+        # here, before Pilot.branch removes the working or subset copy.
+        pins = retain(pilot, destination, raw, event)
+        prefix = "cli/commands/" + key(event["case"]) + "/"
+        ledger.update({prefix + name: pin for name, pin in pins.items()})
     return destination
 
 
@@ -194,6 +201,7 @@ class Workflow:
         self.op = op
         self.inventory = cli_inventory()
         self.captured = {}
+        self.report_files = {}
         self.observed = {}
         self.positives = {}
         self.proofs = []
@@ -231,7 +239,7 @@ class Workflow:
             event = invoke(pilot, command, raw, server=server)
         event["case"] = label
         if spec["argv"][1] == "report" and ("--strict" in spec["argv"] or name == "report.working"):
-            attach(pilot, event, prior, raw)
+            attach(pilot, event, prior, raw, ledger=self.report_files)
         if name == "dev.ok":
             listener = read(raw / "listener.json")
             item = self.expected[view]

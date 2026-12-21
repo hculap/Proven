@@ -60,10 +60,12 @@ from workflow import Workflow
 ZSTD = Path("/usr/bin/zstd")
 
 
-def pack(source, destination):
+def pack(source, destination, *, required=None):
     """Retain a lossless raw archive and verify every file after compression."""
     files = snapshot(source)
     require(files, "empty observation archive")
+    if required is not None:
+        require(required.items() <= files.items(), "missing or changed T12 report attachment")
     destination.parent.mkdir(exist_ok=True, parents=True)
     with (
         destination.open("xb") as target,
@@ -343,7 +345,10 @@ class Operator:
         if group.exists() and snapshot(group):
             pack(group, tar11)
             remove_archived(group, self.records)
-        archive = pack(self.records, self.outside / "T12" / "workflows.tar.zst")
+        archive = pack(
+            self.records, self.outside / "T12" / "workflows.tar.zst",
+            required=self.workflow.report_files,
+        )
         for test in ("T11", "T12"):
             dest = self.outside / test
             save(dest / "summary.json", summary)
