@@ -1,10 +1,18 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M4 verified on R6, R7 checks and M5 outstanding
+## 21 December 2026 · R7 protected base verified, independent extension and release checks open
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 21 December 2026, 06:38 UTC
+
+**Protected R7 baseline passed.** The [measurement](evidence/qualification-r7/measurement.json) for [50646508453](https://github.com/hculap/Proven/actions/runs/50646508453) binds source `7401ad6ebaa7fc51324fbec66a004ba59309ebcb`, strict run `p-a1e94487b725b703d82ce729d42fcbb6`, [check 156278313051](trials/r7-eligibility/prerequisites/check.json) and inventory ELF `315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d`. The [reviewed prerequisites](trials/r7-eligibility/README.md) include all T01–T12 results. Local audit rechecked 5,633 entries. Standalone supplemental run 50646451944 also lost a traced process in attempt 2. Both independent failures are retained and receive no credit. Protected negative 50646620245 and its [decision observer](https://github.com/hculap/Proven/actions/runs/50741840784) rejected the wrong verdict as required.
+
+**T13 and T14.** The [policy proposal](trials/r7-eligibility/policy/policy.json) at 78d62e9 came from [model-free freeze 50742468566](https://github.com/hculap/Proven/actions/runs/50742468566). Await three bound approvals before registering the only measured trial. No participant has started. [Second clean base run 50742950640](https://github.com/hculap/Proven/actions/runs/50742950640) is running under controller `1a52b13c52926f85e5420f4a5e6f128225254ae6` and check 156582273836. Acquire its evidence with the [documented procedure](operator/reproduce.md), compare strict outputs, then pair with the replay of the untouched T13 changes. Clean scratch and issued ticket logs are in `out/input/ci/t14-r7`.
+
+**Additions.** Independent R7 Voting review passed for the original and clean assessment. The first R7 benchmark has all 30 receipts and nine written assessments. [AI04-B and AI10-C](https://github.com/hculap/Proven/actions/runs/50658766220) ended interrupted with client exit 1 during a service disruption. No specific provider cause is inferred from their hashed errors. [AI10-B replay](https://github.com/hculap/Proven/actions/runs/50660522101/job/156328972866) lost the worker. Preserve every result, record the three incidents, publish the complete comparison separately and review any independent replication before registration. No cell may be replaced. The coordinator resumed at 06:17 UTC after account access returned. Finish the decisions, diagnostics, trial and release reviews before any final gate claim.
 
 ### 20 December 2026, 18:00 UTC
 
