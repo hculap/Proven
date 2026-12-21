@@ -313,6 +313,36 @@ class PublicCondition(unittest.TestCase):
                     with self.assertRaisesRegex(Refusal, "unreviewed overlay"):
                         c.queue.check_commit(ctrl, doc)
 
+    def test_intervening_worker_preserves_prior_receipt_verbatim(self):
+        q = c.queue
+        prior = {"origin": {"attempt": 1}}
+        doc = {
+            "format": "proven.adjudication.ticket.v1",
+            "source": "a" * 40,
+            "previous": "b" * 40,
+            "mode": "build",
+            "workflowSha256": q.sha(q.s.REPO / q.s.WORKFLOW),
+            "checkerLockSha256": q.sha(q.s.LOCK),
+            "operator": None,
+            "audit": None,
+            "roles": {},
+            "docket": None,
+            "prior": prior,
+        }
+        for mode in ("audit", "build"):
+            parent = {"mode": mode, "prior": prior}
+            with (
+                patch.object(q, "committed", return_value=parent),
+                patch.object(q, "check_commit"),
+            ):
+                q.validate(doc)
+                for value in (True, 1.0, "1", None):
+                    with (
+                        self.subTest(mode=mode, value=value),
+                        self.assertRaisesRegex(Refusal, "checker store rollback"),
+                    ):
+                        q.validate(doc | {"prior": {"origin": {"attempt": value}}})
+
     def test_disallow_unrelated_authority_and_nested_docket(self):
         data = {
             "mode": "public",

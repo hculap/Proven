@@ -196,7 +196,7 @@ def check_docket(doc):
         and review["controller"] == doc["roles"]["base"]["commit"]
         and review["operatorSha256"] == doc["operator"]["operatorSha256"]
         and review["checkerSha256"] == s.BINDING
-        and review["inputs"] == inputs
+        and canonical(review["inputs"]) == canonical(inputs)
         and all(files[k] == v for k, v in support.items()),
         "incomplete or mixed release docket",
     )
@@ -256,11 +256,15 @@ def validate(doc):
         check_commit(prev, parent)
         if parent["mode"] in s.RELEASE:
             require(
-                receipt(prior) == parent and prior["control"] == prev,
+                canonical(receipt(prior)) == canonical(parent)
+                and prior["control"] == prev,
                 "previous checker store missing",
             )
         else:
-            require(prior == parent["prior"], "checker store rollback")
+            require(
+                canonical(prior) == canonical(parent["prior"]),
+                "checker store rollback",
+            )
     else:
         require(mode == "build" and prior is None, "expected initial build")
     op = doc["operator"]
