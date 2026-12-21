@@ -53,9 +53,12 @@ jobs:
       - name: Compile the locked generation adapter
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" inspect'
-      - name: Generate, audit binding, prove, publish and run native tests
+      - name: Prove and test the original view, then check isolated admission refusals
         working-directory: out/build
-        run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash "$GITHUB_WORKSPACE/toolchain/iteration/domain-work.sh" "$DOMAIN_VARIANT"'
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash --noprofile --norc \
+            "$GITHUB_WORKSPACE/toolchain/iteration/rejection/work.sh" "$DOMAIN_VARIANT"
       - name: Seal results including failure observations
         if: always()
         run: |
