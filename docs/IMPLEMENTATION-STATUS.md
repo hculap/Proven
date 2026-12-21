@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 20:13 UTC
+
+**FAIL.** The independent [admission review](evidence/iteration-domain/independent/REVIEW.md) and local replay match. The [updated unsigned watcher](evidence/iteration-resident/updated.json) correctly attributed both holes but exceeded all six warm ceilings. The [complete four-view peer experiment](evidence/iteration-loopback/README.md) at 8c427a90 observed one accepted edit, a rejected proof and a verified repair after the initial publication. No service or release credit was measured. Two Rust replay tests passed on those unmodified inputs under /mnt/data/projects/Proven/r10/rehearsals/50887364389, log rust/reports/rt-origin-02.log under the R10 root. Rust integration and independent enforcement are still active work.
+
+Keep the old compiler and checkout intact. Inspect the remaining worker jobs [50883269017](https://github.com/hculap/Proven/actions/runs/50883269017) and [50885971041](https://github.com/hculap/Proven/actions/runs/50885971041), then compare every product to its own fresh controls. The earlier sessions differ on both theorem digests and are ineligible. Collect installed and timing receipts for [50879897637](https://github.com/hculap/Proven/actions/runs/50879897637). Authenticate and commission the new sealed CLI from [50886952420](https://github.com/hculap/Proven/actions/runs/50886952420) separately. Local regression logs are rust/reports/lease-{test,lint}-01.log and initial/lease-{it01,purpose-01,rehearse-01}.log. Release qualification, fresh policy review, all held trials, signed timings and clean replay remain open. No new release has been granted.
+
 ### 21 December 2026, 19:34 UTC
 
 **FAIL.** Historical signed R9 and T01–T12 scope are unchanged. The admission controls at [32dc8f8](https://github.com/hculap/Proven/actions/runs/50876099392) all passed after the per-case cache-path binding was corrected. Raw checkout replay under `/mnt/data/projects/Proven/r10/domain/50876099392/read-only-replay` matches all [45 invocation identities](evidence/iteration-domain/REFUSALS.md). The earlier failure stays recorded. Independent sensitivity review is pending.

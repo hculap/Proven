@@ -22,3 +22,21 @@ python3 -IBS toolchain/install-checks/test_scheduler_note.py -v --link "$broken/
 ```
 
 The offline Rust replay additionally binds the archived request paths in a private, read-only guest. [The fixture test](../../../tools/proven/src/action/failure/events/scheduler.rs) checks the source of the recorded theorem rejection. It does not amend the original report.
+
+## Both rejection paths after the scheduler attribution fix
+
+[Run 50883023610](https://github.com/hculap/Proven/actions/runs/50883023610) at `5c36cd4c3173b9b4a309d54845d3c56b904eabbf` used the unsigned distribution from [run 50879897637](https://github.com/hculap/Proven/actions/runs/50879897637), revision `a5bf7fa756cccee7e827ef1ac05725ed32321117`. The [complete records](updated.json) retain the separate source, package, plan, installation and publication identities. The protocol is the same resident watcher with ordinary batch Bazel. Both readers and both jobs returned 5 on the budget. The independent coordinator replay of the archived inputs returned 5 and byte-identical audits. Every warm interval exceeded its ceiling.
+
+| Application | Cold start (s) | Reload (s) | Refusal (s) | Repair (s) |
+| --- | ---: | ---: | ---: | ---: |
+| [Hello](https://github.com/hculap/Proven/actions/runs/50883023610/job/157059302729) | 167.379385840 | 148.793888028 | 135.951535146 | 162.721894507 |
+| [Admission](https://github.com/hculap/Proven/actions/runs/50883023610/job/157059302915) | 133.426839084 | 129.382253169 | 114.902553505 | 131.841008841 |
+
+Generation 3 in each capture returned `RELOAD_FAILED` with `OPEN_GOAL`, exit 4, no ELF and a distinct run ID. The old diagnostic failure remains recorded. A new success on the same negative input establishes rejection and attribution for that invocation only.
+
+Repeat the offline audit commands for each suite as recorded under `evidence/audit` using the controller revision and the matching read-only `state` and `evidence` mounts. Store each replay at `rehearsal-SUITE/run-audit-1/audit.json` and verify its exit. With `ROOT` set to the acquisition for this run, execute the compact comparison from a checkout containing the updated reader.
+
+```bash
+python3 -IBS docs/evidence/iteration-resident/records.py "$ROOT" \
+  | cmp - docs/evidence/iteration-resident/updated.json
+```

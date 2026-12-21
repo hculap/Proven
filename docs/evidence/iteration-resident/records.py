@@ -24,11 +24,21 @@ def record(root):
     run = load(root / "run.json")
     jobs = load(root / "jobs.json")["jobs"]
     artifacts = load(root / "artifacts.json")["artifacts"]
+    reviewed = {
+        50874850794: (
+            "22865b93cfcd8581a2d5f2508bd8713dd71df8f7",
+            "12b6335d7331775f4ab22aeffd2e98461e801b5b",
+        ),
+        50883023610: (
+            "5c36cd4c3173b9b4a309d54845d3c56b904eabbf",
+            "a5bf7fa756cccee7e827ef1ac05725ed32321117",
+        ),
+    }
+    controller, source = reviewed[run["id"]]
     require(
         run["run_attempt"] == 1
         and run["conclusion"] == "failure"
-        and run["id"] == 50874850794
-        and run["head_sha"] == "22865b93cfcd8581a2d5f2508bd8713dd71df8f7"
+        and run["head_sha"] == controller
         and len(jobs) == len(artifacts) == 2
     )
     result = {
@@ -54,9 +64,9 @@ def record(root):
             job["conclusion"] == "failure"
             and artifact["digest"] == "sha256:" + sha(root / (name + ".zip"))
             and project["residentWatcher"] is True
-            and project["session"] == "gh-50874850794-1"
+            and project["session"] == f"gh-{run['id']}-1"
             and project["sdkLockSha256"] == sha(lock)
-            and project["revision"] == "12b6335d7331775f4ab22aeffd2e98461e801b5b"
+            and project["revision"] == source
             and project["cliSha256"] == load(evidence / "manifest.json")["cliSha256"]
             and load(evidence / "before.json") == load(evidence / "after.json")
         )
@@ -80,7 +90,7 @@ def record(root):
             path.name.split(".")[0]: load(path)["window"]
             for path in observed.glob("*.window.json")
         }
-        if suite == "domain":
+        if suite == "domain" or run["id"] == 50883023610:
             reader = evidence / "audit/stdout"
             require(
                 sha(reader) == sha(base / "run-audit-1/audit.json")
@@ -95,6 +105,24 @@ def record(root):
             for window in entry["windows"]:
                 expected = samples[window["view"]]
                 require(all(window[k] == v for k, v in expected.items()))
+            if run["id"] == 50883023610:
+                report = observed / "watch/generation-3.output"
+                row = load(report)
+                require(
+                    [w["view"] for w in entry["windows"]] == ["baseline", "edited", "broken", "repair"]
+                    and [w["result"] for w in entry["windows"]]
+                    == ["STARTING", "RELOADED", "RELOAD_FAILED", "RELOADED"]
+                    and row["result"] == "RELOAD_FAILED"
+                    and row["exit"] == 4 and row["elf"] is None
+                    and row["diagnostics"][0]["code"] == "OPEN_GOAL"
+                    and row["runId"] == entry["windows"][2]["runId"]
+                )
+                entry["refusal"] = {
+                    "diagnostic": "OPEN_GOAL",
+                    "outputSha256": sha(report),
+                    "exit": row["exit"],
+                    "runId": row["runId"],
+                }
         else:
             report = observed / "watch/generation-3.output"
             row = load(report)
