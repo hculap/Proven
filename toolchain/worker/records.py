@@ -36,8 +36,8 @@ def execution(p, phase):
     return {**app, "tests": tests}
 
 
-def prepare(p, driver, root, rows, label, previous=None):
-    out = Path("/work/roles") / label
+def prepare(p, driver, root, rows, label, previous=None, *, fixed=False):
+    out = Path("/work/roles") / ("active" if fixed else label)
     out.mkdir(parents=True)
     from_before = {}
     roles = {}
@@ -117,8 +117,22 @@ def scope(
     broken=False,
     lower=None,
     reader=None,
+    sessions=None,
 ):
-    out, outputs, jobs = prepare(p, driver, root, rows, name, prior)
+    out, outputs, jobs = prepare(
+        p, driver, root, rows, name, prior, fixed=sessions is not None
+    )
+    if sessions is not None:
+        p.require(lower is None and reader is None, "unreviewed role process")
+        sessions.prepare(jobs)
+        if name == "baseline":
+            import workerpipes
+
+            workerpipes.refusals(p, root, jobs)
+            p.require(
+                not any((out / Path(x).name).exists() for x in outputs.values()),
+                "negative control produced an output",
+            )
     seed = lower == "seed"
     if lower is not None:
         env = jobs["verdict"][1]
@@ -133,6 +147,8 @@ def scope(
 
     def step(kind):
         argv, env = jobs[kind]
+        if sessions is not None and kind in PROOFS:
+            return sessions.lanes[kind].run(name, argv, env, broken)
         return p.run(name + "-" + kind, argv, root, env, strict=False)
 
     if reader is not None:
@@ -197,6 +213,12 @@ def scope(
                 and lines[1] == [b"proven-lower", b"consumed", lines[0][2]],
                 "missing lower check or different lower origin",
             )
+    if sessions is not None:
+        if broken:
+            sessions.retire()
+        retired = out.parent / name
+        p.require(not retired.exists() and not retired.is_symlink(), "reused slot")
+        out = out.rename(retired)
     p.record(
         p.RESULT / (name + ".outputs.json"),
         {
@@ -226,12 +248,46 @@ def compare(p, root, rows, folder):
     p.record(p.RESULT / (folder.name + ".comparisons.json"), checked)
 
 
-def explore(p, driver, build, *, use_lower=False, use_reader=False, use_v3=False):
+def explore(
+    p, driver, build, *, use_lower=False, use_reader=False, use_v3=False, resident=False
+):
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
     p.require(root.name == "_main" and root.parent.name == "execroot", "wrong root")
     rows = execution(p, "production")
+    if resident:
+        import workerpipes
+
+        p.require(
+            not (use_lower or use_reader or use_v3), "unreviewed resident combination"
+        )
+        with workerpipes.Sessions(p, driver, root) as fleet:
+            return workload(p, driver, build, root, rows, sessions=fleet)
+    return workload(
+        p,
+        driver,
+        build,
+        root,
+        rows,
+        use_lower=use_lower,
+        use_reader=use_reader,
+        use_v3=use_v3,
+    )
+
+
+def workload(
+    p,
+    driver,
+    build,
+    root,
+    rows,
+    *,
+    use_lower=False,
+    use_reader=False,
+    use_v3=False,
+    sessions=None,
+):
     reader = None
     if use_reader:
         import hotbridge
@@ -245,6 +301,7 @@ def explore(p, driver, build, *, use_lower=False, use_reader=False, use_v3=False
         "baseline",
         lower="seed" if use_lower else None,
         reader=reader,
+        sessions=sessions,
     )
     lower = lower_identity(p) if use_lower else None
     compare(p, root, rows, first)
@@ -268,6 +325,7 @@ def explore(p, driver, build, *, use_lower=False, use_reader=False, use_v3=False
             broken=broken,
             lower=lower,
             reader=reader,
+            sessions=None if name == "detail" else sessions,
         )
 
     changed = measure("change")
@@ -289,6 +347,8 @@ def explore(p, driver, build, *, use_lower=False, use_reader=False, use_v3=False
         proof.write_bytes(old)
         source.write_bytes(saved)
     repair = measure("repair", changed)
+    if sessions is not None:
+        sessions.retire()
     p.require(before == p.files(first), "modified warm producer")
     if reader is not None:
         reader.close()

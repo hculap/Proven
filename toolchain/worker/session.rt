@@ -1,0 +1,57 @@
+// Optional, single-role worker mode in the separately identified Rattle build.
+// The supervisor holds both anonymous pipes. Command line, role, paths, flags
+// and working directory are fixed for the lifetime of the worker.
+// Request one fresh execution at a time. Stop on any error or after eight.
+// 0 is an explicit shutdown. A response is written only after success.
+// This is an execution receipt, never a proof or a publication decision.
+
+#[unconfined]
+fn proven_session(words: &[String]) -> Result<(), String>
+    panics_only_if { AnttMayPanic }
+{
+    use std::io::Read;
+
+    let arguments = Arguments::parse(words)?;
+    if words.iter().any(|word| word.as_str() == "--unproved")
+        || !matches!(arguments.step, Step::Theorem | Step::Verdict)
+        || arguments.image.is_some()
+        || !arguments.axioms.is_empty()
+        || !arguments.logic_axioms.is_empty()
+        || !arguments.unproved_modules.is_empty()
+        || !arguments.records.is_empty()
+        || !arguments.only.is_empty()
+        || !arguments.if_io_tests.is_empty()
+        || arguments.is_trial
+        || arguments.skips_callees
+        || arguments.is_sliced
+        || arguments.writes_mir
+        || arguments.is_incremental
+        || arguments.watches
+        || arguments.checked_logic.is_none()
+        || arguments.logic_hashes.is_none()
+    {
+        return Err(String::from("error: unsupported session arguments"));
+    }
+
+    let mut input = std::io::stdin();
+    let mut output = std::io::stdout();
+    for ticket in 1u8..9u8 {
+        let mut command = [0u8];
+        input.read_exact(&mut command)
+            .map_err(|_| String::from("error: incomplete session"))?;
+        if command == [0u8] {
+            return Ok(());
+        }
+        if command != [ticket] {
+            return Err(String::from("error: wrong session ticket"));
+        }
+
+        // Recreate arguments, the thread pool and every proof input. In
+        // particular the previous command's verdict is never consulted.
+        proven_step(words)?;
+        output.write_all(&[80u8, 86u8, 1u8, ticket])
+            .map_err(|_| String::from("error: session write"))?;
+        output.flush().map_err(|_| String::from("error: session flush"))?;
+    }
+    Ok(())
+}
