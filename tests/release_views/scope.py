@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from developer import R9, developer_workflow
 from files import checked_json, identity, pin, read, require, sub
 from views import SI_KINDS, VIEWS, keyed, same
 
@@ -25,6 +26,13 @@ CANDIDATES = {
         "timings.json": "11ee2b993669ff74bc1cb1b2fa3e5135128ef324fbeb42111aab9799ee8b4711",
         "differences.json": "f8ed6b5618a664b6fed7f6cd4d357ae3e31bdc14b3037e64706ef06f185aa9bb",
         "REVIEW.md": "670f4f18fbf39ba909732956b92971b6c75586969125bca314058911e16f6131",
+    }),
+    R9: ("sdk-r9", {
+        "descriptor.json": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+        "qualification.json": "1203f367e22daba3f1da71a3a07b9446b971d0e13acd1463896d4f7a845a3d29",
+        "timings.json": "bafb5ffd61c44842dde952b87b0099e62de507e76d2201c47bfa2b503d6051a5",
+        "differences.json": "d08c047d561ad5d04ae99f87c95ffe3a944444046d5c5e4e23ab624cc888ea3b",
+        "REVIEW.md": "a0a1d67e770a437fb06553e9372b61479f533893a56f2f4f0f171c03e48aba08",
     }),
 }
 DIRECT = {
@@ -103,6 +111,8 @@ def attachments(root, files, docket, records):
               "recheckRun": clocks["recheckRun"], "sdk": None}
     if docket["scope"] == "public":
         result["sdk"] = distribution(root, files, revision, records)
+        if revision == R9:
+            result["developer"] = developer_workflow(root, files, records, result["sdk"])
     return result
 
 

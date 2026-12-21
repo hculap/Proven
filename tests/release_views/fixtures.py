@@ -18,10 +18,19 @@ BINDING = "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67"
 COMMIT = "e" * 40
 R7 = "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
 R8 = "7dde37421827058d57ae24aa291c838d573a4dab"
+R9 = "eb28db19e760a4a5729c2cd87b154959b521aa1c"
 CLOCKS = "foundation/resources.json"
 PUBLIC = ["sdk-r7/" + s for s in ("descriptor.json", "timings.json", "qualification.json",
                                   "differences.json", "REVIEW.md")]
 SI = ["HUMAN_REVIEW", "FORMAL_PROOF", "HUMAN_REVIEW", "DISTRIBUTION", "TIMING"]
+R9_LINKS = {
+    "SI04": ["sdk-r9/" + k for k in ("descriptor.json", "qualification.json", "differences.json", "REVIEW.md")],
+    "SI05": ["sdk-r9/" + k for k in ("timings.json", "qualification.json", "REVIEW.md")],
+    "G9": ["developer/" + k for k in ("eligibility.json", "review.json", "observations.json", "request.json",
+                                      "warm_latency.txt", "requirement.md")]
+          + [f"developer/{suite}/{name}.json" for suite in ("checks", "strict", "background", "dev")
+             for name in ("authenticated", "replay")],
+}
 
 
 def put(root, key, value):
@@ -176,6 +185,43 @@ def decision(doc):
                 requiredTests=checks["requiredTests"], requiredMutations=checks["requiredMutations"])
 
 
+def attachment(path):
+    if path == "developer/requirement.md":
+        return DOCS.parent / "POC-DEVELOPER-SCOPE.md"
+    if path.startswith("developer/"):
+        return DOCS / "developer-r9" / path.split("/", 1)[1].replace("warm_latency.txt", "warm_latency.log")
+    return DOCS / path
+
+
+def r9_catalogue(root, records, links):
+    """Test only the developer section and its related findings in a disposable catalogue."""
+    names = ("G6", "G9", "SI04", "SI05")
+    rows = {k: parse((root / f"release/records/{k}.json").read_bytes()) for k in names}
+    decision = parse(attachment("developer/eligibility.json").read_bytes())
+    data = dict(format="proven.release.catalogue.v1", scope="public", developer=decision, findings=rows)
+    lines = [
+        "# Offline test data", "", "## Developer workflow", "",
+        f"The [separate decision](./developer/eligibility.json) is <code>VERIFIED</code> for revision <code>{R9}</code>.",
+        "Reviewer <code>codex-oas&#95;tests</code> examined the [four suites](./developer/observations.json) "
+        "under the [owner requirement](./developer/requirement.md).",
+        "The [review](./developer/review.json) has SHA-256 <code>"
+        "a72f07756598964117ad0c1d4e0b0f2a6c5d41beddab34b6e06165b81b81b650</code>. G9 carries the reviewed evidence. "
+        "This finding alone cannot authorize release.", "", "## Criterion findings", "",
+    ]
+    for key in names:
+        lines += [f"### {key}", "", "**VERIFIED** · <code>fixture</code> · "
+                  f"<code>{R9}</code> · <code>base</code>", "", "Finding — data", "",
+                  f"* Commands <code>read-only</code>, <code>{key}</code>",
+                  "* Locations <code>test</code>", "* Open gaps None"]
+        lines += [f"* [{path}](./{path}) SHA-256 <code>{sha}</code>" for path, sha in rows[key]["evidence"].items()]
+        lines.append("")
+    g6 = deepcopy(rows["G6"])
+    for path, contents in (("catalogue.json", data), ("catalogue.md", "\n".join(lines).encode())):
+        g6["evidence"][path] = put(root, "release/support/" + path, contents)
+    records["G6"] = put(root, "release/records/G6.json", g6)
+    links["G6"] = ["release/records/G6.json", *("release/support/" + p for p in sorted(g6["evidence"]))]
+
+
 def released(temp, public, *, revision=R7, trial_revision=None, citations=None):
     """Prepare a fresh disposable set of labeled raw fixtures for one validation call."""
     root = temp / "new/base"
@@ -212,14 +258,16 @@ def released(temp, public, *, revision=R7, trial_revision=None, citations=None):
                               generated=generated, decision=decision(docs[a]), differentExecutable=False)
     put(root, "release/lineage.json", dict(controller=revision, scope=mode, reviewer="fixture",
                                           measurements=live, differences={}, comparisons=comparisons))
-    if citations is None:
+    if citations is None and revision == R9:
+        citations = R9_LINKS
+    elif citations is None:
         docs_for_sdk = [s.replace("sdk-r7/", "sdk-r8/") for s in PUBLIC] if revision == R8 else PUBLIC
         citations = {k: [CLOCKS, *docs_for_sdk] for k in ("SI04", "SI05")}
     paths = {CLOCKS}
     if public:
         for names in citations.values():
             paths.update(names)
-    support = {k: put(root, "release/support/" + k, (DOCS / k).read_bytes())
+    support = {k: put(root, "release/support/" + k, attachment(k).read_bytes())
                for k in sorted(paths)}
     terms = [("F", 15), ("N", 7), ("V", 11), ("T", 14), ("B", 18)]
     names = [f"{p}{i:02}" for p, n in terms for i in range(1, n + 1)]
@@ -237,6 +285,8 @@ def released(temp, public, *, revision=R7, trial_revision=None, citations=None):
         path = f"release/records/{k}.json"
         records[k] = put(root, path, row)
         links[k] = [path] + ["release/support/" + name for name in ids]
+    if public and revision == R9:
+        r9_catalogue(root, records, links)
     docket = dict(format="proven.release.docket.v1", controller=revision, scope=mode, reviewer="fixture",
                   inputs=measurements, records=records, bootstrapMs=13022460, recheckMs=5828, differences={},
                   checkerSha256=BINDING, operatorSha256=OPERATOR)

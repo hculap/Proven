@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).absolute().parent))
 
 import chain
 import check
+import developer
 import fixtures
 import scope
 from files import digest, encode, identity, inventory, parse
@@ -351,6 +352,183 @@ class Distribution(Temporary):
             for path in (other + "/descriptor.json", "sdk-r9/timings.json"):
                 with self.subTest(path=path), self.assertRaisesRegex(ValueError, "attachment"):
                     scope.attachments(folder, {**files, path: "1" * 64}, docket, records)
+
+
+class R9(Temporary):
+    def candidate(self, public=True, **kwargs):
+        self.root, self.doc, self.auth, self.docket = fixtures.released(
+            self.temp, public, revision=fixtures.R9, **kwargs)
+        self.options = ["--authentication", *self.auth, "--docket-sha256", self.docket]
+        self.folder = self.root / "release/support"
+        self.files = inventory(self.folder)
+        self.subject = parse((self.root / "release/docket.json").read_bytes())
+        self.records = {k: parse((self.root / f"release/records/{k}.json").read_bytes())
+                        for k in ("G6", "G9", "SI04", "SI05")} if public else {}
+
+    def test_signed_attachments_and_separate_developer_decision(self):
+        self.candidate()
+        result = self.release()
+        self.assertFalse(result["issuesDecision"])
+        self.assertEqual(result["release"]["records"], 118)
+        data = result["release"]["attachments"]
+        sdk, dev = data["sdk"], data["developer"]
+        self.assertEqual(sdk["source"]["revision"], fixtures.R9)
+        self.assertEqual(sdk["status"], "CANDIDATE_CROSS_CHECKED")
+        self.assertEqual(sdk["directSIReferences"], {k: sorted(fixtures.R9_LINKS[k]) for k in ("SI04", "SI05")})
+        self.assertEqual(dev["directG9References"], sorted(fixtures.R9_LINKS["G9"]))
+        for item, keys in ((sdk, ("SI04", "SI05")), (dev, ("G9",))):
+            self.assertEqual(item["supportSha256"], {k: digest(fixtures.attachment(k).read_bytes())
+                                                     for key in keys for k in fixtures.R9_LINKS[key]})
+        self.assertEqual(dev["decision"], parse(fixtures.attachment("developer/eligibility.json").read_bytes()))
+        self.assertFalse(dev["decision"]["releaseCredit"])
+        self.assertEqual(dev["run"], 50807289345)
+        self.assertEqual((len(dev["warmWindowsNs"]), max(dev["warmWindowsNs"].values())), (16, 4144760100))
+        self.assertEqual((len(dev["si05IntervalsNs"]), max(dev["si05IntervalsNs"].values())), (4, 1845265901))
+
+    def test_native_has_no_developer_or_distribution_credit(self):
+        self.candidate(False)
+        result = self.release()
+        self.assertEqual(result["report"]["expanded"], "NOT_RUN")
+        self.assertIsNone(result["release"]["attachments"]["sdk"])
+        self.assertNotIn("developer", result["release"]["attachments"])
+
+    def test_mixed_trial_or_sdk_and_reassigned_g9_evidence(self):
+        links = deepcopy(fixtures.R9_LINKS)
+        links["SI05"].append(links["G9"].pop())
+        for kwargs, error in (({"trial_revision": fixtures.R8}, "source revision"),
+                              ({"citations": {**fixtures.R9_LINKS, **Distribution.direct}}, "attachment"),
+                              ({"citations": links}, "direct G9")):
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as work:
+                root, _, auth, docket = fixtures.released(Path(work), True, revision=fixtures.R9, **kwargs)
+                with self.assertRaisesRegex(ValueError, error):
+                    validate("release", root, "--authentication", *auth, "--docket-sha256", docket)
+
+    def test_each_attachment_and_direct_reference(self):
+        self.candidate()
+        for key, names in fixtures.R9_LINKS.items():
+            changed = deepcopy(self.records)
+            changed[key]["revision"] = fixtures.R8
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "direct " + key):
+                scope.attachments(self.folder, self.files, self.subject, changed)
+            for name in names:
+                missing = self.files.copy()
+                del missing[name]
+                for broken in (missing, {**self.files, name: "0" * 64}):
+                    with self.subTest(path=name), self.assertRaisesRegex(ValueError, "attachment"):
+                        scope.attachments(self.folder, broken, self.subject, self.records)
+                moved = deepcopy(self.records)
+                moved["G6"]["evidence"][name] = moved[key]["evidence"].pop(name)
+                with self.subTest(path=name, key=key), self.assertRaisesRegex(ValueError, "direct " + key):
+                    scope.attachments(self.folder, self.files, self.subject, moved)
+        alias = {**self.files, "developer/warm_latency.log": self.files["developer/warm_latency.txt"]}
+        with self.assertRaisesRegex(ValueError, "developer attachment"):
+            scope.attachments(self.folder, alias, self.subject, self.records)
+
+    def test_direct_evidence_bytes_even_after_inventory(self):
+        self.candidate()
+        links = set().union(*fixtures.R9_LINKS.values(), {"catalogue.json", "catalogue.md"})
+        for name in sorted(links):
+            path = self.folder / name
+            raw = path.read_bytes()
+            path.write_bytes(raw + b" ")
+            with self.subTest(path=name), self.assertRaisesRegex(ValueError, "digest mismatch"):
+                scope.attachments(self.folder, self.files, self.subject, self.records)
+            path.unlink()
+            path.symlink_to(fixtures.attachment(name) if name.startswith(("sdk-r9/", "developer/"))
+                            else self.root / "report.md")
+            with self.subTest(alias=name), self.assertRaisesRegex(ValueError, "indirect"):
+                scope.attachments(self.folder, self.files, self.subject, self.records)
+            path.unlink()
+            path.write_bytes(raw)
+
+    def test_developer_links_in_both_operator_views(self):
+        self.candidate()
+        page = self.root / "report.md"
+        original = page.read_bytes()
+        line = next(s for s in original.splitlines() if s.startswith(b"| G9 | PASS |"))
+        for changed in (line.replace(b"eligibility.json)", b"review.json)"), b"", line + b"\n" + line):
+            self.assertNotEqual(line, changed)
+            page.write_bytes(original.replace(line, changed))
+            with self.assertRaisesRegex(ValueError, "Markdown"):
+                read_view(self.root, inventory(self.root))
+        self.doc["checks"]["gates"]["G9"]["evidence"].pop()
+        fixtures.write_view(self.root, self.doc)
+        self.renewed()
+        with self.assertRaisesRegex(ValueError, "reviewed evidence"):
+            self.release()
+
+    def test_rehashed_catalogues_cannot_relabel_the_developer_decision(self):
+        self.candidate()
+        decision = parse((self.folder / "developer/eligibility.json").read_bytes())
+        links = self.records["G6"]["evidence"]
+        for name in ("catalogue.json", "catalogue.md"):
+            sha = links.pop(name)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "direct G6"):
+                developer.catalogue(self.folder, self.files, self.records, decision)
+            links[name] = sha
+        path = self.folder / "catalogue.json"
+        raw = path.read_bytes()
+        for fields, value in ((["scope"], "native"), (["developer", "releaseCredit"], True),
+                              (["developer", "reviewer"], "other"), (["developer", "revision"], fixtures.R8),
+                              (["findings", "G6", "evidence"], links), (["findings", "G9", "evidence"], {}),
+                              (["findings", "SI04", "runId"], "other"),
+                              (["findings", "SI05", "revision"], fixtures.R8)):
+            path.write_bytes(raw)
+            amend(path, fields, value)
+            links[path.name] = self.files[path.name] = digest(path.read_bytes())
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "catalogue"):
+                developer.catalogue(self.folder, self.files, self.records, decision)
+        links[path.name] = self.files[path.name] = fixtures.put(self.folder, path.name, raw)
+        name = "catalogue.md"
+        original = (self.folder / name).read_bytes()
+        line = next(s for s in original.splitlines() if s.startswith(b"* [developer/warm_latency.txt]"))
+        for before, after in ((b"## Developer workflow", b"## Developer workflow\n\n## Developer workflow"),
+                              (line, line + b"\n" + line), (line, b""), (b"### G6", b"### G5"),
+                              (b"### G9", b"### G9\n\n### G9"), (b"### SI04", b""),
+                              (b"codex-oas&#95;tests", b"other"), (b"eligibility.json)", b"request.json)"),
+                              (b"warm_latency.txt)", b"review.json)"), (b"timings.json)", b"descriptor.json)"),
+                              (b"cannot authorize", b"can authorize")):
+            changed = original.replace(before, after, 1)
+            self.assertNotEqual(original, changed)
+            links[name] = self.files[name] = fixtures.put(self.folder, name, changed)
+            with self.subTest(text=before), self.assertRaisesRegex(ValueError, "catalogue"):
+                developer.catalogue(self.folder, self.files, self.records, decision)
+
+    def test_acquisitions_and_replays_belong_to_the_observed_job(self):
+        packet = {p.split("/", 1)[1]: parse(fixtures.attachment(p).read_bytes())
+                  for p in fixtures.R9_LINKS["G9"] if p.endswith(".json")}
+        for path, key, value, reason in (
+            ("checks/authenticated.json", "job", packet["strict/authenticated.json"]["job"], "acquisition"),
+            ("dev/authenticated.json", "releaseCredit", True, "acquisition"),
+            ("strict/replay.json", "manifestSha256", "0" * 64, "replay"),
+            ("background/replay.json", "suites", packet["checks/replay.json"]["suites"], "replay"),
+            ("request.json", "suites", [*packet["request.json"]["suites"], "checks"], "suite roster"),
+        ):
+            changed = {**packet, path: {**packet[path], key: value}}
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, reason):
+                developer.suites(changed, changed["observations.json"], changed["request.json"])
+
+    def test_warm_window_scope_budget_and_separate_si05(self):
+        obs = parse(fixtures.attachment("developer/observations.json").read_bytes())
+        raw = parse(fixtures.attachment("sdk-r9/timings.json").read_bytes())
+        for row, name in ((obs["suites"]["checks"]["intervalsNs"], "editThroughDiagnosticMcp"),
+                          (raw["diagnostics"]["intervalsNs"], "broken-cli")):
+            before = row[name]
+            for value in (True, 0, 5000000001):
+                row[name] = value
+                if name == "broken-cli":
+                    obs["ownerIntervalsNs"][name] = value
+                with self.subTest(name=name, value=value), self.assertRaisesRegex(ValueError, "warm window"):
+                    developer.intervals(obs, raw)
+            row[name] = before
+        with self.assertRaisesRegex(ValueError, "SI05"):
+            developer.intervals(obs, raw)
+        obs["ownerIntervalsNs"]["broken-cli"] = raw["diagnostics"]["intervalsNs"]["broken-cli"]
+        obs["suites"]["checks"]["intervalsNs"]["editThroughDiagnosticMcp"] = 5000000000
+        self.assertEqual(developer.intervals(obs, raw)["limitNs"], 5000000000)
+        del obs["suites"]["checks"]["intervalsNs"]["repairThroughCheckMcp"]
+        with self.assertRaisesRegex(ValueError, "timing scope"):
+            developer.intervals(obs, raw)
 
 
 class Denials(Temporary):

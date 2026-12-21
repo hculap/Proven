@@ -1,4 +1,4 @@
-# Independent R7 and R8 report checks
+# Independent R7, R8 and R9 report checks
 
 Run this offline in a trusted checkout, **after** the [operator](../../toolchain/adjudication/README.md)
 has authenticated the upstream runs, collected the result and restored it from the exact four source
@@ -96,9 +96,10 @@ For a failure assessed directly from a PR use the original PR tree digest instea
 | --- | --- | --- |
 | [R7](../../docs/evidence/sdk-r7/README.md) | `7401ad6ebaa7fc51324fbec66a004ba59309ebcb` | `sdk-r7/` |
 | [R8](../../docs/evidence/sdk-r8/README.md) | `7dde37421827058d57ae24aa291c838d573a4dab` | `sdk-r8/` |
+| [R9](../../docs/evidence/sdk-r9/README.md) | `eb28db19e760a4a5729c2cd87b154959b521aa1c` | `sdk-r9/` |
 
-The [source and digest pins](scope.py) keep the corrected R7 qualification and the independent R8
-qualification separate. A release from an unknown revision, a mixed SDK directory or a renamed
+The [source and digest pins](scope.py) keep all three qualifications separate.
+A release from an unknown revision, a mixed SDK directory or a renamed
 record with different bytes fails validation. The `run` check and a refusal rooted directly in a PR
 remain available for historical evidence. Native reviews may cite individual authenticated records.
 Their `attachments.sdk` stays null.
@@ -114,5 +115,32 @@ cite the following files directly in its own evidence map. Additional authentica
 The reader checks the installation identities and indexes against the qualifying source, package
 and measured tool digests. `attachments.sdk.status` describes only this distribution. Keep the
 original signed workflow outcomes, failed attempts, installer evidence, raw timing logs and the
-separate reviews. The R8 replay did not change the original workflow's failure. Neither the SDK
-qualification nor these reader controls establish T13, T14, original FULL or a public release.
+separate reviews. The [R8](../../docs/evidence/sdk-r8/REVIEW.md) and
+[R9](../../docs/evidence/sdk-r9/REVIEW.md) signed workflows remain failed. Their qualification
+results are separate. The reader cannot establish T13, T14, original FULL or a public release.
+
+## R9 public developer evidence
+
+Follow the [public dossier procedure](../../toolchain/adjudication/DOSSIER.md) in addition to
+the original operator procedure. The [R9 reader](developer.py) requires G9, SI04 and SI05 to
+identify the same candidate. G9 must cite every pinned file under `release/support/developer/`
+directly. The [reviewed packet](../../docs/evidence/developer-r9/observations.json) supplies
+the request, observations and the `authenticated.json` and `replay.json` pairs for `background`,
+`checks`, `dev` and `strict`. Keep the [review](../../docs/evidence/developer-r9/review.json),
+[separate decision](../../docs/evidence/developer-r9/eligibility.json), [owner requirement](../../docs/POC-DEVELOPER-SCOPE.md)
+as `requirement.md` and [timing log](../../docs/evidence/developer-r9/warm_latency.log) as
+`warm_latency.txt` byte for byte.
+
+G6 must cite both catalogue views. The reader compares the separate decision and the G9, SI04
+and SI05 findings against their JSON and Markdown catalogue sections, including each evidence
+path and digest. It also checks the G6 record before the catalogue links were added. Review the
+rest of the catalogue and its provenance separately. Both operator report views still require
+the original roster and exact links. An R9 native result has no developer decision.
+
+For an R9 public result, `release.attachments.developer` keeps the
+[workflow windows](../../docs/evidence/developer-r9/checks/replay.json) in `warmWindowsNs` and
+the original [SI05 sample](../../docs/evidence/sdk-r9/timings.json) in `si05IntervalsNs`.
+The [provisional five-second budget](../../docs/POC-DEVELOPER-SCOPE.md) applies to each of
+these warm intervals. Cold starts and full verification timings remain separate. The archived
+workflow decision retains `releaseCredit: false`. A successful consistency check supplies no
+signature, enrollment, trial, proof or release authority.

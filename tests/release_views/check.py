@@ -1,4 +1,4 @@
-"""Offline R7 and R8 release-view consistency check. Never grants authority or changes a decision."""
+"""Offline R7–R9 release-view consistency check. Never grants authority or changes a decision."""
 
 import argparse
 from pathlib import Path
