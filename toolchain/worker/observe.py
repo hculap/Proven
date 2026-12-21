@@ -133,10 +133,16 @@ def main():
     )
     p.setup(signed_cache=False)
     phase = (p.INPUT / "experiment.txt").read_text()
-    if phase in ("phase-03\n", "phase-03b\n", "phase-04\n"):
+    if phase in ("phase-03\n", "phase-03b\n", "phase-04\n", "phase-05\n"):
         import records
 
-        return records.explore(p, DRIVER, build, use_lower=(phase == "phase-04\n"))
+        return records.explore(
+            p,
+            DRIVER,
+            build,
+            use_lower=(phase == "phase-04\n"),
+            use_reader=(phase == "phase-05\n"),
+        )
     p.generate("starter")
     p.edit(p.APP, p.parse((p.INPUT / "edit.json").read_bytes())["edit"])
     p.generate("edited")

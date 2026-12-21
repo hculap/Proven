@@ -102,7 +102,17 @@ def prepare(p, driver, root, rows, label, previous=None):
 
 
 def scope(
-    p, driver, root, rows, name, prior=None, *, overlap=False, broken=False, lower=None
+    p,
+    driver,
+    root,
+    rows,
+    name,
+    prior=None,
+    *,
+    overlap=False,
+    broken=False,
+    lower=None,
+    reader=None,
 ):
     out, outputs, jobs = prepare(p, driver, root, rows, name, prior)
     seed = lower == "seed"
@@ -121,6 +131,8 @@ def scope(
         argv, env = jobs[kind]
         return p.run(name + "-" + kind, argv, root, env, strict=False)
 
+    if reader is not None:
+        reader.arm(name, jobs, enable=(name != "count"))
     start = time.monotonic_ns()
     if broken:
         codes = {"theorem": step("theorem")}
@@ -157,6 +169,8 @@ def scope(
             == p.sha(out / Path(outputs["publish"]).name),
             "publication drift",
         )
+    if reader is not None:
+        reader.observe(name, jobs, codes)
     if lower is not None:
         after = lower_identity(p)
         p.require(seed or lower == after, "modified lower producer")
@@ -208,14 +222,25 @@ def compare(p, root, rows, folder):
     p.record(p.RESULT / (folder.name + ".comparisons.json"), checked)
 
 
-def explore(p, driver, build, *, use_lower=False):
+def explore(p, driver, build, *, use_lower=False, use_reader=False):
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
     p.require(root.name == "_main" and root.parent.name == "execroot", "wrong root")
     rows = execution(p, "production")
+    reader = None
+    if use_reader:
+        import hotbridge
+
+        reader = hotbridge.capture(p, driver, root, rows)
     first = scope(
-        p, driver, root, rows, "baseline", lower="seed" if use_lower else None
+        p,
+        driver,
+        root,
+        rows,
+        "baseline",
+        lower="seed" if use_lower else None,
+        reader=reader,
     )
     lower = lower_identity(p) if use_lower else None
     compare(p, root, rows, first)
@@ -226,9 +251,25 @@ def explore(p, driver, build, *, use_lower=False):
     p.generate("edited")
     current = p.files(p.MODULE / "app")
     p.require(original != current == p.files(root / "app"), "wrong fresh app")
-    changed = scope(p, driver, root, rows, "change", first, overlap=True, lower=lower)
-    detail = scope(p, driver, root, rows, "detail", first, lower=lower)
-    further = scope(p, driver, root, rows, "repeat", first, overlap=True, lower=lower)
+
+    def measure(name, previous=first, *, broken=False, overlap=True):
+        return scope(
+            p,
+            driver,
+            root,
+            rows,
+            name,
+            previous,
+            overlap=overlap,
+            broken=broken,
+            lower=lower,
+            reader=reader,
+        )
+
+    changed = measure("change")
+    controls = [measure("count")] if use_reader else []
+    detail = measure("detail", overlap=False)
+    further = measure("repeat")
     proof = p.MODULE / "app/proofs/Lib.antt"
     old = proof.read_bytes()
     source = p.APP / "proofs/Lib.antt"
@@ -237,15 +278,17 @@ def explore(p, driver, build, *, use_lower=False):
     p.edit(p.APP, control["broken"])
     try:
         proof.write_bytes(source.read_bytes() + old[len(saved) :])
-        scope(p, driver, root, rows, "broken", changed, broken=True, lower=lower)
+        measure("broken", changed, broken=True, overlap=False)
     finally:
         proof.write_bytes(old)
         source.write_bytes(saved)
-    repair = scope(p, driver, root, rows, "repair", changed, overlap=True, lower=lower)
+    repair = measure("repair", changed)
     p.require(before == p.files(first), "modified warm producer")
+    if reader is not None:
+        reader.close()
     build("independent")
     p.require(current == p.files(root / "app"), "changed source")
     fresh = execution(p, "independent")
-    for folder in (changed, detail, further, repair):
+    for folder in (changed, *controls, detail, further, repair):
         compare(p, root, fresh, folder)
     p.record(p.RESULT / "findings.json", {"failed": [], "releaseCredit": False})
