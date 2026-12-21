@@ -1,0 +1,25 @@
+{
+  "cases": [
+    {
+      "id": "M-UNCHANGED",
+      "kind": "UNCHANGED"
+    },
+    {
+      "id": "M-SYNTAX",
+      "kind": "SYNTAX",
+      "edit": {
+        "path": "app/src/main.rt",
+        "before": "    GateResult::Decided(Permission { allowed: a.units <= 8 })",
+        "after": "        return ; ]",
+        "operationId": "admit",
+        "propertyId": "WithinLimit",
+        "column": 18,
+        "message": "expected an expression"
+      }
+    },
+    {
+      "id": "M-DEADLINE",
+      "kind": "INFRASTRUCTURE"
+    }
+  ]
+}

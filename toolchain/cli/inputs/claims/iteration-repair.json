@@ -1,0 +1,81 @@
+{
+  "properties": [
+    {
+      "operationId": "admit",
+      "propertyId": "WithinLimit",
+      "symbol": "admission::admit",
+      "clause": "limit",
+      "scope": "Typed admission decision. No state is read or changed.",
+      "source": "validation/iteration/repair/specs/Contract.antt",
+      "anchor": "abbrev pub Within :",
+      "explanation": "On a typed input from 1 through 100 inclusive, allowed is true exactly when units is at most 8.",
+      "proof": "automatic",
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ],
+      "tests": [
+        "response",
+        "iteration"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A01",
+      "owner": "Domain owner",
+      "revision": "d5dadfbb71593b5e9b9f07364feb2c52d3388dab",
+      "scope": "Admission intent, admissible inputs, threshold, outcomes and boundary witnesses",
+      "rationale": "Formal checking establishes only the written predicates.",
+      "control": "Review the intent and examples against the domain rules with a separate verification reviewer."
+    },
+    {
+      "id": "A02",
+      "owner": "Toolchain owner",
+      "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "scope": "AnTT kernel, elaborator, compiler frontend, MIR interpretation, logic, libraries and caches",
+      "rationale": "The model of execution and elaborated statements are trusted.",
+      "control": "Pin the source tree and all dependency edges. Audit executed actions, axioms, exclusions, source imports and bootstrap premises."
+    },
+    {
+      "id": "A03",
+      "owner": "CI operator",
+      "revision": "@controller",
+      "scope": "Bootstrap, Rust driver, Bazel, compiler, musl, process and artifact integrity",
+      "rationale": "Substitution can disconnect a theorem from the deployed image.",
+      "control": "Isolate the runner, authenticate tool receipts and compare the actual verdict, publication and live ELF bytes."
+    },
+    {
+      "id": "A04",
+      "owner": "Host operator",
+      "revision": "@guest",
+      "scope": "Linux x86-64-v3 with AVX2, Linux 6.18-like behavior and the complete upstream target assumptions",
+      "rationale": "The environment must supply resources, descriptors 0 through 2, required syscalls and expected signal behavior. No debugger or external memory modification.",
+      "control": "Record the host, ISA, kernel, limits and guest isolation. Retain the upstream threat model and applicable resource assumptions."
+    },
+    {
+      "id": "A05",
+      "owner": "Framework owner",
+      "revision": "@controller",
+      "scope": "Generation, binding, policy enforcement, diagnostic attribution and receipt projection",
+      "rationale": "Incorrect projection could misidentify an operation or failed obligation.",
+      "control": "Use a separate authoritative project, digest map, independent reader, proof controls and stale evidence tests."
+    },
+    {
+      "id": "A06",
+      "owner": "Integration operator",
+      "revision": "@controller",
+      "scope": "The sequential loop, state ownership, socket lifecycle, clock, clients and network behavior",
+      "rationale": "The proof starts at a typed model. Scheduling, bytes, dispatch integration and live behavior also need tests.",
+      "control": "Check the live program identity, behavior and embedded OpenAPI document over native loopback. Compare pre- and post-run inputs."
+    }
+  ],
+  "limitations": [
+    "HTTP, JSON byte handling and serialization are tested boundaries. Formal claims cover their named typed inputs only.",
+    "One process and one connection at a time on IPv4 loopback. The handler is stateless."
+  ]
+}

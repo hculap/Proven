@@ -1,0 +1,20 @@
+{
+  "project": "admission",
+  "profile": "general-v1",
+  "baseline": "validation/iteration/edited",
+  "publication": "admission",
+  "reference": "references/iteration-edited.json",
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "required": [
+    1001,
+    1002,
+    1003
+  ],
+  "b15": false,
+  "operator": null,
+  "tests": "checks/iteration-edited.json",
+  "mutations": "mutations/iteration-edited.json",
+  "claims": "claims/iteration-edited.json"
+}

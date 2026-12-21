@@ -1,0 +1,153 @@
+{
+  "cases": [
+    {
+      "id": "response",
+      "kind": "unit",
+      "key": 1001
+    },
+    {
+      "id": "iteration",
+      "kind": "http",
+      "probes": [
+        {
+          "method": "GET",
+          "target": "/admit/1",
+          "status": 200,
+          "body": {
+            "allowed": true
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/3",
+          "status": 200,
+          "body": {
+            "allowed": true
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/4",
+          "status": 200,
+          "body": {
+            "allowed": true
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/5",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/6",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/7",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/8",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/9",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/100",
+          "status": 200,
+          "body": {
+            "allowed": false
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/0",
+          "status": 422,
+          "body": {
+            "error": "invalid_input"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/101",
+          "status": 422,
+          "body": {
+            "error": "invalid_input"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/-1",
+          "status": 422,
+          "body": {
+            "error": "invalid_input"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/01",
+          "status": 422,
+          "body": {
+            "error": "invalid_input"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/admit/4294967296",
+          "status": 422,
+          "body": {
+            "error": "invalid_input"
+          },
+          "document": false
+        },
+        {
+          "method": "GET",
+          "target": "/openapi.json",
+          "status": 200,
+          "document": true
+        }
+      ],
+      "key": 1002
+    },
+    {
+      "id": "mutation",
+      "kind": "mutation",
+      "key": 1003
+    }
+  ]
+}

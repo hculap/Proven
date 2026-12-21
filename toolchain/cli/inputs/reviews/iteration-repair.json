@@ -1,0 +1,25 @@
+{
+  "project": "admission",
+  "profile": "general-v1",
+  "baseline": "validation/iteration/repair",
+  "publication": "admission",
+  "reference": "references/iteration-repair.json",
+  "writable": [
+    "proofs/Lib.antt"
+  ],
+  "required": [
+    1001,
+    1002,
+    1003
+  ],
+  "b15": false,
+  "operator": null,
+  "tests": "checks/iteration-repair.json",
+  "mutations": "mutations/iteration-repair.json",
+  "claims": "claims/iteration-repair.json",
+  "approvedEdits": [
+    {
+      "proofs/Lib.antt": "d4798cece0f4cd176dd76e4a1dc38021952926f4370f19d1c832bd18ad5cc45b"
+    }
+  ]
+}
