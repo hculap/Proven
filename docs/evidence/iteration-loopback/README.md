@@ -102,3 +102,24 @@ python3 -IBS "$reader/installed.py" "$STORE" | cmp - "$reader/installed.json"
 ```
 
 The first two local projections of this capture agreed, with SHA-256 `44769f3c581e9fcfc1d0fe689c63f2cdc5f6c3d789cab9893f309f5966c8b874` after including the private publications.
+
+## History reader commissioning
+
+The first installed receipt shows why the SDK has to account for its own audit time. Commit `0084d049d8b9586b1c4e8e6454a2403b117edf57` introduces a private byte snapshot within one history read. The first read checks the expected digest. A later use requires the same role and digest and an exact byte comparison of a direct current file. A loaded graph may only supply the parsed plan if the complete graph bytes, SDK and runtime context, application build file, source roster and session match. Each command must still have its own current source digest and observed spawns. Large captures use the existing disk reader.
+
+The [local ARM comparison](history-arm.json), SHA-256 `532c9c01d8ed4263627e08860230e3c00da5c7970562002972f30d5d24978ba7`, replays data from [50898946730](https://github.com/hculap/Proven/actions/runs/50898946730) in alternating process order. The median of process medians for the edited frame fell from 486.814 ms to 127.561 ms, excluding initial hashing. Peak test process RSS increased from 34,540 to 98,244 KiB. Preserve the local study in `r10/history-study` under inventory `50a57e1195fbad4739880d7451bd5715ae3fda7759801e48549b47209f380657`. Its `tamper-v3.err` includes 21 refused mutations. This comparison measures a part of CLI verification on another architecture.
+
+The integrated offline tests in `r10/rust/reports` used the pinned Rust nightly, isolated read-only checkout and locked dependencies. The all-target test log `history-v3-test-01.log` records 181 passes, 46 ignored tests and no failures (SHA-256 `02a163c3ff3507fab74a11d705c84bee046d0e836e6472c56db4e6993860c644`). The separate, explicitly enabled hosted-input test using [50890217734](https://github.com/hculap/Proven/actions/runs/50890217734) passed in `rt-peer-raw-02.log` (SHA-256 `2595a32de7483332c5bc19ac204a0d64d06d7cbef9b5958a700fb9b253455ae7`). Clippy accepted all targets with warnings denied in `history-v3-clippy-01.log`. These checks do not qualify an installed release.
+
+## Measured SDK file custody
+
+[Run 50906454302](https://github.com/hculap/Proven/actions/runs/50906454302/job/157139798855) used controller `af9adb1ac401f121d4799621652cb22dae85464f` and unsigned SDK [50901441995](https://github.com/hculap/Proven/actions/runs/50901441995) at `36de0465457423175307d7b6aa598dfa0162bcdd`. Its CLI SHA-256 was `e3a212135c4229aaf60d70cd2c4e2f06ca3cae74dcf79a30c5d1c3cac3a69ada`. The [archive](https://github.com/hculap/Proven/actions/runs/50906454302/artifacts/17484506034) has ZIP SHA-256 `3c284a12e5d7c96b35986d926bb1dcfc2c78891a01b396112f3b67f631d6d6a3` and guest inventory SHA-256 `c8ca976936210dbc286304c672c8b9cec9a951d198075d715cc47448aea8b201`. Two offline projections using [installed.py](installed.py) agreed at `1d4c7c4f7f2ea1ae0461e425ab8327d387e5121acd6be4b8168e9463007f5530`.
+
+| Hello view | External seconds | Graph seconds | Program seconds | CLI seconds outside the peer calls | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| First | 126.657217 | 27.335314 | 39.159927 | 56.089613 | PROVED |
+| Edited | 17.091212 | 0.849315 | 12.639012 | 3.602681 | PROVED |
+| Broken | 9.188095 | 0.806403 | 5.785398 | 2.596132 | REJECTED |
+| Repaired | 16.959384 | 0.644546 | 11.888685 | 4.425998 | PROVED |
+
+Source for the table is the run's `measurements` in [installed.json](installed.json), rounded from nanoseconds. The first call also spent 4.072148 s in the separate upstream command. The reader reconciles all 11, 5, 3 and 5 program actions in order. Repair restored the initial output identity on a fresh publication. The rejection had no published executable. Both successful warm calls exceeded 10 s. This exercise used only the Hello project and predates the new history reader. It provides no release credit.

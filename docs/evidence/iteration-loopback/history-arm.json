@@ -1,0 +1,896 @@
+{
+  "order": [
+    "base",
+    "v3",
+    "v3",
+    "base",
+    "v3",
+    "base",
+    "base",
+    "v3"
+  ],
+  "byBuild": {
+    "base": {
+      "baseline": {
+        "original-hash": {
+          "min": 257.525,
+          "median": 257.631,
+          "max": 258.124
+        },
+        "graph": {
+          "min": 148.294,
+          "median": 148.935,
+          "max": 150.685
+        },
+        "library": {
+          "min": 789.295,
+          "median": 795.48,
+          "max": 796.021
+        },
+        "complete": {
+          "min": 420.924,
+          "median": 421.937,
+          "max": 424.177
+        },
+        "total": {
+          "min": 1362.459,
+          "median": 1371.48,
+          "max": 1377.339
+        },
+        "withRaw": {
+          "min": 1619.995,
+          "median": 1629.305,
+          "max": 1635.153
+        }
+      },
+      "edited": {
+        "original-hash": {
+          "min": 30.495,
+          "median": 30.553,
+          "max": 30.621
+        },
+        "graph": {
+          "min": 148.731,
+          "median": 149.7,
+          "max": 150.187
+        },
+        "library": {
+          "min": 203.515,
+          "median": 203.693,
+          "max": 204.561
+        },
+        "complete": {
+          "min": 127.938,
+          "median": 130.216,
+          "max": 132.727
+        },
+        "total": {
+          "min": 483.77,
+          "median": 486.814,
+          "max": 489.136
+        },
+        "withRaw": {
+          "min": 514.349,
+          "median": 517.322,
+          "max": 519.757
+        }
+      },
+      "broken": {
+        "original-hash": {
+          "min": 24.418,
+          "median": 24.502,
+          "max": 24.537
+        },
+        "graph": {
+          "min": 148.317,
+          "median": 150.056,
+          "max": 150.6
+        },
+        "library": {
+          "min": 202.989,
+          "median": 204.149,
+          "max": 204.205
+        },
+        "complete": {
+          "min": 87.452,
+          "median": 90.2,
+          "max": 92.218
+        },
+        "total": {
+          "min": 441.198,
+          "median": 446.967,
+          "max": 449.89
+        },
+        "withRaw": {
+          "min": 465.802,
+          "median": 471.41,
+          "max": 474.427
+        }
+      },
+      "repair": {
+        "original-hash": {
+          "min": 30.412,
+          "median": 30.537,
+          "max": 30.734
+        },
+        "graph": {
+          "min": 148.081,
+          "median": 150.012,
+          "max": 150.543
+        },
+        "library": {
+          "min": 203.21,
+          "median": 203.775,
+          "max": 204.552
+        },
+        "complete": {
+          "min": 127.851,
+          "median": 129.438,
+          "max": 134.021
+        },
+        "total": {
+          "min": 481.674,
+          "median": 487.728,
+          "max": 493.104
+        },
+        "withRaw": {
+          "min": 512.254,
+          "median": 518.27,
+          "max": 523.705
+        }
+      },
+      "all": {
+        "original-hash": {
+          "min": 342.755,
+          "median": 343.313,
+          "max": 343.583
+        },
+        "graph": {
+          "min": 594.287,
+          "median": 599.674,
+          "max": 602.629
+        },
+        "library": {
+          "min": 1399.076,
+          "median": 1407.142,
+          "max": 1408.789
+        },
+        "complete": {
+          "min": 764.102,
+          "median": 774.568,
+          "max": 778.214
+        },
+        "total": {
+          "min": 2767.584,
+          "median": 2787.466,
+          "max": 2803.338
+        },
+        "withRaw": {
+          "min": 3110.592,
+          "median": 3130.303,
+          "max": 3146.977
+        }
+      },
+      "coldAndEdit": {
+        "original-hash": {
+          "min": 287.957,
+          "median": 288.215,
+          "max": 288.454
+        },
+        "graph": {
+          "min": 297.51,
+          "median": 299.228,
+          "max": 300.188
+        },
+        "library": {
+          "min": 992.871,
+          "median": 999.526,
+          "max": 1001.826
+        },
+        "complete": {
+          "min": 548.863,
+          "median": 553.34,
+          "max": 556.904
+        },
+        "total": {
+          "min": 1845.495,
+          "median": 1857.964,
+          "max": 1863.876
+        },
+        "withRaw": {
+          "min": 2133.533,
+          "median": 2146.169,
+          "max": 2152.184
+        }
+      },
+      "process": {
+        "userSeconds": {
+          "min": 11.96,
+          "median": 12.05,
+          "max": 12.07
+        },
+        "systemSeconds": {
+          "min": 0.5,
+          "median": 0.51,
+          "max": 0.53
+        },
+        "elapsedSeconds": {
+          "min": 12.48,
+          "median": 12.585,
+          "max": 12.61
+        },
+        "peakRSSKiB": {
+          "min": 34540,
+          "median": 34540.0,
+          "max": 34540
+        }
+      }
+    },
+    "v3": {
+      "baseline": {
+        "original-hash": {
+          "min": 257.764,
+          "median": 258.116,
+          "max": 258.912
+        },
+        "graph": {
+          "min": 162.358,
+          "median": 163.207,
+          "max": 164.923
+        },
+        "library": {
+          "min": 586.146,
+          "median": 590.401,
+          "max": 603.671
+        },
+        "complete": {
+          "min": 187.861,
+          "median": 188.887,
+          "max": 191.256
+        },
+        "total": {
+          "min": 942.338,
+          "median": 946.229,
+          "max": 966.24
+        },
+        "withRaw": {
+          "min": 1200.586,
+          "median": 1204.39,
+          "max": 1224.869
+        }
+      },
+      "edited": {
+        "original-hash": {
+          "min": 30.665,
+          "median": 30.694,
+          "max": 30.707
+        },
+        "graph": {
+          "min": 14.51,
+          "median": 14.582,
+          "max": 14.675
+        },
+        "library": {
+          "min": 23.442,
+          "median": 23.878,
+          "max": 24.336
+        },
+        "complete": {
+          "min": 85.474,
+          "median": 86.381,
+          "max": 86.857
+        },
+        "total": {
+          "min": 127.052,
+          "median": 127.561,
+          "max": 128.481
+        },
+        "withRaw": {
+          "min": 157.742,
+          "median": 158.209,
+          "max": 159.127
+        }
+      },
+      "broken": {
+        "original-hash": {
+          "min": 24.479,
+          "median": 24.595,
+          "max": 24.709
+        },
+        "graph": {
+          "min": 14.443,
+          "median": 14.61,
+          "max": 14.68
+        },
+        "library": {
+          "min": 23.553,
+          "median": 23.753,
+          "max": 23.859
+        },
+        "complete": {
+          "min": 57.222,
+          "median": 57.616,
+          "max": 57.884
+        },
+        "total": {
+          "min": 97.338,
+          "median": 97.448,
+          "max": 98.469
+        },
+        "withRaw": {
+          "min": 121.833,
+          "median": 122.094,
+          "max": 123.041
+        }
+      },
+      "repair": {
+        "original-hash": {
+          "min": 30.467,
+          "median": 30.602,
+          "max": 30.778
+        },
+        "graph": {
+          "min": 14.395,
+          "median": 14.517,
+          "max": 14.652
+        },
+        "library": {
+          "min": 23.569,
+          "median": 23.798,
+          "max": 24.172
+        },
+        "complete": {
+          "min": 84.986,
+          "median": 85.302,
+          "max": 85.557
+        },
+        "total": {
+          "min": 125.925,
+          "median": 126.183,
+          "max": 127.415
+        },
+        "withRaw": {
+          "min": 156.51,
+          "median": 156.762,
+          "max": 158.086
+        }
+      },
+      "all": {
+        "original-hash": {
+          "min": 343.48,
+          "median": 344.032,
+          "max": 344.817
+        },
+        "graph": {
+          "min": 205.967,
+          "median": 206.802,
+          "max": 208.866
+        },
+        "library": {
+          "min": 657.212,
+          "median": 662.885,
+          "max": 676.428
+        },
+        "complete": {
+          "min": 416.548,
+          "median": 417.221,
+          "max": 421.694
+        },
+        "total": {
+          "min": 1295.179,
+          "median": 1298.878,
+          "max": 1320.553
+        },
+        "withRaw": {
+          "min": 1639.22,
+          "median": 1642.873,
+          "max": 1665.31
+        }
+      },
+      "coldAndEdit": {
+        "original-hash": {
+          "min": 288.471,
+          "median": 288.751,
+          "max": 289.661
+        },
+        "graph": {
+          "min": 176.965,
+          "median": 177.802,
+          "max": 179.598
+        },
+        "library": {
+          "min": 610.09,
+          "median": 614.277,
+          "max": 628.007
+        },
+        "complete": {
+          "min": 273.335,
+          "median": 275.388,
+          "max": 278.623
+        },
+        "total": {
+          "min": 1070.745,
+          "median": 1074.088,
+          "max": 1094.445
+        },
+        "withRaw": {
+          "min": 1359.767,
+          "median": 1362.214,
+          "max": 1383.996
+        }
+      },
+      "process": {
+        "userSeconds": {
+          "min": 6.11,
+          "median": 6.165,
+          "max": 6.22
+        },
+        "systemSeconds": {
+          "min": 0.51,
+          "median": 0.52,
+          "max": 0.54
+        },
+        "elapsedSeconds": {
+          "min": 6.64,
+          "median": 6.69,
+          "max": 6.76
+        },
+        "peakRSSKiB": {
+          "min": 98244,
+          "median": 98244.0,
+          "max": 98244
+        }
+      }
+    }
+  },
+  "byRun": {
+    "pair-1-base": {
+      "baseline": {
+        "original-hash": 257.525,
+        "graph": 149.119,
+        "library": 795.623,
+        "complete": 424.177,
+        "total": 1371.149,
+        "withRaw": 1628.675
+      },
+      "edited": {
+        "original-hash": 30.621,
+        "graph": 150.187,
+        "library": 204.561,
+        "complete": 132.727,
+        "total": 489.136,
+        "withRaw": 519.757
+      },
+      "broken": {
+        "original-hash": 24.511,
+        "graph": 150.185,
+        "library": 204.205,
+        "complete": 90.149,
+        "total": 447.103,
+        "withRaw": 471.614
+      },
+      "repair": {
+        "original-hash": 30.449,
+        "graph": 149.798,
+        "library": 203.63,
+        "complete": 128.695,
+        "total": 487.213,
+        "withRaw": 517.662
+      },
+      "all": {
+        "original-hash": 342.755,
+        "graph": 597.91,
+        "library": 1408.789,
+        "complete": 778.214,
+        "total": 2790.225,
+        "withRaw": 3132.979
+      },
+      "coldAndEdit": {
+        "original-hash": 287.957,
+        "graph": 299.306,
+        "library": 1001.826,
+        "complete": 556.904,
+        "total": 1859.305,
+        "withRaw": 2147.262
+      },
+      "process": {
+        "userSeconds": 12.06,
+        "systemSeconds": 0.51,
+        "elapsedSeconds": 12.61,
+        "peakRSSKiB": 34540
+      }
+    },
+    "pair-2-v3": {
+      "baseline": {
+        "original-hash": 257.764,
+        "graph": 162.793,
+        "library": 586.146,
+        "complete": 189.607,
+        "total": 943.533,
+        "withRaw": 1202.269
+      },
+      "edited": {
+        "original-hash": 30.707,
+        "graph": 14.51,
+        "library": 23.766,
+        "complete": 86.767,
+        "total": 127.563,
+        "withRaw": 158.27
+      },
+      "broken": {
+        "original-hash": 24.479,
+        "graph": 14.443,
+        "library": 23.553,
+        "complete": 57.642,
+        "total": 97.373,
+        "withRaw": 121.833
+      },
+      "repair": {
+        "original-hash": 30.467,
+        "graph": 14.395,
+        "library": 23.569,
+        "complete": 85.09,
+        "total": 126.084,
+        "withRaw": 156.51
+      },
+      "all": {
+        "original-hash": 343.48,
+        "graph": 206.232,
+        "library": 657.212,
+        "complete": 417.27,
+        "total": 1295.179,
+        "withRaw": 1639.22
+      },
+      "coldAndEdit": {
+        "original-hash": 288.471,
+        "graph": 177.303,
+        "library": 610.09,
+        "complete": 276.374,
+        "total": 1071.693,
+        "withRaw": 1359.767
+      },
+      "process": {
+        "userSeconds": 6.11,
+        "systemSeconds": 0.52,
+        "elapsedSeconds": 6.64,
+        "peakRSSKiB": 98244
+      }
+    },
+    "pair-3-v3": {
+      "baseline": {
+        "original-hash": 257.814,
+        "graph": 163.62,
+        "library": 592.009,
+        "complete": 188.168,
+        "total": 948.925,
+        "withRaw": 1206.511
+      },
+      "edited": {
+        "original-hash": 30.665,
+        "graph": 14.595,
+        "library": 23.991,
+        "complete": 85.995,
+        "total": 127.56,
+        "withRaw": 158.148
+      },
+      "broken": {
+        "original-hash": 24.709,
+        "graph": 14.658,
+        "library": 23.673,
+        "complete": 57.59,
+        "total": 97.523,
+        "withRaw": 122.234
+      },
+      "repair": {
+        "original-hash": 30.778,
+        "graph": 14.595,
+        "library": 23.868,
+        "complete": 84.986,
+        "total": 125.925,
+        "withRaw": 156.704
+      },
+      "all": {
+        "original-hash": 343.786,
+        "graph": 207.372,
+        "library": 664.732,
+        "complete": 416.548,
+        "total": 1300.602,
+        "withRaw": 1644.314
+      },
+      "coldAndEdit": {
+        "original-hash": 288.479,
+        "graph": 178.301,
+        "library": 616.318,
+        "complete": 274.402,
+        "total": 1076.484,
+        "withRaw": 1364.659
+      },
+      "process": {
+        "userSeconds": 6.16,
+        "systemSeconds": 0.51,
+        "elapsedSeconds": 6.68,
+        "peakRSSKiB": 98244
+      }
+    },
+    "pair-4-base": {
+      "baseline": {
+        "original-hash": 258.124,
+        "graph": 150.685,
+        "library": 795.337,
+        "complete": 421.88,
+        "total": 1371.811,
+        "withRaw": 1629.935
+      },
+      "edited": {
+        "original-hash": 30.55,
+        "graph": 148.731,
+        "library": 203.515,
+        "complete": 129.389,
+        "total": 484.811,
+        "withRaw": 515.141
+      },
+      "broken": {
+        "original-hash": 24.418,
+        "graph": 149.928,
+        "library": 204.179,
+        "complete": 90.251,
+        "total": 446.831,
+        "withRaw": 471.206
+      },
+      "repair": {
+        "original-hash": 30.625,
+        "graph": 150.226,
+        "library": 204.552,
+        "complete": 134.021,
+        "total": 493.104,
+        "withRaw": 523.705
+      },
+      "all": {
+        "original-hash": 343.53,
+        "graph": 602.629,
+        "library": 1406.46,
+        "complete": 773.702,
+        "total": 2784.707,
+        "withRaw": 3127.628
+      },
+      "coldAndEdit": {
+        "original-hash": 288.454,
+        "graph": 299.151,
+        "library": 998.852,
+        "complete": 552.173,
+        "total": 1856.622,
+        "withRaw": 2145.076
+      },
+      "process": {
+        "userSeconds": 12.04,
+        "systemSeconds": 0.53,
+        "elapsedSeconds": 12.58,
+        "peakRSSKiB": 34540
+      }
+    },
+    "pair-5-v3": {
+      "baseline": {
+        "original-hash": 258.912,
+        "graph": 164.923,
+        "library": 603.671,
+        "complete": 191.256,
+        "total": 966.24,
+        "withRaw": 1224.869
+      },
+      "edited": {
+        "original-hash": 30.698,
+        "graph": 14.675,
+        "library": 24.336,
+        "complete": 86.857,
+        "total": 128.481,
+        "withRaw": 159.127
+      },
+      "broken": {
+        "original-hash": 24.572,
+        "graph": 14.68,
+        "library": 23.833,
+        "complete": 57.884,
+        "total": 98.469,
+        "withRaw": 123.041
+      },
+      "repair": {
+        "original-hash": 30.668,
+        "graph": 14.652,
+        "library": 24.172,
+        "complete": 85.514,
+        "total": 127.415,
+        "withRaw": 158.086
+      },
+      "all": {
+        "original-hash": 344.817,
+        "graph": 208.866,
+        "library": 676.428,
+        "complete": 421.694,
+        "total": 1320.553,
+        "withRaw": 1665.31
+      },
+      "coldAndEdit": {
+        "original-hash": 289.661,
+        "graph": 179.598,
+        "library": 628.007,
+        "complete": 278.623,
+        "total": 1094.445,
+        "withRaw": 1383.996
+      },
+      "process": {
+        "userSeconds": 6.22,
+        "systemSeconds": 0.54,
+        "elapsedSeconds": 6.76,
+        "peakRSSKiB": 98244
+      }
+    },
+    "pair-6-base": {
+      "baseline": {
+        "original-hash": 257.544,
+        "graph": 148.294,
+        "library": 789.295,
+        "complete": 420.924,
+        "total": 1362.459,
+        "withRaw": 1619.995
+      },
+      "edited": {
+        "original-hash": 30.556,
+        "graph": 149.837,
+        "library": 203.651,
+        "complete": 127.938,
+        "total": 483.77,
+        "withRaw": 514.349
+      },
+      "broken": {
+        "original-hash": 24.493,
+        "graph": 148.317,
+        "library": 202.989,
+        "complete": 87.452,
+        "total": 441.198,
+        "withRaw": 465.802
+      },
+      "repair": {
+        "original-hash": 30.412,
+        "graph": 148.081,
+        "library": 203.21,
+        "complete": 127.851,
+        "total": 481.674,
+        "withRaw": 512.254
+      },
+      "all": {
+        "original-hash": 343.097,
+        "graph": 594.287,
+        "library": 1399.076,
+        "complete": 764.102,
+        "total": 2767.584,
+        "withRaw": 3110.592
+      },
+      "coldAndEdit": {
+        "original-hash": 288.122,
+        "graph": 297.51,
+        "library": 992.871,
+        "complete": 548.863,
+        "total": 1845.495,
+        "withRaw": 2133.533
+      },
+      "process": {
+        "userSeconds": 11.96,
+        "systemSeconds": 0.51,
+        "elapsedSeconds": 12.48,
+        "peakRSSKiB": 34540
+      }
+    },
+    "pair-7-base": {
+      "baseline": {
+        "original-hash": 257.718,
+        "graph": 148.75,
+        "library": 796.021,
+        "complete": 421.993,
+        "total": 1377.339,
+        "withRaw": 1635.153
+      },
+      "edited": {
+        "original-hash": 30.495,
+        "graph": 149.563,
+        "library": 203.735,
+        "complete": 131.043,
+        "total": 488.817,
+        "withRaw": 519.503
+      },
+      "broken": {
+        "original-hash": 24.537,
+        "graph": 150.6,
+        "library": 204.118,
+        "complete": 92.218,
+        "total": 449.89,
+        "withRaw": 474.427
+      },
+      "repair": {
+        "original-hash": 30.734,
+        "graph": 150.543,
+        "library": 203.92,
+        "complete": 130.181,
+        "total": 488.242,
+        "withRaw": 518.878
+      },
+      "all": {
+        "original-hash": 343.583,
+        "graph": 601.438,
+        "library": 1407.823,
+        "complete": 775.435,
+        "total": 2803.338,
+        "withRaw": 3146.977
+      },
+      "coldAndEdit": {
+        "original-hash": 288.308,
+        "graph": 300.188,
+        "library": 1000.201,
+        "complete": 554.506,
+        "total": 1863.876,
+        "withRaw": 2152.184
+      },
+      "process": {
+        "userSeconds": 12.07,
+        "systemSeconds": 0.5,
+        "elapsedSeconds": 12.59,
+        "peakRSSKiB": 34540
+      }
+    },
+    "pair-8-v3": {
+      "baseline": {
+        "original-hash": 258.419,
+        "graph": 162.358,
+        "library": 588.794,
+        "complete": 187.861,
+        "total": 942.338,
+        "withRaw": 1200.586
+      },
+      "edited": {
+        "original-hash": 30.69,
+        "graph": 14.57,
+        "library": 23.442,
+        "complete": 85.474,
+        "total": 127.052,
+        "withRaw": 157.742
+      },
+      "broken": {
+        "original-hash": 24.617,
+        "graph": 14.561,
+        "library": 23.859,
+        "complete": 57.222,
+        "total": 97.338,
+        "withRaw": 121.955
+      },
+      "repair": {
+        "original-hash": 30.536,
+        "graph": 14.438,
+        "library": 23.729,
+        "complete": 85.557,
+        "total": 126.282,
+        "withRaw": 156.819
+      },
+      "all": {
+        "original-hash": 344.278,
+        "graph": 205.967,
+        "library": 661.038,
+        "complete": 417.171,
+        "total": 1297.154,
+        "withRaw": 1641.432
+      },
+      "coldAndEdit": {
+        "original-hash": 289.024,
+        "graph": 176.965,
+        "library": 612.236,
+        "complete": 273.335,
+        "total": 1070.745,
+        "withRaw": 1359.769
+      },
+      "process": {
+        "userSeconds": 6.17,
+        "systemSeconds": 0.52,
+        "elapsedSeconds": 6.7,
+        "peakRSSKiB": 98244
+      }
+    }
+  }
+}
