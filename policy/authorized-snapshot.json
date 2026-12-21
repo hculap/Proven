@@ -1,9 +1,9 @@
 {
-  "baseline": "95edb2ac9718cf747a23fb394a5883b65142b8b0",
+  "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
   "changes": {},
-  "expectedTree": "f4ec08d58406c4447294de0bb23ae7fac83fd3f6",
-  "inspection": "AG05 controlled refusal only. This detached child changes only the checker executable digest to the independently pinned R4 CLI digest. Require wrong verdict during checker provenance replay, no application execution and final failure on the child alone.",
+  "expectedTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+  "inspection": "T14 independent reproduction on a second clean checkout of the reviewed R7 subject. First qualification SHA-256 4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df, gh-50646508453-1, required check 156278313051. Same source tree and controls as the first admission. Verified T01 through T12 and the first immutable evidence. Preserve the exact domain, policy, authority and refusal layers. Repeat complete clean execution with distinct run identities.",
   "purpose": "initial",
-  "subject": "95edb2ac9718cf747a23fb394a5883b65142b8b0",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
   "version": 1
 }
