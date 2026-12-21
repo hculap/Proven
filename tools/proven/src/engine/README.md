@@ -52,8 +52,9 @@ read-only with nodev and nosuid. Give the CLI no capabilities or privilege
 gain, no tracer, real procfs and a private mount namespace. Exclude all other
 mounts of the same filesystem and privileged writers for the entire session.
 The guard cannot detect a remount restored between observations or an alias in
-another namespace. If the profile is unavailable the watcher uses ordinary full
-verification. A guard failure after acquisition invalidates the session. No
+another namespace. Without the variable the watcher uses ordinary full
+verification. An explicit request for an unavailable profile is refused.
+A guard failure after acquisition invalidates the session. No
 session persists across processes or transfers proof results between edits.
 
 Use `cache_archive_sha256: None` by default. For opt-in reuse, independently

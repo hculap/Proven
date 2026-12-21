@@ -278,13 +278,23 @@ fn session(
     // The operator may opt in to keeping the fully measured SDK on a
     // dedicated immutable filesystem. Never carry an external grant across
     // reloads. Ordinary installations continue with full verification.
-    let custody = if std::env::var_os("PROVEN_RESIDENT_SDK").as_deref() == Some("1".as_ref())
-        && std::env::var_os("PROVEN_AUTHORITY").is_none()
-        && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none()
-    {
-        integrity::resident::Session::acquire()
+    let custody = if let Some(selected) = std::env::var_os("PROVEN_RESIDENT_SDK") {
+        require(
+            selected == "1"
+                && std::env::var_os("PROVEN_AUTHORITY").is_none()
+                && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none(),
+            "SDK_MODE",
+            "The resident profile requires the installed policy and an explicit value of 1",
+        )?;
+        let session = integrity::resident::Session::acquire()
             .map_err(|e| deny("SDK_PIN", e.to_string()))?
-            .map(Arc::new)
+            .ok_or_else(|| {
+                deny(
+                    "SDK_MODE",
+                    "The requested immutable SDK profile is unavailable",
+                )
+            })?;
+        Some(Arc::new(session))
     } else {
         None
     };
