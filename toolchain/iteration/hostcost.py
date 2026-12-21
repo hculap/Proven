@@ -355,10 +355,20 @@ def invoke(p, name, mode, cold, direct, sorted_log, *, transport=None):
         argv += [f"--execution_log_json_file={folder}/spawns.json"]
         if not sorted_log:
             argv.append("--noexecution_log_sort")
+        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-03\n":
+            import graph_dump
+            argv.extend(graph_dump.flags(folder))
         argv.append(p.TARGET)
-    p.run(name, argv, p.MODULE)
+    study = mode == "build" and (p.INPUT / "experiment.txt").read_bytes() == b"graph-03\n"
+    failed = study and name == "broken"
+    p.run(name, argv, p.MODULE, strict=not failed)
     command = parse((folder / "command.json").read_bytes())
-    require(command["argv"] == argv and command["exit"] == 0, "wrong command")
+    require(command["argv"] == argv and command["exit"] == int(failed), "wrong command")
+    if study:
+        observed = graph_dump.inspect(folder, invocation, command, failed)
+        p.record(folder / "dump.json", observed)
+        if failed:
+            return observed
     if in_memory:
         [options] = [
             line["structuredCommandLine"]
@@ -618,6 +628,10 @@ def experiment(p):
             import graph_wire
 
             schedule = graph_wire.SAMPLES
+        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-03\n":
+            import graph_dump
+
+            schedule = graph_dump.SAMPLES
         for label, direct, sorted_log in schedule:
             phase = label + "-starter"
             if samples:
@@ -649,6 +663,9 @@ def experiment(p):
                     "sinceSaveOutsideCompilerNs",
                 )
             }
+        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-03\n":
+            phase = "refusal-and-repair"
+            graph_dump.reject_then_repair(p, prior)
         require(native(Path("/sdk/bin/bazel")) == BAZEL, "Bazel image changed")
     except Exception as error:
         p.record(

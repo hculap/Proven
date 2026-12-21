@@ -225,7 +225,7 @@ def main():
         from witness import experiment
 
         return experiment(sys.modules[__name__])
-    if (INPUT / "experiment.txt").read_bytes() in (b"07\n", b"08\n", b"graph-02\n"):
+    if (INPUT / "experiment.txt").read_bytes() in (b"07\n", b"08\n", b"graph-02\n", b"graph-03\n"):
         from hostcost import experiment
 
         return experiment(sys.modules[__name__])

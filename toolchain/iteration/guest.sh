@@ -80,6 +80,9 @@ fi
 if [[ $suite == cost && $(<"$controls/experiment.txt") == graph-02 ]]; then
     install -m444 "$here/graph_wire.py" "$root/operator/tools/"
 fi
+if [[ $suite == cost && $(<"$controls/experiment.txt") == graph-03 ]]; then
+    install -m444 "$here/graph_dump.py" "$here/loopback/chain.py" "$root/operator/tools/"
+fi
 program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
