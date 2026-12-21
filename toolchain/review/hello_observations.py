@@ -17,6 +17,7 @@ RELEASES = {
     "r6": ("1f697def8d81a635975245d9bdea2bbd44380c806412e45d4add65a5ecba58f4", "hello.py"),
     "r7": ("670fb6e8b220c4ff6769ca588e4bed4ce3eb070ab49d5a69a790e4300f521103", "hello_r7.py"),
     "r8": ("0520cce3f94b0115d234306513e372e6a3803aebf018babca94634c1d46a20f4", "hello_r8.py"),
+    "r9": ("e6b977fd277f26e2701f5cc839e25eef6c416ed1ccb2c8f6f93fcabd8802bd69", "hello_r9.py"),
 }
 
 
