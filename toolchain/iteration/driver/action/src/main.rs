@@ -66,6 +66,62 @@ fn wall() -> Result<u64> {
         .ok_or_else(|| bad("clock"))
 }
 
+// Bind to the unreaped child. If /proc still reports the driver's own
+// image, wait for the exec boundary. No other intermediate image is valid.
+fn observe_child(pid: u32, ticks: u64, compiler: &Path) -> Result<bool> {
+    let exe = format!("/proc/{pid}/exe");
+    let stat = format!("/proc/{pid}/stat");
+    let start = Instant::now();
+    let expected = fs::metadata(compiler)?;
+    let mut transitioning = false;
+    loop {
+        let observed = fs::read_link(&exe);
+        let line = fs::read_to_string(&stat)?;
+        let (parent, since, state) = guest::task(&line, pid, true)?;
+        require(
+            parent == std::process::id() && since == ticks,
+            "different child",
+        )?;
+        match observed {
+            Ok(path) if path == compiler => match fs::metadata(&exe) {
+                Ok(current) => {
+                    require(
+                        current.dev() == expected.dev() && current.ino() == expected.ino(),
+                        "different compiler inode",
+                    )?;
+                    return Ok(true);
+                }
+                Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+                Err(e) => return Err(e),
+            },
+            Ok(path) => {
+                if path != fs::read_link("/proc/self/exe")? {
+                    eprintln!(
+                        "unexpected child path sha256={}",
+                        digest(path.as_os_str().as_encoded_bytes())
+                    );
+                    return Err(bad("changed compiler"));
+                }
+                if !transitioning {
+                    eprintln!("observed driver image before compiler exec");
+                    transitioning = true;
+                }
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound && state == "Z" => {
+                require(!transitioning, "unobserved exec transition")?;
+                return Ok(false);
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e),
+        }
+        require(
+            start.elapsed() < SECOND,
+            "compiler image observation timed out",
+        )?;
+        std::thread::sleep(Duration::from_micros(100));
+    }
+}
+
 fn child(words: &[String], cwd: &Path, link: &mut UnixStream) -> Result<(u8, Value)> {
     let before = Instant::now();
     let start = wall()?;
@@ -85,21 +141,7 @@ fn child(words: &[String], cwd: &Path, link: &mut UnixStream) -> Result<(u8, Val
         require(parent == std::process::id(), "foreign child")?;
         // A very short command may have exited before /proc/<pid>/exe can be sampled.
         // Its unreaped zombie still binds the PID and start ticks to this Child.
-        let live = match fs::read_link(format!("/proc/{pid}/exe")) {
-            Ok(exe) => {
-                require(exe == Path::new(COMPILER), "changed compiler")?;
-                true
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                require(
-                    guest::task(&fs::read_to_string(format!("/proc/{pid}/stat"))?, pid, true)?.2
-                        == "Z",
-                    "lost child",
-                )?;
-                false
-            }
-            Err(e) => return Err(e),
-        };
+        let live = observe_child(pid, ticks, Path::new(COMPILER))?;
         loop {
             if let Some(exit) = child.try_wait()? {
                 let code = exit

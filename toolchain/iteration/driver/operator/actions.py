@@ -800,6 +800,10 @@ class Trial:
         with self.lock:
             self.errors.append(ex)
             self.stop.set()
+            # Refuse later connections immediately. A stopped accept loop
+            # cannot acknowledge actions still queued by the cold build.
+            with contextlib.suppress(OSError):
+                self.listener.shutdown(socket.SHUT_RDWR)
             for sock in tuple(self.active):
                 with contextlib.suppress(OSError):
                     sock.shutdown(socket.SHUT_RDWR)

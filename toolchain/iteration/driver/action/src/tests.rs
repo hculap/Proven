@@ -1,5 +1,28 @@
 use super::*;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt, symlink};
+
+#[test]
+fn observe_the_actual_child_before_accepting_a_receipt() -> Result<()> {
+    let image = Path::new("/usr/bin/sleep");
+    let mut child = Command::new(image).arg("5").env_clear().spawn()?;
+    let pid = child.id();
+    let result = (|| -> Result<()> {
+        let raw = fs::read_to_string(format!("/proc/{pid}/stat"))?;
+        let (_, start, _) = guest::task(&raw, pid, false)?;
+        require(observe_child(pid, start, image)?, "lost live child")?;
+        require(
+            observe_child(pid, start + 1, image).is_err(),
+            "different start time accepted",
+        )?;
+        require(
+            observe_child(pid, start, Path::new("/usr/bin/true")).is_err(),
+            "different program accepted",
+        )
+    })();
+    let _ = child.kill();
+    child.wait()?;
+    result
+}
 fn mkdir(p: &Path) {
     fs::DirBuilder::new().mode(0o700).create(p).unwrap();
 }

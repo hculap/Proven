@@ -45,7 +45,7 @@ def selected(marker):
 def exercise(root, sdk, build, manifest, session, controller):
     marker = (HERE.parent / "rehearse.txt").read_bytes()
     native = selected(marker)
-    action = marker == b"action-01\n"
+    action = marker in (b"action-01\n", b"action-02\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
     tools = ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     out = root / "evidence"
@@ -54,7 +54,7 @@ def exercise(root, sdk, build, manifest, session, controller):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
     (controls / "experiment.txt").write_bytes(
-        marker if action else b"rust-peer-01\n" if native else b"loopback-02\n"
+        b"action-01\n" if action else b"rust-peer-01\n" if native else b"loopback-02\n"
     )
     extra = {}
     if action:
