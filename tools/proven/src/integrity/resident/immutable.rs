@@ -3,6 +3,8 @@
 //! custody and launcher witness. Never apply them to an arbitrary input,
 //! action output, plan, interpreter, JVM or observer script.
 
+mod notices;
+
 use super::{Custody, Mount, Session, bad, file_digest, mount_id};
 use crate::integrity::{BAZEL, CLI, MANIFEST, Origin, RATTLE, is_digest};
 use std::fs::{self, File};
@@ -114,6 +116,7 @@ struct Binding {
 pub(super) struct Images {
     filesystem: Filesystem,
     files: [Binding; 4],
+    notices: notices::Notices,
 }
 
 impl Images {
@@ -136,6 +139,7 @@ impl Images {
         };
         Ok(Self {
             filesystem,
+            notices: notices::Notices::default(),
             files: [
                 bind(Source::Manifest, pin)?,
                 bind(Source::Cli, cli)?,

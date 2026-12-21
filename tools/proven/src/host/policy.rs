@@ -230,6 +230,54 @@ pub(super) fn running_cli(
     }
 }
 
+pub(super) struct SealedBundle<'a> {
+    session: &'a integrity::resident::Session,
+    root: &'a Path,
+    pin: &'a str,
+}
+
+/// An installed CLI can also receive an external operator grant. Any
+/// bundle outside the measured share directory keeps the physical walk.
+pub(super) fn sealed_bundle<'a>(
+    bundle: &Path,
+    sdk: Option<&'a (PathBuf, String)>,
+    custody: Option<&'a integrity::resident::Session>,
+) -> Option<SealedBundle<'a>> {
+    let (root, pin) = sdk?;
+    let session = custody.filter(|s| s.is_sealed())?;
+    (root.join("share").as_os_str() == bundle.as_os_str()).then_some(SealedBundle {
+        session,
+        root,
+        pin,
+    })
+}
+
+pub(super) fn check_bundle(
+    bundle: &Path,
+    expected: &Map,
+    sealed: Option<SealedBundle<'_>>,
+    reason: &str,
+) -> Checks<()> {
+    let compare = |observed: Map| require(&observed == expected, "TRUSTED_INPUT", reason);
+    let Some(SealedBundle { session, root, pin }) = sealed else {
+        return compare(snapshot(bundle, &[])?);
+    };
+    session
+        .check_bundle(root, pin, bundle, |measure| {
+            checked_file(root, integrity::MANIFEST)?;
+            let observed = inventory_with(bundle, &[], |path, name, meta| {
+                measure(path, name, meta).map_err(tool)
+            })?;
+            require(
+                !observed.is_empty(),
+                "EMPTY_SNAPSHOT",
+                format!("No files under {}", bundle.display()),
+            )?;
+            compare(observed)
+        })
+        .map_err(|e| deny("SDK_DRIFT", e.to_string()))?
+}
+
 fn installed(
     root: &Path,
     lock: &str,
@@ -409,9 +457,10 @@ impl Context {
             "AUTHORITY_LOCATION",
             "Operator state, authority and project roots must be disjoint",
         )?;
-        require(
-            snapshot(&plan.bundle, &[])? == plan.bundle_files,
-            "TRUSTED_INPUT",
+        check_bundle(
+            &plan.bundle,
+            &plan.bundle_files,
+            sealed_bundle(&plan.bundle, sdk.as_ref(), custody.as_deref()),
             "The protected inputs changed",
         )?;
         let rules: Review = data(&plan.bundle, &plan.rules)?;
@@ -571,5 +620,48 @@ impl Context {
             );
         }
         Ok(files)
+    }
+}
+
+#[cfg(test)]
+mod bundle_tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    #[test]
+    fn unsealed_notice_names_never_authorize_cached_bytes() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        let bundle = root.join("share");
+        let dir = bundle.join("notices/repository/notices");
+        fs::create_dir_all(&dir).unwrap();
+        let notice = dir.join(digest(b"notice"));
+        fs::write(&notice, b"notice").unwrap();
+        let expected = snapshot(&bundle, &[]).unwrap();
+        let sdk = (root.clone(), digest(b"manifest"));
+        let verify = || {
+            let sealed = sealed_bundle(&bundle, Some(&sdk), None);
+            assert!(sealed.is_none());
+            check_bundle(&bundle, &expected, sealed, "changed")
+        };
+        verify().unwrap();
+        let handle = fs::File::open(&notice).unwrap();
+        let modified = handle.metadata().unwrap().modified().unwrap();
+        fs::write(&notice, b"edited").unwrap();
+        handle.set_modified(modified).unwrap();
+        for _ in 0..2 {
+            assert_eq!(verify().unwrap_err()[0].code, "TRUSTED_INPUT");
+        }
+        fs::write(&notice, b"notice").unwrap();
+        verify().unwrap();
+        let extra = bundle.join("extra");
+        fs::write(&extra, b"added").unwrap();
+        assert_eq!(verify().unwrap_err()[0].code, "TRUSTED_INPUT");
+        fs::remove_file(extra).unwrap();
+        fs::rename(&notice, root.join("outside")).unwrap();
+        symlink(root.join("outside"), &notice).unwrap();
+        assert_eq!(verify().unwrap_err()[0].code, "INDIRECT_INPUT");
+        fs::remove_file(notice).unwrap();
+        assert_eq!(verify().unwrap_err()[0].code, "EMPTY_SNAPSHOT");
+        fs::remove_dir_all(root).unwrap();
     }
 }

@@ -53,7 +53,17 @@ impl Context {
             "CLI_DRIFT",
             "Executable changed during command",
         )?;
-        if let Some((sdk, expected)) = &self.sdk {
+        // For the exact sealed SDK bundle, check_bundle performs the
+        // root, pin, full session and manifest path checks under its lock
+        // before walking the inputs and validates custody again at exit.
+        let sealed = policy::sealed_bundle(
+            &self.plan.bundle,
+            self.sdk.as_ref(),
+            self.custody.as_deref(),
+        );
+        if sealed.is_none()
+            && let Some((sdk, expected)) = &self.sdk
+        {
             if let Some(session) = &self.custody {
                 session
                     .verify(sdk, expected)
@@ -72,9 +82,10 @@ impl Context {
                 )?;
             }
         }
-        require(
-            snapshot(&self.plan.bundle, &[])? == self.plan.bundle_files,
-            "TRUSTED_INPUT",
+        policy::check_bundle(
+            &self.plan.bundle,
+            &self.plan.bundle_files,
+            sealed,
             "Protected operator inputs changed",
         )?;
         inventory(&self.source_root, policy::APP_EXCLUDES)

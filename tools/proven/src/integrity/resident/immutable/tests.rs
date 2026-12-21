@@ -310,3 +310,35 @@ fn every_recorded_metadata_field_is_compared() {
         assert!(images.check(&f.root, f.fs).is_err());
     }
 }
+
+#[test]
+fn matched_images_without_a_live_witness_cannot_skip_a_bundle_read() {
+    let f = Fixture::new();
+    let mut custody = f.custody();
+    custody.images = Some(f.images());
+    let session = Session(
+        Mutex::new(super::super::VerifiedSdk {
+            root: f.root.clone(),
+            pin: "test",
+            verified: Manifest {
+                format: 1,
+                target: crate::integrity::TARGET.to_owned(),
+                origin: f.origin.clone(),
+                entries: Default::default(),
+            },
+            custody: Some(custody),
+            witness: None,
+        }),
+        true,
+    );
+    for _ in 0..2 {
+        assert!(
+            session
+                .check_bundle::<()>(&f.root, "test", &f.root.join("share"), |_| {
+                    panic!("inventory opened without verified custody")
+                })
+                .is_err()
+        );
+        assert!(session.0.lock().unwrap().custody.is_none());
+    }
+}

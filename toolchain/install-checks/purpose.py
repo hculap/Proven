@@ -74,6 +74,7 @@ SOURCE_NAMES = (
     "tools/proven/src/integrity/resident/sealed.rs",
     "tools/proven/src/integrity/resident/development.rs",
     "tools/proven/src/integrity/resident/immutable.rs",
+    "tools/proven/src/integrity/resident/immutable/notices.rs",
     "tools/proven/src/engine/iteration.rs",
     "tools/proven/src/engine/iteration/capture.rs",
     "tools/proven/src/engine/iteration/replay.rs",
