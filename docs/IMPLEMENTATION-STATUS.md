@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 07:44 UTC
+
+**[R7B order frozen](trials/frozen/r7b-benchmark.json) before participant dispatch.** The clean controller at 4f19bcf79954e270de852653c8e42a022c77b52f used the signed R7 SDK. All 30 new trial IDs are distinct and every visible input pack is byte-identical to its original counterpart. The [prospective rule](reviews/r7b-study-controller.md) requires all first outcomes and forbids replacements. An initial test discovery pattern matched no tests at the controller root. Explicit campaign, isolation, scoring, transcript and evaluator suites passed 55 tests, with 33 additional assessment and written-task checks. No measurement credit for discovery or pilots.
+
+Next issue consecutive independent batches after offline isolation checks. Retain the protected control commits, client receipts and original worker logs. Await the exact T13 owner decision and prioritize that session between batches. T14 base at [50742950640](https://github.com/hculap/Proven/actions/runs/50742950640) is running. G8 and release issuance remain open.
+
 ### 21 December 2026, 07:42 UTC
 
 **[Original R7 benchmark closed incomplete](evidence/study-r7/README.md).** Preserved all 30 clients, 190 metered requests, all 60 review receipts and every incident. The technical and disclosure review independently matched all 192 proposed files. I verified the copied disclosure note and all 193 published checksums, and reproduced the comparison exactly. The score is 10/10 A, 8/10 B, 9/10 C. Two clients stopped and GitHub lost one independent replay. No false acceptance or human intervention was observed. No retries or pooling. See [R7B prospective rule](reviews/r7b-study-controller.md).
