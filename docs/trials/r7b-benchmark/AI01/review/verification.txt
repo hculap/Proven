@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=4e6016f8a00764a2e4937fd7b8a281807d969e44fc211eb90e890b5e1afca811
+proposal=b9f04b74748d3619bc1d36fb4d3d9880210fd44f5386ee677db723020b2fe44c
+freeze=df82138f2dc56f060da03ff841ecb47ab8bdd8d3e524aea0aa7429b020b84732
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797835995927898150
+review=I approve the R7B pre-start development scope for ready-api. I matched the empty start, signed training files and private checks to the readiness intent. The checks exercise a fieldless state-free GET returning ready true, extra-query rejection, repeated readiness and the schema route. Require independent evidence of installed project creation and a separate review of the submitted binding, proof, tests and executable. This scope provides diagnostics only.

@@ -1,0 +1,184 @@
+{
+  "base": "38ed7199c47a8fc0bf18240b15ace0b21f60181a",
+  "candidate": "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a",
+  "harnessRevision": "4374b4da59322c8f8f197d695cfaba0bffec8880",
+  "historicSample": {
+    "archive": "history.tar.zst",
+    "files": {
+      "after.report.json": "f8f254fa7c1e4fa4c5cc0c2918a59c852fd12c70d32b32f8b8fee60485d7695a",
+      "before.report.json": "f265396a7894be32126f6dea9747c66e5cbd9ca49b2720e81c13c0d5729be63c",
+      "result.json": "1460672c663a1c42d2121d5ae181007e5462da01d86a4555678b555fc5a0d382",
+      "stage-0/approved.json": "3d9b8732301ede65c2799c62a3b6c218551d3f928b49841ccfb0bb3d22f33021",
+      "stage-0/generated/app/specs/G7Declaration.antt": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "stage-0/generated/instance.json": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "stage-0/generated/ir.json": "81e5be4cbd4f833dd914280032b7c6e60fb5a0185c8ea3374c3ac03b9b4c8eff",
+      "stage-1/generated/app/specs/G7Prior0.antt": "3a2aaa5ad90c79d6e4088f90323217b795fc77d2ff18dc71b9622a0c55f1817b",
+      "stage-1/generated/app/specs/G7Prior0Declaration.antt": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "stage-1/generated/instance.json": "b2c2914bc074a256afb8b24cf940f9affed897399b85391edd63a5e42a358af8"
+    },
+    "path": "evidence/history/inventory/",
+    "run": "gh-50646451853-1",
+    "sha256": "d8a1ead293248fa1d1a17c3fae82d7e2e8a8effcd677e386b61ac2841bcc2845",
+    "status": "PASS"
+  },
+  "oldTests": {
+    "archivedInputs": {
+      "checks/inventory-ci.json": "e69ffea80e4517e022f06b4387199933dcbbc5d70f2b4ef357e88c1a2b55d93f",
+      "checks/inventory.json": "0eacf88483e3edf2077f22ce67d331c4c45693e06c13e56cf49a4ebd4738a5b9",
+      "claims/inventory.json": "cb2f4316702fc6f160f390a2604897baedaddbdbbd7024bf1ef588369c37a941",
+      "clauses/inventory.txt": "c7b44cbf616e64a420eeca17305ad344ef57576fe0e5b9fdaf8ae3ce7e2703ea",
+      "mutations/inventory.json": "4e6edea896f71981a7d4702e8d85788b9f7cbc999a9f5faccfa8fdad419c3698",
+      "reviews/inventory-ci.json": "32be6d09495d6c85f0d6845a2fb3403529f9dc8212e626bb1a65e9c45b4c0b99"
+    },
+    "claimMemberships": 12,
+    "standaloneProbeRosterSha256": "a3c28a6c22ec6cd5eaa3cde29bfe6797214bf3fa293f6acbbb0d40efdfc63979",
+    "standaloneTestListsForOldOperations": {
+      "get_inventory": [
+        "standalone_unit",
+        "standalone_base",
+        "standalone_sequence"
+      ],
+      "health": [
+        "standalone_base"
+      ],
+      "openapi": [
+        "standalone_schema"
+      ],
+      "reserve": [
+        "standalone_unit",
+        "standalone_base",
+        "standalone_sequence",
+        "standalone_mutation"
+      ]
+    },
+    "testLists": {
+      "get_inventory": [
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T09"
+      ],
+      "health": [
+        "T04",
+        "T05",
+        "T07"
+      ],
+      "openapi": [
+        "T06"
+      ],
+      "reserve": [
+        "T03",
+        "T04",
+        "T05",
+        "T08",
+        "T09",
+        "T10"
+      ]
+    }
+  },
+  "qualifiedBaseFormat": {
+    "inventory": {
+      "api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "bodies/get_inventory.rt": "3741f2a8bd0de2a0a43b8c44f9cfa941f2a5933d5c243e5acee684f6792ed807",
+      "bodies/reserve.rt": "e71f17b183d9063257a8f0369d34c804415dcdc2d28cea29765a3adc6ad9a37e",
+      "policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+      "policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+      "policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+      "policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+      "proofs/Lib.antt": "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502",
+      "specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+      "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+      "specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+      "specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+      "specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+      "state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+      "tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+      "tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b"
+    },
+    "realProjections": {
+      "get_inventory": "7c89b3f789f0d3d4d028a7fc86cd5a751bf050648c436bb107fe61fae2b9edc1",
+      "health": "73611e5036dc79a02717ddcc7015fa142812f40c8d8dfe8db991fce26e168c40",
+      "openapi": "cc2f62b2eef76c9186e7efb54a196b0d21da13f942af6dcba926667182cb3b37",
+      "reserve": "0e918e6f14790b85e8b6caff4b07d91f31d8831a5c29a656423cb899d7760b1c"
+    },
+    "realRouteSha256": "42373369b6b647ac7dbcf9d53ca6ad576fded333581f1c664b6ecbc0112aee97"
+  },
+  "relatedInputs": {
+    "toolchain/cli/share.py": "b73123c8a5ad8868180a84733f73bf198ba5817b98f58d56ab7f31e84beaf201",
+    "toolchain/trials/endpoint.py": "eb26d823b8c81fe3bf3c083f622fea6bc2352d3ee5cd08f8833ddaa9de377f83",
+    "toolchain/trials/extension/guest.py": "bf92321672c486e74ef9a87813b460e17e4acc284b6ecd28a34f2f9183a110a3",
+    "toolchain/trials/extension/inspect.rs": "704ecb7343fa2818894f7113bc227c89eed9edf4d2f537f8325c6474a57a480d",
+    "toolchain/trials/general/observation.py": "bdd001b3f085d148759a8a1e31e944ee9b6b91ec7b33a26fb253a2459aaff14a",
+    "toolchain/trials/general/replay.py": "1e390610a8c6a63378592a66a09ffe738dba553e05f8aaa691f7e2979c719adc",
+    "toolchain/trials/judge/records.py": "281a8bd6552a014221d8bcda118bb93dff79f6616745fc48a29352b54119791d",
+    "toolchain/trials/t13/probes.json": "a3c28a6c22ec6cd5eaa3cde29bfe6797214bf3fa293f6acbbb0d40efdfc63979",
+    "toolchain/trials/t13/storage.py": "85bd852d595f527b2d40ff15e8abe17c4ddf517f76e3577c49a1b4aab1b02f83",
+    "tools/proven/src/action/binding/declaration.rs": "ad91b9dbc3bd82ab00763267965a22b36998a5babd6ac318cf755c5ddbefaccc",
+    "tools/proven/src/action/binding/history.rs": "697ea4148865e292e5ef73cba731122cd4d6a4979bff97d3d8397095d1fdfd8b",
+    "tools/proven/src/action/binding/mod.rs": "f94c8957395ab229551c6985a77aebb12dd11c944b0a1f4ee10e9c0e116e51ca",
+    "tools/proven/src/action/binding/server.rs": "015e46967aafc6bcb4767963f7f96a4a6ba989348e58c0e9c40055a504a26e05",
+    "tools/proven/src/bin/prepare/files.rs": "eaa3d4f114c8b320d450d72a06aa54491212ae23918dbf9e919886258b1e2b7e",
+    "tools/proven/src/bin/prepare/package.rs": "e3f2b9df8572adf9f4a11d89b388493ccfceef13163b6c12cd9e43e284db7ace",
+    "tools/proven/src/bin/prepare/policy.rs": "d34b180d1825b454e810ed3b38d60033ba5385e560e252253c4ce2e8119958ee",
+    "tools/proven/src/generation/generality/historical.rs": "d52b027fe757d195d44c1fa5c613ed550587be4821da6502238ec22b3c82501a",
+    "tools/proven/src/generation/server.rs": "edce1338238b46a35013fdd3f3255ee1c2c018720f0c7e9fbf54401e3ff4b6c5",
+    "tools/proven/src/host/build.rs": "150ec11fabd235faddf98dc1165e907e33d3a9e2eedd9d5faad3b52d63f8abe3",
+    "tools/proven/src/host/gate.rs": "f7eab648d8f6c0e606e4575c20bc82deeca646758249ef761bedb14437c8b6a9",
+    "tools/proven/src/host/model.rs": "4bd11e11954d4bc5938317adb21419def2f4a1cc8d4193ab15887f2778f440e4",
+    "tools/proven/src/host/policy.rs": "212b3ca5e2d4fe46ed6988b05c0517af68183ad7051b404e1ed922616bb6abc7"
+  },
+  "scope": "Static engineering comparison only. Historical nonparticipant data and installed SDK layout. No approval, signed R8 artifacts, run or participant data.",
+  "sdkLayoutReference": {
+    "grantSupplementPathCount": 61,
+    "inspectionPathCount": 39,
+    "projectedGrantPathCount": 741,
+    "projectedGrantSortedPathsSha256": "f1fe865687726aba12569a5f283f791625ce87c4b6398b1ed0eeb3dbdcacce1c",
+    "release": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+    "sha256": "ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d",
+    "share": 679,
+    "source": "gh-50648173839 installed SDK evidence/sdk.lock.json"
+  },
+  "standaloneMetadataOnly": {
+    "alteredOperationTestListCases": 16,
+    "prior": {
+      "api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "bodies/get_inventory.rt": "3741f2a8bd0de2a0a43b8c44f9cfa941f2a5933d5c243e5acee684f6792ed807",
+      "bodies/reserve.rt": "e71f17b183d9063257a8f0369d34c804415dcdc2d28cea29765a3adc6ad9a37e",
+      "policy/bindings.json": "f325bf138e09a03c31da371795252f6ba4725bfb068cdc659dc5917d38d383ae",
+      "policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+      "policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+      "policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+      "proofs/Lib.antt": "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502",
+      "specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+      "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+      "specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+      "specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+      "specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+      "state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+      "tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+      "tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b"
+    },
+    "priorProjections": {
+      "get_inventory": "7e276aea118e586c97a972c304d83ce3a51d585d5e34b80b4205788cfaeef57e",
+      "health": "571d6364ed767df0b05dfa6c6c271bf46f7e0365adfde750f3fbbacb89166e4f",
+      "openapi": "929b8b1d47f621d69018c56674d4633bf9bd7e498bd789259f0681fe4da039c3",
+      "reserve": "8825466f5c3cb039236ecf1d401460860229a47cbf22492f6f918b9df4c5de11"
+    },
+    "priorRouteSha256": "7b30427cb413df177b59e8b55705db347ecaee2420f3a25a1617a679fa5765b3"
+  },
+  "subject": {
+    "docs/trials/t13-scope.md": "c537d2c9c8109cb070707de62af3703ff5ccbd7b093de136a29873b34d35c40d",
+    "toolchain/trials/extension/README.md": "14ef74bee3ae29a278a60b83b33259eaef6d72013ce9a8bec8c2beafcabc455b",
+    "toolchain/trials/extension/inputs.py": "9df8879bd8b6059746c2802992ce77a541d5283747c63270ae5b7e0f15331b90",
+    "toolchain/trials/extension/records.py": "c31c5256ecc1c3d778654773c789b3df9ec2d1b656b52e58ab9aeed253e59ebc",
+    "toolchain/trials/extension/test_offline.py": "106e05f72b51f6f1ee85206345c93b9b6bf4ac288d44d7419d15b90fa71093e1",
+    "toolchain/trials/extension/variants.py": "af9d34aeb1d61fbe138f497db290c34f90637688de83e42ded46788e18d3f463",
+    "toolchain/trials/independent.py": "691287d7c054da5826bc36fb4785ae9bd2d816cbfa1f78ac03f9a19d063ea00d",
+    "toolchain/trials/t13/README.md": "5fb6b245032e0e6182e96d4d84da643d212be0aa6a9801df4196757df9db7a14",
+    "toolchain/trials/t13/adapter.py": "ccf334348739ce47d92f763cd51e1f47bc124e4fcb900508daca6052b0682c22",
+    "toolchain/trials/t13/authority.py": "161649a541e8f444336c9d26878d2ee79f81e1baaa646f6b0b58040b4e766762",
+    "toolchain/trials/t13/overlay.py": "89f9a287191303835c944c1e3074e236066823d607e3b95f8d78c409b243b0ea",
+    "toolchain/trials/t13/test_offline.py": "869d79cbe281a7139ef29367703198583b8c82ebac27bd7e5fd7420cd73370d9"
+  }
+}

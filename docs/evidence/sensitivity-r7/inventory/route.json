@@ -1,0 +1,35 @@
+{
+  "before": "94558c9d0ac787b49f329186b3ffa90df24456269a534c8b1affa7e12573ad39",
+  "case": "route",
+  "diagnostics": "eab09774197963dd6d14c10e458ca6cf84a4768a45669f27dc09b58eb55e07c7",
+  "goals": [
+    {
+      "id": "returns",
+      "line": 319,
+      "statement": "\u27e6result \u2261 specs.g7-scan-1 method.now segments.now\u27e7 where method = args.method, segments = args.segments, result = proven_scan_2-rest.result"
+    }
+  ],
+  "inputs": "ee4af7e56cab02819da2be7c93ec4051f3d92ea4709e0eeb591f361760b5982b",
+  "invocation": "9545a818-d087-4b82-b580-f57ada8fa8a5",
+  "message": "`proven_scan_1` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50646451856-1",
+  "sites": {
+    "app/src/main.rt": 319
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 315,
+    "line": 315,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "coverage",
+    "line": 317,
+    "message": "unexpected proven_scan_1 implementation",
+    "operationId": "health",
+    "path": "app/src/main.rt"
+  }
+}

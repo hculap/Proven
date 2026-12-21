@@ -1,0 +1,11 @@
+abbrev pub request_ready : G.Request g7-app D.key_ready
+request_ready = record { path = tt; query = tt; body = tt }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed × G.Typed g7-app D.key_ready request_ready
+    × (v : Ready) × G.Conforms D.ty-Ready (g7-pack-model-Ready v) × (v.ready ≡ true)
+
+pub witnesses : (v : Ready) → G.Conforms D.ty-Ready (g7-pack-model-Ready v)
+    → v.ready ≡ true → Coverage
+witnesses v conforms online =
+    (refl, (G.request-exact g7-app D.key_ready request_ready).0 refl, v, conforms, online)

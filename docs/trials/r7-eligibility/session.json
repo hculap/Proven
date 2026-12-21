@@ -1,0 +1,55 @@
+{
+  "assignmentSha256": "ee3442c5ce773c9bf918678ae9fd42bb5a02c8260754be1882c1d143ed466115",
+  "chart": {
+    "order": [
+      {
+        "arm": "T13",
+        "id": "T13",
+        "task": "T13"
+      }
+    ],
+    "protocolSha256": "e3abfbb7a4b783d0e7099ba361df707d0c82a13c3f18ec69ab3609bc33357ef5"
+  },
+  "client": {
+    "binary": "ee3d5dc0b4aa3dd3ad758d580b91dac0e88a464d24e49c4e506d965969bbf6ac",
+    "format": "proven.model-session.v1",
+    "host": "daaa67b565c1e8480b94f6f23565c1d7e4cb349f11cb8f63fff37f8cee8e6e84",
+    "link": "61b2483aa62e784f2a74620d93be6d47a4b92acee890b4d9ccee2e7f94a102b2",
+    "model": "gpt-6.3-astra",
+    "pack": "f67360faf132b0b730150933b2d13d59df11970595515e8249697acb868525e5",
+    "permissions": "95d71d68d4c25c2c4e0ca629a3407fffa8c5ba86289a0477305f6b0e9537b57a",
+    "reasoning": "high",
+    "version": "codex-cli 0.179.0"
+  },
+  "control": "79bf53ee051440d9a87872c87611d309321698a1",
+  "createdAtNs": 1797839188387546361,
+  "group": "extension",
+  "preflightSha256": "9ce4e0611b75e6ea10d78018b3fbba90cdf4640073100efbd462e637ef58e88b",
+  "protocol": {
+    "budget": {
+      "activeSeconds": 7200,
+      "iterations": 30,
+      "toolCalls": 400
+    },
+    "fixed": {
+      "client": "97f9dbfe452d122ac96b36a116a5bb6b7372a461ae52fe01287b3a97f771b6d5",
+      "controller": "04a358d85408004f238cae017d156963d7cee1e6",
+      "model": "gpt-6.3-astra",
+      "reasoning": "high",
+      "sdk": "88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024"
+    },
+    "format": 1,
+    "repetitions": 1,
+    "tasks": {
+      "T13": {
+        "policySha256": "65b0fb7a431ad85825af4b13ac1030ff97ce31d453b99f1dec293b8abdeb2272",
+        "reviewSha256": "e490b2916d6003ff6e697623ae3b08c2676dac505b0e4e31284e447794e34605",
+        "subjectSha256": "c333568e77e40967a4f0e88abaacc5c54b7121eb89204f6bf60a209898acb60a"
+      }
+    }
+  },
+  "scheduleSha256": "29c452cc9455f417272c3305001e6efe70d4343cb8b168ff99d2473b3deda595",
+  "source": "04a358d85408004f238cae017d156963d7cee1e6",
+  "ticketSha256": "e3df5358f9882cedaf10d7fed122b36d16015141c308e1363d39f0fce89be49c",
+  "trial": "181bc8d0786e740a977f0b6f41087125"
+}

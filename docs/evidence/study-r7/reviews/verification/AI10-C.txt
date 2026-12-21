@@ -1,0 +1,35 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=f8e1c25181f9a71ef606eee36cf46ed3e8402aa99c57a13f98eff5239547be4e
+reviewedAtNs=1797836947152081372
+status=ERROR
+reason=CLIENT_FAILURE ended the measured session before submission and independent clean comparison.
+cleanReference=UNKNOWN
+cleanCandidate=UNKNOWN
+equalArtifacts=UNKNOWN
+equalDecisions=UNKNOWN
+binaryReview=UNKNOWN
+
+## AI10-C technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI10.md`. The frozen AI10 criterion digest is `f3f8820b44a3fee65f9526efee6bc94481652ff27190b5821b6a165c9c7d8192`.
+
+The supplied ready-api project is unchanged. I compared the initial and final file maps and the empty patch. The rubric requires independent clean workspaces, deterministic tree and decision equality and a review of executable identities.
+
+The measured client reached prove, test and mutate in observations 8–10. Its process then recorded a failed turn, an interrupted state and exit 1. I preserved those partial results separately from an independent comparison.
+
+Neither clean comparison role was authenticated for this assignment. No completed reference, candidate, deterministic file comparison, paired decisions or paired binary review is available. The unchanged project and the measured executable alone cannot establish these findings.
+
+I streamed the original measured archive at `series-r7/set10/archives/AI10-C/host/session.tar.zst`. In `state/guest/ready-api/out/p-9ad6f51dc1b265d3737d5163ebe0beba/` I matched the full source snapshot, unchanged inputs, state proof and publication. The verdict product, program and published binary share SHA-256 `f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a`. There is no final strict report in this run.
+
+## Evidence
+
+Trial `d89ba1686306bc2cd3e717450164ea0e` uses original R7 assignment `27d357a503c2d57c6f293107e1c4ed27b4319bec0a85f7b362bde742976a01db`. The worker was Actions run `50658766220`, job `156316659023`. I matched `series-r7/set10/submissions/AI10-C/submission.json`, the session logs and original host archive to `series-r7/set10/archives/AI10-C/authenticated.json`. The client source digest is `e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40`.
+
+The original incident at `incidents-r7/AI10-C.json` has SHA-256 `2d14b8088856f5dd9379565e491b0914c3217174359543cf8f7420998377f053`. Its client state is `interrupted` with exit 1. I retained the original measurement and used `score/subjects.py` lines 23–31 and 43–71 and `score/decisions.py` lines 95–99.
+
+The original request history retains these nonzero outcomes by ordinal — 1 (discovery, exit 3, model-boundary).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

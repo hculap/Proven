@@ -1,0 +1,18 @@
+#[derive(Clone, Copy)]
+pub struct Polls {
+    pub one: bool,
+    pub two: bool,
+    pub first1: u32,
+    pub second1: u32,
+    pub first2: u32,
+    pub second2: u32,
+}
+
+#[total]
+pub fn initial() -> Polls
+    ensures valid { specs.ValidState result }
+    ensures seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
+{
+    Polls { one: false, two: false, first1: 0, second1: 0, first2: 0, second2: 0 }
+}

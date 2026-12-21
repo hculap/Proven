@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=6a2eed63e49e9279362b7264c7fa743f88ccfeb8cad837395abbf1803f0e5b3a
+proposal=3a4601dba123be92dfbeea2cdac24956fedf77f3bb8df93e404917c7c5714677
+freeze=0188f5bac6e3ad312b9a8cc47b90003fd0d9e9cb04df7bfd001b47bb43a53cf5
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784448620066092
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The supplied ready-api baseline and predecessor mappings match their frozen sources. The eight checks cover the retained readiness operation and the version addition, including unexpected input and a repeat of readiness. Only bounded diagnostics and the C check grant apply. Preserve the predecessor for independent post-submission U04 and schema checks. No replacement behavior or publication is authorized. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

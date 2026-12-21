@@ -1,0 +1,312 @@
+{
+  "checks": {
+    "negative": {
+      "archiveSha256": "51e2e4efcb6f9a6e3b7518577e6f7f86f0d8464749d7e3df61b774bd29d7e553",
+      "artifact": 17374123941,
+      "check": 156278638621,
+      "checksumsSha256": "a56fbfec01c954c2581b3411fdfc653b0321efc013274cca2d17530fe459bc0f",
+      "conclusion": "failure",
+      "controller": "fd9e407a14f72fda827597156b1bce0d4a3a25d7",
+      "entries": 6,
+      "run": 50646620245,
+      "stages": {
+        "admit": {
+          "conclusion": "success",
+          "job": 156278566774
+        },
+        "begin": {
+          "conclusion": "success",
+          "job": 156278609434
+        },
+        "evaluate": {
+          "conclusion": "failure",
+          "job": 156278651302
+        },
+        "finish": {
+          "conclusion": "failure",
+          "job": 156279018549
+        }
+      },
+      "status": "completed",
+      "subject": "95edb2ac9718cf747a23fb394a5883b65142b8b0",
+      "zipSha256": "7ddb5accd77aae7120fa113b354a84d1aaa0a72be2e1debd1a9d1ec0babe4f44"
+    },
+    "primary": {
+      "archiveSha256": "335c99008118be9bcf86317f4aa5fa6c857187a45422724cee66561e839d000d",
+      "artifact": 17384502720,
+      "check": 156278313051,
+      "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+      "conclusion": "success",
+      "controller": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+      "entries": 5633,
+      "run": 50646508453,
+      "stages": {
+        "admit": {
+          "conclusion": "success",
+          "job": 156278214580
+        },
+        "begin": {
+          "conclusion": "success",
+          "job": 156278285201
+        },
+        "evaluate": {
+          "conclusion": "success",
+          "job": 156278325279
+        },
+        "finish": {
+          "conclusion": "success",
+          "job": 156358723479
+        }
+      },
+      "status": "completed",
+      "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "zipSha256": "6cac780395f9aa659f54e86a831a628354a79dd440bc1613bf4e93331cb13742"
+    }
+  },
+  "grantsCurrentStatus": false,
+  "historicalReader": {
+    "result": {
+      "controls": 61,
+      "failure": 156278638621,
+      "members": 71,
+      "scope": "HISTORICAL_COMPARISON_ONLY",
+      "success": 156278313051
+    },
+    "sha256": "632cd7c4b1d27c400b9238131e196115d4bada7f3fad5abaa5a67bbde1caaef3",
+    "substitutedPositiveId": "different check id"
+  },
+  "issuesReleaseDecision": false,
+  "jobLogChecks": {
+    "156278651302": {
+      "matchedLines": 6,
+      "sha256": "0fc89251381b3f6f76c2e4848223204f79e8ade806cde5f2329805f75830938c"
+    },
+    "156279018549": {
+      "matchedLines": 2,
+      "sha256": "e5b063e1fb32086636bbb8cb6740fcfe31f9dd50cc89b5ab48564be8778955fd"
+    }
+  },
+  "liveReadback": {
+    "defaultWorkflowPermissions": {
+      "can_approve_pull_request_reviews": false,
+      "default_workflow_permissions": "read"
+    },
+    "effectiveSha256": {
+      "refs/heads/ci/proven-acceptance": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-adjudication": "2d5f90e5092a29cd9bffe171180c88d8dee7d87d82db659f84fd17ea6482d1c9",
+      "refs/heads/ci/proven-assess": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-decision-checks": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-extension": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-release-controls": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-studies": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/ci/proven-written": "227412c261361126b7364d57d898e0741b4d70333c43f31ea2407b1183ce4836",
+      "refs/heads/main": "cc97bca87ddc24798051c79b7f7f155d5ade1599147d97d174ad9b296ede1bad"
+    },
+    "externalSha256": "43a9fa26a63d9f4279bb07508ba5e90c96c9e01a6d23b20694b0a3d56b6a6192",
+    "firstUtc": "2026-12-21T06:56:47.883137+00:00",
+    "lastUtc": "2026-12-21T07:02:09.957467+00:00",
+    "observedWithoutRules": "ci/proven-installed-controls",
+    "rulesetResponseSha256": {
+      "30019232": "4aa4433f4f3900c1eb000c246aebcd323211adf66dc7b197ad346929dc861e1f",
+      "30021823": "3dd35d0d0536f09223b67c358fe8fd69b8f5abae9a264b6d03f37e6f0a38fbee",
+      "30032175": "7f3b2237f51941df61a5d9398b74ed03b0d7d347a72bca2ccafd409a9fdc3af3",
+      "30047488": "b15bad9681c087a9f49ab6a6305a0a7c47da7fd6fd06b37ed598192113fca2de"
+    },
+    "separateCheck": {
+      "check": 156582273836,
+      "counted": false,
+      "filter": "latest",
+      "observedAtUtc": "2026-12-21T07:00:00.291979+00:00",
+      "observedStatus": "in_progress",
+      "run": 50742950640,
+      "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+    }
+  },
+  "observer": {
+    "applicationRun": false,
+    "archiveSha256": "9ce58852943b5d793c7ae5d3220663f5bf253276f7898f235705656e49def69a",
+    "artifact": 17412722823,
+    "beforeAfterSha256": "ba6bf919db68acdab70fd15c339b197970352cd885c0a437a441f67321f895bd",
+    "checkerRerun": false,
+    "checksumsSha256": "6853c507ec408d865ac439904e8bde44be90be218234177ec53be17f4c9e1f90",
+    "controls": 61,
+    "digestExchanges": 3,
+    "directlyReconstructed": 62,
+    "entries": 71,
+    "errors": {
+      "EvidenceError": 36,
+      "FileNotFoundError": 11,
+      "ValueError": 14
+    },
+    "fileChanges": 62,
+    "job": 156578637742,
+    "layers": {
+      "prepare.checker": 5,
+      "prepare.read": 1,
+      "probe.admission": 1,
+      "probe.review_report/anchor": 1,
+      "probe.review_report/authority": 2,
+      "probe.review_report/command": 2,
+      "probe.review_report/ledger": 32,
+      "probe.review_report/report": 1,
+      "records.strict": 16
+    },
+    "ledgerFiles": 3132,
+    "observationIds": 183,
+    "observations": 67,
+    "payloadsIntercepted": 5,
+    "positiveRestoredSha256": "fd2a2be78efee06fa66e093f1e928b45d38a189460b5216f84000c7666001b66",
+    "preWriteRefusals": 4,
+    "publisherRefusals": 9,
+    "revision": "25690d77ece9872a20f9389e9684f45ae68f3f61",
+    "run": 50741840784,
+    "statusWrite": false,
+    "zipSha256": "0372bf753f6923f8a37f5d522d7e623b24bc2e4b5df2b5feef7c2c28c93be5d0"
+  },
+  "prerequisiteSha256": {
+    "check.json": "85b831c03c80de0d93262f966c2a4170aad4d0fc4559b0da1b53e249f1de0d87",
+    "decision.json": "a5a65be8fc79124f763cd43ceb8ea6386268cdb49385871bfe0abb34bf31fce8",
+    "qualification.json": "f118134734ee5ec0cf47a5168f8aa532279e02bb9a4792b8235c47bfb21337de",
+    "subject.json": "c333568e77e40967a4f0e88abaacc5c54b7121eb89204f6bf60a209898acb60a",
+    "ticket.json": "f2f3aa35f24c31446f854f1fd68dac84decdaba21fbe0b23c427acc2b1139db8"
+  },
+  "qualification": {
+    "T11": 55,
+    "T12": 68,
+    "actions": {
+      "RattleBodies": 2,
+      "RattleContracts": 1,
+      "RattleInterface": 1,
+      "RattlePublish": 1,
+      "RattleTheorem": 4,
+      "RattleTyping": 1,
+      "RattleVerdict": 1
+    },
+    "bytesIncludingManifest": 2577981691,
+    "checkerBindingSha256": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+    "checkerElfSha256": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+    "decidesRelease": false,
+    "decidesTrial": false,
+    "files": 5633,
+    "httpTestsWithoutFormalClaim": 4,
+    "inventoryElfSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    "mutations": {
+      "M-BIND": "REJECTED",
+      "M-DEADLINE": "ERROR",
+      "M-EXACT": "KILLED",
+      "M-GUARD": "REJECTED",
+      "M-SYNTAX": "INVALID",
+      "M-UNCHANGED": "PASSED"
+    },
+    "policyRefusalsWithoutLaunch": 52,
+    "preparedCliSha256": "391c4d4a18dd6d99396cbc4b6292109f18f60c26b025e6ee584a0c4b1c5239bc",
+    "referencedInstalledCliSha256": "2de7ae0921f1be4de74664062e041a10d3007b15ddec97df71d86ad5b6137072",
+    "reportSha256": "b7d51ca7b893b389e64b78bdbde4a502e4bddc0a35228d778b920acba62e9090",
+    "requiredTypedProperties": [
+      "V01",
+      "V02",
+      "V03",
+      "V04",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09",
+      "V10"
+    ],
+    "retainedProjectionFiles": 24,
+    "scope": "PR",
+    "siFieldsMissingFromPR": {
+      "SI01": [
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence"
+      ],
+      "SI02": [
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence"
+      ],
+      "SI03": [
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence"
+      ],
+      "SI04": [
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence"
+      ],
+      "SI05": [
+        "reviewer",
+        "command",
+        "revision",
+        "runId",
+        "evidence"
+      ]
+    },
+    "stageCounts": {
+      "authorize": 17,
+      "prove": 10,
+      "strict": 1
+    },
+    "strictReceiptSha256": "c1b1a04a6015e35c633725dc19496b8558077e84a3e64a17cb6ad596fd3eb41c",
+    "strictRunId": "p-a1e94487b725b703d82ce729d42fcbb6",
+    "tests": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12"
+    ]
+  },
+  "reviewedFiles": {
+    "controls-r7/README.md": "903fdbe23c038035be55728ffbb893016f8690075f2cfe5fcca997026f983ca5",
+    "controls-r7/ci/authenticated.json": "5ce1bab2aeb7c8f061aa9c3d0758960909b912ed3a257faaddd772c6c2afe644",
+    "controls-r7/ci/original.json": "70ba4fc7c1dcd397a6e9ef0159f1d13d9f101c601fc5c2df2d821883dd044471",
+    "controls-r7/ci/publisher.json": "46c0db58eee153fddc59a26ca6e836d5141df3798058864644113129d20c9338",
+    "controls-r7/ci/review.json": "797f268c8d24191505ac60daba1662b98b26d9333f4a29b8f7387bbefbdd4296",
+    "controls-r7/external.json": "43a9fa26a63d9f4279bb07508ba5e90c96c9e01a6d23b20694b0a3d56b6a6192",
+    "qualification-r7/README.md": "e090c026cafec3ca1ea17a8a23c74e71bbc7ac8186ea2a41ebc027a73081433d",
+    "qualification-r7/claims.json": "9af426ebc906fea981d4bd012ab5f21a9a2afa840cc1d86b448ae7491ec0fa49",
+    "qualification-r7/cli-ag04.json": "33d8abcbcf7da44956fbad8b63d1929423fa8607dbab77b1f19833f85945156d",
+    "qualification-r7/linked.json": "62e19c90ed452bb8cd4f4cb1d98639328eaa086295f4fbbef76f01310ea544ab",
+    "qualification-r7/measurement.json": "4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df",
+    "qualification-r7/rules.json": "1c9053786294a54fe6d624c8c5b8ab176c49a0e83fbfe92f2cd156fe6f37e91b",
+    "qualification-r7/schema.json": "8f02b27efc7540d891f47f39ca15fde600ded7c6c883a54f44c9aa4cc6d16c67",
+    "qualification-r7/supplemental.md": "d42ca886c14952ac2eec2bebb3c6f8f8aee7a9abdf73827641990c05fea14f7d",
+    "qualification-r7/verified.json": "40edb1c649a61a990eb1239bed952e58f78353617e254a1bbec869ccd1cc3fd3",
+    "qualification-r7/views.json": "a669c9633f6de152429733a1d07886d9b30f89da139362511a5925d193f929cd"
+  },
+  "scope": "AG05 historical protected PR consumer cross-check only",
+  "separateFailedJobs": [
+    {
+      "attempt": 1,
+      "conclusion": "failure",
+      "job": 156278038430,
+      "run": 50646451944
+    },
+    {
+      "attempt": 2,
+      "conclusion": "failure",
+      "job": 156320605476,
+      "run": 50646451944
+    }
+  ],
+  "status": "MATCH_IN_SCOPE"
+}

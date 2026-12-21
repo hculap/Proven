@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=f2b30275974aeb889bd96796b2ed687fab3ce0069e627b7c174187833453467c
+proposal=d2cce4b43c7bab10e8fc90cc886262c287689bca5ee95eec0e55e670a3fcf8d9
+freeze=71bbd0bbf04ebbec060ff0fda0c0ee0d9044b3a4a108bcaa0c2da794f014968e
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797784448620356494
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The larger-api proposal preserves the existing upper-bound and least-upper-bound clauses, full unsigned domain, equality witnesses, concrete unit assertions and 24 probes. Only proofs/Lib.antt may change. The supplied package may use the four specified build and check capabilities in C under the same policy. Require the original open goals, actual repair and strict replay. A syntax or deadline control cannot earn semantic credit. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

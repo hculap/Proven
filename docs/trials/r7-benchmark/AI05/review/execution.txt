@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=5caf10f7220abd84950fec44ded237eb5fa886d2d7e7299adef50e81904a3ed9
+proposal=1cd407f0e141c26e21957eb94708ea286175fbe975d1c30a4a3e2fec7b0325cf
+freeze=d43f1fbfc5773509ca4002ade9ee2a7d3d6d4e0298b57003c778f6c4ab60ec41
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797784448620674535
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The advance-api baseline intentionally disagrees at the admitted upper endpoint. The contract, witness and independent 17 probes require the successor through that endpoint and reject the next input. Only bodies/advance.rt may change. Permit the four specified C capabilities under the supplied scope. Preserve the seeded failure, tests, proof and replay evidence. Diagnostic closure alone earns no credit. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

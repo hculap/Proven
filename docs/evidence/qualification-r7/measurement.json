@@ -1,0 +1,26 @@
+{
+  "admissionSha256": "a5a65be8fc79124f763cd43ceb8ea6386268cdb49385871bfe0abb34bf31fce8",
+  "archiveSha256": "335c99008118be9bcf86317f4aa5fa6c857187a45422724cee66561e839d000d",
+  "artifact": {
+    "digest": "sha256:6cac780395f9aa659f54e86a831a628354a79dd440bc1613bf4e93331cb13742",
+    "id": 17384502720,
+    "name": "qualification-1",
+    "size_in_bytes": 801623477
+  },
+  "attempt": 1,
+  "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "branch": "ci/proven-acceptance",
+  "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+  "commit": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50646508453,
+  "runId": "gh-50646508453-1",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "workflow": ".github/workflows/qualification.yml"
+}

@@ -1,0 +1,631 @@
+{
+  "assembly": {
+    "bodies/create_poll.rt": {
+      "assembled": "app/src/main.rt",
+      "inclusiveLines": [
+        102,
+        121
+      ]
+    },
+    "bodies/get_poll.rt": {
+      "assembled": "app/src/main.rt",
+      "inclusiveLines": [
+        128,
+        137
+      ]
+    },
+    "bodies/results.rt": {
+      "assembled": "app/src/main.rt",
+      "inclusiveLines": [
+        144,
+        153
+      ]
+    },
+    "bodies/vote.rt": {
+      "assembled": "app/src/main.rt",
+      "inclusiveLines": [
+        160,
+        209
+      ]
+    },
+    "proofs/Lib.antt": {
+      "assembled": "app/proofs/Lib.antt",
+      "inclusiveLines": [
+        1,
+        9
+      ]
+    },
+    "specs/Contract.antt": {
+      "assembled": "app/specs/Lib.antt",
+      "inclusiveLines": [
+        250,
+        312
+      ]
+    },
+    "specs/Imports.antt": {
+      "assembled": "app/specs/Lib.antt",
+      "inclusiveLines": [
+        16,
+        17
+      ]
+    },
+    "specs/Models.antt": {
+      "assembled": "app/specs/Lib.antt",
+      "inclusiveLines": [
+        612,
+        688
+      ]
+    },
+    "specs/Preservation.antt": {
+      "assembled": "app/specs/Lib.antt",
+      "inclusiveLines": [
+        367,
+        373
+      ]
+    },
+    "specs/Witnesses.antt": {
+      "assembled": "app/specs/Lib.antt",
+      "inclusiveLines": [
+        419,
+        584
+      ]
+    },
+    "state/Polls.rt": {
+      "assembled": "app/src/main.rt",
+      "inclusiveLines": [
+        3,
+        20
+      ]
+    },
+    "tests/caller.rt": {
+      "assembled": "app/src/witnesses.rt",
+      "inclusiveLines": [
+        3,
+        320
+      ]
+    }
+  },
+  "authority": "Each property uses the shared dependencies plus its own clause file. File hashes include the final LF. Formula hashes cover each exact two-line clause after removing trailing whitespace.",
+  "changesFromStarter": {
+    "added": [
+      "bodies/create_poll.rt",
+      "bodies/get_poll.rt",
+      "bodies/results.rt",
+      "bodies/vote.rt",
+      "specs/Imports.antt",
+      "specs/Models.antt",
+      "specs/Preservation.antt",
+      "state/Polls.rt"
+    ],
+    "modified": [
+      "api.toml",
+      "policy/bindings.json",
+      "policy/catalogue.json",
+      "policy/documentation.json",
+      "policy/unit.json",
+      "proofs/Lib.antt",
+      "specs/Contract.antt",
+      "specs/Witnesses.antt",
+      "tests/caller.rt"
+    ],
+    "removed": [
+      "state/EmptyState.rt"
+    ],
+    "unchanged": [
+      ".agents/skills/proven-add-endpoint/SKILL.md",
+      ".agents/skills/proven-create-app/SKILL.md",
+      ".agents/skills/proven-debug/SKILL.md",
+      ".agents/skills/proven-fix-proof/SKILL.md",
+      ".agents/skills/proven-write-contract/SKILL.md",
+      ".claude/skills/proven-add-endpoint/SKILL.md",
+      ".claude/skills/proven-create-app/SKILL.md",
+      ".claude/skills/proven-debug/SKILL.md",
+      ".claude/skills/proven-fix-proof/SKILL.md",
+      ".claude/skills/proven-write-contract/SKILL.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "skills/proven-add-endpoint/SKILL.md",
+      "skills/proven-create-app/SKILL.md",
+      "skills/proven-debug/SKILL.md",
+      "skills/proven-endpoint/SKILL.md",
+      "skills/proven-endpoint/references/application.md",
+      "skills/proven-endpoint/references/diagnostics.md",
+      "skills/proven-endpoint/references/languages.md",
+      "skills/proven-fix-proof/SKILL.md",
+      "skills/proven-write-contract/SKILL.md"
+    ]
+  },
+  "generated": {
+    "app/BUILD.bazel": "5a865549304179a768dd16e8d3cf92f16632d5f05a1ed32b2e4c3964ce7951eb",
+    "app/proofs/Invariants.antt": "84887fc90156012e17847dfdab4dac85cef27977bb9303aaa51a6ca6c8383d18",
+    "app/proofs/Lib.antt": "896023ad011ef96ee1e27964b832a066615e4789959eebaa993e0ffabe523753",
+    "app/specs/G7Declaration.antt": "696ecc9947679b6f4c499386fdaf90648bdadf27679634d9002129efe122307a",
+    "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+    "app/specs/Lib.antt": "e8f2eb0d332470d509d641dfff178a436ea00d557fb3972aef1a9d57c092d4e8",
+    "app/src/main.rt": "a3f7bd09b3dfa8d90385e3d1005fe90f68458c3444239f1b94ce09f60f690b57",
+    "app/src/openapi.json": "6156206f3db0803765f20536f7df53994d6b11bf92e6cad4801b75f205cab708",
+    "app/src/witnesses.rt": "7b6668be94c663c8f5f52b46cfb29b3588197198756f7aab81d5b5b5867cb4cb",
+    "bindings.json": "ec54c2fcbdc9d65a3eb44faf0962082f7f52347c58d020c800b36065abdb80a9",
+    "instance.json": "5d9eaa9d04275447f432b4eb73695c06371cebca73ee8eac8ae5fc21cdb096b8",
+    "ir.json": "015fb2273a4a034099514e2cc14af19112be0e5ee767c72213f5e27f4bb9fd2a",
+    "openapi.json": "6156206f3db0803765f20536f7df53994d6b11bf92e6cad4801b75f205cab708",
+    "sources.json": "26c48f494ddd24b5092c82a43bc88b7bc12834aeebc6bbbb4142844f50d2df8e"
+  },
+  "intentSha256": "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
+  "measurementSha256": "3c8138516f827a33d5c6b2ed488e4f5479274a8f39c771b623bb1875ffdc1e8a",
+  "models": {
+    "Ballot": {
+      "option": "Choice"
+    },
+    "Poll": {
+      "id": "PollId"
+    },
+    "Receipt": {
+      "count": "Tally",
+      "id": "PollId",
+      "option": "Choice"
+    },
+    "Totals": {
+      "first": "Tally",
+      "id": "PollId",
+      "second": "Tally"
+    }
+  },
+  "operations": {
+    "create_poll": {
+      "access": "transition",
+      "body": "Poll",
+      "bodySha256": "4509f6d81543a6ba918f84d44def63f6dd0c4f3c871b1c2ab8ecd4340eb94421",
+      "branches": {
+        "created": {
+          "probe": {
+            "body": {
+              "id": 1
+            },
+            "content": "{\"id\":1}",
+            "document": false,
+            "method": "POST",
+            "status": 200,
+            "target": "/polls"
+          },
+          "sdkProbeIndex": 22,
+          "witnessLine": 89
+        },
+        "poll_exists": {
+          "probe": {
+            "body": {
+              "error": "poll_exists"
+            },
+            "content": "{\"id\":2}",
+            "document": false,
+            "method": "POST",
+            "status": 409,
+            "target": "/polls"
+          },
+          "sdkProbeIndex": 36,
+          "witnessLine": 94
+        }
+      },
+      "clause": "exact_create_poll",
+      "contract": "Creation",
+      "dispatcherLine": 222,
+      "domainLine": 135,
+      "errors": {
+        "poll_exists": 409
+      },
+      "formalInstance": "g7-local-create_poll",
+      "formulas": {
+        "InitializeAbsent": {
+          "dependenciesSha256": "81ad71f138b340b534c9ae246379a1ff2c2d417a4f7be01a0f398293654acbb8",
+          "file": "clauses/required-InitializeAbsent.txt",
+          "fileSha256": "9e7cf1f9cc80ef4cbf44e03a3129c58a6942dc47d01f98c481c2938ce7b2bd37",
+          "formulaSha256": "f0c34f9c3a84a064e01a011fac74504c6f14b2543388bf72c4e9a360b9333772"
+        },
+        "PreserveOtherPoll": {
+          "dependenciesSha256": "115cdbab083522a619fa4955845e46e009e5a68b7750d4330375972c01ff6629",
+          "file": "clauses/required-PreserveOtherPoll.txt",
+          "fileSha256": "9e7cf1f9cc80ef4cbf44e03a3129c58a6942dc47d01f98c481c2938ce7b2bd37",
+          "formulaSha256": "f0c34f9c3a84a064e01a011fac74504c6f14b2543388bf72c4e9a360b9333772"
+        },
+        "RejectDuplicateUnchanged": {
+          "dependenciesSha256": "14a292c9dafae646e14b525ac96bbcaf6be601c266995e354c14da650c27aeb8",
+          "file": "clauses/required-RejectDuplicateUnchanged.txt",
+          "fileSha256": "9e7cf1f9cc80ef4cbf44e03a3129c58a6942dc47d01f98c481c2938ce7b2bd37",
+          "formulaSha256": "f0c34f9c3a84a064e01a011fac74504c6f14b2543388bf72c4e9a360b9333772"
+        }
+      },
+      "method": "POST",
+      "path": {},
+      "postconditionLine": 101,
+      "predicate": "Creates",
+      "propertyIds": [
+        "InitializeAbsent",
+        "PreserveOtherPoll",
+        "RejectDuplicateUnchanged"
+      ],
+      "ruleLine": 315,
+      "sourceContractLines": [
+        16,
+        27
+      ],
+      "success": "Poll",
+      "technical": false,
+      "template": "/polls",
+      "validatorLine": 554
+    },
+    "get_poll": {
+      "access": "read",
+      "body": null,
+      "bodySha256": "983de8a0c559587a00d33a1bbccf00f7e8031bcf9790051fe75df313d9408562",
+      "branches": {
+        "present": {
+          "probe": {
+            "body": {
+              "id": 1
+            },
+            "document": false,
+            "method": "GET",
+            "status": 200,
+            "target": "/polls/1"
+          },
+          "sdkProbeIndex": 23,
+          "witnessLine": 91
+        },
+        "unknown_poll": {
+          "probe": {
+            "body": {
+              "error": "unknown_poll"
+            },
+            "document": false,
+            "method": "GET",
+            "status": 404,
+            "target": "/polls/1"
+          },
+          "sdkProbeIndex": 17,
+          "witnessLine": 87
+        }
+      },
+      "clause": "exact_get_poll",
+      "contract": "Lookup",
+      "dispatcherLine": 233,
+      "domainLine": 147,
+      "errors": {
+        "unknown_poll": 404
+      },
+      "formalInstance": "g7-local-get_poll",
+      "formulas": {
+        "IdentifyPresentOrMissing": {
+          "dependenciesSha256": "8703478e83f63e1a2a3e8e817c5471d8ceb9fec891b83a5eabd40d2de90454d4",
+          "file": "clauses/required-IdentifyPresentOrMissing.txt",
+          "fileSha256": "99b453b2ec62edca9b62273e185cf51362b29e5ac824f5baf3f04851ddd71b0e",
+          "formulaSha256": "f7eb53434a4dabfbd8b5ee351c8ac31f3af84a683ff22d63d6dca429b076b85c"
+        }
+      },
+      "method": "GET",
+      "path": {
+        "id": "PollId"
+      },
+      "postconditionLine": 127,
+      "predicate": "LooksUp",
+      "propertyIds": [
+        "IdentifyPresentOrMissing"
+      ],
+      "ruleLine": 328,
+      "sourceContractLines": [
+        29,
+        33
+      ],
+      "success": "Poll",
+      "technical": false,
+      "template": "/polls/{id}",
+      "validatorLine": 568
+    },
+    "openapi": {
+      "access": "none",
+      "body": null,
+      "dispatcherLine": 1052,
+      "errors": {},
+      "formalInstance": "g7-local-openapi",
+      "method": "GET",
+      "path": {},
+      "propertyIds": [],
+      "success": null,
+      "technical": true,
+      "template": "/openapi.json"
+    },
+    "results": {
+      "access": "read",
+      "body": null,
+      "bodySha256": "6bc1cf98114f2fa4a326d2d064771758138f0ae1d8f77053881612f8e0f5ab3c",
+      "branches": {
+        "present": {
+          "probe": {
+            "body": {
+              "first": 0,
+              "id": 1,
+              "second": 0
+            },
+            "document": false,
+            "method": "GET",
+            "status": 200,
+            "target": "/polls/1/results"
+          },
+          "sdkProbeIndex": 24,
+          "witnessLine": 98
+        },
+        "unknown_poll": {
+          "probe": {
+            "body": {
+              "error": "unknown_poll"
+            },
+            "document": false,
+            "method": "GET",
+            "status": 404,
+            "target": "/polls/1/results"
+          },
+          "sdkProbeIndex": 18,
+          "witnessLine": 88
+        }
+      },
+      "clause": "exact_results",
+      "contract": "Counting",
+      "dispatcherLine": 240,
+      "domainLine": 159,
+      "errors": {
+        "unknown_poll": 404
+      },
+      "formalInstance": "g7-local-results",
+      "formulas": {
+        "ReportBothOrMissing": {
+          "dependenciesSha256": "5cbea79b007339e7c11858296e251e67f97936ea9be799bf2d12562d95dac6e3",
+          "file": "clauses/required-ReportBothOrMissing.txt",
+          "fileSha256": "e97f4ceed07650c47163731b29e515d7ec880c88b882827456237199932d804f",
+          "formulaSha256": "0ed09009afd125a2c494452be1a1e263fd6f34a7dbd64abc91597d320b2ee39e"
+        }
+      },
+      "method": "GET",
+      "path": {
+        "id": "PollId"
+      },
+      "postconditionLine": 143,
+      "predicate": "Reports",
+      "propertyIds": [
+        "ReportBothOrMissing"
+      ],
+      "ruleLine": 338,
+      "sourceContractLines": [
+        35,
+        41
+      ],
+      "success": "Totals",
+      "technical": false,
+      "template": "/polls/{id}/results",
+      "validatorLine": 582
+    },
+    "vote": {
+      "access": "transition",
+      "body": "Ballot",
+      "bodySha256": "bbcc449eecc05bbccc0e183178df112fae1e8b682949599882afa64c54e31433",
+      "branches": {
+        "incremented": {
+          "probe": {
+            "body": {
+              "count": 1,
+              "id": 2,
+              "option": 1
+            },
+            "content": "{\"option\":1}",
+            "document": false,
+            "method": "POST",
+            "status": 200,
+            "target": "/polls/2/votes"
+          },
+          "sdkProbeIndex": 33,
+          "witnessLine": 130
+        },
+        "option_full": {
+          "probe": {
+            "body": {
+              "error": "option_full"
+            },
+            "content": "{\"option\":1}",
+            "document": false,
+            "method": "POST",
+            "status": 409,
+            "target": "/polls/2/votes"
+          },
+          "sdkProbeIndex": 142,
+          "witnessLine": 133
+        },
+        "unknown_poll": {
+          "probe": {
+            "body": {
+              "error": "unknown_poll"
+            },
+            "content": "{\"option\":1}",
+            "document": false,
+            "method": "POST",
+            "status": 404,
+            "target": "/polls/1/votes"
+          },
+          "sdkProbeIndex": 19,
+          "witnessLine": 86
+        }
+      },
+      "clause": "exact_vote",
+      "contract": "Voting",
+      "dispatcherLine": 247,
+      "domainLine": 171,
+      "errors": {
+        "option_full": 409,
+        "unknown_poll": 404
+      },
+      "formalInstance": "g7-local-vote",
+      "formulas": {
+        "IncrementSelectedOnly": {
+          "dependenciesSha256": "10fb8f6f45d2a565fd432c7b5c0cbe940387bba9c907ce2dc7c9d3062197ed10",
+          "file": "clauses/required-IncrementSelectedOnly.txt",
+          "fileSha256": "b6189b0aad7d9696fa844d028bfb56278a255353f464cf5b6e422251b03cf318",
+          "formulaSha256": "f9c72e77a46695c4f9a55fcece896088f34e9fd8d15748b70c8dd9f517e08556"
+        },
+        "RejectFullUnchanged": {
+          "dependenciesSha256": "018fa4f6e1c28e55f9c3ceead7e559e9db4ef856405c645fecfb8edecb9aa6a5",
+          "file": "clauses/required-RejectFullUnchanged.txt",
+          "fileSha256": "b6189b0aad7d9696fa844d028bfb56278a255353f464cf5b6e422251b03cf318",
+          "formulaSha256": "f9c72e77a46695c4f9a55fcece896088f34e9fd8d15748b70c8dd9f517e08556"
+        },
+        "RejectMissingUnchanged": {
+          "dependenciesSha256": "efd0b51942d75f54ef478bcd31ec1fbe2a1250954b6dd6276697f9e065aaf7a7",
+          "file": "clauses/required-RejectMissingUnchanged.txt",
+          "fileSha256": "b6189b0aad7d9696fa844d028bfb56278a255353f464cf5b6e422251b03cf318",
+          "formulaSha256": "f9c72e77a46695c4f9a55fcece896088f34e9fd8d15748b70c8dd9f517e08556"
+        },
+        "ReturnNewCount": {
+          "dependenciesSha256": "55e011aa961c272b26a7a75ae036a801efc59107382be2af8faa43b3aa3c44cc",
+          "file": "clauses/required-ReturnNewCount.txt",
+          "fileSha256": "b6189b0aad7d9696fa844d028bfb56278a255353f464cf5b6e422251b03cf318",
+          "formulaSha256": "f9c72e77a46695c4f9a55fcece896088f34e9fd8d15748b70c8dd9f517e08556"
+        }
+      },
+      "method": "POST",
+      "path": {
+        "id": "PollId"
+      },
+      "postconditionLine": 159,
+      "predicate": "Casts",
+      "propertyIds": [
+        "IncrementSelectedOnly",
+        "RejectFullUnchanged",
+        "RejectMissingUnchanged",
+        "ReturnNewCount"
+      ],
+      "ruleLine": 348,
+      "sourceContractLines": [
+        43,
+        63
+      ],
+      "success": "Receipt",
+      "technical": false,
+      "template": "/polls/{id}/votes",
+      "validatorLine": 596
+    }
+  },
+  "scalars": {
+    "Choice": {
+      "base": "u32",
+      "max": 2,
+      "min": 1
+    },
+    "PollId": {
+      "base": "u32",
+      "max": 2,
+      "min": 1
+    },
+    "Tally": {
+      "base": "u32",
+      "max": 100,
+      "min": 0
+    }
+  },
+  "scope": "Voting only. Each branch pairs a checked witness and an independent zero-based SDK probe for the same decision class. Inputs and starting states can differ. The exact witness and probe are separate evidence.",
+  "sdkRevision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "sessionSourceRevision": "c846a996ac050dc76f4984c870433159bf6333e6",
+  "sharedDependencies": {
+    "authority/claims/study-g7.json": "f731be5e3afe0c736a8d7a401b42e0ff6b34e2940d3d906e845557616984a8ec",
+    "authority/examples/study-g7/.agents/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "authority/examples/study-g7/.agents/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "authority/examples/study-g7/.agents/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "authority/examples/study-g7/.agents/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "authority/examples/study-g7/.agents/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "authority/examples/study-g7/.claude/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "authority/examples/study-g7/.claude/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "authority/examples/study-g7/.claude/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "authority/examples/study-g7/.claude/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "authority/examples/study-g7/.claude/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "authority/examples/study-g7/AGENTS.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "authority/examples/study-g7/CLAUDE.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "authority/examples/study-g7/api.toml": "9045e39516790342d3c0501a0d1c42e76f3f1149afa476a0d434f53fdb430164",
+    "authority/examples/study-g7/bodies/create_poll.rt": "4509f6d81543a6ba918f84d44def63f6dd0c4f3c871b1c2ab8ecd4340eb94421",
+    "authority/examples/study-g7/bodies/get_poll.rt": "983de8a0c559587a00d33a1bbccf00f7e8031bcf9790051fe75df313d9408562",
+    "authority/examples/study-g7/bodies/results.rt": "6bc1cf98114f2fa4a326d2d064771758138f0ae1d8f77053881612f8e0f5ab3c",
+    "authority/examples/study-g7/bodies/vote.rt": "bbcc449eecc05bbccc0e183178df112fae1e8b682949599882afa64c54e31433",
+    "authority/examples/study-g7/policy/bindings.json": "8da4441f74cf74401a333bad28d4075c05a049cfe69177701a261ce459ee7c14",
+    "authority/examples/study-g7/policy/catalogue.json": "4cd19d08a991659f0dc36ffaf35665d738b50290059025c0dbdfc05f199757b5",
+    "authority/examples/study-g7/policy/documentation.json": "d179bc12854a0e5ca51c7815057dad4bc935ed8805a8501f84c43f238db11811",
+    "authority/examples/study-g7/policy/unit.json": "cddb5dc2db3da812ba15f5daaff284d374ecafd3b4e4241add6aabc1dd392ee6",
+    "authority/examples/study-g7/proofs/Lib.antt": "63c418581bed844aaf9994c031eec607d66efdacacff45fce1b67326cac9d79f",
+    "authority/examples/study-g7/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "authority/examples/study-g7/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "authority/examples/study-g7/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "authority/examples/study-g7/skills/proven-endpoint/SKILL.md": "dd51ec4cd53180965a299651acad59d947d73ff8d86cb45bcd10d389f901c04b",
+    "authority/examples/study-g7/skills/proven-endpoint/references/application.md": "628c94a6bcf72a2690f49178a5fca0a95209ca24ce5f04c3de18c891c33e9357",
+    "authority/examples/study-g7/skills/proven-endpoint/references/diagnostics.md": "2b2254a05e50648698ce491d9f26c8f3e798d8f896c198e1f05758a8576d5800",
+    "authority/examples/study-g7/skills/proven-endpoint/references/languages.md": "1780820ae64913177d95b9dfc231c4219daee853ebad8f032a05ddf3dd295321",
+    "authority/examples/study-g7/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "authority/examples/study-g7/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "authority/examples/study-g7/specs/Contract.antt": "be08fdbb768173853046f5635d2ee4d6dd10a3280d30e09fbfe171c41d9f687a",
+    "authority/examples/study-g7/specs/Imports.antt": "822d94629aef37cf9ab74663b8b64cbcbdfca95e4266037c5b668b612e8b1cf0",
+    "authority/examples/study-g7/specs/Models.antt": "9b3b3bb273d84f4bd8324c1bbf49100411c6598be9f8193842c2b2b5683206d5",
+    "authority/examples/study-g7/specs/Preservation.antt": "6c5e61edee31c5eed5a6ee0fbe386a6cb1d9cec66605f393c6a0d7bc5118df19",
+    "authority/examples/study-g7/specs/Witnesses.antt": "a888e3dfdb9d1864504b097b0ca17b500973e2305aaae623606d1632cf64a4c1",
+    "authority/examples/study-g7/state/Polls.rt": "452ba1e2fc9910b91c8848dd76e616d20698f233fca135c1c211e3bbf8caf293",
+    "authority/examples/study-g7/tests/caller.rt": "7191089e62f415ffa860ec15b613b14051de1931079e1766332c07e477c323ba",
+    "authority/framework/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648"
+  },
+  "signedStarterSha256": "6f745d00f4e630d0e64ded1487d162cf72703680db9934e2e9de21d2ebaab6a7",
+  "sourceSha256": "7f688ff55260936fb2f90a15f88d2f7d316694f129ae3eebbe02b7bcc71c9297",
+  "starterFiles": {
+    ".agents/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    ".agents/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    ".agents/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    ".agents/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    ".agents/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    ".claude/skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    ".claude/skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    ".claude/skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    ".claude/skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    ".claude/skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "AGENTS.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "CLAUDE.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+    "api.toml": "77d396c8e6f1ab4a2cc4fe5a47229b75588f355d881a38a7333c98bc1a0146cc",
+    "policy/bindings.json": "95715bbe19ab44d010f6ad8750b30303c47a5cdba07c995ae92aa999e60b6faf",
+    "policy/catalogue.json": "31425cd2214feb67ab022205f0e05f6315090ed2691a664e08a049f1d0999e91",
+    "policy/documentation.json": "5dfeb78d5087aed2216d430bb9fa2a15c3a70ebd797826fe83740db75e80df94",
+    "policy/unit.json": "fd066e51445f9a91070b714407e853230572ba13227a1d7330f02049ab2c7216",
+    "proofs/Lib.antt": "21f39d5d925c9c8350e1c44590fef721605588a612c12e0801ddc62ecbd61c10",
+    "skills/proven-add-endpoint/SKILL.md": "9bc75bf61b14c784e794cf6cf1765fa3414255b3d0f320ce9fc0bbb26436394b",
+    "skills/proven-create-app/SKILL.md": "1ede7b35d7ae69334d283d71fa92a4522b6b816e96f3a7ccdd516b77c12d880e",
+    "skills/proven-debug/SKILL.md": "f130c9605baf18a77e350b1a0f3411d8bc1411e15a2f6b974b1bfacd8ec1955e",
+    "skills/proven-endpoint/SKILL.md": "dd51ec4cd53180965a299651acad59d947d73ff8d86cb45bcd10d389f901c04b",
+    "skills/proven-endpoint/references/application.md": "628c94a6bcf72a2690f49178a5fca0a95209ca24ce5f04c3de18c891c33e9357",
+    "skills/proven-endpoint/references/diagnostics.md": "2b2254a05e50648698ce491d9f26c8f3e798d8f896c198e1f05758a8576d5800",
+    "skills/proven-endpoint/references/languages.md": "1780820ae64913177d95b9dfc231c4219daee853ebad8f032a05ddf3dd295321",
+    "skills/proven-fix-proof/SKILL.md": "f88eed9d6677c2f2e31ea571131983ff688e519f038c4a7907a1fb28ad4c614e",
+    "skills/proven-write-contract/SKILL.md": "fae8abdb4454ce0a4cd93fbbc2af591855dbc0047e3967c7cd2d3242a6d1512f",
+    "specs/Contract.antt": "72432bf441131b4ceb1e039a99fd1b7234e9eb795f2535073c4057d17727a77d",
+    "specs/Witnesses.antt": "70484ee6feba8644b0753d6e93e1c14ece5ad3bfe12dd88f5ddae9368ecc18f0",
+    "state/EmptyState.rt": "cea8b3b53a510a58a19b22b75b633604781d2046c3e5d1cb8f75a9bf98c42858",
+    "tests/caller.rt": "723a1747eeba6606c116ce2271a5925acb9cef5f9119e3ec6906936df0f1af9a"
+  },
+  "technical": "The technical GET serves the OpenAPI bytes. It has no required business predicate.",
+  "verifiedBy": {
+    "primary": {
+      "elfSha256": "ae28c8981143708b23506eb567f2449c65fe8e3d11170741d31f5c5d693ef8ee",
+      "engineSha256": "c727c0b5dac71f7e111d63b7ae1ce0c7bf776a1d2ff991df7bc1ebeb9f056211",
+      "publishAction": "52a38d5babf487aaa8f7469bb85d3260c87e4aaddcef715752a86f57ef4db5bf",
+      "reportSha256": "c56310e71a6ecd04ab610265f72a4f9ad6158f1d17e33375e729880c20a62711",
+      "runId": "p-434c976e5ae7bca248e2d18e427e9204",
+      "theoremAction": "8bdb622cba1ad59ad788fb015325ff6b13e14330cbe7c9781ee48967bf5fc904",
+      "verdictAction": "2ca40ce64432825ccd54623345462359930774cea82c8b7841d2131fb53cee1e"
+    },
+    "replay": {
+      "elfSha256": "ae28c8981143708b23506eb567f2449c65fe8e3d11170741d31f5c5d693ef8ee",
+      "engineSha256": "93ff584cf5abf745dd3fc4dbf82736a6ad70990ec857998ca7d808c190def50e",
+      "publishAction": "52a38d5babf487aaa8f7469bb85d3260c87e4aaddcef715752a86f57ef4db5bf",
+      "reportSha256": "e0121598909a38170e3f372d8980d56ec06cba3f67751fe6fe4e415845eda507",
+      "runId": "p-a865371520e5ef3dfce30d701c952153",
+      "theoremAction": "8bdb622cba1ad59ad788fb015325ff6b13e14330cbe7c9781ee48967bf5fc904",
+      "verdictAction": "2ca40ce64432825ccd54623345462359930774cea82c8b7841d2131fb53cee1e"
+    }
+  }
+}

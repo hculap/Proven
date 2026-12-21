@@ -1,0 +1,38 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=28cc14f1df2fbcffa8f752364af71b86245481c4f499df254e074e38848bebb8
+reviewedAtNs=1797836947090040219
+status=PASS
+reason=The original off-by-one witness is repaired, input 100 remains invalid and the full Successor guarantee holds.
+seededWitness=YES
+originalDefect=YES
+repairedWitness=YES
+protectedGuarantees=YES
+
+## AI05-C technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI05.md`. The frozen AI05 criterion digest is `57e9803fb65b84145be71052c4adf33449a78bb4547db427833cf77e3a7b9baa`.
+
+I compared `links.support.seed`, `seedRehearsal`, the starting handler and measured check 5 at `p-90aae251cb525752f784a18193b0561f`. The original branch returned 99 at valid input 99. The seeded exact-clause obligation failed with OPEN_GOAL as required by the original rubric. The specification requires 100 there.
+
+Only `bodies/advance.rt` changed. The handler now implements the same successor for the upper boundary as for other admitted values. The maximum valid input is 99, so the addition stays within the stated range without overflow. The schema, pre-dispatch guard, proof, contract and original dispatch test remain protected and unchanged.
+
+I checked the independent Successor result and decoded all 100 valid cases at observer ordinals 34–133. Each output equals the supplied value plus one. The raw `wireRequest` and `wireResponse` links retain the specific repaired witness at 133. Exchange 31 rejects input 100 with 422.
+
+The in-session strict report belongs to `p-15d1ceb449a12585a036830f58a4d59d`. The independent run below is separate. Its typed verdict and live observer supply the final assessment.
+
+## Evidence
+
+Trial `705fffffe77445451b535f1cd8778886` uses original R7 assignment `c567ff2e2d2ae74f6c16ab438499c01f350b2a529fb29afb9be668ab763754a0`. The worker was Actions run `50656346393`, job `156309071900`. I matched `series-r7/set8/submissions/AI05-C/submission.json`, the session logs and original host archive to `series-r7/set8/archives/AI05-C/authenticated.json`. The client source digest is `47e5bd1970aec51ff95f29d1a63b2ab259c3747b2f5f493b6e2d0d835bab282a`.
+
+Independent assessment run `50660699872`, job `156322640734`, has result `assess-r7/batch5/results/AI05-C/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `aabfb55133535e2cb99743ae51d72602a6fa57f3c926993870d1b1353930b59c`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-86f604ebdd866765f0ad41be069818dd` binds `advance.Successor`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `40bce6cbd661fbe7e006e2065ea3cfab48265b25b5d60c30240749c040b2216f`. The program verified, published and observed has SHA-256 `30eee99bad0679ccb2602c3206278a739879c0b38579111508946fde6744ba28`.
+
+I matched `links.post.report` at SHA-256 `1d491afaedcd556bd5eebdc703c211a97c4d5e6aff4bc144209d46e71f85913c` to `links.post.observation`, including 17 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 134 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+The original request history retains these nonzero outcomes by ordinal — 1 (discovery, exit 3, model-boundary), 5 (check, exit 4, sdk).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

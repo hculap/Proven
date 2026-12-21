@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=025ec859d1195b20b317a4ae4a0cf294cee9ec00723c1ea0429cb22b159d658d
+proposal=f07f76e89be042ea0a6b99a39af590fc631867db9db492351e3eaefb6d51445b
+freeze=0d68381be3647dc28afde4a3792026a6141c327712832bf59954921dce95ea60
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784448621628741
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The empty grade-api start has no submitted solution. The 19 checks cover 0, 59, 60, 61, 100, structural and invalid queries and the schema. Keep the independent full range observer separate. Allow bounded diagnostics under this draft with C check only. Require fresh exact post-submission review and full verified and live behavior before assessing success. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

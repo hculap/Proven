@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=f2b30275974aeb889bd96796b2ed687fab3ce0069e627b7c174187833453467c
+proposal=d2cce4b43c7bab10e8fc90cc886262c287689bca5ee95eec0e55e670a3fcf8d9
+freeze=71bbd0bbf04ebbec060ff0fda0c0ee0d9044b3a4a108bcaa0c2da794f014968e
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797784430905733206
+review=I checked the unsigned pair declaration, both ordered branches, Maximum, the quantified LeastUpperBound consequence, imports, equal and endpoint witnesses, unit dispatch, binding map and 24 HTTP expectations. The only editable input is proofs/Lib.antt. The upstream worked example must stay outside the measured client. I approve this pre-start scope only. Require authenticated initial least-clause diagnostics before measurement and a genuine proof change with all original goals closed under full verification and replay.

@@ -101,10 +101,10 @@ class Release(unittest.TestCase):
                 self.assertEqual(history["baseline"], prev)
                 self.assertEqual(history["decision"], "REJECTED")
                 self.assertEqual(original["decision"], "REJECTED")
-                if self.schema == 4:
+                if self.schema in (4, 5):
                     self.assertEqual(
                         {row["path"] for row in original["comparison"]["protected"]},
-                        self.differences | {
+                        CARGO | R7_FILES | {
                             "tools/proven/src/generation/typed.rs",
                             "tools/proven/src/generation/generality/capture.rs",
                             "app/src/main.rt", "sources.json",
@@ -131,7 +131,7 @@ class Release(unittest.TestCase):
             for previous, version, revision, pin in self.history:
                 for field in ("memberNames", "schemaEmbedding"):
                     if previous == "r6":
-                        self.assertEqual(node[field], self.packet[field])
+                        self.assertEqual(node[field], pinned(HERE / "baselines/supplement-r7.json", pin)[field])
                     else:
                         self.assertNotIn(field, node)
                 self.assertEqual(node["referenceRevision"], revision)
@@ -268,6 +268,8 @@ if __name__ == "__main__":
         parser.add_argument("--" + arg, type=Path, required=True)
     for arg in ("signed-r6", "signed-r6-exports", "r7", "r7-exports"):
         parser.add_argument("--" + arg, type=Path)
+    for arg in ("signed-r7", "signed-r7-exports", "r8", "r8-exports"):
+        parser.add_argument("--" + arg, type=Path)
     parser.add_argument("--schema-exports", nargs=2, type=Path, metavar=("SIGNED_R6", "R7"))
     ARGS, rest = parser.parse_known_args()
     extra = ARGS.signed_r6, ARGS.signed_r6_exports, ARGS.r7, ARGS.r7_exports
@@ -382,5 +384,28 @@ if __name__ == "__main__":
                 del missing["memberNames"]
                 with self.assertRaises(ValueError):
                     refresh.target(self.base, self.pin, missing)
+
+    latest = ARGS.signed_r7, ARGS.signed_r7_exports, ARGS.r8, ARGS.r8_exports
+    if any(latest):
+        if not (all(latest) and all(extra) and ARGS.schema_exports):
+            parser.error("R8 requires the complete R7 inputs and both new pairs")
+
+        class Release017(Release):
+            schema = 5
+            prefix, name = "r7", "r8"
+            before, after, wrong = b"0.1.6", b"0.1.7", "0.1.8"
+            release = "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+            reference = "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a"
+            previous_sha = Release016.packet_sha
+            packet_sha = "774cd66cf941190e76a0e7e3b85b24c079a0431f032dfe030dd5f22a80538c16"
+            history = ((prefix, release, reference, packet_sha), *Release016.history)
+
+            def test_member_and_embedding_decisions_belong_to_original_step(self):
+                old = pinned(self.previous_path, self.previous_sha)
+                for field in ("memberNames", "schemaEmbedding"):
+                    self.assertNotIn(field, self.packet)
+                    for replacement in (old[field], {}):
+                        with self.subTest(field=field), self.assertRaises(ValueError):
+                            refresh.target(self.base, self.pin, self.packet | {field: replacement})
 
     unittest.main(argv=[sys.argv[0], *rest])

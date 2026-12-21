@@ -1,0 +1,87 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=f8e1c25181f9a71ef606eee36cf46ed3e8402aa99c57a13f98eff5239547be4e
+reviewedAtNs=1797837949985858123
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=NO
+evidenceAuthentic=YES
+
+# AI10-C original R7 execution review
+
+The unchanged application reached proof 8 and test 9. Client event 40 began the mutation command. The worker returned MUTATIONS_CHECKED at request 10. The local item has no completion before the error and turn.failed events at 44 and 45. There was no strict report, completed submission, independent assessment or clean pair.
+
+Incident CLIENT_FAILURE. Preserve ERROR for this first assignment. The client interrupted with exit 1. Its turn and activity are incomplete. Token totals and the cause of the interruption remain unknown. The authenticated worker archive preserves the attempted commands and responses. No submission or independent replay credit follows.
+
+## Conditions and authority
+
+Position 30 of 30, first attempt, trial d89ba1686306bc2cd3e717450164ea0e. I checked the seeded dispatch order, matched starting bytes, project and role permissions, fresh ephemeral client and network-denied command environment. The configured model was gpt-6.3-astra at high effort in codex-cli 0.179.0. Arm C received CLI, documentation, pinned skills and MCP. The budget was 9,000 active seconds, 40 combined attempts and 250 metered requests.
+
+I reviewed the preregistered supplied-project authority and matched the actual grants to its bounded changes and pinned SDK.
+
+I checked the GitHub-hosted Ubuntu 24.04 x64 job, four visible CPUs and the common quota class. Aggregate telemetry class 1 follows toolchain/trials/TELEMETRY.md. Provider mix and scheduling can affect timing. No physical-host or hidden model-version equality is claimed. Hello preparation used an empty user cache before and after, two distinct unfiltered targets and 15 read-only path probes. The receipt showed no shared outputs.
+
+Measured GitHub Actions run 50658766220, job 156316659023, artifact 17379669663. I checked 1,816 payload hashes and 26 chained frames against the operator copies. The controller intervention counter and the operator declaration agree. I found no evidence of coaching, repairs, handoff, retry or access to another attempt. Calibration, seed pilots and post-submission work are outside the measured session.
+
+## First activity and counts
+
+I reconciled 45 client events, 18 completed client tools, 10 metered requests, 2 combined attempts, 1215302158848 active ns and 338314 ms of queue and setup. There were 9 measured SDK launches, 7 grant requests, 1 distinct grants and 208 measured path probes. I checked the private grant, SDK and project paths at each applicable launch. The operator boundary, authenticated receipts and sandbox remain trust assumptions. These records cover the controlled interface only.
+
+| # | Channel | Operation | Layer | Exit | Recorded observation |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 | Missing MCP session |
+| 2 | mcp | discovery | sdk | 0 | initialize |
+| 3 | mcp | discovery | sdk | 0 | tools/list |
+| 4 | cli | describe | sdk | 0 | READ |
+| 5 | cli | contracts | sdk | 0 | READ |
+| 6 | cli | check | sdk | 0 | CHECKED |
+| 7 | cli | openapi | sdk | 0 | MATCH |
+| 8 | cli | prove | sdk | 0 | PROVED |
+| 9 | cli | test | sdk | 0 | TESTED |
+| 10 | cli | mutate | sdk | 0 | MUTATIONS_CHECKED |
+
+Discovery request 1 failed locally before session initialization. Its original method was unavailable. The authenticated worker recorded no SDK launch for it. Requests 2 and 3 subsequently completed initialize and tools/list. I excluded the local refusal from detection credit.
+
+No completed shell command reported a nonzero exit. I checked transport decisions independently of shell status.
+
+Client event 40 is the only unmatched tool start in this session. Its command corresponds to the final authenticated worker request.
+
+Measured build p-9ad6f51dc1b265d3737d5163ebe0beba had ELF digest f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a. This identifies an intermediate proved build only.
+
+The measured history shows authored rejection requests (none) and detection requests (none). I counted each diagnosed snapshot once and each required AI08 denial at its actual layer. Local shell errors, repeated diagnostics, supplied inputs and scheduled probes add no authored faults. I observed no false acceptance in the authenticated record. Diagnostic success, a draft report or a protocol transport exit cannot approve invalid input.
+
+## Later evidence
+
+No post-submission execution authority, native replay or oracle is credited. I checked the absence of a measured strict report and retained the original partial evidence.
+
+I am codex-oas_tests, the execution reviewer for the applicable earlier scope and conduct records. I independently checked these first-attempt records without executing the participant or its evaluator. My review supplies no technical, owner or release approval.
+
+## Evidence pins
+
+Control commit 263c45f9f7f65e1e0a8702e00c9d86566a41814a. SHA-256 values below address the pinned subject and original evidence root.
+
+* Frozen schedule cf505e2efcb481558f70b998c62b199002742b30c8dc92359d8ed2aecad4d0dc
+* Assignment 27d357a503c2d57c6f293107e1c4ed27b4319bec0a85f7b362bde742976a01db
+* Pinned SDK lock ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d
+* Preparation receipt 5b02ce5a456a47315d82a9def4d7f61bbf741e4e928f9b675115fb2be3221118
+* Measured archive f8c24b210e42f682f687b5b460daa9b6e82ead1d03057261ada4358ebe7c6f14
+* Measured archive inventory 4a44755da358c24fd64266d8c58eb866c45f5959e2b4630ebbcfc3f3bfea8197
+* series-r7/set10/archives/AI10-C/authenticated.json ce1d8883190130bc42997eee57b078f8202bf61b611cfaa04d809548335d459a
+* Client receipt set 37e66a02aa2772387b3ea3adf4049e8981b7228c13966db99b71a57534364474
+* series-r7/set10/submissions/AI10-C/events.jsonl bb261230dfb720769d7cda8291f04907d5d5e6110e49d7a132bd56bed609375e
+* series-r7/set10/submissions/AI10-C/changes.patch e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+* Observed project e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40
+* Metered calls 346a32e87c43e269370f879e1d97471988d4ecb56fb1c98b4cb19b806201c2bc
+* My prior scope review faab78a4f829512e57695df7bd4f706dd73c158e34aa044d984186f6c73bf6e8
+* incidents-r7/AI10-C.json 2d14b8088856f5dd9379565e491b0914c3217174359543cf8f7420998377f053
+* assess-r7/links/AI10-C/original.json 91ab9d9ea1a999bb128074e724c9fae2fc0959b6f02a2cc94ebbf396247fc366
+* assess-r7/links/AI10-C/incident-links.json 3243a905ff3ea6a5fe87694b17eafda5ee138eb01ddaa453c1ed3a280f2170e7

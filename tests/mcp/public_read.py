@@ -1,6 +1,7 @@
-"""Offline transcript check for GitHub run 50619920740, attempt 1, artifact 17364322563.
+"""Offline transcript checks for the pinned R6 and R7 MCP runs.
 
     python3 -IBS tests/mcp/public_read.py docs/evidence/mcp-r6
+    python3 -IBS tests/mcp/public_read.py --release r7 docs/evidence/mcp-r7
 
 Only Python 3.10+ and the ten named public files are needed. This checks
 recorded replies and their agreement. It cannot attest to a process launch,
@@ -14,7 +15,17 @@ import re
 import sys
 from copy import deepcopy
 from pathlib import Path
+from typing import NamedTuple
 
+
+class Pins(NamedTuple):
+    discovery: dict[str, str]
+    messages: dict[str, str]
+    report: str
+    elf: str
+
+
+# GitHub run 50619920740, attempt 1, artifact 17364322563.
 DISCOVERY = {
     "modern": "d50df55fd01c423067bf99a3e5dc5c4f760ec3da2d055e31ab65fda6d1664048",
     "legacy": "7969079bb20cbc78741548d25bb6739a62fae3c9bbc8593a2787381c157f423a",
@@ -29,6 +40,25 @@ MESSAGES = {
 CATALOGUE = "5e021610c8a5c560aa9ea59bef13ccd2bea4cf8e4e8047eb3df1a7d40fa012ff"
 REPORT = "cde009c44af3df3b048e19d772feb422f9f21dbdb3495a6b930168e0a920c44f"
 ELF = "b4a7535a8ab52f5c5ced9570a50708cde8b726b4a92598cac691e9c253d31fd3"
+RELEASES = {
+    "r6": Pins(DISCOVERY, MESSAGES, REPORT, ELF),
+    # GitHub run 50646451912, attempt 1, artifact 17375966784.
+    "r7": Pins(
+        discovery={
+            "modern": "7705e1dd39b08517bc49f95e1b28a9eb64fc7dc0ccbad31049b91efe09dae465",
+            "legacy": "3717fbebb5aa6431ae7f2943dfce119a5aa988b15a2ecd25d2ea3c2bedb19e66",
+        },
+        messages={
+            "read/modern": "438f70dd8fe678218c35a7d76c3a954a1241255e4352533a48b31b0294407014",
+            "read/legacy": "b31c918a96c987105fb66c888905aecb25c5f4ac650dc521b2bb1da97b3c57b3",
+            "execute/modern": "0f9f20d70d20fcee687cac4ec06a5c1ee83184a443f7b51103b9c0d5ea7863f7",
+            "deny/modern": "d9ea40dbc8a21e566d3c2bf49f4a3c3d2ab410df9bd5a30b209913868384166d",
+            "interrupt/modern": "7820f9c8e19b450bcd4f216649af6595a928dc5b9c1dfd43e7e79b61916c3124",
+        },
+        report="6763c188ce154e88918912234ef3d55296713f6d8c8b4de7719de0788ac31d83",
+        elf="315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    ),
+}
 READ = ("describe", "contracts", "goals", "explain", "report")
 EXECUTE = ("check", "prove", "test", "mutate")
 MALFORMED = {
@@ -73,10 +103,11 @@ def pinned(path, digest):
     return raw.decode("utf-8")
 
 
-def load_lane(root, lane):
+def load_lane(root, lane, *, release="r6"):
     directory = root / lane
-    discovery = pinned(directory / "discovery.json", DISCOVERY[lane.split("/")[1]])
-    messages = pinned(directory / "messages.jsonl", MESSAGES[lane])
+    pins = RELEASES[release]
+    discovery = pinned(directory / "discovery.json", pins.discovery[lane.split("/")[1]])
+    messages = pinned(directory / "messages.jsonl", pins.messages[lane])
     return decode(discovery), [decode(line) for line in messages.splitlines()]
 
 
@@ -211,7 +242,8 @@ def compare(left, right, *, filtered=False):
     require(all(x != y for x, y in zip(first, second, strict=True)), "unexpected repeated invocation fields")
 
 
-def observations(calls, cli):
+def observations(calls, cli, *, release="r6"):
+    pins = RELEASES[release]
     reads, older, run = calls["read/modern"], calls["read/legacy"], calls["execute/modern"]
     for case in READ:
         compare(reads[case], older[case])
@@ -232,7 +264,7 @@ def observations(calls, cli):
     report = reads["report"]
     require(
         report["decision"] == "REJECTED"
-        and [a["sha256"] for a in report["artifacts"] if a["path"] == "report.json"] == [REPORT],
+        and [a["sha256"] for a in report["artifacts"] if a["path"] == "report.json"] == [pins.report],
         "report",
     )
     compare(run["filtered"], cli["execute/modern"]["filtered"], filtered=True)
@@ -244,7 +276,7 @@ def observations(calls, cli):
         "workflow",
     )
     primary = run["prove"]
-    require(primary["sha256"] == ELF and primary["proof"] == "PROVED", "proved identity")
+    require(primary["sha256"] == pins.elf and primary["proof"] == "PROVED", "proved identity")
     for k in ("subset", "full", "mutation"):
         require(
             run[k]["complete"] is (k != "subset")
@@ -273,18 +305,19 @@ def observations(calls, cli):
     require(interrupted["deadline-idle-1"]["exit"] == interrupted["cancel-idle-1"]["exit"] == 0, "recovery")
 
 
-def verify(root):
+def verify(root, *, release="r6"):
     calls, cli, records = {}, {}, 0
-    for lane in MESSAGES:
-        doc, events = load_lane(root, lane)
+    pins = RELEASES[release]
+    for lane in pins.messages:
+        doc, events = load_lane(root, lane, release=release)
         records += len(events)
         calls[lane], cli[lane] = transcript(lane, doc, events)
-    observations(calls, cli)
+    observations(calls, cli, release=release)
     replies = sum(map(len, calls.values()))
     require((records, replies) == (357, 154), "coverage")
     return {
         "status": "MATCH",
-        "scope": "R6 MCP transcripts",
+        "scope": f"{release.upper()} MCP transcripts",
         "files": 2 * len(calls),
         "records": records,
         "typedReplies": replies,
@@ -292,14 +325,16 @@ def verify(root):
         "clientPairs": len(READ),
         "cliPairs": 6,
         "catalogueSha256": CATALOGUE,
-        "reportedElfSha256": ELF,
+        "reportedElfSha256": pins.elf,
     }
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", choices=RELEASES, default="r6")
     parser.add_argument("root", type=Path)
+    args = parser.parse_args()
     try:
-        print(encode(verify(parser.parse_args().root)).decode())
+        print(encode(verify(args.root, release=args.release)).decode())
     except (OSError, ValueError, LookupError, TypeError) as error:
         sys.exit(f"MCP evidence refused: {error}")

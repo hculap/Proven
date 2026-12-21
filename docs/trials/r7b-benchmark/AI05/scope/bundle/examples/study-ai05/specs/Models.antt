@@ -1,0 +1,14 @@
+abbrev pub model_advance : Args_advance → IncrementResult
+model_advance a = ReturnedIncrement record { value = a.r.value + 1 }
+
+pub model_rule_advance : (a : Args_advance) → ValidArgs_advance a
+    → Rule_advance a (model_advance a)
+model_rule_advance a valid = refl
+
+pub model_unique_advance : (a : Args_advance) (o : IncrementResult)
+    → ValidArgs_advance a → Rule_advance a o → o ≡ model_advance a
+model_unique_advance a (ReturnedIncrement v) valid rule = grind_qf
+
+pub model_reply_advance : (a : Args_advance) (o : IncrementResult)
+    → ValidArgs_advance a → Rule_advance a o → Reply_advance o
+model_reply_advance a (ReturnedIncrement v) valid rule = grind_qf

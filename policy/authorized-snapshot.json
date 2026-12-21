@@ -1,9 +1,9 @@
 {
-  "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "baseline": "7dde37421827058d57ae24aa291c838d573a4dab",
   "changes": {},
-  "expectedTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
-  "inspection": "T14 independent reproduction on a second clean checkout of the reviewed R7 subject. First qualification SHA-256 4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df, gh-50646508453-1, required check 156278313051. Same source tree and controls as the first admission. Verified T01 through T12 and the first immutable evidence. Preserve the exact domain, policy, authority and refusal layers. Repeat complete clean execution with distinct run identities.",
+  "expectedTree": "483c0c1244a943ff13e2fb609c83dd53be8363ef",
+  "inspection": "Inspected the R8 full host patch and authority paths, independent N05 map observer, original and standalone test mappings, restored SI03 definitions and preserved earlier no-credit trial. No change to domain, wire rules, acceptance checker or controlled test expectations. Scope is verification of the signed-candidate source only.",
   "purpose": "initial",
-  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "subject": "7dde37421827058d57ae24aa291c838d573a4dab",
   "version": 1
 }
