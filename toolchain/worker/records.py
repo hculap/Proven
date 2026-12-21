@@ -60,7 +60,11 @@ def prepare(p, driver, root, rows, label, previous=None):
                 env["PROVEN_DECLS"] = "1"
                 if label == "detail":
                     env.update(PROVEN_PHASES="1", ANTT_CACHE_DEBUG="1")
-                raw[raw.index("--threads") + 1] = "4"
+                raw[raw.index("--threads") + 1] = {
+                    "single": "1",
+                    "pair": "2",
+                    "official": "12",
+                }.get(label, "4")
         outputs[kind] = path
         for item in row["listedOutputs"]:
             intended = out / Path(item).name
@@ -222,7 +226,7 @@ def compare(p, root, rows, folder):
     p.record(p.RESULT / (folder.name + ".comparisons.json"), checked)
 
 
-def explore(p, driver, build, *, use_lower=False, use_reader=False):
+def explore(p, driver, build, *, use_lower=False, use_reader=False, use_v3=False):
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
@@ -268,6 +272,8 @@ def explore(p, driver, build, *, use_lower=False, use_reader=False):
 
     changed = measure("change")
     controls = [measure("count")] if use_reader else []
+    if use_v3:
+        controls.extend(measure(k) for k in ("pair", "single", "official"))
     detail = measure("detail", overlap=False)
     further = measure("repeat")
     proof = p.MODULE / "app/proofs/Lib.antt"

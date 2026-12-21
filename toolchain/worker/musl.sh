@@ -89,6 +89,15 @@ musl_build() (
     cmp "$note/rattle.imports" "$evidence/musl-pristine/rattle.imports"
   fi
   export CARGO_TARGET_DIR="$target"
+  # Keep both pinned LLVM workarounds and the workspace's release overflow
+  # checks. An altered CPU target is confined to this separately built image.
+  if [[ $role == profile && $(<"$here/study.txt") == phase-06 ]]; then
+    [[ $RUSTFLAGS == "-Cllvm-args=-opt-disable=ipsccp,argpromotion -Cllvm-args=-opt-bisect-verbose=false" ]]
+    RUSTFLAGS+=" -Ctarget-cpu=x86-64-v3"
+    (cd ../antt && rustc --target "$musl" -Ctarget-cpu=x86-64-v3 --print cfg) >"$note/target.cfg"
+    grep -Fxq 'target_feature="avx2"' "$note/target.cfg"
+  fi
+  printf '%s\n' "$RUSTFLAGS" >"$note/rustflags"
   build_image
   require_plain_files "$target/$musl/release/image" "$workspace/Cargo.lock"
   cp "$workspace/Cargo.lock" "$note/image.Cargo.lock"

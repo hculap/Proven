@@ -37,6 +37,15 @@ fi
 if [[ $(<"$here/study.txt") == phase-05 ]]; then
   python3 -IBS "$here/hot/project.py"
 fi
+if [[ $(<"$here/study.txt") == phase-06 ]]; then
+  # Bind this engineering projection to its target. The original source
+  # identifier, pristine compiler and Cargo settings must remain distinct.
+  cat >>compiler/antt-facade/src/check.rs <<'RUST'
+
+#[cfg(not(all(target_arch = "x86_64", target_feature = "avx2", target_feature = "bmi2", target_feature = "fma")))]
+compile_error!("the selected timing image needs the v3 target");
+RUST
+fi
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
