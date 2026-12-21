@@ -65,16 +65,22 @@ def accepted(permissions):
             "candidate",
             "baseline",
             "developer",
+            "iterationReview",
         },
-        "developer or clean base review is still on hold",
+        "developer, iteration or clean base review is still on hold",
     )
     active = permissions["candidate"]
     label = active["release"]
     require(
-        re.fullmatch(r"r[1-9][0-9]*", label) and int(label[1:]) >= 9,
+        re.fullmatch(r"r[1-9][0-9]*", label) and int(label[1:]) >= 10,
         "ineligible release",
     )
     revision = q.collect.object_id(active["revision"])
+    require(
+        revision != "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+        and active["sdkSha256"] != permissions["authority"]["docs/evidence/sdk-r9/descriptor.json"],
+        "R9 missed LAT01",
+    )
     sdk_dir = REPO / "docs/evidence" / ("sdk-" + label)
     evidence = REPO / "docs/evidence" / ("developer-" + label)
     sdk = pinned(sdk_dir / "descriptor.json", active["sdkSha256"])
@@ -100,6 +106,25 @@ def accepted(permissions):
         and received["releaseCredit"] is False,
         "unrelated developer review",
     )
+    from toolchain.iteration import eligibility as iteration
+
+    admission = permissions["iterationReview"]
+    measured = iteration.held(
+        REPO / "docs/evidence" / ("iteration-" + label),
+        sdk_dir,
+        revision=revision,
+        reviewer=admission["reviewer"],
+        approval=admission["reviewSha256"],
+    )
+    require(
+        measured == admission
+        and measured["format"] == "proven.iteration.eligibility.v1"
+        and measured["revision"] == revision
+        and measured["sdkSha256"] == active["sdkSha256"]
+        and measured["iterationLatency"] == "VERIFIED"
+        and measured["releaseCredit"] is False,
+        "missing or unrelated iteration review",
+    )
     stamp = permissions["baseline"]
     require(stamp["revision"] == revision, "unrelated base revision")
     baseline(REPO / "docs/evidence" / ("qualification-" + label), stamp, sdk)
@@ -108,6 +133,7 @@ def accepted(permissions):
         "candidate": active,
         "baseline": stamp,
         "developer": received,
+        "iterationReview": measured,
         "transferSha256": identity(permissions),
     }
 

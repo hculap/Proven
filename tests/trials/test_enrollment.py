@@ -120,7 +120,8 @@ class Enrollment(unittest.TestCase):
             permit.accepted(authority | {"decision": "HOLD"})
         with self.assertRaises(Refusal):
             permit.history(authority | {"previous": SOURCE})
-        fields = {"candidate": DECISION["candidate"], "developer": {}, "baseline": {}}
+        fields = {"candidate": DECISION["candidate"], "developer": {}, "baseline": {},
+                  "iterationReview": {}}
         with self.assertRaisesRegex(Refusal, "ineligible release"):
             permit.accepted(authority | fields | {"decision": "ADMIT"})
         with self.assertRaisesRegex(Refusal, "warm"):
@@ -130,6 +131,29 @@ class Enrollment(unittest.TestCase):
                 decode((ROOT / "docs/evidence/sdk-r8/qualification.json").read_bytes()),
                 permit.q.collect.sha(ROOT / "docs/evidence/sdk-r8/timings.json"),
             )
+
+    def test_previous_grant_and_relabelled_slow_sdk_do_not_qualify(self):
+        authority = decode((permit.HERE / "transfer.json").read_bytes())
+        old = decode((ROOT / "docs/trials/r9-admission-hold.json").read_bytes())
+        with self.assertRaises(Refusal):
+            permit.history(old)
+        sdk = decode((ROOT / "docs/evidence/sdk-r9/descriptor.json").read_bytes())
+        prior = decode((ROOT / "docs/evidence/developer-r9/eligibility.json").read_bytes())
+        item = {"sdkSha256": identity(sdk), "release": "r9", "revision": sdk["identity"]["revision"]}
+        doc = authority | {"decision": "ADMIT", "candidate": item, "developer": prior, "baseline": {}}
+        with self.assertRaisesRegex(Refusal, "iteration"):
+            permit.accepted(doc)
+        with self.assertRaisesRegex(Refusal, "ineligible release"):
+            permit.accepted(doc | {"iterationReview": prior})
+        with self.assertRaisesRegex(Refusal, "LAT01"):
+            permit.accepted(doc | {"iterationReview": prior, "candidate": item | {"release": "r10"}})
+        response = {"format": "proven.study.permit.v1", "candidate": item}
+        for invalid in ({}, {"iterationReview": prior}):
+            with patch.object(rules.subprocess, "run") as call:
+                call.return_value.returncode = 0
+                call.return_value.stdout = rules.canonical(response | invalid)
+                with self.assertRaises(Refusal):
+                    rules.permit(sdk)
 
     def test_three_phase_limit_and_original_binding(self):
         freeze, live, replay = (self.extension(i) for i in range(3))

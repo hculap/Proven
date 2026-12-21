@@ -2,7 +2,12 @@
 
 The operator selects a clean checkout after reviewing the signed evidence
 and the owner decisions in the custody ledger. The developer permit must
-pass in that checkout. Its result has no release credit.
+pass in that checkout. Its result has no release credit. It requires the
+original developer and clean baseline reviews and a separately bound
+`iterationReview` for all [four iteration limits](../../docs/POC-ITERATION-SCOPE.md).
+The [prior R9 hold](../../docs/trials/r9-admission-hold.json) is historical.
+Neither it nor the earlier developer review can admit any participant.
+Retain the original attempts, the amended hold and the same queue ancestry.
 
 Continue using the [experiment procedure](../../docs/trials/experiment.md).
 The following steps apply to the single new benchmark and separate Voting

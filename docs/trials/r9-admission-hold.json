@@ -1,0 +1,12 @@
+{
+  "format": "proven.study.admission.v1",
+  "decision": "HOLD",
+  "authority": {
+    "docs/reviews/developer-decision.md": "733c601b36f90165015a37efca5a84d97edf819bd9478ea459a2d6f24d827dd4",
+    "docs/reviews/r8-studies.md": "160f217ac923222f6302ab72e7c3614326deddc75234c850c905bc9fd7683a44",
+    "docs/evidence/eligibility-r7/session.json": "efbf82fbc0fb93dc78a800facf600b027aaa55e636674b9cb6dce5914e36d272",
+    "docs/trials/r8-admission-history.json": "dfa5f895d7f184c91ff6a3d9e12c60c2c7ea3dc8969f0c5d3e2b8cc97c02625d",
+    "docs/trials/frozen/r7b-benchmark.json": "f566e622d0487a4c0d55e32f49faefc34c42be82f62be94002d4d8341dd95035"
+  },
+  "previous": "ab1c8ea8592c099c95281011c6e5560fe3d2ca39"
+}

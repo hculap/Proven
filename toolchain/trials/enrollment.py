@@ -32,6 +32,11 @@ ORIGINALS = {
     "docs/evidence/eligibility-r7/session.json": "efbf82fbc0fb93dc78a800facf600b027aaa55e636674b9cb6dce5914e36d272",
     "docs/trials/r8-admission-history.json": "dfa5f895d7f184c91ff6a3d9e12c60c2c7ea3dc8969f0c5d3e2b8cc97c02625d",
     "docs/trials/frozen/r7b-benchmark.json": "f566e622d0487a4c0d55e32f49faefc34c42be82f62be94002d4d8341dd95035",
+    "docs/POC-ITERATION-SCOPE.md": "21e8e02827ae24c2cceb629e982bbc6915b77b4ea568df4b34a890c349403fc9",
+    "docs/reviews/iteration-decision.md": "47e53bbe337577a4a03dfead413affac33e76c4d2c08e6d6bade4ac94e2f37e7",
+    "docs/trials/r9-admission-hold.json": "00ba450c7d731d3e54e7b9f8cf25d43eefa7b1ea41be599b646600d21e0c4886",
+    "docs/evidence/developer-r9/dev/replay.json": "d559310c3a1f58c7bbef0d309fb3596cfe9bfc2c3237a33ef26c61d1d61cf236",
+    "docs/evidence/sdk-r9/descriptor.json": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
 }
 CELL = "proven.study.cell.v1"
 EXERCISE = "proven.operator.exercise.v1"
@@ -50,11 +55,18 @@ def permit(sdk):
         env={"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"},
     )
     require(
-        proc.returncode == 0, "missing independent developer and clean base approvals"
+        proc.returncode == 0, "missing independent developer, iteration and clean base approvals"
     )
     decision = decode(proc.stdout)
+    review = decision.get("iterationReview")
     require(
         decision["format"] == "proven.study.permit.v1"
+        and isinstance(review, dict)
+        and review.get("format") == "proven.iteration.eligibility.v1"
+        and review.get("iterationLatency") == "VERIFIED"
+        and review.get("revision") == sdk["identity"]["revision"]
+        and review.get("sdkSha256") == identity(sdk)
+        and review.get("releaseCredit") is False
         and sdk["signed"] is True
         and sdk["identity"]["revision"] == decision["candidate"]["revision"]
         and identity(sdk) == decision["candidate"]["sdkSha256"],
