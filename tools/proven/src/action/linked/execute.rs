@@ -101,7 +101,7 @@ pub(super) fn observe(
         Some(ExpectedDiagnostic::Syntax { .. }) => Mode::ExpectedSyntax,
         Some(ExpectedDiagnostic::ProofRecord { .. }) => Mode::ExpectedRecord,
     };
-    measured(log, capture, profile, previous, mode)
+    measured(log, capture, profile, Base::Fresh(previous), mode)
 }
 
 /// Ordinary failed builds have no predeclared mutant or witness. Only
@@ -112,14 +112,41 @@ pub(super) fn failed_program(
     capture: &Capture,
     profile: &LinkedProfile,
 ) -> io::Result<Observed> {
-    measured(log, capture, profile, None, Mode::OrdinaryFailure)
+    measured(
+        log,
+        capture,
+        profile,
+        Base::Fresh(None),
+        Mode::OrdinaryFailure,
+    )
+}
+
+enum Base<'a> {
+    /// Full fresh graph, with prior program products only for test harnesses.
+    Fresh(Option<&'a Digests>),
+    /// A sealed runtime from a previous successful full program.
+    Runtime(super::resident::Bound<'a>),
+}
+
+pub(super) fn retained(
+    log: &Path,
+    capture: &Capture,
+    profile: &LinkedProfile,
+    bound: super::resident::Bound<'_>,
+) -> io::Result<Observed> {
+    let mode = match capture.invocation.status.as_str() {
+        "SUCCESS" => Mode::Success,
+        "BUILD_FAILURE" => Mode::OrdinaryFailure,
+        _ => return Err(bad("unsupported retained build outcome")),
+    };
+    measured(log, capture, profile, Base::Runtime(bound), mode)
 }
 
 fn measured(
     log: &Path,
     capture: &Capture,
     profile: &LinkedProfile,
-    previous: Option<&Digests>,
+    base: Base<'_>,
     mode: Mode,
 ) -> io::Result<Observed> {
     let mut actions = Vec::new();
@@ -128,6 +155,10 @@ fn measured(
     let mut edges = BTreeMap::new();
     let mut start = BTreeMap::new();
     let mut remaining = capture.graph.required.clone();
+    let (previous, harness) = match &base {
+        Base::Fresh(prior) => (*prior, prior.is_some()),
+        Base::Runtime(bound) => (Some(bound.remove_from(&mut remaining)?), false),
+    };
     let lower = utc(&capture.invocation.start)?;
     let upper = utc(&capture.invocation.finish)?;
     let binary = &capture.graph.binary;
@@ -137,7 +168,7 @@ fn measured(
         let mut row = entry?;
         if row.mnemonic == "TestRunner" {
             check(
-                previous.is_some() && runners.len() < 4,
+                harness && runners.len() < 4,
                 "unexpected test runner execution",
             )?;
             runners.push(row);
@@ -254,8 +285,8 @@ fn measured(
                     format!("out-of-order or substituted linked edge {path}"),
                 )?;
             } else {
-                // App test harnesses reuse only the just-verified runtime's
-                // products, never test, verdict, publication or app actions.
+                // Both harnesses and retained programs can depend on exact
+                // previously measured runtime files only.
                 check(
                     path.starts_with(&format!("{BIN}runtime/runtime."))
                         && previous.and_then(|rows| rows.get(path)) == Some(hash),

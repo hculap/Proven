@@ -209,6 +209,32 @@ pub(super) fn audit(
     suites: &mut BTreeMap<String, TestReceipt>,
     expected: &BTreeMap<String, BTreeSet<String>>,
 ) -> io::Result<()> {
+    audit_log(folder, invocation, suites, expected, "launch.log")
+}
+
+/// The isolated peer keeps the two descriptors separate. A successful
+/// program emits no stdout. Reconcile all stderr with the same BEP parser.
+pub(super) fn audit_peer(folder: &Path, invocation: &Invocation) -> io::Result<()> {
+    check(
+        direct_file(&folder.join("stdout"))?.metadata()?.len() == 0,
+        "unexpected peer program output",
+    )?;
+    audit_log(
+        folder,
+        invocation,
+        &mut BTreeMap::new(),
+        &BTreeMap::new(),
+        "stderr",
+    )
+}
+
+fn audit_log(
+    folder: &Path,
+    invocation: &Invocation,
+    suites: &mut BTreeMap<String, TestReceipt>,
+    expected: &BTreeMap<String, BTreeSet<String>>,
+    filename: &str,
+) -> io::Result<()> {
     let mut stream = Stream::default();
     let mut announced = BTreeMap::new();
     let mut results = BTreeMap::new();
@@ -308,7 +334,7 @@ pub(super) fn audit(
     )?;
     let (process, stdout, stderr) = stream.projections()?;
     let mut log = String::new();
-    direct_file(&folder.join("launch.log"))?.read_to_string(&mut log)?;
+    direct_file(&folder.join(filename))?.read_to_string(&mut log)?;
     process_bytes(&log, &process, &stderr)?;
     check(
         !process

@@ -3,7 +3,9 @@ mod capture;
 mod events;
 mod execute;
 mod grammar;
+pub(super) mod persistent_events;
 mod profile;
+mod resident;
 mod runner;
 #[cfg(test)]
 mod tests;
@@ -100,6 +102,15 @@ pub fn audit_linked(
         None,
         None,
     )?;
+    program_receipt(link, profile, capture, observed)
+}
+
+fn program_receipt(
+    link: &Path,
+    profile: &LinkedProfile,
+    capture: capture::Capture,
+    observed: execute::Observed,
+) -> io::Result<LinkedProgram> {
     check(
         observed.runners.is_empty(),
         "unexpected tests in linked program build",
