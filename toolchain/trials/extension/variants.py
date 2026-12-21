@@ -9,7 +9,7 @@ from toolchain.m0.experiment import success
 from toolchain.trials.channel import require
 from toolchain.trials.judge.records import direct, read, sha, tree, write
 
-from .inputs import EXTENSION_OAS, HERE, REPO, overlay
+from .inputs import EXTENSION_OAS, HERE, PRIOR, REPO
 
 WORK = REPO / "out/build"
 RECORD = WORK / "evidence/extension"
@@ -26,7 +26,7 @@ def call(folder, name, args, seconds=300):
 def generation(root, bundle, archived):
     """Use the unmodified T02 harness including all rejection and propagation controls."""
     source = root / "source"
-    base = bundle / overlay.BASE
+    base = bundle / PRIOR
     inspect = WORK / "rust-build/debug/proven-inspect"
     out = RECORD / "prior"
     out.mkdir()
@@ -140,7 +140,7 @@ def audit(
             mode,
             root / "source",
             generated,
-            bundle / overlay.BASE,
+            bundle / PRIOR,
             RECORD / "prior",
             module,
             link,
@@ -274,7 +274,7 @@ def build(kind, root, bundle, fresh):
             kind,
             source,
             source,
-            bundle / overlay.BASE,
+            bundle / PRIOR,
             generated,
         ],
     )

@@ -697,7 +697,8 @@ fn write_refusal(app: &Path, run_id: Option<&str>, mut causes: Vec<Diagnostic>) 
         "PROJECT_PATH",
         "Missing or unsupported project directory",
     )?;
-    let ctx = Context::open(&canonical).ok();
+    let context = Context::open(&canonical);
+    let ctx = context.as_ref().ok();
     // Without an independently identified project, refuse writes to
     // unrelated directories supplied as --app.
     if ctx.is_none() {
@@ -715,9 +716,11 @@ fn write_refusal(app: &Path, run_id: Option<&str>, mut causes: Vec<Diagnostic>) 
                 && id
                     .bytes()
                     .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'-'))
-        });
+        })
+        .map(str::to_owned);
     let refusal = unique()?;
-    let id = subject.unwrap_or(&refusal).to_owned();
+    let id = subject.as_ref().unwrap_or(&refusal).clone();
+    let before = refusal::observe(&canonical, &context, subject.as_deref(), false);
     let parent = mkdirs(&canonical, "out")?.join(&refusal);
     fresh(&parent)?;
     let destination = mkdirs(&parent, "out")?.join(&id);
@@ -741,14 +744,9 @@ fn write_refusal(app: &Path, run_id: Option<&str>, mut causes: Vec<Diagnostic>) 
     }
     let mut r = Report::rejected(
         id.clone(),
-        ctx.as_ref()
-            .map(|c| c.plan.revision.clone())
-            .unwrap_or_default(),
-        ctx.as_ref()
-            .map(|c| c.rules.profile.clone())
-            .unwrap_or_default(),
-        ctx.as_ref()
-            .and_then(|c| c.program_name().ok())
+        ctx.map(|c| c.plan.revision.clone()).unwrap_or_default(),
+        ctx.map(|c| c.rules.profile.clone()).unwrap_or_default(),
+        ctx.and_then(|c| c.program_name().ok())
             .map(|s| format!("//app:{s}"))
             .unwrap_or_default(),
         causes,
@@ -760,7 +758,7 @@ fn write_refusal(app: &Path, run_id: Option<&str>, mut causes: Vec<Diagnostic>) 
         "refusalRoot".into(),
         json!(format!("out/{refusal}/out/{id}")),
     );
-    if let Some(c) = &ctx {
+    if let Some(c) = ctx {
         r.run.scope = scope(c);
         r.run.invocation_id = Some(c.invocation.clone());
         r.run.timings.elapsed_ms = now()?.checked_sub(c.started);
@@ -772,6 +770,8 @@ fn write_refusal(app: &Path, run_id: Option<&str>, mut causes: Vec<Diagnostic>) 
         reply.invocation_id = Some(c.invocation.clone());
     }
     r.checks.inline_log = original;
+    let after = refusal::observe(&canonical, &context, subject.as_deref(), true);
+    refusal::attach(&mut r, before, after);
     let payload = publish(&destination, &r)?;
     reply.run_id = Some(id);
     reply.decision = Some("REJECTED".into());

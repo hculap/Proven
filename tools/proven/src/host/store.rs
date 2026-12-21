@@ -84,6 +84,31 @@ pub fn lock(ctx: &Context) -> Checks<fs::File> {
 }
 
 impl Context {
+    /// Resolve a contested run only through the operator's private directory.
+    /// A failed input comparison still permits measuring that run, never using it.
+    pub(super) fn contested_files(&self, id: &str) -> Checks<(String, Map)> {
+        require(
+            safe_name(id) && id.len() <= 128,
+            "RUN_ID",
+            "Invalid run identifier",
+        )?;
+        let bytes = read(&self.state_base()?, &format!("{id}.json")).map_err(|_| {
+            deny(
+                "UNKNOWN_RUN",
+                format!("Missing independent record for {id}"),
+            )
+        })?;
+        let record: Anchor = serde_json::from_slice(&bytes).map_err(tool)?;
+        require(
+            record.run_id == id
+                && record.private_id == self.private_id()?
+                && record.project == self.rules.project,
+            "RUN_SCOPE",
+            "The contested record has a different authority",
+        )?;
+        Ok((digest(&bytes), record.files))
+    }
+
     fn state_base(&self) -> Checks<PathBuf> {
         let dir = self.plan.private.join("records");
         private(&dir)?;
