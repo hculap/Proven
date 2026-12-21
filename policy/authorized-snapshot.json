@@ -1,9 +1,9 @@
 {
-  "baseline": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "baseline": "9ab6fa6605637d079c88aab28359c76d10972a10",
   "changes": {},
-  "expectedTree": "bb376e5f33ced7a53dff6e60b54a325f4c249f82",
-  "inspection": "Inspected the R9 development host, all receipt paths, execution guards, dependency pinning, original refusal and T13 diagnostic observers, launch workflows and SI03 supplement. Delta d18217a04111a809d809b83776bf5f575eef1cac531c78b6841bf7c41a392b83 preserves business semantics, controlled tests, runtime and acceptance checker. This grants the clean base verification only. The signed SDK measurement, developer review and study approvals remain separate.",
+  "expectedTree": "e1d97934e6548dcf81bcfc8825fe79cac3e5aa05",
+  "inspection": "AG05 denial control only. Inspected one-file detached child of the R9 baseline. Checker executable SHA-256 changes to the previously published R4 CLI digest. Require wrong verdict during provenance replay, no application runs and a failed external check on this child only.",
   "purpose": "initial",
-  "subject": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "subject": "9ab6fa6605637d079c88aab28359c76d10972a10",
   "version": 1
 }
