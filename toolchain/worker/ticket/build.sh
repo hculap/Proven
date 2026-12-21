@@ -1,10 +1,11 @@
 #!/bin/bash
-# Engineering only. The original, self-reproduced objects include the exact
-# Rust image used by the pinned compiler. No changes to the kernel or AnTT.
+# Engineering only. Reproduce the original Rust image, then build a separate
+# image with a scoped file lifetime. No kernel changes or new foreign entries.
 set -euo pipefail
 umask 077
 here=$(realpath "$(dirname "$0")")
 source "$here/../../pins.env"
+[[ $(<"$here/build.txt") == activation-02 ]]
 work=$PWD
 evidence=$work/evidence
 [[ $(id -u) != 0 && $(uname -m) == x86_64 && $(ip -o link show | cut -d: -f2 | xargs) == lo ]]
@@ -30,10 +31,20 @@ echo "9980da911864f150123f594c692a61f4950289f77c9c538c1fda1681ffd30e01  $image" 
 grep '  build/compiler/' build/generated.sha256 | sha256sum --strict -c -
 test "$(hash_compiler)" = 178810e5606b0129
 sha256sum "$image" "$compiler" compiler/cli/rattle/profile.txt >"$evidence/base-inputs.sha256"
+source "$here/../musl.sh"
+musl_pristine
 python3 -IBS "$here/project.py" >"$evidence/activation.sources"
 python3 -IBS "$here/../claims/project.py" --ticket-v2 >"$evidence/claims.sources"
 cmp "$here/projected.sha256" "$evidence/claims.sources"
 echo "1bd89fae7f66ba9bbeed51c9d4d02cd785ed9648fa42427eade75acb5647c42f  $evidence/claims.sources" | sha256sum --strict -c -
+python3 -IBS "$here/../general/project.py" >"$evidence/general.sources"
+cmp "$here/../general/projected.sha256" "$evidence/general.sources"
+python3 -IBS "$here/../drained/project.py" >"$evidence/drained.sources"
+cmp "$here/../drained/projected.sha256" "$evidence/drained.sources"
+# Upstream computes source identities over Rattle only. Include the exact
+# Rust delta before the normal bootstrap compiler identity generation.
+printf '\n// Proven report lifetime %s\n' "$(sha256sum <"$evidence/drained.sources" | cut -c1-64)" \
+    >>compiler/cli/rattle/src/main.rt
 for src in compiler/base/src/{lib,item,item/claims}.rt compiler/cli/rattle/src/{proofs,main}.rt; do
   sha256sum "$src" >>"$evidence/projection.sha256"
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
@@ -46,7 +57,14 @@ compiler/cli/source-hash/quote.sh <"$evidence/projected-source.txt" >build/compi
 dir=build/ticket
 mkdir "$dir"
 optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
-link "$compiler" "$dir" rattle --image "$image"
+test "$(<"$evidence/musl-pristine/complete")" = pristine
+musl_build drained "$dir"
+test "$(<"$evidence/musl-drained/complete")" = drained
+sidecar=build/musl-drained/$musl/release/image
+sha256sum "$sidecar" >"$evidence/sidecar.sha256"
+link "$compiler" "$dir" rattle --image "$sidecar"
+sha256sum --strict -c "$evidence/sidecar.sha256"
+sha256sum --strict --quiet -c "$evidence/musl-drained/outputs.sha256"
 test "$(hash_compiler)" = "$identity"
 test -x "$dir/rattle"
 [[ $(sha256sum <"$compiler") != "$(sha256sum <"$dir/rattle")" ]]

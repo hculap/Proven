@@ -24,8 +24,8 @@ musl_context() {
 
 musl_sources() (
   cd "$work/copy"
-  # Preserve imports, lock files, build scripts and links. Only reviewed Rust
-  # timing instrumentation belongs in the second source delta.
+  # Preserve imports, lock files, build scripts and links. The ticket variant
+  # is confined to two exact postimages, separate from timing instrumentation.
   python3 -IBS - "$1" <<'PY'
 import difflib
 import hashlib
@@ -46,6 +46,10 @@ def inventory(root):
             raise ValueError(f"special file: {name}")
     return result
 
+drained = {
+    "antt/crates/antt-meter/src/lib.rs": "2623e24db918f019683fdc212a67e215b53d016b8ebca100621f1e38751fb51d",
+    "rattle/compiler/antt-facade/src/check.rs": "3a0f62568fe7b37966916ac95cbbbfe3e28fae5c458d819e6b2ba709001c224f",
+}
 for directory in ("antt", "rattle/compiler/antt-facade"):
     base = inventory(Path("../upstream") / directory)
     current = inventory(Path(directory))
@@ -53,14 +57,19 @@ for directory in ("antt", "rattle/compiler/antt-facade"):
         old, new = base.get(name), current.get(name)
         if old == new:
             continue
-        if (sys.argv[1] != "profile" or name.suffix != ".rs" or name.name == "build.rs"
+        src = f"{directory}/{name}"
+        if sys.argv[1] == "drained":
+            if not old or old[0] != "file" or new != ("file", bytes.fromhex(drained.pop(src))):
+                raise ValueError(f"unapproved Rust delta in {src}")
+        elif (sys.argv[1] != "profile" or name.suffix != ".rs" or name.name == "build.rs"
                 or not new or new[0] != "file" or (old and old[0] != "file")):
             raise ValueError(f"unexpected change in {directory}/{name}")
-        src = f"{directory}/{name}"
         sys.stdout.writelines(difflib.unified_diff(
             (Path("../upstream") / src).read_text().splitlines(True) if old else [],
             Path(src).read_text().splitlines(True),
             fromfile="upstream/" + src, tofile="copy/" + src))
+if sys.argv[1] == "drained" and drained:
+    raise ValueError("incomplete meter projection")
 PY
 )
 
@@ -70,7 +79,7 @@ musl_build() (
   musl_context
   mkdir "$note" "$target" build/stage2
   musl_sources "$role" >"$note/source.patch"
-  if [[ $role == profile ]]; then
+  if [[ $role == profile || $role == drained ]]; then
     [[ -s $note/source.patch ]]
     cmp "$image" "build/musl-pristine/$musl/release/image"
     sha256sum --strict --quiet -c "$evidence/musl-pristine/outputs.sha256"
@@ -84,7 +93,7 @@ musl_build() (
   step "$compiler" build/stage2 rattle imports "$inputs"/*.object
   require_plain_files build/stage2/{antt.shims,rattle.imports}
   cp build/stage2/{antt.shims,rattle.imports} "$note/"
-  if [[ $role == profile ]]; then
+  if [[ $role == profile || $role == drained ]]; then
     cmp "$note/antt.shims" "$evidence/musl-pristine/antt.shims"
     cmp "$note/rattle.imports" "$evidence/musl-pristine/rattle.imports"
   fi
@@ -116,7 +125,7 @@ musl_build() (
   if [[ $role == pristine ]]; then
     cmp "$image" "$target/$musl/release/image"
   else
-    [[ $(sha256sum <"$image") != "$(sha256sum <"$musl_profile_image")" ]]
+    [[ $(sha256sum <"$image") != "$(sha256sum <"$target/$musl/release/image")" ]]
   fi
   mv -T build/stage2 "build/abi-$role"
   musl_context

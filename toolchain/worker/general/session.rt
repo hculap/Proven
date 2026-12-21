@@ -1,0 +1,69 @@
+// Engineering only. The supervisor must enroll and hold the full argv.
+// A fixed project and role give one idle lane for this process's lifetime.
+#[unconfined]
+fn proven_session(words: &[String]) -> Result<(), String>
+    panics_only_if { AnttMayPanic }
+{
+    use driver::Tests;
+
+    let arguments = Arguments::parse(words)?;
+    let name = arguments.crate_name;
+    // Keep in sync with manifest::identifier, catalogue checks and the native peer.
+    let reserved = [
+        "Self", "Type", "abbrev", "abstract", "as", "async", "await", "axiom", "become", "box",
+        "break", "coe", "com", "const", "continue", "crate", "data", "deriving", "do", "dyn",
+        "elim", "else", "ensures", "enum", "extern", "false", "fcoe", "final", "fn", "for", "gen",
+        "ghost", "hcom", "if", "impl", "in", "infix", "infixl", "infixr", "let", "loop", "macro",
+        "match", "mod", "module", "move", "mut", "mutual", "open", "override", "package", "priv",
+        "pub", "record", "ref", "requires", "return", "ruleset", "self", "static", "struct", "super",
+        "tcoe", "trait", "true", "try", "type", "typeof", "unfold", "unfoldable", "unfolding",
+        "unsafe", "unsized", "use", "virtual", "where", "while", "yield",
+        "core", "std", "runtime",
+    ];
+    if name.len() > 255
+        || !name.starts_with(|c: char| c.is_ascii_alphabetic())
+        || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+        || reserved.contains(&name)
+        || words.iter().any(|word| word.as_str() == "--unproved")
+        || !matches!(arguments.step, Step::Theorem | Step::Verdict)
+        || arguments.image.is_some()
+        || !arguments.axioms.is_empty()
+        || !arguments.logic_axioms.is_empty()
+        || !arguments.unproved_modules.is_empty()
+        || !arguments.records.is_empty()
+        || !arguments.only.is_empty()
+        || !arguments.if_io_tests.is_empty()
+        || arguments.is_trial
+        || arguments.skips_callees
+        || arguments.is_sliced
+        || arguments.writes_mir
+        || arguments.is_incremental
+        || arguments.watches
+        || arguments.checked_logic.is_none()
+        || arguments.logic_hashes.is_none()
+    {
+        return Err(String::from("error: unsupported session arguments"));
+    }
+
+    let suffix = match arguments.step {
+        Step::Theorem if arguments.tests == Tests::Erased => "theorem",
+        Step::Theorem if arguments.tests == Tests::Kept => "tests.theorem",
+        Step::Verdict if arguments.tests == Tests::Erased => "verdict",
+        _ => return Err(String::from("error: unexpected session role")),
+    };
+    let role = format!("{name}.{suffix}");
+    let expected = format!("bazel-out/k8-fastbuild/bin/app/{role}");
+    if arguments.output != expected.as_str() {
+        return Err(String::from("error: unexpected session output"));
+    }
+    let lane = format!("/work/actions/lanes/{role}");
+    let idle = lane.as_str();
+    for ticket in 1u8..9u8 {
+        let Some((active, nonce)) = proven_enter(ticket, idle)? else {
+            return Ok(());
+        };
+        let result = proven_step(words, ticket);
+        proven_leave(ticket, idle, active.as_str(), &nonce, result)?;
+    }
+    Err(String::from("error: unretired session"))
+}
