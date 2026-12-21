@@ -4,8 +4,9 @@
 set -euo pipefail
 umask 077
 here=$(realpath "$(dirname "$0")")
+worker_root=$(dirname "$here")
 source "$here/../../pins.env"
-[[ $(<"$here/build.txt") == activation-02 ]]
+[[ $(<"$here/build.txt") == activation-03 ]]
 work=$PWD
 evidence=$work/evidence
 [[ $(id -u) != 0 && $(uname -m) == x86_64 && $(ip -o link show | cut -d: -f2 | xargs) == lo ]]
@@ -37,10 +38,10 @@ python3 -IBS "$here/project.py" >"$evidence/activation.sources"
 python3 -IBS "$here/../claims/project.py" --ticket-v2 >"$evidence/claims.sources"
 cmp "$here/projected.sha256" "$evidence/claims.sources"
 echo "1bd89fae7f66ba9bbeed51c9d4d02cd785ed9648fa42427eade75acb5647c42f  $evidence/claims.sources" | sha256sum --strict -c -
-python3 -IBS "$here/../general/project.py" >"$evidence/general.sources"
-cmp "$here/../general/projected.sha256" "$evidence/general.sources"
-python3 -IBS "$here/../drained/project.py" >"$evidence/drained.sources"
-cmp "$here/../drained/projected.sha256" "$evidence/drained.sources"
+python3 -IBS "$worker_root/general/project.py" >"$evidence/general.sources"
+cmp "$worker_root/general/projected.sha256" "$evidence/general.sources"
+python3 -IBS "$worker_root/drained/project.py" >"$evidence/drained.sources"
+cmp "$worker_root/drained/projected.sha256" "$evidence/drained.sources"
 # Upstream computes source identities over Rattle only. Include the exact
 # Rust delta before the normal bootstrap compiler identity generation.
 printf '\n// Proven report lifetime %s\n' "$(sha256sum <"$evidence/drained.sources" | cut -c1-64)" \
