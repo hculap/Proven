@@ -1,0 +1,130 @@
+{
+  "available": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cpu": [
+    "model name\t: AMD EPYC 9V74 80-Core Processor"
+  ],
+  "observations": [
+    {
+      "buildNs": 16363225997,
+      "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+      "graphNs": 3678183662,
+      "name": "original-1",
+      "overlapMs": 4212,
+      "programSha256": "5e30b2a1a194c287538d921afea9da760e7cb870d0dce10aaba81cb67d187c93",
+      "testsBytes": 5153822,
+      "testsMs": 4231,
+      "theoremMs": 4212,
+      "verdictMs": 7647
+    },
+    {
+      "buildNs": 9421121024,
+      "elfSha256": "b19df46a359e230e08487c2baea0d4091ff0a7d1569468d804e6b211cf1fbd67",
+      "graphNs": 1218315630,
+      "name": "ordinary-1",
+      "overlapMs": 89,
+      "programSha256": "f86548b60249c5168e48356b2c24a530cdaf7c718a4500c6ec39309ce7cbf1a9",
+      "testsBytes": 0,
+      "testsMs": 89,
+      "theoremMs": 2898,
+      "verdictMs": 5575
+    },
+    {
+      "buildNs": 11473018017,
+      "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+      "graphNs": 766966278,
+      "name": "original-2",
+      "overlapMs": 4337,
+      "programSha256": "5e30b2a1a194c287538d921afea9da760e7cb870d0dce10aaba81cb67d187c93",
+      "testsBytes": 5153822,
+      "testsMs": 4337,
+      "theoremMs": 4375,
+      "verdictMs": 6072
+    },
+    {
+      "buildNs": 10066711999,
+      "elfSha256": "b19df46a359e230e08487c2baea0d4091ff0a7d1569468d804e6b211cf1fbd67",
+      "graphNs": 816048570,
+      "name": "ordinary-2",
+      "overlapMs": 19,
+      "programSha256": "f86548b60249c5168e48356b2c24a530cdaf7c718a4500c6ec39309ce7cbf1a9",
+      "testsBytes": 0,
+      "testsMs": 124,
+      "theoremMs": 2920,
+      "verdictMs": 6484
+    },
+    {
+      "buildNs": 11451617388,
+      "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+      "graphNs": 765597569,
+      "name": "original-3",
+      "overlapMs": 4717,
+      "programSha256": "5e30b2a1a194c287538d921afea9da760e7cb870d0dce10aaba81cb67d187c93",
+      "testsBytes": 5153822,
+      "testsMs": 4795,
+      "theoremMs": 4717,
+      "verdictMs": 5954
+    },
+    {
+      "buildNs": 10221910730,
+      "elfSha256": "b19df46a359e230e08487c2baea0d4091ff0a7d1569468d804e6b211cf1fbd67",
+      "graphNs": 765839564,
+      "name": "ordinary-3",
+      "overlapMs": 0,
+      "programSha256": "f86548b60249c5168e48356b2c24a530cdaf7c718a4500c6ec39309ce7cbf1a9",
+      "testsBytes": 0,
+      "testsMs": 92,
+      "theoremMs": 2940,
+      "verdictMs": 6536
+    }
+  ],
+  "pairwise": [
+    {
+      "equal": {
+        "hello": false,
+        "hello.rtb": false,
+        "hello.rtg": true,
+        "hello.tests.theorem": false,
+        "hello.theorem": false,
+        "hello.verdict": false
+      },
+      "ordinary": "ordinary-1",
+      "original": "original-1"
+    },
+    {
+      "equal": {
+        "hello": false,
+        "hello.rtb": false,
+        "hello.rtg": true,
+        "hello.tests.theorem": false,
+        "hello.theorem": false,
+        "hello.verdict": false
+      },
+      "ordinary": "ordinary-2",
+      "original": "original-2"
+    },
+    {
+      "equal": {
+        "hello": false,
+        "hello.rtb": false,
+        "hello.rtg": true,
+        "hello.tests.theorem": false,
+        "hello.theorem": false,
+        "hello.verdict": false
+      },
+      "ordinary": "ordinary-3",
+      "original": "original-3"
+    }
+  ],
+  "releaseCredit": false,
+  "scopeSha256": "59c1136028560d46b48edec6a6ca76a911185ade597bb4748e244e3e3b16cef9",
+  "server": {
+    "exeSha256": "89686531da3a4b84b66ced22d0642c930bc113a8ba70453bdffa452faa14eedf",
+    "pid": 119,
+    "started": "23257"
+  }
+}
