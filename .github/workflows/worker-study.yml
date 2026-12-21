@@ -10,7 +10,7 @@ jobs:
   phases:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 270
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -33,13 +33,25 @@ jobs:
       - name: Fetch and authenticate the complete pinned checkout
         working-directory: out/build
         run: env -i PATH=/usr/bin:/usr/sbin:/bin:/sbin /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/sources.sh"
-      - name: Build a separate timing executable with an incompatible output marker
+      - name: Authenticate original stage two Rust inputs
+        working-directory: out/build
+        run: env -i PATH=/usr/bin:/usr/sbin:/bin:/sbin /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/musl-fetch.sh"
+      - name: Reproduce the original image, build and separately identify a timing executable
         working-directory: out/build
         run: |
           set -euo pipefail
           /usr/bin/time -v -o evidence/cost.log -- "$GITHUB_WORKSPACE/toolchain/guest.sh" \
             /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/observe-build.sh" 2>&1 | tee evidence/rebuild.log
           sha256sum --strict -c evidence/identity.sha256
+          sha256sum --strict -c evidence/musl-deps.sha256
+          df -B1 .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && hashFiles('out/build/musl-deps.tar.zst') != ''
+        with:
+          name: musl-dependencies-${{ github.run_attempt }}
+          path: out/build/musl-deps.tar.zst
+          compression-level: 0
+          if-no-files-found: error
       - name: Verify the offline SDK and sample inside a separate namespace
         run: python3 -IBS toolchain/iteration/experiment.py run
       - name: Seal the observations and check all inputs
@@ -48,7 +60,7 @@ jobs:
           set -euo pipefail
           mkdir -p out/iteration/evidence/engineering
           cp -R out/build/evidence out/iteration/evidence/engineering/
-          cp --parents .github/workflows/worker-study.yml toolchain/worker/{observe-build.sh,observe.py,objects.py,phases.py,study.txt} toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py} \
+          cp --parents .github/workflows/worker-study.yml toolchain/worker/{observe-build.sh,observe.py,objects.py,phases.py,study.txt,musl.sh,musl-fetch.sh,interior.py} toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py} \
             tests/sdk/probes.py out/iteration/evidence/engineering/
           tar -C out/iteration/evidence --exclude=./control/profile-driver -cf - . | zstd -T2 -o out/iteration.tar.zst
           sha256sum out/iteration.tar.zst

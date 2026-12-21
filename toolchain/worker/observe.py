@@ -1,7 +1,4 @@
-"""Profile the two Rattle steps independently, against freshly produced inputs.
-
-No output produced by the phase timer is an input to a second step.
-"""
+"""Study the full cost using an independent, newly built dependency universe."""
 
 import os
 import shutil
@@ -14,12 +11,51 @@ import probe as p
 DRIVER = p.INPUT / "profile-driver"
 
 
+def build():
+    folder = p.MODULE / "trusted"
+    folder.mkdir()
+    copied = shutil.copyfile(DRIVER, folder / "observed")
+    copied.chmod(0o500)
+    control = folder / "BUILD.bazel"
+    control.write_text(
+        'genrule(name="driver", srcs=["observed"], outs=["compiler"], '
+        'cmd="cp $< $@", executable=True, visibility=["//visibility:public"])\n'
+    )
+    shutil.copyfile(control, p.RESULT / "compiler.BUILD.bazel")
+    p.require(
+        p.sha(copied) == p.sha(DRIVER) != p.COMPILER, "missing separate executable"
+    )
+    p.require(not list(Path("/work/cache").iterdir()), "unexpected dependency cache")
+    out = p.RESULT / "production"
+    args = [
+        "/sdk/bin/bazel",
+        "--nosystem_rc",
+        "--nohome_rc",
+        "--batch",
+        "build",
+        "--define",
+        "checked=off",
+        "--lockfile_mode=error",
+        "--jobs=4",
+        "--disk_cache=",
+        "--@rattle//bazel:rattle=//trusted:driver",
+        f"--execution_log_json_file={out}/spawns.json",
+        f"--build_event_json_file={out}/events.jsonl",
+        p.TARGET,
+    ]
+    p.run("production", args, p.MODULE, timeout=9600)
+    p.require(p.sha(copied) == p.sha(DRIVER), "mutated driver")
+
+
 def one(root, row, n, threads):
     name = f"observe-{n}-{row['mnemonic']}-{threads}"
     argv = row["commandArgs"].copy()
-    p.require(p.sha(root / argv[0]) == p.COMPILER, "wrong precursor")
+    p.require(p.sha(root / argv[0]) == p.sha(DRIVER), "wrong precursor")
     argv[0] = str(DRIVER)
     env = {pair["name"]: pair["value"] for pair in row["environmentVariables"]}
+    env["PROVEN_PHASES"] = "1"
+    if n == 1:
+        env["ANTT_CACHE_DEBUG"] = "1"
     folder = root / ("timer-" + name)
     folder.mkdir()
     at = argv.index("--output") + 1
@@ -68,12 +104,7 @@ def one(root, row, n, threads):
                 "executable" in timings and current == prec, "different executable"
             )
         else:
-            with output.open("rb") as f:
-                p.require(
-                    "write" in timings
-                    and f.readline() == b"rattle proven-observer-discard-v1 proof\n",
-                    "missing incompatible discard marker",
-                )
+            p.require("write" in timings and current == prec, "different new theorem")
         return True
     finally:
         shutil.rmtree(folder)
@@ -94,11 +125,11 @@ def main():
         p.RESULT / "host.json",
         {**p.host(), **p.capacity(), "driverSha256": p.sha(DRIVER)},
     )
-    p.setup()
+    p.setup(signed_cache=False)
     p.generate("starter")
     p.edit(p.APP, p.parse((p.INPUT / "edit.json").read_bytes())["edit"])
     p.generate("edited")
-    p.bazel("production")
+    build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
     p.require(
         root.name == "_main" and root.parent.name == "execroot", "unexpected root"

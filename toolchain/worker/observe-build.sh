@@ -27,23 +27,32 @@ source bootstrap/steps.sh
 grep '  build/compiler/' build/generated.sha256 | sha256sum --strict -c -
 test "$(hash_compiler)" = 178810e5606b0129
 sha256sum "$image" "$compiler" compiler/cli/rattle/profile.txt >"$evidence/base-inputs.sha256"
-python3 -IBS "$here/phases.py"
+source "$here/musl.sh"
+musl_pristine
+musl_pack
+python3 -IBS "$here/interior.py"
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
-for src in compiler/cli/src/header.rt compiler/cli/rattle/src/proofs.rt; do
+cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
+compiler/cli/source-hash/quote.sh <"$evidence/projected-source.txt" >build/compiler/cli/source-hash/src/lib.rt
+for src in compiler/cli/rattle/src/proofs.rt; do
   sha256sum "$src" >>"$evidence/projection.sha256"
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
 cp -R build/stage5 build/profiling
 dir=build/profiling
-for crate in compiler/cli compiler/cli/rattle; do
+for crate in compiler/cli/source-hash:compiler_source compiler/cli compiler/cli/rattle; do
   echo "Regenerating $crate"
   for step_name in interface codegen-interface bodies; do
     source_step "$compiler" "$dir" "$crate" "$step_name"
   done
   optimize_crate "$compiler" "$dir" "$crate" -O3 --profile compiler/cli/rattle/profile.txt
 done
-link "$compiler" "$dir" rattle --image "$image"
+musl_profile
+link "$compiler" "$dir" rattle --image "$musl_profile_image"
+test "$(hash_compiler)" = "$(<"$evidence/projected-source.txt")"
+test -x "$dir/rattle"
+[[ $(sha256sum <"$compiler") != "$(sha256sum <"$dir/rattle")" ]]
 install -m 0555 "$dir/rattle" "$work/profile-driver"
 sha256sum "$work/profile-driver" | tee "$evidence/identity.sha256"
 sha256sum --strict -c "$evidence/base-inputs.sha256"

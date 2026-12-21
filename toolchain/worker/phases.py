@@ -48,7 +48,7 @@ def measure(raw, name, marks):
     return raw[:at] + body + raw[end:]
 
 
-def project():
+def project(*, discard=True):
     raw = load(
         PROOFS, "545cff92ab260f45bce015d4ca0c1768df073d3b8ee8ee7819b049a431ed290b"
     )
@@ -79,6 +79,8 @@ def project():
         ],
     )
     PROOFS.write_text(raw + TIMING)
+    if not discard:
+        return
     header = load(
         HEADER, "87dca7cea1aa0fb316e7ac0bd6a9f6b9e5d61c2a7a019f2181c069a6886483a4"
     )
