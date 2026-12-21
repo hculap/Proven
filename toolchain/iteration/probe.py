@@ -213,6 +213,11 @@ def main():
     require(controls.pop("plan.json") == sys.argv[2] and
             parse((INPUT / "plan.json").read_bytes())["inputs"] == controls, "changed controls")
     record(RESULT / "host.json", {**host(), **capacity()})
+    if (INPUT / "experiment.txt").read_text() == "09\n":
+        from relay import experiment
+
+        setup(signed_cache=False)
+        return experiment(sys.modules[__name__])
     setup()
     if (INPUT / "experiment.txt").read_text() in ("07\n", "08\n"):
         from hostcost import experiment

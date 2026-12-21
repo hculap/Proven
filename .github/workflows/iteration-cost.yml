@@ -10,7 +10,7 @@ jobs:
   cost:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 220
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           mkdir -p out/iteration/evidence/engineering
           cp out/build/evidence/proven.sha256 out/iteration/evidence/engineering/
-          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py} \
+          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py,relay.sh} \
             tests/sdk/probes.py out/iteration/evidence/engineering/
           tar -C out/iteration/evidence -cf - . | zstd -T2 -o out/iteration.tar.zst
           sha256sum out/iteration.tar.zst

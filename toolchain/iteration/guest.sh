@@ -70,6 +70,7 @@ install -m444 "$here/../../tests/sdk/probes.py" "$root/operator/tools/"
 install -m444 "$here/probe.py" "$root/operator/tools/"
 install -m444 "$here/retained.py" "$root/operator/tools/"
 install -m444 "$here/hostcost.py" "$root/operator/tools/"
+install -m444 "$here/relay.py" "$root/operator/tools/"
 program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
