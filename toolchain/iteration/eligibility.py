@@ -281,7 +281,7 @@ def projects(plan):
             )
         else:
             require(
-                project["project"] != "hello"
+                project["project"] == project["publication"] == "admission"
                 and baseline != repair
                 and all(
                     any(
@@ -557,7 +557,7 @@ def distinct(rows, *keys):
 
 
 def cross_check(receipts, suites):
-    for key in ("tree", "parents", "sourcesSha256"):
+    for key in ("tree", "parents", "sourcesSha256", "installedVerificationSha256"):
         require(
             all(item[key] == receipts[0][key] for item in receipts),
             "unrelated source " + key,
@@ -582,9 +582,21 @@ def cross_check(receipts, suites):
 
     simple = suites["endpoint"]["windows"]
     same_inputs(simple[0], simple[-1])
-    distinct(simple[:3], "snapshot", "inputsSha256")
     business = suites["domain"]["windows"]
-    distinct(business, "snapshot", "inputsSha256")
+    # The dependency set includes generated sources and the selected policy.
+    # Only the greeting's repair restores the cold inputs. Different builds
+    # may have different bytes, but one image cannot give both answers.
+    cases = simple[:3] + business
+    distinct(cases, "snapshot", "inputsSha256", "dependenciesSha256")
+    distinct([r for r in cases if r["view"] != "broken"], "wireSha256")
+    answers = {}
+    for row in rows:
+        if row["view"] != "broken":
+            wire = row["wireSha256"]
+            require(
+                answers.setdefault(row["elfSha256"], wire) == wire,
+                "one serving image has conflicting reviewed responses",
+            )
     for suite in ("prove", "build", "background"):
         for left, right in zip(business, suites[suite]["windows"], strict=True):
             same_inputs(left, right)

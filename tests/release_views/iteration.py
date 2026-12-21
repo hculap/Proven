@@ -166,7 +166,8 @@ def plans(doc):
                         and any(k.startswith("specs/") and k.endswith(".antt") for k in delta),
                         "missing business change or proof dependency")
         require((item["project"] == item["publication"] == "hello" and cold == repair) if simple
-                else (item["project"] != "hello" and cold != repair), "wrong warmup or repair inputs")
+                else (item["project"] == item["publication"] == "admission" and cold != repair),
+                "wrong warmup or repair inputs")
 
 
 def packet(data, pins, sdk, revision, folder, observers):
@@ -308,7 +309,7 @@ def check_series(name, code, windows):
 
 def checked_suites(data, pins, sdk, observed, plan, observers):
     suites = {}
-    seen, witness = set(), {}
+    seen, witness, responses = set(), {}, {}
 
     def unique(key, value):
         require((key, value) not in seen, "repeated " + key)
@@ -338,7 +339,7 @@ def checked_suites(data, pins, sdk, observed, plan, observers):
                 and all(result[k] == plan["projects"][app][k] for k in ("project", "publication")),
                 "different project, status or setup")
         acquisition(name, auth, result, observed, pins, observers)
-        for key in ("parents", "tree", "sourcesSha256"):
+        for key in ("parents", "tree", "sourcesSha256", "installedVerificationSha256"):
             require(auth[key] == data["endpoint/authenticated.json"][key], "mixed source trees")
         for key in ("job", "workerSha256", "archiveSha256", "manifestSha256"):
             unique(key, auth[key])
@@ -355,6 +356,9 @@ def checked_suites(data, pins, sdk, observed, plan, observers):
                 unique(key, event[key])
             if event["proofSha256"]:
                 unique("proofSha256", event["proofSha256"])
+                image, wire = event["elfSha256"], event["wireSha256"]
+                require(image not in responses or responses[image] == wire, "conflicting responses for one program")
+                responses[image] = wire
             view = event["view"]
             if app == "endpoint" and view == "repair":
                 view = "baseline"
@@ -362,8 +366,10 @@ def checked_suites(data, pins, sdk, observed, plan, observers):
             if (app, view) in witness:
                 require(witness[app, view] == state, "edited source, dependencies or oracle drifted")
             else:
-                for k in ("snapshot", "inputsSha256"):
-                    unique(app + " " + k, event[k])
+                for k in ("snapshot", "inputsSha256", "dependenciesSha256"):
+                    unique(k, event[k])
+                if event["wireSha256"]:
+                    unique("wireSha256", event["wireSha256"])
                 witness[app, view] = state
         suites[name] = {**result, "acquisition": observed["suites"][name]}
     return {"format": FORMAT, "status": "VERIFIED", "releaseCredit": False, "revision": observed["revision"],

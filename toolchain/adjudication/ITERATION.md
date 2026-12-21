@@ -31,6 +31,15 @@ arithmetic, outcomes and consistency. The public packet contains digests
 of private captures. It does not by itself authenticate GitHub or re-run the
 compiler. A verified packet discharges only this additional hold.
 
+All five clean installations must give identical signed verification
+bytes. The two applications and their publications are `hello` and
+`admission`. Each distinct input case has its own snapshot, input and
+dependency hashes. The dependency map includes generated code and policy.
+The Hello repair restores its baseline. The four Admission suites use
+identical inputs at each corresponding save. Each distinct successful
+case must yield the reviewed response set, different from the other
+successful cases. The same image cannot stand for different responses.
+
 ## Published files
 
 Store under `docs/evidence/iteration-rN/` alongside the signed

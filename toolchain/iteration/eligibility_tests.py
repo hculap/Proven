@@ -15,6 +15,13 @@ from toolchain.iteration import eligibility as gate
 
 
 class Eligibility(unittest.TestCase):
+    def test_self_consistent_packets_still_need_distinct_measured_inputs(self):
+        from iteration_fixtures import conflicting_observations
+
+        for name, packet in conflicting_observations():
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                self.verify(packet)
+
     def setUp(self):
         mocked = patch.object(gate, "trusted_tools", return_value=TOOLS)
         mocked.start()

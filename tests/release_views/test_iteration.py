@@ -17,6 +17,13 @@ from iteration_fixtures import REVISION, SUITES, TOOLS, Packet
 
 
 class Iteration(unittest.TestCase):
+    def test_conflicting_resealed_observations(self):
+        from iteration_fixtures import conflicting_observations
+
+        for name, packet in conflicting_observations():
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                self.packet(packet)
+
     def setUp(self):
         cache = tempfile.TemporaryDirectory()
         self.addCleanup(cache.cleanup)

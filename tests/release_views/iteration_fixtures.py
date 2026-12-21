@@ -146,7 +146,7 @@ class Packet:
             "oracleSha256": TOOLS["oracleSha256"],
             "cliSha256": sha("cli"),
             "sdkLockSha256": sha("sdkLock"),
-            "projects": {"endpoint": project("hello"), "domain": project("inert")},
+            "projects": {"endpoint": project("hello"), "domain": project("admission")},
         }
         metadata = {
             f"{when}/{key}.json": sha([when, key])
@@ -156,7 +156,7 @@ class Packet:
         self.replays, self.acquisitions = {}, {}
         for i, name in enumerate(SUITES):
             criterion = ("LAT01", "LAT02", "LAT03", "LAT04", "LAT04")[i]
-            app = "hello" if not i else "inert"
+            app = "hello" if not i else "admission"
             row = {
                 "criterion": criterion,
                 "project": app,
@@ -312,3 +312,33 @@ class Packet:
             "iteration/requirement.md": RULE,
             "iteration/eligibility.json": encode(self.approved),
         }
+
+
+def conflicting_observations():
+    """Each caller recomputes all public hashes. The data must still be rejected."""
+    domain = ("domain", "prove", "build", "background")
+    packet = Packet()
+    packet.acquisitions["build"]["installedVerificationSha256"] = sha("other install")
+    yield "different installed SDK inspection", packet
+    for field in ("project", "publication"):
+        packet = Packet()
+        packet.plan["projects"]["domain"][field] = "foreign"
+        for name in domain:
+            packet.replays[name]["suites"][name][field] = "foreign"
+        yield "foreign business " + field, packet
+    for field in ("snapshot", "inputsSha256", "dependenciesSha256", "wireSha256"):
+        packet = Packet()
+        for name in domain:
+            packet.rows(name)[1][field] = packet.rows("endpoint")[1][field]
+        yield "aliased across projects " + field, packet
+    for field in ("dependenciesSha256", "wireSha256"):
+        packet = Packet()
+        for name in domain:
+            packet.rows(name)[3][field] = packet.rows(name)[0][field]
+        yield "unchanged after business edit " + field, packet
+    for other, view in (("domain", 0), ("endpoint", 1)):
+        packet = Packet()
+        prior = packet.rows(other)[view]["elfSha256"]
+        for key in ("elfSha256", "verdictSha256", "publicationSha256"):
+            packet.rows("build")[3][key] = prior
+        yield "same image answered differently " + other, packet
