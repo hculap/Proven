@@ -320,6 +320,7 @@ fn wait(
     stats: &mut Measurements,
     poll: Poll<'_>,
 ) -> io::Result<(i32, bool)> {
+    let mut next_sample = Duration::ZERO;
     loop {
         poll()?;
         let elapsed = begin.elapsed();
@@ -336,12 +337,22 @@ fn wait(
                 false,
             ));
         }
+        // The resource sampling interval is not a minimum command latency.
+        // Notice a completed child without waiting another full period.
+        if elapsed < next_sample {
+            std::thread::sleep(
+                (next_sample - elapsed)
+                    .min(Duration::from_millis(10))
+                    .min(limit.saturating_sub(elapsed)),
+            );
+            continue;
+        }
         let (kib, members) = sample(child.id())?;
         stats.peak = stats.peak.max(kib);
         stats.members = stats.members.max(members);
         stats.samples += 1;
         writeln!(output, "{} {kib} {members}", elapsed.as_nanos())?;
-        std::thread::sleep(SAMPLE.min(limit.saturating_sub(begin.elapsed())));
+        next_sample = elapsed.saturating_add(SAMPLE);
     }
 }
 

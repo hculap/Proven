@@ -10,6 +10,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
+use std::sync::{Arc, OnceLock};
 
 pub const TARGET: &str = "x86_64-linux-v3";
 pub const RATTLE: &str = "lib/upstream/rattle/build/rattle";
@@ -263,27 +264,77 @@ impl Manifest {
         Ok(result)
     }
 
+    // Keep at most one parsed manifest for this process. Even a cache hit
+    // reads and authenticates the installed file anew, then checks the
+    // current tool headers. This stores no approval or measured file result.
+    fn development_manifest(root: &Path, trusted_sha256: &str) -> io::Result<Arc<Self>> {
+        static PARSED: OnceLock<(String, Arc<Manifest>)> = OnceLock::new();
+        if let Some((pin, parsed)) = PARSED.get()
+            && pin == trusted_sha256
+        {
+            if file_digest(&root.join(MANIFEST))? != *pin {
+                return Err(bad("SDK manifest differs from the trusted release"));
+            }
+            parsed.check(root)?;
+            return Ok(Arc::clone(parsed));
+        }
+        let parsed = Arc::new(Self::authenticated(root, trusted_sha256)?);
+        let _ = PARSED.set((trusted_sha256.to_owned(), Arc::clone(&parsed)));
+        Ok(parsed)
+    }
+
+    fn development_area(root: &Path, area: &str) -> io::Result<Inventory> {
+        let mut observed = Inventory::new();
+        let path = root.join(area);
+        if !path.symlink_metadata()?.is_dir() {
+            return Err(bad(format!("indirect SDK directory {area}")));
+        }
+        walk(root, &path, &mut observed)?;
+        Ok(observed)
+    }
+
     /// Resolve MCP access and the exact installed inputs of a development
     /// trial. The trial runs from a private measured copy of the runfiles.
     /// A miss requires full verification before reading any build inputs.
     /// This capability deliberately cannot return a verified SDK Manifest.
     pub fn verify_development(root: &Path, trusted_sha256: &str) -> io::Result<()> {
-        let mut signed = Self::authenticated(root, trusted_sha256)?;
-        let mut observed = Inventory::new();
-        for area in ["bin", "share"] {
-            let path = root.join(area);
-            if !path.symlink_metadata()?.is_dir() {
-                return Err(bad(format!("indirect SDK directory {area}")));
-            }
-            walk(root, &path, &mut observed)?;
-        }
-        signed
-            .entries
-            .retain(|name, _| name.starts_with("share/") || name.starts_with("bin/"));
         let compiler = root.join(RATTLE);
-        verify_entries(&signed.entries, &observed)?;
+        if compiler.canonicalize()? != compiler {
+            return Err(bad("indirect development compiler"));
+        }
+        let (signed, observed, executable) = std::thread::scope(|s| -> io::Result<_> {
+            let exe = std::thread::Builder::new().spawn_scoped(s, || file_digest(&compiler))?;
+            let bin = std::thread::Builder::new()
+                .spawn_scoped(s, || Self::development_area(root, "bin"))?;
+            let share = std::thread::Builder::new()
+                .spawn_scoped(s, || Self::development_area(root, "share"))?;
+            let signed = Self::development_manifest(root, trusted_sha256)?;
+            let mut observed = bin.join().map_err(|_| bad("SDK bin worker stopped"))??;
+            observed.extend(
+                share
+                    .join()
+                    .map_err(|_| bad("SDK share worker stopped"))??,
+            );
+            Ok((
+                signed,
+                observed,
+                exe.join()
+                    .map_err(|_| bad("SDK compiler worker stopped"))??,
+            ))
+        })?;
+        let mut expected = Inventory::new();
+        for prefix in ["share/", "bin/"] {
+            for (name, entry) in signed
+                .entries
+                .range(prefix.to_owned()..)
+                .take_while(|(name, _)| name.starts_with(prefix))
+            {
+                expected.insert(name.clone(), entry.clone());
+            }
+        }
+        verify_entries(&expected, &observed)?;
         if compiler.canonicalize()? != compiler
-            || file_digest(&compiler)? != signed.origin.compiler_sha256
+            || executable != signed.origin.compiler_sha256
             || compiler.metadata()?.permissions().mode() & 0o111 == 0
             || compiler.metadata()?.permissions().mode() & 0o6000 != 0
         {

@@ -172,12 +172,12 @@ pub fn executable(file: &Path) -> Checks<()> {
     integrity::check_elf(file).map_err(tool)
 }
 
-fn list(
+fn list<T>(
     path: &Path,
     prefix: &str,
     ignore: &[&str],
-    out: &mut Map,
-    measure: &mut impl FnMut(&Path, &str, &fs::Metadata) -> Checks<String>,
+    out: &mut BTreeMap<String, T>,
+    measure: &mut impl FnMut(&Path, &str, &fs::Metadata) -> Checks<T>,
 ) -> Checks<()> {
     for item in fs::read_dir(path).map_err(tool)? {
         let item = item.map_err(tool)?;
@@ -224,13 +224,13 @@ pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
     inventory_with(root, ignore, |path, _, _| file_digest(path).map_err(tool))
 }
 
-pub(super) fn inventory_with(
+pub(super) fn inventory_with<T>(
     root: &Path,
     ignore: &[&str],
-    mut measure: impl FnMut(&Path, &str, &fs::Metadata) -> Checks<String>,
-) -> Checks<Map> {
+    mut measure: impl FnMut(&Path, &str, &fs::Metadata) -> Checks<T>,
+) -> Checks<BTreeMap<String, T>> {
     direct(root)?;
-    let mut result = Map::new();
+    let mut result = BTreeMap::new();
     list(root, "", ignore, &mut result, &mut measure)?;
     Ok(result)
 }

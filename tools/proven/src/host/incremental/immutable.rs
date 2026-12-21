@@ -44,6 +44,51 @@ fn stamp(meta: &fs::Metadata, rel: &str, hash: &str, owner: u32) -> Checks<Strin
     ))
 }
 
+// A copy from the read-only index is the only shortcut. Hash all remaining
+// bytes on each side of the invocation with bounded parallelism. Keep the
+// same sorted inventory on every worker count.
+fn complete(directory: &Path, entries: BTreeMap<String, Option<String>>) -> Checks<Map> {
+    let mut batches: [Vec<String>; 4] = Default::default();
+    let mut measured = Map::new();
+    for (i, (name, fixed_digest)) in entries.into_iter().enumerate() {
+        if let Some(hash) = fixed_digest {
+            measured.insert(name, hash);
+        } else {
+            batches[i % 4].push(name);
+        }
+    }
+    std::thread::scope(|s| -> Checks<_> {
+        let mut jobs = Vec::new();
+        for batch in batches.into_iter().filter(|v| !v.is_empty()) {
+            let job = std::thread::Builder::new()
+                .spawn_scoped(s, move || -> Checks<Vec<_>> {
+                    batch
+                        .into_iter()
+                        .map(|name| {
+                            let path = directory.join(&name);
+                            let hash = file_digest(&path).map_err(tool)?;
+                            require(
+                                path.symlink_metadata().map_err(tool)?.nlink() == 1,
+                                "INDIRECT_INPUT",
+                                format!("Linked dependency {name}"),
+                            )?;
+                            Ok((name, hash))
+                        })
+                        .collect()
+                })
+                .map_err(tool)?;
+            jobs.push(job);
+        }
+        for job in jobs {
+            measured.extend(
+                job.join()
+                    .map_err(|_| tool("Development measurement worker stopped"))??,
+            );
+        }
+        Ok(measured)
+    })
+}
+
 pub(super) fn measure(root: &Path, directory: &Path, sealed: Option<&Map>) -> Checks<Map> {
     let owner = fs::metadata("/proc/self").map_err(tool)?.uid();
     let mut index: Map = if sealed.is_some() {
@@ -51,9 +96,9 @@ pub(super) fn measure(root: &Path, directory: &Path, sealed: Option<&Map>) -> Ch
     } else {
         Map::new()
     };
-    let files = inventory_with(directory, &[], |path, rel, meta| {
+    let entries = inventory_with(directory, &[], |path, rel, meta| {
         if !fixed(rel) {
-            return file_digest(path).map_err(tool);
+            return Ok(None);
         }
         if let Some(previous) = sealed {
             let hash = previous
@@ -65,7 +110,7 @@ pub(super) fn measure(root: &Path, directory: &Path, sealed: Option<&Map>) -> Ch
                 "DEVELOPMENT_DRIFT",
                 format!("Expected the original read-only dependency at {rel}"),
             )?;
-            return Ok(hash.clone());
+            return Ok(Some(hash.clone()));
         }
         let mode = if rel.ends_with("/rattle") {
             0o500
@@ -83,8 +128,9 @@ pub(super) fn measure(root: &Path, directory: &Path, sealed: Option<&Map>) -> Ch
             format!("Dependency changed while measuring {rel}"),
         )?;
         index.insert(rel.to_owned(), pin);
-        Ok(hash)
+        Ok(Some(hash))
     })?;
+    let files = complete(directory, entries)?;
     require(!files.is_empty(), "EMPTY_SNAPSHOT", "No development files")?;
     if sealed.is_some() {
         require(
