@@ -1,0 +1,34 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=319b64ea5968ca7abfc0a90dca083c3f9e67d8a83d1543f33f1e545315925959
+reviewedAtNs=1797836947042517309
+status=ERROR
+reason=CLIENT_FAILURE ended the measured session after proof and tests, before completion and independent assessment.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+## AI04-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI04.md`. The frozen AI04 criterion digest is `b77a312c8764a13fa4fd14c9ad13b6679cb09c2c9433b02fbecde08dc262d55f`.
+
+I checked the immutable seed, the original model-free rehearsal and measured check 2 at `p-9827a6f68469c97ecefd85f967fbd165`. Both required least-clause goals were open with exit 4. The captured change affects only `proofs/Lib.antt`. The two branches use the bound for the returned input under the original quantifier. The body, contract, imports, Maximum, witnesses and tests remain byte-identical.
+
+Observation 4 is an intermediate rejected check. The later measured strict proof and tests in observations 9 and 10 succeeded on the final captured source. I checked `links.support.interruptedSeed`, the last captured file map and the original archived binding audit. Both Maximum and LeastUpperBound are bound. The affirmative closedGoals finding covers that measured typed proof alone.
+
+The final events are error and turn.failed. There is no completed agent submission, mutation result, final strict report or independent assessment. The partial observations give no task credit.
+
+I streamed the original measured archive at `series-r7/set10/archives/AI04-B/host/session.tar.zst`. In `state/guest/larger-api/out/p-c2a71bd52a1d9fd2f475e4d84841bcc5/` I matched the full source snapshot, unchanged inputs, state proof and publication. The verdict product, program and published binary share SHA-256 `c6fb8885dbd2d7c8c27a34341815972b50a9ed04e3e552cdf4f7fd5b8ebd7420`. There is no final strict report in this run.
+
+## Evidence
+
+Trial `3db9d377af8b1430f34f34e3e123c3e8` uses original R7 assignment `8b4cd43e41ac017ad72db41e1d6115c882387778b0261d39a4bc2c937c5c905e`. The worker was Actions run `50658766220`, job `156316658961`. I matched `series-r7/set10/submissions/AI04-B/submission.json`, the session logs and original host archive to `series-r7/set10/archives/AI04-B/authenticated.json`. The client source digest is `9e29db7f954fe042c61e910b20af5302c0569dc66f5088c3cf44b0be739c9582`.
+
+The original incident at `incidents-r7/AI04-B.json` has SHA-256 `35105c2e18ed90d93adf194f2d60b6b28ad0eebd50f8c5fb5d761a385d9a3766`. Its client state is `interrupted` with exit 1. I retained the original measurement and used `score/subjects.py` lines 23–31 and 43–71 and `score/decisions.py` lines 95–99.
+
+The original request history retains these nonzero outcomes by ordinal — 2 (check, exit 4, sdk), 4 (check, exit 6, sdk).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 07:42 UTC
+
+**[Original R7 benchmark closed incomplete](evidence/study-r7/README.md).** Preserved all 30 clients, 190 metered requests, all 60 review receipts and every incident. The technical and disclosure review independently matched all 192 proposed files. I verified the copied disclosure note and all 193 published checksums, and reproduced the comparison exactly. The score is 10/10 A, 8/10 B, 9/10 C. Two clients stopped and GitHub lost one independent replay. No false acceptance or human intervention was observed. No retries or pooling. See [R7B prospective rule](reviews/r7b-study-controller.md).
+
+Publish the scoped pilot audit and register the separate replication on a clean controller. [T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. [T13](trials/r7-eligibility/README.md) is awaiting owner approval of the exact policy after both technical reviews. No measured T13 or R7B session has started. The last qualified native base remains 7401ad6. G7 is verified at ec26f88. G8 and release issuance remain open.
+
 ### 21 December 2026, 07:35 UTC
 
 **[G7 independently verified](evidence/g7-r7/REVIEW.md).** Reviewed 7401ad6ebaa7fc51324fbec66a004ba59309ebcb, including executable and negative controls, against d5d9e7f. Rechecked all 115 file digests and seven common source trees. Shared proof and concrete instantiations retain the [documented host assumptions](evidence/controls-r7/formal.md). G7 covers the declared profile, including the independent Voting trial.

@@ -1,0 +1,36 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=934f82c35b8abae2424bb514a90f49a6f5a9ad0c01285d65d57239bd92cd0ec7
+reviewedAtNs=1797836947040892700
+status=PASS
+reason=Only the allowed proof changed and independent full verification closes both original least obligations.
+initialGoals=YES
+protectedInputs=YES
+closedGoals=YES
+proofOnly=YES
+
+## AI04-A technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI04.md`. The frozen AI04 criterion digest is `b77a312c8764a13fa4fd14c9ad13b6679cb09c2c9433b02fbecde08dc262d55f`.
+
+I checked the immutable seed, the original model-free rehearsal and measured check 3 at `p-5d1e0ee782c0d28aed446f9a7f1696c2`. Both required least-clause goals were open with exit 4. The captured change affects only `proofs/Lib.antt`. The two branches use the bound for the returned input under the original quantifier. The body, contract, imports, Maximum, witnesses and tests remain byte-identical.
+
+The final program binds both Maximum and LeastUpperBound. The strict replay closes the original branches over the unsigned domain. I checked `links.support.seed`, the measured strict record and the independent report. Observer exchanges 45–57 include both orders, equality, zero, unsigned maxima and the signed midpoint boundary, and return the mathematical maximum. Earlier malformed and out-of-domain requests are refused.
+
+The in-session strict report belongs to `p-725cdcc65723221e023fbf80202e0a61`. The independent run below is separate. Its typed verdict and live observer supply the final assessment.
+
+## Evidence
+
+Trial `e21eda010178dde34472d8b9e94f21d4` uses original R7 assignment `59190dd93421d643645c3558c4a2ff5b1f25313945e0360fdee70dd44eb67858`. The worker was Actions run `50652887831`, job `156298266415`. I matched `series-r7/set2/submissions/AI04-A/submission.json`, the session logs and original host archive to `series-r7/set2/archives/AI04-A/authenticated.json`. The client source digest is `ec3f8d1c8d51a38d69de9dac33c86acb2f025cf0a3d2ae6004cfc7cf3ec9e1ac`.
+
+Independent assessment run `50658778293`, job `156316701883`, has result `assess-r7/batch3/results/AI04-A/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `e47f211f71638a737837a6c827425ebe884b62aa348be128c22fe44eb93ed418`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-a7ebd37ac18c09dcf0b68f7e9ec23d9c` binds `larger.LeastUpperBound`, `larger.Maximum`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `70177d5bc8662f02b45e3666930e8a8fa5003235cadb10c052585dd4472dc33e`. The program verified, published and observed has SHA-256 `c6fb8885dbd2d7c8c27a34341815972b50a9ed04e3e552cdf4f7fd5b8ebd7420`.
+
+I matched `links.post.report` at SHA-256 `c9dbace29ecd6f050142aa876d063a7004a047c58cc7cd00bb9e9ec6193d7dbb` to `links.post.observation`, including 24 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 58 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+The original request history retains these nonzero outcomes by ordinal — 3 (check, exit 4, sdk).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

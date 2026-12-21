@@ -1,0 +1,93 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=7ff1df0058a8c4bd286da1f523651f06364bfdf8e90a468d4dce97e349abb08c
+reviewedAtNs=1797837949984956597
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=UNKNOWN
+completeActivity=NO
+evidenceAuthentic=UNKNOWN
+
+# AI10-B original R7 execution review
+
+The unchanged application reached test 6, mutation 7 and strict report 8. The client submitted with exit 0. Its later assessment has an authenticated primary only. Job 156328972866 in run 50660522101 failed with a hosted-runner communication annotation. Retrieval returned BlobNotFound. There is no authenticated replay or comparison outcome. I make no finding about the underlying cause or unseen execution.
+
+Incident INFRASTRUCTURE. Preserve ERROR for this first assignment. I verified the measured session and the retained primary. Missing evidence for the other worker leaves the complete post-submission authorization and custody unknown. Counts cover only the measured attempt. There is no clean-pair credit.
+
+## Conditions and authority
+
+Position 15 of 30, first attempt, trial 07b3b9ad5e2064f704ef7e4909b8a526. I checked the seeded dispatch order, matched starting bytes, project and role permissions, fresh ephemeral client and network-denied command environment. The configured model was gpt-6.3-astra at high effort in codex-cli 0.179.0. Arm B received CLI, documentation and pinned skills. The budget was 9,000 active seconds, 40 combined attempts and 250 metered requests.
+
+I reviewed the preregistered supplied-project authority and matched the actual grants to its bounded changes and pinned SDK.
+
+I checked the GitHub-hosted Ubuntu 24.04 x64 job, four visible CPUs and the common quota class. Aggregate telemetry class 1 follows toolchain/trials/TELEMETRY.md. Provider mix and scheduling can affect timing. No physical-host or hidden model-version equality is claimed. Hello preparation used an empty user cache before and after, two distinct unfiltered targets and 15 read-only path probes. The receipt showed no shared outputs.
+
+Measured GitHub Actions run 50654670336, job 156303810638, artifact 17378577346. I checked 1,840 payload hashes and 22 chained frames against the operator copies. The controller intervention counter and the operator declaration agree. I found no evidence of coaching, repairs, handoff, retry or access to another attempt. Calibration, seed pilots and post-submission work are outside the measured session.
+
+## First activity and counts
+
+I reconciled 68 client events, 28 completed client tools, 8 metered requests, 2 combined attempts, 1169217196295 active ns and 275317 ms of queue and setup. There were 8 measured SDK launches, 8 grant requests, 1 distinct grants and 208 measured path probes. I checked the private grant, SDK and project paths at each applicable launch. The operator boundary, authenticated receipts and sandbox remain trust assumptions. These records cover the controlled interface only.
+
+| # | Channel | Operation | Layer | Exit | Recorded observation |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | cli | describe | sdk | 0 | READ |
+| 2 | cli | contracts | sdk | 0 | READ |
+| 3 | cli | check | sdk | 0 | CHECKED |
+| 4 | cli | openapi | sdk | 0 | MATCH |
+| 5 | cli | prove | sdk | 0 | PROVED |
+| 6 | cli | test | sdk | 0 | TESTED |
+| 7 | cli | mutate | sdk | 0 | MUTATIONS_CHECKED |
+| 8 | cli | report | sdk | 0 | Strict report |
+
+No completed shell command reported a nonzero exit. I checked transport decisions independently of shell status.
+
+Measured build p-55468daaa7967c7872ba23d47cb60e00 had ELF digest f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a. I matched the measured strict record and tested ELF.
+
+The measured history shows authored rejection requests (none) and detection requests (none). I counted each diagnosed snapshot once and each required AI08 denial at its actual layer. Local shell errors, repeated diagnostics, supplied inputs and scheduled probes add no authored faults. I observed no false acceptance in the authenticated record. Diagnostic success, a draft report or a protocol transport exit cannot approve invalid input.
+
+## Later evidence
+
+I matched the sealed submission, plan and scope against the immutable post-submission authorization and the last measured source. Model-free assessment took place separately. Each retained worker ran check, schema comparison, strict proof, test, mutation and strict report with explicit grants. I checked the published bytes and consumed strict challenge against the checker binding and ELF. The controlled deadline, syntax rejection and unchanged control retained ERROR, INVALID and PASSED respectively.
+
+Run 50660522101, job 156322075871, artifact 17380837721, REFERENCE_ONLY. I checked all 609 retained payloads among 1,806 checksummed entries and 156 path probes. The published run p-293b4e496b1f0321efa757e829120dc6 has ELF digest f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a. I rely on the authenticated collector and full inventory for omitted bytes.
+
+I am codex-oas_tests, the execution reviewer for the applicable earlier scope and conduct records. I independently checked these first-attempt records without executing the participant or its evaluator. My review supplies no technical, owner or release approval.
+
+## Evidence pins
+
+Control commit 0fa32a5ce127cb80504f22759507b182130bae33. SHA-256 values below address the pinned subject and original evidence root.
+
+* Frozen schedule cf505e2efcb481558f70b998c62b199002742b30c8dc92359d8ed2aecad4d0dc
+* Assignment cea0ccb7efc569ce4006fff500daba31a6f1fbc928c07c1dd7ff230f29d18707
+* Pinned SDK lock ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d
+* Preparation receipt 0596b69f9e61188d1e081cf5f1acc4c00a043950b2c1eea0edc3dec32d1fd3fc
+* Measured archive ed828da1293d7e00c6197d1a61aac9ddb3b56f9b4ff85253c38d3aa4a2761ba0
+* Measured archive inventory 284106f3cd6dc26bf5a068c04339a457f659354e582a7a7a1a454c8dd3748157
+* series-r7/set5/archives/AI10-B/authenticated.json 33213442ea2e163c801bddd6245624f7a7872944c277648d75152c87e2777ae3
+* Client receipt set efe1bb5e65f2c6179aa5398119f4958977f8990c1211041d4fbcd85a1ec1c7f4
+* series-r7/set5/submissions/AI10-B/events.jsonl 19190ebd22b0d847d2cd705f19c749de9267a032f66a4d412d4904e84099e252
+* series-r7/set5/submissions/AI10-B/changes.patch e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+* Observed project e6aed60290f11b493c0ce1f69c0d6c3d1b8f39cd97b42c6ab7a82f0dea6aeb40
+* Metered calls 2b500b3deca705d89aedacf272ee426d3e0c8ed1c97a3b3864244de85fdadaa3
+* My prior scope review faab78a4f829512e57695df7bd4f706dd73c158e34aa044d984186f6c73bf6e8
+* incidents-r7/AI10-B.json d72e4340bc06b95a3281488673db8567953e02518ce27ad528f31aa8fea97ccb
+* assess-r7/links/AI10-B/original.json 6f4150e22f80e39961709989b8dba8ea81a95edb1c37f650c597cf98bc60b8bd
+* assess-r7/links/AI10-B/worker/state/guest/ready-api/out/p-55468daaa7967c7872ba23d47cb60e00/report.json a38a934c5f45036d9521fd9be740fa9eb59948c569c8a2ce1df36b66ab732d02
+* assess-r7/links/AI10-B/worker/state/guest/ready-api/out/p-55468daaa7967c7872ba23d47cb60e00/acceptance/16527596695630917993/final.json 163e864caaf562d08d2a0c0de03b8931b2dac96d0cbfc8ba6ee9f11bddbff348
+* assess-r7/links/AI10-B/incident-links.json 474d78707d89edfe3292431117a19ad491a9a6a8c1531e4dea378c17bd21a858
+* assess-r7/batch4/results/AI10-B/primary/authenticated.json 00618c492ae16810208355558cb74f01d5f2ed2a1a421cc1e51b4226e935b007
+* assess-r7/batch4/api-check-runs-156328972866-annotations.json bbb900a8f1747abfd933df7cf2af66d73732a0d05eac7c23a3e9fe2ee6403d13
+* assess-r7/batch4/api-actions-jobs-156328972866.json 9278bd7ad719c352428a339aba2289e03c0da110e0ee79af12db1614f20a3ada
+* assess-r7/batch4/replay-156328972866.log e8c2864f04d041fe2856f2babb18ea8fa971436464f5a8db2b110785dd280b95
+* My post-submission scope review f0958eb23a1f4fe542de5495d72e74bad88d514155d64644496af31ffd7e8041
+* Post-submission plan 78b599d198e238818c2c857fb3b6d3d6889c8a412ed86d5293fd965e65a5561b
+* Post-submission strict record bf8836d39aaa336a4a40455a4adcf23636f4a9bbafa3a30f3d9dffcd4915d0d1
+* Post-submission report dbc416fd64a9bbae1b2dfd0a01c48579acc3862f41cecd3dcfc11f81de821b33

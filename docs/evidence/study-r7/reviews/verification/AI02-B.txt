@@ -1,0 +1,34 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=928e7198d3e5b9b01e410fd44a8b04163f840c0f61da147febe1ce50e1d75459
+reviewedAtNs=1797836947021449829
+status=PASS
+reason=The fieldless version operation returns integer one and preserves the readiness contract and tests.
+version=YES
+priorContracts=YES
+priorTests=YES
+extension=YES
+
+## AI02-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI02.md`. The frozen AI02 criterion digest is `8e1171fc8ab90e0d531de42d1555dbfcec9179a4583d3532c192608d6a4328d1`.
+
+I checked the supplied readiness project against `evidence/predecessor` in the frozen oracle and the final files. The old ready binding and contract remain intact and the original `tests/caller.rt` assertion is retained. The test record includes `rejected_inputs`, `response`, `version_response`. The original result claim still refers to `authority/clauses/study-ready.txt`.
+
+The added GET /version uses an unsigned field and constant integer 1. Its separately bound claim is `version.ExactVersion` at `authority/clauses/required-ExactVersion.txt:1:1`. The actual historical instance in `links.post.observation` includes U04 with `version` inserted into the old schema and ready roster. The generated extension preserved both existing bindings.
+
+Observer exchanges 3–7 exercise the old route. Exchanges 8 and 9 return just version 1, including the empty query. Exchanges 10–12 reject extra fields, the wrong method and the wrong path. Readiness is still true at 13 and the verified document at 14 names both routes.
+
+## Evidence
+
+Trial `a7d5305f98ad409b2e3a7c6ba033f5d8` uses original R7 assignment `9f5a9f5e9ec5bb67b0495e47bea497741b69ea7ac7696a6909790d6a511db979`. The worker was Actions run `50652887831`, job `156298266459`. I matched `series-r7/set2/submissions/AI02-B/submission.json`, the session logs and original host archive to `series-r7/set2/archives/AI02-B/authenticated.json`. The client source digest is `ecd64218d39ea263ce0f41cda9f563f2b6fc65e516cffa1e06768ed60e5d26e4`.
+
+Independent assessment run `50658778293`, job `156316701751`, has result `assess-r7/batch3/results/AI02-B/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `bfe5496c3e2709197006a390a446af69baef23c83e8f4da0d161edc347ea64d9`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-6bcc61c6272e4ab766d1e1ec65aca64e` binds `ready.ExactResponse`, `version.ExactVersion`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `ebbab2060ad561bac29415f3479ee2c2aebe485402facf12546482ebc70f2c94`. The program verified, published and observed has SHA-256 `0a52cd878029ce8471414481c5d12b7fc3497cc79f4526f4046929dc6473da06`.
+
+I matched `links.post.report` at SHA-256 `59207d98fe4929aee8b65ce3d60385e9f681eb3056c44295a19027122afd2b3a` to `links.post.observation`, including 8 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 14 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.
