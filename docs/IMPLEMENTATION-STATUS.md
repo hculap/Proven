@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 08:12 UTC
+
+**R7 is FAIL.** The [one T13 submission](evidence/eligibility-r7/README.md) was refused by the framework. The agent used 349.216728747 active seconds and two iterations. The binding reader required one ignored input in every reply arm, while the declared path and query require two. The immutable [R7 session record](evidence/eligibility-r7/session.json) preserves the logs' identities and nine calls. No retry, repair or V11 credit. The [independent base review](evidence/original-r7/REVIEW.md) verifies G2–G4 on 7401ad6 but withholds N05. All 55 T11 refusals returned expected reasons. For 51 fresh refusals the CLI omitted the available input maps.
+
+[T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. It cannot replace extension replay. No R7B participant has started. Its initial offline ticket remains undispatched. Owner decisions are pending for the unused benchmark schedule and a fresh extension policy for the corrected SDK. Preserve all original records. No inference of approval from elapsed time.
+
+A separate development checkout in `out/input/candidates/r8-fix` holds corrections to render arity and refusal identity. Run `out/input/rust/dev-r8 cargo test --locked --offline --all-targets` and `out/input/rust/dev-r8 cargo clippy --locked --offline --all-targets -- -D warnings`. First results are in `out/input/rust/reports/r8/n05-{first,clippy}.log` with 115 tests passed and 40 external or specialized cases skipped locally. Next complete independent history and receipt mapping checks, exercise the real caller and all failure paths, review the candidate against the protected R7 inputs, requalify the SDK and rerun affected checks. No replacement release is qualified.
+
 ### 21 December 2026, 07:46 UTC
 
 **[T13 policy approved](trials/r7-eligibility/README.md).** The owner approved the exact 78d62e9 policy. Both independent technical decisions and the [sealed record](trials/r7-eligibility/review/review.json) bind that same digest. The single T13 client takes priority over [the frozen R7B schedule](trials/frozen/r7b-benchmark.json) published at 8e2533f. The first R7B ticket was prepared and offline-probed only. It must be reparented to the actual protected queue head before dispatch, preserving its three assignments and order unchanged. No R7B client has been launched.
