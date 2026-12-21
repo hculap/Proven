@@ -6,17 +6,27 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 HERE = Path(__file__).absolute().parent
 sys.path.insert(0, str(HERE))
 
 from audit import command, initial_scope, once
-from cache_log import cache_events, launcher, module_file, observations, terminal
+from authorizations import actions, binding, sequence
+from cache_log import (
+    cache_events,
+    dependency_witness,
+    launcher,
+    module_file,
+    observations,
+    terminal,
+)
 from capture import Tape
 from cases import envelope, no_verdict, over_budget, parity, proof_hole, wire
-from incremental import TARGETS, native_command, origins, unit_cache
+from incremental import TARGETS, contracts, native_command, origins, unit_cache
 from jobs import status
+from private_jobs import publication
 from probes import parse, sha
 from subjects import (
     FIXTURE,
@@ -104,6 +114,104 @@ class Offline(unittest.TestCase):
                 no_verdict({**PLACEHOLDER, "data": {}, "complete": False, key: True})
         with self.assertRaises(ValueError):
             no_verdict({**PLACEHOLDER, "data": {"servicePid": 20}, "complete": False})
+
+    def test_exact_reviewed_actions(self):
+        source = {"run": KEY, "inputs": ONE}
+        generated = {"run": KEY, "inputs": TWO}
+        policy = SimpleNamespace(cli=ONE, authority=TWO, scope=lambda _: source)
+        observation = {
+            "command": "prove",
+            "background": {"workerInvocationId": "p-" + "1" * 32},
+            "exit": 0,
+        }
+        stages = sequence(
+            policy, generated, observation, {"invocation": "p-" + "2" * 32}
+        )
+        self.assertEqual(
+            [row["step"] for row in stages],
+            [
+                "background-submit",
+                "generate",
+                "check",
+                "build",
+                "publish-checked-program",
+            ],
+        )
+        self.assertEqual(
+            [x["scope"] for x in stages],
+            [source, source, generated, generated, generated],
+        )
+        self.assertEqual(len({x["action"]["command"] for x in stages}), 5)
+        actions(copy.deepcopy(stages), stages, False)
+        # Shorter ordered prefixes are legitimate only when stopped.
+        actions(stages[:2], stages, True)
+        for i in range(len(stages)):
+            with self.assertRaisesRegex(ValueError, "missing"):
+                actions(stages[:i] + stages[i + 1 :], stages, False)
+        for i in (0, 2):
+            with self.assertRaisesRegex(ValueError, "reordered"):
+                actions(
+                    stages[:i] + [stages[i + 1], stages[i]] + stages[i + 2 :],
+                    stages,
+                    False,
+                )
+        failed = sequence(
+            policy,
+            generated,
+            observation | {"exit": 4},
+            {"invocation": "p-" + "2" * 32},
+        )
+        self.assertEqual(failed, stages[:3])
+
+    def test_label_and_caller_must_match_the_actual_command(self):
+        scope = {"run": KEY, "inputs": ONE}
+        policy = SimpleNamespace(cli=ONE, authority=TWO, scope=lambda _: scope)
+        base = {
+            "command": "check",
+            "invocation": KEY,
+            "only": False,
+            "file": "cli/reply.output",
+        }
+        expected = sequence(policy, scope, base)[1]
+        for change in ({"file": "mcp/check.output"}, {"only": True}):
+            action = sequence(policy, scope, base | change)[1]["action"]
+            both = {"stage": "authorize", "action": action}
+            with self.assertRaisesRegex(ValueError, "action"):
+                binding(
+                    both | {"live": scope, "reviewed": scope},
+                    both | {"scope": scope},
+                    expected,
+                )
+
+    def test_publication_requires_a_successful_current_job(self):
+        publication(
+            {
+                "result": "PROVED",
+                "freshness": "CURRENT",
+                "data": {"background": {"activePublication": True, "verdict": ONE}},
+            }
+        )
+        for outcome in (
+            "QUEUED",
+            "RUNNING",
+            "FAILED",
+            "CANCELLED",
+            "SUPERSEDED",
+            "STALE",
+        ):
+            initial = {
+                "result": outcome,
+                "freshness": "STALE" if outcome == "STALE" else "INCOMPLETE",
+            }
+            body = {"activePublication": False, "verdict": None}
+            publication(initial | {"data": {"background": body}})
+            for drift in ({"verdict": ONE}, {"activePublication": True}):
+                with self.assertRaisesRegex(ValueError, "publication"):
+                    publication(initial | {"data": {"background": body | drift}})
+            with self.assertRaisesRegex(ValueError, "publication"):
+                publication(
+                    initial | {"freshness": "CURRENT", "data": {"background": body}}
+                )
 
     def test_same_client_not_independent(self):
         doc = dict.fromkeys(
@@ -327,6 +435,84 @@ class Offline(unittest.TestCase):
         self.assertEqual(module_file("x" * 128), "x" * 128 + ".oantt")
         self.assertEqual(module_file(long), "long/" + digest(long.encode()) + ".oantt")
 
+    def test_named_dependency_closure_on_break_and_repair(self):
+        proof = "Rattle-hello-crate-proofs"
+        consumer = "Rattle-hello-crate-theorems"
+        prior = "Rattle-hello-crate-needs"
+        cache = {module_file(m): ONE for m in (proof, consumer, prior)}
+        old = {"inputs": {"app/" + PROOF: ONE, "app/src/main.rt": TWO}, "after": cache}
+        for i, (hit, rechecked) in enumerate(
+            (
+                (prior, [proof, consumer]),
+                (proof, [prior, consumer]),
+                (consumer, [proof, prior]),
+            )
+        ):
+            unit = {
+                "inputs": old["inputs"] | {"app/" + PROOF: TWO},
+                "before": cache,
+                "after": cache,
+                "observedModules": [hit],
+                "rebuiltModules": rechecked,
+                "reused": [module_file(hit)],
+                "invalidated": [module_file(k) for k in rechecked],
+            }
+            rows = [
+                f"antt: cache: {hit}: loaded (when it was needed)",
+                f"antt: cache: {rechecked[0]}: elaborating (the source changed)",
+                f"antt: cache: {rechecked[1]}: elaborating (something that it read has changed: scope {rechecked[0]}.{GOAL} reads differently)",
+            ]
+            log = self.root / f"{i}.log"
+            trace = self.root / f"{i}.json"
+            log.write_text("\n".join(rows) + "\n")
+            write(trace, rows)
+            self.assertEqual(unit_cache(unit, unit["inputs"], old), (1, 2))
+            self.assertEqual(observations(log, trace, unit)["rebuilt"], 2)
+            if i:
+                # All counts, digests and raw logs agree. The names are wrong.
+                with self.assertRaisesRegex(ValueError, "no independent recheck"):
+                    dependency_witness(old, unit, rows)
+            else:
+                witness = dependency_witness(old, unit, rows)
+                self.assertEqual(witness["unaffected"], [prior])
+                self.assertEqual(witness["consumer"], consumer)
+                repaired = dependency_witness(
+                    unit, unit | {"inputs": old["inputs"]}, rows
+                )
+                self.assertEqual(repaired["beforeProofSha256"], TWO)
+                self.assertEqual(repaired["afterProofSha256"], ONE)
+                with self.assertRaisesRegex(ValueError, "isolated"):
+                    dependency_witness(
+                        old,
+                        unit | {"inputs": unit["inputs"] | {"app/src/main.rt": ONE}},
+                        rows,
+                    )
+                with self.assertRaisesRegex(ValueError, "recheck"):
+                    dependency_witness(old, unit | {"rebuiltModules": [proof]}, rows)
+                for wrong in (
+                    rows[:2] + [rows[-1].replace(GOAL, "unrelated")],
+                    rows + ["antt: cache: failure: the check starts over"],
+                    list(reversed(rows)),
+                ):
+                    with self.assertRaisesRegex(ValueError, "named dependency"):
+                        dependency_witness(old, unit, wrong)
+
+    def test_upstream_contract_pins(self):
+        names = ("access", "core", "alloc", "global", "heap", "std", "os")
+        runtime = "_main/runtime/runtime.contracts"
+        example = {
+            f"rattle+/library/{lib}/{lib}.contracts": digest(lib.encode())
+            for lib in names
+        }
+        cache = {f"cas/{pin[:2]}/{pin}": pin for pin in example.values()}
+        one = example | {runtime: ONE}
+        self.assertEqual(len(contracts(one, cache)), len(names))
+        with self.assertRaisesRegex(ValueError, "SDK cache"):
+            contracts(one | {next(iter(example)): TWO}, cache)
+        for wrong in (example, one | {"extra.contracts": ONE}):
+            with self.assertRaisesRegex(ValueError, "unaccounted"):
+                contracts(wrong, cache)
+
     def test_actual_hit_required(self):
         name = "fixture.B"
         rows = [
@@ -372,12 +558,15 @@ class Offline(unittest.TestCase):
             "quoted antt: cache: fixture.A: loaded (when it was needed)",
         ]
         self.assertEqual(cache_events(rows), (set(), set()))
-        with self.assertRaises(ValueError):
-            cache_events(
-                [
-                    "antt: cache: X: loaded (8 of 3 kernel items, admitted on trust; the others when they are asked for)"
-                ]
-            )
+
+    def test_lazy_load_counters_cover_different_sets(self):
+        record = "antt: cache: X: loaded (8 of 3 kernel items, admitted on trust; the others when they are asked for)"
+        self.assertEqual(cache_events([record]), ({"X"}, set()))
+        for value in ("08", str(2**64)):
+            for count in ("8", "3"):
+                with self.assertRaisesRegex(ValueError, "invalid native item count"):
+                    cache_events([record.replace(count, value)])
+        self.assertEqual(cache_events([record.replace("8", "-8")]), (set(), set()))
 
     def test_no_replayed_origin(self):
         old = {"hello.dev": (KEY, {})}

@@ -57,8 +57,13 @@ python3 -IBS tests/sdk/developer/audit.py \
 Keep the replay outside the capture. Retain all of `RESULT`, `CONTROLS`,
 the signed inputs, the workflow ledger and revision, the guest project
 `STATE/guest/my-api` including `out/`, and private development cache state
-under `STATE/controller` and `STATE/guest/cache/proven`. Keep private
-operator records off the public report. Each acquisition must name an exact
+under `STATE/controller` and `STATE/guest/cache/proven`. For background
+replay include finalized `checker/requests/NUMBER/` records with their
+seven raw siblings, and the six terminal `background/JOB.json` files
+with a null launch challenge. Use the operator's
+[`closed.py`](../../../toolchain/developer/closed.py) selection. Omit
+pending requests and mutable state. Keep private operator records off the
+public report. Each acquisition must name an exact
 online job and artifact digest. An incomplete capture or replay is a refusal.
 Guest exit 0 is an observation awaiting replay, 5 is a measured budget
 failure and 6 is an observation error. Setup failures can also exit elsewhere
@@ -115,6 +120,49 @@ the generated closure, uncached proof and publication actions, checker
 transcripts, full verdict and ELF against the observed run. Diagnostic
 AnTT cache reuse never supplies that result. Keep the private operator
 capture and final external review separate from the SDK and application.
+
+## What replay verifies
+
+The checker order is generate then check for diagnostics, generate then
+build for strict compilation and each dev generation, and submit, generate,
+check then build for background proofs. A successful strict compilation
+also needs its own publication decision. The broken background proof ends
+at check. Stopped jobs may have only the ordered prefix seen before the
+stop. Even steps sharing an input digest require distinct command bindings.
+Replay computes the SDK or grant digest, source-only map, generated map,
+caller, rights, reviewed nodes and expected control action from the original
+inputs. It uses the independent [decision reader](../../decision/audit.py)
+to bind the checker role logs to actual compiler actions and executed bytes.
+
+Each background status and cancel must match its own checker process,
+terminal record, source and response interval. Only the current proved job
+may advertise an active publication during this scenario. A stale refusal
+before the host builds its normal reply can lack the invocation ID. In that
+case the reader reports the caller preimage as unavailable, checks the
+negative authority response against both input maps and the raw checker
+request, and awards no positive decision.
+
+On the edit and repair the reader compares the emitted proof with the
+one changed answer in `proofs/Lib.antt`. It requires invalidation of the
+authored proof and the generated theorem, a distinct earlier hit with the
+same cache bytes, and the final native trace naming the answer as the
+dependency. Compare the filtered CLI pair, the unfiltered check repair and
+the unfiltered background pair. The first unfiltered MCP error also
+changes the filter, which can independently alter theorem text. Check the
+identities and invalidations there but omit causal attribution.
+
+Cold launchers must use the exact SDK contract bytes from its pinned
+upstream cache, plus the outputs of the two uncached local runtime
+actions. Warm launches retain those pins. Replay hashes all final launcher,
+runfile and theorem cache bytes independent of any local metadata index.
+The expected library names follow the pinned Rattle sources
+`compiler/proving/goals/src/library.rt`,
+`compiler/proving/prover/src/theorem.rt` and
+`compiler/antt-facade/src/{library,project}.rs`. AnTT's lazy loader can
+bring in items from lower modules, so the first counter in a lazy load can
+exceed the second. See `antt-elab/src/session/files.rs` and
+`antt-elab/src/artifact.rs`, function `open_by_need`. Hitting or
+rebuilding a module in this stream is diagnostic evidence only.
 
 ## Offline controls
 

@@ -8,11 +8,13 @@ HERE = Path(__file__).absolute().parent
 sys.path[:0] = [
     str(HERE),
     str(HERE.parent),
+    str(HERE.parents[1]),
     str(HERE.parents[2] / "toolchain/install-checks"),
 ]
 
 import ledger
 import proofs
+from authorizations import Review, once, stages
 from capture import Tape
 from cases import Exercise
 from probes import require, sha
@@ -31,79 +33,6 @@ from subjects import (
     read,
     token,
 )
-
-
-def once(seen, value):
-    require(value and value not in seen, "absent or replayed identity")
-    seen.add(value)
-
-
-def authorization(run, rel, scope, seen):
-    """Check original preflight receipt, process, caller and complete input map."""
-    path = direct(run, rel)
-    gate = path.parent
-    receipt = read(path)
-    final = read(direct(gate, "final.json"), receipt["record"])
-    request = read(direct(gate, "invocation.json"), receipt["invocation"])
-    session = read(direct(gate, "session.json"))
-    process = read(direct(gate, "process.json"))
-    challenge = receipt["challenge"]
-    nonce, number = challenge["nonce"], challenge["request"]
-    for v in (nonce, number):
-        require(type(v) is int and 0 < v < 2**64, "invalid authorization challenge")
-        once(seen, v)
-    control = ledger.CHECKER
-    require(
-        rel == f"acceptance/{number}/receipt.json"
-        and final["challenge"] == session["challenge"] == challenge
-        and receipt["stage"] == session["stage"] == "authorize"
-        and receipt["checker"]
-        == session["checker"]["binding"]
-        == control["bindingSha256"]
-        and session["checker"]["compiler"] == control["compilerSha256"]
-        and session["checker"]["elf"] == control["programSha256"]
-        and final["status"] == "consumed"
-        and final["failure"] is None
-        and set(final["files"])
-        == {
-            "session.json",
-            "invocation.json",
-            "identities.json",
-            "process.json",
-            "stdin",
-            "stdout",
-            "stderr",
-        }
-        and files(gate)
-        == {
-            **final["files"],
-            "receipt.json": sha(path),
-            "final.json": receipt["record"],
-        },
-        "unbound or incomplete authorization receipt",
-    )
-    auth, proposal = request["authority"], request["proposal"]
-    prefix = f"1 1 {nonce} {number} ".encode()
-    sent = (gate / "stdin").read_bytes()
-    require(
-        sent.startswith(prefix)
-        and sent.endswith(b"\n")
-        and sent.count(b"\n") == 1
-        and process["sent"] == len(sent)
-        and process["exit"] == 0
-        and process["signal"] is None
-        and process["failure"] is None
-        and not (gate / "stderr").read_bytes()
-        and (gate / "stdout").read_bytes() == prefix + b"0\n"
-        and auth["stage"] == proposal["stage"] == "authorize"
-        and auth["active"] is True
-        and auth["isolated"] is True
-        and auth["live"] == auth["reviewed"] == proposal["scope"] == scope
-        and auth["action"] == proposal["action"]
-        and auth["grant"]["checker"] == receipt["checker"]
-        and request["trusted"]["shape"] == request["observed"]["shape"] == "preflight",
-        "different authorization, checker status or scope",
-    )
 
 
 def initial_scope(scope, state):
@@ -213,8 +142,18 @@ def trial_order(visible, jobs, app, subjects):
 def audit_runs(measured, app, raw, subjects, seen):
     from incremental import trials
 
+    reviews = {}
+
+    def policy(view, granted=False):
+        index = (view, granted)
+        if index not in reviews:
+            reviews[index] = Review(subjects, raw / "documents", view, granted)
+        return reviews[index]
+
     links = {}
     trial_runs = {}
+    frames = {row["file"]: row for row in measured["frames"]}
+    require(len(frames) == len(measured["frames"]), "repeated frame")
     for key, observed in measured["runs"].items():
         once(seen, token(key))
         run = local(app, "out/" + key)
@@ -245,32 +184,39 @@ def audit_runs(measured, app, raw, subjects, seen):
             and state["sourceId"] == observed["snapshot"],
             "foreign starter or source",
         )
-        initial = initial_scope(scope, state)
-        preflight = set()
-        for rel in state["checkerReceipts"]:
-            receipt = read(direct(run, rel))
-            if receipt["stage"] != "authorize":
-                continue
-            proposal = read(direct(run, str(Path(rel).parent / "invocation.json")))[
-                "proposal"
-            ]
-            actual = proposal["scope"]
-            require(actual in (initial, scope), "different action inputs")
-            authorization(run, rel, actual, seen)
-            preflight.add(actual["inputs"])
+        review = policy(observed["view"], observed["command"] == "check")
         require(
-            preflight == {scope["inputs"], initial["inputs"]},
-            "missing source or generated authorization",
+            review.scope(key) == initial_scope(scope, state),
+            "wrong initial policy or authority",
         )
+        gates = stages(run, review, scope, state, observed, seen)
+        if observed["command"] != "prove":
+            reply = read(direct(raw, observed["file"]))
+            if "jsonrpc" in reply:
+                reply = reply["result"]["structuredContent"]
+            require(reply["freshness"] == "CURRENT", "command returned wrong freshness")
         link = links[key] = {
             "scope": scope,
+            "gates": gates,
             "command": command(run, observed, scope, seen),
         }
-        if observed["background"]:
-            require(
-                observed["background"]["inputsSha256"] == initial["inputs"],
-                "wrong original job inputs",
-            )
+        frame = frames[observed["file"]]
+        require(
+            state["started"] * 1000
+            <= gates[0]["timeMicros"]
+            <= gates[-1]["timeMicros"]
+            <= frame["receivedUtcNs"] // 1000,
+            "checker invocation outside the run",
+        )
+        if observed["command"] in ("prove", "dev"):
+            interval = measured["intervalsNs"][observed["name"]]
+        else:
+            interval = frame["elapsedNs"]
+        require(
+            link["command"]["record"]["elapsedMs"] * 1_000_000 <= interval,
+            "command duration exceeds measurement",
+        )
+        link["observedNs"] = interval
         if observed["command"] == "check" or observed["background"]:
             trial_runs[key] = (run, observed, generated)
         if observed["command"] in ("build", "dev") or (
@@ -282,30 +228,74 @@ def audit_runs(measured, app, raw, subjects, seen):
             continue
         once(seen, token(key))
         run = local(app, "out/" + key)
-        submission = read(
-            direct(run, "background/submission.json"), job["queued"]["submissionSha256"]
+        review = policy(job["view"])
+        state = read(direct(run, "state.json"))
+        require(
+            files(local(run, "source")) == review.source
+            and state["sourceId"] == subjects.source_id(job["view"])
+            and state["project"] == "hello"
+            and state["profile"] == "general-v1",
+            "different stopped background project",
         )
-        scope = {
-            "project": "hello",
-            "profile": "general-v1",
-            "run": key,
-            "revision": subjects.revision,
-            "inputs": submission["inputs"],
-        }
-        authorization(run, submission["authorization"], scope, seen)
+        if state["generated"]:
+            scope = ledger.compare_world(
+                state,
+                key,
+                subjects.release,
+                subjects.bundle,
+                review.source,
+                files(local(run, "generated")),
+            )
+        else:
+            scope = review.scope(key)
+            require(
+                state["inputs"] == state["after"] == review.before
+                and state["runId"] == key
+                and state["revision"] == review.revision
+                and not (run / "generated").exists(),
+                "stopped job source differs from its grant",
+            )
+        gates = stages(
+            run,
+            review,
+            scope,
+            state,
+            {
+                "background": job["final"],
+                "command": "prove",
+                "exit": 0,
+                "stopped": True,
+            },
+            seen,
+        )
         require(
             job["final"]["verdict"] is None
             and not (run / "bin").exists()
+            and state["proof"] is None
             and not (run / "build/link/products/hello").exists(),
             "a cancelled or superseded job published an executable",
         )
         links[key] = {
             "scope": scope,
-            "outcome": job["final"]["phase"],
+            "gates": gates,
+            "outcome": "CANCELLED" if job["name"] == "cancelled" else "SUPERSEDED",
             "job": job["name"],
+            "stateSha256": sha(direct(run, "state.json")),
         }
+    if measured["jobs"]:
+        from private_jobs import check_jobs
+
+        check_jobs(measured, app, raw, subjects, policy, links, seen)
     sequence = trial_order(trial_runs, measured["jobs"], app, subjects)
     for key, info in trials(sequence, raw, subjects, seen, app.parents[1]).items():
+        if key in trial_runs:
+            native = sum(
+                unit["launch"]["elapsedSeconds"] for unit in info["targets"].values()
+            )
+            require(
+                native * 1e9 <= links[key]["observedNs"],
+                "native actions exceed the observed interval",
+            )
         links[key]["incremental"] = info
     return links
 

@@ -12,6 +12,8 @@ from pathlib import Path
 from probes import require, sha
 from subjects import (
     APP,
+    GOAL,
+    PROOF,
     SDK,
     checksum,
     digest,
@@ -26,18 +28,105 @@ from subjects import (
 HIT = re.compile(
     r"(?:"
     r"loaded \(when it was needed\)"
-    r"|loaded \([0-9]+ kernel items, admitted on trust\)"
+    r"|loaded \(([0-9]+) kernel items, admitted on trust\)"
     r"|loaded \(([0-9]+) of ([0-9]+) kernel items, admitted on trust; the others when they are asked for\)"
-    r"|[0-9]+ reads of other modules asked: valid, left unopened"
+    r"|([0-9]+) reads of other modules asked: valid, left unopened"
     r"|stands as judged; (?:it and all that it reaches are unchanged|nothing that it read has changed); not (?:read|visited)"
     r")"
 )
 MODULE = re.compile(r"antt: cache: ([\w'-]+(?:\.[\w'-]+)*): (.*)")
 
+# Derived from the pinned compiler, independently of SDK cache metadata.
+# Lib.antt is mounted as the root of the authored Proofs library. Theorems
+# consumes the answers after Needs and the specification have already loaded.
+PROOFS = "Rattle-hello-crate-proofs"
+THEOREMS = "Rattle-hello-crate-theorems"
+EARLIER = {
+    "Rattle-hello-specs",
+    "Rattle-hello-crate-needs",
+    "Rattle-hello-crate-goals",
+    "Rattle-hello-crate-given",
+}
+
 
 def module_file(name):
     raw = name.encode()
     return (name if len(raw) <= 128 else "long/" + digest(raw)) + ".oantt"
+
+
+def proof_source(run, broken):
+    source = direct(run, "source/" + PROOF).read_bytes()
+    generated = direct(run, "generated/app/" + PROOF).read_bytes()
+    term = (GOAL + " known = " + ("?" if broken else "specs.witnesses")).encode()
+    require(
+        source.splitlines()[1].startswith(b"mod proofs ")
+        and source.splitlines()[8] == term
+        and generated.startswith(source)
+        and generated.count(term) == 1,
+        "different generated proof module or changed clause",
+    )
+    return digest(generated.replace(term, b"", 1))
+
+
+def dependency_cause(trace):
+    """Prove that the consumer named this answer, within the final attempt."""
+    events = []
+    for row in trace:
+        if row.endswith((": the check starts over", "; this attempt is given up")):
+            events.clear()
+        else:
+            events.append(row)
+    edited = f"antt: cache: {PROOFS}: elaborating (the source changed)"
+    dependent = (
+        f"antt: cache: {THEOREMS}: elaborating (something that it read has changed: "
+        f"scope {PROOFS}.{GOAL} reads differently)"
+    )
+    require(
+        events.count(edited) == 1
+        and events.count(dependent) == 1
+        and events.index(edited) < events.index(dependent),
+        "no named dependency on the edited answer in the final trace",
+    )
+    return [edited, dependent]
+
+
+def dependency_witness(old, unit, trace, *, filter_changed=False):
+    """Only direct observations of the affected pair and earlier work count."""
+    proof = "app/" + PROOF
+    require(
+        old["inputs"].keys() == unit["inputs"].keys()
+        and {k for k, v in old["inputs"].items() if unit["inputs"][k] != v} == {proof},
+        "expected the isolated proof edit",
+    )
+    hits = set(unit["observedModules"])
+    rebuilt = set(unit["rebuiltModules"])
+    for name in (PROOFS, THEOREMS):
+        path = module_file(name)
+        require(
+            name in rebuilt
+            and name not in hits
+            and path not in unit["reused"]
+            and path in unit["before"]
+            and path in unit["invalidated"],
+            "no independent recheck of " + name,
+        )
+    unaffected = sorted(
+        name
+        for name in EARLIER & hits
+        if name not in rebuilt
+        and module_file(name) in unit["reused"]
+        and unit["before"][module_file(name)] == unit["after"][module_file(name)]
+    )
+    require(unaffected, "no observed reuse of independent prerequisite")
+    return {
+        "beforeProofSha256": old["inputs"][proof],
+        "afterProofSha256": unit["inputs"][proof],
+        "changed": PROOFS,
+        "consumer": THEOREMS,
+        "unaffected": unaffected,
+        "filterChanged": filter_changed,
+        "cause": None if filter_changed else dependency_cause(trace),
+    }
 
 
 def cache_events(rows):
@@ -69,13 +158,20 @@ def cache_events(rows):
             rebuilt.add(module)
             excluded.add(module)
         positive = HIT.fullmatch(event)
-        if positive and module not in excluded:
-            if positive[1] is not None:
+        if positive:
+            # antt-elab/src/session/files.rs open_by_need includes lower
+            # modules in loader.brought. The header covers just one module.
+            for count in positive.groups():
+                if count is None:
+                    continue
                 require(
-                    int(positive[1]) <= int(positive[2]),
-                    "inconsistent native item count",
+                    len(count) <= 20
+                    and int(count) < 2**64
+                    and str(int(count)) == count,
+                    "invalid native item count",
                 )
-            used.add(module)
+            if module not in excluded:
+                used.add(module)
     return used, rebuilt
 
 
