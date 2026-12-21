@@ -160,7 +160,7 @@ def launch(label):
     return command, reply
 
 
-def prove(view, reply, source, snapshot, private, seen):
+def prove(view, reply, source, snapshot, private, seen, *, watcher=False):
     key, request = token(reply["runId"]), token(reply["invocationId"])
     require(
         key not in seen and request not in seen and key != request
@@ -175,12 +175,15 @@ def prove(view, reply, source, snapshot, private, seen):
     require(
         state["runId"] == record["runId"] == call["runId"] == key
         and state["sourceId"] == record["sourceId"] == call["source"] == snapshot
-        and call["invocation"] == request and call["command"] == "prove"
+        and call["invocation"] == request and call["command"] == ("dev" if watcher else "prove")
         and call["inputs"] == identity(state["inputs"]) == record["inputsSha256"]
         and call["exit"] == reply["exit"] and files(run / "source") == source
         and encode(state["diagnostics"]) == encode(reply["diagnostics"])
         and record["files"] == files(run), "unbound private run or source",
     )
+    if watcher:
+        require(reply["data"]["inputSha256"] == identity(state["inputs"]),
+                "dev event refers to a different source tree")
     links = {item["path"]: item["sha256"] for item in reply["artifacts"]}
     require(
         len(links) == len(reply["artifacts"]) and "state.json" in links
@@ -191,7 +194,8 @@ def prove(view, reply, source, snapshot, private, seen):
         cases.no_verdict(reply)
         cases.proof_hole(reply, run)
         require(
-            reply["result"] == "REJECTED" and len(reply["diagnostics"]) == 1
+            reply["result"] == ("RELOAD_FAILED" if watcher else "REJECTED")
+            and len(reply["diagnostics"]) == 1
             and state["proof"] is None and not (run / "bin").exists()
             and not (private / "latest" / (snapshot + ".json")).exists(),
             "published or unexpected proof refusal",
@@ -201,7 +205,9 @@ def prove(view, reply, source, snapshot, private, seen):
         identity_pin = checksum(reply["sha256"])
         target = direct(run, "bin/hello")
         require(
-            reply["result"] == reply["proof"] == proof["status"] == "PROVED"
+            reply["result"] == (("STARTING" if view == "baseline" else "RELOADED")
+                                if watcher else "PROVED")
+            and reply["proof"] == proof["status"] == "PROVED"
             and reply["freshness"] == "CURRENT" and reply["elf"] == f"out/{key}/bin/hello"
             and proof == read(direct(run, "bin/publication.json"))
             and proof["identity"] == links["bin/hello"] == native(target) == identity_pin
@@ -228,7 +234,7 @@ def transition(view, control, reverse, original):
     return time.monotonic_ns()
 
 
-def check_rows(peer, server, rows, physical, plan, pin, view):
+def check_rows(peer, server, rows, physical, plan, pin, view, *, watch=None):
     before = physical["wallStartNs"]
     endpoint = None
     for row in rows:
@@ -239,7 +245,7 @@ def check_rows(peer, server, rows, physical, plan, pin, view):
         require(endpoint is None or endpoint == current, "different server in one proof")
         if endpoint is None:
             endpoint = current
-            live = peer.check(**endpoint)
+            live = peer.check(**endpoint, **({"watch": watch} if watch is not None else {}))
             live["serverPgid"] = os.getpgid(live["server"]["pid"])
             p.record(p.RESULT / view / "transport.json", live)
         rr.observed(row, physical, live, plan, pin, before, int(failed))
@@ -253,7 +259,7 @@ def check_rows(peer, server, rows, physical, plan, pin, view):
     return endpoint
 
 
-def experiment(peer, plan, pin, server):
+def setup(peer, plan):
     control = read(p.INPUT / "edit.json")
     sources, snapshots, bundle = fixture(
         plan, control, read(SDK / "sdk.lock.json", plan["sdkLockSha256"]),
@@ -278,6 +284,11 @@ def experiment(peer, plan, pin, server):
         key: {"before": sources["baseline"][key], "text": direct(APP, key).read_text()}
         for key in control["edit"]
     }
+    return control, sources, snapshots, private, seen, reverse
+
+
+def experiment(peer, plan, pin, server):
+    control, sources, snapshots, private, seen, reverse = setup(peer, plan)
     history, previous, chronicle = {}, [], {}
     runtime = original = None
     for view in rr.VIEWS:

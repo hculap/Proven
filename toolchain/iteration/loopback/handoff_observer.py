@@ -120,8 +120,17 @@ def action_listener(pid, task, identity, listener):
     raise ValueError("unavailable JVM descriptor inventory")
 
 
-def bindings(app, build, holders, observer, peer, server_pid, address, native=False):
-    require(not app and len(build) == int(server_pid is not None), "unexpected listener count")
+def bindings(app, build, holders, observer, peer, server_pid, address, native=False, service=None):
+    require(len(build) == int(server_pid is not None), "unexpected builder listener count")
+    if service is None:
+        require(not app, "unexpected service listener")
+    else:
+        require(native and server_pid is not None and app == [service["listener"]]
+                and service["pid"] not in (1, peer["ids"][0], server_pid)
+                and app[0]["address"] == "127.0.0.1:8080", "wrong development listener")
+        endpoint = f"socket:[{app[0]['inode']}]"
+        require({pid for pid, fds in holders.items() if endpoint in fds.values()} == {service["pid"]},
+                "service listener changed owner")
     for pid, proc in ((1, observer), (peer["ids"][0], peer)):
         endpoint = proc["stdin"]
         expected = [(pid, 0)]
@@ -362,7 +371,7 @@ class Peer:
         )
         return workers
 
-    def check(self, *, server_pid=None, address=None, java_sha256=None):
+    def check(self, *, server_pid=None, address=None, java_sha256=None, watch=None):
         """Check quiescence. Caller independently reads and verifies the server metadata."""
         self.verify_identity()
         if server_pid is None:
@@ -380,10 +389,22 @@ class Peer:
                 and self.status is None,
                 "invalid JVM request",
             )
-        workers = self.idle_workers(server_pid)
+        if watch is not None:
+            from rust_reload import Watch
+
+            require(self.native and self.ticket_guard is None and type(watch) is Watch
+                    and server_pid is not None, "unexpected watch peer")
+
+        def actors():
+            if watch is not None:
+                return watch.boundary(self, server_pid)
+            return self.idle_workers(server_pid), None
+
+        workers, service = actors()
         app, build = domain(1), domain(self.pid)
         holders = {pid: descriptor_sockets(pid) for pid in h.roster()}
-        listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address, self.native)
+        listener = bindings(app, build, holders, self.owner, self.peer, server_pid, address,
+                            self.native, service)
         live = None
         if listener is not None:
             if self.javafd is None:
@@ -410,13 +431,14 @@ class Peer:
                 self.reaper = threading.Thread(target=self.reap, args=(server_pid,), daemon=True)
                 self.reaper.start()
         self.verify_identity()
-        require(workers == self.idle_workers(server_pid), "worker roster changed")
+        require((workers, service) == actors(), "worker or service roster changed")
         require(
             (app, build) == (domain(1), domain(self.pid)), "listener changed during observation"
         )
         checked = {pid: descriptor_sockets(pid) for pid in h.roster()}
         require(
-            bindings(app, build, checked, self.owner, self.peer, server_pid, address, self.native) == listener,
+            bindings(app, build, checked, self.owner, self.peer, server_pid, address,
+                     self.native, service) == listener,
             "listener holder changed",
         )
         if live is not None:

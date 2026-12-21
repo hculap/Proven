@@ -163,6 +163,10 @@ def main():
         )
         p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
         marker = (p.INPUT / "experiment.txt").read_bytes()
+        if marker == b"reload-01\n":
+            import rust_reload
+
+            return rust_reload.experiment(peer, data, sys.argv[2], server)
         if marker == b"rust-peer-01\n":
             import rust_run
 

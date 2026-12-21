@@ -79,6 +79,9 @@ if (( $# == 10 )); then
     install -m444 "$here/rust_run.py" "$here/rust_receipts.py" \
         "$here/../../../tests/sdk/developer/subjects.py" "$here/../../../tests/sdk/developer/cases.py" \
         "$root/operator/tools/"
+    if [[ $(<"$controls/experiment.txt") == reload-01 ]]; then
+        install -m444 "$here/rust_reload.py" "$root/operator/tools/"
+    fi
     tail+=(rust-peer-v1)
 else
     install -m444 "$here/peer.py" "$root/operator/tools/"
