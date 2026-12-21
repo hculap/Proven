@@ -1,0 +1,35 @@
+{
+  "before": "99fc311586da99a19ead7016385be9306134d6b0760f4fd23201b92bbc215e9a",
+  "case": "stutter",
+  "diagnostics": "3cede0f30ee956c906de3403f2d7a6c9c50f080cf819e42f903220bff4a715e6",
+  "goals": [
+    {
+      "id": "returns-clause-step",
+      "line": 196,
+      "statement": "\u27e6specs.Step s cmd result\u27e7 where s = args.s, cmd = args.cmd, result = match-cmd.value"
+    }
+  ],
+  "inputs": "7870637d11b49c5078cf4bf030b90a0ba41fd5a5d8ea4326eba4a468480912ec",
+  "invocation": "849191b4-0257-4220-a6ad-00a03c14202e",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/src/main.rt": 193
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "result",
+    "line": 176,
+    "message": "unexpected dispatch implementation",
+    "operationId": null,
+    "path": "app/src/main.rt"
+  }
+}

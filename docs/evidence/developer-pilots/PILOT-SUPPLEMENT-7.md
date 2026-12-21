@@ -1,0 +1,19 @@
+# Unsigned development pilot observations, exercises five through seven
+
+These observations use provisional CLIs over individually staged dependencies. The release manifest and observer on a future installed candidate must be checked separately. No study participant, release authorization or gate decision is involved.
+
+I compared the externally pinned acquisition and complete unpacked checksum set with each quick capture. All quick-file digests are present under the same names in their full capture. The [companion map](PILOT-SUPPLEMENT-7.json) has SHA-256 `27e8080c04b082007583aa51ae61d0c8673659e8f3d753cd6079723327129cec`. It binds the actual source, job, evidence, replay, reader file digests, all measured intervals, trace attribution and outcomes. Results below are from those individual records.
+
+| Hosted run | Observations |
+|---|---|
+| 50792167983 | Checks. All 25 checker requests accounted for. The guest and independent replay returned 5. Six of 16 warm windows exceeded five seconds on the first unfiltered MCP edit and repair, including the underlying calls themselves. |
+| 50792181339 | Background. All 270 checker requests accounted for. Three distinct executions of full verification and publication reached the same ELF SHA-256 `eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f`. The open proof, supersession, cancellation and dependency drift did not return a verdict. |
+| 50795381087 | Checks. All 25 checker requests accounted for. The cold check took 144.472003510 s. The longest of 16 warm windows was 3.520963294 s from edit to MCP diagnostic. The same repair window was 3.409924419 s. All measured windows passed on this host. |
+
+The window count includes multiple clocks around the same calls. The favorable observation cannot erase the earlier overrun. Startup and first edit or repair time are included. No pooled timing or causal performance conclusion follows from different runners.
+
+The background checker map comprises 20 exported decisions, the starter authorization, one cancellation and 248 display requests including one stale-input refusal. The stale read identifies the exact changed preimage and the checker refused authority. The outer error did not expose a caller invocation ID. That refusal receives no positive caller attribution. The attempted start on the changed dependency was refused by review policy before worker authorization. The cancellation and supersession concerned real launched workers stopped before claiming a job. Each has only the independently reconstructed submission scope and receipt. Later reads repeated the denials. This does not measure a cancellation during an in-progress native compile.
+
+The background edit and repair both invalidate the proof module and generated consumer and name the changed answer in the native trace. Both answer groups were rechecked. The earlier specifications, given, goals and needs were reusable with matching cache bytes. On the checks workload the filtered restoration reused earlier matching groups while reopening both modules. The unfiltered transition also changed the filter, so it alone cannot establish cause. Reuse here is diagnostic only.
+
+The first offline background replay required a worker source snapshot even for an unclaimed job. A bounded observer correction requires the exact submission-only layout, independent complete input map and one consumed authorization for that case. No guest or SDK files changed for this correction. The current reader also verifies private starter and MCP description calls and joins each request to its final trace. A ledger layout test on copies of the six terminal records confirmed that adding an exact head and empty lock preserves their record digests while three altered heads are rejected. This is an offline layout test only. The older dev and strict pilot captures predate private request retention. Their earlier replays remain historical.

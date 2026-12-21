@@ -1,0 +1,29 @@
+{
+  "before": "b0a2dd6a5ba08a69a751a2e18d63d71aadd17fbb486e4e15981de8c6f6a090ff",
+  "case": "shared",
+  "diagnostics": "67b7876128eb6a2a1609722f3b025685ca2d9b90cb525bc36bd5b9bf4cdd5d08",
+  "goals": [],
+  "inputs": "365eb1263b98dc90d41d0241980dead47beb7955ac88ab1a87c81abbce3f865b",
+  "invocation": "b188af18-9db7-4165-bdd9-1701621dc1f7",
+  "message": "computed as far as they go, the two types first differ where one has `G.Instance` (expected) and the other has `\u25cc\u2264\u25cc` (found): expected type `G7Instance init`, but this has type `ValidStock init`",
+  "project": "inventory",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/specs/Lib.antt": 784
+  },
+  "span": {
+    "column": 3,
+    "endColumn": 5,
+    "endLine": 784,
+    "line": 784,
+    "path": "app/specs/Lib.antt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "theorem",
+    "line": null,
+    "message": "missing or duplicate theorem edge   G.instantiate g7-app D.keys D.legal (g7-spec init) ok",
+    "operationId": null,
+    "path": null
+  }
+}

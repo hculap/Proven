@@ -1,7 +1,8 @@
-"""Offline transcript checks for the pinned R6 and R7 MCP runs.
+"""Offline transcript checks for the pinned R6, R7 and R8 MCP runs.
 
     python3 -IBS tests/mcp/public_read.py docs/evidence/mcp-r6
     python3 -IBS tests/mcp/public_read.py --release r7 docs/evidence/mcp-r7
+    python3 -IBS tests/mcp/public_read.py --release r8 docs/evidence/mcp-r8
 
 Only Python 3.10+ and the ten named public files are needed. This checks
 recorded replies and their agreement. It cannot attest to a process launch,
@@ -56,6 +57,22 @@ RELEASES = {
             "interrupt/modern": "7820f9c8e19b450bcd4f216649af6595a928dc5b9c1dfd43e7e79b61916c3124",
         },
         report="6763c188ce154e88918912234ef3d55296713f6d8c8b4de7719de0788ac31d83",
+        elf="315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    ),
+    # GitHub run 50761926451, attempt 1, artifact 17423073189.
+    "r8": Pins(
+        discovery={
+            "modern": "346d51cf312a7926a724ae2a1a8f13b70917bc3f227d446e39fa3d865fa6a1cf",
+            "legacy": "c6d4603e57a9389f5f35f8bc402ae9809a3941dd03ddc79c374267ebb87f5cc5",
+        },
+        messages={
+            "read/modern": "44c920b9c4d1bf9e421df80c516f6e741f1a02c31d4070b94e8762af28a3446c",
+            "read/legacy": "3c114c82613f8ea1b7d8c5ab7a1037c5e0afd3c93e9c5c09730d2c4467641d1b",
+            "execute/modern": "d5adcc4ab13e2643dd38051de1d0d0ad824c4125692fe5bdaee0a8b11f79cfa5",
+            "deny/modern": "278a9e19db0e641428ad32798c52f37a7b506f01963509196151c9be7189f165",
+            "interrupt/modern": "0a499ae307cf12d79cd6054c44b3cc19b0dfe8caa2b897103e7b1f49b3ee6612",
+        },
+        report="e1b10708380292114d95c91ce805b5bb1335eb537b2409b53f2ee534d9572878",
         elf="315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
     ),
 }

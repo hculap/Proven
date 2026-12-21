@@ -1,0 +1,407 @@
+"""Bidirectional frame capture. Replay reads only the nominated archive and launches nothing."""
+
+import os
+import select
+import signal
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from probes import exchange, listeners, native, owners, parse, require, sha, tracer
+from subjects import (
+    APP,
+    BINARY,
+    GUEST,
+    SDK,
+    digest,
+    direct,
+    encode,
+    files,
+    local,
+)
+
+now = time.monotonic_ns
+MAX_REPLY = 16 * 1024 * 1024
+
+
+def save(path, data):
+    with path.open("xb") as stream:
+        stream.write(data)
+
+
+def current():
+    return files(APP, True) if APP.exists() else {}
+
+
+class Tape:
+    """The scenario supplies the expected operations independently on both passes."""
+
+    def __init__(self, path, subjects, *, live=False):
+        self.live = live
+        self.root = path
+        self.subjects = subjects
+        self.position = self.last = 0
+        self.view = None
+        self.steps = []
+        self.pending = {}
+        self.log = path / "events.jsonl"
+        if live:
+            self.log.touch(exist_ok=False)
+        else:
+            raw = direct(path, "events.jsonl").read_bytes()
+            require(raw.endswith(b"\n"), "truncated capture")
+            self.records = [parse(row) for row in raw.splitlines()]
+
+    def event(self, expected, observe):
+        if self.live:
+            row = {"index": self.position, "action": expected, "observation": observe()}
+            with self.log.open("ab") as stream:
+                stream.write(encode(row) + b"\n")
+        else:
+            require(self.position < len(self.records), "missing " + expected["kind"])
+            row = self.records[self.position]
+            require(
+                row["index"] == self.position
+                and encode(row["action"]) == encode(expected),
+                "different action at " + str(self.position),
+            )
+        obs = row["observation"]
+        require(
+            type(obs["atNs"]) is int and obs["atNs"] >= self.last,
+            "non-monotone observation",
+        )
+        self.last = obs["atNs"]
+        self.position += 1
+        return obs
+
+    def snapshot(self, view):
+        expected = {} if view is None else self.subjects.sources[view]
+        item = self.event(
+            {"kind": "snapshot", "view": view},
+            lambda: {"atNs": now(), "inputs": current()},
+        )
+        require(item["inputs"] == expected, "wrong application source at " + str(view))
+        self.view = view
+
+    def edit(self, view):
+        previous = self.view
+        self.snapshot(previous)
+        writes = self.subjects.transition(previous, view)
+        expected = self.subjects.sources[view]
+        pins = {key: expected[key] for key in writes}
+
+        def replace():
+            # Stage outside the watched tree on the very same filesystem.
+            with tempfile.TemporaryDirectory(dir=GUEST) as stage:
+                paths = []
+                for key, raw in writes.items():
+                    if raw is None:
+                        raw = direct(SDK / "share/templates/hello", key).read_bytes()
+                    require(digest(raw) == pins[key], "unapproved replacement")
+                    path = Path(stage, str(len(paths)))
+                    save(path, raw)
+                    target = direct(APP, key)
+                    path.chmod(target.stat().st_mode & 0o777)
+                    paths.append((path, target))
+                stamp = time.time_ns()
+                start = now()
+                for path, target in paths:
+                    os.replace(path, target)
+                return {"atNs": now(), "startNs": start, "utcNs": stamp}
+
+        mark = self.last
+        obs = self.event(
+            {"kind": "edit", "from": previous, "to": view, "writes": pins}, replace
+        )
+        require(mark <= obs["startNs"] <= obs["atNs"], "invalid edit timestamp")
+        self.snapshot(view)
+        return obs["startNs"]
+
+    def stopped(self, pid=None):
+        def probe():
+            listeners(fresh=True)
+            require(
+                pid is None or not Path("/proc", str(pid)).exists(),
+                "old service still exists",
+            )
+            return {"atNs": now(), "listeners": [], "exited": True}
+
+        obs = self.event({"kind": "idle", "pid": pid}, probe)
+        require(
+            obs["listeners"] == [] and obs["exited"] is True, "service remained active"
+        )
+
+    def live_elf(self, proc, doc, label):
+        pid = doc["data"]["servicePid"]
+        port = doc["port"]
+        require(
+            type(pid) is int and pid > 1 and pid != proc.pid, "missing separate service"
+        )
+        folder = proc.folder / label
+
+        def observe():
+            live = Path("/proc", str(pid))
+            sockets = list(owners(proc.pid))
+            require(
+                sockets == [(pid, port)] and len(listeners()) == 1, "listener ownership"
+            )
+            exe = live / "exe"
+            require(
+                live.joinpath("stat").read_text().split(") ", 1)[1].split()[1]
+                == str(proc.pid),
+                "foreign child",
+            )
+            checksum = native(exe)
+            path = os.readlink(exe)
+            tracer(live)
+            folder.mkdir()
+            for target in ("hello", "openapi.json"):
+                exchange(folder, port, target)
+            require(
+                native(exe) == checksum and sockets == list(owners(proc.pid)),
+                "changed live ELF",
+            )
+            return {
+                "atNs": now(),
+                "path": path,
+                "sha256": checksum,
+                "wire": files(folder),
+            }
+
+        item = self.event(
+            {
+                "kind": "service",
+                "label": label,
+                "pid": pid,
+                "port": port,
+                "parent": proc.pid,
+            },
+            observe,
+        )
+        require(
+            item["path"] == str(APP / doc["elf"])
+            and item["sha256"] == doc["sha256"]
+            and files(folder) == item["wire"]
+            and len(item["wire"]) == 4,
+            "server differs from published executable or wire capture",
+        )
+        return folder
+
+    def run(self, name, args, grant=None):
+        return Process(self, name, args, grant)
+
+    def cli(self, name, args, grant=None):
+        with self.run(name, [*args, "--json"], grant) as proc:
+            reply = proc.receive("reply")
+        require(proc.exit == reply["exit"], "different CLI status")
+        return reply, proc.steps[0]
+
+    def done(self):
+        require(not self.pending, "running child")
+        if not self.live:
+            require(self.position == len(self.records), "unconsumed events")
+        return sha(self.log)
+
+
+class Process:
+    def __init__(self, tape, name, args, grant):
+        self.tape = tape
+        self.name = name
+        self.steps = []
+        self.folder = local(tape.root, name)
+        self.command = args[0]
+        self.argv = [str(BINARY), *args]
+        self.env = tape.subjects.environment(grant)
+        self.cwd = GUEST if self.command == "new" else APP
+        self.buffer = b""
+
+    def __enter__(self):
+        tape = self.tape
+        tape.snapshot(tape.view)
+
+        def spawn():
+            self.folder.mkdir()
+            with (self.folder / "stderr").open("xb") as err:
+                utc = time.time_ns()
+                start = now()
+                self.child = subprocess.Popen(
+                    self.argv,
+                    cwd=self.cwd,
+                    env=self.env,
+                    stdout=subprocess.PIPE,
+                    stderr=err,
+                    stdin=subprocess.PIPE
+                    if self.command == "mcp"
+                    else subprocess.DEVNULL,
+                    bufsize=0,
+                    start_new_session=True,
+                )
+            return {
+                "pid": self.child.pid,
+                "startNs": start,
+                "atNs": now(),
+                "utcNs": utc,
+            }
+
+        self.spec = {
+            "kind": "spawn",
+            "name": self.name,
+            "argv": self.argv,
+            "env": self.env,
+            "cwd": str(self.cwd),
+            "view": tape.view,
+        }
+        mark = tape.last
+        start = tape.event(self.spec, spawn)
+        self.pid = start["pid"]
+        self.start = start["startNs"]
+        self.utc = start["utcNs"]
+        require(
+            mark <= self.start <= tape.last and self.pid not in tape.pending,
+            "unrelated process",
+        )
+        tape.pending[self.pid] = self.name
+        return self
+
+    def _read(self, deadline):
+        while b"\n" not in self.buffer:
+            left = deadline - time.monotonic()
+            if left <= 0 or not select.select([self.child.stdout], [], [], left)[0]:
+                raise TimeoutError("no response before deadline")
+            more = os.read(self.child.stdout.fileno(), 65536)
+            require(more, "EOF before reply")
+            self.buffer += more
+            require(len(self.buffer) <= MAX_REPLY, "oversized response")
+        raw, self.buffer = self.buffer.split(b"\n", 1)
+        return raw + b"\n", now()
+
+    def receive(self, label, request=None):
+        data = None if request is None else encode(request) + b"\n"
+        spec = {
+            "kind": "frame",
+            "process": self.name,
+            "name": label,
+            "view": self.tape.view,
+            "request": None if data is None else digest(data),
+        }
+        out = self.folder / (label + ".output")
+        inp = self.folder / (label + ".input")
+
+        def observe():
+            if data is not None:
+                save(inp, data)
+                start = now()
+                require(self.child.stdin.write(data) == len(data), "short request")
+                self.child.stdin.flush()
+            else:
+                start = self.tape.last if self.steps else self.start
+            try:
+                raw, stamp = self._read(time.monotonic() + 3610)
+            except BaseException:
+                save(out, self.buffer)
+                raise
+            save(out, raw)
+            return {
+                "startNs": start,
+                "atNs": stamp,
+                "utcNs": time.time_ns(),
+                "sha256": digest(raw),
+            }
+
+        mark = self.tape.last
+        row = self.tape.event(spec, observe)
+        if data is not None:
+            require(
+                direct(self.folder, inp.name).read_bytes() == data
+                and row["startNs"] >= mark,
+                "wrong MCP request",
+            )
+        elif not self.steps:
+            require(row["startNs"] == self.start, "CLI clock excludes startup")
+        raw = direct(self.folder, out.name).read_bytes()
+        require(
+            digest(raw) == row["sha256"]
+            and raw.endswith(b"\n")
+            and raw.count(b"\n") == 1
+            and len(raw) <= MAX_REPLY
+            and row["startNs"] < row["atNs"],
+            "invalid frame or timing",
+        )
+        step = {
+            "file": self.name + "/" + out.name,
+            "sha256": row["sha256"],
+            "startNs": row["startNs"],
+            "receivedNs": row["atNs"],
+            "elapsedNs": row["atNs"] - row["startNs"],
+            "sinceLaunchNs": row["atNs"] - self.start,
+            "launchUtcNs": self.utc,
+            "receivedUtcNs": row["utcNs"],
+        }
+        self.steps.append(step)
+        self.tape.steps.append(step)
+        return parse(raw)
+
+    def _finish(self):
+        if self.child.stdin:
+            self.child.stdin.close()
+        if self.command == "dev":
+            os.kill(self.pid, signal.SIGINT)
+        deadline = time.monotonic() + 30
+        while True:
+            pid, code, usage = os.wait4(self.pid, os.WNOHANG)
+            if pid:
+                break
+            if time.monotonic() > deadline:
+                raise TimeoutError("client did not exit")
+            time.sleep(0.01)
+        self.child.returncode = os.waitstatus_to_exitcode(code)
+        end = now()
+        os.set_blocking(self.child.stdout.fileno(), False)
+        try:
+            tail = os.read(self.child.stdout.fileno(), MAX_REPLY)
+            if self.buffer or tail:
+                save(self.folder / "unexpected", self.buffer + (tail or b""))
+            require(
+                not self.buffer and tail == b"",
+                "extra output or unreleased output pipe",
+            )
+        finally:
+            self.child.stdout.close()
+        return {
+            "exit": self.child.returncode,
+            "atNs": end,
+            "elapsedNs": end - self.start,
+            "utcEndNs": time.time_ns(),
+            "files": files(self.folder),
+            "peakProcessKiB": usage.ru_maxrss,
+            "userSeconds": usage.ru_utime,
+            "systemSeconds": usage.ru_stime,
+        }
+
+    def __exit__(self, kind, value, tb):
+        try:
+            if kind is not None:
+                return False
+            obs = self.tape.event(
+                {"kind": "exit", "name": self.name, "pid": self.pid}, self._finish
+            )
+            self.exit = obs["exit"]
+            require(
+                files(self.folder) == obs["files"]
+                and "stderr" in obs["files"]
+                and obs["elapsedNs"] == obs["atNs"] - self.start
+                and self.utc <= obs["utcEndNs"],
+                "inconsistent exit observation",
+            )
+            del self.tape.pending[self.pid]
+            if self.command not in ("new", "dev"):
+                self.tape.snapshot(self.tape.view)
+            return False
+        finally:
+            if self.tape.live and self.child.returncode is None:
+                try:
+                    os.killpg(self.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                self.child.wait(timeout=20)

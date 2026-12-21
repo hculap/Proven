@@ -6,7 +6,9 @@ mod diagnostics;
 pub(super) mod rejection;
 #[cfg(test)]
 mod tests;
+mod trace;
 mod trial;
+pub use trace::{cache_hits, cache_rebuilt};
 
 use super::{
     Build, BuildError, LinkedProfile, Poll, Request, Stage, check_control, directory, fs, graph,
@@ -195,22 +197,35 @@ impl Development {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Trial<'a> {
+    profile: &'a LinkedProfile,
+    direct: Option<&'a std::path::Path>,
+}
+
 fn attempt(
     build: &Build<'_>,
-    profile: &LinkedProfile,
+    task: Trial<'_>,
     validation: bool,
     index: usize,
     only: Option<&str>,
     poll: Poll<'_>,
 ) -> Result<DevAttempt, BuildError> {
     check_control(Stage::Development, poll)?;
-    let cmd = invoke::trial(build, profile, validation, index, only, poll)
-        .map_err(|e| Stage::Development.error(e))?;
+    let cmd = match task.direct {
+        Some(root) => invoke::incremental(build, root, validation, index, only, poll),
+        None => invoke::trial(build, task.profile, validation, index, only, poll),
+    }
+    .map_err(|e| Stage::Development.error(e))?;
     build
-        .recheck(profile)
+        .recheck(task.profile)
         .and_then(|()| tools::no_program(build))
         .map_err(|e| cmd.error(e))?;
-    let result = trial::read(build, &cmd, only, validation);
+    let result = if task.direct.is_some() {
+        trial::incremental(build, &cmd, only, validation)
+    } else {
+        trial::read(build, &cmd, only, validation)
+    };
     write_json(
         &build.evidence.join(format!("dev/{index}/attempt.json")),
         &result,
@@ -264,16 +279,18 @@ fn candidates(build: &Build<'_>, only: Option<&str>) -> io::Result<Vec<String>> 
 
 fn drive(
     build: &Build<'_>,
-    profile: &LinkedProfile,
+    task: Trial<'_>,
     only: Option<&str>,
     poll: Poll<'_>,
 ) -> Result<Development, BuildError> {
-    let plan = graph(build, profile, false, poll)?;
-    library(build, profile, &plan, poll)?;
+    if task.direct.is_none() {
+        let plan = graph(build, task.profile, false, poll)?;
+        library(build, task.profile, &plan, poll)?;
+    }
     directory(&build.evidence.join("dev")).map_err(|e| Stage::Development.error(e))?;
     let witnesses = build.inputs["app"].contains_key("src/witnesses.rt");
     let filtered = witnesses && only.is_some_and(|p| p.starts_with("witnesses-"));
-    let mut result = collect(build, profile, filtered, 0, only, poll)?;
+    let mut result = collect(build, task, filtered, 0, only, poll)?;
     // The pinned authoring target checks the ordinary crate without its
     // native tests. Its sibling includes that crate and the witness module.
     // Avoid duplicating an existing rejection. A filtered witness lookup
@@ -283,7 +300,7 @@ fn drive(
         && !filtered
         && only.is_none_or(|p| "witnesses-".starts_with(p))
     {
-        let mut tests = collect(build, profile, true, result.attempts.len(), only, poll)?;
+        let mut tests = collect(build, task, true, result.attempts.len(), only, poll)?;
         tests.validation_attempts = std::mem::replace(&mut tests.attempts, result.attempts);
         result = tests;
     }
@@ -292,13 +309,13 @@ fn drive(
 
 fn collect(
     build: &Build<'_>,
-    profile: &LinkedProfile,
+    task: Trial<'_>,
     validation: bool,
     start: usize,
     only: Option<&str>,
     poll: Poll<'_>,
 ) -> Result<Development, BuildError> {
-    let first = attempt(build, profile, validation, start, only, poll)?;
+    let first = attempt(build, task, validation, start, only, poll)?;
     let total = first.reported;
     let mut diagnostics = first.diagnostics.clone();
     let mut attempts = vec![first];
@@ -317,7 +334,7 @@ fn collect(
                 }
                 let check = attempt(
                     build,
-                    profile,
+                    task,
                     validation,
                     start + attempts.len(),
                     Some(&name),
@@ -407,7 +424,16 @@ pub fn develop_controlled(
         ));
     }
     let (_, profile) = prepare(build, Request::Program).map_err(|e| Stage::Preflight.error(e))?;
-    let result = drive(build, &profile, only, poll).and_then(|trial| {
+    let result = drive(
+        build,
+        Trial {
+            profile: &profile,
+            direct: None,
+        },
+        only,
+        poll,
+    )
+    .and_then(|trial| {
         check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
@@ -423,4 +449,41 @@ pub fn develop_controlled(
             .map_err(|e| Stage::Audit.error(e))?;
     }
     result
+}
+
+/// Diagnostic-only trial using measured runfiles from the same operator,
+/// generated layout and installed compiler. No program build, proof receipt,
+/// action plan or verdict can originate here.
+pub fn develop_incremental(
+    build: &Build<'_>,
+    root: &std::path::Path,
+    only: Option<&str>,
+    poll: Poll<'_>,
+) -> Result<Development, BuildError> {
+    check_control(Stage::Preflight, poll)?;
+    let prepare = || {
+        super::require(
+            matches!(build.tools, super::Tools::Installed { .. }) && only.is_none_or(valid_prefix),
+            "unqualified incremental invocation",
+        )?;
+        tools::direct(root)?;
+        directory(build.evidence)?;
+        directory(build.home)?;
+        write_json(&build.evidence.join("inputs.json"), build.inputs)?;
+        let profile = build.profile(build.inputs)?;
+        build.recheck(&profile)?;
+        Ok::<_, io::Error>(profile)
+    };
+    let profile = prepare().map_err(|e| Stage::Preflight.error(e))?;
+    let task = Trial {
+        profile: &profile,
+        direct: Some(root),
+    };
+    let trial = drive(build, task, only, poll)?;
+    check_control(Stage::Audit, poll)?;
+    build
+        .recheck(&profile)
+        .and_then(|()| write_json(&build.evidence.join("development.json"), &trial))
+        .map_err(|e| Stage::Audit.error(e))?;
+    Ok(trial)
 }

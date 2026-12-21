@@ -55,11 +55,14 @@ class PublicRecords(unittest.TestCase):
             reader.pinned(ROOT / "read/legacy/messages.jsonl", reader.RELEASES[RELEASE].messages["read/modern"])
 
     def test_release_substitution(self):
+        for other in reader.RELEASES.keys() - {RELEASE}:
+            with self.subTest(other=other):
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    reader.verify(ROOT, release=other)
+                with self.assertRaisesRegex(ValueError, "report"):
+                    reader.observations(self.calls, self.cli, release=other)
+        # R7 and R8 independently published identical Inventory bytes.
         other = "r7" if RELEASE == "r6" else "r6"
-        with self.assertRaisesRegex(ValueError, "SHA-256"):
-            reader.verify(ROOT, release=other)
-        with self.assertRaisesRegex(ValueError, "report"):
-            reader.observations(self.calls, self.cli, release=other)
         calls = deepcopy(self.calls)
         calls["execute/modern"]["prove"]["sha256"] = reader.RELEASES[other].elf
         with self.assertRaisesRegex(ValueError, "proved identity"):

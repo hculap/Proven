@@ -320,6 +320,7 @@ fn wait(
     stats: &mut Measurements,
     poll: Poll<'_>,
 ) -> io::Result<(i32, bool)> {
+    let mut next_sample = Duration::ZERO;
     loop {
         poll()?;
         let elapsed = begin.elapsed();
@@ -336,12 +337,22 @@ fn wait(
                 false,
             ));
         }
+        // The resource sampling interval is not a minimum command latency.
+        // Notice a completed child without waiting another full period.
+        if elapsed < next_sample {
+            std::thread::sleep(
+                (next_sample - elapsed)
+                    .min(Duration::from_millis(10))
+                    .min(limit.saturating_sub(elapsed)),
+            );
+            continue;
+        }
         let (kib, members) = sample(child.id())?;
         stats.peak = stats.peak.max(kib);
         stats.members = stats.members.max(members);
         stats.samples += 1;
         writeln!(output, "{} {kib} {members}", elapsed.as_nanos())?;
-        std::thread::sleep(SAMPLE.min(limit.saturating_sub(begin.elapsed())));
+        next_sample = elapsed.saturating_add(SAMPLE);
     }
 }
 
@@ -381,9 +392,40 @@ fn run(
     separate_stdout: Option<&Path>,
     poll: Poll<'_>,
 ) -> io::Result<CommandResult> {
+    let task = Process {
+        executable: build.tools.bazel(),
+        cwd: build.workspace,
+        env: env_for(build)?,
+        argv,
+        stdout: separate_stdout,
+    };
+    launch_process(build, stage, prefix, task, invocation, poll)
+}
+
+struct Process<'a> {
+    executable: PathBuf,
+    cwd: &'a Path,
+    env: BTreeMap<&'static str, String>,
+    argv: Vec<String>,
+    stdout: Option<&'a Path>,
+}
+
+fn launch_process(
+    build: &Build<'_>,
+    stage: Stage,
+    prefix: &str,
+    task: Process<'_>,
+    invocation: String,
+    poll: Poll<'_>,
+) -> io::Result<CommandResult> {
     let file = |suffix: &str| build.evidence.join(format!("{prefix}.{suffix}"));
-    let env = env_for(build)?;
-    let executable = build.tools.bazel();
+    let Process {
+        executable,
+        cwd,
+        env,
+        argv,
+        stdout: separate_stdout,
+    } = task;
     let seconds = if matches!(stage, Stage::ProgramGraph | Stage::TestsGraph) {
         300
     } else {
@@ -394,7 +436,7 @@ fn run(
         &Envelope {
             argv: &argv,
             executable: &executable,
-            cwd: build.workspace,
+            cwd,
             timeout_seconds: seconds,
             stdin_sha256: None,
             environment: &env,
@@ -413,7 +455,7 @@ fn run(
     let mut child = Command::new(&executable)
         .arg0(&argv[0])
         .args(&argv[1..])
-        .current_dir(build.workspace)
+        .current_dir(cwd)
         .process_group(0)
         .env_clear()
         .envs(&env)
@@ -588,6 +630,52 @@ pub(super) fn launch(
         run(build, stage, &prefix, argv, id, None, poll)
     };
     launch().map_err(|err| stage.error(err))
+}
+
+/// Execute the unchanged launcher produced by the measured cold Bazel
+/// run. No Bazel execution, action claim or ELF is implied by this command.
+pub(super) fn incremental(
+    build: &Build<'_>,
+    unit: &Path,
+    validation: bool,
+    index: usize,
+    only: Option<&str>,
+    poll: Poll<'_>,
+) -> io::Result<CommandResult> {
+    let prefix = format!("dev/{index}");
+    let folder = build.evidence.join(&prefix);
+    directory(&folder)?;
+    let name = format!(
+        "{}{}.dev",
+        build.name,
+        if validation { ".tests" } else { "" }
+    );
+    let root = unit.join(&name);
+    let cwd = root.join(format!("{name}.runfiles/_main"));
+    let mut argv = vec!["/bin/bash".to_owned(), path(&root.join(name))?.to_owned()];
+    if let Some(prefix) = only {
+        super::require(super::valid_prefix(prefix), "invalid function prefix")?;
+        argv.extend(["--only".into(), prefix.into()]);
+    }
+    let mut env = env_for(build)?;
+    env.insert("PATH", "/usr/bin:/bin".to_owned());
+    env.insert("RATTLE_DEV_STATE", path(&root.join("state"))?.to_owned());
+    env.insert("ANTT_CACHE_DEBUG", "1".into());
+    let task = Process {
+        executable: "/bin/bash".into(),
+        cwd: &cwd,
+        env,
+        argv,
+        stdout: Some(&folder.join("stdout")),
+    };
+    launch_process(
+        build,
+        Stage::Development,
+        &format!("{prefix}/launch"),
+        task,
+        uuid()?,
+        poll,
+    )
 }
 
 /// Run only the trusted upstream .dev target. Retain the launcher's stdout

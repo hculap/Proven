@@ -1,0 +1,140 @@
+{
+  "cold": {
+    "run": "p-abaef401b3666d71bd08d1f184b5b8ad",
+    "ms": {
+      "request-state": 0.219,
+      "state-generate": 430.635,
+      "generate-check": 246.845,
+      "check-0-start": 158741.334,
+      "0-start-0-end": 18869.864,
+      "0-end-1-start": 2.873,
+      "1-start-1-end": 12844.954,
+      "1-end-reply": 44789.373
+    },
+    "elapsedNs": 235926096474
+  },
+  "baseline": {
+    "run": "p-49e225d61b880e1fdbf465373d33118b",
+    "ms": {
+      "request-state": 0.041,
+      "state-generate": 428.938,
+      "generate-check": 1501.67,
+      "check-0-start": 588.763,
+      "0-start-0-end": 2004.783,
+      "0-end-reply": 1026.995
+    },
+    "elapsedNs": 5551190808
+  },
+  "broken-cli": {
+    "run": "p-def1e0441e5b450fbb31d021085111e5",
+    "ms": {
+      "request-state": 0.247,
+      "state-generate": 430.499,
+      "generate-check": 248.894,
+      "check-0-start": 591.792,
+      "0-start-0-end": 1201.845,
+      "0-end-reply": 1023.202
+    },
+    "elapsedNs": 3496478864
+  },
+  "broken-mcp": {
+    "run": "p-6cc79c045d58845c1a3c93372d24e846",
+    "ms": {
+      "request-state": 344.485,
+      "state-generate": 416.449,
+      "generate-check": 249.464,
+      "check-0-start": 597.862,
+      "0-start-0-end": 801.372,
+      "0-end-reply": 1020.306,
+      "discovery-startup": 3.629,
+      "describe": 931.607,
+      "setup-total": 938.445
+    },
+    "elapsedNs": 3429938487
+  },
+  "restored-cli": {
+    "run": "p-309a2fdd34056622d2e8950243e0cf60",
+    "ms": {
+      "request-state": 0.035,
+      "state-generate": 429.332,
+      "generate-check": 247.822,
+      "check-0-start": 589.805,
+      "0-start-0-end": 1202.181,
+      "0-end-reply": 1014.578
+    },
+    "elapsedNs": 3483753836
+  },
+  "restored-mcp": {
+    "run": "p-d324fa75bf1c6212139951edc7a226b6",
+    "ms": {
+      "request-state": 343.567,
+      "state-generate": 414.979,
+      "generate-check": 260.032,
+      "check-0-start": 593.269,
+      "0-start-0-end": 801.418,
+      "0-end-reply": 1026.74,
+      "discovery-startup": 3.663,
+      "describe": 933.333,
+      "setup-total": 940.171
+    },
+    "elapsedNs": 3440005007
+  },
+  "broken-mcp-full": {
+    "run": "p-4de685e71adf12fa6dbcf9571409cb9a",
+    "ms": {
+      "request-state": 343.137,
+      "state-generate": 416.023,
+      "generate-check": 293.987,
+      "check-0-start": 594.895,
+      "0-start-0-end": 2403.492,
+      "0-end-reply": 1028.257,
+      "discovery-startup": 3.706,
+      "describe": 928.581,
+      "setup-total": 935.441
+    },
+    "elapsedNs": 5079791343
+  },
+  "broken-cli-full": {
+    "run": "p-fdf59c1f2fbe4f30f6edf1830654c785",
+    "ms": {
+      "request-state": 0.302,
+      "state-generate": 429.615,
+      "generate-check": 250.915,
+      "check-0-start": 594.953,
+      "0-start-0-end": 801.395,
+      "0-end-reply": 1033.021
+    },
+    "elapsedNs": 3110201732
+  },
+  "restored-mcp-full": {
+    "run": "p-570c3b7477c4ffe6e538aa2d14fb9678",
+    "ms": {
+      "request-state": 343.641,
+      "state-generate": 420.343,
+      "generate-check": 249.258,
+      "check-0-start": 772.377,
+      "0-start-0-end": 1602.197,
+      "0-end-1-start": 3.431,
+      "1-start-1-end": 802.133,
+      "1-end-reply": 1030.304,
+      "discovery-startup": 3.609,
+      "describe": 934.106,
+      "setup-total": 940.59
+    },
+    "elapsedNs": 5223684399
+  },
+  "restored-cli-full": {
+    "run": "p-fb6bcc86d17e3d6f45e24440fc719fad",
+    "ms": {
+      "request-state": 0.444,
+      "state-generate": 428.355,
+      "generate-check": 246.038,
+      "check-0-start": 592.569,
+      "0-start-0-end": 801.721,
+      "0-end-1-start": 3.061,
+      "1-start-1-end": 801.951,
+      "1-end-reply": 1031.231
+    },
+    "elapsedNs": 3905370399
+  }
+}

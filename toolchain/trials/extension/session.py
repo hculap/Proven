@@ -14,6 +14,7 @@ from toolchain.trials.judge.records import (
     sha,
 )
 
+from . import diagnostics
 from .inputs import DEST, EXTENSION_OAS, PROFILES, RUN, locations
 
 
@@ -228,7 +229,7 @@ def development(root):
     return checked
 
 
-def selected(folder, packet, result, cfg, row, clock, run, grant, source):
+def selected(folder, packet, result, cfg, row, clock, run, grant, source, history):
     request = packet["call"]["request"]
     require(
         result["source"] == row["snapshot"]
@@ -251,6 +252,9 @@ def selected(folder, packet, result, cfg, row, clock, run, grant, source):
         "different projected application",
     )
     op = operation(request["argv"], run.name)
+    only = diagnostics.filtered(request["argv"]) if history is not None else None
+    if only:
+        op = "check"
     if op is None or result["answer"]["code"] != 0:
         return None
     id_, inv = invocation(folder, request, op, run, source, result["answer"])
@@ -283,8 +287,22 @@ def selected(folder, packet, result, cfg, row, clock, run, grant, source):
         if op == "openapi":
             require(sha(base / "openapi.json") == EXTENSION_OAS, "wrong CLI schema")
             supplemental["openapiSha256"] = EXTENSION_OAS
-        else:
+        elif history is None:
             supplemental["development"] = development(base)
+        else:
+            reply = (
+                decode(result["answer"]["stdout"].encode())
+                if "--json" in request["argv"]
+                else None
+            )
+            pins, trial = history.observe(base, state, record, only, reply)
+            if only:
+                # Track origin only. A filtered call never satisfies T13.
+                return None
+            supplemental["development"] = (
+                development(base) if trial["mode"] == "COLD" else pins
+            )
+            supplemental["incremental"] = trial
     return {
         "operation": op,
         "runId": id_,
@@ -299,7 +317,7 @@ def selected(folder, packet, result, cfg, row, clock, run, grant, source):
 
 def commands(root, cfg, row, meta, grant):
     evidence = root / "evidence"
-    _, run = locations(root, row)
+    slot, run = locations(root, row)
     session = meta["candidate"]
     source = digest(
         encode(
@@ -314,6 +332,13 @@ def commands(root, cfg, row, meta, grant):
         )
     )
     require(source == read(run / "state.json")["sourceId"], "different source identity")
+    history = diagnostics.history(
+        grant,
+        cfg["sdk"],
+        source,
+        run,
+        archive.entries(direct(root / "checksums.txt").read_bytes()),
+    )
     stream = frames(evidence / "frames", cfg)
     submitted = read(evidence / "submission.json")
     timer = read(evidence / "started.json")
@@ -388,10 +413,12 @@ def commands(root, cfg, row, meta, grant):
         )
         if result["layer"] == "sdk" and packet["files"] == submitted["files"]:
             record = selected(
-                folder, packet, result, cfg, row, timer, run, grant, source
+                folder, packet, result, cfg, row, timer, run, grant, source, history
             )
             if record:
                 accepted.append({"ordinal": i, **record})
+    if history is not None:
+        history.finish(slot)
     require(iterations == session["iterations"], "different iteration count")
     if not any(r["layer"] == "model-boundary" for r in attempts):
         require(

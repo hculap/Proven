@@ -279,8 +279,15 @@ def unpack(path, dest, snapshot, run, meta):
         if k.startswith(prefix + "project/out/"):
             return k.startswith(prefix + "project/out/" + run + "/") or re.fullmatch(
                 r"p-[0-9a-f]{32}/(commands/[^/]+[.]json|openapi[.]json|state[.]json|"
-                r"check/link/(development[.]json|dev/[01]/[^/]+))",
+                r"check/((request|after|incremental)[.]json|link/(development[.]json|dev/[01]/[^/]+)))",
                 k.removeprefix(prefix + "project/out/"),
+            )
+        if k.startswith(prefix + "grant/private/development/"):
+            # The full checksum ledger authenticates the large runfiles and
+            # compiler copies. Only the small cache inventory is needed here.
+            return re.fullmatch(
+                r"[0-9a-f]{64}/seal[.]json",
+                k.removeprefix(prefix + "grant/private/development/"),
             )
         if k.startswith(prefix):
             return not k.startswith(prefix + "grant/private/")

@@ -1,0 +1,98 @@
+{
+  "breakdownSha256": "b4e7c92d4595b0f299e0bda5946da58c3e6b7d4f5ce55105c086a2b186e18643",
+  "captures": {
+    "50786531189": {
+      "attempt": 1,
+      "authenticatedSha256": "67e2d3a3015cecab037d4906234de9cb6e8ba75b85c067a3542493a377ab2631",
+      "files": 10616,
+      "job": 156725909996,
+      "jobConclusion": "failure",
+      "manifestSha256": "65a782686eeb015b81f74ae2252c24ee43f24e2367f7d8d911e928062f0a1e81",
+      "offline": null,
+      "releaseCredit": false,
+      "source": "e7eaad6433590fd31f756608201f65fc1c849d37",
+      "suite": "checks"
+    },
+    "50787142386": {
+      "attempt": 1,
+      "authenticatedSha256": "6131298416be219936db4f6728e068a02a453de347a342a0d08244793010a0b0",
+      "files": 603,
+      "job": 156727954773,
+      "jobConclusion": "success",
+      "manifestSha256": "faabf6c2dbfa341b5122878035b5bb245eab46ee9aee2693daa885696c2b595b",
+      "offline": {
+        "eventsSha256": "4fb7f8e78690705a2de98d9bfc3c25d9cd2a9f4efbe75656dc9c366db7e945b5",
+        "file": "pilot-dev-unsigned.json",
+        "measuredSha256": "fb3e560dbc4a58d43993714ec0c48c1c508badb50d1d8945dfe6bef2f5e90e70",
+        "overBudget": [],
+        "runs": 4,
+        "sha256": "82b8bda59546195f96b228b598a86d1da25333d0caffb37918941bb56379c8e1",
+        "status": "OBSERVED"
+      },
+      "releaseCredit": false,
+      "source": "a89ef6c3887c81e0cfd0ecfcc5daaeb00bfe62de",
+      "suite": "dev"
+    },
+    "50787297696": {
+      "attempt": 1,
+      "authenticatedSha256": "0b7693b1142f9b4e72449f2483ca7af40363928ce1a4fe8005f69c3f02a8dc07",
+      "files": 596,
+      "job": 156728485576,
+      "jobConclusion": "success",
+      "manifestSha256": "291d7196cad6cc85bba9698ac4daecd629240517bb7cf860257a03414f384e25",
+      "offline": {
+        "eventsSha256": "97cec5a9a0acf4369c717a7cb8c731ebf90d9452778ecdea786eff7f51b2eb1c",
+        "file": "pilot-strict-unsigned.json",
+        "measuredSha256": "0090c57da92228f8815540b2c1e858959432790d85a4348c190aedfcda8dbb1a",
+        "overBudget": [],
+        "runs": 4,
+        "sha256": "368f9996c10e21e26eed44c1a9750f398f031f0fa44f66712823ba2deaa5082d",
+        "status": "OBSERVED"
+      },
+      "releaseCredit": false,
+      "source": "17af0d76522fa301dcfe1c6f845f42daeb5e9693",
+      "suite": "strict"
+    },
+    "50787958558": {
+      "attempt": 1,
+      "authenticatedSha256": "d531f87ec499f261f28a5043284a01ad39fe9b1aa2952dfaf94e7af7614cfd92",
+      "files": 11905,
+      "job": 156730690957,
+      "jobConclusion": "failure",
+      "manifestSha256": "2534bd8e2ab63e2d252d86242d372f5c4b047dfbad3a0f8c092458eaa40261b6",
+      "offline": null,
+      "releaseCredit": false,
+      "source": "8688db9eb57df54eb94fca1abea30c9848c70ebd",
+      "suite": "background"
+    },
+    "50792167983": {
+      "attempt": 1,
+      "authenticatedSha256": "584c9636ae2b98b3f1f02fb65f7f8afdcf1eb630719020a6e34139ef08e9801a",
+      "files": 11508,
+      "job": 156744849655,
+      "jobConclusion": "failure",
+      "manifestSha256": "6012d93debbb919ebbee815caa639905450ffbaf9815f23f18f9ca2b8e002205",
+      "offline": {
+        "eventsSha256": "4b717ba7f8ac7416baef98cc32f9e6a0dfbf138370978f404bea4022240a1531",
+        "file": "pilot-50792167983-checks-unsigned-repair.json",
+        "measuredSha256": "2acbe88514bb753e4cbdcccdf6b10ef98606b35d726fbeecf0fc55abfa2ad528",
+        "overBudget": [
+          "broken-mcp-full",
+          "broken-mcp-full-including-startup",
+          "editThroughDiagnosticMcp",
+          "repairThroughCheckMcp",
+          "restored-mcp-full",
+          "restored-mcp-full-including-startup"
+        ],
+        "runs": 10,
+        "sha256": "529f8488793c9d4a41921b0d8c82af1a35d80a04f2f805228280b00d650b11fd",
+        "status": "OVER_BUDGET"
+      },
+      "releaseCredit": false,
+      "source": "40ed6f6da4faac29989a190e976b10440b4a08a6",
+      "suite": "checks"
+    }
+  },
+  "reviewSha256": "13cee10e0c3034a112ce3af046dc6ea6b8b0261966dfa27a54ddfd9ddf6bfb66",
+  "scope": "Engineering evidence only"
+}

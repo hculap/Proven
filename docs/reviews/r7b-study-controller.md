@@ -1,5 +1,7 @@
 # Prospective decision for the separate R7B benchmark
 
+**Superseded before dispatch.** On 21 December 2026 the owner [transferred this unstarted replication to R8](r8-studies.md#g8). Keep this registration and its original stopping rule as history. No R7B participant was dispatched.
+
 ## Selection and stopping rule
 
 On 21 December 2026 I set the following rule before drawing a new order or starting another benchmark participant. The [original R7 schedule](../trials/frozen/r7-benchmark.json) cannot meet [G8](../POC-AGENT-SCOPE.md#ai01ai10--independent-benchmark). Two clients ended interrupted in [the final group](https://github.com/hculap/Proven/actions/runs/50658766220). AI04-B and AI10-C both recorded failed turns and exit 1. In addition [the independent AI10-B replay](https://github.com/hculap/Proven/actions/runs/50660522101/job/156328972866) lost its worker after the client submitted. No cause beyond the recorded interruption and loss is asserted. Keep all three results, disclose the complete original roster and withhold the original gate.

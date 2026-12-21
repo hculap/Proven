@@ -1,7 +1,7 @@
 //! CLI and MCP share this dispatcher. Mutable state is locked through
 //! remeasurement, receipt consumption and the corresponding use.
 use super::*;
-use build::{Activity, Driver, Output};
+use build::Driver;
 use interface::{Artifact, Description, Freshness};
 use std::os::unix::{fs::PermissionsExt, process::CommandExt};
 
@@ -17,7 +17,7 @@ fn usage(reason: impl Into<String>) -> Vec<Diagnostic> {
     )]
 }
 
-fn identified(ctx: &Context, result: impl Into<String>) -> Checks<Reply> {
+pub(super) fn identified(ctx: &Context, result: impl Into<String>) -> Checks<Reply> {
     let mut reply = Reply::new(result);
     reply.project_id = Some(ctx.rules.project.clone());
     reply.snapshot = Some(ctx.source_id()?);
@@ -26,7 +26,7 @@ fn identified(ctx: &Context, result: impl Into<String>) -> Checks<Reply> {
     Ok(reply)
 }
 
-fn review_scope(ctx: &Context, command: &Command) -> Checks<()> {
+pub(super) fn review_scope(ctx: &Context, command: &Command) -> Checks<()> {
     require(
         !ctx.plan.development_only || diagnostic_command(command),
         "REVIEW_PENDING",
@@ -149,7 +149,7 @@ fn display(ctx: &Context, r: &Request, control: &Control) -> Checks<Reply> {
     Ok(reply)
 }
 
-fn links(run: &Run, reply: &mut Reply, development: bool) -> Checks<()> {
+pub(super) fn links(run: &Run, reply: &mut Reply, development: bool) -> Checks<()> {
     reply.run_id = Some(run.id().into());
     let mut links = vec![
         "diagnostics.jsonl",
@@ -230,7 +230,7 @@ fn serve(
     Err(tool(e))
 }
 
-fn execute(driver: &Driver<'_>, run: &mut Run, reply: &mut Reply) -> Checks<()> {
+pub(super) fn execute(driver: &Driver<'_>, run: &mut Run, reply: &mut Reply) -> Checks<()> {
     let ctx = driver.ctx;
     let r = driver.request;
     let control = driver.control;
@@ -272,16 +272,7 @@ fn execute(driver: &Driver<'_>, run: &mut Run, reply: &mut Reply) -> Checks<()> 
         }
         Command::Check { only } => {
             ctx.prepare(run, r, control)?;
-            let source = run.directory.join("generated");
-            let Output::Development(d) = driver.drive(
-                run,
-                "check",
-                &source,
-                Activity::Development(only.as_deref()),
-            )?
-            else {
-                return Err(tool("Expected development result"));
-            };
+            let d = incremental::check(driver, run, only.as_deref())?;
             reply.result = "CHECKED".into();
             if matches!(r.client, interface::Client::Cli) {
                 let expected = format!(
@@ -371,11 +362,35 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
     if let Command::New { name } = &r.command {
         return create(r, name, control);
     }
-    let ctx = Context::open(&r.app)?;
+    if matches!(r.command, Command::Dev) && option_env!("PROVEN_SDK_DIGEST").is_some() {
+        return watch::serve(r, control, events);
+    }
+    let ctx = if matches!(
+        r.command,
+        Command::Check { .. }
+            | Command::Describe
+            | Command::Background {
+                action: interface::BackgroundAction::Start
+                    | interface::BackgroundAction::Status(_)
+                    | interface::BackgroundAction::Cancel(_)
+            }
+    ) {
+        Context::diagnostic(&r.app)?
+    } else {
+        Context::open(&r.app)?
+    };
     review_scope(&ctx, &r.command)?;
     let bounded = control.bounded(Duration::from_secs(ctx.plan.timeout_seconds));
     let control = &bounded;
-    let _lock = store::lock(&ctx)?;
+    if let Command::Background { action } = &r.command {
+        return background::invoke(&ctx, r, control, action);
+    }
+    let _lock =
+        if ctx.sdk.is_some() && matches!(r.command, Command::Check { .. } | Command::Describe) {
+            store::handle(&ctx)?
+        } else {
+            store::lock(&ctx)?
+        };
     if matches!(
         r.command,
         Command::Describe
@@ -409,13 +424,25 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
     } else {
         Run::start(&ctx)?
     };
+    let reply = stage(&ctx, r, control, &mut run)?;
+    if reply.exit_code() == 0 && matches!(r.command, Command::Build | Command::Prove | Command::Dev)
+    {
+        ctx.mark_latest(&run)?;
+        if matches!(r.command, Command::Dev) {
+            return serve(&ctx, &run, reply, control, events);
+        }
+    }
+    Ok(reply)
+}
+
+pub(super) fn stage(ctx: &Context, r: &Request, control: &Control, run: &mut Run) -> Checks<Reply> {
     let driver = Driver {
-        ctx: &ctx,
+        ctx,
         request: r,
         control,
     };
-    let mut reply = identified(&ctx, "PENDING")?;
-    let stage = execute(&driver, &mut run, &mut reply);
+    let mut reply = identified(ctx, "PENDING")?;
+    let stage = execute(&driver, run, &mut reply);
     if let Err(errors) = stage {
         for d in errors {
             if !run.state.diagnostics.contains(&d) {
@@ -433,8 +460,7 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
         }
         let accepted =
             strict && reply.decision.as_deref() == Some("PASS") && reply.exit_code() == 0;
-        let view =
-            presentation::render(&ctx, &run, strict, accepted, run.state.diagnostics.clone())?;
+        let view = presentation::render(ctx, run, strict, accepted, run.state.diagnostics.clone())?;
         reply.complete = Some(accepted);
         reply.data.insert("report".into(), view);
     }
@@ -446,20 +472,16 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
             "runId":run.id(),"source":ctx.source_id()?,"inputs":sha(&run.state.inputs)?,"exit":reply.exit_code()
         }),
     )?;
-    run.save(&ctx)?;
+    run.save(ctx)?;
     reply.freshness = if run.state.subset.is_some() {
         Freshness::Incomplete
     } else {
         Freshness::Current
     };
-    links(&run, &mut reply, matches!(r.command, Command::Check { .. }))?;
-    if reply.exit_code() == 0 && matches!(r.command, Command::Build | Command::Prove | Command::Dev)
-    {
-        ctx.mark_latest(&run)?;
-        if matches!(r.command, Command::Dev) {
-            return serve(&ctx, &run, reply, control, events);
-        }
-    }
+    links(run, &mut reply, matches!(r.command, Command::Check { .. }))?;
+    // Saving and indexing the run, including large action records, can
+    // outlast another edit. Never return CURRENT or activate that old run.
+    run.remeasure(ctx)?;
     Ok(reply)
 }
 

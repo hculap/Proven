@@ -1,0 +1,434 @@
+{
+  "archiveSha256": "dd8d63c514f8c333f567d85dc7af027b57b0a3f4c17d5db2caef12848bb6f601",
+  "auditSha256": "53707a407ef30796a00b899448344de8254d441ec623766faa3ae27ba4516e5d",
+  "bootstrap": {
+    "includedInInstallation": false,
+    "lockSha256": "69803bd86c528fe7d1ef9f6a730bdc26268891f46a91ae5c5059076a50446ada",
+    "run": 50527820481
+  },
+  "cliSha256": "3f72319f8dd39ee7bcb71dc4efe91752d86a154e8dc77cba7e786d0f488c4d9a",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "diagnostics": {
+    "cacheFiles": 7953,
+    "cacheInventorySha256": "b596588e733a3916888b76cb2660af17681aff36c1ec35f993b8a63cfb42f554",
+    "cacheOrigin": {
+      "digest": "sha256:12958947fd24383c101b62d475f12cbf9cfcf259501c7f75bf952f8513ded997",
+      "id": 17336206909,
+      "name": "library-1",
+      "size_in_bytes": 1563233383
+    },
+    "cacheSha256": "73224be9ac00616921adaba4f16662fdeb6af268c43043a68acbc4e3df792ef8",
+    "controller": {
+      "file": "timing/evidence/controller.json",
+      "sha256": "193accff1771f50c7b7a52af178dc1763ab02734c0e8919f27f5b50aa9fca3ed"
+    },
+    "controls": [
+      {
+        "after": "3a7289ac05efea5b3746938f86d85f9f8fe823cc05c41a939fbc03f3e6ff4e78",
+        "before": "5ec11f28bfbfd2b3e6ccb389cdf0aea4e5aef8e4745705c0c99fe2f2ebf265ba",
+        "path": "policy/documentation.json",
+        "reason": "changed protected dependency",
+        "restored": "5ec11f28bfbfd2b3e6ccb389cdf0aea4e5aef8e4745705c0c99fe2f2ebf265ba"
+      },
+      {
+        "after": "ee541a7b23b13dacbbf01cca765d9e9179abcf39926570e0bc0d4c5e5fc43b1c",
+        "before": "a9591a64ec4cb7a5a8c0089a1ce3a81a8dec8760e6c5d23019e4c0eff53dad98",
+        "path": "out/p-ede3cf383a31746d5f54a307c5e9975d/build/link/program/spawns.json",
+        "reason": "altered verdict cacheHit field",
+        "restored": "a9591a64ec4cb7a5a8c0089a1ce3a81a8dec8760e6c5d23019e4c0eff53dad98"
+      }
+    ],
+    "diagnostics": {
+      "artifacts": [
+        {
+          "path": "diagnostics.jsonl",
+          "sha256": "39a7e99f914dee330ad76905f0d1ba816765372a17419a0015e2273b702c3ca1"
+        },
+        {
+          "path": "bindings.json",
+          "sha256": "d4a8e576b2123ae4b82d57df1893bafe43d26aa21a794f682a236476614393d6"
+        },
+        {
+          "path": "ir.json",
+          "sha256": "b07e0699b6d397b407ff9da1fde0b53a82597f67af90897e2c5e39d053163552"
+        },
+        {
+          "path": "instance.json",
+          "sha256": "9105093f33d8055fa324be4f64bc8c74a1eb92d3f28247c503eb999e075a214c"
+        },
+        {
+          "path": "sources.json",
+          "sha256": "384c2087d7808ef8aae8eff1ca2e697eb040891fe3f8d3d62d240fefee17b60d"
+        },
+        {
+          "path": "openapi.json",
+          "sha256": "e006323c1155d237cf1f1472f2c33102a0b7cd5f15d59ce2379dbd8d6cd99834"
+        }
+      ],
+      "checkRuns": [
+        "p-b2ea314d2ece05eefbe63def347b67e3",
+        "p-169508080848b7311c31be3971336e36"
+      ],
+      "goal": "initial-returns-clause-examples",
+      "invocations": [
+        "p-02b235607180e4132d1dcc01ba4b4903",
+        "p-2fc6cb91ae97e14b7e379f351110982d"
+      ],
+      "snapshot": "a7f3a9fc573d091e2a2bc3c3e1e4d89ca673033fa7bcf6133d1149b52eba8acc"
+    },
+    "downloadEvents": [
+      {
+        "file": "timing/evidence/download-start",
+        "sha256": "4e4c1c5d7711376a1e84cb1c39ebc028cdfb849d223ac8fd38503f8bf183263c"
+      },
+      {
+        "file": "timing/evidence/download-end",
+        "sha256": "ec48e3a2282e33399482b10e531b1863e068a365477fcfeda582b7cf1ec1b339"
+      }
+    ],
+    "driverPeakKiB": 1415608,
+    "host": {
+      "clock": "CLOCK_MONOTONIC",
+      "flags": "flags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm",
+      "interfaces": [
+        [
+          1,
+          "lo"
+        ]
+      ],
+      "machine": [
+        "Linux",
+        "runnervmdxvd2",
+        "7.0.0-1020-azure",
+        "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "x86_64"
+      ],
+      "networkNamespace": "net:[4026532316]",
+      "tracerPid": 0
+    },
+    "installation": {
+      "file": "timing/evidence/install/process.json",
+      "sha256": "50aa1ef536e5a3d15d28697c2dd7d55a612eb826d8fabf27ac82113e803052df"
+    },
+    "installationNs": 66960588826,
+    "installationScope": "verified installation",
+    "installerPeakKiB": 123368,
+    "intervalsNs": {
+      "baseline-check": 154046812988,
+      "broken-cli": 143782717693,
+      "broken-mcp": 149346528779,
+      "broken-report": 8096520352,
+      "cache-change": 7411473928,
+      "contracts": 7557715536,
+      "describe": 7540094618,
+      "editThroughCheckIncludingClientComparisons": 483782999048,
+      "editThroughDiagnostic": 143796280638,
+      "help": 1048887,
+      "new": 8104878888,
+      "protected-change": 7175282774,
+      "read-goals": 7449016497,
+      "repairThroughCheck": 138143000919,
+      "restored-check": 138115676979,
+      "restored-mutate": 600625144618,
+      "restored-openapi": 7785352025,
+      "restored-prove": 190748507769,
+      "restored-report": 10494512734,
+      "restored-test": 267803235017,
+      "restored-unfiltered": 153472617301
+    },
+    "job": {
+      "completed_at": "2026-12-21T10:00:42Z",
+      "conclusion": "success",
+      "createdToStartedNs": 2000000000,
+      "created_at": "2026-12-21T09:24:43Z",
+      "id": 156668322883,
+      "name": "timing",
+      "started_at": "2026-12-21T09:24:45Z"
+    },
+    "nonzeroStatuses": {
+      "broken-cli": 4,
+      "broken-report": 4,
+      "cache-change": 3,
+      "protected-change": 3,
+      "restored-dev": -2
+    },
+    "operatorInputs": {
+      "file": "timing/evidence/controls/plan.json",
+      "sha256": "3eb422c7100d39f88c19f87621b9c3aca6450551792686fd4a67ffcc8ff46020"
+    },
+    "processPeakKiB": {
+      "baseline-check": 945968,
+      "broken-cli": 946080,
+      "broken-report": 73212,
+      "cache-change": 73076,
+      "contracts": 73448,
+      "default-mcp": 126444,
+      "describe": 73208,
+      "help": 28524,
+      "new": 72884,
+      "protected-change": 73416,
+      "read-goals": 73012,
+      "restored-check": 1188432,
+      "restored-dev": 73140,
+      "restored-mutate": 1411224,
+      "restored-openapi": 73244,
+      "restored-prove": 1402732,
+      "restored-report": 73088,
+      "restored-test": 1415608,
+      "restored-unfiltered": 945972,
+      "scoped-mcp": 980384
+    },
+    "restoredLaunch": {
+      "clock": {
+        "file": "timing/evidence/measurement-state/guest/my-api/out/p-ede3cf383a31746d5f54a307c5e9975d/build/link/program/launch.metrics.json",
+        "sha256": "e2966a2323d9e1357bfbcee8832d6fb9afcefc25a89c4751b7bdb981b2aacb67"
+      },
+      "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+      "exit": 0,
+      "fullProofAndPublicationMs": 182180,
+      "invocation": "c56d6908-bdc8-4fcb-8bad-c233643fb90e",
+      "launchElapsedSeconds": 48.350151729,
+      "runId": "p-ede3cf383a31746d5f54a307c5e9975d",
+      "sampledPeakKiB": 581592,
+      "samplingPeriodSeconds": 0.2,
+      "state": {
+        "file": "timing/evidence/measurement-state/guest/my-api/out/p-ede3cf383a31746d5f54a307c5e9975d/state.json",
+        "sha256": "045bd81dba78d85771c64137a95a16c75e0f584144538d42f418b6d49c265e2b"
+      }
+    },
+    "session": {
+      "file": "timing/evidence/samples/session.json",
+      "sha256": "f096a98388fb82ec58019f8a4a85a11833f9f8e447ff2492f8a777912f6cafae"
+    },
+    "transferUtcNs": 64452421858
+  },
+  "exercise": {
+    "builds": {
+      "broken": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-87ccf9d480e56a5bc29a2367dc38ed8e/build/link/program/launch.metrics.json",
+          "sha256": "35896b5fba7db94bb8045515ddf859767cd9fa0b5ed9dac3c2b4a7b376d1251b"
+        },
+        "exit": 1,
+        "goal": "initial-returns-clause-examples",
+        "invocation": "cb7b02ad-658a-49bc-9278-63aa678f3625",
+        "launchElapsedSeconds": 21.856661357,
+        "runId": "p-87ccf9d480e56a5bc29a2367dc38ed8e",
+        "sampledPeakKiB": 569284,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-87ccf9d480e56a5bc29a2367dc38ed8e/state.json",
+          "sha256": "49a1be501ae5bc75830317be08e545607991b7ea8dbda8812f52556fd234b199"
+        }
+      },
+      "build": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-33d205b42cf67f30a2deec136a42c62e/build/link/program/launch.metrics.json",
+          "sha256": "a0890412b5efc88c054f6def6460ad889f9a7f4f1a20bcd1a8a04ac8736dcab9"
+        },
+        "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "exit": 0,
+        "fullProofAndPublicationMs": 136181,
+        "invocation": "b8c0bfc8-fa37-4cd8-8ad1-9b55edfff85e",
+        "launchElapsedSeconds": 33.729207361,
+        "runId": "p-33d205b42cf67f30a2deec136a42c62e",
+        "sampledPeakKiB": 638516,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-33d205b42cf67f30a2deec136a42c62e/state.json",
+          "sha256": "5a5c9e7e61675a5740a6f2611ed44aeb7600c5158b130d3cc59ab7ae74bd5b86"
+        }
+      },
+      "dev": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-5b052784cf339f93310d49f317e251d1/build/link/program/launch.metrics.json",
+          "sha256": "2a659f33d46000e62be536ef934adb9db8c7989511068f543add286968f4af76"
+        },
+        "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "exit": 0,
+        "fullProofAndPublicationMs": 131676,
+        "invocation": "06d620c2-dabe-4d61-b034-a0187b8c1278",
+        "launchElapsedSeconds": 32.712902617,
+        "runId": "p-5b052784cf339f93310d49f317e251d1",
+        "sampledPeakKiB": 627988,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-5b052784cf339f93310d49f317e251d1/state.json",
+          "sha256": "9cc23521711f40247d5c7bed1008dc72fb668831b75a0ff00f4d32516524f0a1"
+        }
+      },
+      "edited": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-029b6fdc79261b3df3214f0f182c0c48/build/link/program/launch.metrics.json",
+          "sha256": "2d696da43b4757e2a4bbb6128909d5faa4daaba567a7b7b092cfe51835ffc963"
+        },
+        "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "exit": 0,
+        "fullProofAndPublicationMs": 128078,
+        "invocation": "8e9645ab-9bd3-47af-8bb3-e19b28d9893e",
+        "launchElapsedSeconds": 39.804939931,
+        "runId": "p-029b6fdc79261b3df3214f0f182c0c48",
+        "sampledPeakKiB": 639376,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-029b6fdc79261b3df3214f0f182c0c48/state.json",
+          "sha256": "28dd4723a797e613d436786cf6cc1e8696e2bc1fea22c10e52ede72b251b6ae0"
+        }
+      },
+      "prove": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-b339c2df9fb5ed92e8b8c7a8374dd1cf/build/link/program/launch.metrics.json",
+          "sha256": "5929a6b8641243d79b2b565762ea7743737c7325ff1baedaa4787f9f5d861994"
+        },
+        "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "exit": 0,
+        "fullProofAndPublicationMs": 152213,
+        "invocation": "5cd4276d-cdde-4079-b127-16bc9bc6cf12",
+        "launchElapsedSeconds": 37.826194791,
+        "runId": "p-b339c2df9fb5ed92e8b8c7a8374dd1cf",
+        "sampledPeakKiB": 585972,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-b339c2df9fb5ed92e8b8c7a8374dd1cf/state.json",
+          "sha256": "7a572a38933b0c3a83751074bf67db32c03872b09225165b815808d6147e9888"
+        }
+      },
+      "repaired": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-0112346b8bc9d0179ab4363f3e9ef6bf/build/link/program/launch.metrics.json",
+          "sha256": "27ad94eee1b5d191baa8724041d3bc8c55b5cc29bb5b300b65423924b62c39dc"
+        },
+        "elfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "exit": 0,
+        "fullProofAndPublicationMs": 134302,
+        "invocation": "b0540751-1cab-49f9-98c6-49a54cbe042a",
+        "launchElapsedSeconds": 40.447553009,
+        "runId": "p-0112346b8bc9d0179ab4363f3e9ef6bf",
+        "sampledPeakKiB": 591636,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-0112346b8bc9d0179ab4363f3e9ef6bf/state.json",
+          "sha256": "c54e110608188d8daf0afdca10f23529961aa788aaa580a7375ed4175d676028"
+        }
+      },
+      "repeat": {
+        "clock": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-7cac231d16cb0e5ab6857c69e338808c/build/link/program/launch.metrics.json",
+          "sha256": "edd4e5667e437bb8499b7b0419014d6571ed9505d9bba1ba75c37bc08c5fc677"
+        },
+        "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "exit": 0,
+        "fullProofAndPublicationMs": 144344,
+        "invocation": "e2d9d4a8-345a-4d13-8940-a39934adca3b",
+        "launchElapsedSeconds": 40.227865,
+        "runId": "p-7cac231d16cb0e5ab6857c69e338808c",
+        "sampledPeakKiB": 600340,
+        "samplingPeriodSeconds": 0.2,
+        "state": {
+          "file": "installed/evidence/exercise-state/guest/my-api/out/p-7cac231d16cb0e5ab6857c69e338808c/state.json",
+          "sha256": "3e97335dc9cbf21935147390a3a5ef55dc3abaece536c12f3b71a9a6479fe339"
+        }
+      }
+    },
+    "coldDevThroughResponseNs": 137997871695,
+    "controller": {
+      "file": "installed/evidence/controller.json",
+      "sha256": "5cf48c4a22faa26d5e5513b9efdc672d10a2e50fa9caf4aa21cdb29ada4c06ce"
+    },
+    "downloadEvents": [
+      {
+        "file": "installed/evidence/download-start",
+        "sha256": "db6bc794b3b08f045b3ce77b8fc8be6f679be6b2f54c82a68beeeee6cf8ff392"
+      },
+      {
+        "file": "installed/evidence/download-end",
+        "sha256": "aec6545a953b37e6db2ef9d7608055d80b02144a5feaeafc72565301e073125c"
+      }
+    ],
+    "driverPeakKiB": 1414836,
+    "host": {
+      "clock": "CLOCK_MONOTONIC",
+      "flags": "flags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm avx512_vp2intersect",
+      "interfaces": [
+        [
+          1,
+          "lo"
+        ]
+      ],
+      "machine": [
+        "Linux",
+        "runnervmdxvd2",
+        "7.0.0-1020-azure",
+        "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+        "x86_64"
+      ],
+      "networkNamespace": "net:[4026532316]",
+      "tracerPid": 0
+    },
+    "installation": {
+      "file": "installed/evidence/install/process.json",
+      "sha256": "1105bd8095e9bf9192a484e9ece0121af901f96a2cdaf6e9fafac6989c783efc"
+    },
+    "installationNs": 60391093731,
+    "installationScope": "verified installation",
+    "installerPeakKiB": 123368,
+    "intervalsNs": {
+      "build": 142727822663,
+      "editedDevThroughResponse": 134390677567,
+      "newThroughFirstResponse": 144187776658,
+      "prove": 158691941204,
+      "repaired": 140501354904,
+      "repeat": 150699503209
+    },
+    "job": {
+      "completed_at": "2026-12-21T09:56:14Z",
+      "conclusion": "failure",
+      "createdToStartedNs": 1000000000,
+      "created_at": "2026-12-21T09:24:43Z",
+      "id": 156668322819,
+      "name": "installed",
+      "started_at": "2026-12-21T09:24:44Z"
+    },
+    "nonzeroStatuses": {
+      "broken": 4,
+      "collision-occupied": 3,
+      "collision-second-api": 3,
+      "dev": -2,
+      "edited": -2,
+      "stale-devElf": 3,
+      "stale-receipt": 3,
+      "usage-build": 2,
+      "usage-check": 2,
+      "usage-dev": 2,
+      "usage-mutate": 2,
+      "usage-new": 2,
+      "usage-openapi": 2,
+      "usage-prove": 2,
+      "usage-report": 2,
+      "usage-test": 2
+    },
+    "session": {
+      "file": "installed/evidence/exercise/result/capture/session.json",
+      "sha256": "c594065c10b623252ac35a83b8481144e78ba9810a533d35412c120d3dcdde36"
+    },
+    "transferUtcNs": 39591717659
+  },
+  "format": "proven.timing.v1",
+  "interpretation": [
+    "All guest durations use CLOCK_MONOTONIC. Download boundaries use UTC around the artifact transfer step.",
+    "The hosted creation-to-start interval is from job metadata and can include waits on prerequisite jobs.",
+    "Cold means no populated user cache. Both guests receive the same authenticated upstream standard library.",
+    "The first full proof and ELF publication are inside dev. Subsequent build, repeat and prove are separate invocations.",
+    "Warm observations follow other commands in the same guest. Every credited verdict requires fresh execution.",
+    "Edit through repair includes diagnostic comparisons and refusal probes. Repair through check excludes those probes.",
+    "MCP measures one request from write to complete frame on a discovered server. CLI includes process startup.",
+    "Process peaks are wait4/GNU time maxima in KiB. Sampled build group RSS can miss peaks or double count shared pages.",
+    "Expected refusals, controlled stops and their raw return codes are retained in the session records."
+  ],
+  "jobsSha256": "dd6177e55ed672643aca1b35d20880cc1aa46fe10c014deebd2939f8c2323dd2",
+  "package": "proven-0.1.7-r8-x86_64-linux-v3",
+  "revision": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "scope": "observed release",
+  "sdkLockSha256": "ac7a39f687dd21d69bcfcbe8402b7df48f82bb8df44c634e364eef2992347144",
+  "timingResultSha256": "887547f2c8cb8f93e68d12e77a4e8c735fbc3ac4b6abe373532e2322d9ea0561"
+}

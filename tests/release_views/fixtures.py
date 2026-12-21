@@ -16,6 +16,8 @@ OPERATOR = digest(b"synthetic operator")
 CHECKER = "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d"
 BINDING = "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67"
 COMMIT = "e" * 40
+R7 = "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+R8 = "7dde37421827058d57ae24aa291c838d573a4dab"
 CLOCKS = "foundation/resources.json"
 PUBLIC = ["sdk-r7/" + s for s in ("descriptor.json", "timings.json", "qualification.json",
                                   "differences.json", "REVIEW.md")]
@@ -65,13 +67,13 @@ def transcript(root, folder, request, stage, inv):
     return closure
 
 
-def run(root, role, number):
+def run(root, role, number, commit=COMMIT):
     extended = role in ("extension", "replay")
     profile = "extension" if extended else "base"
     target = "//app:inventory"
     toolchain = dict(rattle="a", antt="b", bazel="c", generator="d", image="e", versions={},
                      digests={"fixture": OPERATOR})
-    info = dict(schemaVersion=1, runId=role, commit=COMMIT, profile=profile, scope="STANDALONE" if extended else "PR",
+    info = dict(schemaVersion=1, runId=role, commit=commit, profile=profile, scope="STANDALONE" if extended else "PR",
                 transport="native", target=target, toolchain=toolchain, invocationId=f"case{number}", linkedRuns=[],
                 timings=dict(bootstrapMs=None, fullProofMs=2, recheckMs=None, elapsedMs=5, peakKib=3, queueMs=None),
                 status="PASS", reason="Unit test fixture")
@@ -89,7 +91,7 @@ def run(root, role, number):
     pin = digest(encode(generated).rstrip(b"\n"))
     put(root, "bin/publication.json", dict(inputSha256=pin, status="PROVED", directory="build", name="inventory",
                                             executable="bin/inventory", identity=elf, elapsedMs=2))
-    live = {"scope": dict(project="inventory", profile=profile, inputs=pin, run=role, revision=COMMIT),
+    live = {"scope": dict(project="inventory", profile=profile, inputs=pin, run=role, revision=commit),
             "seal": dict(elf=elf, verdictBytes=elf, publishedBytes=elf)}
     folder = f"acceptance/{number}/"
     path = folder + "receipt.json"
@@ -104,7 +106,7 @@ def run(root, role, number):
     record = transcript(root, folder, number, "strict", inv)
     put(root, f"strict/{number}.json", dict(receipt=path, observations=inv["observed"]["report"],
                                           links=inv["trusted"]["links"]))
-    ass = [dict(id="A%02d" % n, owner="unit", revision=COMMIT, scope="all", control="review", rationale="test")
+    ass = [dict(id="A%02d" % n, owner="unit", revision=commit, scope="all", control="review", rationale="test")
            for n in range(1, 7)]
     actions = [dict(id=m, target=target, mnemonic=m, inputsSha256=pin, outputs={"file": elf}, exit=0,
                     logRef=evidence[0]) for m in ("RattleVerdict", "RattleTheorem", "RattlePublish")]
@@ -174,7 +176,7 @@ def decision(doc):
                 requiredTests=checks["requiredTests"], requiredMutations=checks["requiredMutations"])
 
 
-def released(temp, public):
+def released(temp, public, *, revision=R7, trial_revision=None, citations=None):
     """Prepare a fresh disposable set of labeled raw fixtures for one validation call."""
     root = temp / "new/base"
     mode = "public" if public else "native"
@@ -182,11 +184,12 @@ def released(temp, public):
     docs, live, measurements, ledgers = {}, {}, {}, {}
     for i, role in enumerate(("base", "extension", "reproduction", "replay"), 1):
         p = temp / "original" / role
-        report, bound, record = run(p, role, i)
+        commit = trial_revision if trial_revision and role in ("extension", "replay") else revision
+        report, bound, record = run(p, role, i, commit)
         docs[role], live[role] = report, bound
         files = inventory(p)
         ledgers[role] = identity(files)
-        desc = dict(role=role, runId=role, run=i, job=i + 10, commit=COMMIT,
+        desc = dict(role=role, runId=role, run=i, job=i + 10, commit=commit,
                     recordSha256=record, reportSha256=files["report.json"])
         if role in ("extension", "replay"):
             desc.update(trial=role, submissionSha256=OPERATOR, snapshot=OPERATOR)
@@ -207,10 +210,17 @@ def released(temp, public):
         generated = {k[10:]: v for k, v in docs[a]["inputs"]["files"].items()}
         comparisons[b] = dict(format="proven.reproduction.v1", original=live[a], clean=live[b],
                               generated=generated, decision=decision(docs[a]), differentExecutable=False)
-    put(root, "release/lineage.json", dict(controller=COMMIT, scope=mode, reviewer="fixture",
+    put(root, "release/lineage.json", dict(controller=revision, scope=mode, reviewer="fixture",
                                           measurements=live, differences={}, comparisons=comparisons))
+    if citations is None:
+        docs_for_sdk = [s.replace("sdk-r7/", "sdk-r8/") for s in PUBLIC] if revision == R8 else PUBLIC
+        citations = {k: [CLOCKS, *docs_for_sdk] for k in ("SI04", "SI05")}
+    paths = {CLOCKS}
+    if public:
+        for names in citations.values():
+            paths.update(names)
     support = {k: put(root, "release/support/" + k, (DOCS / k).read_bytes())
-               for k in [CLOCKS] + (PUBLIC if public else [])}
+               for k in sorted(paths)}
     terms = [("F", 15), ("N", 7), ("V", 11), ("T", 14), ("B", 18)]
     names = [f"{p}{i:02}" for p, n in terms for i in range(1, n + 1)]
     names += [f"M{i}" for i in range(6)] + [f"G{i}" for i in range(1, 10 if public else 7)]
@@ -219,14 +229,15 @@ def released(temp, public):
     records, links = {}, {}
     by_trial = {"T13": "extension", "T14": "reproduction", "T14-replay": "replay"}
     for k in names + ["T14-replay"]:
-        ids = sorted(support) if k in ("SI04", "SI05") else [CLOCKS]
-        row = dict(id=k, status="VERIFIED", reviewer="fixture", reason="data", revision=COMMIT,
+        ids = sorted(citations.get(k, [CLOCKS]))
+        row = dict(id=k, status="VERIFIED", reviewer="fixture", reason="data",
+                   revision=docs[by_trial.get(k, "base")]["run"]["commit"],
                    runId=by_trial.get(k, "base"), command=["read-only", k], locations=["test"], gaps=[],
                    evidence={name: support[name] for name in ids})
         path = f"release/records/{k}.json"
         records[k] = put(root, path, row)
         links[k] = [path] + ["release/support/" + name for name in ids]
-    docket = dict(format="proven.release.docket.v1", controller=COMMIT, scope=mode, reviewer="fixture",
+    docket = dict(format="proven.release.docket.v1", controller=revision, scope=mode, reviewer="fixture",
                   inputs=measurements, records=records, bootstrapMs=13022460, recheckMs=5828, differences={},
                   checkerSha256=BINDING, operatorSha256=OPERATOR)
     docket_sha = put(root, "release/docket.json", docket)
@@ -281,7 +292,7 @@ def released(temp, public):
     if public:
         for review in c["reviews"]:
             k = review["id"]
-            review.update(status="PASS", reviewer="fixture", revision=COMMIT, runId="base",
+            review.update(status="PASS", reviewer="fixture", revision=revision, runId="base",
                           command=["read-only", k], evidence=links[k], gap=None)
     write_view(root, report)
     auth = dict(format="proven.adjudication.acquisition.v1", status="PASS", control=COMMIT,

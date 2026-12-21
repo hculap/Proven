@@ -474,7 +474,15 @@ impl Driver<'_> {
         let staging = Scratch::new(ctx)?;
         let root = staging.0.join("module");
         let inputs = ctx.workspace(source, &root)?;
-        let cache = ctx.cache()?;
+        let mut trial =
+            match job {
+                Activity::Development(only) if ctx.sdk.is_some() => Some(
+                    incremental::Session::begin(ctx, &root, &inputs, only, self.control)?,
+                ),
+                _ => None,
+            };
+        let direct = trial.as_ref().and_then(incremental::Session::direct);
+        let cache = if direct.is_some() { None } else { ctx.cache()? };
         if let Some((from, files, _)) = &cache {
             let target = staging.0.join("upstream-cache");
             files::stage_cache(from, &target, files)?;
@@ -506,7 +514,11 @@ impl Driver<'_> {
             name: &name,
             compiler_sha256: compiler,
             library_lock: policy::LIBRARY,
-            cache_archive_sha256: cache.as_ref().map(|cache| cache.2.as_str()),
+            cache_archive_sha256: if direct.is_some() {
+                lock["cacheSha256"].as_str()
+            } else {
+                cache.as_ref().map(|cache| cache.2.as_str())
+            },
             inputs: baseline,
         };
         write(
@@ -544,9 +556,11 @@ impl Driver<'_> {
             Ok(())
         };
         let result = match job {
-            Activity::Development(only) => {
-                engine::develop_controlled(&build, only, &poll).map(Output::Development)
+            Activity::Development(only) => match direct {
+                Some(root) => engine::develop_incremental(&build, root, only, &poll),
+                None => engine::develop_controlled(&build, only, &poll),
             }
+            .map(Output::Development),
             _ => {
                 let task = match job {
                     Activity::Tests => engine::Request::Tests(&suites),
@@ -592,6 +606,9 @@ impl Driver<'_> {
         }
         match result {
             Ok(ok) => {
+                if let (Some(session), Output::Development(d)) = (trial.take(), &ok) {
+                    session.finish(ctx, run, &build, d, self.control)?;
+                }
                 staging.finish()?;
                 Ok(ok)
             }
@@ -966,6 +983,15 @@ impl Driver<'_> {
     }
 
     pub fn prove(&self, run: &mut Run) -> Checks<Checked> {
+        self.prove_guarded(run, |_| Ok(()))
+            .map(|(checked, ())| checked)
+    }
+
+    pub fn prove_guarded<G>(
+        &self,
+        run: &mut Run,
+        before: impl FnOnce(&Run) -> Checks<G>,
+    ) -> Checks<(Checked, G)> {
         let start = Instant::now();
         let source = run.directory.join("generated");
         let engine::Run::Built { program, .. } = self
@@ -986,6 +1012,7 @@ impl Driver<'_> {
         let staging = checked_file(&run.directory, &file)?;
         let approved = run.state.generated.clone();
         let checked = ctx.proof_evidence(run, "build", replay, &audit, &staging, &approved)?;
+        let guard = before(run)?;
         let receipt = self.attest(run, &checked, "publish-checked-program", &approved)?;
         self.control.check()?;
         run.remeasure(ctx)?;
@@ -1010,7 +1037,7 @@ impl Driver<'_> {
         };
         json(&run.directory, "bin/publication.json", &proof)?;
         run.state.proof = Some(proof);
-        Ok(checked)
+        Ok((checked, guard))
     }
 }
 

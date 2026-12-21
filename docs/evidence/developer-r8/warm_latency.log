@@ -1,0 +1,5 @@
+7dde37421827058d57ae24aa291c838d573a4dab  warm diagnostic budget 5 s
+editThroughDiagnostic  143.796 s  OVER
+broken-cli  143.783 s  OVER
+broken-mcp  149.347 s  OVER
+repairThroughCheck  138.143 s  OVER
