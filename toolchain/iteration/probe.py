@@ -213,7 +213,7 @@ def main():
     setup()
     if (INPUT / "experiment.txt").read_text() == "03\n":
         return minimum()
-    if (INPUT / "experiment.txt").read_text() == "04\n":
+    if (INPUT / "experiment.txt").read_text() in ("04\n", "05\n"):
         from retained import experiment
 
         return experiment(sys.modules[__name__])

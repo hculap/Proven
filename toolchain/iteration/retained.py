@@ -25,6 +25,8 @@ def step(p, root, row, phase, lane, previous, theorem, broken):
     args = row["commandArgs"].copy()
     p.require(p.sha(root / args[0]) == p.COMPILER, "wrong executable")
     env = {pair["name"]: pair["value"] for pair in row["environmentVariables"]}
+    if (p.INPUT / "experiment.txt").read_text() == "05\n":
+        env["ANTT_CACHE_DEBUG"] = "1"
     name = "-".join((phase, lane, row["mnemonic"]))
     location = args.index("--output") + 1
     original = args[location]
