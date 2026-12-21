@@ -77,6 +77,7 @@ def main(action):
     for p in FILES:
         shutil.copyfile(REPO / p, inputs / p)
     shutil.copyfile(FIXTURE, inputs / "edit.json")
+    shutil.copyfile(HERE / "cost.txt", inputs / "experiment.txt")
     pin = write(inputs / "plan.json", {"inputs": tree(inputs), "request": identity(doc)})
     state = fresh(ROOT / "state")
     fresh(state / "tmp")

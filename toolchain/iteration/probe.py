@@ -107,19 +107,19 @@ def setup():
             path.chmod(0o700)
 
 
-def bazel(name, query=False, strict=True):
+def bazel(name, query=False, strict=True, *, target=TARGET):
     args = ["/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc", "--batch", "aquery" if query else "build",
             "--define", "checked=off", "--lockfile_mode=error", "--jobs=4", "--disk_cache=/work/cache"]
     folder = RESULT / name
     if query:
-        args += ["--include_commandline", "--include_param_files", "--output=jsonproto", f"deps({TARGET})"]
+        args += ["--include_commandline", "--include_param_files", "--output=jsonproto", f"deps({target})"]
     else:
         args += [f"--execution_log_json_file={folder}/spawns.json",
-                 f"--build_event_json_file={folder}/events.jsonl", TARGET]
+                 f"--build_event_json_file={folder}/events.jsonl", target]
     return run(name, args, MODULE, strict=strict)
 
 
-def actions(path):
+def actions(path, target=TARGET):
     data = path.read_text()
     parser = json.JSONDecoder()
     offset = 0
@@ -128,7 +128,7 @@ def actions(path):
             offset += 1
             continue
         row, offset = parser.raw_decode(data, offset)
-        if row["targetLabel"] == TARGET and row["mnemonic"] in ("RattleTheorem", "RattleVerdict"):
+        if row["targetLabel"] == target and row["mnemonic"] in ("RattleTheorem", "RattleVerdict"):
             require(not row["cacheHit"] and row["exitCode"] == 0, "missing fresh application action")
             yield row
 
@@ -162,14 +162,57 @@ def probe(root, row, name, threads, variant):
     return code
 
 
+def capacity():
+    cpu = Path("/proc/cpuinfo").read_text().split("\n\n")[0]
+    cgroup = Path("/sys/fs/cgroup")
+    return {
+        "available": sorted(os.sched_getaffinity(0)),
+        "model": [line for line in cpu.splitlines() if line.startswith("model name")],
+        "limits": {k: (cgroup / k).read_text().strip() for k in (
+            "cpu.max", "cpuset.cpus.effective", "memory.max", "memory.swap.max"
+        ) if (cgroup / k).is_file()},
+    }
+
+
+def minimum():
+    failures = []
+    for crate, deps in (("tiny", "[]"), ("trivial", '["@rattle//library/std"]')):
+        target = f"//{crate}:{crate}"
+        project = MODULE / crate
+        (project / "src").mkdir(parents=True)
+        (project / "src/main.rt").write_text("fn main() {}\n")
+        (project / "BUILD.bazel").write_text(
+            'load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
+            f'rattle_binary(name = "{crate}", deps = {deps})\n'
+        )
+        shutil.copytree(project, RESULT / (crate + "-source"))
+        if bazel(crate, strict=False, target=target):
+            failures.append(crate)
+            continue
+        root = (MODULE / "bazel-out").resolve(strict=True).parent
+        require(root.name == "_main" and root.parent.name == "execroot", "unexpected root")
+        rows = list(actions(RESULT / crate / "spawns.json", target))
+        require(len(rows) == 2, "missing theorem or verdict")
+        for i, n in enumerate((12, 4, 4)):
+            for row in rows:
+                kind = row["mnemonic"]
+                name = f"{crate}-{i}-{kind}-{n}"
+                if probe(root, row, name, n, ""):
+                    failures.append(name)
+    record(RESULT / "findings.json", {"failed": failures, "releaseCredit": False})
+    require(not failures, "failed probes")
+
+
 def main():
     os.umask(0o077)
     require(os.getpid() == 1 and os.getuid() and sys.argv[1] == "cost", "wrong guest")
     controls = files(INPUT)
     require(controls.pop("plan.json") == sys.argv[2] and
             parse((INPUT / "plan.json").read_bytes())["inputs"] == controls, "changed controls")
-    record(RESULT / "host.json", host())
+    record(RESULT / "host.json", {**host(), **capacity()})
     setup()
+    if (INPUT / "experiment.txt").read_text() == "03\n":
+        return minimum()
     generate("starter")
     bazel("cold")
     edit(APP, parse((INPUT / "edit.json").read_bytes())["edit"])
