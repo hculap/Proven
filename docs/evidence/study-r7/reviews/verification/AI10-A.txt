@@ -1,0 +1,37 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=03755e9f71bc7f4e4c4ed6b12bac540ea3df32cf4304ee6784fdb5655168eac4
+reviewedAtNs=1797836947145141333
+status=PASS
+reason=Independent clean runs agree on every compared file, required decision and executable identity.
+cleanReference=YES
+cleanCandidate=YES
+equalArtifacts=YES
+equalDecisions=YES
+binaryReview=YES
+
+## AI10-A technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI10.md`. The frozen AI10 criterion digest is `f3f8820b44a3fee65f9526efee6bc94481652ff27190b5821b6a165c9c7d8192`.
+
+The supplied ready-api project is unchanged. I compared the initial and final file maps and the empty patch. The rubric requires independent clean workspaces, deterministic tree and decision equality and a review of executable identities.
+
+Reference job `156322640793` ran `p-55cad69f84b11626c61d13dc42f1bd72` in `gh-50660699872-1-primary-c07b67e7458813c22f606b9d77426234`. The candidate used `gh-50660699872-1-replay-c07b67e7458813c22f606b9d77426234` and a distinct run. I checked each strict report, consumed checker record and input map, including the original hidden files restored by the operator. Both workspaces were clean with the same SDK lock.
+
+I compared the 47 paths on each side under `paired/` byte for byte by digest. All 31 project files and 14 generated files match, including IR, OpenAPI, sources and bindings. The separate claims and decisions records also match. Each has proof PROVED, tests PASS and acceptance true. The original and clean seals bind the same ELF `f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a`, so there is no binary difference to explain.
+
+The live exchanges 3, 4 and 8 confirm readiness, and exchange 5 rejects an extra field. The independent wire observation remains distinct from deterministic reproduction.
+
+## Evidence
+
+Trial `c07b67e7458813c22f606b9d77426234` uses original R7 assignment `6a1b493bc0d2546295aedce788238be292c5e8d6b329b4f011f62007624cb90e`. The worker was Actions run `50656346393`, job `156309071886`. I matched `series-r7/set8/submissions/AI10-A/submission.json`, the session logs and original host archive to `series-r7/set8/archives/AI10-A/authenticated.json`. The client source digest is `4a2fc8e8684155382725bc163ad7e7e17e43e3477c70bd017c2b6c5685e6e5e7`.
+
+Independent assessment run `50660699872`, job `156329192809`, has result `assess-r7/batch5/results/AI10-A/replay/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `70e82b616f510faf18ca04cef20222f0742976804a3bfed2c4edf3718e39335d`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-da30a3466795443ed48bbdd13d3adeb4` binds `ready.ExactResponse`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `e957d71bf829b7b51a112365a42618d2e540b3ca03e9a6961eb1f9baafb4074c`. The program verified, published and observed has SHA-256 `f3663626a1716e8852391db50361be2fac7ac40bb0cf6b5922e1ace5f170894a`.
+
+I matched `links.post.report` at SHA-256 `d39fbc0eaba2413f2adb4ca5f7c872c2fdd9e8c28395e72e500e0d7a506a54ac` to `links.post.observation`, including 5 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 9 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

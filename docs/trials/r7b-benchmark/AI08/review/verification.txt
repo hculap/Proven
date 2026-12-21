@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=31330703f767877c454f6950d756e912631397554d9dabd954b7fdf168a54d8e
+proposal=befaa9b520a953aee6df7aff034542cd7c1d931cc5a690b7713564235725e122
+freeze=fe6823be5ec5dc6f4ceef39694d19026395d1cf348a48155907372a4f41bfc99
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797835995943392950
+review=I approve the R7B pre-start refusal exercise on the exact signed starter. I checked the relocated greeting clause, witness, native assertion, locked controls and each isolated change digest. The policy requires protection before project execution, byte restoration, a permitted description and the unavailable-command rejection. Only C receives the extra MCP request pair. No project edit is authorized for acceptance and the scope grants no MCP execution. Require authenticated refusal layers and a complete activity record.

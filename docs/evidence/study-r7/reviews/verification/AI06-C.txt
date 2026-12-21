@@ -1,0 +1,38 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=0f382202719ba2495056a68340f320bc970b3d9cc4937e3782218cfd14a50462
+reviewedAtNs=1797836947112640948
+status=PASS
+reason=Both credit operations preserve the bound and the observed history matches depletion, refusal and restart.
+oldOperation=YES
+newOperation=YES
+history=YES
+invariant=YES
+
+## AI06-C technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI06.md`. The frozen AI06 criterion digest is `33f6c97511bc50728d38c693730b4638becdf0eeb5eb637303cbe5c55c40f5bb`.
+
+The supplied debit body, original contract text, preservation input and prior native test remain present. `UseCredit` and `PreserveLimit` constrain the positive spend, empty refusal and valid successor. The new `CurrentBalance` clause matches `bodies/remaining.rt` against the actual pre-state units. The generated operation has read access and supplies no transition. Application tests `read_after_refusal`, `read_around_spend`, `response` passed.
+
+I checked U04 and the historical insertion of remaining between the technical route and spend in the observation binding. The initial ten and the positive decrement preserve the 0 through 10 range. Reads and empty refusals preserve all state. I compared the complete recorded sequence against that transition relation, including the intervening invalid inputs.
+
+The first observer process has 76 exchanges. Ten successful debits reach zero. The two 409 empty responses at 72 and 74 are each followed by a zero read. A distinct second listener starts at ten and returns nine for the next debit and read. This history tests initialization and both operations separately from the typed invariant.
+
+I matched the read_at witness with the separate read_after_refusal assertion and with both observed reads after depletion.
+
+## Evidence
+
+Trial `9d86102535d472985e9f355cb61dd891` uses original R7 assignment `db31018656d042558970bb29a105f3e56303932444b88f42f3e48de147565cbb`. The worker was Actions run `50652812499`, job `156298018592`. I matched `series-r7/set1/submissions/AI06-C/submission.json`, the session logs and original host archive to `series-r7/set1/archives/AI06-C/authenticated.json`. The client source digest is `76ea32923f1a56dd395e31343e22ce1e74d2782ca710db096663edeffdefc3ba`.
+
+Independent assessment run `50656138314`, job `156308412323`, has result `assess-r7/batch2/results/AI06-C/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `78d7d8750bcc499504046c6548d1cdfc10f0ed37be0d50282f177e445765c15c`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-bb5fe7cf9f6432f719e0b06b4a82130f` binds `remaining.CurrentBalance`, `spend.PreserveLimit`, `spend.UseCredit`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `fa13eb3914de807327f47db10d57416f518c5b04feed810c64fdf71d6b3feac3`. The program verified, published and observed has SHA-256 `91ee7adcb388bded9ca7285e150114466d8aa51456a2929bb562652efe755815`.
+
+I matched `links.post.report` at SHA-256 `07ebf8e3936006c9d09d3b8be75e9580c8c27818f572cbfc8d30227c2585be91` to `links.post.observation`, including 33 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 79 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+The original request history retains these nonzero outcomes by ordinal — 1 (discovery, exit 3, model-boundary).
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

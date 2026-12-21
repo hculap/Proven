@@ -1,10 +1,100 @@
 # Proven PoC 0.1 implementation status
 
-## 20 December 2026 · M0–M4 verified on R6, R7 checks and M5 outstanding
+## 21 December 2026 · R7 failed acceptance and R8 is in verification
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 21 December 2026, 08:37 UTC
+
+**R7 is FAIL. R8 is unqualified.** The [execution](evidence/eligibility-r7/execution/REVIEW.md) and [binding](evidence/eligibility-r7/binding/REVIEW.md) reviews agree on the cause. The still-running [R7 clean base reproduction](https://github.com/hculap/Proven/actions/runs/50742950640) cannot discharge the extension requirement. The protected base run 50646508453 on 7401ad6 remains the last confirmed full base qualification with the separate N05 gap.
+
+Corrected the host at 37178295e2f00fc31d5c58f8a463b0dc26ef6a9a. [Review](reviews/r8-host/REVIEW.md) covers independent render arity, dispatch and refusal maps. Added [independent N05 checks](../tests/refusal_audit/README.md) at cee2fc4 and preserved both test maps under [the extension scope](trials/t13-scope.md). [SI03](../toolchain/review/RELEASE-017.md) and the original protected differences reproduce. The local reports are under out/input/rust/reports/r8 and the R8 evidence volume under r8/si03. The ledger reopens all affected rows.
+
+Next run every affected native lane on one R8 source, verify the hosted operator records, match both N05 maps per case, qualify the distribution and run both clean reproductions on eligible inputs. Keep the failed R7 agent source segregated. No authorization to reset the original trial or move the unused R7B registration has been inferred. No additional T13 or benchmark sessions have started.
+
+### 21 December 2026, 08:12 UTC
+
+**R7 is FAIL.** The [one T13 submission](evidence/eligibility-r7/README.md) was refused by the framework. The agent used 349.216728747 active seconds and two iterations. The binding reader required one ignored input in every reply arm, while the declared path and query require two. The immutable [R7 session record](evidence/eligibility-r7/session.json) preserves the logs' identities and nine calls. No retry, repair or V11 credit. The [independent base review](evidence/original-r7/REVIEW.md) verifies G2–G4 on 7401ad6 but withholds N05. All 55 T11 refusals returned expected reasons. For 51 fresh refusals the CLI omitted the available input maps.
+
+[T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. It cannot replace extension replay. No R7B participant has started. Its initial offline ticket remains undispatched. Owner decisions are pending for the unused benchmark schedule and a fresh extension policy for the corrected SDK. Preserve all original records. No inference of approval from elapsed time.
+
+A separate development checkout in `out/input/candidates/r8-fix` holds corrections to render arity and refusal identity. Run `out/input/rust/dev-r8 cargo test --locked --offline --all-targets` and `out/input/rust/dev-r8 cargo clippy --locked --offline --all-targets -- -D warnings`. First results are in `out/input/rust/reports/r8/n05-{first,clippy}.log` with 115 tests passed and 40 external or specialized cases skipped locally. Next complete independent history and receipt mapping checks, exercise the real caller and all failure paths, review the candidate against the protected R7 inputs, requalify the SDK and rerun affected checks. No replacement release is qualified.
+
+### 21 December 2026, 07:46 UTC
+
+**[T13 policy approved](trials/r7-eligibility/README.md).** The owner approved the exact 78d62e9 policy. Both independent technical decisions and the [sealed record](trials/r7-eligibility/review/review.json) bind that same digest. The single T13 client takes priority over [the frozen R7B schedule](trials/frozen/r7b-benchmark.json) published at 8e2533f. The first R7B ticket was prepared and offline-probed only. It must be reparented to the actual protected queue head before dispatch, preserving its three assignments and order unchanged. No R7B client has been launched.
+
+Next issue T13 from a fresh checkout, isolate and measure the entire attempt, authenticate and review its submission, then run the independent clean replay if successful. The T14 base worker is running on the unchanged R7 source. Last verified protected base 7401ad6. All trial and release decisions remain open.
+
+### 21 December 2026, 07:44 UTC
+
+**[R7B order frozen](trials/frozen/r7b-benchmark.json) before participant dispatch.** The clean controller at 4f19bcf79954e270de852653c8e42a022c77b52f used the signed R7 SDK. All 30 new trial IDs are distinct and every visible input pack is byte-identical to its original counterpart. The [prospective rule](reviews/r7b-study-controller.md) requires all first outcomes and forbids replacements. An initial test discovery pattern matched no tests at the controller root. Explicit campaign, isolation, scoring, transcript and evaluator suites passed 55 tests, with 33 additional assessment and written-task checks. No measurement credit for discovery or pilots.
+
+Next issue consecutive independent batches after offline isolation checks. Retain the protected control commits, client receipts and original worker logs. Await the exact T13 owner decision and prioritize that session between batches. T14 base at [50742950640](https://github.com/hculap/Proven/actions/runs/50742950640) is running. G8 and release issuance remain open.
+
+### 21 December 2026, 07:42 UTC
+
+**[Original R7 benchmark closed incomplete](evidence/study-r7/README.md).** Preserved all 30 clients, 190 metered requests, all 60 review receipts and every incident. The technical and disclosure review independently matched all 192 proposed files. I verified the copied disclosure note and all 193 published checksums, and reproduced the comparison exactly. The score is 10/10 A, 8/10 B, 9/10 C. Two clients stopped and GitHub lost one independent replay. No false acceptance or human intervention was observed. No retries or pooling. See [R7B prospective rule](reviews/r7b-study-controller.md).
+
+Publish the scoped pilot audit and register the separate replication on a clean controller. [T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. [T13](trials/r7-eligibility/README.md) is awaiting owner approval of the exact policy after both technical reviews. No measured T13 or R7B session has started. The last qualified native base remains 7401ad6. G7 is verified at ec26f88. G8 and release issuance remain open.
+
+### 21 December 2026, 07:35 UTC
+
+**[G7 independently verified](evidence/g7-r7/REVIEW.md).** Reviewed 7401ad6ebaa7fc51324fbec66a004ba59309ebcb, including executable and negative controls, against d5d9e7f. Rechecked all 115 file digests and seven common source trees. Shared proof and concrete instantiations retain the [documented host assumptions](evidence/controls-r7/formal.md). G7 covers the declared profile, including the independent Voting trial.
+
+Original R7 benchmark closed with 21 passes, six correct refusals and three errors. Publication review is underway. The [R7B pilot](https://github.com/hculap/Proven/actions/runs/50747627078) returned the expected exit 4 on both supplied defects without a model session. Review the pilot and publish the original before freezing the replication. [T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. The [exact T13 policy](trials/r7-eligibility/README.md) has both technical reviews and still awaits the owner's decision. No T13 participant started. Release adjudication remains open.
+
+### 21 December 2026, 07:07 UTC
+
+**M4 verified on the signed R7 source.** [Original PR](evidence/qualification-r7/README.md) and [independent CI review](evidence/controls-r7/ci/REVIEW.md) agree on the required success and separate wrong-verdict refusal. I rechecked both IDs through GitHub and the 71 observer file digests. Both report validators agreed on all 2,813 attached files. These are PR results only. The [supplemental CLI failures](evidence/qualification-r7/supplemental.md) were reproduced with the original trace files. The [R7 agent instructions](observations/ag03-50648173839/README.md) match the client demonstration bytes. [Voting](evidence/voting-r7/README.md) is published at e48804d with the unmodified submission, verified and replayed. A separate reviewer is assessing the complete G7 scope.
+
+**In progress.** [T14 base reproduction](https://github.com/hculap/Proven/actions/runs/50742950640) is running. [T13 policy](trials/r7-eligibility/README.md) received technical verification and execution decisions. Waiting on the domain owner before registration. First R7 scoring has all 30 receipts, 27 assessed outputs and three linked incidents with external verification and execution reviews underway. [R7B](reviews/r7b-study-controller.md) has new static reviews, no measured participants, and [model-free checks of the initial AI04 and AI05 failures](https://github.com/hculap/Proven/actions/runs/50747627078) running. Keep the earlier study and complete its publication before any new roster starts.
+
+**Next steps.** Seal T13 only after approval. Preserve one warmed, unassisted measurement. Collect T14 with the original [instructions](operator/reproduce.md), replay the exact extension without a model, then evaluate the four authenticated roles through [adjudication](../toolchain/adjudication/DOSSIER.md). Finish all controls, evidence reviews and final decisions before release. Earlier R6 files remain available in exact secondary compression under the ignored input store. Restore old qualification captures from that directory with `python3 -IBS ci/compact-r7/hold.py restore 50617985259/original/qualification.tar.zst 50628268612/original/qualification.tar.zst`. The two archived study sets use `python3 -IBS coldlong.py unpack study/series-r6 study/assess-r6` from the same directory.
+
+### 21 December 2026, 06:38 UTC
+
+**Protected R7 baseline passed.** The [measurement](evidence/qualification-r7/measurement.json) for [50646508453](https://github.com/hculap/Proven/actions/runs/50646508453) binds source `7401ad6ebaa7fc51324fbec66a004ba59309ebcb`, strict run `p-a1e94487b725b703d82ce729d42fcbb6`, [check 156278313051](trials/r7-eligibility/prerequisites/check.json) and inventory ELF `315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d`. The [reviewed prerequisites](trials/r7-eligibility/README.md) include all T01–T12 results. Local audit rechecked 5,633 entries. Standalone supplemental run 50646451944 also lost a traced process in attempt 2. Both independent failures are retained and receive no credit. Protected negative 50646620245 and its [decision observer](https://github.com/hculap/Proven/actions/runs/50741840784) rejected the wrong verdict as required.
+
+**T13 and T14.** The [policy proposal](trials/r7-eligibility/policy/policy.json) at 78d62e9 came from [model-free freeze 50742468566](https://github.com/hculap/Proven/actions/runs/50742468566). Await three bound approvals before registering the only measured trial. No participant has started. [Second clean base run 50742950640](https://github.com/hculap/Proven/actions/runs/50742950640) is running under controller `1a52b13c52926f85e5420f4a5e6f128225254ae6` and check 156582273836. Acquire its evidence with the [documented procedure](operator/reproduce.md), compare strict outputs, then pair with the replay of the untouched T13 changes. Clean scratch and issued ticket logs are in `out/input/ci/t14-r7`.
+
+**Additions.** Independent R7 Voting review passed for the original and clean assessment. The first R7 benchmark has all 30 receipts and nine written assessments. [AI04-B and AI10-C](https://github.com/hculap/Proven/actions/runs/50658766220) ended interrupted with client exit 1 during a service disruption. No specific provider cause is inferred from their hashed errors. [AI10-B replay](https://github.com/hculap/Proven/actions/runs/50660522101/job/156328972866) lost the worker. Preserve every result, record the three incidents, publish the complete comparison separately and review any independent replication before registration. No cell may be replaced. The coordinator resumed at 06:17 UTC after account access returned. Finish the decisions, diagnostics, trial and release reviews before any final gate claim.
+
+### 20 December 2026, 18:00 UTC
+
+**R7 remains unqualified.** The [first standalone attempt](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/1) failed on an interrupted process trace during the deliberate timeout. The trace and both incomplete assessments remain in the ledger. [Attempt two](https://github.com/hculap/Proven/actions/runs/50646451944/attempts/2) is a fresh full job on the same 7401ad6 source. No timeout or observer rule changed. The [protected baseline](https://github.com/hculap/Proven/actions/runs/50646508453) is still running. Authenticate it, record the independent CI observer and require a successful protected baseline before submitting a T13 policy for review.
+
+Both [R7 Voting assessments](https://github.com/hculap/Proven/actions/runs/50655606013) matched the submitted source and ELF. Independent review precedes publication of the example. All [prepared decision groups](https://github.com/hculap/Proven/actions/runs/50646451915) matched an independent full replay. Eight written benchmark decisions have authenticated results. The [last campaign group](https://github.com/hculap/Proven/actions/runs/50658766220) is in progress. Complete the remaining seals, hidden assessments and disclosure review before scoring. The catalogue packager has passed its offline controls and cannot award a release.
+
+### 20 December 2026, 17:26 UTC
+
+**R7 distribution verified.** [Corrected qualification 50655972580](evidence/sdk-r7/README.md) at controller 1627c90 and signed source 7401ad6 passed. The independent [technical review](evidence/sdk-r7/REVIEW.md) covers SDK01–06, SI04 and SI05. Both original observer failures remain visible. Original ticket 50655760836 overstated the publication count. The corrected review separates twelve successful publications from two failed theorem builds, with the same unaltered technical evidence.
+
+The Voting session is closed. Separate post-submission reviews allowed assessment and clean replay in 50655606013. Benchmark groups one through three have closed, four through eight have been issued and nine and ten remain. First benchmark grading group 50656138314 is running. Preserve source, failed calls, arm history and every reviewer decision. The remaining AG05 group, controlled base 50646508453 and CLI 50646451944 are active. Capture each independently, then start the protected extension freeze and T14 base comparison only after the controlled approval.
+
+### 20 December 2026, 17:08 UTC
+
+**R7 trials under way.** The [frozen schedules](trials/frozen/) at 8389153 bind signed SDK 0.1.6. Voting 50652656559 and the first benchmark group 50652812499 closed. Independent grading and clean replay are outstanding. Groups 50652887831, 50654327368 and 50654425783 have started. Keep each session, including failures, and use the registered order. The [MCP review](evidence/mcp-r7/README.md) and [SI01 map](evidence/intent-r7/REVIEW.md) correspond to the same source 7401ad6. The last published review revision was 2e4f24b.
+
+**Signed installer audit.** Installed controls 50650343600 passed and replayed. In 50648173839 timing, upgrade and standalone passed. The installed observer stopped for purpose review at check/432 after a successful quickstart. Reconcile both raw histories and the signed package before seeking qualification. Base 50646508453, CLI 50646451944 and the remaining AG05 controls in 50646451915 are still running. After receipt review, record the base subject for T13 and request approval for its exact protected extension policy. No T13 agent has been started.
+
+### 20 December 2026, 16:43 UTC
+
+**R7 published as a prerelease.** [Candidate](evidence/sdk-r7/README.md) at 7401ad6ebaa7fc51324fbec66a004ba59309ebcb has two equal build outputs, independent signature and publication checks, and verified trust kit 11e29f5b5622eb720cab5787b033f3cedf893cc7f16f3768fb6be891ea8c8c4a. Both the release operator and the independent reviewer reconstructed [the descriptor](evidence/sdk-r7/descriptor.json) 88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024. The unsigned install command 50646451923 exited 6 after the quickstart because one compiler path remained unclassified. Preserve that finding. The signed update passed, including nine negative cases. The separate signed install pair, timing and technical purpose audit remain open under 50648173839.
+
+The [native sensitivity study](evidence/sensitivity-r7/README.md) passed 16 linked checks. The [R7 study registration](https://github.com/hculap/Proven/commit/811603be525efdde633c4bcaf483c54d6192af98) binds nine independently reviewed scopes. Model-free calibration 50650339449 passed on the signed release, with [initial diagnostic controls](https://github.com/hculap/Proven/actions/runs/50651187020) running. MCP 50646451912 passed on the source candidate and the transcript review is in progress. AG05 50646451915 and installed observations 50650343600 are active. Protected base 50646508453 and standalone CLI 50646451944 are still running. A second checkout has verified the [R7 reproduction procedure](operator/reproduce.md) through acquisition and descriptor recovery only.
+
+Next authenticate both initial diagnostics, publish the fixed independent schedules and exercise G7 and G8. Complete CI, installation, timing and decision replay. Use only a successful authenticated base for T13 preparation and owner review. Preserve all earlier outcomes separately. No T13 participant has been admitted and neither release gate set has passed.
+
+### 20 December 2026, 16:18 UTC
+
+**R7 selected.** The product subject is 7401ad6ebaa7fc51324fbec66a004ba59309ebcb with tree de36f94637edd057f76b9dbf5d2eb14c0efff0d8. SI03 [release review](../toolchain/review/RELEASE-016.md) and preflight build 50646451923 match the unsigned archive inputs. The protected tag sdk-v0.1.6-r7 started [two independent builds](https://github.com/hculap/Proven/actions/runs/50648173839). Anchor 45b73c6c8fb7610abba2e3de5d2f1764e49bba5a62b9aa91a9f26bf652c0c038 agrees with both local reconstructions. Signing, clean installs and qualification remain open.
+
+The R7 [native observations](evidence/intent-r7/README.md) include [M3](https://github.com/hculap/Proven/actions/runs/50646451880), samples 50646451865, history 50646451853, ordered captures 50646451889 and the [approved member-name comparison](evidence/membernames/README.md) 50646451882. A separate Hello observer at 3d19124 exercised the original sample ELF. Protected base qualification 50646508453, CLI 50646451944, MCP 50646451912, decision faults 50646451915 and linked sensitivity 50646451856 are running. The negative control 50646620245 published a failure on the deliberately substituted checker.
+
+After the independent archive and provenance checks, pin the installed R7 descriptor, register qualification, and obtain two reviews for the separate G7 and G8 studies. Authenticate the protected subject, audit the decision consumer and freeze the T13 extension scope for owner and technical review before measurement. No T13 participant or T14 reproduction has run. The earlier R6c base and its consumer 50646157696 have now been independently replayed and retained for diagnosis.
 
 ### 20 December 2026, 15:50 UTC
 

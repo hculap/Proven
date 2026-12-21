@@ -1,0 +1,77 @@
+abbrev pub model_create_poll : Polls → Args_create_poll → CreationStep
+model_create_poll s a = create s a.r.id
+
+pub model_rule_create_poll : (s : Polls) (a : Args_create_poll)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a (model_create_poll s a)
+model_rule_create_poll s a safe valid = refl
+
+pub model_unique_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → o ≡ model_create_poll s a
+model_unique_create_poll s a o safe valid rule = rule
+
+pub model_reply_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → Reply_create_poll o.decision
+model_reply_create_poll s a o safe valid rule = grind_qf
+
+pub model_refusal_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → Unchanged_create_poll s o.next o.decision
+model_refusal_create_poll s a o safe valid rule = grind_qf
+
+abbrev pub model_get_poll : Polls → Args_get_poll → LookupReply
+model_get_poll s a = lookup s a.id
+
+pub model_rule_get_poll : (s : Polls) (a : Args_get_poll)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a (model_get_poll s a)
+model_rule_get_poll s a safe valid = refl
+
+pub model_unique_get_poll : (s : Polls) (a : Args_get_poll) (o : LookupReply)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a o
+    → o ≡ model_get_poll s a
+model_unique_get_poll s a o safe valid rule = rule
+
+pub model_reply_get_poll : (s : Polls) (a : Args_get_poll) (o : LookupReply)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a o
+    → Reply_get_poll o
+model_reply_get_poll s a o safe valid rule = grind_qf
+
+abbrev pub model_vote : Polls → Args_vote → VoteStep
+model_vote s a = ballot s a.id a.r.option
+
+pub model_rule_vote : (s : Polls) (a : Args_vote)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a (model_vote s a)
+model_rule_vote s a safe valid = refl
+
+pub model_unique_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → o ≡ model_vote s a
+model_unique_vote s a o safe valid rule = rule
+
+pub model_reply_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → Reply_vote o.decision
+model_reply_vote s a o safe valid rule = grind_qf
+
+pub model_refusal_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → Unchanged_vote s o.next o.decision
+model_refusal_vote s a o safe valid rule = grind_qf
+
+abbrev pub model_results : Polls → Args_results → ResultsReply
+model_results s a = report s a.id
+
+pub model_rule_results : (s : Polls) (a : Args_results)
+    → ValidState s → ValidArgs_results a → Rule_results s a (model_results s a)
+model_rule_results s a safe valid = refl
+
+pub model_unique_results : (s : Polls) (a : Args_results) (o : ResultsReply)
+    → ValidState s → ValidArgs_results a → Rule_results s a o
+    → o ≡ model_results s a
+model_unique_results s a o safe valid rule = rule
+
+pub model_reply_results : (s : Polls) (a : Args_results) (o : ResultsReply)
+    → ValidState s → ValidArgs_results a → Rule_results s a o
+    → Reply_results o
+model_reply_results s a o safe valid rule = grind_qf

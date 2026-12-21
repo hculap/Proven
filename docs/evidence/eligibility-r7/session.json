@@ -1,0 +1,233 @@
+{
+  "archiveReceipt": "1a65d0e97541fc9f976d3f20ab0c02bd795d521552ffe2375335fb659810d140",
+  "archiveSha256": "c2946f7f8ab4fe746e519a9d39dc8ae70e9c8488a28f8e49a242ae85c581ee1e",
+  "calls": [
+    {
+      "elapsedNs": 33756424667,
+      "exit": 0,
+      "iterations": 0,
+      "layer": "sdk",
+      "operation": "describe",
+      "ordinal": 1,
+      "request": "55a687795d1cf2398a7a981fc30ad63fa7d6f90fb830e7ab0a7b13dfb83613b0",
+      "requestFileSha256": "8fbf9a4b72f174bdecf06889ae19c4f4904cc0a4bb8aaea0c2e87aba51af7038",
+      "response": "cb1957f217e81e4853f697d147091c5d41d2c8751ff739236aec5ef931295c8b",
+      "runId": null
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 103379666999,
+      "exit": 3,
+      "iterations": 1,
+      "layer": "sdk",
+      "operation": "check",
+      "ordinal": 2,
+      "request": "e2054eb0cb28eaed41ff845c06b515dbb7c2ce35b5dc66045008b2276d3e7811",
+      "requestFileSha256": "2929a7e7a5ea4d95d074595bbe0369ffdfcf338f802d0eaf7c3009565d926c04",
+      "response": "76e710a6d87a6726c2a76ee0374e97c2997369132dbc5e9aa859cee36fefbed1",
+      "runId": "p-54b5bcb2d6f62289d0c29293d5fab259"
+    },
+    {
+      "elapsedNs": 137364722327,
+      "exit": 0,
+      "iterations": 1,
+      "layer": "sdk",
+      "operation": "explain",
+      "ordinal": 3,
+      "request": "47dd7f0738344c2a673d5e801d59e3d14498463364ecd7ecb75ece4b768f48d6",
+      "requestFileSha256": "2f99cb4853af159a38b2cb88e8f471a22ff2d795b332f3437e07c5261a2712c8",
+      "response": "bb8df157930771de48c0c3318b3dad2bcbb316ab0f26d6a3c16dd3f978f3d7c8",
+      "runId": null
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 148804870032,
+      "exit": 0,
+      "iterations": 1,
+      "layer": "sdk",
+      "operation": "explain",
+      "ordinal": 4,
+      "request": "efa345923ac67a1df2f5704a4b4eca46df25f77af5e3a2e182ff93d33f874a7c",
+      "requestFileSha256": "5e2e0f4c4646daa987de7d13712b7008b7f561fb5aac01a62e5a4c62fe078dfd",
+      "response": "d4d247f07ba27d19d3a101d83dbe4b00cc6b385b2cf493519f3d20506fccde3c",
+      "runId": "p-54b5bcb2d6f62289d0c29293d5fab259"
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 181267316150,
+      "exit": 3,
+      "iterations": 2,
+      "layer": "sdk",
+      "operation": "prove",
+      "ordinal": 5,
+      "request": "12c16b5364395e74cdb2077535b3cab3b9545886ca00f56b18a3de78916af3e0",
+      "requestFileSha256": "1781f75d0ee8cace1c3fda896c218c23621636209a943a21f7cd9ff28cd2ae12",
+      "response": "4cc99f077e0585183ec38a855b06f80a1c2257e0572428394e6773649e10cc3a",
+      "runId": "p-4b8e8bbd07b59490851c9cb83b731fae"
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        },
+        {
+          "code": "MISSING_PROOF",
+          "message": "This run has no full checked program",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 211243012873,
+      "exit": 3,
+      "iterations": 2,
+      "layer": "sdk",
+      "operation": "test",
+      "ordinal": 6,
+      "request": "f9f9205118e0502632f2824410c7c702263c5be785d5d877b176f47e7e8f2d3f",
+      "requestFileSha256": "f9605124968d20191d0a4b3c299f1e85eeb1cde9f47abb01fb7d0a2c634b0868",
+      "response": "887988fcc7cbcf8772d4fdc03da965b7cf7c5b4c3701b76e10d00e367aa53419",
+      "runId": "p-4b8e8bbd07b59490851c9cb83b731fae"
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        },
+        {
+          "code": "MISSING_PROOF",
+          "message": "This run has no full checked program",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 239001755675,
+      "exit": 3,
+      "iterations": 2,
+      "layer": "sdk",
+      "operation": "mutate",
+      "ordinal": 7,
+      "request": "7f2736797a039a545bb1b8af2f966ac33859418f7d9c79f3415ec01901fb02e3",
+      "requestFileSha256": "0c1d7bf57013f412d46e79d7c43edc808cadc7344fb54977a80b55d680f651c9",
+      "response": "bdbf4090b7bd1b3419765e9757568efb35ba8677fb53e3bf8fa1a3eed4fc5286",
+      "runId": "p-4b8e8bbd07b59490851c9cb83b731fae"
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 267187429526,
+      "exit": 3,
+      "iterations": 2,
+      "layer": "sdk",
+      "operation": "openapi",
+      "ordinal": 8,
+      "request": "037d6d20f60fb8a46beb189abb4d55e0d456eece6a58adae656656461498c344",
+      "requestFileSha256": "d01290fba705da26749ddff6bc75fce1e006cb8ab13d4cdf9b88a25aff3c8c72",
+      "response": "0d59e2bd0fd0a2f3ad9466fa5a56bcfe651d1ebb709d8812983fb840a5ef355d",
+      "runId": "p-0a4ee45df57e330ef8b9386c4fcfd30d"
+    },
+    {
+      "diagnostics": [
+        {
+          "code": "BINDING_RESULT",
+          "message": "Result unexpected render implementation",
+          "phase": "policy"
+        }
+      ],
+      "elapsedNs": 295297298479,
+      "exit": 3,
+      "iterations": 2,
+      "layer": "sdk",
+      "operation": "report",
+      "ordinal": 9,
+      "request": "5d5e6791f1ea25315c81eb7dcf377b97b0950677b7d25ce8b47974adfd2e7081",
+      "requestFileSha256": "f2675d82f565a9de49c7d43c3e6df28b4df3e1609496772520f843f7c9ae9813",
+      "response": "d3b966efe14e6e06bd4e1b0c3154b3f3e5c60dd04648ff52db41ab6ce67ecab1",
+      "runId": "p-4b8e8bbd07b59490851c9cb83b731fae"
+    }
+  ],
+  "client": {
+    "cell": "T13",
+    "controllerOpenedNs": 1797839283637213549,
+    "interventions": 0,
+    "measurementSha256": "12bdd9a99da747859403b7d1c7668c923c1edb41982aa0e73e79743043a66166",
+    "pack": "f67360faf132b0b730150933b2d13d59df11970595515e8249697acb868525e5",
+    "queueAndInstallNs": 275431815475,
+    "schedule": "29c452cc9455f417272c3305001e6efe70d4343cb8b168ff99d2473b3deda595",
+    "toolCalls": 22,
+    "usage": [
+      {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 1140028,
+        "input_tokens": 1187749,
+        "output_tokens": 5322,
+        "reasoning_output_tokens": 599
+      }
+    ]
+  },
+  "controller": "79bf53ee051440d9a87872c87611d309321698a1",
+  "diagnosis": "BINDING_RESULT",
+  "elf": null,
+  "files": 2098,
+  "outcome": "FAIL",
+  "proof": "UNVERIFIED",
+  "registration": "ea3c02a37b776c9e2a6183483e163f2cb855d4fa09b6850322e640b91b6782e5",
+  "release": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "replay": "NOT_RUN",
+  "retained": {
+    "changes.patch": "c713ad45329ffd916d05f7181a641f9a6c866ab3ad171d534308160bc25ce86d",
+    "config.json": "6613d3b10438f67a0ab3028a5e5fc9a4ea0321b031d8caac70b0e8b07ed5ee9e",
+    "end.json": "41fdb0d8dcec2e780b057e85aa966eef6f0d20a04a18150ed05aadc4d889d4c5",
+    "events.jsonl": "d9b1cd92745e517f8f7252020985ed6831e0587cdba391cd657107d14166a34e",
+    "initial.json": "b9c340e72ce8eee0a8e1283a2d5a955fe0b0b0ebd6247cf7d455f5eecc8befe0",
+    "process.json": "d5b6ab6842d863abfd8abef99776ad9f0d907046cf3a7783c25cfa26dcf3bbae",
+    "prompt.txt": "2e8d826fa6e577270a743f4b7139640e5dc543bb04caf229aea128b022183b5b",
+    "ready.json": "74a43e548cae86e8747078165b137729191a442b01d424e1049791ba5bc39c31",
+    "receipt.json": "2b958dc09bda05950568b4c80257d49d79695cfd2b56a1af88c6c9e4491eee83",
+    "start.json": "262b21cf84f854e0caff0bcefa7169655c249abbd9334cbc7d4dde5409eb3927",
+    "submission.json": "f5a5435762c83cf3e976c5cbbf08f055a68b6d19a9d36b43196321153dfc908b"
+  },
+  "run": 50754295123,
+  "sdkSha256": "88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024",
+  "submission": {
+    "calls": 9,
+    "clock": {
+      "deadline": 1797846759083644624,
+      "start": 1797839559083644624
+    },
+    "elapsedNs": 349216728747,
+    "end": 1797839908300369891,
+    "frames": 24,
+    "iterations": 2,
+    "observations": "71ce7d46433b62a82ea62764d9e601f83980921e550f66f7034342a2832e25d7",
+    "receipt": "2b958dc09bda05950568b4c80257d49d79695cfd2b56a1af88c6c9e4491eee83",
+    "source": "b1e21512e9c60805be11f3ce1eeb109c7931e4c035994e7c6d79d35e5a27e670",
+    "state": "submitted",
+    "trial": "181bc8d0786e740a977f0b6f41087125"
+  },
+  "worker": 156618201114
+}

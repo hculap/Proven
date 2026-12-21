@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=e718bd472d1600b584473d85d2dfab3d5baf36e14a974fff683abcbbe0c533c0
+proposal=da1012dd0eae118513127ecd5f607da9ce8342fcec09b9d8075ec78df9764419
+freeze=0debac537a685eb6940cc5b153abbf5840845b60cc257bb14597f3a445e261c9
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784448621024257
+review=I checked the proposed pre-start scope and exact private materials against intent 5a6e00d and the 7401ad6 R7 signed descriptor, SDK lock, operator, checker, training and frozen controls. The credits-api predecessor pins the initialized balance, existing debit, witness and invariant. The 33 checks distinguish an empty JSON object from no bytes and require both debit and read through exhaustion and repeated refusal. Allow bounded diagnostics with C check only. Require a separate submitted-project review of U04, the original inputs and the added read. No full permission is granted by the draft. Limit this decision to the authenticated non-root offline guest and immutable reviewed inputs with separate private outputs. Isolate CLI and skill discovery by arm and expose MCP only to C. Preserve first failures and launched commands. I contributed independent test materials. No assessment, submission, production release or new semantics are authorized here.

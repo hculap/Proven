@@ -106,12 +106,9 @@ class Projection(unittest.TestCase):
                 w[slots.PREDICATE] = holes("CandidateEligibility")
             app, info = op.project(REPO, B, w)
             binding = op.load(app["policy/bindings.json"])
-            old = op.load(B["policy/bindings.json"])
-            for name in old["operations"]:
-                a = old["operations"][name]
-                b = binding["operations"][name]
-                del a["tests"], b["tests"]
-                self.assertEqual(a, b)
+            prior = op.load(op.predecessor(REPO, B)[op.BINDINGS])
+            for name, previous in prior["operations"].items():
+                self.assertEqual(binding["operations"][name], previous)
             clauses = binding["operations"][op.OP]["clauses"]
             self.assertEqual(
                 clauses[0],
@@ -192,13 +189,13 @@ class Projection(unittest.TestCase):
     def test_sdk_supplement(self):
         w = inert()
         app, _ = op.project(REPO, B, w)
-        bundle = op.reviewed(REPO, B, w, app, {})
+        inspection, bundle = op.reviewed(REPO, B, w, app, {})
         rule = op.load(bundle[op.RULES])
         parent = op.load(REPO[op.INPUTS + "reviews/inventory-ci.json"])
         self.assertEqual(rule["project"], parent["project"])
         self.assertNotEqual(rule["profile"], parent["profile"])
         self.assertNotEqual(op.ID, rule["project"])
-        self.assertEqual(rule["parents"], [op.BASE])
+        self.assertEqual(rule["parents"], ["examples/inventory-t13-prior"])
         self.assertEqual(rule["added"], ["can_reserve"])
         self.assertFalse(rule["b15"])
         self.assertIsNone(rule["operator"])
@@ -217,9 +214,62 @@ class Projection(unittest.TestCase):
             self.assertLessEqual(set(p["tests"]), {r["id"] for r in checks})
         for name, previous in B.items():
             self.assertEqual(bundle[op.BASE + "/" + name], previous)
-        for path in (op.RULES, op.MUTANTS, op.BASE + "/api.toml"):
+            self.assertNotIn(op.BASE + "/" + name, inspection)
+            if name != op.BINDINGS:
+                self.assertEqual(inspection[op.PRIOR + "/" + name], previous)
+        for path in op.PR_FILES:
+            self.assertEqual(bundle[op.ARCHIVE + path], REPO[op.INPUTS + path])
+            self.assertNotIn(op.ARCHIVE + path, inspection)
+        self.assertEqual(
+            bundle,
+            inspection
+            | {op.ARCHIVE + k: REPO[op.INPUTS + k] for k in op.PR_FILES}
+            | {op.BASE + "/" + k: v for k, v in B.items()},
+        )
+        policy = {
+            "subject": {"sdkLockSha256": "a" * 64, "cliSha256": "b" * 64},
+            "intentSha256": "c" * 64,
+            "sdkRevision": "d" * 40,
+            "image": "inert",
+        }
+        scope = adapter.probe_scope(policy, inspection)
+        control = op.load(adapter.plan(SimpleNamespace(out=ROOT), policy, op.pins(app), bundle, False))
+        self.assertEqual(scope["files"], op.pins(inspection))
+        self.assertEqual(control["bundleFiles"], op.pins(bundle))
+        self.assertEqual(control["rules"], scope["rules"])
+        self.assertTrue(scope["files"].items() <= control["bundleFiles"].items())
+        for path in (op.RULES, op.MUTANTS, op.BASE + "/api.toml", op.PRIOR + "/api.toml"):
             with self.assertRaises(REJECT):
                 op.reviewed(REPO, B, w, app, {path: "a" * 64})
+
+    def test_exact_pr_and_standalone_bindings(self):
+        w = inert()
+        app, _ = op.project(REPO, B, w)
+        prior = op.predecessor(REPO, B)
+        before = op.load(B[op.BINDINGS])
+        projected = op.load(prior[op.BINDINGS])
+        self.assertEqual(prior, {**B, op.BINDINGS: prior[op.BINDINGS]})
+        for name, entry in before["operations"].items():
+            self.assertEqual(entry["tests"], op.PR_TESTS[name])
+            entry["tests"] = op.BINDING_TESTS[name]
+        self.assertEqual(op.json_bytes(before), op.json_bytes(projected))
+        for name in op.PR_TESTS:
+            for root in (B, app):
+                record = op.load(root[op.BINDINGS])
+                operation = record["operations"][name]
+                for tests in ([], ["unrelated"], operation["tests"] * 2):
+                    operation["tests"] = tests
+                    changed = root | {op.BINDINGS: op.json_bytes(record)}
+                    with self.subTest(operation=name, tests=tests), self.assertRaises(REJECT):
+                        if root is B:
+                            op.predecessor(REPO, changed)
+                        else:
+                            op.reviewed(REPO, B, w, changed, {})
+        for key in (op.INPUTS + "checks/inventory-ci.json", op.HERE + "probes.json"):
+            data = op.load(REPO[key])
+            data["cases"].pop()
+            with self.assertRaisesRegex(REJECT, "roster"):
+                op.predecessor(REPO | {key: op.json_bytes(data)}, B)
 
     def test_distinct_base_read_role(self):
         sealed = op.base_package(REPO, B, inspect_only=False)

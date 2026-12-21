@@ -1,4 +1,4 @@
-"""Exercise selection and replay checks on a freshly verified local R6 capture."""
+"""Exercise selection and replay checks on a freshly verified local capture."""
 
 import argparse
 import copy
@@ -22,8 +22,21 @@ def edit(data, path):
 
 
 class Reread(unittest.TestCase):
+    def test_release_separation(self):
+        fixed = reacquire.load_selection(self.release)
+        doc = json.loads(self.report.read_bytes())
+        index = reacquire.digest(self.directory / "index.json")
+        for release in reacquire.RELEASES:
+            if release != self.release:
+                other = reacquire.load_selection(release)
+                self.assertNotEqual(other["target"], fixed["target"])
+                with self.assertRaises(ValueError):
+                    reacquire.compare(other, doc, index)
+        with self.assertRaises(ValueError):
+            reacquire.load_selection("../controls-r6")
+
     def test_controls(self):
-        fixed = reacquire.load_selection()
+        fixed = reacquire.load_selection(self.release)
         index = reacquire.digest(self.directory / "index.json")
         doc = json.loads(self.report.read_bytes())
         reacquire.compare(fixed, doc, index)
@@ -72,7 +85,7 @@ class Reread(unittest.TestCase):
                     reacquire.compare(fixed, altered, index)
 
     def test_capture_identity(self):
-        fixed = reacquire.load_selection()
+        fixed = reacquire.load_selection(self.release)
         for name, row in fixed["groups"].items():
             with self.subTest(group=name):
                 actual = reacquire.capture(self.directory, name, row, False)
@@ -97,7 +110,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(add_help=False)
     cli.add_argument("directory", type=Path)
     cli.add_argument("report", type=Path)
+    cli.add_argument("--release", choices=reacquire.RELEASES, default="r6")
     args, other = cli.parse_known_args()
     Reread.directory = args.directory.absolute()
     Reread.report = args.report.absolute()
+    Reread.release = args.release
     unittest.main(argv=[sys.argv[0], *other])

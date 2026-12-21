@@ -70,6 +70,20 @@
       "ticket": "86d9c7121a5f2816926f25fdb465ccb35d213cad113ba27ee849c867064954b3",
       "zipSha256": "6bd32db25f537f516e10aa5fbe67f655d2fd4f95d07502fc00e76ba67d56187f"
     },
+    "negative7": {
+      "artifact": 17374123941,
+      "base": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "changedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+      "control": "fd9e407a14f72fda827597156b1bce0d4a3a25d7",
+      "expectedConclusion": "failure",
+      "final": "021b06856f408735b3a2587e2f37492d0aec88b34a913a952ecbd30db7ce09d3",
+      "job": 156278651302,
+      "run": 50646620245,
+      "start": "2972f3af0dc827f3e72f389b4104776419df7549fe84ebb895501f02f2bdcc4a",
+      "subject": "95edb2ac9718cf747a23fb394a5883b65142b8b0",
+      "ticket": "614555fd5d304df49640b4c616b0173fc3e1fc068dd71ee1e1e283633d86d5bc",
+      "zipSha256": "7ddb5accd77aae7120fa113b354a84d1aaa0a72be2e1debd1a9d1ec0babe4f44"
+    },
     "r4": {
       "control": "a6bd83cbb92fc28df41dd961cc6b9c0b355a3767",
       "expectedConclusion": "success",
@@ -114,8 +128,17 @@
       "start": "3faa0eda695e1cb23d34e05e0df57bb8f7e6195965cfc111ffe10dfab0a901a8",
       "subject": "e622f4cd2a2f13959a33a4510a006a1796a455c6",
       "ticket": "c997d93c8df6779b6eb2d72167cdb9e0658d4844390545e96f6b48cdd17b04b1"
+    },
+    "r7": {
+      "control": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+      "expectedConclusion": "success",
+      "job": 156278325279,
+      "run": 50646508453,
+      "start": "ad540cb1bbf6bfc7cb1126c9ba08f0f1bc15398b9d815b26f2721e1e23da24f2",
+      "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "ticket": "f2f3aa35f24c31446f854f1fd68dac84decdaba21fbe0b23c427acc2b1139db8"
     }
   },
-  "negative": "negative6c",
-  "primary": "r6c"
+  "negative": "negative7",
+  "primary": "r7"
 }

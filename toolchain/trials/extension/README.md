@@ -112,7 +112,13 @@ operator's custody. They include generated sources, fixtures and logs.
    prerequisites, reviewer chronology, command transcripts, exact
    authority and original strict run inside a network-isolated guest.
    The original raw archives stay separately authenticated.
-2. Reconstruct the claim and binding inputs, action and checker digests,
+2. Compare the protected `examples/inventory` tree with the qualified
+   base and `operator/t13-pr/` with the original test and claim records.
+   Independently verify the frozen `examples/inventory-t13-prior` copy.
+   Only the per-operation test lists in its binding policy may change,
+   using exactly the reviewed SDK probe assignments. Check these bindings
+   in full against the existing operations of the extension.
+   Reconstruct the claim and binding inputs, action and checker digests,
    verified command IDs, native tests, HTTP transcripts and mutation
    results. The participant history records each invocation, including
    refusals. Unfiltered diagnostic checks require both developer targets.
@@ -169,7 +175,7 @@ The following paths are relative to `raw/evidence/extension/`.
 |---|---|
 | `input.json`, `authority/`, `worker/` | Original review, measurement, projection, source, authority, report, status and evidence links |
 | `inspect.json`, `production/` | Strict record and three linked action replays |
-| `generation.json`, `T02/`, `prior/` | Independent generation corpus, diagnostics and original predecessor |
+| `generation.json`, `T02/`, `prior/` | Independent generation corpus, diagnostics and generated standalone predecessor |
 | `counts/`, `pressure/` | Controlled changes, proof, native tests, raw logs, verdict and executable identity |
 | `terminal/operator/judge.json`, `terminal/output/judge/` | Sealed request and raw application observations including `oracle/wire.json` |
 | `schema.json`, `supplement.json` | Offline validator and supplemental decision with the file ledger |

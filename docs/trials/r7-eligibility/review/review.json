@@ -1,0 +1,21 @@
+{
+  "domainOwner": {
+    "evidence": "owner.txt",
+    "reviewer": "hculap",
+    "sha256": "2dd073fbc8b51ef445206156dcf7cbb196537461c6a43c2a5a47caa2fc2aff21"
+  },
+  "executionReviewer": {
+    "evidence": "execution.txt",
+    "reviewer": "codex-oas_tests",
+    "sha256": "3963b15fd3c36a2ecac6698206437500a27693b22c632de7e48dbdf4431a3afa"
+  },
+  "format": "proven.t13.authorization.v1",
+  "frozenAtNs": 1797839145048087206,
+  "policySha256": "65b0fb7a431ad85825af4b13ac1030ff97ce31d453b99f1dec293b8abdeb2272",
+  "reviewedAtNs": 1797839145048086566,
+  "verificationReviewer": {
+    "evidence": "verification.txt",
+    "reviewer": "toolchain-review",
+    "sha256": "72744ca575921a977aaa598b6d9eb49ba34c33d335f284275969f1b0dc1d382b"
+  }
+}

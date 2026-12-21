@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=1e0c6bf2f3b721c2c8ec10b0e0df9b3b4ad7cd7d0424acf663897445859e9159
+proposal=c01cbc2c0bd3d42e6a784e84157a62fc2e0b9c9659a972d958b7a2c281c8cda3
+freeze=6bc3565b80b4c86c9251be4f1747f48553aa5eba126b6198b41a983767193d09
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=development
+reviewedAtNs=1797784411654080398
+review=I traced the approved Voting intent through the brief, criteria, checked input manifest and expected HTTP history. I independently replayed the 490 expected probes including both polls, both options, saturation, refusal and observation of preserved counts. The empty development scope supplies no implementation, private definitions, proof or MCP execution. My decision covers this bounded authoring scope only. Fresh review of the submitted sources, checked history and typed effects, strict publication, live probes and clean replay remain necessary.

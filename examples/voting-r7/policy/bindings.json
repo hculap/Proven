@@ -1,0 +1,168 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "create_poll": {
+      "kind": "handler",
+      "decision": "CreationReply",
+      "success": "Created",
+      "errors": {
+        "poll_exists": "Exists"
+      },
+      "outcome": "CreationStep",
+      "clauses": [
+        {
+          "id": "exact_create_poll",
+          "predicate": "Creates",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "InitializeAbsent",
+            "PreserveOtherPoll",
+            "RejectDuplicateUnchanged"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "get_poll": {
+      "kind": "handler",
+      "decision": "LookupReply",
+      "success": "Found",
+      "errors": {
+        "unknown_poll": "MissingPoll"
+      },
+      "clauses": [
+        {
+          "id": "exact_get_poll",
+          "predicate": "LooksUp",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "IdentifyPresentOrMissing"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "vote": {
+      "kind": "handler",
+      "decision": "VoteReply",
+      "success": "Recorded",
+      "errors": {
+        "unknown_poll": "MissingVote",
+        "option_full": "Full"
+      },
+      "outcome": "VoteStep",
+      "clauses": [
+        {
+          "id": "exact_vote",
+          "predicate": "Casts",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "IncrementSelectedOnly",
+            "ReturnNewCount",
+            "RejectMissingUnchanged",
+            "RejectFullUnchanged"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "results": {
+      "kind": "handler",
+      "decision": "ResultsReply",
+      "success": "Counted",
+      "errors": {
+        "unknown_poll": "MissingResults"
+      },
+      "clauses": [
+        {
+          "id": "exact_results",
+          "predicate": "Reports",
+          "args": [
+            "s",
+            "a",
+            "result"
+          ],
+          "properties": [
+            "ReportBothOrMissing"
+          ]
+        }
+      ],
+      "tests": [
+        "response",
+        "quickstart"
+      ],
+      "assumptions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": [
+        "quickstart"
+      ],
+      "assumptions": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  },
+  "evidenceOrder": [
+    "create_poll",
+    "get_poll",
+    "vote",
+    "results"
+  ]
+}

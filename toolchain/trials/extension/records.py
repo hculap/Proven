@@ -16,7 +16,7 @@ ROUTES = {"reserve", "get_inventory", "can_reserve", "health", "openapi"}
 CLAIMS = {f"V{i:02}" for i in range(1, 12)}
 
 
-def routes(root):
+def routes(root, expected=ROUTES):
     """The general-v1 reader has a different mandatory wire and profile."""
     api = tomllib.loads(direct(root / "api.toml").read_text())
     cat = read(root / "policy/catalogue.json")
@@ -25,7 +25,7 @@ def routes(root):
         set(bindings)
         == set(cat["properties"])
         == set(api["route"]) | {"openapi"}
-        == ROUTES
+        == expected
         and api["wire"] == cat["wire"] == "inventory-v1"
         and cat["profile"] == "flat-v1"
         and cat["crateName"] == "inventory"
@@ -60,7 +60,8 @@ def world(policy, grant, rules, rows, claimed, sdk_pin):
     require(
         rules["profile"] == "extension"
         and rules["project"] == rules["publication"] == "inventory"
-        and rules["parents"] == [inputs.overlay.BASE]
+        and rules["baseline"] == inputs.ACTIVE
+        and rules["parents"] == [inputs.PRIOR]
         and rules["added"] == ["can_reserve"]
         and not rules["writable"]
         and not rules["approvedEdits"]
@@ -205,6 +206,41 @@ def action(phase, chronology, report, remote, release, pin):
     }
 
 
+def history(root, policy, rows, binding, files):
+    """Rebuild the exact source projections covered by the binding receipt."""
+    earlier = routes(policy / inputs.PRIOR, ROUTES - {"can_reserve"})
+    operations = audit.records(read(root / "ir.json")["operations"], "operationId")
+    instance = read(root / "instance.json")
+    require(
+        list(operations) == list(rows)
+        and binding["files"] == files
+        and binding["declarationSha256"] == sha(root / "source/api.toml")
+        and binding["routesSha256"] == H(list(rows.values()))
+        and binding["projections"]
+        == {
+            k: H([replay.sorted_map(operations[k]), row["binding"]])
+            for k, row in rows.items()
+        }
+        and sha(root / "ir.json") == files["ir.json"]
+        and sha(root / "instance.json")
+        == files["instance.json"]
+        == binding["instanceSha256"],
+        "different declaration or binding digest",
+    )
+    stages = binding["predecessors"]
+    require(
+        instance["shared"] == ["U01", "U02", "U03", "U04"]
+        and stages == instance["predecessors"]
+        and len(stages) == 1
+        and stages[0]["inserted"] == "can_reserve"
+        and stages[0]["operations"] == list(earlier)
+        and stages[0]["declaration"] == files["app/specs/G7Prior0Declaration.antt"]
+        and stages[0]["bindings"] == files["app/specs/G7Prior0.antt"]
+        and H(list(earlier.values())) == H([rows[k] for k in earlier]),
+        "missing or changed extension history",
+    )
+
+
 def checker(
     record,
     root,
@@ -236,12 +272,7 @@ def checker(
     baseline = world(policy, grant, rules, rows, claimed, release["sdkLockSha256"])
     measured, sources, logs = replay.actions(root, state, joined, record["elfSha256"])
     binding = replay.binding_record(root)
-    require(
-        len(binding["predecessors"]) == 1
-        and binding["predecessors"][0]["inserted"] == "can_reserve"
-        and read(root / "instance.json")["shared"] == ["U01", "U02", "U03", "U04"],
-        "missing extension history",
-    )
+    history(root, policy, rows, binding, live.generated)
     subject = replay.reconstruct(
         live.scope,
         record["elfSha256"],

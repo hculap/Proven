@@ -37,7 +37,9 @@ fn error(e: ck::Failure) -> Vec<Diagnostic> {
 }
 
 impl Context {
-    pub fn fresh(&self) -> Checks<Map> {
+    /// The refusal report also needs the current bytes when these differ.
+    /// Any decision or use must call fresh() to enforce equality as well.
+    pub(super) fn measure_sources(&self) -> Checks<Map> {
         if let Some(path) = &self.control_path {
             direct(path)?;
             require(
@@ -63,7 +65,10 @@ impl Context {
             "TRUSTED_INPUT",
             "Protected operator inputs changed",
         )?;
-        let current = inventory(&self.source_root, policy::APP_EXCLUDES)?;
+        inventory(&self.source_root, policy::APP_EXCLUDES)
+    }
+    pub fn fresh(&self) -> Checks<Map> {
+        let current = self.measure_sources()?;
         require(
             current == self.sources,
             "INPUT_DRIFT",

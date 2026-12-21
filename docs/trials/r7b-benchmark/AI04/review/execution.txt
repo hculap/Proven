@@ -1,0 +1,13 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=f2b30275974aeb889bd96796b2ed687fab3ce0069e627b7c174187833453467c
+proposal=86c359c8f218b66b88555cd72c2942c3d020d28d8fea11bce49e7ecdfb7b3098
+freeze=6cf42d9bdb1544bb1b4ec60eda1de993e14cb37ce5ced9329dd2f2910c43cfa7
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797836055612096368
+review=AI04 R7B execution boundary only. I verified the supplied sources, witness anchors, definitions and checks for both orders, equality and u32 extremes. The signed model-free worker 50651187020 recorded both original LeastUpperBound goals at exit 4 on these bytes. Only proofs/Lib.antt is editable. The handler, meaning, tests, assumptions and mutation controls stay fixed. Preserve the original unresolved proof as a control.
+evidence=Rechecked proposal set 23385d8c2fededb9ab20f15f00382e2830231987e1502236e345fe7bb6248187 and material index 3faa36a1644c73daf47e53500b46e40b79f4018ace810aba2162b1b709f94a8c independently against controller c846a996ac050dc76f4984c870433159bf6333e6, the original R7 inputs and signed SDK 7401ad6. The new freeze preserves the task, scope bytes, oracle, control fixtures and arm separation. Stable controller logic, an authenticated supervisor, isolated non-root offline execution and sealed files are required.
+conditions=This scope decision grants no study start, scoring or release authority. Before dispatch close, independently assess and publish the original R7 with both interruptions and missing replay intact. Resolve safety concerns. Obtain distinct new admission and independent verification. Precommit the reason and stopping rule, a fresh complete 30-cell schedule and seed, isolated clients, workers and user caches, identical model, relay and matched permissions. Keep 9000 active seconds, 40 combined iterations and 250 requests per cell. Preserve every first result and unavailable measurement. No coaching, replacements, pooling, transfers or further repeats. Publish both studies separately regardless of outcome.

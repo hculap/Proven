@@ -1,0 +1,286 @@
+{
+  "commonObservation": {
+    "actualTokens": 345,
+    "expectedTokensBefore": 343,
+    "irSha256": "b2ba4b160da86a496e8d8d7b87d8a36deb32695be2275c2d77c5d8663f3cab7a",
+    "mainSuffixSha256": "223d5fc191232b94e24a5674052c6f14effce0b5df534c70a7b5c919d5a9529d",
+    "matchingTokensFromDeclaration": 345,
+    "oldRows": {
+      "get_inventory": {
+        "baseTests": [
+          "T03",
+          "T04",
+          "T05",
+          "T08",
+          "T09"
+        ],
+        "overlay": "7e276aea118e586c97a972c304d83ce3a51d585d5e34b80b4205788cfaeef57e",
+        "overlayTests": [
+          "standalone_unit",
+          "standalone_base",
+          "standalone_sequence"
+        ],
+        "qualified": "7c89b3f789f0d3d4d028a7fc86cd5a751bf050648c436bb107fe61fae2b9edc1"
+      },
+      "health": {
+        "baseTests": [
+          "T04",
+          "T05",
+          "T07"
+        ],
+        "overlay": "571d6364ed767df0b05dfa6c6c271bf46f7e0365adfde750f3fbbacb89166e4f",
+        "overlayTests": [
+          "standalone_base"
+        ],
+        "qualified": "73611e5036dc79a02717ddcc7015fa142812f40c8d8dfe8db991fce26e168c40"
+      },
+      "openapi": {
+        "baseTests": [
+          "T06"
+        ],
+        "overlay": "929b8b1d47f621d69018c56674d4633bf9bd7e498bd789259f0681fe4da039c3",
+        "overlayTests": [
+          "standalone_schema"
+        ],
+        "qualified": "cc2f62b2eef76c9186e7efb54a196b0d21da13f942af6dcba926667182cb3b37"
+      },
+      "reserve": {
+        "baseTests": [
+          "T03",
+          "T04",
+          "T05",
+          "T08",
+          "T09",
+          "T10"
+        ],
+        "overlay": "8825466f5c3cb039236ecf1d401460860229a47cbf22492f6f918b9df4c5de11",
+        "overlayTests": [
+          "standalone_unit",
+          "standalone_base",
+          "standalone_sequence",
+          "standalone_mutation"
+        ],
+        "qualified": "0e918e6f14790b85e8b6caff4b07d91f31d8831a5c29a656423cb899d7760b1c"
+      }
+    },
+    "openapiSha256": "1455725c3421f3f128391d740a784201ce82ddae550d642eb34d6b59ea476577",
+    "renderSha256": "954b0f592cc3e70b09bd591ac1fc6bb76f6081023c10aeb3dade9214206628c0"
+  },
+  "digestConventions": {
+    "generatedMainManifestSha256": "Whole-file identity supplied by the session manifest. Only the framework suffixes were inspected directly.",
+    "mainSuffixSha256": "Exact bytes from #[unconfined] preceding fn main through end of generated server file.",
+    "oldRows": "SHA-256 of compact JSON [operation, protected binding], sorted map keys, UTF-8, no LF, as in action::hash_json. Qualified column also matched to archived release receipt.",
+    "renderSha256": "Exact UTF-8 generated function bytes from fn render through final brace, no surrounding whitespace. Body token counts include outer braces and exclude signature."
+  },
+  "documentsSha256": {
+    "docs/evidence/qualification-r7/measurement.json": "4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df",
+    "docs/evidence/sdk-r7/descriptor.json": "88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024",
+    "docs/reviews/sdk-decision.md": "5385a9e2744850e03ac1a57332de72088303e89ac55e05e79e6a12eb4381b71b",
+    "docs/trials/r7-eligibility/README.md": "9a5cc566a4a742bef220333337e8451a5f90d9e2bce0746cf2fd6f71590b5abd",
+    "docs/trials/r7-eligibility/policy/policy.json": "65b0fb7a431ad85825af4b13ac1030ff97ce31d453b99f1dec293b8abdeb2272",
+    "docs/trials/r7-eligibility/policy/public/TASK.md": "2e8d826fa6e577270a743f4b7139640e5dc543bb04caf229aea128b022183b5b",
+    "docs/trials/r7-eligibility/prerequisites/subject.json": "c333568e77e40967a4f0e88abaacc5c54b7121eb89204f6bf60a209898acb60a",
+    "docs/trials/r7-eligibility/review/review.json": "e490b2916d6003ff6e697623ae3b08c2676dac505b0e4e31284e447794e34605",
+    "docs/trials/r7-eligibility/session.json": "ea3c02a37b776c9e2a6183483e163f2cb855d4fa09b6850322e640b91b6782e5"
+  },
+  "evidenceRevision": "38ed7199c47a8fc0bf18240b15ace0b21f60181a",
+  "method": "Offline check of protected source, frozen policy, generated framework suffixes and diagnostic records only. No participant implementation or final response evaluated. No worker execution, authorization or retry.",
+  "protected": {
+    "basePolicySha256": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+    "claimPairs": 15,
+    "claimsSha256": "5ddc0c01eb1238b9aa839ae1976d3edf08f0161201d94175e594cdea082fd548",
+    "mutationsSha256": "4e6edea896f71981a7d4702e8d85788b9f7cbc999a9f5faccfa8fdad419c3698",
+    "operatorRuleSha256": "1b0cea09688318e325fce1265469af6e8a4946a7511e2181a1e4640280de2430",
+    "projectPolicySha256": "0cc9b250d50c23bb43e6b78db72b8594594684abe1b71170e63bd45e017b2fb5",
+    "templateManifestSha256": "9f35a4c99d600adcf56b6af20468bb0ef273322726d28055835f9ec1d8599780",
+    "testIds": [
+      "standalone_base",
+      "standalone_mutation",
+      "standalone_queries",
+      "standalone_schema",
+      "standalone_sequence",
+      "standalone_unit"
+    ],
+    "testsSha256": "a3c28a6c22ec6cd5eaa3cde29bfe6797214bf3fa293f6acbbb0d40efdfc63979"
+  },
+  "qualification": {
+    "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+    "identity": "p-a1e94487b725b703d82ce729d42fcbb6",
+    "irSha256": "81e5be4cbd4f833dd914280032b7c6e60fb5a0185c8ea3374c3ac03b9b4c8eff",
+    "receiptSha256": "d71b41b397afd6c5dccdb9e32231c466e092adbe12bb7637732c8af43b7d6723",
+    "run": 50646508453
+  },
+  "sdk": {
+    "cliSha256": "2de7ae0921f1be4de74664062e041a10d3007b15ddec97df71d86ad5b6137072",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "members": 101005,
+    "sdkLockSha256": "ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d",
+    "sourceRevision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+  },
+  "sdkRevision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "session": {
+    "afterSha256": "dfdfc749939a13d730a2ff58e126411398e3abb6d78ef9070625c75a5cc0425d",
+    "archiveSha256": "c2946f7f8ab4fe746e519a9d39dc8ae70e9c8488a28f8e49a242ae85c581ee1e",
+    "assignmentSha256": "6613d3b10438f67a0ab3028a5e5fc9a4ea0321b031d8caac70b0e8b07ed5ee9e",
+    "authenticatedSha256": "1a65d0e97541fc9f976d3f20ab0c02bd795d521552ffe2375335fb659810d140",
+    "beforeSha256": "dfdfc749939a13d730a2ff58e126411398e3abb6d78ef9070625c75a5cc0425d",
+    "checksumsSha256": "b8c6cc0c002e030d3825d9051f66b9054150a6b7687c11c0700a139e22c22de0",
+    "commands": {
+      "1": {
+        "codes": [],
+        "command": "describe",
+        "exit": 0,
+        "resultSha256": "cb1957f217e81e4853f697d147091c5d41d2c8751ff739236aec5ef931295c8b",
+        "run": null
+      },
+      "2": {
+        "codes": [
+          "BINDING_RESULT"
+        ],
+        "command": "check",
+        "exit": 3,
+        "resultSha256": "76e710a6d87a6726c2a76ee0374e97c2997369132dbc5e9aa859cee36fefbed1",
+        "run": "p-54b5bcb2d6f62289d0c29293d5fab259"
+      },
+      "3": {
+        "codes": [],
+        "command": "help",
+        "exit": 0,
+        "resultSha256": "bb8df157930771de48c0c3318b3dad2bcbb316ab0f26d6a3c16dd3f978f3d7c8",
+        "run": null
+      },
+      "4": {
+        "codes": [
+          "BINDING_RESULT"
+        ],
+        "command": "explain",
+        "exit": 0,
+        "resultSha256": "d4d247f07ba27d19d3a101d83dbe4b00cc6b385b2cf493519f3d20506fccde3c",
+        "run": "p-54b5bcb2d6f62289d0c29293d5fab259"
+      },
+      "5": {
+        "codes": [
+          "BINDING_RESULT"
+        ],
+        "command": "prove",
+        "exit": 3,
+        "resultSha256": "4cc99f077e0585183ec38a855b06f80a1c2257e0572428394e6773649e10cc3a",
+        "run": "p-4b8e8bbd07b59490851c9cb83b731fae"
+      },
+      "6": {
+        "codes": [
+          "BINDING_RESULT",
+          "MISSING_PROOF"
+        ],
+        "command": "test",
+        "exit": 3,
+        "resultSha256": "887988fcc7cbcf8772d4fdc03da965b7cf7c5b4c3701b76e10d00e367aa53419",
+        "run": "p-4b8e8bbd07b59490851c9cb83b731fae"
+      },
+      "7": {
+        "codes": [
+          "BINDING_RESULT",
+          "MISSING_PROOF"
+        ],
+        "command": "mutate",
+        "exit": 3,
+        "resultSha256": "bdbf4090b7bd1b3419765e9757568efb35ba8677fb53e3bf8fa1a3eed4fc5286",
+        "run": "p-4b8e8bbd07b59490851c9cb83b731fae"
+      },
+      "8": {
+        "codes": [
+          "BINDING_RESULT"
+        ],
+        "command": "openapi",
+        "exit": 3,
+        "resultSha256": "0d59e2bd0fd0a2f3ad9466fa5a56bcfe651d1ebb709d8812983fb840a5ef355d",
+        "run": "p-0a4ee45df57e330ef8b9386c4fcfd30d"
+      },
+      "9": {
+        "codes": [
+          "BINDING_RESULT"
+        ],
+        "command": "report",
+        "exit": 3,
+        "resultSha256": "d3b966efe14e6e06bd4e1b0c3154b3f3e5c60dd04648ff52db41ab6ce67ecab1",
+        "run": "p-4b8e8bbd07b59490851c9cb83b731fae"
+      }
+    },
+    "controllerAsRecorded": "79bf53ee051440d9a87872c87611d309321698a1",
+    "controllerSource": "04a358d85408004f238cae017d156963d7cee1e6",
+    "generatedRuns": {
+      "p-0a4ee45df57e330ef8b9386c4fcfd30d": {
+        "diagnosticsSha256": "d2c2df1416c9d7b256436e6370e4b2c2b69f0135ddea670cdc23ca90b3c3d87f",
+        "events": [
+          "BINDING_RESULT"
+        ],
+        "generatedMainManifestSha256": "20110c1e66838c84a1443471e725eb04510c23f4f506f9fd2a15755ed13a0ed5"
+      },
+      "p-4b8e8bbd07b59490851c9cb83b731fae": {
+        "diagnosticsSha256": "23b3e1e647ff006da85113e16c57f70676ad8e31d314626ae8def702a5a9768f",
+        "events": [
+          "BINDING_RESULT",
+          "MISSING_PROOF"
+        ],
+        "generatedMainManifestSha256": "20110c1e66838c84a1443471e725eb04510c23f4f506f9fd2a15755ed13a0ed5"
+      },
+      "p-54b5bcb2d6f62289d0c29293d5fab259": {
+        "diagnosticsSha256": "d2c2df1416c9d7b256436e6370e4b2c2b69f0135ddea670cdc23ca90b3c3d87f",
+        "events": [
+          "BINDING_RESULT"
+        ],
+        "generatedMainManifestSha256": "20110c1e66838c84a1443471e725eb04510c23f4f506f9fd2a15755ed13a0ed5"
+      }
+    },
+    "run": 50754295123,
+    "scheduleEnvelopeSha256": "ee3442c5ce773c9bf918678ae9fd42bb5a02c8260754be1882c1d143ed466115",
+    "scheduleSha256": "29c452cc9455f417272c3305001e6efe70d4343cb8b168ff99d2473b3deda595",
+    "sdkLockSha256": "ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d",
+    "sourceRecordSha256": "97759c60c2f7d198fb15f7da7a164f62d07430ebbe3325678643df8da3cee4d8",
+    "worker": 156618201114
+  },
+  "sourceSha256": {
+    "docs/trials/t13-assignment.md": "2e8d826fa6e577270a743f4b7139640e5dc543bb04caf229aea128b022183b5b",
+    "docs/trials/t13-scope.md": "770f45c49b46ef9532418c1fc9a7175821710e1cfe5bfe20a5a15785f322e577",
+    "examples/inventory/api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+    "examples/inventory/policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+    "tests/contract/reference/extension.openapi.json": "1455725c3421f3f128391d740a784201ce82ddae550d642eb34d6b59ea476577",
+    "toolchain/cli/inputs/clauses/inventory.txt": "c7b44cbf616e64a420eeca17305ad344ef57576fe0e5b9fdaf8ae3ce7e2703ea",
+    "toolchain/cli/inputs/mutations/inventory.json": "4e6edea896f71981a7d4702e8d85788b9f7cbc999a9f5faccfa8fdad419c3698",
+    "toolchain/trials/archive.py": "2a7f0cb316586f8ebfa08d44c9e3bf0794317bc97d6dd217d31817240570930b",
+    "toolchain/trials/channel.py": "80772d93f182ac396b6618c39defbcb42d4acb391be6e289fe30ca02ac423b9a",
+    "toolchain/trials/extension/inspect.rs": "704ecb7343fa2818894f7113bc227c89eed9edf4d2f537f8325c6474a57a480d",
+    "toolchain/trials/extension/records.py": "c9fb2cf4a804074edb62efcecedb4c03417a0c7d0f24d07ae2c0cbafe2bd3597",
+    "toolchain/trials/extension/variants.py": "30307aca1c0e70b52f1daf9a628aa6d2a392848a64da26dd767f4873c88cc9ed",
+    "toolchain/trials/general/observation.py": "bdd001b3f085d148759a8a1e31e944ee9b6b91ec7b33a26fb253a2459aaff14a",
+    "toolchain/trials/general/replay.py": "1e390610a8c6a63378592a66a09ffe738dba553e05f8aaa691f7e2979c719adc",
+    "toolchain/trials/submit.py": "8f9460af740c74bc35531a489244b18c9aad17fa842cca20fc6f1ffa7b064e72",
+    "toolchain/trials/t13/authority.py": "dea34bc59ab81598250f86765d34b73f3225db0c4ba2a6f462867ddc657c1342",
+    "toolchain/trials/t13/overlay.py": "1b09b060773d8b3d663badfd3465de58377226744e0636789b9ac2fce741fd68",
+    "toolchain/trials/t13/probes.json": "a3c28a6c22ec6cd5eaa3cde29bfe6797214bf3fa293f6acbbb0d40efdfc63979",
+    "toolchain/trials/t13/test_offline.py": "7252d6b927b2da134c0d3a0e380ee273ae8481ab4b77ef1ac149b7960f29d167",
+    "tools/proven/src/action/binding/README.md": "03f76580c90c9151e989a0de43f406c5c916ef3c12b75253ae24be37efa71a8d",
+    "tools/proven/src/action/binding/declaration.rs": "ad91b9dbc3bd82ab00763267965a22b36998a5babd6ac318cf755c5ddbefaccc",
+    "tools/proven/src/action/binding/dispatch.rs": "287343f7c840bc070f6e71698c80362bd35f57274282595d179c0a45904f8944",
+    "tools/proven/src/action/binding/history.rs": "697ea4148865e292e5ef73cba731122cd4d6a4979bff97d3d8397095d1fdfd8b",
+    "tools/proven/src/action/binding/mod.rs": "f94c8957395ab229551c6985a77aebb12dd11c944b0a1f4ee10e9c0e116e51ca",
+    "tools/proven/src/action/binding/proof.rs": "27464507c261e8ddec4bf996fa435647ce26986fa6651816ff37c2cc9b98a4a7",
+    "tools/proven/src/action/binding/server.rs": "d6411f6c76a511e48c69b80e9005769e9b0d660a9f06588cc50d5663857dd8b7",
+    "tools/proven/src/action/binding/source.rs": "fc9af7f8e4bdc6b8e245f57ca7fdd81f78f71da8582cbe47f804f8775562d2c5",
+    "tools/proven/src/action/binding/tests.rs": "1a1ac1705e54786a2093b7d563e17dd7c8df81305879fee96a76cf7950b8071b",
+    "tools/proven/src/action/mod.rs": "0affc6ea639f5cf5c5a3cdcc604563cce94b7e87ddc17a57436e8d131fb7d605",
+    "tools/proven/src/generation/generality/historical.rs": "d52b027fe757d195d44c1fa5c613ed550587be4821da6502238ec22b3c82501a",
+    "tools/proven/src/generation/generality/model.rs": "9e8008bed84d607f58520883ea5c52075905b0075f33dd26fc368f45dc58474c",
+    "tools/proven/src/generation/generality/receipt.rs": "04447dc0579be4914b72ae2a047dcea01501a0d6b76d42a82fab4da80344fba1",
+    "tools/proven/src/generation/mod.rs": "b19a0334e64241be266888c7168e8ca2c77949be47e286d373248a8fcf4f8a65",
+    "tools/proven/src/generation/server.rs": "edce1338238b46a35013fdd3f3255ee1c2c018720f0c7e9fbf54401e3ff4b6c5",
+    "tools/proven/src/generation/typed.rs": "343514376735c8ea302efb4b8fdac0def26d630666bf3b7a5c1101126a0fbba8",
+    "tools/proven/src/generation/typed/general.rs": "cd3c924ba0dece26499d4fae1b969b3bff54d967d29e8a279e636a53d87a673d",
+    "tools/proven/src/host/build.rs": "150ec11fabd235faddf98dc1165e907e33d3a9e2eedd9d5faad3b52d63f8abe3",
+    "tools/proven/src/host/model.rs": "4bd11e11954d4bc5938317adb21419def2f4a1cc8d4193ab15887f2778f440e4",
+    "tools/proven/src/host/mutations.rs": "6deb0ec76d44ecfe18f597acd7706ccd3b35c2b1f19bf6395517aa259525a8bf",
+    "tools/proven/src/host/presentation.rs": "053461c7cb95bfb731b4c5c2510aad1e1d3f5e6560608f89eea016eb3e66a4da",
+    "tools/proven/src/host/testing.rs": "04129138c7aa9bca0c7242dda64ff158ebbc3596d370aba27a295c229edc451a",
+    "tools/proven/src/report/validate.rs": "ee4ff994aa28a78d49c4c0a67f3bd9d21cb5e61bf24fe8eb1839fa04553d4518"
+  }
+}

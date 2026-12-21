@@ -9,6 +9,7 @@ mod model;
 mod mutations;
 mod policy;
 mod presentation;
+mod refusal;
 mod store;
 mod strict;
 mod testing;

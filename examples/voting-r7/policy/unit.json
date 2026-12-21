@@ -1,0 +1,14 @@
+{
+  "//app:voting_test": [
+    "voting::witnesses::response",
+    "voting::witnesses::absent_and_invalid",
+    "voting::witnesses::duplicate_and_totals",
+    "voting::witnesses::limit_1_1",
+    "voting::witnesses::limit_1_2",
+    "voting::witnesses::limit_2_1",
+    "voting::witnesses::limit_2_2",
+    "voting::witnesses::independent_options",
+    "voting::witnesses::only_second_present",
+    "voting::witnesses::invalid_ids"
+  ]
+}
