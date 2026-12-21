@@ -1,4 +1,4 @@
-"""Trusted outer review for the developer condition on public decisions.
+"""Trusted outer review for iteration and developer prerequisites.
 
 The isolated release executable and its original Rust criterion roster remain
 pinned. This operator checks the submitted public attachments against its own
@@ -18,6 +18,8 @@ from toolchain.trials.channel import (
     require,
 )
 from toolchain.trials.judge.records import direct
+
+from . import iteration
 
 ROOT = Path(__file__).absolute().parents[2]
 OFFER = "developer/eligibility.json"
@@ -43,18 +45,34 @@ def reviewed():
         check=False,
     )
     require(
-        result.returncode == 0, "developer workflow or reviewed baseline still on hold"
+        result.returncode == 0,
+        "iteration latency, developer workflow or reviewed baseline still on hold",
     )
     permit = decode(result.stdout)
     require(
         result.stdout == public(permit)
-        and permit["format"] == "proven.study.permit.v1",
+        and permit.keys()
+        == {
+            "format",
+            "candidate",
+            "baseline",
+            "developer",
+            "iterationReview",
+            "transferSha256",
+        }
+        and permit["format"] == "proven.study.permit.v1"
+        and permit["iterationReview"]["iterationLatency"] == "VERIFIED"
+        and permit["iterationReview"]["releaseCredit"] is False,
         "different operator result",
     )
     return permit
 
 
-def attachments(permit):
+def attachments(permit, scope="public"):
+    require(scope in iteration.HOLDER, "unknown release scope")
+    measured = iteration.attachments(permit)
+    if scope == "native":
+        return measured
     active = permit["candidate"]
     label = active["release"]
     path = ROOT / "docs/evidence"
@@ -85,7 +103,7 @@ def attachments(permit):
         == permit["developer"]["observationsSha256"],
         "changed approved attachments",
     )
-    return bound
+    return {**bound, **measured}
 
 
 def summary(offer):
@@ -157,14 +175,14 @@ def bind_roles(rows, permit):
     )
 
 
-def reconstruct(ticket, audit, files, *, assembled):
-    """Rebuild the public catalogue and transport records from the prior audit."""
+def reconstruct(ticket, audit, files, *, assembled, scope="public"):
+    """Rebuild the catalogue and transport records from the prior audit."""
     from . import catalogue
 
     index = decode(files["support/catalogue.json"].encode())
     findings = {
         "format": "proven.external.findings.v1",
-        "scope": "public",
+        "scope": scope,
         "auditSha256": identity(audit),
         "records": index["findings"],
     }
@@ -181,18 +199,20 @@ def reconstruct(ticket, audit, files, *, assembled):
         # and its per-record digest map before checking these derived files.
         rebuilt.update(grants)
         rebuilt["docket.json"] = files["docket.json"]
-    require(rebuilt == files, "public package differs from the audited findings")
+    require(rebuilt == files, scope + " package differs from the audited findings")
 
 
-def confirm(ticket, audit, files, *, assembled):
-    """Check all public bytes, direct links and both catalogue views."""
+def confirm(ticket, audit, files, *, assembled, scope="public"):
+    """Check the external permit, direct links and both views before release."""
     from . import catalogue
 
     permit = reviewed()
     rows = ticket["roles"]
     bind_roles(rows, permit)
-    reconstruct(ticket, audit, files, assembled=assembled)
-    verify(rows, files, permit, attachments(permit), catalogue)
+    reconstruct(ticket, audit, files, assembled=assembled, scope=scope)
+    iteration.confirm(scope, rows, files, permit, catalogue)
+    if scope == "public":
+        verify(rows, files, permit, attachments(permit), catalogue)
 
 
 def verify(rows, files, permit, expected, catalogue):

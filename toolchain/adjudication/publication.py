@@ -1,4 +1,4 @@
-"""Outer approval for an already assembled public ticket. No signature or push."""
+"""Outer review for an already assembled native or public ticket. No signature or push."""
 
 import argparse
 import os
@@ -20,9 +20,9 @@ BINARY = "3b0ffaabd60cdbb66aa0def4d96b815650fa8d86da44e462467de32f7946ae43"
 RECEIPT = "2115be70731fbe3c97d428bd6dc665d7175c9129b74c59806f84e2b22bfb3c02"
 
 
-def export(destination):
+def export(destination, scope="public"):
     permit = development.reviewed()
-    data = development.attachments(permit)
+    data = development.attachments(permit, scope)
     public({k: raw.decode() for k, raw in data.items()})
     direct(destination.parent, True)
     destination.mkdir(mode=0o700)
@@ -36,17 +36,18 @@ def export(destination):
     return index
 
 
-def bound(record, control, docket, previous):
+def bound(record, control, docket, previous, scope="public"):
     doc = record["assignment"]
     require(
         record == queue.ticket(control, doc)
-        and doc["mode"] == "public"
+        and doc["mode"] == scope
+        and scope in ("public", "native")
         and doc["source"] == SUBJECT
         and doc["operator"]["operatorSha256"] == BINARY
         and identity(doc["operator"]) == RECEIPT
         and doc["previous"] == previous
         and doc["docket"]["sha256"] == checksum(docket),
-        "not the separately reviewed public docket, authority or preceding reservation",
+        "different reviewed scope, docket, authority or preceding reservation",
     )
     queue.check_commit(control, doc)
     queue.validate(doc)
@@ -66,13 +67,15 @@ def main():
     ex = ops.add_parser("export")
     ex.add_argument("--out", type=Path, required=True)
     pre = ops.add_parser("inspect")
+    for action in (ex, pre):
+        action.add_argument("--scope", choices=("native", "public"), default="public")
     pre.add_argument("--ticket", nargs=2, required=True, metavar=("PATH", "SHA256"))
     for name in ("control", "previous", "docket-sha256"):
         pre.add_argument("--" + name, required=True)
     args = parser.parse_args()
     queue.local(object_id(args.review_source))
     if args.action == "export":
-        result = export(args.out)
+        result = export(args.out, args.scope)
     else:
         ticket = read(Path(args.ticket[0]), checksum(args.ticket[1]))
         require(identity(ticket) == args.ticket[1], "noncanonical ticket")
@@ -81,6 +84,7 @@ def main():
             object_id(args.control),
             args.docket_sha256,
             object_id(args.previous),
+            args.scope,
         )
     sys.stdout.buffer.write(public(result))
 

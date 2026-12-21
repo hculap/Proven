@@ -23,7 +23,7 @@ from toolchain.trials.judge.records import (
     tree,
 )
 
-from . import dossier, queue, sources
+from . import dossier, iteration, queue, sources
 
 VIEWS = ("catalogue.md", "catalogue.json")
 EXPERIMENT = ("G7 interface", "G7 profile", "G7 binding", "G7 trial")
@@ -102,6 +102,7 @@ def render(doc):
             f"Report SHA-256 {code(subject['reportSha256'])}. "
             f"Files SHA-256 {code(subject['filesSha256'])}."
         )
+    text.extend(iteration.lines(doc, code))
     if "developer" in doc:
         row = doc["developer"]
         text.extend(
@@ -201,6 +202,7 @@ def prepare(findings, audit, ticket, support):
         "findings": records,
         "acquisitions": inputs,
         "alsoCoveredBy": {**links, "T14-replay": "T14"},
+        **iteration.projection(support),
     }
     if scope == "public":
         from . import development
@@ -263,10 +265,9 @@ def main():
     findings = read(Path(args.findings[0]), args.findings[1])
     require(identity(findings) == args.findings[1], "noncanonical findings")
     files = prepare(findings, audit, ticket, snapshot(args.support))
-    if findings["scope"] == "public":
-        from . import development
+    from . import development
 
-        development.confirm(ticket, audit, files, assembled=False)
+    development.confirm(ticket, audit, files, assembled=False, scope=findings["scope"])
     direct(args.out.parent, True)
     args.out.mkdir(mode=0o700)
     for path, data in files.items():

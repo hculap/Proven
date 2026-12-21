@@ -381,6 +381,10 @@ class R9(Temporary):
                                                      for key in keys for k in fixtures.R9_LINKS[key]})
         self.assertEqual(dev["decision"], parse(fixtures.attachment("developer/eligibility.json").read_bytes()))
         self.assertFalse(dev["decision"]["releaseCredit"])
+        self.assertEqual(data["iteration"]["status"], "BLOCKED")
+        self.assertEqual(data["iteration"]["criteria"],
+                         {code: "BLOCKED" for code in ("LAT01", "LAT02", "LAT03", "LAT04")})
+        self.assertFalse(data["iteration"]["releaseCredit"])
         self.assertEqual(dev["run"], 50807289345)
         self.assertEqual((len(dev["warmWindowsNs"]), max(dev["warmWindowsNs"].values())), (16, 4144760100))
         self.assertEqual((len(dev["si05IntervalsNs"]), max(dev["si05IntervalsNs"].values())), (4, 1845265901))
@@ -391,6 +395,7 @@ class R9(Temporary):
         self.assertEqual(result["report"]["expanded"], "NOT_RUN")
         self.assertIsNone(result["release"]["attachments"]["sdk"])
         self.assertNotIn("developer", result["release"]["attachments"])
+        self.assertEqual(result["release"]["attachments"]["iteration"]["status"], "BLOCKED")
 
     def test_mixed_trial_or_sdk_and_reassigned_g9_evidence(self):
         links = deepcopy(fixtures.R9_LINKS)

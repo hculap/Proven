@@ -292,10 +292,11 @@ def validate(doc):
             "unrelated audit",
         )
         check_docket(doc)
-        if mode == "public":
-            from . import development
+        from . import development
 
-            development.confirm(original, audit, doc["docket"]["files"], assembled=True)
+        development.confirm(
+            original, audit, doc["docket"]["files"], assembled=True, scope=mode
+        )
     else:
         require(
             doc["docket"] is None and doc["audit"] is None, "unexpected release records"

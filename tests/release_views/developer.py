@@ -1,4 +1,4 @@
-"""Public R9 attachments and the independent developer decision linked by G9."""
+"""Public developer attachments and the independent developer decision linked by G9."""
 
 from files import checked_json, identity, read, require, sub
 from views import same
@@ -43,7 +43,7 @@ def intervals(observed, timing):
     return {"limitNs": LIMIT_NS, "warmWindowsNs": warm, "si05IntervalsNs": owner}
 
 
-def suites(packet, observed, request):
+def suites(packet, observed, request, *, pins=PINS, revision=R9):
     require(len(request["suites"]) == len(SUITES) and set(request["suites"]) == observed["suites"].keys() == SUITES,
             "wrong developer suite roster")
     sdk = request["sdk"]
@@ -51,11 +51,11 @@ def suites(packet, observed, request):
         row = observed["suites"][name]
         receipt = packet[name + "/authenticated.json"]
         replay = packet[name + "/replay.json"]
-        require(row["acquisitionSha256"] == PINS[name + "/authenticated.json"]
-                and row["replaySha256"] == PINS[name + "/replay.json"]
+        require(row["acquisitionSha256"] == pins[name + "/authenticated.json"]
+                and row["replaySha256"] == pins[name + "/replay.json"]
                 and receipt["suite"] == name and receipt["releaseCredit"] is False
                 and receipt["runConclusion"] == receipt["jobConclusion"] == "success" and not receipt["failures"]
-                and receipt["sdkRevision"] == receipt["source"] == R9
+                and receipt["sdkRevision"] == receipt["source"] == revision
                 and all(receipt[k] == observed[k] for k in ("control", "run", "requestSha256", "sdkSha256"))
                 and all(receipt[k] == row[k] for k in ("job", "archiveSha256", "artifact", "workerSha256")),
                 "unrelated developer acquisition")
@@ -137,40 +137,40 @@ def catalogue(root, files, records, decision):
     return {name: files[name] for name in names}
 
 
-def developer_workflow(root, files, records, sdk):
+def developer_workflow(root, files, records, sdk, *, revision=R9, folder_name="sdk-r9", pins=PINS):
     """Check the separately reviewed packet without reissuing any workflow or release decision."""
-    required = {"developer/" + k: v for k, v in PINS.items()}
-    same(sub(files, "developer/"), PINS, "wrong or missing developer attachment")
+    required = {"developer/" + k: v for k, v in pins.items()}
+    same(sub(files, "developer/"), pins, "wrong or missing developer attachment")
     g9 = records.get("G9", {})
-    require(g9.get("revision") == R9 and required.items() <= g9.get("evidence", {}).items(),
+    require(g9.get("revision") == revision and required.items() <= g9.get("evidence", {}).items(),
             "wrong or missing direct G9 record")
     folder = root / "developer"
-    packet = {k: checked_json(folder, PINS, k, canonical=True) for k in PINS if k.endswith(".json")}
+    packet = {k: checked_json(folder, pins, k, canonical=True) for k in pins if k.endswith(".json")}
     for name in ("requirement.md", "warm_latency.txt"):
-        read(folder / name, PINS[name])
+        read(folder / name, pins[name])
 
     decision, review, observed, request = (packet[k + ".json"] for k in
                                            ("eligibility", "review", "observations", "request"))
     require(decision["developerWorkflow"] == review["decision"] == "VERIFIED"
             and observed["decision"] == "NEEDS_INDEPENDENT_REVIEW"
             and decision["releaseCredit"] is observed["releaseCredit"] is False
-            and decision["reviewer"] == review["reviewer"] and decision["reviewSha256"] == PINS["review.json"]
-            and decision["observationsSha256"] == review["observationsSha256"] == PINS["observations.json"]
-            and observed["requirements"]["docs/POC-DEVELOPER-SCOPE.md"] == PINS["requirement.md"]
-            and observed["requestSha256"] == PINS["request.json"], "wrong developer decision chain")
+            and decision["reviewer"] == review["reviewer"] and decision["reviewSha256"] == pins["review.json"]
+            and decision["observationsSha256"] == review["observationsSha256"] == pins["observations.json"]
+            and observed["requirements"]["docs/POC-DEVELOPER-SCOPE.md"] == pins["requirement.md"]
+            and observed["requestSha256"] == pins["request.json"], "wrong developer decision chain")
     archive = sdk["supportSha256"]
-    require(decision["revision"] == observed["source"] == observed["revision"] == request["source"] == R9
+    require(decision["revision"] == observed["source"] == observed["revision"] == request["source"] == revision
             and decision["sdkSha256"] == observed["sdkSha256"] == request["sdkSha256"]
-            == identity(request["sdk"]) == archive["sdk-r9/descriptor.json"]
-            and observed["timingsSha256"] == archive["sdk-r9/timings.json"]
-            and observed["resultSha256"] == archive["sdk-r9/qualification.json"]
+            == identity(request["sdk"]) == archive[folder_name + "/descriptor.json"]
+            and observed["timingsSha256"] == archive[folder_name + "/timings.json"]
+            and observed["resultSha256"] == archive[folder_name + "/qualification.json"]
             and all(observed[k] == request["sdk"][k] for k in ("archiveSha256", "cliSha256", "sdkLockSha256")),
             "mixed developer and distribution evidence")
-    expected = {k: v for k, v in PINS.items() if "/" in k or k == "request.json"}
-    expected["warm_latency.log"] = PINS["warm_latency.txt"]
+    expected = {k: v for k, v in pins.items() if "/" in k or k == "request.json"}
+    expected["warm_latency.log"] = pins["warm_latency.txt"]
     same(observed["files"], expected, "different developer packet")
-    suites(packet, observed, request)
-    timings = checked_json(root, files, "sdk-r9/timings.json")
+    suites(packet, observed, request, pins=pins, revision=revision)
+    timings = checked_json(root, files, folder_name + "/timings.json")
     return {"decision": decision, "run": observed["run"], "supportSha256": required,
             "directG9References": sorted(required), "catalogueSha256": catalogue(root, files, records, decision),
             **intervals(observed, timings)}

@@ -48,10 +48,13 @@ In `differences` explain any observed executable mismatch under
 The Rust operator recomputes both comparisons and rejects unexplained
 or spurious differences.
 
-## Public release and the developer workflow
+## Native and public release
 
-The [owner's release condition](../../docs/POC-DEVELOPER-SCOPE.md) applies
-to the public release. Use a clean, separately reviewed checkout at
+The [owner's iteration amendment](../../docs/POC-ITERATION-SCOPE.md)
+requires [the complete reviewed latency packet](ITERATION.md) for both
+scopes. Public release also needs the separate
+[developer workflow](../../docs/POC-DEVELOPER-SCOPE.md).
+Set `MODE` to `native` or `public`. Use a clean, separately reviewed checkout at
 `$REVIEW_SOURCE` with the active [transfer decision](../trials/TRANSFER.md).
 Fetch the history for both study and adjudication controllers there. Keep
 the [approved executable operator](README.md) in `$OPERATOR_REPO` at
@@ -64,13 +67,21 @@ set -euo pipefail
 umask 077
 git fetch --no-tags --no-write-fetch-head origin \
   refs/heads/ci/proven-studies refs/heads/ci/proven-adjudication
-public=(python3 -IBS toolchain/adjudication/publication.py --review-source "$REVIEW_SOURCE")
-"${public[@]}" export --out "$SUPPORT" >"$D/developer-index.json"
+outer=(python3 -IBS toolchain/adjudication/publication.py --review-source "$REVIEW_SOURCE")
+"${outer[@]}" export --scope "$MODE" --out "$SUPPORT" >"$D/$MODE-support-index.json"
 ```
 
 Use a fresh support directory. Export independently rechecks the approved
 baseline, review and measurement bindings. Any active hold stops export.
-Reference every exported `developer/` file directly from the G9 finding,
+Cite every exported `iteration/` file and the matching signed SDK
+descriptor directly from G6 for native or G9 for public. Keep each
+setup, cold baseline, valid edit, rejection and repair in the catalogue.
+Name `LAT01`, `LAT02`, `LAT03` and `LAT04` individually in that finding's
+`reason` so both original report views display the assessed conditions.
+Review the two LAT04 suites individually. Preserve every earlier hold
+and failed measurement in the operator records.
+
+For public release, reference every exported `developer/` file directly from G9,
 including the separate decision, four pairs of authenticated and replayed
 records, review, request, observations, timing log and requirement. The
 exported log has a `.txt` suffix and retains its exact bytes. Cite the
@@ -113,6 +124,8 @@ invalidates the proposal.
 
 ```bash
 python3 -IBS toolchain/adjudication/test_dossier.py -v
+python3 -IBS toolchain/iteration/eligibility_tests.py -v
+python3 -IBS toolchain/adjudication/test_iteration.py -v
 python3 -IBS toolchain/adjudication/dossier.py \
   --review "$EXTERNAL_REVIEW" "$REVIEW_SHA" \
   --audit "$D/audit/authenticated.json" "$AUDIT_AUTH" \
@@ -125,18 +138,18 @@ directory in the [release phase](README.md#external-decision-and-release).
 A packaging failure changes no decision. Preserve its logs and use a
 fresh output path for the next reviewed input.
 
-## Before submitting the public ticket
+## Before submitting either ticket
 
-After the original operator prepares the public ticket, pause before
+After the original operator prepares the selected ticket, pause before
 pushing. In the separate review checkout, use the externally inspected
 control, ticket, docket and predecessor pins. Import the prepared commit
 without changing the worktree.
 
 ```bash
 git fetch --no-tags --no-write-fetch-head "$OPERATOR_REPO" "$CONTROL"
-"${public[@]}" inspect --ticket "$D/public.json" "$RELEASE_TICKET_SHA" \
+"${outer[@]}" inspect --scope "$MODE" --ticket "$D/$MODE.json" "$RELEASE_TICKET_SHA" \
   --control "$CONTROL" --previous "$TIP" --docket-sha256 "$DOCKET_PIN" \
-  >"$D/inspected-public.json"
+  >"$D/inspected-$MODE.json"
 test "$(git ls-remote origin refs/heads/ci/proven-adjudication | cut -f1)" = "$TIP"
 ```
 

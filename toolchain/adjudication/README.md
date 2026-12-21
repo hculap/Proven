@@ -7,8 +7,15 @@ operator reviews the source and each input outside the working branch. Only a
 consumed, verified release checker decision plus a complete report and its
 original linked evidence can support a release.
 
-Use a separate clean checkout at the **same reviewed source** for all stages
-and for collection. The checkout needs Git objects for the controller commits.
+Both release scopes also require the [iteration review](ITERATION.md).
+The historical executable checks the original roster. A separately
+reviewed checkout must [inspect the exact ticket](DOSSIER.md#before-submitting-either-ticket)
+against the active transfer, iteration evidence and both catalogue views
+before submission. A historical decision or a diagnostic benchmark alone
+cannot authorize a new release.
+
+Keep the executable and collection checkout on the **same reviewed source**.
+The checkout needs Git objects for the controller commits.
 Use Python 3.12, Git, zstd and a separately authenticated read-only `gh` for
 collection. Use absolute direct paths under an operator-owned private directory,
 with a fresh name for each output. Preserve every ticket, SHA, failed observation
@@ -159,6 +166,13 @@ fi
   --operator "$D/build/authenticated.json" "$BUILD_AUTH" \
   --audit "$D/audit/authenticated.json" "$AUDIT_AUTH" \
   --docket "$DOSSIER" "$DOCKET_PIN" "${history[@]}" --out "$D/$MODE.json"
+```
+
+Complete the [outer inspection](DOSSIER.md#before-submitting-either-ticket)
+before the maintainer advances the ref. Then collect the exact submitted
+run from the original operator checkout.
+
+```bash
 "$P" -IBS "$A/collect.py" fetch --ticket "$D/$MODE.json" \
   --ticket-sha256 "$RELEASE_TICKET_SHA" --run "$RELEASE_JOB_RUN" --out "$D/$MODE"
 ```

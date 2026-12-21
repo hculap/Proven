@@ -1,4 +1,4 @@
-# Independent R7, R8 and R9 report checks
+# Independent release report checks
 
 Run this offline in a trusted checkout, **after** the [operator](../../toolchain/adjudication/README.md)
 has authenticated the upstream runs, collected the result and restored it from the exact four source
@@ -21,6 +21,7 @@ the original [Draft 2020-12 schema](../../schemas/report-v1.json). Use isolated 
 PY="$VALIDATOR/bin/python"
 V=tests/release_views/check.py
 "$PY" -IB tests/release_views/test_offline.py -v
+"$PY" -IB tests/release_views/test_iteration.py -v
 
 # One archived CLI or SDK run, with its previously authenticated whole-tree SHA-256.
 "$PY" -IB "$V" run "$RUN_ROOT" --files-sha256 "$FILES_SHA"
@@ -89,6 +90,27 @@ For a failure assessed directly from a PR use the original PR tree digest instea
 * Unit fixtures are ephemeral text. They exercise consistent and adversarial records without
   claiming any execution, measurement, issuance or successful release. Synthetic round trips use
   the table layout for boilerplate. Literal cell and link controls check the independent readings.
+
+## Iteration hold
+
+The [iteration amendment](../../docs/POC-ITERATION-SCOPE.md) blocks both
+native and public acceptance without every reviewed latency window.
+R7, R8 and R9 remain readable with `release.attachments.iteration.status`
+set to `BLOCKED`. Their original recorded status retains its historical
+meaning. An archived R9 diagnostic result cannot qualify a later exercise.
+
+For a current release the independently selected reader checkout must
+contain the approved transfer and matching reviewed evidence.
+[iteration.py](iteration.py) reads these as data, checks the
+[complete public packet](../../toolchain/adjudication/ITERATION.md),
+recomputes the tool digests and compares every setup, cold and warm
+window in the JSON and Markdown catalogues. G6 must link both catalogues.
+Native G6 and public G9 respectively cite the matching signed descriptor
+and every iteration attachment. The report and its Markdown table must
+carry the same links. The external reader rejects unknown releases, mixed
+archives, incomplete reviews, repeated execution identities, stale results,
+late or ambiguous windows and missing direct findings. The active transfer
+does not replace the assessment of private captures or the original checker.
 
 ## Distribution attachments
 

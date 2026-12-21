@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+import iteration
 from developer import R9, developer_workflow
 from files import checked_json, identity, pin, read, require, sub
 from views import SI_KINDS, VIEWS, keyed, same
@@ -55,8 +56,8 @@ def populated(text):
     return isinstance(text, str) and text.strip() and "\0" not in text
 
 
-def distribution(root, files, revision, records):
-    folder, pins = CANDIDATES[revision]
+def distribution(root, files, revision, records, selected=None):
+    folder, pins = CANDIDATES[revision] if selected is None else selected
     required = {f"{folder}/{name}": sha for name, sha in pins.items()}
     require(required.items() <= files.items(), "wrong or missing SDK attachment")
     links = {}
@@ -94,9 +95,10 @@ def distribution(root, files, revision, records):
 def attachments(root, files, docket, records):
     """Report side measurements independently of the already issued operator status."""
     revision = docket.get("controller")
-    require(isinstance(revision, str) and revision in CANDIDATES, "unknown release source")
+    require(isinstance(revision, str), "unknown release source")
     require(docket["scope"] in ("native", "public"), "unknown scope")
-    folder, pins = CANDIDATES[revision]
+    current = None if revision in CANDIDATES else iteration.approved(revision)
+    folder, pins = CANDIDATES[revision] if current is None else (current["folder"], current["sdk"])
     # Native reviews may cite individual SDK files without claiming public distribution.
     for path, sha in files.items():
         group, _, name = path.partition("/")
@@ -109,10 +111,15 @@ def attachments(root, files, docket, records):
         same(docket[key], clocks[key], "measurement differs from authenticated resource record")
     result = {"resourceSha256": CLOCK_SHA, "bootstrapRun": clocks["bootstrapRun"],
               "recheckRun": clocks["recheckRun"], "sdk": None}
+    result["iteration"] = (iteration.blocked(root, files) if current is None else
+                           iteration.inspect(root, files, records, docket["scope"], revision, current))
     if docket["scope"] == "public":
-        result["sdk"] = distribution(root, files, revision, records)
+        result["sdk"] = distribution(root, files, revision, records, (folder, pins))
         if revision == R9:
             result["developer"] = developer_workflow(root, files, records, result["sdk"])
+        elif current is not None:
+            result["developer"] = developer_workflow(root, files, records, result["sdk"],
+                                                     revision=revision, folder_name=folder, pins=current["developer"])
     return result
 
 
