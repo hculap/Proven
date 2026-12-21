@@ -1,4 +1,4 @@
-"""Reacquire the selected R6 public GitHub records and replay the independent reader.
+"""Reacquire one selected release's GitHub records and replay the independent reader.
 
 Only fetch uses the network. Neither phase imports an application or runs
 any file from a downloaded archive. A match never issues a release decision.
@@ -14,8 +14,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).absolute().parents[2]
-SELECTION = ROOT / "docs/evidence/controls-r6/prepared.json"
-PIN = "98b1f8a1608dc87f0eea60d5c25805b9879ee582200eb0499ff7392c244a4372"
+RELEASES = {
+    "r6": (
+        "98b1f8a1608dc87f0eea60d5c25805b9879ee582200eb0499ff7392c244a4372",
+        "e622f4cd2a2f13959a33a4510a006a1796a455c6",
+    ),
+    "r7": (
+        "1168a0287955f7453325627c1d70695a2c9dce4483b9dea24c033bb5dc6d9f48",
+        "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+    ),
+}
 COLLECTOR = "toolchain/decision_controls/collect.py"
 AUDITOR = "tests/decision/audit.py"
 
@@ -47,11 +55,15 @@ def encode(row):
     )
 
 
-def load_selection():
-    require(digest(SELECTION) == PIN, "different control selection")
-    fixed = json.loads(SELECTION.read_bytes())
+def load_selection(release="r6"):
+    require(release in RELEASES, "unsupported control selection")
+    pin, revision = RELEASES[release]
+    selection = ROOT / f"docs/evidence/controls-{release}/prepared.json"
+    require(digest(selection) == pin, "different control selection")
+    fixed = json.loads(selection.read_bytes())
     require(
         fixed["format"] == "proven.decision.reacquire.v1"
+        and fixed["target"] == revision
         and len(fixed["groups"]) == 12,
         "selection format",
     )
@@ -144,10 +156,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("phase", choices=("fetch", "verify"))
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--release", choices=RELEASES, default="r6")
     args = parser.parse_args()
     directory = args.directory.absolute()
     fetch = args.phase == "fetch"
-    fixed = load_selection()
+    fixed = load_selection(args.release)
     if fetch:
         directory.mkdir(mode=0o700)
     groups = {
