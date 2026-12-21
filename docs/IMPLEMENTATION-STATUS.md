@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 22:36 UTC
+
+**FAIL.** Signed R9 at eb28db19 remains ineligible, the eligibility trial and benchmark transfer remain on hold. The latest local implementation at f6396734 and controller at 4160e4db passed 187 Rust tests with 46 host-specific tests ignored, Clippy, 126 observer and 19 ticket controls. The last [installed Hello run](evidence/iteration-loopback/README.md#history-reader-on-an-installed-sdk) on unsigned 769f88f9 still took 17.403754 s for an edit. [Driver evidence](evidence/iteration-loopback/DRIVER.md) records failed attempts separately from the fresh image comparisons. The [layout study](evidence/iteration-worker/README.md#definition-layout-data) matched its independent primary outputs. No LAT gate has passed.
+
+The active jobs at the last poll were 50907033029 (unsigned install), 50914440214 (AnTT detail) and 50914592451 (alternating witness study). Next verify their raw archives, address the rejected Bazel output tree without admitting links as program artifacts, rerun direct and live ticket commissioning, exercise dev and all strict clients with the Rust peer, and reduce remaining full-proof time. Preserve canonical compiler, test roster and all timing limits. Before any trial require a signed speed-compliant SDK and fresh successful qualification, independent reviews and the exact owner decision. No release or trial authority follows from these probes.
+
 ### 21 December 2026, 21:55 UTC
 
 **FAIL.** Last signed SDK eb28db19 fails LAT01 and lacks LAT02–04 measurements. [Independent archive reads](evidence/iteration-loopback/README.md#measured-sdk-file-custody) on unsigned 36de0465 under af9adb1a matched the installed client and all four Hello command outcomes in 50906454302. Edited and repaired proof windows both exceeded 16 seconds. Additional history changes in 0084d049 passed local checks. Installation of a30007a5 stopped pending purpose review. [Compiler observation](evidence/iteration-worker/README.md#reader-layout-and-profiling) on 90c17328 matched fresh builds, while the subsequent profiler failed compilation before execution.

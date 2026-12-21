@@ -90,3 +90,9 @@ The [phase 12 archive](https://github.com/hculap/Proven/actions/runs/50896884056
 | Verdict lower parts | 1,981 | 266.793 | 266.793 |
 
 The timings above come from `graph.load_roots`, `checking.chooses`, `checking.walks_it`, `by_need.by_hands` and `below.parts_of`. Two projections of eleven ZIPs agreed at SHA-256 `655d844ac9d78bdc85162a3c89c78ad61a63ab87c9a378bce649769921d352c5`. The edited, broken and repaired direct measurements were 9.773367 s, 1.878026 s and 3.042644 s. Only the distinct serialized detail invocation requested these Rust counters. Its verdict command alone took 4.086620 s. None of these windows include the complete developer operation.
+
+## Definition layout data
+
+[Study 50906071955](https://github.com/hculap/Proven/actions/runs/50906071955/job/157138483536) at `3f6f4b60adfb7431f594a2a493948dbc4877f952` added [immutable definition layouts](../../../toolchain/worker/layout) while continuing to bind the current verification's identities. Artifact 17486618131 has ZIP digest `e6c2ebb30833be417b5b1d9992408853bc27fa4481d9dc94f6081e0afee27fdb` and tar.zst digest `a2832599d4701eb6768049564c8243060bc975840f99ea3c281d2136a27ae65c`.
+
+[Records](records.json), entry `15`, report all six primary outputs and 729 cache members in the edited view. All primary comparison files matched the corresponding clean build. Direct role intervals in `result/*.outputs.json` were 15.956004 s cold, 8.262544 s changed, 8.196810 s repeated, 2.238092 s broken and 6.305960 s repaired. The diagnostic serial verdict took 4.880799 s. These exclude CLI, scheduling by Bazel and service time. These observations cannot isolate a speedup across hosts or establish a LAT result. Two complete ZIP reads reproduced SHA-256 `cd42850ffc320bdae1af9aff31ac76ca58a5aa076268999663562d94ea58d948` for this edition of `records.json`.

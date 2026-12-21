@@ -1,0 +1,744 @@
+{
+  "after": {
+    "broken": {
+      "actions": 3,
+      "appFileMap": "7cab09528661f4cde277966a8ea9f84c513a6924d62e8f456867f7fbe5c0fd5a",
+      "application": 3,
+      "build": {
+        "elapsedNs": 2752323956,
+        "events": 27,
+        "exit": 1,
+        "id": "d1ea7d96-9f0d-43de-a2d9-6a691c9b1fa9"
+      },
+      "cacheDigest": "ea98e6d4982681abbc3ef2c38443639754cc14a876f11b2544056d1306c76ddb",
+      "caches": {
+        "hello.tests.theorem.cache": 111,
+        "hello.theorem.cache": 133
+      },
+      "failures": [
+        [
+          "RattleTheorem",
+          "//app:hello"
+        ],
+        [
+          "RattleTheorem",
+          "//app:hello.tests"
+        ]
+      ],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "native": 3,
+      "observedGraphKeys": "487e16b49a4a8657d527743b5a9c0065c9596fd6baef54bbbb192ca251def12a",
+      "products": {
+        "hello.rtb": [
+          "f9e7db821ebb35a00ccd29e27acae6a5b742ee2eb5a88d186a7839be1908b057",
+          27645
+        ],
+        "hello.rtg": [
+          "8676ec58e24aec4034da79f1ca3cc7c568593e9f1152578748ededf9bd77323f",
+          7865
+        ]
+      },
+      "query": {
+        "elapsedNs": 765674319,
+        "events": 21,
+        "exit": 0,
+        "id": "61feebf1-ee37-4744-bc24-0968a504ebb5"
+      },
+      "spawns": "9b9bb9c935111d9b3d60b3daec4fcd793ed4b67738f3f6ce52a13a1c5d48ec7e",
+      "totalProducts": 246
+    },
+    "changed": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 7431339203,
+        "events": 25,
+        "exit": 0,
+        "id": "044f68ac-6c5c-46b4-b7d1-54e0731f7d68"
+      },
+      "cacheDigest": "eb130c05ea3bf18708fc9e6a19231ff587ef962e3fa4ca054a8da2f92dab4189",
+      "caches": {
+        "hello.tests.theorem.cache": 110,
+        "hello.theorem.cache": 132,
+        "hello.verdict.cache": 169
+      },
+      "failures": [],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ],
+      "native": 4,
+      "nextTransfer": {
+        "all": 411,
+        "carried": 410,
+        "digest": "ab16f38213eeff32d7c143fcbc0cd968ced5cb6b7ea255019e4759db9267d1b6",
+        "excluded": [
+          "hello.verdict.cache/judged"
+        ]
+      },
+      "observedGraphKeys": "c73b04d5320ca0c21039fa6fd0f4d1ff001d6b061225e3b23e0022e8c941800e",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "f9e7db821ebb35a00ccd29e27acae6a5b742ee2eb5a88d186a7839be1908b057",
+          27645
+        ],
+        "hello.rtg": [
+          "8676ec58e24aec4034da79f1ca3cc7c568593e9f1152578748ededf9bd77323f",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "59da81d801fb383f5bb40d957e7620cdfe60243ffb223e20e896d1631a06f48c",
+          5153822
+        ],
+        "hello.theorem": [
+          "77496249707590dfd578819865e783307fbe0d3acf780715e6a8a6d9c4be5dea",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 868845187,
+        "events": 21,
+        "exit": 0,
+        "id": "cd61fbe0-c956-47f6-81e7-7aa75b669e32"
+      },
+      "spawns": "488274269c7c3702ae9eaa30f079cffdac5ab71193e99e44da157bd33c7c0da2",
+      "totalProducts": 417
+    },
+    "cold": {
+      "actions": 60,
+      "appFileMap": "2c832e5affec682307f8dd332c39e9fc2b96e6701d9d0891922880dca704bf0c",
+      "application": 5,
+      "build": {
+        "elapsedNs": 560737675908,
+        "events": 25,
+        "exit": 0,
+        "id": "3cd6f803-85f3-4a35-b883-12565c57e8cc"
+      },
+      "cacheDigest": "8785e317933ff00a51886581558cd525c153e8753ab8af613909f8ec23d077c2",
+      "caches": {
+        "hello.tests.theorem.cache": 96,
+        "hello.theorem.cache": 121,
+        "hello.verdict.cache": 165
+      },
+      "failures": [],
+      "markers": [],
+      "native": 54,
+      "nextTransfer": {
+        "all": 382,
+        "carried": 382,
+        "digest": "c832cac3129d128becd46cee2d18549c255e9a9c2afe9f1619047fda3d3a9e67",
+        "excluded": []
+      },
+      "observedGraphKeys": "895ec7600163882ffd06cc6699f516d5628f3fc274ce6b0f64463a21b867e81e",
+      "products": {
+        "hello": [
+          "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          316480
+        ],
+        "hello.rtb": [
+          "62822a241115ceeb705911ef05d1c859e024c02f2c58421efb0749cc235922b9",
+          27643
+        ],
+        "hello.rtg": [
+          "8676ec58e24aec4034da79f1ca3cc7c568593e9f1152578748ededf9bd77323f",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "2834cb417d991af3f68e6aa74f0ed7e40d9166a625225145140658999d90a5b4",
+          5153759
+        ],
+        "hello.theorem": [
+          "1e78a2b7fb0569c5106e79395573a38522dd228a714dc61c848d138e731e6639",
+          5381990
+        ],
+        "hello.verdict": [
+          "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 23164171836,
+        "events": 21,
+        "exit": 0,
+        "id": "9ef22154-25c0-47fa-8742-4470484e1301"
+      },
+      "spawns": "ecdd224a41de8d9af15f36474cd36a90b694974b0cd6286d1aeb89c57c8d809a",
+      "totalProducts": 11813
+    },
+    "control": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 8181255981,
+        "events": 25,
+        "exit": 0,
+        "id": "2bad23d5-b7ce-46e5-9581-6ecf1807d1d6"
+      },
+      "cacheDigest": "a8c8ead0a3a26e4b89c28da90ef1446045bf8807bd7fd46e24f6ce137ee45871",
+      "caches": {
+        "hello.tests.theorem.cache": 96,
+        "hello.theorem.cache": 121,
+        "hello.verdict.cache": 165
+      },
+      "failures": [],
+      "markers": [],
+      "native": 4,
+      "observedGraphKeys": "b6efb1734ac53c9d691bdefc3eec6b0311545e687f19a874f41ffde824a9abc2",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "f9e7db821ebb35a00ccd29e27acae6a5b742ee2eb5a88d186a7839be1908b057",
+          27645
+        ],
+        "hello.rtg": [
+          "8676ec58e24aec4034da79f1ca3cc7c568593e9f1152578748ededf9bd77323f",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "59da81d801fb383f5bb40d957e7620cdfe60243ffb223e20e896d1631a06f48c",
+          5153822
+        ],
+        "hello.theorem": [
+          "77496249707590dfd578819865e783307fbe0d3acf780715e6a8a6d9c4be5dea",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 717324048,
+        "events": 21,
+        "exit": 0,
+        "id": "9502ea3d-7105-4fd0-b8e9-3b72e4907241"
+      },
+      "spawns": "10b591a7c08ef4d0447d24bcde898a23472fed56482fe14703a691e7d2377083",
+      "totalProducts": 388
+    },
+    "repair": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 4965276044,
+        "events": 25,
+        "exit": 0,
+        "id": "3f7c03d2-ad0f-4791-81c1-9597855ecf7c"
+      },
+      "cacheDigest": "eb130c05ea3bf18708fc9e6a19231ff587ef962e3fa4ca054a8da2f92dab4189",
+      "caches": {
+        "hello.tests.theorem.cache": 110,
+        "hello.theorem.cache": 132,
+        "hello.verdict.cache": 169
+      },
+      "failures": [],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ],
+      "native": 4,
+      "observedGraphKeys": "c73b04d5320ca0c21039fa6fd0f4d1ff001d6b061225e3b23e0022e8c941800e",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "f9e7db821ebb35a00ccd29e27acae6a5b742ee2eb5a88d186a7839be1908b057",
+          27645
+        ],
+        "hello.rtg": [
+          "8676ec58e24aec4034da79f1ca3cc7c568593e9f1152578748ededf9bd77323f",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "59da81d801fb383f5bb40d957e7620cdfe60243ffb223e20e896d1631a06f48c",
+          5153822
+        ],
+        "hello.theorem": [
+          "77496249707590dfd578819865e783307fbe0d3acf780715e6a8a6d9c4be5dea",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 719295668,
+        "events": 21,
+        "exit": 0,
+        "id": "7f1c9bdd-1fc2-4390-ad70-4d377ce75c50"
+      },
+      "spawns": "63daace9873df2b00db9ac59e1b7f046a08a3efcb89f136978bccdb00d5412d6",
+      "totalProducts": 417
+    }
+  },
+  "before": {
+    "broken": {
+      "actions": 3,
+      "appFileMap": "7cab09528661f4cde277966a8ea9f84c513a6924d62e8f456867f7fbe5c0fd5a",
+      "application": 3,
+      "build": {
+        "elapsedNs": 2593868075,
+        "events": 27,
+        "exit": 1,
+        "id": "f4837b55-163f-4663-a12e-b71077394db4"
+      },
+      "cacheDigest": "ea98e6d4982681abbc3ef2c38443639754cc14a876f11b2544056d1306c76ddb",
+      "caches": {
+        "hello.tests.theorem.cache": 111,
+        "hello.theorem.cache": 133
+      },
+      "failures": [
+        [
+          "RattleTheorem",
+          "//app:hello"
+        ],
+        [
+          "RattleTheorem",
+          "//app:hello.tests"
+        ]
+      ],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem"
+      ],
+      "native": 3,
+      "observedGraphKeys": "487e16b49a4a8657d527743b5a9c0065c9596fd6baef54bbbb192ca251def12a",
+      "products": {
+        "hello.rtb": [
+          "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+          27645
+        ],
+        "hello.rtg": [
+          "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+          7865
+        ]
+      },
+      "query": {
+        "elapsedNs": 568394992,
+        "events": 21,
+        "exit": 0,
+        "id": "f38e0d60-f90c-427b-8bd9-666bd5fc39ab"
+      },
+      "spawns": "29cdae7a17527b9157f8780a25f358e470eca612270f1b661d7422973ff08315",
+      "totalProducts": 246
+    },
+    "changed": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 6950118136,
+        "events": 25,
+        "exit": 0,
+        "id": "8aae92ad-3ecf-4ee2-8178-6b1e3889e139"
+      },
+      "cacheDigest": "eb130c05ea3bf18708fc9e6a19231ff587ef962e3fa4ca054a8da2f92dab4189",
+      "caches": {
+        "hello.tests.theorem.cache": 110,
+        "hello.theorem.cache": 132,
+        "hello.verdict.cache": 169
+      },
+      "failures": [],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ],
+      "native": 4,
+      "nextTransfer": {
+        "all": 411,
+        "carried": 411,
+        "digest": "3678b28ac82e674c0683a32a9ce9116d6f22a6db012f0dcf32c1bfe7b9e2f0d4",
+        "excluded": []
+      },
+      "observedGraphKeys": "b6efb1734ac53c9d691bdefc3eec6b0311545e687f19a874f41ffde824a9abc2",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+          27645
+        ],
+        "hello.rtg": [
+          "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+          5153822
+        ],
+        "hello.theorem": [
+          "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 717182413,
+        "events": 21,
+        "exit": 0,
+        "id": "99f0b350-fec4-4bd2-9cb2-dbef3b2df63a"
+      },
+      "spawns": "62ae7ace1b1d11063d91aa6cfafe163b63ad73813aaa5cff1905aee887f4c8b7",
+      "totalProducts": 417
+    },
+    "cold": {
+      "actions": 60,
+      "appFileMap": "2c832e5affec682307f8dd332c39e9fc2b96e6701d9d0891922880dca704bf0c",
+      "application": 5,
+      "build": {
+        "elapsedNs": 515503640085,
+        "events": 25,
+        "exit": 0,
+        "id": "d2cc5421-127c-44fa-a0e9-c04f348ec641"
+      },
+      "cacheDigest": "8785e317933ff00a51886581558cd525c153e8753ab8af613909f8ec23d077c2",
+      "caches": {
+        "hello.tests.theorem.cache": 96,
+        "hello.theorem.cache": 121,
+        "hello.verdict.cache": 165
+      },
+      "failures": [],
+      "markers": [],
+      "native": 54,
+      "nextTransfer": {
+        "all": 382,
+        "carried": 382,
+        "digest": "c832cac3129d128becd46cee2d18549c255e9a9c2afe9f1619047fda3d3a9e67",
+        "excluded": []
+      },
+      "observedGraphKeys": "063da5f2d21856abef2587dcb2fedfd50c398f7a516647ad22f5cfc1f14a2310",
+      "products": {
+        "hello": [
+          "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          316480
+        ],
+        "hello.rtb": [
+          "a0e6d5b497334e128deaa7829a8945c9c4384f4b00b4675bbf5adddd267c411b",
+          27643
+        ],
+        "hello.rtg": [
+          "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+          5153759
+        ],
+        "hello.theorem": [
+          "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+          5381990
+        ],
+        "hello.verdict": [
+          "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 20308054157,
+        "events": 21,
+        "exit": 0,
+        "id": "296a2674-f2d3-4928-8fcd-f22c927121f7"
+      },
+      "spawns": "0f59b8a66804e925ed4295815854a0653d31b9973cdd57ef8c76d49a55bc9395",
+      "totalProducts": 11813
+    },
+    "control": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 8066403552,
+        "events": 25,
+        "exit": 0,
+        "id": "8a066976-b8a6-47aa-9871-034abe5b002d"
+      },
+      "cacheDigest": "a8c8ead0a3a26e4b89c28da90ef1446045bf8807bd7fd46e24f6ce137ee45871",
+      "caches": {
+        "hello.tests.theorem.cache": 96,
+        "hello.theorem.cache": 121,
+        "hello.verdict.cache": 165
+      },
+      "failures": [],
+      "markers": [],
+      "native": 4,
+      "observedGraphKeys": "b6efb1734ac53c9d691bdefc3eec6b0311545e687f19a874f41ffde824a9abc2",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+          27645
+        ],
+        "hello.rtg": [
+          "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+          5153822
+        ],
+        "hello.theorem": [
+          "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 415722216,
+        "events": 21,
+        "exit": 0,
+        "id": "02b111f0-8f8a-4c70-84a2-e914d2f9ae6a"
+      },
+      "spawns": "04721b3e59af350a720402f624a4c67ee93390ab1b26cf386e642e4d387ad2d1",
+      "totalProducts": 388
+    },
+    "repair": {
+      "actions": 5,
+      "appFileMap": "a906f547bf62eec7c4ec374ee5fc577362249d6ade1db445fac3b9e9a5b6fbb8",
+      "application": 5,
+      "build": {
+        "elapsedNs": 3250054104,
+        "events": 25,
+        "exit": 0,
+        "id": "62f7c4ab-baba-4135-a235-8e368b964437"
+      },
+      "cacheDigest": "eb130c05ea3bf18708fc9e6a19231ff587ef962e3fa4ca054a8da2f92dab4189",
+      "caches": {
+        "hello.tests.theorem.cache": 110,
+        "hello.theorem.cache": 132,
+        "hello.verdict.cache": 169
+      },
+      "failures": [],
+      "markers": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ],
+      "native": 4,
+      "observedGraphKeys": "c73b04d5320ca0c21039fa6fd0f4d1ff001d6b061225e3b23e0022e8c941800e",
+      "products": {
+        "hello": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ],
+        "hello.rtb": [
+          "b133b465203382b49e77857ffd168b9ef8de8b050e96432291b7177f26874beb",
+          27645
+        ],
+        "hello.rtg": [
+          "e6aa6b562b879891b8c44dba7d2448a60d20231e51c6a55206a3d380ea711af2",
+          7865
+        ],
+        "hello.tests.theorem": [
+          "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+          5153822
+        ],
+        "hello.theorem": [
+          "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+          5382038
+        ],
+        "hello.verdict": [
+          "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          316480
+        ]
+      },
+      "query": {
+        "elapsedNs": 414671901,
+        "events": 21,
+        "exit": 0,
+        "id": "822d2510-e330-495c-87fa-d6d54967d54e"
+      },
+      "spawns": "0cd720a073cbc77bfc7a1a059f995f1106bafd2d9e7f1e1ed27328767c94ea62",
+      "totalProducts": 417
+    }
+  },
+  "captures": [
+    {
+      "captures": {
+        "iteration-cost-1": {
+          "bytes": 118458505,
+          "id": 17468591472,
+          "members": 140,
+          "tar": "9d7ac15178ff088cfc93146d7ea6bcf2b3a762076da27d948b4b5782e1055a85",
+          "zip": "71e2e336088c115ad780282116bb9a99dd19db5da43e616debf1c4a375e6a329"
+        }
+      },
+      "job": 157011614837,
+      "run": 50869296119,
+      "snapshots": {
+        "artifacts.json": "8db718ff90df222041a25339d0a6d6a2ef80b23b06f91a6b78ad447dd8c2fe0c",
+        "jobs.json": "e0a0224f1d63af7be40163d709bd1be7a370a7ff2e3a8708773e0631b722844c",
+        "run.json": "5d876bd6a0e8b840b1d645637508b89d5ecaeaa3701765ec66bddf2bd89eb04d"
+      },
+      "source": "ac63a22be7bdb05ce792017c37b93f9ee51362e0"
+    },
+    {
+      "captures": {
+        "iteration-cost-1": {
+          "bytes": 232452895,
+          "id": 17483994910,
+          "members": 148,
+          "tar": "f929c07253276b48a9c0c04a1e75f9877cbc982c221fe6d6d52eb70fb06ca72e",
+          "zip": "fb2ede79afd4e8967ddfc780704716a8eff8160598900b0f6ab069ea8239769d"
+        }
+      },
+      "job": 157152653978,
+      "run": 50910203295,
+      "snapshots": {
+        "artifacts.json": "80d311c95a1530c26aa84be3f3b1be0d2d2e56dbcab49761b787338d37ef320f",
+        "jobs.json": "d520bc427531d42f6256b73a9f1fb2b7122ec5e3af07fdc2ee496afaedddfc5b",
+        "run.json": "ebf527577877b425a80aa7550bb04d26a63d81d71ee27996fa1a5dacbbd6ab8a"
+      },
+      "source": "91a2d707cb76dd04bed77e617a59c4a4a1868fd3"
+    },
+    {
+      "captures": {
+        "ticket-engine-1": {
+          "bytes": 111883424,
+          "id": 17484516095,
+          "members": 1,
+          "tar": "0e8112558503199b1ecd872c23da1dbdbd4019c012f187bbed90d1c61ac0963e",
+          "zip": "aab606d2f38544529f6866bea312a0ed0dba2abb33b952b85762c66d3087d1e2"
+        },
+        "ticket-rebuild-1": {
+          "bytes": 7351867,
+          "id": 17482359864,
+          "members": 30,
+          "tar": "13cf0777c7633623ee6ab96ef6825857e2a1de3d28fb58f9e5425c6746ad5514",
+          "zip": "dd06383d54fd837ccd433d9261dcd474d27940152cbb2b860c7eca8f9b06231c"
+        }
+      },
+      "job": 157145920815,
+      "run": 50908240245,
+      "snapshots": {
+        "artifacts.json": "4637bb0c4fb8cf9b2fc33b544d4078848530b25740776cf6ad6b3d49163f66b7",
+        "jobs.json": "bcf87f9a2c27607fdb9006b3c223c217ecc9c3a8675e868d82530ed769265164",
+        "run.json": "228e309e71999d6f3472faa9bb0ccc2e4218c0547b8462d7dc47cc8ca3df0f94"
+      },
+      "source": "215f214aaef7036cbd1443308ec26e43ef2bd4fb"
+    }
+  ],
+  "comparedWithWarmEdit": {
+    "broken": {
+      "changed": 8,
+      "extra": 2,
+      "missing": 169
+    },
+    "cold": {
+      "changed": 28,
+      "extra": 0,
+      "missing": 29
+    },
+    "control": {
+      "changed": 0,
+      "extra": 0,
+      "missing": 29
+    },
+    "repair": {
+      "changed": 0,
+      "extra": 0,
+      "missing": 0
+    }
+  },
+  "comparison": {
+    "broken": {
+      "changedInputPaths": 22,
+      "differencePairsDigest": "73f122b91d3a04785af9f2cfed92cf43da610f509c2132c40cc47dd12ee4a102",
+      "namesDigest": "2662bac27f2a34e11b20c63caf7341ac9686cd08b3ff96e6a7a99420e3051eb5",
+      "outputsDiffering": 2,
+      "sizeChanges": []
+    },
+    "changed": {
+      "changedInputPaths": 40,
+      "differencePairsDigest": "e5e3d3cc194ae166a08b4b9869aff7d7b9e1f25114211131391e3ce41863d1ec",
+      "namesDigest": "37147c73cacdb39af6faeb4dee302d824f7ce291fa802ed8258c7948471d30c8",
+      "outputsDiffering": 4,
+      "sizeChanges": []
+    },
+    "cold": {
+      "changedInputPaths": 66,
+      "differencePairsDigest": "7c776056322c3cdc5b6066950f841991f5e12a98697ec9e0cd1711f1a38e5630",
+      "namesDigest": "83fa18b2edb74c58502577c9c1e5a551fa5cd9a6e1f07d98d34055d318cefd29",
+      "outputsDiffering": 78,
+      "sizeChanges": []
+    },
+    "control": {
+      "changedInputPaths": 40,
+      "differencePairsDigest": "e5e3d3cc194ae166a08b4b9869aff7d7b9e1f25114211131391e3ce41863d1ec",
+      "namesDigest": "37147c73cacdb39af6faeb4dee302d824f7ce291fa802ed8258c7948471d30c8",
+      "outputsDiffering": 4,
+      "sizeChanges": []
+    },
+    "repair": {
+      "changedInputPaths": 40,
+      "differencePairsDigest": "e5e3d3cc194ae166a08b4b9869aff7d7b9e1f25114211131391e3ce41863d1ec",
+      "namesDigest": "37147c73cacdb39af6faeb4dee302d824f7ce291fa802ed8258c7948471d30c8",
+      "outputsDiffering": 4,
+      "sizeChanges": []
+    }
+  },
+  "deltas": "96f902ef2be4b9cff92b644034e81b38986255862b91aee44f8798103a8b65f3",
+  "graph": "d77cc1ff3b97e7aa3d39ac75813b084a77b7204465b991a277dd80ff4f8e1a16",
+  "identities": {
+    "pins.json": "6742cbc922c452d3e5fb5e24b3ee0149ae7fbb677222677ff34e367f7bd766d2",
+    "roster.sha256": "a65e6191321c400526fba058eaed63daf6596edc7f35defb91ffc8546dbdfa29",
+    "worker.pin": "e28ced489724fdd0e6fe5441d2f0754ac27989750c84adadfc672c0312ae29e4"
+  },
+  "newRoster": "6be12f728fa529459d7e59f607baf52994521265b594dbad2dac104a441291a6",
+  "oldRoster": "9f07e1d82b1fdfce53d35194db7f548aaf8e9d2211cf3205237ae57de287d469",
+  "origins": "223f02c9ed14a07b18f81bdc852f8bf3f4ddaa864dcf2d5f7f81500c7671dc9a",
+  "releaseCredit": false,
+  "sdk": {
+    "gh-50869296119-1": {
+      "assignment": "f9682e05be37ed5c8c51b0c9c6b9cac605e91600d547bdbe43de0bdf83de7a1d",
+      "cli": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "guestExit": 0,
+      "lock": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "relay": "715fe9e59994a479520c1e680e929ff2950c0e77b20d58396e09fc6db3eb70c9",
+      "request": "12aa9ff9c26dc2de9fa65fbb7ae2f2fb090340f75bdf043da1716245fbd4903f",
+      "signedCompiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
+    },
+    "gh-50910203295-1": {
+      "assignment": "739256d7ad398bac1d8e4506fae4d280227f9eef232689b6cba49f8859c74fbd",
+      "cli": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+      "guestExit": 0,
+      "lock": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+      "relay": "f86d4161005bc11582ac89e5c98e0206e29aaf72f35970cdaf85b8d1af701a16",
+      "request": "e3e4f1075ffb6e1ad02e48bee9e5e257709444900533eb58dd1b9d5d227f2bef",
+      "signedCompiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"
+    }
+  }
+}

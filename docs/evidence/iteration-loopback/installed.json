@@ -430,5 +430,221 @@
     "review": "a829bbddc7684602f84f73c5b548372489246c9edfe31e4d04a2168a5efa6823",
     "sdkArtifact": 17481833579,
     "source": "36de0465457423175307d7b6aa598dfa0162bcdd"
+  },
+  "50910822209": {
+    "artifact": 17486530382,
+    "controller": "76be25c1483808ea8149130d34ad1eec824e5551",
+    "graph": "3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7",
+    "measurements": {
+      "baseline": {
+        "clientNs": 106956407595,
+        "decision": "PROVED",
+        "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "externalNs": 106956672445,
+        "id": "p-2949a9f80405dda56b24549dc03de094",
+        "innerNs": {
+          "graph": 26774349871,
+          "program": 38939603056,
+          "upstream": 4353176479
+        },
+        "input": "ba60999043a9f63f81756dd04872c157bb5663548e99c6c255111fa77cc47188",
+        "otherNs": 36889278189,
+        "snapshot": "49b43629d4e08b99884b03ca12ea0102c4beaa6b6bae63dcd6e089945ff904c1",
+        "spawns": [
+          [
+            "Bodies",
+            "hello",
+            "0.032s"
+          ],
+          [
+            "Bodies",
+            "runtime",
+            "0.043s"
+          ],
+          [
+            "Contracts",
+            "runtime",
+            "2.260s"
+          ],
+          [
+            "Interface",
+            "runtime",
+            "0.021s"
+          ],
+          [
+            "Publish",
+            "hello",
+            "0.015s"
+          ],
+          [
+            "Theorem",
+            "hello",
+            "6.730s"
+          ],
+          [
+            "Theorem",
+            "hello.tests",
+            "11.393s"
+          ],
+          [
+            "Theorem",
+            "runtime",
+            "11.916s"
+          ],
+          [
+            "Theorem",
+            "runtime.tests",
+            "12.144s"
+          ],
+          [
+            "Typing",
+            "runtime",
+            "1.638s"
+          ],
+          [
+            "Verdict",
+            "hello",
+            "8.157s"
+          ]
+        ],
+        "stages": [
+          "authorize",
+          "authorize",
+          "prove"
+        ]
+      },
+      "broken": {
+        "clientNs": 9327922535,
+        "decision": "REJECTED",
+        "elf": null,
+        "externalNs": 9328163949,
+        "id": "p-9ddfa5be2663dfd330171868142980cb",
+        "innerNs": {
+          "graph": 929650866,
+          "program": 6158265586
+        },
+        "input": "081f0f1da3716b32a4de4411f529a41e0689207619a1aa4774c8181b200cd083",
+        "otherNs": 2240006083,
+        "snapshot": "5ca0be849316c51bece0202588256a4f76755ce8842aab093f250c01cecd78f6",
+        "spawns": [
+          [
+            "Bodies",
+            "hello",
+            "0.027s"
+          ],
+          [
+            "Theorem",
+            "hello",
+            "5.063s"
+          ],
+          [
+            "Theorem",
+            "hello.tests",
+            "5.108s"
+          ]
+        ],
+        "stages": [
+          "authorize",
+          "authorize"
+        ]
+      },
+      "edited": {
+        "clientNs": 17403518385,
+        "decision": "PROVED",
+        "elf": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "externalNs": 17403754007,
+        "id": "p-497c54c2087dca11a55ff2276468119d",
+        "innerNs": {
+          "graph": 1204830562,
+          "program": 13115303017
+        },
+        "input": "8222a6d1a97bf5c7cfccef99160af31cd1ed9b6721f168dfcfa20a3ea91bee6f",
+        "otherNs": 3083384806,
+        "snapshot": "5ba49f35a7fcfb258eeafddd69871e670da9ee4570031880348a261bd6392ef3",
+        "spawns": [
+          [
+            "Bodies",
+            "hello",
+            "0.021s"
+          ],
+          [
+            "Publish",
+            "hello",
+            "0.006s"
+          ],
+          [
+            "Theorem",
+            "hello",
+            "5.002s"
+          ],
+          [
+            "Theorem",
+            "hello.tests",
+            "5.219s"
+          ],
+          [
+            "Verdict",
+            "hello",
+            "7.072s"
+          ]
+        ],
+        "stages": [
+          "authorize",
+          "authorize",
+          "prove"
+        ]
+      },
+      "repair": {
+        "clientNs": 17968823116,
+        "decision": "PROVED",
+        "elf": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+        "externalNs": 17969054802,
+        "id": "p-8dbc77ff73b31c423b7730b9524ad1d5",
+        "innerNs": {
+          "graph": 1010188472,
+          "program": 13432822410
+        },
+        "input": "ba60999043a9f63f81756dd04872c157bb5663548e99c6c255111fa77cc47188",
+        "otherNs": 3525812234,
+        "snapshot": "49b43629d4e08b99884b03ca12ea0102c4beaa6b6bae63dcd6e089945ff904c1",
+        "spawns": [
+          [
+            "Bodies",
+            "hello",
+            "0.032s"
+          ],
+          [
+            "Publish",
+            "hello",
+            "0.006s"
+          ],
+          [
+            "Theorem",
+            "hello",
+            "5.062s"
+          ],
+          [
+            "Theorem",
+            "hello.tests",
+            "5.248s"
+          ],
+          [
+            "Verdict",
+            "hello",
+            "7.634s"
+          ]
+        ],
+        "stages": [
+          "authorize",
+          "authorize",
+          "prove"
+        ]
+      }
+    },
+    "pid": 17,
+    "releaseCredit": false,
+    "review": "28fa37cb572f119ada2e9b2899a3cad36eb5f8765d3516bbad7bd5ec006de170",
+    "sdkArtifact": 17485866202,
+    "source": "769f88f940f47ae81dce288aae2d73da86b61bbe"
   }
 }

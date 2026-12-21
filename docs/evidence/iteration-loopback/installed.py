@@ -7,6 +7,12 @@ from pathlib import Path
 
 PINS = {
     # GitHub run, SDK source, controller, transport digest and guest inventory.
+    50910822209: (
+        "769f88f940f47ae81dce288aae2d73da86b61bbe",
+        "76be25c1483808ea8149130d34ad1eec824e5551",
+        "f43f5d008c222f886594b700ab3b84b259b02d86a518001e38aea4b2290eb9f0",
+        "7d76c7f6b16fa4beb9446fdfe49ae56454a0cd3bf6524c10cc97dafd0e081424",
+    ),
     50906454302: (
         "36de0465457423175307d7b6aa598dfa0162bcdd",
         "af9adb1ac401f121d4799621652cb22dae85464f",

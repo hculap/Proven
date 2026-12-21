@@ -123,3 +123,18 @@ The integrated offline tests in `r10/rust/reports` used the pinned Rust nightly,
 | Repaired | 16.959384 | 0.644546 | 11.888685 | 4.425998 | PROVED |
 
 Source for the table is the run's `measurements` in [installed.json](installed.json), rounded from nanoseconds. The first call also spent 4.072148 s in the separate upstream command. The reader reconciles all 11, 5, 3 and 5 program actions in order. Repair restored the initial output identity on a fresh publication. The rejection had no published executable. Both successful warm calls exceeded 10 s. This exercise used only the Hello project and predates the new history reader. It provides no release credit.
+
+## History reader on an installed SDK
+
+[Run 50910822209](https://github.com/hculap/Proven/actions/runs/50910822209/job/157154759123) used controller `76be25c1483808ea8149130d34ad1eec824e5551` and the unsigned SDK assembled in [50907033029](https://github.com/hculap/Proven/actions/runs/50907033029) from `769f88f940f47ae81dce288aae2d73da86b61bbe`. The client ran `prove --strict --json` on the same live operator across the four views. Each edit has a new graph, executed actions, command log, history check and run ID. The cold view also ran the upstream restoration.
+
+| Captured Hello call | External seconds | Query | Build | Other | Decision |
+|---|---:|---:|---:|---:|---|
+| Initial | 106.956672 | 26.774350 | 38.939603 | 36.889278 | PROVED |
+| Edited | 17.403754 | 1.204831 | 13.115303 | 3.083385 | PROVED |
+| Incomplete proof | 9.328164 | 0.929651 | 6.158266 | 2.240006 | REJECTED |
+| Repaired | 17.969055 | 1.010188 | 13.432822 | 3.525812 | PROVED |
+
+All times come from `50910822209.measurements` in [installed.json](installed.json), rounded from nanoseconds. Two offline reads via [installed.py](installed.py) matched SHA-256 `f6e6f84a75988970c609f46eabfdb011c9b3cc324784954a6b2b58f61c13f84b` for the three archived runs. The edited call alone took over ten seconds. These unsigned Hello observations lack the signed domain exercise and service restart required by LAT01–04. The runners differ between runs, so the times cannot isolate the effect of this change.
+
+See [the separate driver study](DRIVER.md) for proof artifact comparisons and failed starts.
