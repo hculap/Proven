@@ -518,6 +518,35 @@ def envelopes(link, name, workspace, remote, invocation, broken):
             )
 
 
+def proof_hole(text, goal, args):
+    # Pinned antt-elab/src/session/options.rs, Threads::a_job_is_held_back.
+    # Only the first line of this theorem's stderr may carry the scheduler note.
+    if text.startswith("antt:"):
+        line, _, text = text.partition("\n")
+        note = re.fullmatch(
+            r"antt: memory is short, so some of the ([1-9][0-9]{0,19}) jobs wait at times: "
+            r"(0|[1-9][0-9]{0,13}) MiB are left to take\. Under `ulimit -v` or `ulimit -d` "
+            r"each job's stack counts as 1 GiB",
+            line,
+        )
+        # The reported MiB value is a u64 byte count shifted right by 20.
+        if not note or int(note[2]) >= 1 << 44:
+            return False
+        # linked() validates the thread count. execution() binds these args to the actual spawn.
+        if args[-1:] == ["--threads"] or any(arg.startswith("--threads=") for arg in args):
+            return False
+        if grammar.flags(args, "--threads") != [note[1]]:
+            return False
+    return (
+        text.startswith("error: this hole needs ")
+        and goal + " known = ?" in text
+        and "app/proofs/Lib.antt" in text
+        and "\nerror: " not in text
+        and "\nERROR: " not in text
+        and "\nantt:" not in text
+    )
+
+
 def join(link, name, workspace, remote, inputs, goal=None):
     """Match exact captured sources against the configured graph and executed proof."""
     require(
@@ -536,7 +565,7 @@ def join(link, name, workspace, remote, inputs, goal=None):
     require(failed == {k: v["target"] for k, v in invocation["failed"].items()}, "failure causes disagree")
     binary = BIN + "app/" + name
     if broken:
-        trace = direct(folder / "launch.log").read_text()
+        trace = direct(folder / "launch.log").read_bytes().decode("utf-8")
         for primary, owner in failed.items():
             failure = invocation["failed"][primary]
             action = (
@@ -550,11 +579,7 @@ def join(link, name, workspace, remote, inputs, goal=None):
             text, separator, _ = trace.split(action)[1].partition("\n\nfound 1 error\n")
             require(
                 separator
-                and text.startswith("error: this hole needs ")
-                and goal + " known = ?" in text
-                and "app/proofs/Lib.antt" in text
-                and "\nerror: " not in text
-                and "\nERROR: " not in text
+                and proof_hole(text, goal, nodes[primary]["args"])
                 and timestamp(failure["start"]).replace(
                     microsecond=timestamp(failure["start"]).microsecond // 1000 * 1000
                 )
