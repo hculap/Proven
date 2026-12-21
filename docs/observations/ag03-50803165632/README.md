@@ -1,0 +1,30 @@
+# R9 project and agent materials
+
+[Build](https://github.com/hculap/Proven/actions/runs/50803165632/job/156782358528) and [repeat](https://github.com/hculap/Proven/actions/runs/50803165632/job/156782358553) each ran `proven new sample --json` on the signed candidate source. The [first extraction](build.json) and [second extraction](repeat.json) agree with each other and the [original project](../ag03-50568272083/starter.json) at every one of the 31 project paths and 21 procedure paths. Their `executed` hashes differ because each covers that job's own request, invocation ID and elapsed time. All remaining fields in the two underlying creation records are identical.
+
+The [Codex](../ag03-50568272083/codex.json) and [Claude Code](../ag03-50568272083/claude.json) captures document discovery and use of these exact procedure files. The comparison uses those historical client observations. No additional inference was charged for R9.
+
+Recheck in the evidence checkout with `BUILD` and `REPEAT` set to the respective authenticated `evidence/distribution` directories.
+
+```bash
+set -eu
+d=docs/observations
+dest=$(mktemp -d)
+for lane in build repeat
+do
+  src=$BUILD
+  if test "$lane" = repeat; then src=$REPEAT; fi
+  python3 -IB tests/trials/demo.py --measurement "$src" \
+    --lock-sha256 9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc \
+    --out "$dest/$lane" >"$dest/$lane.json"
+  cmp "$dest/$lane.json" "$d/ag03-50803165632/$lane.json"
+  jq -es '
+    (.[0].starter == .[1].starter) and
+    (.[0].procedures == .[1].procedures) and
+    (.[0].starter | length == 31) and
+    (.[0].procedures | length == 21)
+  ' "$d/ag03-50568272083/starter.json" "$dest/$lane.json"
+done
+jq -es 'map(del(.invocationId, .elapsedMs, .data.request)) | .[0] == .[1]' \
+  "$BUILD/create-starter.json" "$REPEAT/create-starter.json"
+```

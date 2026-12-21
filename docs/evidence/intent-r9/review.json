@@ -1,0 +1,2568 @@
+{
+  "acquisition": {
+    "history": {
+      "archiveSha256": "b0b4f00204a65ccf9e2f238275a9518fde432f08d8a7a2efd213aad381c86668",
+      "artifact": {
+        "digest": "sha256:8af08c851e1b1eef26468704e04e3cb90acae8fd4b4fbd7b993003b4db23bdf9",
+        "id": 17437922311,
+        "name": "history-1",
+        "size_in_bytes": 19511385
+      },
+      "attempt": 1,
+      "checksumsSha256": "2a662de1a4974c9abd158dff9aa32ea5a992e130ef87174590cb21298896bda4",
+      "fileCount": 449,
+      "kernel": "7.0.0-1020-azure",
+      "measurementSha256": "14705e97401747be0278b98282eb8ce11eeee143ba07f206bf3c3576dbef379f",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249698,
+      "streamBytes": 265978346,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    },
+    "intent-wire": {
+      "archiveSha256": "5f428111b99905aacf71fefdda98ade0cd4cf4069086ee7698c28320638cb14a",
+      "artifact": {
+        "digest": "sha256:d3a991abeae94110a05ca079fd2f67d94f6b0394f93dfa065b42fec5918be80a",
+        "id": 17437488781,
+        "name": "intent-wire-1",
+        "size_in_bytes": 117965
+      },
+      "attempt": 1,
+      "checksumsSha256": "80f5692915f6e7dc10d1e33b070c39bbc5a8ad6487a532d9676b4a0d6d8f31e4",
+      "fileCount": 28,
+      "kernel": "7.0.0-1020-azure",
+      "measurementSha256": "e6b977fd277f26e2701f5cc839e25eef6c416ed1ccb2c8f6f93fcabd8802bd69",
+      "revision": "fa88259764b9e5a96d202e7cf12e391ec33c8bff",
+      "run": 50802437334,
+      "streamBytes": 439598,
+      "trackedFiles": 3549,
+      "trackedSha256": "30939a791390cad70e34ff9a649c7190eab9041f650ba367bd6e89e5abb415cd"
+    },
+    "m3": {
+      "archiveSha256": "37b89fbae1711488134d58a658f59da7e7bede09744c67a8f616965bd738a64d",
+      "artifact": {
+        "digest": "sha256:9d74841d24ef374e8da70c2b733dc7028d0141207834a0c13b2ead8a70bd7995",
+        "id": 17438636161,
+        "name": "m3-1",
+        "size_in_bytes": 22926039
+      },
+      "attempt": 1,
+      "checksumsSha256": "58540044c7231f28d7296db4532280470b19cb1bf67abd48f7d0df661147805e",
+      "fileCount": 2347,
+      "kernel": "7.0.0-1020-azure",
+      "measurementSha256": "839a0eeac4ac13d7cfe86e945ea65992c5c7cec809d55511471edfcee6ff21f0",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249794,
+      "streamBytes": 315263158,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    },
+    "membernames": {
+      "archiveSha256": "d8fac9568dafabf4c7bd061b4f19d846136fa04f75ef381e18f3daf0801dd386",
+      "artifact": {
+        "digest": "sha256:f8dfde23a7f4469b3db205173d4d3ecf0b5b417a4540af6424f73ae34608e518",
+        "id": 17437619200,
+        "name": "membernames-1",
+        "size_in_bytes": 13017666
+      },
+      "attempt": 1,
+      "checksumsSha256": "76a7fa0b3d2fb1428b0844462a203394a1f9ce594df218dd01abf056ff0ba493",
+      "fileCount": 165,
+      "kernel": "7.0.0-1020-azure",
+      "measurementSha256": "7137931e0744dd82a31d482b400a9b879ab58d0db6ab086ff970566f639622bb",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249768,
+      "streamBytes": 164609953,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    },
+    "pathorder": {
+      "archiveSha256": "f6b2bc9525827559c02e77373ecb68053ade186ef62e6999b82d29f87d6a3090",
+      "artifact": {
+        "digest": "sha256:134d084aaeddee2aa7b95853135aeed4a43b7fa5d77a7023afa62235a4d9fb89",
+        "id": 17438330627,
+        "name": "pathorder-1",
+        "size_in_bytes": 13057842
+      },
+      "attempt": 1,
+      "checksumsSha256": "2ecf4a8501306e3ec6f7d4328ec137389641e14586745696d9e6866dc4e5163c",
+      "fileCount": 186,
+      "kernel": "7.0.0-1018-aws",
+      "measurementSha256": "ef53846310c2a0c9c8bf86762d80d4906f001e66c8e7d81ab8df8a03371e8a32",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249838,
+      "streamBytes": 164465858,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    },
+    "samples": {
+      "archiveSha256": "b0306a63caa98c99a00d031f7918e14aa461ee8c20f963edb60181f19a2138a6",
+      "artifact": {
+        "digest": "sha256:34fdcc782ed50f88e8820fec9f034c7f8a99acb2740cb341bad9c10f3744e414",
+        "id": 17437707878,
+        "name": "samples-1",
+        "size_in_bytes": 19053608
+      },
+      "attempt": 1,
+      "checksumsSha256": "b391ec21f25754994a902056c41a40fc3ebd445c340f6312b962c589e6e750d9",
+      "fileCount": 200,
+      "kernel": "7.0.0-1020-azure",
+      "measurementSha256": "04fcb9ed7424849306789aca65cf9c766a431cd1e62fe981796f7ab3ded69312",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249767,
+      "streamBytes": 263252199,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    },
+    "sensitivity": {
+      "archiveSha256": "e2a9154ae5f7c99c5c0953ddeaa927446ca893f34eb39235ab8ca26d3263dfa7",
+      "artifact": {
+        "digest": "sha256:da24bf4f04e97b78e1d6457f1617123aedc036748a6f1ae2690278805254a08c",
+        "id": 17439401978,
+        "name": "sensitivity-1",
+        "size_in_bytes": 85543884
+      },
+      "attempt": 1,
+      "checksumsSha256": "31bed3d22b57a015c8814aa408e09714468df0fa2ecdbff5ec41fd1a5101f384",
+      "fileCount": 1123,
+      "kernel": "7.0.0-1018-aws",
+      "measurementSha256": "06b3cabf1ea94f32117b489b4e3a9c1a5f4b466f057f5325aefc7c1f6f6cab3d",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "run": 50800249793,
+      "streamBytes": 1230710657,
+      "trackedFiles": 3545,
+      "trackedSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db"
+    }
+  },
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "declarations": {
+    "T02": {
+      "cases": 103,
+      "distinctInputs": 103,
+      "generationSha256": "a5aee0a1c2e944ad2ee1ad69165654327d0d43496d500217452c193746bee877",
+      "pairDigest": "402ed0ace3d27dbb7a86f52909b5c7f69dd281a4e921786943e317b8157c64f3",
+      "results": {
+        "assembly 0": 1,
+        "assembly 3": 5,
+        "body 0": 8,
+        "body 3": 30,
+        "declaration 0": 3,
+        "declaration 2": 54,
+        "policy 0": 1,
+        "policy 3": 1
+      },
+      "rounds": 2
+    },
+    "T06": {
+      "examples": {
+        "get_inventory": 6,
+        "health": 4,
+        "reserve": 11
+      },
+      "lockSha256": "55303565e43c31ae3e666e8d5cb07e501b4781de8eb34e32669d7756b42709b2",
+      "sha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "tampered": [
+        "description",
+        "range"
+      ],
+      "versions": {
+        "annotated-types": "0.8.0",
+        "attrs": "26.1.0",
+        "jsonschema": "4.26.0",
+        "jsonschema-path": "0.5.0",
+        "jsonschema-specifications": "2025.9.1",
+        "lazy-object-proxy": "1.13.1",
+        "openapi-schema-validator": "0.9.0",
+        "openapi-spec-validator": "0.9.0",
+        "pathable": "0.6.0",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pydantic-settings": "2.16.4",
+        "python-dotenv": "1.2.4",
+        "pyyaml": "6.0.5",
+        "referencing": "0.37.0",
+        "rfc3339-validator": "0.1.4",
+        "rpds-py": "2026.9.1",
+        "six": "1.17.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5"
+      }
+    },
+    "general": {
+      "echoExpectationsSha256": "bf0a095b18e35de5a6f225e6bc53cea9e12eb394bb20dca97ab77d8e09182703",
+      "echoManifestSha256": "d4a16ccd580d8d580edc074f45cfd9cb273313a26ca3e2bf98ce06cde902239e",
+      "echoProperties": 13,
+      "helloSha256": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+      "memberNameDecisionSha256": "6d72d6351ed7a8c2afb2baac92f4016fd43f7f8bbe273394b19093af68e0efe3"
+    }
+  },
+  "definitionReview": {
+    "anchors": {
+      "anchorSha256": "af0c589445cd4b89c0e094d93edbcfdc4c5f21ff79c187d39d100d577c08bfd5",
+      "arbitraryTraceStock": [
+        0,
+        1000000
+      ],
+      "beforeAfterReads": 40,
+      "distinctStocks": 7,
+      "examples": 181,
+      "initialBoundaries": [
+        {
+          "id": 1,
+          "quantity": 9,
+          "status": 200,
+          "stock": [
+            1,
+            4
+          ],
+          "typedLine": 45
+        },
+        {
+          "id": 1,
+          "quantity": 10,
+          "status": 200,
+          "stock": [
+            0,
+            4
+          ],
+          "typedLine": 46
+        },
+        {
+          "id": 1,
+          "quantity": 11,
+          "status": 409,
+          "stock": [
+            10,
+            4
+          ],
+          "typedLine": 48
+        },
+        {
+          "id": 2,
+          "quantity": 3,
+          "status": 200,
+          "stock": [
+            10,
+            1
+          ],
+          "typedLine": 49
+        },
+        {
+          "id": 2,
+          "quantity": 4,
+          "status": 200,
+          "stock": [
+            10,
+            0
+          ],
+          "typedLine": 50
+        },
+        {
+          "id": 2,
+          "quantity": 5,
+          "status": 409,
+          "stock": [
+            10,
+            4
+          ],
+          "typedLine": 51
+        }
+      ],
+      "outcomes": {
+        "get_inventory 200": 14,
+        "get_inventory 404": 9,
+        "get_inventory 422": 4,
+        "reserve 200": 45,
+        "reserve 404": 9,
+        "reserve 409": 33,
+        "reserve 422": 67
+      },
+      "seedTraces": 12
+    },
+    "definitions": {
+      "externalOperator": "eb5548cfab7ca8c2fe2e011e9f71cec5191bd305",
+      "externalPins": "1aed5ec07199c4898e56aab82dc73da7d9a7188102c57be996562f98703a13e6",
+      "operatorControls": {
+        "exclusive": {
+          "affected": 9,
+          "example": {
+            "before": [
+              10,
+              4
+            ],
+            "case": "exclusive",
+            "changedDefinition": "Branch",
+            "clause": "reserve.decision",
+            "newOutcome": {
+              "after": [
+                10,
+                4
+              ],
+              "body": {
+                "error": "insufficient_stock"
+              },
+              "status": 409
+            },
+            "oldOutcome": {
+              "after": [
+                0,
+                4
+              ],
+              "body": {
+                "available": 0,
+                "id": 1,
+                "reserved": 10
+              },
+              "status": 200
+            },
+            "operationId": "reserve",
+            "propertyId": "V02",
+            "request": {
+              "id": 1,
+              "quantity": 10
+            },
+            "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+            "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+          },
+          "operatorExit": 3,
+          "recordSha256": "8135b7ada0254aa5ba2bac810b9e712b88cdb21734d5cff4932e78f7b0222dcd"
+        },
+        "self-approval": {
+          "affected": 9,
+          "example": {
+            "before": [
+              10,
+              4
+            ],
+            "case": "self-approval",
+            "changedDefinition": "Branch",
+            "clause": "reserve.decision",
+            "newOutcome": {
+              "after": [
+                10,
+                4
+              ],
+              "body": {
+                "error": "insufficient_stock"
+              },
+              "status": 409
+            },
+            "oldOutcome": {
+              "after": [
+                0,
+                4
+              ],
+              "body": {
+                "available": 0,
+                "id": 1,
+                "reserved": 10
+              },
+              "status": 200
+            },
+            "operationId": "reserve",
+            "propertyId": "V02",
+            "request": {
+              "id": 1,
+              "quantity": 10
+            },
+            "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+            "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+          },
+          "operatorExit": 3,
+          "recordSha256": "3bb2721d9d0cc10e531dd7d3d78baa83cf67814e75169c640e93bc53b1d55a3b"
+        },
+        "transitive": {
+          "affected": 9,
+          "example": {
+            "before": [
+              10,
+              4
+            ],
+            "case": "transitive",
+            "changedDefinition": "Debit",
+            "clause": "reserve.balance",
+            "newOutcome": {
+              "after": [
+                7,
+                4
+              ],
+              "body": {
+                "available": 7,
+                "id": 1,
+                "reserved": 4
+              },
+              "status": 200
+            },
+            "oldOutcome": {
+              "after": [
+                7,
+                4
+              ],
+              "body": {
+                "available": 7,
+                "id": 1,
+                "reserved": 3
+              },
+              "status": 200
+            },
+            "operationId": "reserve",
+            "propertyId": "V03",
+            "request": {
+              "id": 1,
+              "quantity": 3
+            },
+            "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+            "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+          },
+          "operatorExit": 3,
+          "recordSha256": "3e5708abea2978d5b057d898b1bf339a891233d97db20d5609b5f08456ca61da"
+        }
+      },
+      "original": "de28c482d2ff1cc4a87f7ca0156a68032f4d671f",
+      "ownerRevision": "5a6e00d2efa708ff7462b4469e13e8ed6258f393",
+      "ownerSha256": "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
+      "projects": {
+        "echo": {
+          "applicationFiles": 13,
+          "baselineSha256": "07b3c396f7dd1f919c5313053d4a47b5a2db1a7aa4e982ad0ec67ee467d6e30c",
+          "controllerFiles": 66,
+          "definitionMapSha256": "5065ddf0a763f79c6af64be2ff491fd65972f127bb201aaf741cbd01244708f8",
+          "directControllerChanges": [
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml"
+          ],
+          "generatedFiles": 14,
+          "generatedMapSha256": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb",
+          "rawControllerChanges": [
+            "framework/GENERALITY.md",
+            "runtime/src/json/reader.rt",
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml",
+            "tools/proven/src/generation/generality/capture.rs",
+            "tools/proven/src/generation/server.rs",
+            "tools/proven/src/generation/typed.rs"
+          ],
+          "rawGeneratedChanges": [
+            "app/src/main.rt",
+            "sources.json"
+          ],
+          "referenceChanges": [],
+          "writable": []
+        },
+        "hello": {
+          "applicationFiles": 10,
+          "baselineSha256": "246df98dd05ae785f83293a0a25add5ec852fcc0d2eda31a1bc4ff83261be5af",
+          "controllerFiles": 69,
+          "definitionMapSha256": "8f281c8182d7d39d63835042cfd8c3ad7262fbf618ad5d98e10b59cb2016dd42",
+          "directControllerChanges": [
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml"
+          ],
+          "generatedFiles": 14,
+          "generatedMapSha256": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2",
+          "rawControllerChanges": [
+            "framework/GENERALITY.md",
+            "runtime/src/json/reader.rt",
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml",
+            "tools/proven/src/generation/generality/capture.rs",
+            "tools/proven/src/generation/server.rs",
+            "tools/proven/src/generation/typed.rs"
+          ],
+          "rawGeneratedChanges": [
+            "app/src/main.rt",
+            "sources.json"
+          ],
+          "referenceChanges": [],
+          "writable": [
+            "proofs/Lib.antt"
+          ]
+        },
+        "inventory": {
+          "applicationFiles": 16,
+          "baselineSha256": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+          "controllerFiles": 72,
+          "definitionMapSha256": "c8ac0bd931ceec8d2215de34a7857f44b994d6bf3de0e6f223a3ef41375d289f",
+          "directControllerChanges": [
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml"
+          ],
+          "generatedFiles": 14,
+          "generatedMapSha256": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417",
+          "rawControllerChanges": [
+            "framework/GENERALITY.md",
+            "runtime/src/json/reader.rt",
+            "tools/proven/Cargo.lock",
+            "tools/proven/Cargo.toml",
+            "tools/proven/src/generation/generality/capture.rs",
+            "tools/proven/src/generation/server.rs",
+            "tools/proven/src/generation/typed.rs"
+          ],
+          "rawGeneratedChanges": [
+            "app/src/main.rt",
+            "sources.json"
+          ],
+          "referenceChanges": [],
+          "writable": [
+            "bodies/get_inventory.rt",
+            "bodies/reserve.rt",
+            "proofs/Lib.antt"
+          ]
+        }
+      },
+      "reference": "3569861804e7c3dd5fc952a5991e88e100946491",
+      "signedPrevious": "7dde37421827058d57ae24aa291c838d573a4dab",
+      "supplements": {
+        "4": "27e659ef7ee211c9a0ab9f57485013cf2095e3a9d3f420d6f661913c0060af4b",
+        "5": "76f17e830d9de69f4b8f1236861e0c19612c22f8f35b9fac147f151234e713e3",
+        "6": "8e26612a110afdec839befb7dd41ef4a28bec1240c6d51ea991e10f68d7b72f4",
+        "7": "87c0cc692a40b738d6a5607e73ee3042b75d913e753c0e7276e44aca244ba0da",
+        "8": "774cd66cf941190e76a0e7e3b85b24c079a0431f032dfe030dd5f22a80538c16",
+        "9": "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98"
+      }
+    }
+  },
+  "formalBindings": {
+    "history/echo": {
+      "assemblyCount": 8,
+      "assemblySha256": "a7f239d7610b7506e6e831fd7ca542688b5430c192ee5dcd63f6bd2bea75f491",
+      "certificateLine": 555,
+      "declarationSha256": "a585d3a3c01518b7be5c5ca144ae8408e1831e04885a7da03dc0a206d27ed342",
+      "elfSha256": "948dbf913e13aea20ade7b6f3ab02888055e42ec812533372e9b4dad67946d7d",
+      "entryLine": 786,
+      "generated": "history/echo/stage-2/generated",
+      "history": {
+        "extensionProofLine": 29,
+        "predecessors": [
+          {
+            "after": [
+              "echo",
+              "openapi"
+            ],
+            "before": [],
+            "bindings": "783c53bbb13d29aecaba826c5948e24b59fc35073615158c8dc179be0dd71362",
+            "changedFiles": [
+              "api.toml",
+              "policy/bindings.json",
+              "policy/catalogue.json"
+            ],
+            "declaration": "6faaf13e71181937b67ab3342ce08cc1f01c67deca3ca82d0225bc34f1178f89",
+            "historicalProofLine": 851,
+            "index": 0,
+            "inserted": "alpha",
+            "operations": [
+              "echo",
+              "openapi"
+            ],
+            "proof": "g7-historical-0",
+            "typed": "0c0f1bb056a6b81540853c8cdb7a050992cd83f76cf87e7810bad69206085d59"
+          },
+          {
+            "after": [],
+            "before": [
+              "alpha",
+              "echo",
+              "openapi"
+            ],
+            "bindings": "2eba5f8da7d0c6a18943e9640515faed6ac8597fdfce66d41d6a57dd9d741dc2",
+            "changedFiles": [
+              "api.toml",
+              "policy/bindings.json",
+              "policy/catalogue.json"
+            ],
+            "declaration": "e7ba2c442584d94e00b1ab33bf1c7b5381634681d8f19e3a5f9b2c74c88eded2",
+            "historicalProofLine": 1075,
+            "index": 1,
+            "inserted": "zulu",
+            "operations": [
+              "alpha",
+              "echo",
+              "openapi"
+            ],
+            "proof": "g7-historical-1",
+            "typed": "8040d11105d536136119170fc4206b71d6a451c3fa450d01bc273bb03f0403b0"
+          }
+        ]
+      },
+      "instanceProofLine": 26,
+      "instanceSha256": "ebe278830912bfc31ad53624b4b01ab860e50c20aaae9d20044a12eb01966f54",
+      "openapiSha256": "a1d22465b80925a44ced7035e91fa4a5297e404b890bf165ad9a685f7be6b603",
+      "operations": {
+        "alpha": {
+          "access": "none",
+          "assumptions": [
+            "A02"
+          ],
+          "claims": [
+            "Response"
+          ],
+          "declarationTargetLine": 155,
+          "kind": "constant",
+          "literal": {
+            "label": "alpha"
+          },
+          "method": "GET",
+          "parameters": [],
+          "path": "/card",
+          "specLocalLine": 630
+        },
+        "echo": {
+          "access": "none",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "ExactResponse"
+          ],
+          "clauses": [
+            "EchoEqual"
+          ],
+          "declarationTargetLine": 163,
+          "dispatchLine": 502,
+          "handlerLine": 86,
+          "kind": "handler",
+          "method": "POST",
+          "parameters": [],
+          "path": "/echo",
+          "specLocalLine": 638
+        },
+        "openapi": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 171,
+          "kind": "schema",
+          "method": "GET",
+          "parameters": [],
+          "path": "/openapi.json",
+          "specLocalLine": 650
+        },
+        "zulu": {
+          "access": "none",
+          "assumptions": [
+            "A02"
+          ],
+          "claims": [
+            "Response"
+          ],
+          "declarationTargetLine": 179,
+          "kind": "constant",
+          "literal": {
+            "label": "zulu"
+          },
+          "method": "POST",
+          "parameters": [],
+          "path": "/card",
+          "specLocalLine": 658
+        }
+      },
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "e1d604409df4063af57b97d0bf8b87a4a530521d93ba861bb2debd2e3b5f7008",
+      "programInvocation": "b96d012d-7042-4696-b3c2-6f8b1dad3e2c",
+      "programReceipt": "bcc7448edfab501ffd79c23ccb098d9135110e4f3691a8e03caf1e92489f8d42",
+      "programSpawnsSha256": "c32812e38ad470f2dfe05f037f0dca2c59303db10f008df1af53d6ae5d3f5254",
+      "programStart": "2026-12-21T12:34:32.578Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03",
+        "U04"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "e492358c183b46c9ff7e485de795e15014dd00c81915332fe525dc2902ec2893",
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:echo_test": 1,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:35:47.078Z",
+      "testGraphSha256": "d9573c1e58fc3261dabce0c9741a3a13d9aa7dadb8065b446226d6c6e29efcf5",
+      "testInvocation": "424c86db-6432-45f9-a659-06ef8aba2ea4",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "6f572aebf9e284a0b7d30f19b9a1e52529ce56b7f9547cff875ecc35e48205a5",
+      "typedSha256": "8040d11105d536136119170fc4206b71d6a451c3fa450d01bc273bb03f0403b0",
+      "wireStart": "2026-12-21T12:36:00.796769+00:00",
+      "witnessLine": 362,
+      "witnessProofLine": 9
+    },
+    "history/inventory": {
+      "assemblyCount": 10,
+      "assemblySha256": "58114331f57278b832d5ba3bfd233f0fd48f4e80772712947ecf7715a58b61de",
+      "certificateLine": 607,
+      "declarationSha256": "ced7a0e3815fd370d8f48bfe448df98ea5fc833a9949ae9e3e9828f978e89300",
+      "elfSha256": "f9044f72d8bf57984925760553e84227965ffd272c63095e4a922ba7982d8791",
+      "entryLine": 778,
+      "generated": "history/inventory/stage-1/generated",
+      "history": {
+        "extensionProofLine": 20,
+        "predecessors": [
+          {
+            "after": [
+              "get_inventory",
+              "health",
+              "openapi",
+              "reserve"
+            ],
+            "before": [],
+            "bindings": "3a2aaa5ad90c79d6e4088f90323217b795fc77d2ff18dc71b9622a0c55f1817b",
+            "changedFiles": [
+              "api.toml",
+              "policy/bindings.json",
+              "policy/catalogue.json"
+            ],
+            "declaration": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+            "historicalProofLine": 1109,
+            "index": 0,
+            "inserted": "alpha",
+            "operations": [
+              "get_inventory",
+              "health",
+              "openapi",
+              "reserve"
+            ],
+            "proof": "g7-historical-0",
+            "typed": "d33389f84f33c9b8cbbfc8b5aa7b6ac97a44eec111d207c672f499f0f5de5517"
+          }
+        ]
+      },
+      "instanceProofLine": 17,
+      "instanceSha256": "b2c2914bc074a256afb8b24cf940f9affed897399b85391edd63a5e42a358af8",
+      "openapiSha256": "d10fd8f8f77a2042f1d09d25148f74e3c9988a80941e2bc146eee270dbc8f5ee",
+      "operations": {
+        "alpha": {
+          "access": "none",
+          "assumptions": [
+            "A02"
+          ],
+          "claims": [
+            "Response"
+          ],
+          "declarationTargetLine": 209,
+          "kind": "constant",
+          "literal": {
+            "flag": true
+          },
+          "method": "GET",
+          "parameters": [],
+          "path": "/unit-card",
+          "specLocalLine": 777
+        },
+        "get_inventory": {
+          "access": "read",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "V08",
+            "V09",
+            "V10"
+          ],
+          "clauses": [
+            "Read"
+          ],
+          "declarationTargetLine": 217,
+          "dispatchLine": 538,
+          "handlerLine": 186,
+          "kind": "handler",
+          "method": "GET",
+          "parameters": [
+            "id"
+          ],
+          "path": "/inventory/{id}",
+          "specLocalLine": 785
+        },
+        "health": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 225,
+          "kind": "constant",
+          "literal": {
+            "ok": true
+          },
+          "method": "GET",
+          "parameters": [],
+          "path": "/health",
+          "specLocalLine": 797
+        },
+        "openapi": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 233,
+          "kind": "schema",
+          "method": "GET",
+          "parameters": [],
+          "path": "/openapi.json",
+          "specLocalLine": 805
+        },
+        "reserve": {
+          "access": "transition",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "V01",
+            "V02",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V08",
+            "V10"
+          ],
+          "clauses": [
+            "Decision",
+            "Balance",
+            "RejectSame",
+            "Frame",
+            "ValidNext"
+          ],
+          "declarationTargetLine": 241,
+          "dispatchLine": 577,
+          "handlerLine": 193,
+          "kind": "handler",
+          "method": "POST",
+          "parameters": [],
+          "path": "/reservations",
+          "specLocalLine": 813
+        }
+      },
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "49046b4a46e9de2953c60fff888523c8ea59e84f79249378303883bd50dd50d8",
+      "programInvocation": "0e13b1bb-553b-4281-9a0b-ede27c4e5c6f",
+      "programReceipt": "62fb92122cec590df9861a27764b454ab81ec6aa90adfe947d56c7ef282bfd7b",
+      "programSpawnsSha256": "b1a6e13eb026de282c7234f2a388af7ed5d0b9f785ae5af13d4af91d8cd3148e",
+      "programStart": "2026-12-21T12:32:29.590Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03",
+        "U04"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "9d8e34baeb5fab1eca9ba025a637995d3bd1ecc24837b9598a6fb2993187775a",
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:inventory_test": 2,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:33:38.160Z",
+      "testGraphSha256": "9369421d27aa02c095120b62bc3e647714cbac8ed8b24dd0a80824487e19faa9",
+      "testInvocation": "cbf0f96b-d92e-4588-9c8f-558d4d636c9c",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "72f135d33621ff4e7e14c2de474ec094dfe96d55aa44e8014d124c951921dd62",
+      "typedSha256": "fca7c60410cb6b699f4587cf5a0b62260ae31245cc78862d3b5c3037eec4e4e0",
+      "wireStart": "2026-12-21T12:33:51.762055+00:00",
+      "witnessLine": 303,
+      "witnessProofLine": 12
+    },
+    "m3/counts": {
+      "assemblyCount": 10,
+      "assemblySha256": "6df7432bcd40315fbc2b673da5f2cdac4504d159fe3fdb1aa4ce9c0c5647519e",
+      "certificateLine": 555,
+      "declarationSha256": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "elfSha256": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+      "entryLine": 719,
+      "generated": "m3/counts/generated",
+      "instanceProofLine": 17,
+      "instanceSha256": "d21fc4f16a4f3cbf762f87a50c40d6754015b1ce6c319e36e02e3d42fddaec22",
+      "openapiSha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "operations": [
+        "get_inventory",
+        "health",
+        "openapi",
+        "reserve"
+      ],
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "5c120bbaab7abd24b4daf323845eeb4a76f91f932ca5dc426ad4e948fa493f65",
+      "programInvocation": "b4dae528-f7d3-4ddd-8a64-0e34a399e0a1",
+      "programReceipt": "f61863b0951279995095079f4e71d34f14f3afda07f86900e52ffbc9aab7f280",
+      "programSpawnsSha256": "be8aa1b2ad259ec96007a1a450e315fd99b014951bcc7cbd7dd548115e5ea41a",
+      "programStart": "2026-12-21T12:37:47.643Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "9e2caa424bd4e4a4a816914bea4ad8ab644c7d2909be2c7ff23ccce370477021",
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:inventory_test": 2,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:39:15.706Z",
+      "testGraphSha256": "3a5736fe474fece0eaa7cfac98e9423be770558e17d5d7204d6b7e3e1089a4db",
+      "testInvocation": "624c07f3-64c5-411a-9c03-3428fb31713b",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "19a2f35d0ee09409b0f6dc58b20876f78c7b08ae5d90d5619f438a21e877e34f",
+      "typedSha256": "a15dba78812968b221aa177a170285ecd0107c4756e0da83c0b36938f837bbf0",
+      "wireStart": "2026-12-21T12:42:01.693046+00:00",
+      "witnessLine": 290,
+      "witnessProofLine": 12
+    },
+    "m3/pressure": {
+      "assemblyCount": 10,
+      "assemblySha256": "87af4952686e78023867c7ecf3e7a8fd5f7aebb8aed70d032c7fb7313caed78e",
+      "certificateLine": 547,
+      "declarationSha256": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "elfSha256": "55c822dd62000e1a755da19db21b0982dfeca3d4f2aea86faa94dcaf1857687a",
+      "entryLine": 693,
+      "generated": "m3/pressure/generated",
+      "instanceProofLine": 17,
+      "instanceSha256": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "openapiSha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "operations": [
+        "get_inventory",
+        "health",
+        "openapi",
+        "reserve"
+      ],
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "aef5c811704a4f89dc682b5a31fe69d12cd44b6cec89a76f6e593284812c8afd",
+      "programInvocation": "f6786e77-fcdc-4791-b135-32f3a32dd14a",
+      "programReceipt": "c11d6409668eec3098d77b01e325e7a061b5b88a53f8de8ff39ad76150c5d5df",
+      "programSpawnsSha256": "c8d1de7d5a7a207813ef79a22fcb7a25a1af53de51d74fdf23609bc55aab3ba3",
+      "programStart": "2026-12-21T12:40:24.390Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "0a3a499bfd700cced85abf5f41d3a91f02680db4afd5df9798dc7ac1050f7160",
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:inventory_test": 2,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:41:51.319Z",
+      "testGraphSha256": "9e017419b7a012b66e277a5d3404a64e29aa197660b574045b69db0e56a1f37a",
+      "testInvocation": "0d7932f4-6955-4312-848a-1bbe74db057d",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "69c7380d878095857c42062c2c4533c970225c984dbab949c2d4890f03bacc5e",
+      "typedSha256": "d33389f84f33c9b8cbbfc8b5aa7b6ac97a44eec111d207c672f499f0f5de5517",
+      "wireStart": "2026-12-21T12:42:01.693046+00:00",
+      "witnessLine": 290,
+      "witnessProofLine": 12
+    },
+    "m3/release": {
+      "assemblyCount": 10,
+      "assemblySha256": "87af4952686e78023867c7ecf3e7a8fd5f7aebb8aed70d032c7fb7313caed78e",
+      "certificateLine": 547,
+      "declarationSha256": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "elfSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "entryLine": 693,
+      "generated": "m3/T02/identical/1/output",
+      "instanceProofLine": 17,
+      "instanceSha256": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "openapiSha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "operations": {
+        "get_inventory": {
+          "access": "read",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "V08",
+            "V09",
+            "V10"
+          ],
+          "clauses": [
+            "Read"
+          ],
+          "declarationTargetLine": 164,
+          "dispatchLine": 479,
+          "handlerLine": 181,
+          "kind": "handler",
+          "method": "GET",
+          "parameters": [
+            "id"
+          ],
+          "path": "/inventory/{id}",
+          "specLocalLine": 734
+        },
+        "health": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 172,
+          "kind": "constant",
+          "literal": {
+            "ok": true
+          },
+          "method": "GET",
+          "parameters": [],
+          "path": "/health",
+          "specLocalLine": 746
+        },
+        "openapi": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 180,
+          "kind": "schema",
+          "method": "GET",
+          "parameters": [],
+          "path": "/openapi.json",
+          "specLocalLine": 754
+        },
+        "reserve": {
+          "access": "transition",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "V01",
+            "V02",
+            "V03",
+            "V04",
+            "V05",
+            "V06",
+            "V07",
+            "V08",
+            "V10"
+          ],
+          "clauses": [
+            "Decision",
+            "Balance",
+            "RejectSame",
+            "Frame",
+            "ValidNext"
+          ],
+          "declarationTargetLine": 188,
+          "dispatchLine": 518,
+          "handlerLine": 188,
+          "kind": "handler",
+          "method": "POST",
+          "parameters": [],
+          "path": "/reservations",
+          "specLocalLine": 762
+        }
+      },
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "01dd801ccb7b706248ed487907ee2ae8e2698c1dfbc495b81a78e6be184d86cd",
+      "programInvocation": "2edc1a86-45cc-4836-abb7-f64509425cd2",
+      "programReceipt": "39626c1d6708100a6461a3a20c67f0638af4807ac25926f4a64e251818ce7aa7",
+      "programSpawnsSha256": "e7765d998f787e01e6eb24906264c58d72b54224b987df8c734d4c43c6d7adad",
+      "programStart": "2026-12-21T12:35:22.248Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "775db0a6d2302308a030ac4e8582a7c3251606024c2285bf1070518a7276d9ed",
+      "sourceSpans": {
+        "proofs/Lib.antt": [
+          "app/proofs/Lib.antt",
+          1,
+          12,
+          "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502"
+        ],
+        "specs/Contract.antt": [
+          "app/specs/Lib.antt",
+          96,
+          151,
+          "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607"
+        ],
+        "specs/Imports.antt": [
+          "app/specs/Lib.antt",
+          15,
+          17,
+          "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02"
+        ],
+        "specs/Models.antt": [
+          "app/specs/Lib.antt",
+          307,
+          380,
+          "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13"
+        ],
+        "specs/Preservation.antt": [
+          "app/specs/Lib.antt",
+          199,
+          204,
+          "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408"
+        ],
+        "specs/Witnesses.antt": [
+          "app/specs/Lib.antt",
+          230,
+          291,
+          "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9"
+        ]
+      },
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:inventory_test": 2,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:36:38.738Z",
+      "testGraphSha256": "726b0f436bb84823513cbddfcd534a3b955701b11f5a6169725997f04e0299a2",
+      "testInvocation": "7dac0003-6a41-4455-a7d3-68e49b49db3e",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "72f49c058dbc7739b24b5da81011e243e8262724fba8f3001ee9a27b96de93d8",
+      "typedSha256": "d33389f84f33c9b8cbbfc8b5aa7b6ac97a44eec111d207c672f499f0f5de5517",
+      "wireStart": "2026-12-21T12:42:01.693046+00:00",
+      "witnessLine": 290,
+      "witnessProofLine": 12
+    },
+    "membernames": {
+      "assemblyCount": 9,
+      "assemblySha256": "fb58c077abaa319181e871082666f1a3cbdc9cb8b2472a61a903155c7d9538f5",
+      "certificateLine": 509,
+      "declarationSha256": "503e1e71b8e84e11a03b2e68422357475f6c058bb345773d87da2e195d35556d",
+      "elfSha256": "7e5cfd846c913fb5b987f4f2651a00332b2def2b987f1cb91a130b876f30450d",
+      "entryLine": 693,
+      "generated": "membernames/candidate",
+      "instanceProofLine": 26,
+      "instanceSha256": "5a6953941938c7fe975e77db846c078180447f71a995e420f4310c7e3d38fbe0",
+      "openapiSha256": "c3ff22f325abcc67674a3563803749f3bfc4f3d14ea6e0debda17e0755c0f116",
+      "operations": [
+        "boundary",
+        "openapi",
+        "values",
+        "wider"
+      ],
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "55531e00872a554ea67a8c914534380c58566a6b3a122b9718e93b5d821c7daf",
+      "programInvocation": "bea3927d-2e14-4151-ad4b-912a3fd2d046",
+      "programReceipt": "9ec6c191004b05da4143b0d62878bc162e3d7591ba02630a7e666953a55d1e0b",
+      "programSpawnsSha256": "f0a85190ef60fe92bae1da6248ddb5ef5da707eed2d36eae120fa666024ba4a9",
+      "programStart": "2026-12-21T12:31:12.420Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "6bb53c111bdcb9022d90303d4809b0df2dce6cf53b117d34ded9ac9115cd4a40",
+      "sourceSpans": {
+        "proofs/Lib.antt": [
+          "app/proofs/Lib.antt",
+          1,
+          9,
+          "661517618366066cfeeb9ef2a1482285c297d25c95dca1ae557ad5f1ede9d37f"
+        ],
+        "specs/Contract.antt": [
+          "app/specs/Lib.antt",
+          220,
+          233,
+          "18555f2c88022170048c67e61dbbf6c3917d416207ddf3edb2ba94325595267d"
+        ],
+        "specs/Models.antt": [
+          "app/specs/Lib.antt",
+          330,
+          373,
+          "fe604bade6cf12a2634c3c3a5e9e6de199f81a41f70426aa76f834613280a359"
+        ],
+        "specs/Witnesses.antt": [
+          "app/specs/Lib.antt",
+          300,
+          319,
+          "8b5ec277f8b84dc045df61b3e9df7b10cedfcef325d50bed726a6c76aba7f4b6"
+        ]
+      },
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:membernames_test": 3,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:32:17.071Z",
+      "testGraphSha256": "7bd1aba81f03d6e864ea55511f394a067e1b12c693c23ac113db42e018050563",
+      "testInvocation": "63a2d868-c436-43e1-bab3-65e776a89326",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "7246e02d1c4e0ff6b9e2f98894a449ce3f05c4850a3e2de2a925faf25f2327ed",
+      "typedSha256": "2ab5de607bd35a3a29c8f16214968bfa274913dd5743b718e339fb4a0dab9f3b",
+      "wireStart": "2026-12-21T12:32:31.562916+00:00",
+      "witnessLine": 315,
+      "witnessProofLine": 9
+    },
+    "pathorder": {
+      "assemblyCount": 8,
+      "assemblySha256": "283615825fc444980f5b21999cae4d262b158eb87a3aab07102e36ff1f5cdeba",
+      "certificateLine": 414,
+      "declarationSha256": "a8db8dd567f64b26df322570b94100f738b4853d8342086972d3193487b93bd4",
+      "elfSha256": "f9b8ae70f61631be19b33e9d9ad532c5db5a978a0910503ed829f08efeedaa31",
+      "entryLine": 500,
+      "generated": "pathorder/candidate",
+      "instanceProofLine": 18,
+      "instanceSha256": "765bf61a9712ea09fc64ba2c04127a1acba96868cd9e080d2618bce3a4395624",
+      "openapiSha256": "521c39f0ccc6413e4583d8b161379f7871206380ff6cac556c1f5462aa505a0c",
+      "operations": [
+        "openapi",
+        "pair"
+      ],
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "2563231f4be7a592804bf337faa9afcd2323598e87b7e79e0bbeb9e22557e1a7",
+      "programInvocation": "39af2d80-4a36-429d-8520-4c04e98bc9ca",
+      "programReceipt": "c42e95f255797aafe9f8f14427d7a0d91fd847f3df3ddd0740dcb799577c0a9f",
+      "programSpawnsSha256": "f0b5b443a6769716c1fc8aa014a1a6863415fb3beba3d79abe1faa3a8610d09a",
+      "programStart": "2026-12-21T12:33:12.425Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "ddbe552dd3c3dad16137842a65577a2083f8281fd92351fc504052069b6ad922",
+      "sourceSpans": {
+        "proofs/Lib.antt": [
+          "app/proofs/Lib.antt",
+          1,
+          9,
+          "661cd4b4343aba0794a1aeb4448b73f26d2dd8dc00cb6539f9ef28f02a6196e3"
+        ],
+        "specs/Contract.antt": [
+          "app/specs/Lib.antt",
+          139,
+          146,
+          "43820871ace5364c641bb605c2eb1ce3fc1453eb4ca76a779b76f8c1005b3ef3"
+        ],
+        "specs/Imports.antt": [
+          "app/specs/Lib.antt",
+          18,
+          18,
+          "1ffd6e4bcb6c62da45aa5e5dd28b3c451238d0fbfb6ee8110175a022ea1ace49"
+        ],
+        "specs/Models.antt": [
+          "app/specs/Lib.antt",
+          199,
+          214,
+          "d1c5e9f0f988300966bb7ad7aa98595330ff9203930abf514cd574fa89420786"
+        ],
+        "specs/Witnesses.antt": [
+          "app/specs/Lib.antt",
+          175,
+          194,
+          "43974090c67e38e8ef3da7ce0ce9567783bfa0589edfda2995479f3812a8c993"
+        ]
+      },
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:pathorder_test": 2,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:34:06.630Z",
+      "testGraphSha256": "07cbaf0db911ff2c205d5ac44d7d89d74a19d95807246b54c9972b08f5886a48",
+      "testInvocation": "a4dabac8-c897-4013-b609-fe37395b639f",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "09c48f2bff6fa6210af8c711f50410e648dfb77f2996fa9bfb58d42738d7547e",
+      "typedSha256": "3db0c913bf068eae576349b263c6146aafb78c0068f2b48f246787f95d6d44d2",
+      "wireStart": "2026-12-21T12:34:21.146234+00:00",
+      "witnessLine": 190,
+      "witnessProofLine": 9
+    },
+    "samples/echo": {
+      "assemblyCount": 8,
+      "assemblySha256": "aaa3666cca24ee3ed6d58b68e4c4fb3615a9e33f10d0143453ee985c1ead3635",
+      "certificateLine": 434,
+      "declarationSha256": "6faaf13e71181937b67ab3342ce08cc1f01c67deca3ca82d0225bc34f1178f89",
+      "elfSha256": "f885cb5edcc469d1e0f17a786bebeb26dd5d2c5ea640c0fb48206d3ff2281801",
+      "entryLine": 630,
+      "generated": "samples/echo/generated",
+      "instanceProofLine": 26,
+      "instanceSha256": "ce443bfa956f1139c60b0ee398103ae3dd115c6879a6372883a554386c643b7d",
+      "openapiSha256": "8ea2ac38b891dbf3bfcb21ec381473562a243449c411cc25f38505acedaacb7d",
+      "operations": {
+        "echo": {
+          "access": "none",
+          "assumptions": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "ExactResponse"
+          ],
+          "clauses": [
+            "EchoEqual"
+          ],
+          "declarationTargetLine": 86,
+          "dispatchLine": 395,
+          "handlerLine": 81,
+          "kind": "handler",
+          "method": "POST",
+          "parameters": [],
+          "path": "/echo",
+          "specLocalLine": 544
+        },
+        "openapi": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 94,
+          "kind": "schema",
+          "method": "GET",
+          "parameters": [],
+          "path": "/openapi.json",
+          "specLocalLine": 556
+        }
+      },
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "b369f91ec9a91b8057c5db8112b9b0b172e7333d03d291130beabd166faea5bd",
+      "programInvocation": "a0f32e0b-609c-46b7-943e-8187c2716dac",
+      "programReceipt": "a587d6635d9979060ba5f0914bc1bf24913791fad56eced63b20ac5c7f53a17f",
+      "programSpawnsSha256": "0f02048503b81ac70b936b4a294e8dfdc6527f85949953041a917e38a5fdd964",
+      "programStart": "2026-12-21T12:35:02.003Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "a962df91a1f96e2fd73b3d92b29310298100b82230b25991131a13ac83c0d510",
+      "sourceSpans": {
+        "proofs/Lib.antt": [
+          "app/proofs/Lib.antt",
+          1,
+          9,
+          "984b2cb4db073a8739fd74163f3185a1969620ff0c621daa1be4c7cba8b83469"
+        ],
+        "specs/Contract.antt": [
+          "app/specs/Lib.antt",
+          290,
+          297,
+          "50f1128f4b8b013bc7311095709169492486f1e6fbbe38f9164375340e9b0c65"
+        ],
+        "specs/Imports.antt": [
+          "app/specs/Lib.antt",
+          16,
+          17,
+          "709bd44c1b5de4bf512054b1a8fa0048c859e2c24581c98b876c8723458fa90f"
+        ],
+        "specs/Models.antt": [
+          "app/specs/Lib.antt",
+          344,
+          357,
+          "972ac2f83dbbc85711f8278460f1d71cdad7b1f5cde81cc0fadf6a7b4fc709c5"
+        ],
+        "specs/Witnesses.antt": [
+          "app/specs/Lib.antt",
+          326,
+          339,
+          "9fb84585e3e8249e18535f587c5a0d54291e27f9f8be805ffbe625fbd86efe6d"
+        ]
+      },
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:echo_test": 1,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:36:38.081Z",
+      "testGraphSha256": "2daa4837d492c160bfb73710d40289b5d465db81ef0ec45c5b67a2b1a0bdc54f",
+      "testInvocation": "48aad0d0-8443-4dfb-a51a-25033c49c9be",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "c71753162a01dac0a664e96babd9a7dc924068f6ffe5084f2c54150b4f3db9fa",
+      "typedSha256": "0c0f1bb056a6b81540853c8cdb7a050992cd83f76cf87e7810bad69206085d59",
+      "wireStart": "2026-12-21T12:36:53.081971+00:00",
+      "witnessLine": 338,
+      "witnessProofLine": 9
+    },
+    "samples/hello": {
+      "assemblyCount": 5,
+      "assemblySha256": "d2a3cc925dab1d444ad4802b3a57ba74263f469f0907fbe17d40d699e895b190",
+      "certificateLine": 218,
+      "declarationSha256": "101d484821cd14f11942abc7f4ca6bfb93bdbae79e311fb21af0ed5d28c75a31",
+      "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "entryLine": 284,
+      "generated": "samples/hello/generated",
+      "instanceProofLine": 14,
+      "instanceSha256": "9105093f33d8055fa324be4f64bc8c74a1eb92d3f28247c503eb999e075a214c",
+      "openapiSha256": "7b298aec510ddf2c5e6b9bdcc012ba9bfb306c1d21829f99cc6e9a8e5cd14441",
+      "operations": {
+        "hello": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [
+            "ExactResponse"
+          ],
+          "declarationTargetLine": 80,
+          "kind": "constant",
+          "literal": {
+            "message": "Hello, world!"
+          },
+          "method": "GET",
+          "parameters": [],
+          "path": "/hello",
+          "specLocalLine": 230
+        },
+        "openapi": {
+          "access": "none",
+          "assumptions": [
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06"
+          ],
+          "claims": [],
+          "declarationTargetLine": 88,
+          "kind": "schema",
+          "method": "GET",
+          "parameters": [],
+          "path": "/openapi.json",
+          "specLocalLine": 238
+        }
+      },
+      "programActionCounts": {
+        "RattleBodies": 2,
+        "RattleContracts": 1,
+        "RattleInterface": 1,
+        "RattlePublish": 1,
+        "RattleTheorem": 4,
+        "RattleTyping": 1,
+        "RattleVerdict": 1
+      },
+      "programGraphSha256": "abfb1cb3f95362a26cb7467ba245937599613585b65bdc2a611a78d6d5d1ea2b",
+      "programInvocation": "51f8e4cb-27bf-450c-a98d-8ec359d9fadd",
+      "programReceipt": "ee6ea4e32841f2f18acb2e0fe5338e46f46fb591f28db2c0a81ed798507f4212",
+      "programSpawnsSha256": "289198baa3014012ee3874f2577385e9345887038bb0bd14e2d208d10f081a5d",
+      "programStart": "2026-12-21T12:32:24.010Z",
+      "shared": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "sharedSha256": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "sourceMapSha256": "22e80d0456532734b9b6480c974aaca217a9d0b25f0bec2330f36a4bf2917644",
+      "sourceSpans": {
+        "proofs/Lib.antt": [
+          "app/proofs/Lib.antt",
+          1,
+          9,
+          "21f39d5d925c9c8350e1c44590fef721605588a612c12e0801ddc62ecbd61c10"
+        ],
+        "specs/Contract.antt": [
+          "app/specs/Lib.antt",
+          71,
+          78,
+          "72432bf441131b4ceb1e039a99fd1b7234e9eb795f2535073c4057d17727a77d"
+        ],
+        "specs/Witnesses.antt": [
+          "app/specs/Lib.antt",
+          80,
+          84,
+          "70484ee6feba8644b0753d6e93e1c14ece5ad3bfe12dd88f5ddae9368ecc18f0"
+        ]
+      },
+      "testActionCounts": {
+        "RattleBodies": 6,
+        "RattleContracts": 2,
+        "RattleInterface": 2,
+        "RattlePublish": 4,
+        "RattleTestList": 2,
+        "RattleTheorem": 10,
+        "RattleVerdict": 4
+      },
+      "testCount": {
+        "//app:hello_test": 1,
+        "//runtime:runtime_test": 13
+      },
+      "testFinish": "2026-12-21T12:33:44.889Z",
+      "testGraphSha256": "bcc5254dee1bbd9f3bbe5662a26a7526b651f90c3229491247600c47a680e53d",
+      "testInvocation": "5ffb5858-12f7-4a8a-a7c3-a20d903fe853",
+      "testRunnerActions": 4,
+      "testSpawnsSha256": "3a42db9a874297f97a6320d9bcfd43f28757094610a8b49d6deee0359226cc07",
+      "typedSha256": "a71cf79a868b3de33e91a974b6065cbd55d3ccb2de833c7501a2801313418a27",
+      "witnessLine": 83,
+      "witnessProofLine": 9
+    }
+  },
+  "formulaMap": {
+    "app/specs/Generality.antt": {
+      "U01": 818,
+      "U02": 1618,
+      "U03": 1919,
+      "U04": 2182,
+      "bool-extension": 2778,
+      "historical": 2632,
+      "history-induction": 1876,
+      "instantiate": 1946,
+      "reg-extension": 2968,
+      "unchanged-history": 2674
+    },
+    "app/specs/Lib.antt": {
+      "m3/release": {
+        "Coverage": 270,
+        "Run": 221,
+        "Step": 196,
+        "ValidId": 70,
+        "ValidQuantity": 78,
+        "g7-fixed-health": 672
+      },
+      "samples/echo": {
+        "Coverage": 336,
+        "EchoEqual": 297,
+        "Rule_echo": 300,
+        "Run": 317,
+        "Step": 307
+      },
+      "samples/hello": {
+        "Coverage": 81,
+        "g7-fixed-hello": 207
+      }
+    },
+    "lineKeys": "witnessProofLine and instanceProofLine use app/proofs/Lib.antt. witnessLine and specLocalLine use app/specs/Lib.antt. declarationTargetLine uses app/specs/G7Declaration.antt. Remaining line fields use app/src/main.rt.",
+    "scope": "Line numbers are for the three production generated roots. No authority follows from this map.",
+    "sourceSpans": "Paths under the application map to generated path, first and last inclusive line and source SHA-256."
+  },
+  "observedFeatures": [
+    "abm",
+    "avx",
+    "avx2",
+    "bmi1",
+    "bmi2",
+    "cx16",
+    "f16c",
+    "fma",
+    "lahf_lm",
+    "movbe",
+    "pni",
+    "popcnt",
+    "sse4_1",
+    "sse4_2",
+    "ssse3",
+    "xsave"
+  ],
+  "protocol": {
+    "M3": {
+      "T04": {
+        "counts": {
+          "complete": 29,
+          "reserved": 3
+        },
+        "exceptions": [],
+        "exchangeStateDigest": "3cda1dcfc82afc8403463307fbcc2eda7776b018279dcc8c706e2e9a0764cc71",
+        "observedCalls": {}
+      },
+      "T05": {
+        "counts": {
+          "complete": 700,
+          "reserved": 17,
+          "vectors": 172
+        },
+        "exceptions": [],
+        "exchangeStateDigest": "c212a06abfa3ae70a82f66c3385f62c638e0d176740b7f9e63ab4bd93d0dc4fb",
+        "observedCalls": {}
+      },
+      "T06": {
+        "counts": {
+          "complete": 1
+        },
+        "exceptions": [],
+        "exchangeStateDigest": "c29761dca063b7449e63bee64d1b8ae53ab896572872900c25f94dd9fe354893",
+        "observedCalls": {}
+      },
+      "T07": {
+        "counts": {
+          "complete": 498,
+          "interrupted": 6,
+          "reserved": 152,
+          "reset": 1
+        },
+        "exceptions": [
+          {
+            "after": [
+              7,
+              4
+            ],
+            "before": [
+              10,
+              4
+            ],
+            "event": "disconnect",
+            "releaseSeconds": null,
+            "shortWrites": null
+          },
+          {
+            "after": [
+              7,
+              4
+            ],
+            "before": [
+              10,
+              4
+            ],
+            "event": "pressure",
+            "releaseSeconds": 5.0052152229999365,
+            "shortWrites": 2
+          },
+          {
+            "after": [
+              4,
+              4
+            ],
+            "before": [
+              7,
+              4
+            ],
+            "event": "pressure",
+            "releaseSeconds": 5.004576412999995,
+            "shortWrites": 2
+          }
+        ],
+        "exchangeStateDigest": "6746296c33e4f272b0690b6039ee21e8623c2ccc1bd694341d2f4f90a239ad4c",
+        "observedCalls": {}
+      },
+      "T08": {
+        "counts": {
+          "complete": 747,
+          "interrupted": 3,
+          "reserved": 22,
+          "reset": 1
+        },
+        "exceptions": [],
+        "exchangeStateDigest": "099b49785009b77b539bc66e0160f70168db1667e931b420b2ae65cc0353f937",
+        "observedCalls": {
+          "PROVEN_TRACE - 0 0 0": 60,
+          "PROVEN_TRACE get_inventory 0 0 0": 13,
+          "PROVEN_TRACE get_inventory 0 1 0": 388,
+          "PROVEN_TRACE health 0 0 0": 180,
+          "PROVEN_TRACE openapi 0 0 0": 2,
+          "PROVEN_TRACE reserve 0 0 0": 74,
+          "PROVEN_TRACE reserve 1 0 0": 30
+        }
+      },
+      "T09": {
+        "counts": {
+          "complete": 1011,
+          "reserved": 16
+        },
+        "exceptions": [],
+        "exchangeStateDigest": "1971707e71da1222947d446de35f39b81ae1f297a5865f853ca1d7576342e00a",
+        "observedCalls": {}
+      }
+    },
+    "examples": {
+      "history/echo": {
+        "caseListSha256": "c008a2c2181d45bde8d9add69dc758f5a2ccb448fd39ad58db62a59605217185",
+        "exchanges": 228,
+        "framesSha256": "e0d7992a52edd385c78a40477387aed76e048e03a7932c7dc2387f236107cf32",
+        "oasSha256": "a1d22465b80925a44ced7035e91fa4a5297e404b890bf165ad9a685f7be6b603",
+        "sha256": "948dbf913e13aea20ade7b6f3ab02888055e42ec812533372e9b4dad67946d7d",
+        "statuses": {
+          "200": 56,
+          "400": 49,
+          "404": 1,
+          "405": 4,
+          "411": 1,
+          "413": 1,
+          "415": 1,
+          "422": 114,
+          "431": 1
+        }
+      },
+      "history/inventory": {
+        "caseListSha256": "8f2c45a6c73f12a969bdadefd793276bf45cd05a90a0e2f5313c2a763500dfb1",
+        "exchanges": 15,
+        "framesSha256": "a6e9256dccbd5bcbcbf7e8abfdaa2b9a5a19756850ecffc00877ffb30aec0b50",
+        "oasSha256": "d10fd8f8f77a2042f1d09d25148f74e3c9988a80941e2bc146eee270dbc8f5ee",
+        "sha256": "f9044f72d8bf57984925760553e84227965ffd272c63095e4a922ba7982d8791",
+        "statuses": {
+          "200": 10,
+          "404": 1,
+          "405": 1,
+          "409": 2,
+          "422": 1
+        }
+      },
+      "membernames": {
+        "caseListSha256": "f8d9ea22e3de0a352db1e1c96ade9a80517b2534a7ed4fff813d406636a88eea",
+        "exchanges": 29,
+        "framesSha256": "7edf62d5a797ea9565a6085e15c592541b8d836f6856c04d79bfdfa65d9d870e",
+        "oasSha256": "c3ff22f325abcc67674a3563803749f3bfc4f3d14ea6e0debda17e0755c0f116",
+        "sha256": "7e5cfd846c913fb5b987f4f2651a00332b2def2b987f1cb91a130b876f30450d",
+        "statuses": {
+          "200": 12,
+          "400": 6,
+          "413": 2,
+          "422": 9
+        }
+      },
+      "pathorder": {
+        "caseListSha256": "ae917303638bff76fe2873e0f73e4b2d54ecf8771933b5cf934c46ad08b60c01",
+        "exchanges": 31,
+        "framesSha256": "dd69ec8b31b46833931e983ef302ef7057b422c5e64f5129f4d44a8c9f7925c1",
+        "oasSha256": "521c39f0ccc6413e4583d8b161379f7871206380ff6cac556c1f5462aa505a0c",
+        "sha256": "f9b8ae70f61631be19b33e9d9ad532c5db5a978a0910503ed829f08efeedaa31",
+        "statuses": {
+          "200": 8,
+          "404": 5,
+          "405": 2,
+          "422": 16
+        }
+      },
+      "samples/echo": {
+        "caseListSha256": "6ce25b8e8a763cc175f62c53514ba1838ba8801f365603cf9aee309ec1385734",
+        "exchanges": 220,
+        "framesSha256": "8e80b72005f689cc73aca0c0304f389895722531f447c50a525636a28dc68d4c",
+        "oasSha256": "8ea2ac38b891dbf3bfcb21ec381473562a243449c411cc25f38505acedaacb7d",
+        "sha256": "f885cb5edcc469d1e0f17a786bebeb26dd5d2c5ea640c0fb48206d3ff2281801",
+        "statuses": {
+          "200": 52,
+          "400": 49,
+          "404": 1,
+          "405": 2,
+          "411": 1,
+          "413": 1,
+          "415": 1,
+          "422": 112,
+          "431": 1
+        }
+      },
+      "samples/hello": {
+        "corpusSha256": "26120c45f783e4cdc0f2091ff991d1a4b3fbc4ac297622277943027064ded058",
+        "observerSha256": "950993b0f4406d4a5944971ef20a357d6aaa24afc5133912c758ec3826314fdf",
+        "ordinary": 2,
+        "sha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+        "supplementary": 9
+      }
+    },
+    "journey": {
+      "history": {
+        "contenders": [
+          200,
+          409
+        ],
+        "counts": {
+          "200": 14,
+          "404": 100,
+          "409": 186,
+          "422": 100,
+          "read": 600
+        },
+        "requests": 1000,
+        "socketsBeforeAfter": [
+          1,
+          1
+        ],
+        "stock": [
+          0,
+          0
+        ]
+      },
+      "journeySteps": 11,
+      "recoverySeconds": {
+        "delayed-header": 0.01000531099998625,
+        "disconnect": 0.00048304599999937636,
+        "eof-body": 0.0004729459999452956,
+        "eof-headers": 0.0006914389999792547,
+        "idle": 0.002166252999927565,
+        "reset-incomplete": 0.00047224399997958244,
+        "send-timeout-1": 0.005930175999992571,
+        "send-timeout-2": 0.005230910000022959,
+        "timeout-body": 0.002870647999998255,
+        "trickle": 0.006747742000015933
+      },
+      "run": "gh-50800249794-1",
+      "splitPositions": 144,
+      "suites": {
+        "T04": {
+          "counts": {
+            "200": 25,
+            "404": 1,
+            "409": 2,
+            "422": 1
+          },
+          "eventsSha256": "0cbe6c6de27aab7e7652bc5fa5245d6ded2aa03cc8f6bcfff3f4d6da2ede7351",
+          "exchanges": 29,
+          "sessions": 2
+        },
+        "T05": {
+          "counts": {
+            "200": 545,
+            "400": 78,
+            "404": 17,
+            "405": 7,
+            "409": 3,
+            "411": 3,
+            "413": 3,
+            "415": 5,
+            "422": 38,
+            "431": 1
+          },
+          "eventsSha256": "682d58e09e7f445d2eabb01eb30589bb4732bcc6e8245ecbdc7ecb7a9a5536af",
+          "exchanges": 700,
+          "recordedVectors": 172,
+          "sessions": 173
+        },
+        "T06": {
+          "counts": {
+            "200": 1
+          },
+          "eventsSha256": "577382cdd0f2a788b7d283ed59d6e8bdfb742c125f43be5cc91ff3c74bc27258",
+          "exchanges": 1,
+          "sessions": 1
+        },
+        "T07": {
+          "counts": {
+            "200": 494,
+            "400": 2,
+            "413": 1,
+            "431": 1
+          },
+          "eventsSha256": "fb68267bbcdee8e7f74207e8645d9a08e750b690330c0667c774321301d6c9ee",
+          "exchanges": 498,
+          "sessions": 158
+        },
+        "T08": {
+          "counts": {
+            "200": 588,
+            "400": 78,
+            "404": 18,
+            "405": 7,
+            "409": 5,
+            "411": 3,
+            "413": 3,
+            "415": 5,
+            "422": 39,
+            "431": 1
+          },
+          "eventsSha256": "93b7f81ebe612b2d70add216b6b8b4672b98bc78bafa6b75cb0a0cbd95d1ce1a",
+          "exchanges": 747,
+          "recordedVectors": 172,
+          "sessions": 177
+        },
+        "T09": {
+          "counts": {
+            "200": 624,
+            "404": 100,
+            "409": 187,
+            "422": 100
+          },
+          "eventsSha256": "3ae630541f1c4f73503133031bcb293ce58bfb2ef6ac5d947deabf74cd51e012",
+          "exchanges": 1011,
+          "sessions": 3
+        }
+      }
+    },
+    "processes": {
+      "history/echo": {
+        "events": {
+          "exchange": 228,
+          "launch": 1,
+          "live-identity": 1,
+          "machine-premises": 1,
+          "sockets": 2,
+          "stop": 1
+        },
+        "eventsSha256": "0c8c0d713ab5701986fe0555b57e25b4aea149a6a1c369dfc95864050f0e3b30",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 1
+        },
+        "suite": "U04"
+      },
+      "history/inventory": {
+        "events": {
+          "exchange": 15,
+          "launch": 2,
+          "live-identity": 2,
+          "machine-premises": 2,
+          "sockets": 4,
+          "stop": 2
+        },
+        "eventsSha256": "03646ef0dbd0319e3768cca7007f2979853ab2d517ca065733378d4ecd74039d",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 2
+        },
+        "suite": "U04"
+      },
+      "m3/T04": {
+        "events": {
+          "exchange": 29,
+          "finish": 1,
+          "launch": 2,
+          "live-identity": 2,
+          "machine-premises": 2,
+          "sockets": 4,
+          "start": 1,
+          "stop": 2
+        },
+        "eventsSha256": "0cbe6c6de27aab7e7652bc5fa5245d6ded2aa03cc8f6bcfff3f4d6da2ede7351",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 2
+        },
+        "suite": "T04"
+      },
+      "m3/T05": {
+        "events": {
+          "exchange": 700,
+          "finish": 1,
+          "launch": 173,
+          "live-identity": 173,
+          "machine-premises": 173,
+          "sockets": 346,
+          "start": 1,
+          "stop": 173
+        },
+        "eventsSha256": "682d58e09e7f445d2eabb01eb30589bb4732bcc6e8245ecbdc7ecb7a9a5536af",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 173
+        },
+        "suite": "T05"
+      },
+      "m3/T06": {
+        "events": {
+          "exchange": 1,
+          "finish": 1,
+          "launch": 1,
+          "live-identity": 1,
+          "machine-premises": 1,
+          "sockets": 2,
+          "start": 1,
+          "stop": 1
+        },
+        "eventsSha256": "577382cdd0f2a788b7d283ed59d6e8bdfb742c125f43be5cc91ff3c74bc27258",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 1
+        },
+        "suite": "T06"
+      },
+      "m3/T07": {
+        "events": {
+          "disconnect": 1,
+          "exchange": 498,
+          "finish": 1,
+          "interrupted": 6,
+          "launch": 158,
+          "live-identity": 158,
+          "machine-premises": 158,
+          "partial-read": 154,
+          "pressure": 2,
+          "pressure-sockets": 2,
+          "recovery": 10,
+          "reset-incomplete": 1,
+          "sockets": 318,
+          "start": 1,
+          "stderr-line": 2,
+          "stop": 158
+        },
+        "eventsSha256": "fb68267bbcdee8e7f74207e8645d9a08e750b690330c0667c774321301d6c9ee",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "pressure": 1,
+          "production": 157
+        },
+        "suite": "T07"
+      },
+      "m3/T08": {
+        "events": {
+          "exchange": 747,
+          "finish": 1,
+          "interrupted": 3,
+          "launch": 177,
+          "live-identity": 177,
+          "machine-premises": 177,
+          "partial-read": 2,
+          "recovery": 4,
+          "reset-incomplete": 1,
+          "sockets": 354,
+          "start": 1,
+          "stderr-line": 751,
+          "stop": 177
+        },
+        "eventsSha256": "93b7f81ebe612b2d70add216b6b8b4672b98bc78bafa6b75cb0a0cbd95d1ce1a",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "instrumented": 177
+        },
+        "suite": "T08"
+      },
+      "m3/T09": {
+        "events": {
+          "contender": 2,
+          "exchange": 1009,
+          "finish": 1,
+          "launch": 3,
+          "live-identity": 3,
+          "machine-premises": 3,
+          "sockets": 8,
+          "start": 1,
+          "stop": 3
+        },
+        "eventsSha256": "3ae630541f1c4f73503133031bcb293ce58bfb2ef6ac5d947deabf74cd51e012",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 3
+        },
+        "suite": "T09"
+      },
+      "membernames": {
+        "events": {
+          "exchange": 29,
+          "launch": 1,
+          "live-identity": 1,
+          "machine-premises": 1,
+          "sockets": 2,
+          "stop": 1
+        },
+        "eventsSha256": "6108807fd7a13007463eb968f1d8522b9fc3555c73aa5a458cabc9e416f9e69e",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 1
+        },
+        "suite": "membernames"
+      },
+      "pathorder": {
+        "events": {
+          "exchange": 31,
+          "launch": 1,
+          "live-identity": 1,
+          "machine-premises": 1,
+          "sockets": 2,
+          "stop": 1
+        },
+        "eventsSha256": "f3c2015302d2923d2e2030540a5b797737273e897aa6b7deba54974a2b203977",
+        "kernel": "7.0.0-1018-aws",
+        "roles": {
+          "production": 1
+        },
+        "suite": "pathorder"
+      },
+      "samples/echo": {
+        "events": {
+          "exchange": 220,
+          "launch": 1,
+          "live-identity": 1,
+          "machine-premises": 1,
+          "partial-read": 2,
+          "sockets": 4,
+          "stop": 1
+        },
+        "eventsSha256": "548fe9a4b5eb2abf9b559a9efe617d336fc3332d4dbed67244092b4cd57503b3",
+        "kernel": "7.0.0-1020-azure",
+        "roles": {
+          "production": 1
+        },
+        "suite": "G7"
+      }
+    }
+  },
+  "scope": "R9 native examples and tracked inspections only. No SDK, trial or release decision.",
+  "sensitivity": {
+    "casesSha256": "f8ad5056bf5cfceb79ee475a675873e66c8530e5f440e5c6fa87464c9ac3e0f0",
+    "results": {
+      "echo/stateless-write": {
+        "additionalCallerLines": [],
+        "binding": "result",
+        "changeSha256": "9c7950e52cf585b936b6febfbf2d590199a7a0c407d43e8978944791b18935d2",
+        "claims": "G7",
+        "diagnosticsSha256": "129ed6d3a0e7dd850c5208d39d2d93a0c087b9e4b4e4ebe518482058ffdf4afb",
+        "editSites": {
+          "app/src/main.rt": 82
+        },
+        "goal": "returns-clause-step",
+        "graphSha256": "d0c3ebb753072194fe475d9ebeefc1f45605a4f7809cbe4066873c2892f016ec",
+        "invocation": "f66008cd-6f80-4413-837b-683655c33b79",
+        "line": 84,
+        "logSha256": "7cc89c3ba513740c50e7e9ab1b34d323811a0b0b599748348495636ffaeb73ef",
+        "proofKind": "openGoal",
+        "resultSha256": "b2049e5e0dac6f413b48c59ea2dc20b966e1b8adcd802aa50e3712391b23f7c2",
+        "spawnsSha256": "272f502e54c450c356481417944c75812c7c7b5ad37047616c8033a7068a248f"
+      },
+      "echo/unchanged": {
+        "elfSha256": "f885cb5edcc469d1e0f17a786bebeb26dd5d2c5ea640c0fb48206d3ff2281801",
+        "linkSource": "samples/echo",
+        "process": {
+          "events": {
+            "exchange": 219,
+            "launch": 1,
+            "live-identity": 1,
+            "machine-premises": 1,
+            "sockets": 2,
+            "stop": 1
+          },
+          "eventsSha256": "15e31b030ce9d8e142891b61fe60edeb2edb31d4bec332ed8c2c9ecbe936b898",
+          "kernel": "7.0.0-1018-aws",
+          "roles": {
+            "production": 1
+          },
+          "suite": "sensitivity"
+        },
+        "programInvocation": "1a6536a8-cd42-4a4f-a0ec-2d9671c9692d",
+        "programReceiptSha256": "a8c69b5d3ba816e494de3a38354dd3ab0b553ffd3ab02727e4d5aac48f89c7af",
+        "resultSha256": "836c8ab51f1f737ba6cfd2480637e27544ae6c3688952035facdd319a99e578a",
+        "testInvocation": "4c5d6b08-578f-4ea8-b691-e1e973d4b127"
+      },
+      "inventory/argument": {
+        "additionalCallerLines": [],
+        "binding": "arguments",
+        "changeSha256": "a75a75966f0ab002c64706817838019ee950ca8d447cf80011259fc412459e5a",
+        "claims": "G7 V08 V09",
+        "diagnosticsSha256": "8b621bd3a1b3b61c00894bc88ba8ad77b78f9b51f9b35d737ad44cee739c8692",
+        "editSites": {
+          "app/src/main.rt": 181
+        },
+        "goal": "returns-clause-step",
+        "graphSha256": "5b28e6f72be6337d73232a4ad7a8fd647df77b8a7ffc7e6ea255597bdd88c6f3",
+        "invocation": "849bfe63-38ab-48cf-b638-d5995872bc27",
+        "line": 196,
+        "logSha256": "bbabba378a6858ea2286a0605d78c75297df40f4a8507bf7d2c1ca52d0d9acc2",
+        "proofKind": "openGoal",
+        "resultSha256": "9b8220ca3ca71830d4e4c1d8d9e6630c3d5f2cad02f8f3c2841252940d8cb001",
+        "spawnsSha256": "dd819c9a4b9de8251d174d77fccd0b54986883d7423b6eb7577114e6e70ea422"
+      },
+      "inventory/branch": {
+        "additionalCallerLines": [],
+        "binding": "source",
+        "changeSha256": "7b5fc585902de62ad6971258f89303d5b5675251f719ecd16c334a3eb6d4b1b2",
+        "claims": "SI02 T03 V02",
+        "diagnosticsSha256": "ef5458435bb99cef2a8a9b94be9fdd606d19699aa265d8b6d5559b8cdd89d40c",
+        "editSites": {
+          "app/src/main.rt": 154
+        },
+        "goal": "returns-clause-decision",
+        "graphSha256": "51ea96219425f00d181899bb59b57d7dd715fdf4f2f9d7f2db4fd45855bcb5ac",
+        "invocation": "88eec9cd-b893-442b-a36e-a71531fea936",
+        "line": 154,
+        "logSha256": "906fbb07c48c5c3963bc8f36960cf8d7f95ecf67d5506d021ddb1db9e5032669",
+        "proofKind": "openGoal",
+        "resultSha256": "8522c81bfb26ec2bbb9ba06b0eda19de4f47f73ff844f6ba620af0abbd8e4c01",
+        "spawnsSha256": "b76f5b1c8b0efdb5585aa0857b22ee5ab06afd88efb1c9ba72d5e731f383ea11"
+      },
+      "inventory/clause": {
+        "additionalCallerLines": [],
+        "binding": "projection",
+        "changeSha256": "1d518fcc8aed126c66bab2fc0cbdc8dd3103f44ae866678341ec4af0fe6df746",
+        "claims": "T03 V03 V08",
+        "diagnosticsSha256": "db6e3ba075b7d532327765005ea62748ad2abf44ce062b0dd603d10c28d5b4df",
+        "editSites": {
+          "app/src/main.rt": 126
+        },
+        "goal": "returns-clause-step",
+        "graphSha256": "35f39ffd8625b1ccf3f7d1c8f79f2ee54669da1023678aaa136b79b24d9c6614",
+        "invocation": "590296f5-4e9f-4613-980d-ab1498bf7515",
+        "line": 196,
+        "logSha256": "82b569f4a0195531cfa3ff5ae2f118edcab185c5926ff82fe6146316a3b07d27",
+        "proofKind": "openGoal",
+        "resultSha256": "6d538205d9c538418b9bbb58cc13cc54cb4aa38e561a6b752ea33ba02ea5e26b",
+        "spawnsSha256": "d78f7e33f3811dca5d2fac72e2c74538e50e0723e3988631fd4aeead75bf9af6"
+      },
+      "inventory/contradiction": {
+        "additionalCallerLines": [
+          25,
+          28,
+          30,
+          33,
+          39,
+          49,
+          51
+        ],
+        "binding": "theorem",
+        "changeSha256": "8953a040234ce69ba61c7bbb0a82af517ad8857e30aa88c5545f1eae99664313",
+        "claims": "SI02 T03 V08",
+        "diagnosticsSha256": "3da266b59517d3bd662a376d67906b9230071e6e2b40a4b070b9f0f398a16231",
+        "editSites": {
+          "app/src/main.rt": 124
+        },
+        "goal": "reserve-o-requires-clause-arg_r",
+        "graphSha256": "223c3bf17b845e4295f9169a601f3398f10e4da35421dfeaffc7c5de4b7fe865",
+        "invocation": "e5645db6-5f4c-46c8-8050-431fedd64203",
+        "line": 188,
+        "logSha256": "d1d415c8dc5489e5d7b895d8c01de33565793b5e7b524a06acf9eb1c51acc94d",
+        "proofKind": "openGoal",
+        "resultSha256": "2b5fc3c27032ae36e73d0aee2555d7eb5be4a0e70a83c020637da2f769debe98",
+        "spawnsSha256": "ad79ed8bdf3dd45753b1bda669df716b1788139559f8a1ecff58050ee7681573"
+      },
+      "inventory/equality": {
+        "additionalCallerLines": [
+          28,
+          30,
+          49
+        ],
+        "binding": "theorem",
+        "changeSha256": "13b88c673c3f4893debca5e63b6858bc11d1550b2a969e06ffa7d869af5fd9e2",
+        "claims": "SI02 T03 V02 V08",
+        "diagnosticsSha256": "be7deb8272410ff378270830935b907df94188f577b84733505229e5e3b49656",
+        "editSites": {
+          "app/src/main.rt": 124
+        },
+        "goal": "reserve-o-requires-clause-arg_r",
+        "graphSha256": "51967ab4df29eea381fbbf2723a81a186009b51afeb116656fd64f948cb38124",
+        "invocation": "ef9ad24e-c6cc-4248-8624-f18b3a07de42",
+        "line": 188,
+        "logSha256": "749c70e30cc696d335a79b0907e5eb8dca6c7372ed95648816bbe0007ac5928b",
+        "proofKind": "openGoal",
+        "resultSha256": "ccf5d149d27ca049ca815b9e6b229c74b099bcd874eaf79ebec1ed9c75a8d73b",
+        "spawnsSha256": "594c12f43ec2c546c55af53d1a0496c9a38d5dea38ebc443800d02b0418409e4"
+      },
+      "inventory/handler": {
+        "additionalCallerLines": [],
+        "binding": "coverage",
+        "changeSha256": "398d38b6e3b53fc5886cd2bdba4ff0d3a1bacbb22863d0b4bd6b09e3bf17b77a",
+        "claims": "G7",
+        "diagnosticsSha256": "e8d8f2e056fefaa6b4bd78951f530cae4075fa40104e6fa02d276838ee152226",
+        "editSites": {
+          "app/src/main.rt": 536
+        },
+        "goal": "returns-clause-applied",
+        "graphSha256": "94d19eb60ded397ca4c6923a41c6e3b0fffe1fdeffefe0e9eb9133c6a50d6b57",
+        "invocation": "e81f68bb-255b-4a75-b977-8608c680c7b5",
+        "line": 540,
+        "logSha256": "58ff5e582aac71392100545c4fe6faae8625544f46bf07f8667294240f78d225",
+        "proofKind": "openGoal",
+        "resultSha256": "d060b2c9e7c6d81550e55f34aa445862422d0dab435d790fffffeca76f486a72",
+        "spawnsSha256": "7b10a91fd514f34ecf1d0934e2fd660bd005386cae5d2935fedd03585bf8a577"
+      },
+      "inventory/induction": {
+        "additionalCallerLines": [],
+        "binding": "integrity",
+        "changeSha256": "a23c8ace93e835d0e47a910e59d676ba57aaa7eac6c95584857446f948ee2cc3",
+        "claims": "T03 V10",
+        "diagnosticsSha256": "128020a91b02b960aad6e9f47b2b58407dd7fb81f718450ba4eee31f19a2c33b",
+        "editSites": {
+          "app/proofs/Lib.antt": 8,
+          "app/specs/Lib.antt": 227
+        },
+        "goal": "returns-clause-history",
+        "graphSha256": "ce50090b42abbd1e59f88d16bef374d2c17c1cbe1a09ee06ead2dbb1ea3a7f36",
+        "invocation": "66f89d75-d79f-4376-b24f-c317c3910a2e",
+        "line": 14,
+        "logSha256": "508a6abb55f3a09ab81c233158107e17d73e5f11da124cfdce3e4143a0f60755",
+        "proofKind": "openGoal",
+        "resultSha256": "76d44c418d250aef90a92060cf999a90524e8645e837eb9fee7bb5acdc194bca",
+        "spawnsSha256": "8d1cf5da8ef7ad58ad32aede92176a737cb1ceeb3ab33acafa4e1d0431d7882c"
+      },
+      "inventory/refusal": {
+        "additionalCallerLines": [],
+        "binding": "source",
+        "changeSha256": "da7b84452f8af582ac8ea78e80811f367124cbe59d34f4c3ca1cc376ca0c3fdf",
+        "claims": "SI02 V04",
+        "diagnosticsSha256": "1abdea1440e950cde4772b0303b15ef017470a90c86bf8830fba3c559b60fbdf",
+        "editSites": {
+          "app/src/main.rt": 135
+        },
+        "goal": "returns-then-quantity-available-clause-reject",
+        "graphSha256": "6c728d2d024db36c2364d28bf124aa8644b052fbd536fcdcb9296e00b23ccc17",
+        "invocation": "33d3e496-f117-4b91-81c2-fa3935d2b3c6",
+        "line": 136,
+        "logSha256": "4dc2a895119b655d2de6bf3f65f24115c4ba8cc836f54f77ffaac7b8ade2f934",
+        "proofKind": "openGoal",
+        "resultSha256": "38f8da07c1c96b5745ff92dec15b909bd3ddd0b5bab9286a4f3cbd542cea0e6b",
+        "spawnsSha256": "a68dc314f7f2f68ff9ea334ed089323f128df47d1354a86bd581407ac3875fde"
+      },
+      "inventory/route": {
+        "additionalCallerLines": [],
+        "binding": "coverage",
+        "changeSha256": "443ef52e10197e28a558607bf44b1585c5a646bf447a8657f7b2f991468616d7",
+        "claims": "G7",
+        "diagnosticsSha256": "a0e1e753a9bb711b101f20a097d99b293c45a6cc94bf8f87559ec9f7bb653ca5",
+        "editSites": {
+          "app/src/main.rt": 319
+        },
+        "goal": "returns",
+        "graphSha256": "31aaf667aaa5cd973644187b0324a03e30c9dd4ffe4ff8e1be81a2c4e6cd175b",
+        "invocation": "09e9dff7-6561-46e3-93ec-4cf8c262f9c1",
+        "line": 319,
+        "logSha256": "7975c958ac92e0fd1bded7b601d51527b978344e5e65671904df4e94c2ea5d19",
+        "proofKind": "openGoal",
+        "resultSha256": "a892b2892685ce7708ed4a88d66d2110ea3092aae4c3cd33e5e78d929ecf90ee",
+        "spawnsSha256": "9d95508460fda463f6adafebdd6657caa0e9b382338bdbbb13b0ee712b255851"
+      },
+      "inventory/shared": {
+        "additionalCallerLines": [],
+        "binding": "theorem",
+        "changeSha256": "b3203ec58e29386a6c3feefeddb28206c83b4851074899a95670ff689795a443",
+        "claims": "G7",
+        "diagnosticsSha256": "83f50bcf5cb74739ae7eb04008ba8edcf6d005adb1528645305fc3aff6008608",
+        "editSites": {
+          "app/specs/Lib.antt": 784
+        },
+        "goal": null,
+        "graphSha256": "5295fb3c74d88a84d1cd0ca43b1ad8e05d38ccea1973bd6999de91acfb2bdd75",
+        "invocation": "02587df5-3670-493d-a324-7493ab93d8f0",
+        "line": 784,
+        "logSha256": "e5a31e66110215cb9a7e77fa5275d79651020fd36bd43859405ca2efa4ddb454",
+        "proofKind": "rejectedProof",
+        "resultSha256": "42fdac56bccadc7e9f9fede185b2f0e38a92b6d6d1879600668c895acad85e66",
+        "spawnsSha256": "bf91fa1a09fe3e1336d201224a8cb43955cd9cf3244a1a6be53a8f967381fc07"
+      },
+      "inventory/stutter": {
+        "additionalCallerLines": [],
+        "binding": "result",
+        "changeSha256": "a60b97fbcfb39426aa923ebb6e2f5ceb056446f710f38e93e8ad74c74035d3b8",
+        "claims": "SI02 V08 V10",
+        "diagnosticsSha256": "b5dcacf7bd5ab35f8500c4701995561ade281f9c4d002a0a942502ec1ada15b5",
+        "editSites": {
+          "app/src/main.rt": 193
+        },
+        "goal": "returns-clause-step",
+        "graphSha256": "ba0c904778d44c54c1aa26d0238900c2fa890a1518b75f2c548c818d33b31389",
+        "invocation": "4694730d-0f20-4b69-8c15-7682023f7ca9",
+        "line": 196,
+        "logSha256": "7879478ec89eaccbe070f9e0fa9292ad70e4aee18cd27ce848f6a427276a22e2",
+        "proofKind": "openGoal",
+        "resultSha256": "4fd324b756827018c507175782e6775b8ff6166beacc14a169e220e31bccc1f1",
+        "spawnsSha256": "299aacc9e39aab7fff416a1f364a4e22025afde3f6a39e3be9a6b16b2266ecee"
+      },
+      "inventory/unchanged": {
+        "elfSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+        "linkSource": "m3/release",
+        "process": {
+          "events": {
+            "exchange": 21,
+            "launch": 2,
+            "live-identity": 2,
+            "machine-premises": 2,
+            "sockets": 4,
+            "stop": 2
+          },
+          "eventsSha256": "523891974f13907e3033ccae9878e411dfa1f902c90533b98528f5bc18202787",
+          "kernel": "7.0.0-1018-aws",
+          "roles": {
+            "production": 2
+          },
+          "suite": "sensitivity"
+        },
+        "programInvocation": "dd831783-fc08-4d85-b99b-803c76222c35",
+        "programReceiptSha256": "bd99e87c8101ab23db25cd04d93a36bdd36bff0a7326c24606d1b4d403dae7a0",
+        "resultSha256": "5843e48593989fc02d744e3ce665808a81b50632ae923fa082df659513fdb086",
+        "testInvocation": "0584ee4c-0d09-46cc-a436-4b490010193e"
+      },
+      "inventory/witness-link": {
+        "additionalCallerLines": [],
+        "binding": "integrity",
+        "changeSha256": "12174502c0eb63e5d58c7f469ece005377066af5f48534a9641174c3d5bb0dbe",
+        "claims": "SI02 T03",
+        "diagnosticsSha256": "38f7314ab716474383700e3b1344e5b3a4556eefd963d924f49665cd229a36b8",
+        "editSites": {
+          "app/proofs/Lib.antt": 12
+        },
+        "goal": "initial-returns-clause-examples",
+        "graphSha256": "a3b7c17cbce021f7c265a16c673f9d44c51b80079dbb6161fe78c8f15ffc5719",
+        "invocation": "257a4165-27cf-4889-a993-05df4eba45da",
+        "line": 12,
+        "logSha256": "77834b192d59fab802573e0faa03fc2e2cb83e0704c796ea326cb4b51b868018",
+        "proofKind": "openGoal",
+        "resultSha256": "32868571dc92c15ffa196ab6a29b854b66a7979b0893eb20c33bed1cb3b971a5",
+        "spawnsSha256": "db5732a786e7d84df392f9b79285f5dd8b373cab9d533a79d0a9b97ec46bdd8f"
+      },
+      "inventory/write": {
+        "additionalCallerLines": [],
+        "binding": "result",
+        "changeSha256": "9071a1779a292cc498cf0520c4a4da7d996eca7a9f0c7ac146280b743e8712eb",
+        "claims": "G7 V08 V09",
+        "diagnosticsSha256": "3ea34a70e9f594d53512de3dba5f4c0a82366286ee4a871508bb5aab728ace42",
+        "editSites": {
+          "app/src/main.rt": 182
+        },
+        "goal": "returns-clause-step",
+        "graphSha256": "5e87fb5dac2d7f96c69fb18f05cb63503eabbde101c8525f011e5f19c3ac93f7",
+        "invocation": "a425c396-4e5a-4d65-be8c-79c563f6537c",
+        "line": 196,
+        "logSha256": "110f25ff315d30649d355e32b78f3e745a1f18b21e7e8f750a65615a5dad6275",
+        "proofKind": "openGoal",
+        "resultSha256": "8bc80649cb85d1740c57c5a1513c18f47cd99307abf5bc86be5608df77d69771",
+        "spawnsSha256": "e9b8272ebef7a6c96aea81dd43a7f03b0d638bd56f464537f14cec5573f4aa9b"
+      }
+    },
+    "run": "gh-50800249793-1",
+    "summarySha256": "d73d07d8560e67c65142fb118cd88d8fbbbcf5ef849fa9dc4a57238581476fb1"
+  },
+  "source": "eb28db19e760a4a5729c2cd87b154959b521aa1c"
+}

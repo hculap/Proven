@@ -1,4 +1,4 @@
-"""Offline transcript checks for the pinned R6, R7 and R8 MCP runs.
+"""Offline transcript checks for the pinned R6 through R9 MCP runs.
 
     python3 -IBS tests/mcp/public_read.py docs/evidence/mcp-r6
     python3 -IBS tests/mcp/public_read.py --release r7 docs/evidence/mcp-r7
@@ -73,6 +73,22 @@ RELEASES = {
             "interrupt/modern": "0a499ae307cf12d79cd6054c44b3cc19b0dfe8caa2b897103e7b1f49b3ee6612",
         },
         report="e1b10708380292114d95c91ce805b5bb1335eb537b2409b53f2ee534d9572878",
+        elf="315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    ),
+    # GitHub run 50800249702, attempt 1, artifact 17440081998.
+    "r9": Pins(
+        discovery={
+            "modern": "1723dcb53700b4fdb6089de3b60c3d85c43d34108db3b98f4d8b77cbb01ccbaf",
+            "legacy": "8a81f6bb022ce7307e048dc8844d7d6b636ab49aaaaad19df6d9758c3c701f90",
+        },
+        messages={
+            "read/modern": "b3cca9e51d3d3005c51ccc98c2bcd60b667576f3c52eec1e74bdff35aa8099c9",
+            "read/legacy": "30284100177a83bb4c26cab81d60ce046400033fb391517ff1d78dc440978bf2",
+            "execute/modern": "dbca489adf439c0d47d752294d9de53127482cfb668ea81e71f241856379c24f",
+            "deny/modern": "88bf48cf98caa8f595b74b472e1e97c7719267670abe020ad1178e9d5de48159",
+            "interrupt/modern": "ec112c87b07aa82d1d41c0b39a231675c59f6cf2eec2137bee9dde9afe3f6332",
+        },
+        report="dcdbe948a9b873bfb397bf192213d27b51772cf13ef2d69a3f1213d32cc08deb",
         elf="315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
     ),
 }
