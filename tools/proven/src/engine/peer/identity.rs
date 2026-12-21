@@ -15,12 +15,35 @@ const JAVA_PIN: &str = "89686531da3a4b84b66ced22d0642c930bc113a8ba70453bdffa452f
 #[derive(PartialEq, Eq)]
 pub(super) struct Context {
     pub plan: String,
+    pub warm_graph: GraphFormat,
     pub name: String,
     pub cli: String,
     pub bazel: String,
     pub owner: Identity,
     pub here: Identity,
     pub(super) sibling: bool,
+}
+
+pub(super) fn graph_format(data: &serde_json::Value) -> io::Result<GraphFormat> {
+    let Some(setting) = data.get("warmGraphProto") else {
+        return Ok(GraphFormat::Json);
+    };
+    require(
+        setting
+            == &serde_json::json!({"format":"proven.warm-graph-proto.v1","releaseCredit":false})
+            && data["signed"] == false
+            && data["releaseCredit"] == false
+            && data["rustPeer"]["project"] == "hello"
+            && data["sealedSdk"]
+                == serde_json::json!({"format":"proven.sealed-sdk.v1","releaseCredit":false})
+            && data["loopbackProbe"]["tools"]["graph_wire.py"]
+                .as_str()
+                .is_some_and(is_digest)
+            && data.get("rattleTicket").is_none()
+            && data.get("rattleAction").is_none(),
+        "ineligible warm graph transport",
+    )?;
+    Ok(GraphFormat::Proto)
 }
 
 pub(super) fn project(data: &serde_json::Value) -> io::Result<&str> {
@@ -46,6 +69,7 @@ pub(super) fn project(data: &serde_json::Value) -> io::Result<&str> {
             }),
         "ineligible native peer profile",
     )?;
+    graph_format(data)?;
     Ok(name)
 }
 
@@ -152,7 +176,9 @@ impl Context {
             .find_map(|s| s.strip_prefix("BAZEL_SHA256="))
             .ok_or_else(|| bad("missing Bazel pin"))?;
         require(pin == measured.bazel, "different enrolled Bazel")?;
-        for entry in ["run.py", "handoff_observer.py"] {
+        let warm_graph = graph_format(&data)?;
+        let extra = (warm_graph == GraphFormat::Proto).then_some("graph_wire.py");
+        for entry in ["run.py", "handoff_observer.py"].into_iter().chain(extra) {
             let path = Path::new(TOOLS).join(entry);
             let meta = path.symlink_metadata()?;
             require(
@@ -172,6 +198,7 @@ impl Context {
         )?;
         Ok(Self {
             plan: digest(&measured.raw),
+            warm_graph,
             name,
             cli,
             bazel: measured.bazel,

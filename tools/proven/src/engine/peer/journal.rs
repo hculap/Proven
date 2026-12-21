@@ -5,22 +5,13 @@ use super::*;
 use crate::integrity::is_digest;
 use std::collections::BTreeSet;
 
-fn names(role: Role) -> [&'static str; 4] {
-    [
-        "events.jsonl",
-        "stdout",
-        "stderr",
-        if role == Role::Graph {
-            "program.json"
-        } else {
-            "spawns.json"
-        },
-    ]
+fn names(frame: &Frame) -> [&'static str; 4] {
+    ["events.jsonl", "stdout", "stderr", frame.filename()]
 }
 
 pub(super) fn logs(frame: &Frame) -> io::Result<Digests> {
     let dir = frame.directory();
-    names(frame.role)
+    names(frame)
         .into_iter()
         .map(|name| {
             let p = dir.join(name);
@@ -96,7 +87,7 @@ impl Receipt {
                 }
                 && is_digest(&self.inputs_sha256)
                 && self.files.len() == 4
-                && names(frame.role)
+                && names(frame)
                     .iter()
                     .all(|k| self.files.get(*k).is_some_and(|v| is_digest(v)))
                 && self.directory == frame.directory()
@@ -133,6 +124,7 @@ impl Receipt {
 /// Re-read command files from the private guest after receiving its tip.
 pub(in crate::engine) struct History {
     rows: Vec<Receipt>,
+    pub(in crate::engine) warm_graph: GraphFormat,
 }
 impl History {
     pub(in crate::engine) fn rows(&self) -> &[Receipt] {
@@ -140,7 +132,7 @@ impl History {
     }
     pub(in crate::engine) fn extend(&mut self, receipt: Receipt) -> io::Result<()> {
         let n = self.rows.len();
-        let frame = Frame::new(receipt.role, &receipt.invocation)?;
+        let frame = Frame::new(receipt.role, &receipt.invocation)?.select(self.warm_graph, n != 0);
         receipt.schema(&frame)?;
         let role = match n {
             0 => Role::Graph,
@@ -185,7 +177,7 @@ impl History {
             )?;
             let raw = fs::read(&meta)?;
             let r: Receipt = serde_json::from_slice(&raw)?;
-            let frame = Frame::new(r.role, &r.invocation)?;
+            let frame = Frame::new(r.role, &r.invocation)?.select(ctx.warm_graph, r.sequence > 1);
             r.schema(&frame)?;
             require(
                 path == r.directory
@@ -196,7 +188,7 @@ impl History {
                 "command outside enrollment",
             )?;
             ctx.outputs(&r, &raw)?;
-            let mut keys = BTreeSet::from(names(r.role).map(OsStr::new));
+            let mut keys = BTreeSet::from(names(&frame).map(OsStr::new));
             keys.insert(OsStr::new("command.json"));
             for f in fs::read_dir(&path)? {
                 require(
@@ -211,7 +203,10 @@ impl History {
                 "partial or changed request",
             )?;
         }
-        let mut result = Self { rows: Vec::new() };
+        let mut result = Self {
+            rows: Vec::new(),
+            warm_graph: ctx.warm_graph,
+        };
         for r in order.into_values() {
             result.extend(r)?;
         }

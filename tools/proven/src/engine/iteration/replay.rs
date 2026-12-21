@@ -16,6 +16,13 @@ pub(super) struct Analyzed {
 }
 
 impl Chain {
+    pub fn new(history: &History) -> Self {
+        Self {
+            audit: Audit::new(history.warm_graph),
+            ..Self::default()
+        }
+    }
+
     pub fn graph(
         &mut self,
         build: &Build<'_>,

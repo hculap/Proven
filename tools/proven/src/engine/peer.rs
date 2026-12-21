@@ -26,6 +26,32 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+/// Selected only by the measured operator plan. The first graph is always JSON.
+/// The socket packet remains one role and a fresh UUID, with no format input.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum GraphFormat {
+    #[default]
+    Json,
+    Proto,
+}
+impl GraphFormat {
+    pub(crate) fn for_warm(self, warm: bool) -> Self {
+        if warm { self } else { Self::Json }
+    }
+    pub(crate) fn file(self) -> &'static str {
+        match self {
+            Self::Json => "program.json",
+            Self::Proto => "program.pb",
+        }
+    }
+    pub(crate) fn option(self) -> &'static str {
+        match self {
+            Self::Json => "--output=jsonproto",
+            Self::Proto => "--output=proto",
+        }
+    }
+}
+
 const SDK: &str = "/sdk";
 const CLI: &str = "/sdk/bin/proven";
 const OPTION: &str = "--operator-bazel-peer";
@@ -74,7 +100,10 @@ pub(super) fn selected(session: &Session, name: &str) -> io::Result<bool> {
         return Ok(false);
     }
     let data: serde_json::Value = serde_json::from_slice(&session.peer_plan(false)?.raw)?;
-    if data.get("rustPeer").is_none() && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none() {
+    if data.get("rustPeer").is_none()
+        && data.get("warmGraphProto").is_none()
+        && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none()
+    {
         return Ok(false);
     }
     require(
@@ -146,7 +175,7 @@ pub struct Receipt {
     pub stderr: PathBuf,
     pub metadata: PathBuf,
     pub events: PathBuf,
-    /// Graph JSON for Graph, unsorted execution log for either build.
+    /// Complete aquery for Graph, unsorted execution log for either build.
     pub output: PathBuf,
     pub argv: Vec<String>,
     pub cwd: PathBuf,
@@ -193,6 +222,7 @@ pub fn request_in(
         before.is_some() || role == Role::Graph,
         "missing warm daemon",
     )?;
+    let frame = frame.select(ctx.warm_graph, before.is_some());
     let directory = frame.directory();
     require(
         matches!(directory.symlink_metadata(),Err(e) if e.kind()==io::ErrorKind::NotFound),

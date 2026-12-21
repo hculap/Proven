@@ -9,9 +9,11 @@ use super::{
 use crate::action::{ProgramFailure, failure};
 use crate::engine::{
     iteration::Snapshot,
-    peer::{Receipt, Role},
+    peer::{GraphFormat, Receipt, Role},
 };
 use crate::integrity::digest;
+
+mod targeted;
 
 pub(crate) enum Decision {
     Built(Box<LinkedProgram>),
@@ -22,6 +24,7 @@ pub(crate) enum Decision {
 // one between the authenticated graph request and the program decision.
 struct Analysis {
     plan: LinkedPlan,
+    format: GraphFormat,
     bytes: Snapshot,
     sha256: String,
     context: String,
@@ -56,15 +59,28 @@ impl Analysis {
         )
     }
 
-    fn check_bytes(link: &Path, snapshot: &mut Snapshot, expected: &str) -> io::Result<()> {
+    fn check_bytes(
+        link: &Path,
+        snapshot: &mut Snapshot,
+        expected: &str,
+        format: GraphFormat,
+    ) -> io::Result<()> {
         snapshot
-            .verify(&link.join("graph/program.json"), expected, Role::Graph)
+            .verify(
+                &link.join("graph").join(format.file()),
+                expected,
+                Role::Graph,
+            )
             .map_err(|_| bad("graph changed after analysis"))
     }
 }
 
 #[derive(Default)]
 pub(crate) struct Audit {
+    warm_graph: GraphFormat,
+    // This typed reference is internal to one independent replay. Each
+    // further view still needs its own fresh, complete, authenticated query.
+    reference: Option<targeted::Reference>,
     last: Option<bep::Evidence>,
     origin: Option<RuntimeOrigin>,
     analysis: Option<Analysis>,
@@ -74,6 +90,13 @@ pub(crate) struct Audit {
 }
 
 impl Audit {
+    pub(crate) fn new(warm_graph: GraphFormat) -> Self {
+        Self {
+            warm_graph,
+            ..Self::default()
+        }
+    }
+
     pub(crate) fn origin(&self) -> Option<serde_json::Value> {
         self.origin.as_ref().map(|o| serde_json::json!(o))
     }
@@ -87,13 +110,39 @@ impl Audit {
             envelope.role == Role::Graph && self.analysis.is_none(),
             "missing or overlapping graph",
         )?;
-        let path = folder.join("program.json");
+        let format = self.warm_graph.for_warm(self.origin.is_some());
+        let path = folder.join(format.file());
         let sha256 = envelope
             .files
-            .get("program.json")
+            .get(format.file())
             .ok_or_else(|| bad("missing graph digest"))?;
         let context = Analysis::context(profile, envelope)?;
-        let mut next = if self
+        let mut next = if format == GraphFormat::Proto {
+            // Validate this invocation's raw bytes independently. The retained
+            // LinkedPlan depends only on the context and complete configured
+            // graph. Never retain the former Snapshot or its raw digest.
+            let mut retained = self
+                .previous
+                .take()
+                .ok_or_else(|| bad("missing parsed origin"))?;
+            check(
+                retained.context == context && envelope.sequence > 1,
+                "changed query context",
+            )?;
+            let mut bytes = Snapshot::default();
+            bytes.verify(&path, sha256, Role::Graph)?;
+            let raw = bytes
+                .bytes(Role::Graph, sha256)?
+                .ok_or_else(|| bad("oversized targeted protobuf"))?;
+            self.reference
+                .as_ref()
+                .ok_or_else(|| bad("missing targeted origin"))?
+                .verify(raw)?;
+            retained.bytes = bytes;
+            retained.sha256 = sha256.clone();
+            retained.format = format;
+            retained
+        } else if self
             .previous
             .as_ref()
             .is_some_and(|p| p.context == context && p.sha256 == *sha256)
@@ -107,6 +156,16 @@ impl Audit {
         } else {
             let mut bytes = Snapshot::default();
             bytes.verify(&path, sha256, Role::Graph)?;
+            if self.warm_graph == GraphFormat::Proto {
+                check(
+                    envelope.sequence == 1 && self.reference.is_none() && profile.name == "hello",
+                    "expected the enrolled cold analysis",
+                )?;
+                let raw = bytes
+                    .bytes(Role::Graph, sha256)?
+                    .ok_or_else(|| bad("oversized targeted origin"))?;
+                self.reference = Some(targeted::Reference::cold(raw)?);
+            }
             let plan = if let Some(raw) = bytes.bytes(Role::Graph, sha256)? {
                 profile.plan(raw, false)?
             } else {
@@ -118,6 +177,7 @@ impl Audit {
             };
             Analysis {
                 plan,
+                format,
                 bytes,
                 sha256: sha256.clone(),
                 context,
@@ -175,6 +235,7 @@ impl Audit {
         let evidence = bep::audit(
             bep::Request {
                 role,
+                warm_graph: self.warm_graph,
                 events: &folder.join("events.jsonl"),
                 original: &envelope.directory,
                 workspace: Path::new("/work/module"),
@@ -276,7 +337,7 @@ impl Audit {
                 failure.sibling_digest(&profile.name)?.is_none(),
                 "unexpected partial publication",
             )?;
-            Analysis::check_bytes(link, &mut analysis.bytes, &analysis.sha256)?;
+            Analysis::check_bytes(link, &mut analysis.bytes, &analysis.sha256, analysis.format)?;
             self.previous = remember.then_some(Analysis {
                 plan: capture.graph,
                 ..analysis
@@ -295,7 +356,7 @@ impl Audit {
                 && last.published_length == Some(bytes),
             "published product differs from event stream",
         )?;
-        Analysis::check_bytes(link, &mut analysis.bytes, &analysis.sha256)?;
+        Analysis::check_bytes(link, &mut analysis.bytes, &analysis.sha256, analysis.format)?;
         if self.origin.is_none() {
             self.origin = Some(RuntimeOrigin::issue(&program, profile, &rule, &key)?);
         }

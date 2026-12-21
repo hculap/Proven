@@ -6,6 +6,8 @@ pub(super) const LIMIT: usize = 32768;
 pub(super) struct Frame {
     pub role: Role,
     pub invocation: String,
+    // Selected independently on each endpoint. Never encoded on the wire.
+    graph: GraphFormat,
 }
 
 impl Frame {
@@ -23,6 +25,7 @@ impl Frame {
         Ok(Self {
             role,
             invocation: invocation.into(),
+            graph: GraphFormat::Json,
         })
     }
 
@@ -54,12 +57,21 @@ impl Frame {
         Path::new(REQUESTS).join(&self.invocation)
     }
 
-    pub fn output(&self) -> PathBuf {
-        self.directory().join(if self.role == Role::Graph {
-            "program.json"
+    pub(super) fn select(mut self, enrolled: GraphFormat, warm: bool) -> Self {
+        self.graph = enrolled.for_warm(warm && self.role == Role::Graph);
+        self
+    }
+
+    pub(super) fn filename(&self) -> &'static str {
+        if self.role == Role::Graph {
+            self.graph.file()
         } else {
             "spawns.json"
-        })
+        }
+    }
+
+    pub fn output(&self) -> PathBuf {
+        self.directory().join(self.filename())
     }
 
     pub fn argv(&self, name: &str) -> Vec<String> {
@@ -86,7 +98,7 @@ impl Frame {
             argv.extend([
                 "--include_commandline".into(),
                 "--include_param_files".into(),
-                "--output=jsonproto".into(),
+                self.graph.option().into(),
                 format!("--output_file={}", self.output().display()),
                 format!("deps({target})"),
             ]);
@@ -160,7 +172,11 @@ impl Receipt {
         let directory = frame.directory();
         self.schema(frame)?;
         require(
-            self.role == frame.role
+            frame.graph
+                == ctx
+                    .warm_graph
+                    .for_warm(self.sequence > 1 && self.role == Role::Graph)
+                && self.role == frame.role
                 && self.invocation == frame.invocation
                 && self.name == ctx.name
                 && self.directory == directory

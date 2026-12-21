@@ -7,6 +7,7 @@ use super::{
     BTreeMap, BTreeSet, Invocation, LinkedProfile, Outcome, Path, archive, bad, check, io,
 };
 use crate::action::{BIN, COMPILER, direct_file, hash_json, is_digest, progress::Stream};
+use crate::engine::peer::GraphFormat;
 use crate::integrity::{digest, file_digest};
 use serde::de::{Deserialize, Error, MapAccess, SeqAccess, Visitor};
 use serde_json::{Value, json};
@@ -55,6 +56,7 @@ pub(super) enum Role {
 #[derive(Clone, Copy)]
 pub(super) struct Request<'a> {
     pub role: Role,
+    pub warm_graph: GraphFormat,
     /// Local, sealed copy of the specific BEP.
     pub events: &'a Path,
     /// Absolute invocation directory inside the guest.
@@ -572,11 +574,12 @@ fn command(rows: &[Value], req: &Request<'_>, first: bool) -> io::Result<String>
         format!("--disk_cache={cache}"),
     ];
     if graph {
+        let format = req.warm_graph.for_warm(!first);
         explicit.extend([
             "--include_commandline".into(),
             "--include_param_files".into(),
-            "--output=jsonproto".into(),
-            format!("--output_file={origin}/program.json"),
+            format.option().into(),
+            format!("--output_file={origin}/{}", format.file()),
         ]);
     } else {
         explicit.extend([
@@ -1226,6 +1229,7 @@ mod tests {
     ) -> Request<'a> {
         Request {
             role,
+            warm_graph: GraphFormat::Json,
             events,
             original,
             id,

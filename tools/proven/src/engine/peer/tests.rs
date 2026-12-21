@@ -378,6 +378,7 @@ fn command_receipt_requires_the_live_identities_recipe_and_paths() {
     };
     let ctx = Context {
         plan: "b".repeat(64),
+        warm_graph: GraphFormat::Json,
         name: "Example".into(),
         cli: "c".repeat(64),
         bazel: "a".repeat(64),
@@ -532,4 +533,87 @@ fn reload_uses_a_separate_live_project_and_observer_grant() {
         mixed[name] = json!(null);
         assert!(reload_profile(&mixed).is_err());
     }
+}
+
+#[test]
+fn graph_transport_is_selected_by_enrollment_and_phase_only() {
+    let digest = "d".repeat(64);
+    let valid = json!({
+        "signed": false, "releaseCredit": false,
+        "sealedSdk":{"format":"proven.sealed-sdk.v1","releaseCredit":false},
+        "loopbackProbe":{"tools":{
+            "run.py":digest,"handoff_observer.py":digest,"graph_wire.py":digest
+        }},
+        "rustPeer":{"format":"proven.rust-peer.v1","project":"hello","releaseCredit":false},
+        "warmGraphProto":{"format":"proven.warm-graph-proto.v1","releaseCredit":false}
+    });
+    let mode = identity::graph_format(&valid).unwrap();
+    assert_eq!(mode, GraphFormat::Proto);
+    assert_eq!(identity::project(&valid).unwrap(), "hello");
+    let mut original = valid.clone();
+    original.as_object_mut().unwrap().remove("warmGraphProto");
+    original["loopbackProbe"]["tools"]
+        .as_object_mut()
+        .unwrap()
+        .remove("graph_wire.py");
+    assert_eq!(
+        identity::graph_format(&original).unwrap(),
+        GraphFormat::Json
+    );
+    for (field, replacement) in [
+        ("/signed", json!(true)),
+        ("/releaseCredit", json!(true)),
+        ("/sealedSdk/releaseCredit", json!(0)),
+        ("/warmGraphProto", json!(null)),
+        (
+            "/warmGraphProto/format",
+            json!("proven.warm-graph-proto.v2"),
+        ),
+        ("/warmGraphProto/releaseCredit", json!(0)),
+        ("/rustPeer/project", json!("Other")),
+        ("/loopbackProbe/tools/graph_wire.py", json!("wrong")),
+    ] {
+        let mut wrong = valid.clone();
+        *wrong.pointer_mut(field).unwrap() = replacement;
+        assert!(identity::project(&wrong).is_err());
+    }
+    for key in ["rattleAction", "rattleTicket"] {
+        let mut mixed = valid.clone();
+        mixed[key] = json!(null);
+        assert!(identity::project(&mixed).is_err());
+    }
+    let mut amended = valid.clone();
+    amended["warmGraphProto"]["argv"] = json!([]);
+    assert!(identity::project(&amended).is_err());
+    for role in [Role::Graph, Role::Upstream, Role::Program] {
+        let plain = Frame::new(role, ID).unwrap();
+        let base = plain.argv("hello");
+        for (enrollment, warm) in [
+            (GraphFormat::Json, false),
+            (GraphFormat::Json, true),
+            (mode, false),
+            (mode, true),
+        ] {
+            let frame = Frame::parse(&plain.encode())
+                .unwrap()
+                .select(enrollment, warm);
+            let mut expected = base.clone();
+            if warm && role == Role::Graph && enrollment == GraphFormat::Proto {
+                let idx = expected
+                    .iter()
+                    .position(|v| v == "--output=jsonproto")
+                    .unwrap();
+                expected[idx] = "--output=proto".into();
+                expected[idx + 1] = format!("--output_file={REQUESTS}/{ID}/program.pb");
+                assert_eq!(frame.filename(), "program.pb");
+            } else {
+                assert_eq!(frame.output(), plain.output());
+            }
+            assert_eq!(frame.argv("hello"), expected);
+            assert_eq!(frame.encode(), plain.encode());
+        }
+    }
+    let mut changed = Frame::new(Role::Graph, ID).unwrap().encode();
+    changed[0] = b'W';
+    assert!(Frame::parse(&changed).is_err());
 }

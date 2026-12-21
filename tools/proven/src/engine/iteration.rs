@@ -192,7 +192,7 @@ impl Workspace {
             Ok(profile)
         }
         let profile = preflight(build).map_err(|e| Stage::Preflight.error(e))?;
-        let mut chain = replay::Chain::default();
+        let mut chain = replay::Chain::new(&self.history);
         chain
             .recover(build, &self.history, false, poll)
             .map_err(|e| Stage::Audit.error(e))?;
@@ -278,7 +278,7 @@ pub fn replay(build: &Build<'_>, current: &Path) -> io::Result<LinkedProgram> {
     let profile = build.profile(build.inputs)?;
     profile.verify_inputs(current, build.evidence)?;
     tools::verify_tools(build)?;
-    let result = replay::Chain::default()
+    let result = replay::Chain::new(&state.history)
         .recover(build, &state.history, true, &poll)?
         .ok_or_else(|| bad("no current run"))?;
     Ok(*result)

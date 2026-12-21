@@ -207,7 +207,7 @@ impl Peer {
         if packet[0] == b'H' {
             return self.head(packet, wire, caller);
         }
-        let frame = Frame::parse(&packet)?;
+        let frame = Frame::parse(&packet)?.select(self.ctx.warm_graph, self.schedule.warm);
         self.schedule.admit(&frame)?;
         self.stable()?;
         let inputs_sha256 = journal::inputs()?;

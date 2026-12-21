@@ -324,8 +324,21 @@ fn projection(
         )?;
         r.run.timings.peak_kib = Some(memory.peak_kib);
         r.checks.limitations.push("This engineering session has no release credit. Memory samples cover the Bazel server process group. Only the current execution appears in the action list. The session record identifies the upstream invocation and any retained runtime dependencies.".into());
+        let graph = match (
+            program.logs.contains_key("graph/program.json"),
+            program.logs.contains_key("graph/program.pb"),
+        ) {
+            (true, false) => "graph/program.json",
+            (false, true) => "graph/program.pb",
+            _ => {
+                return Err(deny(
+                    "REPORT_GRAPH",
+                    "Missing or ambiguous authenticated graph",
+                ));
+            }
+        };
         (
-            format!("{link}/graph/program.json"),
+            format!("{link}/{graph}"),
             command,
             format!("{link}/iteration.json"),
         )
