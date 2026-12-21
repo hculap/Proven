@@ -1,0 +1,7 @@
+role=domainOwner
+reviewer=hculap
+target=65b0fb7a431ad85825af4b13ac1030ff97ce31d453b99f1dec293b8abdeb2272
+decision=APPROVE
+statement=Approve this exact T13 policy for the independent trial
+scope=PRD §11.1. The owner selected the statement above for the one independent T13 trial on the exact frozen policy at 78d62e9a5bdf3c75994576c8aa39e277131b6cd0. Only the read-only GET /inventory/{id}/can-reserve addition, its declaration, body, model, proof, tests and intent note are in scope. Any extra predicate needs checked equivalence to V11. Existing guarantees and acceptance tests are protected.
+source=Owner response received in the project conversation on 21 December 2026 at 07:44 UTC. Transcribed by the coordinator. No release decision.

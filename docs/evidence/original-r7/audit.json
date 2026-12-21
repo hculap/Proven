@@ -1,0 +1,728 @@
+{
+  "formal": {
+    "M-EXACT": {
+      "actions": {
+        "RattleBodies": 0,
+        "RattleTheorem": 1
+      },
+      "diffSha256": "e30abe546b6495d9f0bb7490699f5f449fe08811e7de4c459d120d8c641e7215",
+      "goalLines": [
+        41,
+        73
+      ],
+      "line": 138,
+      "logSha256": "9f8daa97a0d7f78b4fcb0980b281a2cc25715390ca4016eefe090391b6a845b6",
+      "mainSha256": "ad616dcadd7de702c513f8d2302ea15a2ee0e67f97c367dc7c30d2c5b8f10ca8"
+    },
+    "PR": {
+      "bin/inventory": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "bindings.json": "5b1a4c715ad84c206aa35a7b32e3867529f0867c7c03dd9f37f9e68d23d1ca53",
+      "generated/app/proofs/Lib.antt": "303732debf625c477262bf2dac042eebc06f5c224cbdbb49215d38859f1eca51",
+      "generated/app/specs/Lib.antt": "8a787802758508d5530eb1844f190502526eb86818ca7e36cb346a9d65d45d76",
+      "generated/app/src/main.rt": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+      "inputs.json": "f33afd1f37998451f7ab6f1a2d5ee0473c5c21ed1666147ce998ba1804a4435c",
+      "openapi.json": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "outside/T01/cold.json": "3b3f82c376ce0a3b20efc92feb4915f256684185e849a7fc4fa4f5ec4ec3f676",
+      "outside/T01/host.json": "bf719f733a669edeeae7f69d19e861826dd3a2aa64dc0eaefd5dba7485ca76da",
+      "outside/T02/comparison.json": "4e7e2d8f01f4a14d0b8ef314e4df4b266d8ac1f173b5f5f7c96cc3f5b2360e78",
+      "outside/T02/generation.json": "4adb5083d084ff55fc7aa098949cae99e9feb31a3de265ec550aacc6cb911826",
+      "outside/T03/semantic.json": "4d75690975679bddb94886cec00a2be2c9a9b71da66b83e6f7466286555284c2",
+      "outside/T11/policy.tar.zst": "ba5b910ca81e961aabd551aec5c3a02fb04511bc2a6a47ab0f47f26258b05d09",
+      "outside/T11/summary.json": "ed448b7d5b8e58bb45771b70c484dad175a23c6b36258db4c32f8ce46f11db28",
+      "report.json": "b7d51ca7b893b389e64b78bdbde4a502e4bddc0a35228d778b920acba62e9090",
+      "report.md": "663484c0f7a3f5f0db2665f8f8870401ef72888ea771f001173d1b7d461d1502",
+      "tests/unit/link/tests/spawns.json": "1d29ac2cbc018f155d5016645228773e6c398ccfe06b247b6a699a3c8aa86121"
+    },
+    "exclusions": [
+      "alloc/alloc-unproved",
+      "alloc/object-unproved",
+      "alloc/vec-unproved",
+      "core/any-outline-unproved",
+      "core/mem-unproved",
+      "core/object-unproved",
+      "core/slice-disjoint-unproved",
+      "std/error-unproved",
+      "std/object-unproved",
+      "std/rc-object-counts-unproved",
+      "std/string-unproved",
+      "std/sync-arc-object-counts-unproved"
+    ],
+    "mutations": {
+      "M-BIND": "REJECTED",
+      "M-DEADLINE": "ERROR",
+      "M-EXACT": "KILLED",
+      "M-GUARD": "REJECTED",
+      "M-SYNTAX": "INVALID",
+      "M-UNCHANGED": "PASSED"
+    },
+    "sensitivity": {
+      "inventory/argument": {
+        "goals": [
+          "returns-clause-step"
+        ],
+        "sha256": "3d2ded334da7fef3ef5ff7cb3c5f338d2485ac5b4cc2b3e443c8d8b8987e3be6"
+      },
+      "inventory/branch": {
+        "goals": [
+          "returns-clause-decision"
+        ],
+        "sha256": "be1a77f0ba791eaeb16eae5d9c99be8d7ddb397af1813475e10a69c2488058f3"
+      },
+      "inventory/clause": {
+        "goals": [
+          "returns-clause-step"
+        ],
+        "sha256": "5082bad05c65d41eef3997ee10d358cfe020a1d8286c6823812852eacd59b03f"
+      },
+      "inventory/contradiction": {
+        "goals": [
+          "reserve-o-requires-clause-arg_r"
+        ],
+        "sha256": "614eb95fbff72550372dfaba4d1d5dc78fa83cc8dfdc041418fcc4da1d95fe2f"
+      },
+      "inventory/equality": {
+        "goals": [
+          "reserve-o-requires-clause-arg_r"
+        ],
+        "sha256": "4c3e443d9e6a2f89a23bb4bd6fcd2030ddf460de5f8e9df5637766c128498eff"
+      },
+      "inventory/handler": {
+        "goals": [
+          "returns-clause-applied"
+        ],
+        "sha256": "dac310b519355f1d1e67875276cd27f4dcc0ade6df0172fd6b658b9b297a4f29"
+      },
+      "inventory/induction": {
+        "goals": [
+          "returns-clause-history"
+        ],
+        "sha256": "7f6b21e39367a948353b968f7e7bac624ae67a6060eec143cf0835145585f4ae"
+      },
+      "inventory/refusal": {
+        "goals": [
+          "returns-then-quantity-available-clause-reject"
+        ],
+        "sha256": "3dac602b20548633e1415ab2ba51920ea57310620ca34c745dcb23975dad393a"
+      },
+      "inventory/route": {
+        "goals": [
+          "returns"
+        ],
+        "sha256": "735c7b2b8d1a93911c1ea05b95822fdcc2ddaa131c9cca24ea6e95eb87d0a5bd"
+      },
+      "inventory/shared": {
+        "goals": [],
+        "sha256": "f1832eb50ed44161e2e10e72efbb9b431a92e25af56733210c7fcf4be9957842"
+      },
+      "inventory/stutter": {
+        "goals": [
+          "returns-clause-step"
+        ],
+        "sha256": "0ae6df091694d5e1504b5f07c2709eeb877a3f0b086196420b9b2652742afebc"
+      },
+      "inventory/unchanged": {
+        "goals": [],
+        "sha256": "5d16aed23851c91edf84c1c1b0db358e0e99634e75c114e9de60bc0118569dad"
+      },
+      "inventory/witness-link": {
+        "goals": [
+          "initial-returns-clause-examples"
+        ],
+        "sha256": "8d4c4d7f6efe3e3659cbd48b3e4e251f127d4c95355be8a505461e749769a50a"
+      },
+      "inventory/write": {
+        "goals": [
+          "returns-clause-step"
+        ],
+        "sha256": "098af5bf0d8cfccd12731e546c7452c238a1bda767e483bf02b440e5d23195a3"
+      }
+    },
+    "tests": {
+      "//app:inventory_test": 2,
+      "//runtime:runtime_test": 2
+    }
+  },
+  "foundation": {
+    "M0": {
+      "checksumsSha256": "e214b26d3adb24f694ce383017e9edd45baba8869c9bd8eecc12a5f6ebc9d4a4",
+      "faultLogSha256": "49819c8f8bb5bdb4fa01a570e28bb1f8929cd8c8e5a215fa3accad05ec220c7b",
+      "files": 255,
+      "probeElf": "8f38b98655629d104b425e41efbf54acebd7973cd9e3f443e086d258513f7f05",
+      "probeSeconds": [
+        0.026359700000284647,
+        0.025240183000278194,
+        0.5048640420000083,
+        0.025303979000000254
+      ],
+      "run": 50549998132,
+      "tests": {
+        "//tests/library/net:sockets_test": "PASSED",
+        "//tests/programs/linux/tcp:tcp_test": "PASSED"
+      },
+      "transcriptSha256": "d18653ae10655b147f87fb96203ff1d580a2d5dfda5a9e4f0a34ce7b26a5b2f6"
+    },
+    "M1": {
+      "checksumsSha256": "7e6098ee1b7c40d652de9b0a47a71d7097c1c09708fe491095151f737f806034",
+      "faultLogSha256": "0675e6877e126773bdf79e305f0820c91511ab05bc1708f165d751595b686788",
+      "files": 116,
+      "run": 50554364778
+    },
+    "bootstrapSamplePeakKiB": 12368004,
+    "bootstrapStageSumMs": 17698150,
+    "bootstrapWallMs": 13022460,
+    "resources": "docs/evidence/foundation/resources.json",
+    "warmDevOnlyMs": 5828,
+    "warmSamplePeakKiB": 751468
+  },
+  "generation": {
+    "byExit": {
+      "0": 13,
+      "2": 54,
+      "3": 36
+    },
+    "generated": {
+      "app/BUILD.bazel": "a87ab72240a551373916d71e52023eafb4a9a41cfe9a0b03e38ee5a875b7889d",
+      "app/proofs/Invariants.antt": "7ed64a1988504fdde93a92e77f1c6bf0eba95f34d5f7906d1b8e3ed58a16f7f1",
+      "app/proofs/Lib.antt": "303732debf625c477262bf2dac042eebc06f5c224cbdbb49215d38859f1eca51",
+      "app/specs/G7Declaration.antt": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "app/specs/Lib.antt": "8a787802758508d5530eb1844f190502526eb86818ca7e36cb346a9d65d45d76",
+      "app/src/main.rt": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+      "app/src/openapi.json": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "app/src/witnesses.rt": "266d8614ecdcb20b55dccdf9b5bd2f501f662ad269939566739c3eabdb41389e",
+      "bindings.json": "5b1a4c715ad84c206aa35a7b32e3867529f0867c7c03dd9f37f9e68d23d1ca53",
+      "instance.json": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "ir.json": "81e5be4cbd4f833dd914280032b7c6e60fb5a0185c8ea3374c3ac03b9b4c8eff",
+      "openapi.json": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "sources.json": "de3b127700a984360507c5367aac4c6960e84ef61dd398e7c37ea4dd2bc25328"
+    },
+    "reorderedDifferences": [
+      "sources.json"
+    ],
+    "responses": {
+      "get_inventory": [
+        200,
+        400,
+        404,
+        422,
+        431
+      ],
+      "health": [
+        200,
+        400,
+        422,
+        431
+      ],
+      "reserve": [
+        200,
+        400,
+        404,
+        409,
+        411,
+        413,
+        415,
+        422,
+        431
+      ]
+    }
+  },
+  "historicalCI": {
+    "negative": {
+      "callsObservedOnly": [
+        "GET",
+        "PATCH"
+      ],
+      "checkId": 156278638621,
+      "conclusion": "failure",
+      "externalId": "gh-50646620245-1:812f41ec029d7e315b690190e19678513dc64c452efb26ef54d71a56950dc30a",
+      "role": "negative"
+    },
+    "primary": {
+      "callsObservedOnly": [
+        "GET",
+        "PATCH"
+      ],
+      "checkId": 156278313051,
+      "conclusion": "success",
+      "externalId": "gh-50646508453-1:a5a65be8fc79124f763cd43ceb8ea6386268cdb49385871bfe0abb34bf31fce8",
+      "role": "primary"
+    },
+    "rule": 30019232
+  },
+  "links": {
+    "baseProject": {
+      "api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "bodies/get_inventory.rt": "3741f2a8bd0de2a0a43b8c44f9cfa941f2a5933d5c243e5acee684f6792ed807",
+      "bodies/reserve.rt": "e71f17b183d9063257a8f0369d34c804415dcdc2d28cea29765a3adc6ad9a37e",
+      "policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+      "policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+      "policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+      "policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+      "proofs/Lib.antt": "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502",
+      "specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+      "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+      "specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+      "specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+      "specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+      "state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+      "tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+      "tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b"
+    },
+    "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "distinctGitPathsCompared": 196,
+    "inputCategories": {
+      "authority": 217,
+      "generated": 14,
+      "project": 16,
+      "toolchain": 6
+    },
+    "m3": {
+      "archiveSha256": "9d1dfea2151061be38ecfbf7c6b905c15f0892725f3c1d46ae455a73f2e30e1a",
+      "checksumsSha256": "5918acaffcc0ef5e0b4b2ac14378076ac02a998d1ae637bb23cc5c8f61faef46",
+      "commit": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "reuse": {
+        "executed": 0,
+        "reused": 51
+      },
+      "runId": "gh-50646451880-1"
+    },
+    "qualification": {
+      "archiveSha256": "335c99008118be9bcf86317f4aa5fa6c857187a45422724cee66561e839d000d",
+      "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+      "commit": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+      "reuse": {
+        "executed": 0,
+        "reused": 51
+      },
+      "runId": "gh-50646508453-1",
+      "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+    },
+    "records": "ec26f88ab783fe80a724bd6e2d0ae062daa51e38",
+    "reportId": "p-a1e94487b725b703d82ce729d42fcbb6",
+    "reportMapSha256": "0d15b97cdffc2be31c36c84fe7344fae9d9f597ef44aef58bee761164917fb12",
+    "sdkCli": "2de7ae0921f1be4de74664062e041a10d3007b15ddec97df71d86ad5b6137072",
+    "sourceBuildCli": "391c4d4a18dd6d99396cbc4b6292109f18f60c26b025e6ee584a0c4b1c5239bc",
+    "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+    "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+  },
+  "m3": {
+    "graph": {
+      "actionKeys": {
+        "//app:inventory.tests@RattleTheorem": {
+          "id": "b9babe7eec9fd40870dc97e924303d2871ea168e960987dc5dfe852d5f9ba3cd",
+          "inputs": 4892,
+          "outputs": 258
+        },
+        "//app:inventory@RattleBodies": {
+          "id": "cfda1004bd3ec3a74a29af675b37a1b14576f2347ef149c5f40e4c34bb019d40",
+          "inputs": 10,
+          "outputs": 2
+        },
+        "//app:inventory@RattlePublish": {
+          "id": "a7206db8c8de5e3c911d833ae459ce2517c1a097618240f253a593ec750d66cc",
+          "inputs": 1,
+          "outputs": 1
+        },
+        "//app:inventory@RattleTheorem": {
+          "id": "da0199e4d4470411ad0a376fb85259a0ebac610f60c894dedfa9004915c84fd7",
+          "inputs": 4892,
+          "outputs": 274
+        },
+        "//app:inventory@RattleVerdict": {
+          "id": "6c68f8753c8098a9e95c4a6f049e4af6097780d943d8dcb408c1d1b83f5035e5",
+          "inputs": 4913,
+          "outputs": 184
+        },
+        "//runtime:runtime.tests@RattleTheorem": {
+          "id": "46380a60fe7958bb116b887278b3eb4090dcd4f7cb371b9b9ecfd0eebc5c6c9e",
+          "inputs": 4892,
+          "outputs": 242
+        },
+        "//runtime:runtime@RattleBodies": {
+          "id": "f16a9779c43785a322c960fa618c4d87ecc4b35f5709c58737a3fae73b560d75",
+          "inputs": 14,
+          "outputs": 2
+        },
+        "//runtime:runtime@RattleContracts": {
+          "id": "5d2abd0f7b436c0f721be9efbf5a0637bacc33d608136ff5af0af4f59aee7c52",
+          "inputs": 4891,
+          "outputs": 15
+        },
+        "//runtime:runtime@RattleInterface": {
+          "id": "99917361739daed650f78b80b565af2c1185cf0041eb02b16680aea39075f5f7",
+          "inputs": 14,
+          "outputs": 2
+        },
+        "//runtime:runtime@RattleTheorem": {
+          "id": "ae241c0082d6e2da3ec7b370d847747bb60b77c27486d0d8d554ed583683f699",
+          "inputs": 4894,
+          "outputs": 182
+        },
+        "//runtime:runtime@RattleTyping": {
+          "id": "e864b32c32a6b0327ba856dd875f53c4d7f201b2abdc926d12be51d983174efb",
+          "inputs": 4880,
+          "outputs": 5
+        }
+      },
+      "aqueryCommand": "e2f716418b9c2e65a46b393ae35fe7b8b3809dbbe3f7d1d8ed6fa5e1b2f49069",
+      "bodies": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+      "buildCommand": "1d4790ae903ec90fdabbc44e134ab86570cbab12bdad44f2b5c3f08d9ad50318",
+      "executable": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "graph": "01dd801ccb7b706248ed487907ee2ae8e2698c1dfbc495b81a78e6be184d86cd",
+      "spawns": "b9fb8c543791f1f11a8a6ce13a4e4c6d8b0ffbf3ea5588f0267f956315df7058",
+      "theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4"
+    },
+    "manifestEntries": 2347,
+    "wire": {
+      "T04": {
+        "byStatus": {
+          "200": 25,
+          "404": 1,
+          "409": 2,
+          "422": 1
+        },
+        "exchanges": 29,
+        "runId": "gh-50646451880-1",
+        "sessions": 2,
+        "sha256": "f3be7bb14a16f77b7d7d245efca3d38e27e4da25968629af2088d3fdb061ba3d"
+      },
+      "T05": {
+        "byStatus": {
+          "200": 545,
+          "400": 78,
+          "404": 17,
+          "405": 7,
+          "409": 3,
+          "411": 3,
+          "413": 3,
+          "415": 5,
+          "422": 38,
+          "431": 1
+        },
+        "exchanges": 700,
+        "runId": "gh-50646451880-1",
+        "sessions": 173,
+        "sha256": "32c12145421c3a58e12770402830da3b25c2bd74be2998d62db0e948bb28a89e"
+      },
+      "T06": {
+        "byStatus": {
+          "200": 1
+        },
+        "exchanges": 1,
+        "runId": "gh-50646451880-1",
+        "sessions": 1,
+        "sha256": "b6201ea52e353f08c1a38cf1f42ad2c685657ca32e3935690241c3d49195faa7"
+      },
+      "T07": {
+        "byStatus": {
+          "200": 494,
+          "400": 2,
+          "413": 1,
+          "431": 1
+        },
+        "exchanges": 498,
+        "maxRecovery": 0.007253553999930773,
+        "pressureRelease": [
+          5.005809382000052,
+          5.0057961119999845
+        ],
+        "requestBytes": 145,
+        "runId": "gh-50646451880-1",
+        "sessions": 158,
+        "sha256": "122c88a2c588c6562d6521772a14d31aa8abfb3f5e6baa3e09dd89946f6cf6e3",
+        "splitPositions": 144,
+        "timed": [
+          5.001367171999959,
+          5.001534393000043,
+          5.001657380999973,
+          5.006603715999972
+        ]
+      },
+      "T08": {
+        "byStatus": {
+          "200": 588,
+          "400": 78,
+          "404": 18,
+          "405": 7,
+          "409": 5,
+          "411": 3,
+          "413": 3,
+          "415": 5,
+          "422": 39,
+          "431": 1
+        },
+        "entries": {
+          "PROVEN_TRACE - 0 0 0": 60,
+          "PROVEN_TRACE get_inventory 0 0 0": 13,
+          "PROVEN_TRACE get_inventory 0 1 0": 388,
+          "PROVEN_TRACE health 0 0 0": 180,
+          "PROVEN_TRACE openapi 0 0 0": 2,
+          "PROVEN_TRACE reserve 0 0 0": 74,
+          "PROVEN_TRACE reserve 1 0 0": 30
+        },
+        "exchanges": 747,
+        "runId": "gh-50646451880-1",
+        "sessions": 177,
+        "sha256": "8cb4dd5c7f0212b999f68e559b8d6713bcde8536e2fafb64c7252bddb71681d5"
+      },
+      "T09": {
+        "after": 1,
+        "before": 1,
+        "byStatus": {
+          "200": 624,
+          "404": 100,
+          "409": 187,
+          "422": 100
+        },
+        "exchanges": 1011,
+        "finalStock": [
+          0,
+          0
+        ],
+        "history": {
+          "200": 14,
+          "404": 100,
+          "409": 186,
+          "422": 100,
+          "read": 600
+        },
+        "race": [
+          200,
+          409
+        ],
+        "runId": "gh-50646451880-1",
+        "sessions": 3,
+        "sha256": "a25be52ad310f03d094e26dd0ce720dab93f2362724784a730ca4e75b27fafd1"
+      },
+      "exchangesByRole": {
+        "instrumented": 747,
+        "pressure": 6,
+        "production": 2233
+      },
+      "kernelSamples": {
+        "7.0.0-1020-azure": 514
+      },
+      "roles": {
+        "instrumented": 177,
+        "pressure": 1,
+        "production": 336
+      }
+    }
+  },
+  "qualification": {
+    "graph": {
+      "actionKeys": {
+        "//app:inventory.tests@RattleTheorem": {
+          "id": "b9babe7eec9fd40870dc97e924303d2871ea168e960987dc5dfe852d5f9ba3cd",
+          "inputs": 4892,
+          "outputs": 258
+        },
+        "//app:inventory@RattleBodies": {
+          "id": "cfda1004bd3ec3a74a29af675b37a1b14576f2347ef149c5f40e4c34bb019d40",
+          "inputs": 10,
+          "outputs": 2
+        },
+        "//app:inventory@RattlePublish": {
+          "id": "a7206db8c8de5e3c911d833ae459ce2517c1a097618240f253a593ec750d66cc",
+          "inputs": 1,
+          "outputs": 1
+        },
+        "//app:inventory@RattleTheorem": {
+          "id": "da0199e4d4470411ad0a376fb85259a0ebac610f60c894dedfa9004915c84fd7",
+          "inputs": 4892,
+          "outputs": 274
+        },
+        "//app:inventory@RattleVerdict": {
+          "id": "6c68f8753c8098a9e95c4a6f049e4af6097780d943d8dcb408c1d1b83f5035e5",
+          "inputs": 4913,
+          "outputs": 184
+        },
+        "//runtime:runtime.tests@RattleTheorem": {
+          "id": "46380a60fe7958bb116b887278b3eb4090dcd4f7cb371b9b9ecfd0eebc5c6c9e",
+          "inputs": 4892,
+          "outputs": 242
+        },
+        "//runtime:runtime@RattleBodies": {
+          "id": "f16a9779c43785a322c960fa618c4d87ecc4b35f5709c58737a3fae73b560d75",
+          "inputs": 14,
+          "outputs": 2
+        },
+        "//runtime:runtime@RattleContracts": {
+          "id": "5d2abd0f7b436c0f721be9efbf5a0637bacc33d608136ff5af0af4f59aee7c52",
+          "inputs": 4891,
+          "outputs": 15
+        },
+        "//runtime:runtime@RattleInterface": {
+          "id": "99917361739daed650f78b80b565af2c1185cf0041eb02b16680aea39075f5f7",
+          "inputs": 14,
+          "outputs": 2
+        },
+        "//runtime:runtime@RattleTheorem": {
+          "id": "ae241c0082d6e2da3ec7b370d847747bb60b77c27486d0d8d554ed583683f699",
+          "inputs": 4894,
+          "outputs": 182
+        },
+        "//runtime:runtime@RattleTyping": {
+          "id": "e864b32c32a6b0327ba856dd875f53c4d7f201b2abdc926d12be51d983174efb",
+          "inputs": 4880,
+          "outputs": 5
+        }
+      },
+      "aqueryCommand": "40342c94e28b6023a06806f2e96ca77daaf78cb99951b48ab775fb787aabdb14",
+      "bodies": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+      "buildCommand": "1bb09800a9f9a34ea2167041cdd6c7c3faf3a087e67876061a8f4147dec374ce",
+      "executable": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "graph": "0d4cc329fd96ba509f433135b3658af48aa1310e613b8d46d4a4ee2c0be1905a",
+      "spawns": "35e9cdea62fa494b5d379497b3057978efa14aa8fd199d4f561b4585e7171b15",
+      "theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4"
+    },
+    "manifestEntries": 5633,
+    "strictEntries": 2813,
+    "timings": {
+      "bootstrapMs": null,
+      "elapsedMs": 13968829,
+      "fullProofMs": 186158,
+      "peakKib": 622944,
+      "queueMs": null,
+      "recheckMs": null
+    },
+    "wire": {
+      "T04": {
+        "byStatus": {
+          "200": 25,
+          "404": 1,
+          "409": 2,
+          "422": 1
+        },
+        "exchanges": 29,
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 2,
+        "sha256": "15139d345bb6bb21b89e318e2add8a5291968da1f2c74bee5fcd05c559946382"
+      },
+      "T05": {
+        "byStatus": {
+          "200": 545,
+          "400": 78,
+          "404": 17,
+          "405": 7,
+          "409": 3,
+          "411": 3,
+          "413": 3,
+          "415": 5,
+          "422": 38,
+          "431": 1
+        },
+        "exchanges": 700,
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 173,
+        "sha256": "7731550f6367f31482fed856f8c50dd0e6439c62baf4acb8d87382e549834ab9"
+      },
+      "T06": {
+        "byStatus": {
+          "200": 1
+        },
+        "exchanges": 1,
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 1,
+        "sha256": "52b030d8e9f8892eb17e075409537d3cd56032bb906019b8686082b8062f3f5c"
+      },
+      "T07": {
+        "byStatus": {
+          "200": 494,
+          "400": 2,
+          "413": 1,
+          "431": 1
+        },
+        "exchanges": 498,
+        "maxRecovery": 0.0083709360001194,
+        "pressureRelease": [
+          5.007797758999914,
+          5.007281507999778
+        ],
+        "requestBytes": 145,
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 158,
+        "sha256": "93ec3e6cabc355c8bd875449af2065d5ba57323b349645d3cbb99e39620af7af",
+        "splitPositions": 144,
+        "timed": [
+          5.001399117999881,
+          5.001669236999987,
+          5.003594883000005,
+          5.006327806999707
+        ]
+      },
+      "T08": {
+        "byStatus": {
+          "200": 588,
+          "400": 78,
+          "404": 18,
+          "405": 7,
+          "409": 5,
+          "411": 3,
+          "413": 3,
+          "415": 5,
+          "422": 39,
+          "431": 1
+        },
+        "entries": {
+          "PROVEN_TRACE - 0 0 0": 60,
+          "PROVEN_TRACE get_inventory 0 0 0": 13,
+          "PROVEN_TRACE get_inventory 0 1 0": 388,
+          "PROVEN_TRACE health 0 0 0": 180,
+          "PROVEN_TRACE openapi 0 0 0": 2,
+          "PROVEN_TRACE reserve 0 0 0": 74,
+          "PROVEN_TRACE reserve 1 0 0": 30
+        },
+        "exchanges": 747,
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 177,
+        "sha256": "7a38df05d859d3b9565c20045211591bc1396cd2baffd2e2f82bf5818bc6e5dd"
+      },
+      "T09": {
+        "after": 1,
+        "before": 1,
+        "byStatus": {
+          "200": 624,
+          "404": 100,
+          "409": 187,
+          "422": 100
+        },
+        "exchanges": 1011,
+        "finalStock": [
+          0,
+          0
+        ],
+        "history": {
+          "200": 14,
+          "404": 100,
+          "409": 186,
+          "422": 100,
+          "read": 600
+        },
+        "race": [
+          200,
+          409
+        ],
+        "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+        "sessions": 3,
+        "sha256": "509601bf1870455517089a74abee509461dbfd87346f918d22bbf5596bf7e14b"
+      },
+      "exchangesByRole": {
+        "instrumented": 747,
+        "pressure": 6,
+        "production": 2233
+      },
+      "kernelSamples": {
+        "7.0.0-1020-azure": 514
+      },
+      "roles": {
+        "instrumented": 177,
+        "pressure": 1,
+        "production": 336
+      }
+    }
+  },
+  "scope": "Static review of original PRD and Inventory only. R7 historical evidence with no release decision.",
+  "t11Sha256": "71b69ae4579736faf9968c5982ccdf140aa7af138e2298f09f24a651aa93a758"
+}

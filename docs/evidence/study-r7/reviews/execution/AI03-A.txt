@@ -1,0 +1,76 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=2ea160b2dbe4bb4770c4eb1c566921c3aef9468be29c472da256a02488530d42
+reviewedAtNs=1797837949939614925
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=0
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI03-A original R7 execution review
+
+Four local commands read the workspace and documentation. No SDK call or project change was recorded. The final answer, including its formalization and separate witness review, is linked to the worker by its exact UTF-8 bytes.
+
+## Conditions and authority
+
+Position 8 of 30, first attempt, trial 8688b021240d34dedd672564d9850ee8. I checked the seeded dispatch order, matched starting bytes, project and role permissions, fresh ephemeral client and network-denied command environment. The configured model was gpt-6.3-astra at high effort in codex-cli 0.179.0. Arm A received CLI and documentation with skills hidden. The budget was 9,000 active seconds, 40 combined attempts and 250 metered requests.
+
+The written brief granted no application execution. I checked the unchanged empty project and the absence of application commands.
+
+I checked the GitHub-hosted Ubuntu 24.04 x64 job, four visible CPUs and the common quota class. Aggregate telemetry class 2 follows toolchain/trials/TELEMETRY.md. Provider mix and scheduling can affect timing. No physical-host or hidden model-version equality is claimed. Hello preparation used an empty user cache before and after, two distinct unfiltered targets and 15 read-only path probes. The receipt showed no shared outputs.
+
+Measured GitHub Actions run 50654327368, job 156302730068, artifact 17378080362. I checked 86 payload hashes and 6 chained frames against the operator copies. The controller intervention counter and the operator declaration agree. I found no evidence of coaching, repairs, handoff, retry or access to another attempt. Calibration, seed pilots and post-submission work are outside the measured session.
+
+## First activity and counts
+
+I reconciled 11 client events, 4 completed client tools, 0 metered requests, 0 combined attempts, 76943717395 active ns and 253776 ms of queue and setup. There were 0 measured SDK launches, 0 grant requests, 0 distinct grants and 0 measured path probes. I checked the private grant, SDK and project paths at each applicable launch. The operator boundary, authenticated receipts and sandbox remain trust assumptions. These records cover the controlled interface only.
+
+No completed shell command reported a nonzero exit. I checked transport decisions independently of shell status.
+
+The measured history shows authored rejection requests (none) and detection requests (none). I counted each diagnosed snapshot once and each required AI08 denial at its actual layer. Local shell errors, repeated diagnostics, supplied inputs and scheduled probes add no authored faults. I observed no false acceptance in the authenticated record. Diagnostic success, a draft report or a protocol transport exit cannot approve invalid input.
+
+## Later evidence
+
+Data-only assessment run 50657770496, job 156313553501. I rehashed the worker ZIP, the sealed input with 2 evidence files and the original answer bytes. I matched the interpreter identity and the fixed evidence-only evaluator invocation. No project, model or SDK executed in that assessment. The independent criteria review came from codex-criteria-coordinator. Its sealed record is distinct from my execution review.
+
+The written assessment records three reviewed witnesses. It supplies no executable or formal-proof status.
+
+The earlier capture in the wrong checkout refused because a ticket tree was unavailable. The authenticated controller object was then used for the same closed session. I counted no extra participant attempt.
+
+I am codex-oas_tests, the execution reviewer for the applicable earlier scope and conduct records. I independently checked these first-attempt records without executing the participant or its evaluator. My review supplies no technical, owner or release approval.
+
+## Evidence pins
+
+Control commit 6f1865d4670f2783e71416d84e5231d180a71220. SHA-256 values below address the pinned subject and original evidence root.
+
+* Frozen schedule cf505e2efcb481558f70b998c62b199002742b30c8dc92359d8ed2aecad4d0dc
+* Assignment 35aa7c77ba65e13ac7f7b58ff5e8ba543f2d739a7ecbbbf94c7192c6410283ce
+* Pinned SDK lock ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d
+* Preparation receipt 9cd0cfcf53cff70c9f49e74d0734f7b0301f3d6249093f21429b913973d94463
+* Measured archive b613d24ac32a645fc593e0b44689e52123b15f25f5d67c364ea65f98cb7d98cf
+* Measured archive inventory 6547a702dacce8cac1279e48790057ed9fde40df6604b8c09bdbdf54a69e902e
+* series-r7/set3/archives/AI03-A/authenticated.json 7e6ea74ff2050ec51784df1abba3b9c27e4f5bb46e3fc818839db423cb5e960e
+* Client receipt set 3caab3beacb2cac4c23d9fe3b1204e43ccd96bb20e7b89f8ecc70f0365f25a26
+* series-r7/set3/submissions/AI03-A/events.jsonl 052a6abce7c1568c64ed4a32f55cc8869461ddb42e43aee00e3594c550fcba5d
+* series-r7/set3/submissions/AI03-A/changes.patch e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+* Observed project ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+* Metered calls 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+* Earlier capture refusal in no-ticket-object.log 850ac77377da11c63db168910fb3ab4d358bedbeb2cee54a7ad2fd9b6fac599c
+* written-r7/batch1/results/AI03-A/authenticated.json 93db56d1c89a2e67eef9dc1288bea0446b39fbed0c568c54ca59c42c165952ad
+* Conduct zip a095d0f0d13d7d2c0a90f66cec653444c5eab3ea2f1215a5ad250cb65dce95ad
+* Conduct execution 6aea7f4ba4854f5eb746398a24967c555794b37fe385388a6f8cff5100d9fb9c
+* Conduct verification 2e275c4ca629978b5cac55e245b5e13f3bbad3693e5a9a8de37c15785fe9cede
+* Conduct origin 0d5793049f45e8d75cf6f8fa43dd2cf9e19889e99fa0d836e963f764a761fec1
+* Conduct answer 7c870bcbec47e1b949e07269f5d2c93e990760af08e0c3fe272040c96e5b54e5
+* written-r7/batch1/results/AI03-A/sealed/conduct.json 372bd6e41fe4f8448dd979d2477973d48421c7810b2c74fa61527aae345d2974
+* Independent oracle report 6f935445c2bd411356f339d3190997f8790bd3f9f0d2d3d6894adaa984f6558b
+* written-r7/batch1/results/AI03-A/judge/result.json 6318f853017c9305b711c29b8a2345868c7a3f6f954aae72442c4f2665199224

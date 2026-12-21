@@ -1,0 +1,543 @@
+{
+  "differences": {
+    "assumptionFields": [
+      "A04.revision"
+    ],
+    "claimFields": [
+      "evidence"
+    ],
+    "evidenceDeltas": {
+      "mutations": [
+        "M-UNCHANGED",
+        "M-DEADLINE"
+      ],
+      "tests": [
+        "T03"
+      ]
+    },
+    "guestPaths": {
+      "AOnly": 41,
+      "BOnly": 58,
+      "changed": 1
+    },
+    "inputMapKeys": [
+      "toolchain/settings"
+    ],
+    "operatorFields": [
+      "image"
+    ],
+    "releaseInputEquality": false,
+    "repositoryCache": {
+      "A": "971647d860e5f75309fa5d9b509448c00802ae52c2626414dde41515a8fbdcf8",
+      "AOnlyPaths": 10425,
+      "B": "e5195757c71d5700047decea1b36859caedb4b74b1237fbb1a9e38315cc07e63",
+      "BOnlyPaths": 10425,
+      "entries": 10682,
+      "uuidNeutralMapSha256": "0ffb9f64cbed0dd32938955f3ec86fe286f16380fd95447deaa3b7d5f19442b7"
+    }
+  },
+  "runs": {
+    "A": {
+      "N05": {
+        "inRun": 4,
+        "refusals": 0
+      },
+      "T11byExit": {
+        "3": 52,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "T12cases": 68,
+      "admissionTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+      "bundleCount": 217,
+      "coldM0": "gh-50549998132-1",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "elf": {
+        "bytes": 325448,
+        "class": 2,
+        "endianness": 1,
+        "machine": 62
+      },
+      "expanded": "NOT_RUN",
+      "graph": {
+        "actionRowsSha256": "e9566c66ed79bd29a56cbe5614036a85d79b48d86a96aa2d642fea0a03698756",
+        "cacheHit": 0,
+        "edgeMapSha256": "4ad55fe3edc54f13926598289f5771651e66875e4428c69af5690965c00d1355",
+        "finish": "2026-12-20T16:03:06.301Z",
+        "invocationId": "115ed94b-d7c4-4a7b-b737-bb0fcca00673",
+        "mnemonics": {
+          "RattleBodies": 2,
+          "RattleContracts": 1,
+          "RattleInterface": 1,
+          "RattlePublish": 1,
+          "RattleTheorem": 4,
+          "RattleTyping": 1,
+          "RattleVerdict": 1
+        },
+        "newActions": 11,
+        "productsSha256": "27c42d518ad4490b151098ad23617ba0c6e53dbcc7720adb1db4aea80221b300",
+        "start": "2026-12-20T16:02:15.532Z",
+        "workspaceSha256": "bb840e86848ca23a2958359901ae58b4dd809f1198c9180355ba80539727e95a"
+      },
+      "host": {
+        "avx2": true,
+        "bazelSha256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+        "compilerRun": 50527820481,
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "guestKernel": "7.0.0-1020-azure",
+        "hostedRunId": "gh-50646508453-1",
+        "image": "ubuntu24/20261129.29.1@sha256:028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+        "python": "3.12.3",
+        "revision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "target": "Linux x86-64-v3",
+        "tree": "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
+        "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "imageRows": 24884,
+      "inputCount": 253,
+      "inputMapSha256": "0d15b97cdffc2be31c36c84fe7344fae9d9f597ef44aef58bee761164917fb12",
+      "live": {
+        "elfByRole": {
+          "instrumented": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+          "pressure": "55c822dd62000e1a755da19db21b0982dfeca3d4f2aea86faa94dcaf1857687a",
+          "production": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+        },
+        "listener": "127.0.0.1:8080",
+        "roles": {
+          "instrumented": 177,
+          "pressure": 1,
+          "production": 336
+        },
+        "suites": {
+          "T04": {
+            "contender": 0,
+            "exchange": 29,
+            "launch": 2,
+            "live-identity": 2,
+            "machine-premises": 2,
+            "pressure-sockets": 0,
+            "sockets": 4,
+            "stop": 2
+          },
+          "T05": {
+            "contender": 0,
+            "exchange": 700,
+            "launch": 173,
+            "live-identity": 173,
+            "machine-premises": 173,
+            "pressure-sockets": 0,
+            "sockets": 346,
+            "stop": 173
+          },
+          "T06": {
+            "contender": 0,
+            "exchange": 1,
+            "launch": 1,
+            "live-identity": 1,
+            "machine-premises": 1,
+            "pressure-sockets": 0,
+            "sockets": 2,
+            "stop": 1
+          },
+          "T07": {
+            "contender": 0,
+            "exchange": 498,
+            "launch": 158,
+            "live-identity": 158,
+            "machine-premises": 158,
+            "pressure-sockets": 2,
+            "sockets": 318,
+            "stop": 158
+          },
+          "T08": {
+            "contender": 0,
+            "exchange": 747,
+            "launch": 177,
+            "live-identity": 177,
+            "machine-premises": 177,
+            "pressure-sockets": 0,
+            "sockets": 354,
+            "stop": 177
+          },
+          "T09": {
+            "contender": 2,
+            "exchange": 1009,
+            "launch": 3,
+            "live-identity": 3,
+            "machine-premises": 3,
+            "pressure-sockets": 0,
+            "sockets": 8,
+            "stop": 3
+          }
+        },
+        "totals": {
+          "contender": 2,
+          "exchange": 2984,
+          "launch": 514,
+          "live-identity": 514,
+          "machine-premises": 514,
+          "pressure-sockets": 2,
+          "sockets": 1032,
+          "stop": 514
+        }
+      },
+      "logicalCPUs": 4,
+      "manifestEntries": 5633,
+      "markdownSha256": "663484c0f7a3f5f0db2665f8f8870401ef72888ea771f001173d1b7d461d1502",
+      "measurement": {
+        "admissionSha256": "a5a65be8fc79124f763cd43ceb8ea6386268cdb49385871bfe0abb34bf31fce8",
+        "archiveSha256": "335c99008118be9bcf86317f4aa5fa6c857187a45422724cee66561e839d000d",
+        "artifact": {
+          "digest": "sha256:6cac780395f9aa659f54e86a831a628354a79dd440bc1613bf4e93331cb13742",
+          "id": 17384502720,
+          "name": "qualification-1",
+          "size_in_bytes": 801623477
+        },
+        "attempt": 1,
+        "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "branch": "ci/proven-acceptance",
+        "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+        "commit": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "inputsSha256": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+        "repository": "hculap/Proven",
+        "reuse": {
+          "executed": 0,
+          "reused": 51
+        },
+        "run": 50646508453,
+        "runId": "gh-50646508453-1",
+        "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "workflow": ".github/workflows/qualification.yml"
+      },
+      "measurementSha256": "4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df",
+      "memoryKiB": 16366488,
+      "missingBothMaps": 51,
+      "operatorRecordSha256": "9c93262f22bd61148ee9fbf86a19fa5d6fd4c96d03abaa5fa25ef8ed310e5370",
+      "operatorSha256": "86849bae25d238ff7747390e28dc4e3ca1a5d8a6a95f175c352ad3a3bd369141",
+      "original": "NOT_RUN",
+      "policySha256": "ba5b910ca81e961aabd551aec5c3a02fb04511bc2a6a47ab0f47f26258b05d09",
+      "profile": "base",
+      "proofSessionPeakKiB": 900984,
+      "receipt": {
+        "challenge": {
+          "nonce": 2191840835008471146,
+          "request": 11314742426245797400
+        },
+        "checker": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+        "invocation": "92729bf40bf22675d739db90bb23bc90eeb6af40fd6590e9489f104482eba579",
+        "record": "c1b1a04a6015e35c633725dc19496b8558077e84a3e64a17cb6ad596fd3eb41c",
+        "stage": "strict"
+      },
+      "reportSha256": "b7d51ca7b893b389e64b78bdbde4a502e4bddc0a35228d778b920acba62e9090",
+      "runFiles": 2813,
+      "runFilesMapSha256": "dbc40e2e6a9e25311b7d58e23e3e5e4c9b87ce71b09db925c30ffc1f06e94ba1",
+      "runFilesMapWithLfSha256": "a0229133691097e532ff29ae161c98327576f18075c556786a7351cc7a80a70c",
+      "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+      "runRoot": "evidence/cli/work/project/out/p-a1e94487b725b703d82ce729d42fcbb6/",
+      "scope": "PR",
+      "settingsSha256": "d017dcdf4ccaa461e853e8f4fb71874bbc161376866f0fef8788c310542549dc",
+      "sourceCount": 16,
+      "status": "PASS",
+      "strictSeal": {
+        "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+        "publication": "55355d5f1572e54668e71a1e538b888ae853721a5a3748de11ea693a861b4642",
+        "publishedBytes": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+        "verdict": "b8af89d8b62b88b64d44a7245490d7a8e3d874d9c3c82dca2cb44ea7be2b9473",
+        "verdictBytes": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+      },
+      "ticketPurpose": "initial",
+      "timings": {
+        "bootstrapMs": null,
+        "elapsedMs": 13968829,
+        "fullProofMs": 186158,
+        "peakKib": 622944,
+        "queueMs": null,
+        "recheckMs": null
+      },
+      "upstream": {
+        "executed": 0,
+        "reused": 51
+      },
+      "workflowIndexSha256": "beb7644ccd13096e9d6a2c313a84c6df2712bc8e7f5f99a52e3fbe2236c07eb7"
+    },
+    "B": {
+      "N05": {
+        "inRun": 4,
+        "refusals": 0
+      },
+      "T11byExit": {
+        "3": 52,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "T12cases": 68,
+      "admissionTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+      "bundleCount": 217,
+      "coldM0": "gh-50549998132-1",
+      "cpu": "Intel(R) Xeon(R) 6975P-C",
+      "elf": {
+        "bytes": 325448,
+        "class": 2,
+        "endianness": 1,
+        "machine": 62
+      },
+      "expanded": "NOT_RUN",
+      "graph": {
+        "actionRowsSha256": "e9566c66ed79bd29a56cbe5614036a85d79b48d86a96aa2d642fea0a03698756",
+        "cacheHit": 0,
+        "edgeMapSha256": "4ad55fe3edc54f13926598289f5771651e66875e4428c69af5690965c00d1355",
+        "finish": "2026-12-21T06:34:54.310Z",
+        "invocationId": "a5d40086-26e6-44cd-98f5-15888bfacb45",
+        "mnemonics": {
+          "RattleBodies": 2,
+          "RattleContracts": 1,
+          "RattleInterface": 1,
+          "RattlePublish": 1,
+          "RattleTheorem": 4,
+          "RattleTyping": 1,
+          "RattleVerdict": 1
+        },
+        "newActions": 11,
+        "productsSha256": "27c42d518ad4490b151098ad23617ba0c6e53dbcc7720adb1db4aea80221b300",
+        "start": "2026-12-21T06:34:24.432Z",
+        "workspaceSha256": "6e3f542caab36b44e7197368311c9d90b1885d5595723a37f30d116f97008f41"
+      },
+      "host": {
+        "avx2": true,
+        "bazelSha256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+        "compilerRun": 50527820481,
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "guestKernel": "7.0.0-1018-aws",
+        "hostedRunId": "gh-50742950640-1",
+        "image": "ubuntu24/20261129.29.1@sha256:aca18d8efa8c60daf490b983d05bf148f02ea8c458d74cd6529662b9cd97e1b5",
+        "python": "3.12.3",
+        "revision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "target": "Linux x86-64-v3",
+        "tree": "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
+        "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "imageRows": 24901,
+      "inputCount": 253,
+      "inputMapSha256": "2425b3d7413d3a49f29780d89673ef7439ce8a80512fd50e996da125662c29ff",
+      "live": {
+        "elfByRole": {
+          "instrumented": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+          "pressure": "55c822dd62000e1a755da19db21b0982dfeca3d4f2aea86faa94dcaf1857687a",
+          "production": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+        },
+        "listener": "127.0.0.1:8080",
+        "roles": {
+          "instrumented": 177,
+          "pressure": 1,
+          "production": 336
+        },
+        "suites": {
+          "T04": {
+            "contender": 0,
+            "exchange": 29,
+            "launch": 2,
+            "live-identity": 2,
+            "machine-premises": 2,
+            "pressure-sockets": 0,
+            "sockets": 4,
+            "stop": 2
+          },
+          "T05": {
+            "contender": 0,
+            "exchange": 700,
+            "launch": 173,
+            "live-identity": 173,
+            "machine-premises": 173,
+            "pressure-sockets": 0,
+            "sockets": 346,
+            "stop": 173
+          },
+          "T06": {
+            "contender": 0,
+            "exchange": 1,
+            "launch": 1,
+            "live-identity": 1,
+            "machine-premises": 1,
+            "pressure-sockets": 0,
+            "sockets": 2,
+            "stop": 1
+          },
+          "T07": {
+            "contender": 0,
+            "exchange": 498,
+            "launch": 158,
+            "live-identity": 158,
+            "machine-premises": 158,
+            "pressure-sockets": 2,
+            "sockets": 318,
+            "stop": 158
+          },
+          "T08": {
+            "contender": 0,
+            "exchange": 747,
+            "launch": 177,
+            "live-identity": 177,
+            "machine-premises": 177,
+            "pressure-sockets": 0,
+            "sockets": 354,
+            "stop": 177
+          },
+          "T09": {
+            "contender": 2,
+            "exchange": 1009,
+            "launch": 3,
+            "live-identity": 3,
+            "machine-premises": 3,
+            "pressure-sockets": 0,
+            "sockets": 8,
+            "stop": 3
+          }
+        },
+        "totals": {
+          "contender": 2,
+          "exchange": 2984,
+          "launch": 514,
+          "live-identity": 514,
+          "machine-premises": 514,
+          "pressure-sockets": 2,
+          "sockets": 1032,
+          "stop": 514
+        }
+      },
+      "logicalCPUs": 4,
+      "manifestEntries": 5633,
+      "markdownSha256": "d5a84205bc8c0430cbae640dda039c4f7f058aa59147426c0ca6c0fecc7d64ec",
+      "measurement": {
+        "admissionSha256": "6cc6e561ce8f920c48ed2763936323acedf3a643dbe7e080de9cab98ea4c3ef1",
+        "archiveSha256": "8658665e2e3332328922b49bb0400402dba1464197fe5772e3ca41ec6a7d1f45",
+        "artifact": {
+          "digest": "sha256:61f1d76cfb18ccf6015b6ff4fab7f78f561505a48246139e4a879e6e9e993998",
+          "id": 17420757919,
+          "name": "qualification-1",
+          "size_in_bytes": 797978069
+        },
+        "attempt": 1,
+        "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "branch": "ci/proven-acceptance",
+        "checksumsSha256": "cdf4f871a2f8ff0edb706d6815af392ab95d64b2efb4267af04677111f61139e",
+        "commit": "1a52b13c52926f85e5420f4a5e6f128225254ae6",
+        "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+        "inputsSha256": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+        "repository": "hculap/Proven",
+        "reuse": {
+          "executed": 0,
+          "reused": 51
+        },
+        "run": 50742950640,
+        "runId": "gh-50742950640-1",
+        "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+        "workflow": ".github/workflows/qualification.yml"
+      },
+      "measurementSha256": "861699deb7fd6aa4c9c19e5d706e5e0efeb152587ff0af339e4231ffee996f6b",
+      "memoryKiB": 16078392,
+      "missingBothMaps": 51,
+      "operatorRecordSha256": "9e0f1b3336c6055e6d63fb89a6455c68b32c6b4ed05370ed5f240ee6607e404b",
+      "operatorSha256": "3b78fc45c6ad02b9ce5ec9cecac41be19e37641d9abb87a8453ec5a0ffbab446",
+      "original": "NOT_RUN",
+      "policySha256": "09ff89c7c5d6e5ec10f7f84cb529d027eb6a2cb15335a24e8731afa5f74e2028",
+      "profile": "base",
+      "proofSessionPeakKiB": 979772,
+      "receipt": {
+        "challenge": {
+          "nonce": 17452110418326103169,
+          "request": 7227060677586149908
+        },
+        "checker": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+        "invocation": "888eb54d28119252acf553f0cf58115284747fffd1e1c077d76a28354222aa45",
+        "record": "2ee37d71bbe97f11754be2b6b196984350c67c6a78bc9a9475a0d05054c033d4",
+        "stage": "strict"
+      },
+      "reportSha256": "1bc716727b5c7674a140c74c50b14c7019bf9e96704a4046825b297eb118bce0",
+      "runFiles": 2813,
+      "runFilesMapSha256": "0ce6cfe1b1c2d5e2d9253e0034e75531a27f6ab461edfd6fcddc690c60c0d41b",
+      "runFilesMapWithLfSha256": "f4da59436b26097f593650d3d2bfcc3c46abb24bc0ee06eaa252c14c3abb0708",
+      "runId": "p-519f449ebdad47f4d900db2985685dda",
+      "runRoot": "evidence/cli/work/project/out/p-519f449ebdad47f4d900db2985685dda/",
+      "scope": "PR",
+      "settingsSha256": "d9a6e2fda83b4d796592eada5a7189d11eec9fe3b92c9fd124c1bf2442985d35",
+      "sourceCount": 16,
+      "status": "PASS",
+      "strictSeal": {
+        "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+        "publication": "7d2f3261347c913a89ea1ec83370301f3f8234215677b9465ca913b118bfd6ae",
+        "publishedBytes": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+        "verdict": "8ab4b246a62fc2112401db44b5b711c5ebdba6426bd254743dc7483137a66157",
+        "verdictBytes": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+      },
+      "ticketPurpose": "initial",
+      "timings": {
+        "bootstrapMs": null,
+        "elapsedMs": 7760509,
+        "fullProofMs": 101507,
+        "peakKib": 529776,
+        "queueMs": null,
+        "recheckMs": null
+      },
+      "upstream": {
+        "executed": 0,
+        "reused": 51
+      },
+      "workflowIndexSha256": "10ea71460632228f9f7477707006bcbe670939f4f145c188d8f70a77e12f6a3f"
+    }
+  },
+  "scope": "original PRD inventory base only",
+  "shared": {
+    "assumptionRows": 6,
+    "claimRows": 16,
+    "claimsWithoutEvidenceSha256": "c7029c3fc59cea82edd28a5605b405b9a87a1ad068b4b8a973fd5e8d802a9372",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "generated": {
+      "app/BUILD.bazel": "a87ab72240a551373916d71e52023eafb4a9a41cfe9a0b03e38ee5a875b7889d",
+      "app/proofs/Invariants.antt": "7ed64a1988504fdde93a92e77f1c6bf0eba95f34d5f7906d1b8e3ed58a16f7f1",
+      "app/proofs/Lib.antt": "303732debf625c477262bf2dac042eebc06f5c224cbdbb49215d38859f1eca51",
+      "app/specs/G7Declaration.antt": "11b30a05415a5682e964b38b7f1235ca2b73ddcad8aef70418c1bf1e20eff10a",
+      "app/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648",
+      "app/specs/Lib.antt": "8a787802758508d5530eb1844f190502526eb86818ca7e36cb346a9d65d45d76",
+      "app/src/main.rt": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+      "app/src/openapi.json": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "app/src/witnesses.rt": "266d8614ecdcb20b55dccdf9b5bd2f501f662ad269939566739c3eabdb41389e",
+      "bindings.json": "5b1a4c715ad84c206aa35a7b32e3867529f0867c7c03dd9f37f9e68d23d1ca53",
+      "instance.json": "4332e328f2c8c3ae4f6c8c82664b430ea0a56660de5ef6b1ed1ee588d82f2055",
+      "ir.json": "81e5be4cbd4f833dd914280032b7c6e60fb5a0185c8ea3374c3ac03b9b4c8eff",
+      "openapi.json": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+      "sources.json": "de3b127700a984360507c5367aac4c6960e84ef61dd398e7c37ea4dd2bc25328"
+    },
+    "hostCliSha256": "391c4d4a18dd6d99396cbc4b6292109f18f60c26b025e6ee584a0c4b1c5239bc",
+    "libraryCacheSha256": "73224be9ac00616921adaba4f16662fdeb6af268c43043a68acbc4e3df792ef8",
+    "observedMutations": {
+      "M-BIND": "REJECTED",
+      "M-DEADLINE": "ERROR",
+      "M-EXACT": "KILLED",
+      "M-GUARD": "REJECTED",
+      "M-SYNTAX": "INVALID",
+      "M-UNCHANGED": "PASSED"
+    },
+    "observedTests": {
+      "T01": "PASS",
+      "T02": "PASS",
+      "T03": "PASS",
+      "T04": "PASS",
+      "T05": "PASS",
+      "T06": "PASS",
+      "T07": "PASS",
+      "T08": "PASS",
+      "T09": "PASS",
+      "T10": "PASS",
+      "T11": "PASS",
+      "T12": "PASS"
+    },
+    "operationRows": 4,
+    "operationRowsSha256": "fc1afbbe227279ab401412289e87b6034a6eb57899b3a005b8e91a1981a51418",
+    "protectedClaimsSha256": "cb2f4316702fc6f160f390a2604897baedaddbdbbd7024bf1ef588369c37a941",
+    "sdkCliSha256": "2de7ae0921f1be4de74664062e041a10d3007b15ddec97df71d86ad5b6137072",
+    "typedRows": 12
+  }
+}

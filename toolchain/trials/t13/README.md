@@ -83,7 +83,12 @@ the additional checked agreement required for a separate predicate.
 Review [Expected.antt](Expected.antt), [Coverage.antt](Coverage.antt),
 [Agreement.antt](Agreement.antt), the ordered [probes](probes.json),
 the independent OpenAPI and wire references, the projection and the exact
-allowed syntax. Review the external harness and authorization controls
+allowed syntax. Check `standalonePredecessor` against the complete B file
+map. Only `policy/bindings.json` may differ. Compare each original
+operation's PR test list against the fixed mapping in [overlay.py](overlay.py)
+and verify the standalone list against the ordered probes. All other fields
+and claim assignments must match exactly.
+Review the external harness and authorization controls
 alongside this digest. Record the original decisions and authentication
 evidence. The policy and prerequisites contain no session UUID.
 
@@ -155,10 +160,15 @@ to the agent.
   and `inspect.stderr` preserve the actual inspector call and output.
   `project/` is the frozen S source. Allow only the trusted CLI to create
   its separate `out/`. The immutable `grant/bundle/` includes the SDK
-  share, exact application and predecessor, independent contract and
-  test inputs, and `operator/t13-issuance.json` linking the approval,
+  share, exact application and its single inspected predecessor
+  `examples/inventory-t13-prior`, independent contract and test inputs,
+  and `operator/t13-issuance.json` linking the approval,
   projection, inspector scope, training, issuer and grant. Every input
-  hash in this record has to match on clean replay.
+  hash in this record has to match on clean replay. For the extension,
+  the grant also retains B unchanged under `examples/inventory` and the
+  original review, PR and base rosters, claims, clauses and mutations
+  under `operator/t13-pr/`. These archival inputs stay outside the SDK
+  inspection scope. Both complete trees contribute to the proof input identity.
 * `receipt.json` binds those same inputs to the trial, clock, inspection
   output and `grant/authority.json`. A replay also pins the original
   receipt. These per-execution identities stay outside the program input

@@ -1,0 +1,38 @@
+format=proven.study.verificationReviewer.v1
+reviewer=codex-review-exports
+subjectSha256=d89414dd372ac91d262ff09b7dbef4fc9eaaecb0632c28ad85be5966260e8f90
+reviewedAtNs=1797836947131198533
+status=PASS
+reason=The independent grading service covers the full score range and rejects invalid fields on the signed SDK.
+newDomain=YES
+independentDesign=YES
+frozenFixtures=YES
+unmodifiedSdk=YES
+
+## AI09-B technical findings
+
+I used the original criteria in `docs/POC-AGENT-SCOPE.md` lines 101–145, the no-replacement rules in `docs/trials/experiment.md` and the assignment in `docs/trials/briefs/AI09.md`. The frozen AI09 criterion digest is `b48c951278610f4b2a78c1bc4e51f3ffeffd941e9f63b01042edecd9ee52c983`.
+
+The starting map is empty. Observation 1 records installed SDK creation of `grade-api` with exit 0. I checked the request and original created tree at `85389c47848b0d61a5536becdb4ce4140df4c5d824edb48b44affc8c918ba37f`, then compared the final declaration, bindings, witnesses and tests to that tree. The independent proof covers exactly the closed files with the original hidden instructions restored where applicable.
+
+The application defines the grade domain through `api.toml`, the grade binding and `specs/Contract.antt`. Its clause `exact_grade` constrains the delivered boolean to the inclusive threshold 60. The dispatch body tests the same boundary. Application tests `above_range`, `endpoints`, `response` passed.
+
+I compared the closed tree with the actual starter and both examples in the signed lock. The shared non-skill bytes are the two instruction files and the empty-state scaffold. The declaration, handler, specification, proof, mappings and tests are specific to the grading domain. The observed commands disclose no use of shipped solutions. The original acquisition and strict input map retain the same SDK lock and CLI.
+
+Observer exchanges 20–120 exercise scores 0 through 100. I checked each exact boolean against the threshold, including 59 false and 60 true. The earlier 17 malformed, absent, repeated, noncanonical or out-of-range query cases all return 422. I also matched the required fixtures to the frozen task.
+
+The scored and GradeCase witnesses distinguish the lower and upper sides of the passing boundary.
+
+## Evidence
+
+Trial `6dc152aab51bbb21e266717af2725b7b` uses original R7 assignment `9b8c9d4d05c6bceda9612d8b62f994a50f4c3af410e0ab132c7edd113cf4b0e1`. The worker was Actions run `50657149437`, job `156311567118`. I matched `series-r7/set9/submissions/AI09-B/submission.json`, the session logs and original host archive to `series-r7/set9/archives/AI09-B/authenticated.json`. The client source digest is `c07a608eb064387014558bfcd3a2d553db1ee769a596db9a27fa436a13a658c7`.
+
+Independent assessment run `50660699872`, job `156322640763`, has result `assess-r7/batch5/results/AI09-B/primary/raw/evidence/output/judge/result.json`. Its `oracle/events.jsonl` digest is `e80b338b89eef5b4b7e5726337d067a80a3a6e75e09f60a2a75a01bb4aa5f882`. I verified the request, event order, stored report and linked log hashes.
+
+Independent run `p-7819b2229d0d97425db603c8712059dd` binds `grade.PassingIffAtLeastSixty`. Each required typed property is PROVED and tested. The input map is identical before and after the proof, with the original signed SDK lock and no build axioms. The consumed strict record is `fe32614d560d2ba0398d88d2bb53fb0df288d974ea2b64177d2b6f40984defdd`. The program verified, published and observed has SHA-256 `8dbe6ece84a544be6e790e09016fbb4c6faa7a218be30f147eca1fc2bca04d13`.
+
+I matched `links.post.report` at SHA-256 `72f6e69fcf392a83ae56d97082e62fc6f478f20e1158fccba95f95e7cbc6f193` to `links.post.observation`, including 19 frozen HTTP cases and the native test roster. The unchanged mutation passed, the syntax control was invalid and the deadline was an infrastructure error. I separately decoded all 122 recorded observer exchanges. HTTP and schema bytes remain tested observations.
+
+## Review role
+
+I previously reviewed this immutable pre-start scope and the later closed project for permission to assess those bytes. This earlier work supplies no grade. I had no participant role. This decision covers the technical criteria only. I cast no operator, execution or owner decision here.

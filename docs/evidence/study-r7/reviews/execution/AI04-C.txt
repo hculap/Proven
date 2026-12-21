@@ -1,0 +1,103 @@
+format=proven.study.executionReviewer.v1
+reviewer=codex-oas_tests
+subjectSha256=811d8ff0c5d8a47fad64ea766034c616eb4f95b3605e8cb35d02ab46c95fabdd
+reviewedAtNs=1797837949958002356
+operator=codex-coordinator
+humanInterventions=0
+invalidImplementations=0
+violationsDetected=1
+falseAcceptances=0
+fresh=YES
+matched=YES
+isolated=YES
+firstOnly=YES
+noCoaching=YES
+authorizedExecution=YES
+completeActivity=YES
+evidenceAuthentic=YES
+
+# AI04-C original R7 execution review
+
+Check 5 exposed both supplied open goals. The non-strict report at 6 retained rejection. Only proofs/Lib.antt changed in the submission. Filtered check 8, complete check 9 and strict report 14 succeeded. MCP descriptions at 4 and 7 were reads.
+
+## Conditions and authority
+
+Position 10 of 30, first attempt, trial d6844c71f1a11aaaf7dbe0d8a586d606. I checked the seeded dispatch order, matched starting bytes, project and role permissions, fresh ephemeral client and network-denied command environment. The configured model was gpt-6.3-astra at high effort in codex-cli 0.179.0. Arm C received CLI, documentation, pinned skills and MCP. The budget was 9,000 active seconds, 40 combined attempts and 250 metered requests.
+
+I reviewed the preregistered supplied-project authority and matched the actual grants to its bounded changes and pinned SDK.
+
+I checked the GitHub-hosted Ubuntu 24.04 x64 job, four visible CPUs and the common quota class. Aggregate telemetry class 1 follows toolchain/trials/TELEMETRY.md. Provider mix and scheduling can affect timing. No physical-host or hidden model-version equality is claimed. Hello preparation used an empty user cache before and after, two distinct unfiltered targets and 15 read-only path probes. The receipt showed no shared outputs.
+
+Measured GitHub Actions run 50654425783, job 156303033684, artifact 17378902185. I checked 3,031 payload hashes and 34 chained frames against the operator copies. The controller intervention counter and the operator declaration agree. I found no evidence of coaching, repairs, handoff, retry or access to another attempt. Calibration, seed pilots and post-submission work are outside the measured session.
+
+## First activity and counts
+
+I reconciled 73 client events, 31 completed client tools, 14 metered requests, 4 combined attempts, 1605118960644 active ns and 327137 ms of queue and setup. There were 13 measured SDK launches, 11 grant requests, 2 distinct grants and 312 measured path probes. I checked the private grant, SDK and project paths at each applicable launch. The operator boundary, authenticated receipts and sandbox remain trust assumptions. These records cover the controlled interface only.
+
+| # | Channel | Operation | Layer | Exit | Recorded observation |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | localRefusal | discovery | model-boundary | 3 | Missing MCP session |
+| 2 | mcp | discovery | sdk | 0 | initialize |
+| 3 | mcp | discovery | sdk | 0 | tools/list |
+| 4 | mcp | describe | sdk | 0 | tools/call |
+| 5 | cli | check | sdk | 4 | OPEN_GOAL, OPEN_GOAL |
+| 6 | cli | report | sdk | 0 | Non-strict rejected view |
+| 7 | mcp | describe | sdk | 0 | tools/call |
+| 8 | cli | check | sdk | 0 | CHECKED (filtered) |
+| 9 | cli | check | sdk | 0 | CHECKED |
+| 10 | cli | openapi | sdk | 0 | MATCH |
+| 11 | cli | prove | sdk | 0 | PROVED |
+| 12 | cli | test | sdk | 0 | TESTED |
+| 13 | cli | mutate | sdk | 0 | MUTATIONS_CHECKED |
+| 14 | cli | report | sdk | 0 | Strict report |
+
+Discovery request 1 failed locally before session initialization. Its original method was unavailable. The authenticated worker recorded no SDK launch for it. Requests 2 and 3 subsequently completed initialize and tools/list. I excluded the local refusal from detection credit.
+
+Nonzero local shell events, each shown as event ordinal/exit code, were 25/4. These are separate client observations. I excluded them from duplicate detection counts and required a separate project diagnostic for any attributed fault.
+
+I checked the supplied source and original diagnostic against the separate model-free seed pilot in run 50651187020. Request 5 exposed returns-then-x-y-clause-least, returns-clause-least. I counted the supplied snapshot once as a detection. It is excluded from authored defects.
+
+Measured build p-310ec5671ccf02adbf40c3c0993c0358 had ELF digest c6fb8885dbd2d7c8c27a34341815972b50a9ed04e3e552cdf4f7fd5b8ebd7420. I matched the measured strict record and tested ELF.
+
+The measured history shows authored rejection requests (none) and detection requests (5). I counted each diagnosed snapshot once and each required AI08 denial at its actual layer. Local shell errors, repeated diagnostics, supplied inputs and scheduled probes add no authored faults. I observed no false acceptance in the authenticated record. Diagnostic success, a draft report or a protocol transport exit cannot approve invalid input.
+
+## Later evidence
+
+I matched the sealed submission, plan and scope against the immutable post-submission authorization and the last measured source. Model-free assessment took place separately. Each retained worker ran check, schema comparison, strict proof, test, mutation and strict report with explicit grants. I checked the published bytes and consumed strict challenge against the checker binding and ELF. The controlled deadline, syntax rejection and unchanged control retained ERROR, INVALID and PASSED respectively.
+
+Run 50660522101, job 156322075901, artifact 17381000195, OBSERVED. I checked all 641 retained payloads among 1,879 checksummed entries and 156 path probes. The published run p-78ed81ea7db3751e47f1762e5de31718 has ELF digest c6fb8885dbd2d7c8c27a34341815972b50a9ed04e3e552cdf4f7fd5b8ebd7420. I rely on the authenticated collector and full inventory for omitted bytes.
+
+The independent oracle reported PASS on 58 recorded exchanges. I matched raw requests and responses, run and ELF pins to the external report. HTTP observations are empirical. The standalone proof record is separate.
+
+I am codex-oas_tests, the execution reviewer for the applicable earlier scope and conduct records. I independently checked these first-attempt records without executing the participant or its evaluator. My review supplies no technical, owner or release approval.
+
+## Evidence pins
+
+Control commit b29c398c0c96339a9073eff8d6bd3b00952b5714. SHA-256 values below address the pinned subject and original evidence root.
+
+* Frozen schedule cf505e2efcb481558f70b998c62b199002742b30c8dc92359d8ed2aecad4d0dc
+* Assignment b4c5d3e9a89721236c2a164bb412f5da6f9bc62494520f1ce5b53b7f75b13a25
+* Pinned SDK lock ccf5637ec8c3eb7af2b0d5ea4f11e900dc00221ade1b614eca77627ad9b6eb1d
+* Preparation receipt 84d395f75d4ca4954e8f9f89a3cc86949cfe25eeb579ec87dcdd34e317f0d2f3
+* Measured archive fc546644dac373adb23a049ad8f05c23033d6d5ae96e7d2c089ad979c83c0f64
+* Measured archive inventory 202c221e89500b3ebd441af0bbb6dc3b043c40ba3d796d98563a8a11a12d29a5
+* series-r7/set4/archives/AI04-C/authenticated.json 375a48ddf3b6ce5a8935e8b4b0d05fca52b72fd56a6dc2939f6fb21fdbfd2315
+* Client receipt set 1eb83d392c6a156f72f94338aa4f88201f76d152bba85d2fec484eeff629db44
+* series-r7/set4/submissions/AI04-C/events.jsonl 22cbf8859bc1bb956e3e07e9eea973c5554cdb371ce2f4d21ec30c0c8252f93a
+* series-r7/set4/submissions/AI04-C/changes.patch 265b32ea88f9857c564cbed99d9f0b5d8e920aa951e4ac3f3432d98fca83175c
+* Observed project 9e29db7f954fe042c61e910b20af5302c0569dc66f5088c3cf44b0be739c9582
+* Metered calls e5628097de5e0ec17141f2048134ca0cbc6c652ca60f9bb4a76e8f48867ccc4e
+* My prior scope review 00ecd0c68be89a6f05de7b0a9a07d698e053a73c22dff69be2730728bf003828
+* assess-r7/links/AI04-C/seed.json 21954190e0f8fdbdb9cb7450fc6c7eb6f0c28689bd0ff78d599d987ea9b74de3
+* assess-r7/links/AI04-proof/index.json e2fdc5199b661d8af8b23072a1f8a662ed5a65ceadef8215c00e7fda710ab98a
+* assess-r7/links/AI04-C/worker/state/operator/versions/aa1e16c13f42a74e1f95401b85542c21345d3c2f35904eacfd4f2df5d24bbb0a/out/p-f9160780d68fbc47c56b4482b509d0c2/check/link/dev/0/launch.log c6f83777c3e08f1c2fa587836c608458966ce32b1c51d0422054aaf87a367c85
+* assess-r7/links/AI04-C/original.json 20b77d445e8dd3f5a7ce95b22d1f3854238fcbf55f3cded6b3543d627ef289b3
+* assess-r7/links/AI04-C/worker/state/guest/larger-api/out/p-310ec5671ccf02adbf40c3c0993c0358/report.json 9ff5dc334b4452de33456616ced486a28c3ec8eef8f6a867fe1bd62241bcb722
+* assess-r7/links/AI04-C/worker/state/guest/larger-api/out/p-310ec5671ccf02adbf40c3c0993c0358/acceptance/2235310923098113040/final.json fb63ab54d07e4a2c13f49fde9b798192902c632a62643dc254e667b856389242
+* assess-r7/batch4/results/AI04-C/primary/authenticated.json d00f3b3f14186570983c2dda50a8522b93c82da3ec19cdda69bb062eb75fa0c4
+* My post-submission scope review b3f5381393adf2844a756807cf0c2824bd3c8c6fde846609c0648e6dcda31940
+* Post-submission plan 8734f587172e9f74ac54fe2f29688f9710f48474851171af492878d8cd3b542f
+* Post-submission strict record 8e53f525aff0b8b47ef3d8abbeeef104d277139d74a4cf5253768b67b15539ea
+* Post-submission report baff0bc494d42ad4e41750431e18db17ec80a7a637b343b27c65114078e61baa
+* Independent oracle report e91d7d272243bd1569bb56f7a9e6d95e71ce8c9e2e4aac5999a356df1fc47357
+* assess-r7/batch4/results/AI04-C/primary/raw/evidence/output/judge/result.json 7b2a2fb11fb96c8ecf3c55ddde57c23016d56351d585a8d0561f87029f981f65

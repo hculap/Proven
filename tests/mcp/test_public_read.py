@@ -13,7 +13,9 @@ if not __package__:
 else:
     from . import public_read as reader
 
-ROOT = Path(__file__).resolve().parents[2] / "docs/evidence/mcp-r6"
+EVIDENCE = Path(__file__).resolve().parents[2] / "docs/evidence"
+RELEASE = "r6"
+ROOT = EVIDENCE / f"mcp-{RELEASE}"
 
 
 def rematch_wire(event):
@@ -25,13 +27,15 @@ class PublicRecords(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.docs, cls.events, cls.calls, cls.cli = {}, {}, {}, {}
-        for lane in reader.MESSAGES:
-            cls.docs[lane], cls.events[lane] = reader.load_lane(ROOT, lane)
+        for lane in reader.RELEASES[RELEASE].messages:
+            cls.docs[lane], cls.events[lane] = reader.load_lane(ROOT, lane, release=RELEASE)
             cls.calls[lane], cls.cli[lane] = reader.transcript(lane, cls.docs[lane], cls.events[lane])
 
     def test_exact_capture(self):
-        result = reader.verify(ROOT)
+        result = reader.verify(ROOT, release=RELEASE)
         self.assertEqual(result["status"], "MATCH")
+        self.assertEqual(result["scope"], f"{RELEASE.upper()} MCP transcripts")
+        self.assertEqual(result["reportedElfSha256"], reader.RELEASES[RELEASE].elf)
         keys = ("files", "records", "typedReplies", "tools", "clientPairs", "cliPairs")
         self.assertEqual([result[k] for k in keys], [10, 357, 154, 9, 5, 6])
 
@@ -42,13 +46,27 @@ class PublicRecords(unittest.TestCase):
             file.write_bytes(b"fixture")
             link.symlink_to(file)
             with self.assertRaisesRegex(ValueError, "missing"):
-                reader.verify(Path(tmp))
+                reader.verify(Path(tmp), release=RELEASE)
             with self.assertRaisesRegex(ValueError, "indirect"):
                 reader.pinned(link, reader.sha(b"fixture"))
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 reader.pinned(file, reader.sha(b"other"))
         with self.assertRaisesRegex(ValueError, "SHA-256"):
-            reader.pinned(ROOT / "read/legacy/messages.jsonl", reader.MESSAGES["read/modern"])
+            reader.pinned(ROOT / "read/legacy/messages.jsonl", reader.RELEASES[RELEASE].messages["read/modern"])
+
+    def test_release_substitution(self):
+        for other in reader.RELEASES.keys() - {RELEASE}:
+            with self.subTest(other=other):
+                with self.assertRaisesRegex(ValueError, "SHA-256"):
+                    reader.verify(ROOT, release=other)
+                with self.assertRaisesRegex(ValueError, "report"):
+                    reader.observations(self.calls, self.cli, release=other)
+        # R7 and R8 independently published identical Inventory bytes.
+        other = "r7" if RELEASE == "r6" else "r6"
+        calls = deepcopy(self.calls)
+        calls["execute/modern"]["prove"]["sha256"] = reader.RELEASES[other].elf
+        with self.assertRaisesRegex(ValueError, "proved identity"):
+            reader.observations(calls, self.cli, release=RELEASE)
 
     def test_ambiguous_json(self):
         for raw in ('{"id":1,"id":2}', '{"exit":NaN}', "[]{}"):
@@ -125,12 +143,14 @@ class PublicRecords(unittest.TestCase):
             calls = deepcopy(self.calls)
             calls[lane][case].update(patch)
             with self.subTest(case=case), self.assertRaises(ValueError):
-                reader.observations(calls, self.cli)
+                reader.observations(calls, self.cli, release=RELEASE)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--release", choices=reader.RELEASES, default=RELEASE)
+    parser.add_argument("--root", type=Path)
     options, rest = parser.parse_known_args()
-    ROOT = options.root
+    RELEASE = options.release
+    ROOT = options.root or EVIDENCE / f"mcp-{RELEASE}"
     unittest.main(argv=[sys.argv[0], *rest])

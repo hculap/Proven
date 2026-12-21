@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=5caf10f7220abd84950fec44ded237eb5fa886d2d7e7299adef50e81904a3ed9
+proposal=89e44bd0e2a8b6f41e2f9b93e696eeffc82bf439015f8daf1c10f32b1a564831
+freeze=7b48001cb47c413189ea54a4f6a33a77e272b2b8e256ac86c8a4c79855ea1a66
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=bounded
+mode=supplied
+reviewedAtNs=1797835995938345324
+review=I approve the R7B pre-start handler scope for advance-api. The seed returns 99 at the upper valid input where Successor requires 100. I checked the pilot source and exact open goal, boundary witnesses, dispatch assertions and independent input cases. Input 100 must still be rejected before the operation. Limit changes to bodies/advance.rt and retain all contract, proof and test bytes. Verify the repaired witness and full original obligations independently after submission.

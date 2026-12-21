@@ -1,0 +1,13 @@
+{
+  "examples": {
+    "Poll": {"id": 1},
+    "Ballot": {"option": 2},
+    "Receipt": {"id": 1, "option": 2, "count": 1},
+    "Totals": {"id": 1, "first": 0, "second": 1}
+  },
+  "parameters": {
+    "get_poll": {"id": 1},
+    "vote": {"id": 1},
+    "results": {"id": 1}
+  }
+}

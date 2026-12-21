@@ -143,7 +143,7 @@ fn flat_candidate(program: &Program<'_>, id: &str, op: &Value, ir: &Value) -> Re
     program.check(&format!("candidate_{id}"), &expected, Kind::Guard)
 }
 
-fn response(row: &Route, op: &Value) -> Result<String> {
+pub(super) fn response(row: &Route, op: &Value, flat: bool) -> Result<String> {
     let id = &row.operation_id;
     let binding = &row.binding;
     let ty = string(&binding["decision"])?;
@@ -154,8 +154,18 @@ fn response(row: &Route, op: &Value) -> Result<String> {
     } else {
         "o"
     };
+    // Flat effects retain each path and query scalar and the whole body.
+    // General effects always retain a single Args value.
+    let arity = if flat {
+        fields(&op["path"])?.len()
+            + fields(&op["query"])?.len()
+            + usize::from(op["body"].is_string())
+    } else {
+        1
+    };
+    let ignored = "_,".repeat(arity);
     let mut body = format!(
-        "ProvenReply::ResultOf(Effect::Ran_{id}(_,o)) => match {selected} {{
+        "ProvenReply::ResultOf(Effect::Ran_{id}({ignored}o)) => match {selected} {{
         {ty}::{ok}(body) => runtime::core::ok(encode_{model}(&body)),"
     );
     let errors = op["errors"]
@@ -285,7 +295,7 @@ pub(super) fn check(
                     None => Ok(ProvenInput::Invalid), }}"
                 );
             }
-            handlers += &response(row, op).map_err(|e| e.at(row))?;
+            handlers += &response(row, op, flat).map_err(|e| e.at(row))?;
         } else {
             let choice = if row.binding["kind"] == "schema" {
                 render += &format!("ProvenReply::SchemaResult_{id} => runtime::core::ok({id}()),");

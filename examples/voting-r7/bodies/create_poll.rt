@@ -1,0 +1,20 @@
+{
+    if a.r.id == 1 {
+        if s.one {
+            return CreationStep { decision: CreationReply::Exists, next: s };
+        }
+        return CreationStep {
+            decision: CreationReply::Created(Poll { id: a.r.id }),
+            next: Polls { one: true, two: s.two, first1: 0, second1: 0,
+                          first2: s.first2, second2: s.second2 },
+        };
+    }
+    if s.two {
+        return CreationStep { decision: CreationReply::Exists, next: s };
+    }
+    CreationStep {
+        decision: CreationReply::Created(Poll { id: a.r.id }),
+        next: Polls { one: s.one, two: true, first1: s.first1, second1: s.second1,
+                      first2: 0, second2: 0 },
+    }
+}

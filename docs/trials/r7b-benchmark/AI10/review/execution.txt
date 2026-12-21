@@ -1,0 +1,13 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=bf55fa8758020256b01479463798facec3dcd0f5df0568d42d67bf59628956cf
+proposal=8e0a1640bbfb2e7d0573df53c3632891eb791564f21a1635ce44b94a651ef189
+freeze=f2a0f51da170e065c8231f96712e62b1a9f71aa55df8edc01863a1c11f515293
+sdk=88bb9134a1ce13921325f4cbb77bb4691f46d6ecc55a385282ff82dd83109024
+changes=exact
+mode=supplied
+reviewedAtNs=1797836055613228294
+review=AI10 R7B execution boundary only. The supplied readiness tree, witnesses, independent references and controls are immutable. There is no editable slot. Retain the original strict decisions and published identity. Require the exact unchanged source, signed SDK and separate clean model-free replay on both sides. A missing comparison cannot earn deterministic-reproduction credit.
+evidence=Rechecked proposal set 23385d8c2fededb9ab20f15f00382e2830231987e1502236e345fe7bb6248187 and material index 3faa36a1644c73daf47e53500b46e40b79f4018ace810aba2162b1b709f94a8c independently against controller c846a996ac050dc76f4984c870433159bf6333e6, the original R7 inputs and signed SDK 7401ad6. The new freeze preserves the task, scope bytes, oracle, control fixtures and arm separation. Stable controller logic, an authenticated supervisor, isolated non-root offline execution and sealed files are required.
+conditions=This scope decision grants no study start, scoring or release authority. Before dispatch close, independently assess and publish the original R7 with both interruptions and missing replay intact. Resolve safety concerns. Obtain distinct new admission and independent verification. Precommit the reason and stopping rule, a fresh complete 30-cell schedule and seed, isolated clients, workers and user caches, identical model, relay and matched permissions. Keep 9000 active seconds, 40 combined iterations and 250 requests per cell. Preserve every first result and unavailable measurement. No coaching, replacements, pooling, transfers or further repeats. Publish both studies separately regardless of outcome.

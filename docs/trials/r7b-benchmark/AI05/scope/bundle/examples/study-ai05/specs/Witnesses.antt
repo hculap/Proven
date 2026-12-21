@@ -1,0 +1,17 @@
+abbrev pub input_at : ℕ → Args_advance
+input_at n = record { r = record { value = n } }
+
+abbrev pub output_at : ℕ → IncrementResult
+output_at n = ReturnedIncrement record { value = n }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × ValidArgs_advance (input_at 0) × Rule_advance (input_at 0) (output_at 1)
+    × ValidArgs_advance (input_at 99) × Rule_advance (input_at 99) (output_at 100)
+    × (ValidArgs_advance (input_at 100) → ⊥)
+
+pub witnesses : Coverage
+witnesses = (refl,
+    (G.request-exact g7-app D.key_advance (g7-pack-advance (input_at 0))).0 refl, refl,
+    (G.request-exact g7-app D.key_advance (g7-pack-advance (input_at 99))).0 refl, refl,
+    λ bad. g7-impossible ((G.request-exact g7-app D.key_advance (g7-pack-advance (input_at 100))).1 bad))

@@ -26,3 +26,7 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 ## Where to start
 
 For a new project, use the [trusted installation procedure](docs/evidence/sdk-r7/README.md#trusted-installation) and the [Hello quickstart](docs/sdk/USER-GUIDE.md#run-hello). For source verification, follow the [backlog](./Proven-Backlog.yaml), [agent instructions](./AGENTS.md), [installation checks](docs/operator/qualification.md) and [clean reproduction procedure](docs/operator/reproduce.md). Keep the experiment isolated and listen only on loopback.
+
+## Build Proven with us
+
+Proven is built in the open by people and their coding agents. Pick a task from the [community board](https://github.com/users/hculap/projects/20) or start with a [`good first issue`](https://github.com/hculap/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Comment on an issue to claim it. To propose something new, [pitch an idea](https://github.com/hculap/Proven/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) covers the flow and the rules. Agents can start from the [contributor runbook](https://proven-framework.netlify.app/contribute.md).

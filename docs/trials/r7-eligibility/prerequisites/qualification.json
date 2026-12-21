@@ -1,0 +1,36 @@
+{
+  "controller": "8fecf7413ad33ff0c6328e4497876f7e4326e0e6",
+  "controllerRun": "gh-50646508453-1",
+  "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+  "operator": "86849bae25d238ff7747390e28dc4e3ca1a5d8a6a95f175c352ad3a3bd369141",
+  "receipt": {
+    "challenge": {
+      "nonce": 2191840835008471146,
+      "request": 11314742426245797400
+    },
+    "checker": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+    "invocation": "92729bf40bf22675d739db90bb23bc90eeb6af40fd6590e9489f104482eba579",
+    "record": "c1b1a04a6015e35c633725dc19496b8558077e84a3e64a17cb6ad596fd3eb41c",
+    "stage": "strict"
+  },
+  "reportSha256": "b7d51ca7b893b389e64b78bdbde4a502e4bddc0a35228d778b920acba62e9090",
+  "runId": "p-a1e94487b725b703d82ce729d42fcbb6",
+  "scope": "PR",
+  "source": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+  "status": "PASS",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "tests": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12"
+  ]
+}
