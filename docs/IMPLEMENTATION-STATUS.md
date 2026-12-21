@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 12:24 UTC
+
+R8 protected [base](https://github.com/hculap/Proven/actions/runs/50762063801) at 7dde374 passed qualification with p-479955830d080eb998c46611c52d5a56. The [standalone CLI findings](evidence/cli-r8/README.md) include all refusal checks. The [observer](https://github.com/hculap/Proven/actions/runs/50799341612) and independent review cover that history only. R8 remains ineligible.
+
+The [developer ledger](DEVELOPER-ACCEPTANCE.md) now records all eight engineering runs. Both final diagnostics pilots came in under five seconds for each warm interval. The independently reviewed [SI03 comparison](reviews/r9-si03/REVIEW.md) is available. The host at fb71ec6 passed the locked ARM unit tests and Clippy. The signed reader through cede6f6 adds a complete private receipt roster and the installation and worker joins. The last qualified inventory binary is 315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d. Next pin a clean 0.1.8 candidate, run all original and installed checks, verify the two build lanes and the live signed developer captures. T13 and the replication remain unissued until independent qualification. No release decision.
+
 ### 21 December 2026, 11:38 UTC
 
 [Signed R8 Voting](evidence/voting-r8/README.md) independently reviewed in both assessments. [Four preliminary workflow results](DEVELOPER-ACCEPTANCE.md#first-four-disposable-pilots) retained including two failures. At 2df30c1 the corrected parser and private upstream index passed local ARM checks. No verified signed successor. Follow [checks 50792167983](https://github.com/hculap/Proven/actions/runs/50792167983) and [background 50792181339](https://github.com/hculap/Proven/actions/runs/50792181339). Authenticate both attempts and independently inspect real cache, job and timing data. Finish the SI03 chain for the new host from paired exports at 3569861. Preserve [R8 protected CI](https://github.com/hculap/Proven/actions/runs/50762063801) and [CLI](https://github.com/hculap/Proven/actions/runs/50761926535) results as history. Release and both transferred trials remain on hold.

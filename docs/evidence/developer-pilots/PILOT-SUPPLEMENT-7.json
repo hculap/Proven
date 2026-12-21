@@ -1,0 +1,383 @@
+{
+  "authority": "Engineering only. Provisional CLI and a staging lock over previously signed components. No new release, trial or owner review.",
+  "observations": {
+    "50792167983": {
+      "attempt": 1,
+      "checkerRecords": {
+        "grant": {
+          "count": 24,
+          "recordsSha256": "26587ef5b9c69d8298d1f39ac4abc95f987ceac0d3ca7fdf456a1b25e4062e4b"
+        },
+        "installed": {
+          "count": 1,
+          "recordsSha256": "c540b21c08420f12da68156ba2a6b22cbb1e95eada83747a3dc11ad22f0aba2c"
+        }
+      },
+      "checkerSteps": {
+        "check": 10,
+        "copy-starter": 1,
+        "describe": 4,
+        "generate": 10
+      },
+      "dependencyEvidence": {
+        "p-309a2fdd34056622d2e8950243e0cf60": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": true,
+          "filterChanged": false,
+          "groupObservations": [
+            "reused",
+            "reused"
+          ],
+          "repair": true,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-4de685e71adf12fa6dbcf9571409cb9a": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": true,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": false,
+          "unaffected": [
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-570c3b7477c4ffe6e538aa2d14fb9678": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": true,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-def1e0441e5b450fbb31d021085111e5": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": true,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": false,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        }
+      },
+      "eventsSha256": "4b717ba7f8ac7416baef98cc32f9e6a0dfbf138370978f404bea4022240a1531",
+      "files": 11508,
+      "fullSha256": "584c9636ae2b98b3f1f02fb65f7f8afdcf1eb630719020a6e34139ef08e9801a",
+      "intervalsNs": {
+        "baseline": 5551190808,
+        "broken-cli": 3496478864,
+        "broken-cli-full": 3110201732,
+        "broken-mcp": 3429938487,
+        "broken-mcp-full": 5079791343,
+        "broken-mcp-full-including-startup": 6015231876,
+        "broken-mcp-including-startup": 4368383664,
+        "cold": 235926096474,
+        "editThroughDiagnostic": 3500398744,
+        "editThroughDiagnosticMcp": 6019070711,
+        "new": 23912396963,
+        "repairThroughCheck": 3487663893,
+        "repairThroughCheckMcp": 6168456963,
+        "restored-cli": 3483753836,
+        "restored-cli-full": 3905370399,
+        "restored-mcp": 3440005007,
+        "restored-mcp-full": 5223684399,
+        "restored-mcp-full-including-startup": 6164274882,
+        "restored-mcp-including-startup": 4380176152
+      },
+      "job": 156744849655,
+      "jobConclusion": "failure",
+      "manifestSha256": "6012d93debbb919ebbee815caa639905450ffbaf9815f23f18f9ca2b8e002205",
+      "measuredSha256": "2acbe88514bb753e4cbdcccdf6b10ef98606b35d726fbeecf0fc55abfa2ad528",
+      "overBudget": [
+        "broken-mcp-full",
+        "broken-mcp-full-including-startup",
+        "editThroughDiagnosticMcp",
+        "repairThroughCheckMcp",
+        "restored-mcp-full",
+        "restored-mcp-full-including-startup"
+      ],
+      "published": {},
+      "quickFiles": 108,
+      "quickSha256": "f01289b8a471b5d6c9d24800feebed30ad4f6d768b969ea28eeef9e26ab2bc5e",
+      "releaseCredit": false,
+      "replaySha256": "c46a17094e7d6ed626d8e30a52b0c331bda74468a073bd13fffc0216d271173f",
+      "sessionSha256": "aeceeec9c0700ff7e4eda761fb9554a9537906f8a0c440f22d61d928f6efd7a8",
+      "source": "40ed6f6da4faac29989a190e976b10440b4a08a6",
+      "status": "OVER_BUDGET",
+      "suite": "checks"
+    },
+    "50792181339": {
+      "attempt": 1,
+      "checkerRecords": {
+        "installed": {
+          "count": 270,
+          "recordsSha256": "a63e739995fc49261e6524f6b5f3d439fd77a0bf900fed9755003c5035744b8c"
+        }
+      },
+      "checkerSteps": {
+        "background-cancel": 1,
+        "background-submit": 6,
+        "build": 3,
+        "check": 4,
+        "copy-starter": 1,
+        "generate": 4,
+        "publish-checked-program": 3,
+        "read": 248
+      },
+      "dependencyEvidence": {
+        "p-28f051b6837b0493253b3fd6d7333cc1": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": false,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-b6515b3d1e3f7ef253b6d221fb90a6de": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": true,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        }
+      },
+      "eventsSha256": "5042fc53ea2efa2d29f76cf67040f61a9668c24a86a1dda5f281def9689d72ca",
+      "files": 13611,
+      "fullSha256": "5c9e522dcf1e321e9c3e4a2194d9ba4a8e1ddc474024f5b509529d330534ee3c",
+      "intervalsNs": {
+        "broken": 40611867416,
+        "broken-submit": 613602566,
+        "cancelled-submit": 609520465,
+        "cold": 559435154888,
+        "cold-submit": 600260525,
+        "new": 25688147680,
+        "repair": 299306306879,
+        "repair-submit": 621951970,
+        "replacement": 293691898147,
+        "replacement-submit": 688936196,
+        "superseded-submit": 662506848
+      },
+      "job": 156744896751,
+      "jobConclusion": "success",
+      "manifestSha256": "6e753c9d8a737cdd786de06333994aa48a741f86e0ed28d47f3a774911e5d8a5",
+      "measuredSha256": "5ad8e39da13a96c0aae5e30eb5933e61fabb505ac70d6217fdf5147ec867c94f",
+      "overBudget": [],
+      "published": {
+        "p-6931d66a4b6dee82e1bde3edef7ce698": {
+          "fullProgram": true,
+          "publishExecuted": true,
+          "publishVerdictSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "publishedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "verdictExecuted": true,
+          "verifiedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+        },
+        "p-a37ec77ebda972a64cf21b7a7a994e7c": {
+          "fullProgram": true,
+          "publishExecuted": true,
+          "publishVerdictSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "publishedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "verdictExecuted": true,
+          "verifiedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+        },
+        "p-b6515b3d1e3f7ef253b6d221fb90a6de": {
+          "fullProgram": true,
+          "publishExecuted": true,
+          "publishVerdictSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "publishedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "verdictExecuted": true,
+          "verifiedElfSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+        }
+      },
+      "quickFiles": 572,
+      "quickSha256": "aa40bfef13eb347cf66be3da8fba54b21b9d9029ef21ff4229498df67cebbd66",
+      "releaseCredit": false,
+      "replaySha256": "381c2e0a3bc294ddb9497028ba74d225520947b116815b345a95a37b94458284",
+      "sessionSha256": "fce9598a849810c9928c7dd4718307175fed48cc01ae44290793521c36f61494",
+      "source": "7b54a729795978e5270e0e18de54a9ee8c8f8a6d",
+      "status": "OBSERVED",
+      "suite": "background"
+    },
+    "50795381087": {
+      "attempt": 1,
+      "checkerRecords": {
+        "grant": {
+          "count": 24,
+          "recordsSha256": "63dfa107ef3e97bf4b302519fa8a1275726ae2ce32d11bcefbae9e6612907725"
+        },
+        "installed": {
+          "count": 1,
+          "recordsSha256": "34ac11ffcd2049cf68e6b9c0feacdfc5531a5842de06789a84da29da7d5fd2a8"
+        }
+      },
+      "checkerSteps": {
+        "check": 10,
+        "copy-starter": 1,
+        "describe": 4,
+        "generate": 10
+      },
+      "dependencyEvidence": {
+        "p-39057d4de8d2c143a700c7374d6d19ab": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": true,
+          "filterChanged": false,
+          "groupObservations": [
+            "reused",
+            "reused"
+          ],
+          "repair": true,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-80221b7d083e9ce5f5730cc15208b0a0": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": true,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-cdb09d91c5d2d8b90b8a9c741c757417": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": true,
+          "filterChanged": false,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": false,
+          "unaffected": [
+            "Rattle-hello-crate-given",
+            "Rattle-hello-crate-goals",
+            "Rattle-hello-crate-needs",
+            "Rattle-hello-specs"
+          ]
+        },
+        "p-f329e25e296835183482d6fc46a80477": {
+          "changed": "Rattle-hello-crate-proofs",
+          "consumer": "Rattle-hello-crate-theorems",
+          "filter": false,
+          "filterChanged": true,
+          "groupObservations": [
+            "checked",
+            "checked"
+          ],
+          "repair": false,
+          "unaffected": [
+            "Rattle-hello-specs"
+          ]
+        }
+      },
+      "eventsSha256": "3a4c25728ca79ece9ae84723ef1668056e2195977b43bc3a4bb6bd23557e1870",
+      "files": 11508,
+      "fullSha256": "2ba66d2b70655e1b28df0be3ba099e91e3091145f1d049eebc000fd9362c95e6",
+      "intervalsNs": {
+        "baseline": 2683863111,
+        "broken-cli": 2016195119,
+        "broken-cli-full": 1650523127,
+        "broken-mcp": 1723087174,
+        "broken-mcp-full": 3108390188,
+        "broken-mcp-full-including-startup": 3518505018,
+        "broken-mcp-including-startup": 2131601190,
+        "cold": 144472003510,
+        "editThroughDiagnostic": 2018840774,
+        "editThroughDiagnosticMcp": 3520963294,
+        "new": 15827410892,
+        "repairThroughCheck": 1977772431,
+        "repairThroughCheckMcp": 3409924419,
+        "restored-cli": 1975227227,
+        "restored-cli-full": 2342391596,
+        "restored-mcp": 1717683124,
+        "restored-mcp-full": 2996263186,
+        "restored-mcp-full-including-startup": 3407269994,
+        "restored-mcp-including-startup": 2126169313
+      },
+      "job": 156755798140,
+      "jobConclusion": "success",
+      "manifestSha256": "ebf93a98894ca6d044f4b1520929735f7918049b9370cf855b2617f931ac7366",
+      "measuredSha256": "0f9f10c82cee68ab8cbfa14607b5f9d82d458d94ca418bddc62fe9fb7d7855e2",
+      "overBudget": [],
+      "published": {},
+      "quickFiles": 108,
+      "quickSha256": "55a0ab7dcdb1e04c84e29f7afff2c47a2a6816e4e34589fec50c8b5c7e69225a",
+      "releaseCredit": false,
+      "replaySha256": "7292bb45e53f67d85a3659e8ddd41cea53c64e0aa4bd458885d8047d3edb4e15",
+      "sessionSha256": "fe494bc7dd4e5c5fbcdca14d7314d50be15eaa54c24425a07b4a6b444da75287",
+      "source": "becd02896a7f84a5ff9c5ed300506c1d9ed45e60",
+      "status": "OBSERVED",
+      "suite": "checks"
+    }
+  },
+  "sources": {
+    "audit.py": "971f86bc20a35bb34183ffdd95076506ba7ad02a17592d1b57ae0dfcefc34c92",
+    "authorizations.py": "cb65e33db1e168b007738f6caaa5575cc11b4850631709d54370b932cf6630a6",
+    "cache_log.py": "d58dde6bb2323add6ff6397e32e6cead82d0b80ae10e415b1bcd6782b6ebc130",
+    "capture.py": "362a2cc8a31b200f159ca3f626281dbf5381320b22aa9f2539b629d6a19caacc",
+    "cases.py": "0f88bd00153b33661aa46abef06fe8469ff7cf3dee289cbfc7c207a0ea74110b",
+    "incremental.py": "d7048764521cf50086f9929139e6e9a14de66e78b94f201bc22893f4e866d210",
+    "jobs.py": "e76a860e65da5597c55c35a7a44ef93b5ff9d06d83433fa41f76add48d71b6e7",
+    "private_jobs.py": "1926e37745b05e3420de4314d8180fc857ae4116946776a59966ae046cc11c30",
+    "run.py": "cf0cf4ba5815f17197bfd969cf6ab91fff6825d3ce6eedb2dbd2b69b7b4b592f",
+    "subjects.py": "1e5fb3d218e97d7cd84d8c7768919715dfd15bed3d7961f6a7ff7064c01bc1fe",
+    "test_offline.py": "ecf867347375ade89432e17f27e06b21e6df0cc657f1416cb8b1a121cfa8d4cc"
+  }
+}
