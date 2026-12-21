@@ -30,3 +30,34 @@ done
 jq -es 'map(del(.invocationId, .elapsedMs, .data.request)) | .[0] == .[1]' \
   "$BUILD/create-starter.json" "$REPEAT/create-starter.json"
 ```
+
+## Check the worked example on the two signed installations
+
+Use the independently authenticated [SDK observations](../../evidence/sdk-r9/REVIEW.md)
+from jobs 156794409479 and 156794409539 in that order. Set each variable
+to the corresponding absolute `evidence/exercise/result/capture`
+directory. The following comparison reads inert records only.
+
+```bash
+export FIRST SECOND
+bash tests/trials/procedure_observations.sh
+```
+
+The [comparison](../../../tests/trials/procedure_observations.sh) and
+its independent replay both passed. The two jobs created the same
+31-file starter, ran the plain dev and build commands, served HTTP 200
+on loopback port 8080 with the exact Hello message, and published ELF
+`a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc`.
+The strict proof IDs were `p-a7a9e20b82b4f81ce6f352ea36c55fed` and
+`p-90d8ff65b1b53e8899dd41c9fc924b28`. Each job used its own ID for
+test, mutation and strict reporting.
+
+Both historical clients discovered the five skills and used
+`proven-create-app`. That observation concerns the identical
+procedures on their original sample. We did not charge another client
+call or count either sample as a measured agent session. The installation
+exercises used the explicit test run ID and `openapi --json`.
+[Standalone CLI observations](../../evidence/cli-r9/REVIEW.md) separately
+cover the OpenAPI check. These records establish the worked example.
+They do not establish that a client independently invoked every skill
+or ran each recipe verbatim.
