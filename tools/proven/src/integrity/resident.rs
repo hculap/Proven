@@ -13,6 +13,9 @@
 //! opt in. Ordinary installations and read-only binds of writable storage keep
 //! the original full verification path. No approval crosses process boundaries.
 
+mod sealed;
+pub use sealed::measurement_request;
+
 use super::{CLI, Entry, MANIFEST, Manifest, bad, check_elf, file_digest};
 use std::fs::{self, File};
 use std::io;
@@ -250,6 +253,7 @@ pub struct VerifiedSdk {
     pin: &'static str,
     verified: Manifest,
     custody: Option<Custody>,
+    witness: Option<sealed::Witness>,
 }
 
 impl VerifiedSdk {
@@ -272,6 +276,7 @@ impl VerifiedSdk {
             pin,
             verified,
             custody: Some(custody),
+            witness: None,
         }))
     }
 
@@ -286,12 +291,19 @@ impl VerifiedSdk {
             .custody
             .take()
             .ok_or_else(|| bad("resident SDK custody lost"))?;
-        custody.check(&self.root)?;
+        let check = || -> io::Result<()> {
+            custody.check(&self.root)?;
+            if let Some(witness) = &self.witness {
+                witness.check(&custody, self.pin, self.verified.entries.len())?;
+            }
+            Ok(())
+        };
+        check()?;
         if file_digest(&self.root.join(MANIFEST))? != self.pin {
             return Err(bad("resident SDK manifest changed"));
         }
         self.verified.check(&self.root)?;
-        custody.check(&self.root)?;
+        check()?;
         self.custody = Some(custody);
         Ok(&self.verified)
     }
@@ -300,7 +312,7 @@ impl VerifiedSdk {
 /// The handle stays in the supervisor, including while its build runs in a
 /// scoped thread. Only the authenticated origin leaves the lock. A mismatched
 /// request is fatal even if a later request presents the original path.
-pub struct Session(std::sync::Mutex<VerifiedSdk>);
+pub struct Session(std::sync::Mutex<VerifiedSdk>, bool);
 
 impl std::fmt::Debug for Session {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -310,7 +322,7 @@ impl std::fmt::Debug for Session {
 
 impl Session {
     pub fn acquire() -> io::Result<Option<Self>> {
-        Ok(VerifiedSdk::acquire()?.map(|sdk| Self(std::sync::Mutex::new(sdk))))
+        Ok(VerifiedSdk::acquire()?.map(|sdk| Self(std::sync::Mutex::new(sdk), false)))
     }
 
     pub fn verify(&self, root: &Path, pin: &str) -> io::Result<super::Origin> {

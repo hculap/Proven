@@ -72,6 +72,13 @@ fn launch(ctx: &Context, id: &str) -> Checks<Child> {
             .and_then(Path::parent)
             .ok_or_else(|| tool("Missing installed cache home"))?;
         cmd.env("XDG_CACHE_HOME", home);
+        if ctx
+            .custody
+            .as_ref()
+            .is_some_and(|session| session.is_sealed())
+        {
+            cmd.env("PROVEN_SEALED_SDK", "1");
+        }
     }
     cmd.spawn().map_err(tool)
 }
@@ -216,11 +223,7 @@ fn response(ctx: &Context, job: &Job, cancel: bool) -> Checks<Reply> {
     reply.limitations = ctx.catalogue()?.limitations;
     if result == Outcome::Proved {
         // A private job record alone never authorizes proof reuse.
-        let (sdk, pin) = ctx
-            .sdk
-            .as_ref()
-            .ok_or_else(|| tool("Missing installed SDK"))?;
-        integrity::Manifest::verify(sdk, pin).map_err(|e| deny("SDK_PIN", e.to_string()))?;
+        ctx.verify_installed()?;
         let run = Run::open(ctx, &job.job_id)?;
         require(
             run.state.proof.is_some(),

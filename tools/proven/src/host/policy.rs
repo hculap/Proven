@@ -139,9 +139,9 @@ fn host_plan(
 ) -> Checks<HostPlan> {
     let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
     let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
-    if custody.is_some() {
+    if let Some(session) = custody {
         require(
-            !diagnostic
+            (!diagnostic || session.is_sealed())
                 && path.is_none()
                 && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none()
                 && option_env!("PROVEN_SDK_DIGEST").is_some(),
@@ -160,7 +160,13 @@ fn host_plan(
             "The installed executable was moved",
         )?;
         if let Some(session) = custody {
-            session.verify(root, lock).map(drop)
+            session.verify(root, lock).and_then(|_| {
+                if diagnostic {
+                    integrity::Manifest::verify_development(root, lock)
+                } else {
+                    Ok(())
+                }
+            })
         } else if diagnostic {
             integrity::Manifest::verify_development(root, lock)
         } else {
@@ -296,6 +302,19 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
 }
 
 impl Context {
+    pub(super) fn verify_installed(&self) -> Checks<()> {
+        let (root, pin) = self
+            .sdk
+            .as_ref()
+            .ok_or_else(|| tool("Missing installed SDK"))?;
+        if let Some(session) = self.custody.as_ref().filter(|s| s.is_sealed()) {
+            session.verify(root, pin).map(drop)
+        } else {
+            integrity::Manifest::verify(root, pin).map(drop)
+        }
+        .map_err(|e| deny("SDK_PIN", e.to_string()))
+    }
+
     pub fn open(path: &Path) -> Checks<Self> {
         Self::resolve(path, false, false, None)
     }
@@ -318,6 +337,12 @@ impl Context {
         custody: Option<std::sync::Arc<integrity::resident::Session>>,
     ) -> Checks<Self> {
         let start = Instant::now();
+        let custody = match custody {
+            Some(session) => Some(session),
+            None => integrity::resident::Session::sealed()
+                .map_err(|e| deny("SDK_MODE", e.to_string()))?
+                .map(std::sync::Arc::new),
+        };
         let started = now()?;
         let app = if creation {
             let parent = path.parent().ok_or_else(|| refusal("starter path"))?;

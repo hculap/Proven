@@ -146,8 +146,7 @@ impl Session {
         }
         let mut prepared = previous.files.clone();
         if miss.is_some() {
-            let (sdk, pin) = ctx.sdk.as_ref().ok_or_else(|| tool("Missing SDK"))?;
-            integrity::Manifest::verify(sdk, pin).map_err(|e| deny("SDK_PIN", e.to_string()))?;
+            ctx.verify_installed()?;
             if data.try_exists().map_err(tool)? {
                 direct(&data)?;
                 require(

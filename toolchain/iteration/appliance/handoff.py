@@ -156,7 +156,7 @@ def bootstrap(argv, stream, gate=None):
     os.execve(argv[0], argv, ENV)
 
 
-def launch(uid, gid, suite, pin, drop):
+def launch(uid, gid, suite, pin, drop, *, leased=False):
     """Call only in the trusted, private hosted guest after the original seal."""
     from guard import command, custody, exclusive, mount_id, mount_row
 
@@ -189,6 +189,13 @@ def launch(uid, gid, suite, pin, drop):
     # repeat the check in all three unprivileged roles.
     reviewed = profile(ROOT, pin)
     require(reviewed["pythonSha256"] == sha(Path("/usr/bin/python3.12")), "different Python")
+    from inventory import pinned
+    plan = pinned(ROOT / "operator/controls/plan.json", pin)
+    require(("sealedSdk" in plan) is leased, "different requested custody profile")
+    if leased:
+        import lease
+
+        lease.selected(plan, True)
     args = [str(uid), str(gid), suite, pin]
     flags = drop(*args[:2])
     chroot = ["/usr/sbin/chroot", str(ROOT), str(PROFILE / "setpriv"), *flags, PY, "-IBS"]
@@ -200,6 +207,10 @@ def launch(uid, gid, suite, pin, drop):
         # Outer /proc remains attached to the original namespace. Bind no
         # ancestor procfs into the new chroot. Retain the same mount namespace.
         require(os.getpid() == 1, "unexpected inner init")
+        if leased:
+            # Remove only the original guest proc bind before mounting the
+            # private PID view. The supervisor's /proc remains untouched.
+            lease.prepare_proc()
         subprocess.run(
             [
                 "/usr/bin/mount",
@@ -223,6 +234,8 @@ def launch(uid, gid, suite, pin, drop):
         receive(peer, b"G", uid, gid, 900) == init and roster() == [1, init],
         "observer failed exclusive startup",
     )
+    if leased:
+        lease.enroll(uid, gid, suite, pin, init)
     parent, gate = pair()
     child = os.fork()
     if not child:
@@ -248,7 +261,7 @@ def launch(uid, gid, suite, pin, drop):
         "/usr/bin/python3",
         "-IBS",
         "/mnt/operator/appliance/handoff.py",
-        "waiter",
+        "sealed-waiter" if leased else "waiter",
         *args,
         str(init),
         str(child),
@@ -307,7 +320,7 @@ def orderly(first, second, init, child):
     require(first == (child, 0) and second == (init, 0), "unexpected exit or shutdown order")
 
 
-def waiter(uid, gid, suite, pin, init, child):
+def waiter(uid, gid, suite, pin, init, child, *, leased=False):
     from guard import identity
 
     require(
@@ -316,6 +329,10 @@ def waiter(uid, gid, suite, pin, init, child):
     )
     me = identity(uid, gid)
     profile_data = profile(ROOT, pin)
+    if leased:
+        import lease
+
+        seal = lease.snapshot()
     with channel(3) as gate:
         require(
             receive(gate, b"P", uid, gid) == child and roster() == sorted([1, init, child]),
@@ -348,6 +365,8 @@ def waiter(uid, gid, suite, pin, init, child):
         os.close(fd)
     orderly(first, second, init, child)
     require(roster() == [1] and identity(uid, gid) == me, "incomplete drain")
+    if leased:
+        require(lease.snapshot() == seal, "sealed SDK measurement changed")
     write(
         {
             "format": PROBE,
@@ -403,8 +422,8 @@ if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
     mode, user, group, name, plan, *tail = sys.argv[1:]
     require(name in ("endpoint", "domain"), "unknown probe")
-    if mode == "waiter" and len(tail) == 2:
-        waiter(int(user), int(group), name, plan, *map(int, tail))
+    if mode in ("waiter", "sealed-waiter") and len(tail) == 2:
+        waiter(int(user), int(group), name, plan, *map(int, tail), leased=mode == "sealed-waiter")
     else:
         require(mode == "peer" and not tail, "unknown handoff stage")
         ready(int(user), int(group), name, plan)

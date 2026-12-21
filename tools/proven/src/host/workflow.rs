@@ -61,6 +61,13 @@ fn create(r: &Request, name: &str, control: &Control) -> Checks<Reply> {
     for item in ctx.checked.keys() {
         fs::set_permissions(root.join(item), fs::Permissions::from_mode(0o600)).map_err(tool)?;
     }
+    if ctx
+        .custody
+        .as_ref()
+        .is_some_and(|session| session.is_sealed())
+    {
+        ctx.verify_installed()?;
+    }
     let mut reply = identified(&ctx, "CREATED")?;
     reply.data.insert("projectPath".into(), json!(&root));
     reply
@@ -359,6 +366,13 @@ pub(super) fn execute(driver: &Driver<'_>, run: &mut Run, reply: &mut Reply) -> 
 
 pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Reply> {
     control.check()?;
+    if std::env::var_os("PROVEN_SEALED_SDK").is_some() {
+        require(
+            matches!(r.client, interface::Client::Cli) && !matches!(r.command, Command::Dev),
+            "SDK_MODE",
+            "The sealed profile is exclusive to standalone installed CLI commands",
+        )?;
+    }
     if let Command::New { name } = &r.command {
         return create(r, name, control);
     }

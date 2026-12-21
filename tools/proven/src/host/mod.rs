@@ -80,6 +80,11 @@ impl Engine for Host {
         }
     }
     fn mcp_access(&mut self, app: &Path) -> Checks<interface::Access> {
+        require(
+            std::env::var_os("PROVEN_SEALED_SDK").is_none(),
+            "SDK_MODE",
+            "MCP cannot select the sealed SDK profile",
+        )?;
         Context::diagnostic(app)?.access()
     }
     fn refused_report(&mut self, app: &Path, id: Option<&str>, causes: Vec<Diagnostic>) -> Reply {
