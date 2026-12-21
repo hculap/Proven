@@ -31,10 +31,10 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           mkdir -p out/iteration/evidence/engineering
           git ls-files -z | xargs -0 sha256sum -- > out/iteration/evidence/inputs.sha256
-          gh api repos/hculap/Proven/actions/artifacts/17489924189 >out/iteration/evidence/artifact.json
-          jq -e '.workflow_run.id == 50923936909 and .workflow_run.head_sha == "ace63fad67cb066c8ff38df051a52c417ba3887a" and
-            .id == 17489924189 and .name == "unsigned-sdk-1" and .expired == false and
-            .digest == "sha256:a3281f06440f01ce0cecf2b64a6a3e721e14dfe454dc3e351fc30d3f97de9ea0"' out/iteration/evidence/artifact.json
+          gh api repos/hculap/Proven/actions/artifacts/17494081531 >out/iteration/evidence/artifact.json
+          jq -e '.workflow_run.id == 50927983319 and .workflow_run.head_sha == "adc9bb228432da4aafc8f5c5cf3b06b342866744" and
+            .id == 17494081531 and .name == "unsigned-sdk-1" and .expired == false and
+            .digest == "sha256:a4bfc440e443ef139fb6a2b6dfba8adc956ee385388229ef51cc15589fb15f6d"' out/iteration/evidence/artifact.json
       - name: Prepare disposable hosted workspace
         run: |
           toolchain/swap.sh
@@ -74,7 +74,7 @@ jobs:
           fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          run-id: 50923936909
+          run-id: 50927983319
           github-token: ${{ github.token }}
           name: unsigned-sdk-1
           path: out/iteration/input
