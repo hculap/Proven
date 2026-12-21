@@ -19,7 +19,7 @@ use crate::integrity::{digest, file_digest};
 pub use dev::rejection::program_diagnostics;
 pub use dev::{
     DevAttempt, DevDiagnostic, DevGoal, DevKind, DevPhase, DevSpan, DevStatus, Development,
-    develop, develop_controlled, valid_prefix,
+    cache_hits, cache_rebuilt, develop, develop_controlled, develop_incremental, valid_prefix,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};

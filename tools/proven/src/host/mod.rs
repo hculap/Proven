@@ -1,9 +1,11 @@
 //! The only product command dispatcher. All trust roots arrive from the
 //! operator or the pinned installed distribution, never from project TOML.
+mod background;
 mod build;
 mod diagnostics;
 mod files;
 mod gate;
+mod incremental;
 mod live;
 mod model;
 mod mutations;
@@ -13,6 +15,7 @@ mod refusal;
 mod store;
 mod strict;
 mod testing;
+mod watch;
 mod workflow;
 use files::*;
 use policy::Context;
@@ -77,7 +80,7 @@ impl Engine for Host {
         }
     }
     fn mcp_access(&mut self, app: &Path) -> Checks<interface::Access> {
-        Context::open(app)?.access()
+        Context::diagnostic(app)?.access()
     }
     fn refused_report(&mut self, app: &Path, id: Option<&str>, causes: Vec<Diagnostic>) -> Reply {
         presentation::rejected(app, id, causes)

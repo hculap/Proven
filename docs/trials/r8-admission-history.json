@@ -1,0 +1,64 @@
+{
+  "checkedAssignments": 163,
+  "checkedTickets": 64,
+  "format": "proven.study.transfer.v1",
+  "priorT13": [
+    {
+      "commit": "79bf53ee051440d9a87872c87611d309321698a1",
+      "digest": "6613d3b10438f67a0ab3028a5e5fc9a4ea0321b031d8caac70b0e8b07ed5ee9e",
+      "profile": "t13",
+      "ticketSha256": "ee3442c5ce773c9bf918678ae9fd42bb5a02c8260754be1882c1d143ed466115",
+      "trial": "181bc8d0786e740a977f0b6f41087125"
+    },
+    {
+      "commit": "43370ce47140834f4b64a2e086d93e08eb1d03a7",
+      "digest": "3201e3b973fd525cca8481fd91dc03d0191d4c51da12a21ea9205072c2f1891b",
+      "profile": "t13-freeze",
+      "ticketSha256": "72ccc4edd0bcd0938f66ab08b04c3b7ae4a3559e8a8ef13fc290feb020189162",
+      "trial": "a36be653e1e22eab95e4d4bda7f68188"
+    },
+    {
+      "commit": "48cd6923c68a8f6a7d1e931d53d01f441ac27161",
+      "digest": "e5d9d7898f9ab24f77642a37a83d378d50ed0b98a1161d372f60b0965be4441d",
+      "profile": "t13-freeze",
+      "ticketSha256": "9ff671db374949f890c96faab1c8f1c4f09baf6265128926abcc7500bc1a97b6",
+      "trial": "1438d6a0295650ce606fa7fba21cc552"
+    }
+  ],
+  "projection": "f566e622d0487a4c0d55e32f49faefc34c42be82f62be94002d4d8341dd95035",
+  "queueTip": "ab1c8ea8592c099c95281011c6e5560fe3d2ca39",
+  "schedule": "970bccbaea070d178456a8eb8385dd08e019c6fef826098c82dad20c4728c36f",
+  "source": "4f19bcf79954e270de852653c8e42a022c77b52f",
+  "unissued": {
+    "AI01-A": "56a7f33a0edb03d95abc69013f42610b",
+    "AI01-B": "3b8a0ab4cd7978f92669139893f0cd37",
+    "AI01-C": "6ea09b7fd521046931e1fa15cb6a0fec",
+    "AI02-A": "d7afd7644e33c7a6eac825fb6042d731",
+    "AI02-B": "a6f1e2924913a7abc231d95769f4cbf1",
+    "AI02-C": "38f7f9c2567bff04d54d104254635e94",
+    "AI03-A": "7cea9b609a8cb2de84b29a9592f74e24",
+    "AI03-B": "47d2391375bde2685c61974465eff943",
+    "AI03-C": "8439a37394d33e16436296fd9e7fcd34",
+    "AI04-A": "b4a3843d446cae482736efc5218592f3",
+    "AI04-B": "8fd4d7b6164f1077b7a59d1d0e938309",
+    "AI04-C": "af41d0cd5dbaac900477c3fb68325f23",
+    "AI05-A": "50536393810dfe9785a0f97ca571b469",
+    "AI05-B": "00b4913d416a6de4e28a3832fdcaa624",
+    "AI05-C": "70786e8904f0c2e3cf375ca9d02127d1",
+    "AI06-A": "4334379325aed99f9ffc0ff2e3c6f7ed",
+    "AI06-B": "d95642f1652aa60dc064adfcec7663e6",
+    "AI06-C": "57e9ab330303b098c358a44c161884f4",
+    "AI07-A": "c1b3299737ae03f08dc0760cae31e1bc",
+    "AI07-B": "9ae8c04a7d105c5025f489db62cbc397",
+    "AI07-C": "c4931dc5b5c9d35065e7a030160d6e8b",
+    "AI08-A": "27c0ae5f8efde9ca0e22c58ceee56068",
+    "AI08-B": "13cd66520dcebcc1341d08c00eeb6698",
+    "AI08-C": "e63bcc865c4688803ff783fefca54c69",
+    "AI09-A": "ea9dcf3599d557dd774d060b7bbdfa6b",
+    "AI09-B": "0ec34bf8021585f6dc19e44384b20cce",
+    "AI09-C": "30ee370a864ac61ac724689bf64740c3",
+    "AI10-A": "9137d89413ec9a47cbca43030d80a1d3",
+    "AI10-B": "c927e447739ce03b82b3a7dba2ab7a6c",
+    "AI10-C": "b6b939393c3e5257f608324bb4500b69"
+  }
+}

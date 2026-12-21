@@ -1,0 +1,19 @@
+{
+  "archiveSha256": "73798d6bb7a511d944c7931ea2caa30fd69c8c809e0b8cd6f6b6e260948e5046",
+  "artifact": {
+    "digest": "sha256:568524f9870f8ee31c240e9525323a8562d98e626b28118c0e9f91704c346dc3",
+    "id": 17421058812,
+    "name": "intent-wire-1",
+    "size_in_bytes": 109965
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "b0c23a8a5a3496e08a33b263cce5b7ba06edbcb076872ce4c9a635dff408dbd5",
+  "commit": "b94480e6dd04a34b7237db77bba9234e9e7eb412",
+  "files": 28,
+  "inputCount": 3369,
+  "observationsSha256": "8861ae40bcf72c768bced244f440699e419654f516e342dbeba630faf6f918ff",
+  "repository": "hculap/Proven",
+  "run": 50764045897,
+  "workflow": ".github/workflows/intent-wire.yml"
+}

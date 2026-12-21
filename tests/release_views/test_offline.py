@@ -246,6 +246,113 @@ class Release(Temporary):
             chain.strict(base, inventory(base), parse((base / "report.json").read_bytes()))
 
 
+class Distribution(Temporary):
+    direct = {
+        "SI04": ["sdk-r8/" + k for k in ("descriptor.json", "qualification.json", "differences.json", "REVIEW.md")],
+        "SI05": ["sdk-r8/" + k for k in ("timings.json", "qualification.json", "REVIEW.md")],
+    }
+
+    def candidate(self, public=True, **kwargs):
+        root, _, auth, docket = fixtures.released(self.temp, public, revision=fixtures.R8, **kwargs)
+        return validate("release", root, "--authentication", *auth, "--docket-sha256", docket)
+
+    def test_exact_r8_and_minimum_direct_references(self):
+        result = self.candidate(citations=self.direct)
+        self.assertFalse(result["issuesDecision"])
+        self.assertEqual(result["release"]["records"], 118)
+        sdk = result["release"]["attachments"]["sdk"]
+        self.assertEqual(sdk["source"]["revision"], fixtures.R8)
+        self.assertEqual(sdk["status"], "CANDIDATE_CROSS_CHECKED")
+        self.assertEqual(sdk["directSIReferences"], {k: sorted(v) for k, v in self.direct.items()})
+        self.assertEqual(sdk["supportSha256"], {k: digest((fixtures.DOCS / k).read_bytes())
+                                                for paths in self.direct.values() for k in paths})
+
+    def test_r8_native_has_no_sdk_credit(self):
+        result = self.candidate(False)
+        self.assertIsNone(result["release"]["attachments"]["sdk"])
+        self.assertEqual(result["report"]["expanded"], "NOT_RUN")
+        self.assertFalse(result["issuesDecision"])
+
+    def test_r8_rejects_an_internally_consistent_r7_trial_pair(self):
+        with self.assertRaisesRegex(ValueError, "source revision"):
+            self.candidate(trial_revision=fixtures.R7)
+
+    def test_r8_cannot_borrow_the_entire_r7_sdk(self):
+        with self.assertRaisesRegex(ValueError, "attachment"):
+            self.candidate(citations={k: fixtures.PUBLIC for k in self.direct})
+
+    def test_missing_direct_link_even_with_full_docket(self):
+        # SI04 references every file, including the timing record that SI05 omits.
+        with self.assertRaisesRegex(ValueError, "direct SI05"):
+            self.candidate(citations={"SI04": sorted(set().union(*self.direct.values())),
+                                      "SI05": ["sdk-r8/qualification.json", "sdk-r8/REVIEW.md"]})
+
+    def test_authentic_but_mixed_support(self):
+        citations = deepcopy(self.direct)
+        citations["SI04"].append("sdk-r7/descriptor.json")
+        with self.assertRaisesRegex(ValueError, "attachment"):
+            self.candidate(citations=citations)
+
+    def test_native_cannot_relabel_foreign_support(self):
+        root, _, _, _ = fixtures.released(self.temp, False, revision=fixtures.R8)
+        folder = root / "release/support"
+        docket = parse((root / "release/docket.json").read_bytes())
+        fixtures.put(folder, "sdk-r8/descriptor.json", (fixtures.DOCS / "sdk-r7/descriptor.json").read_bytes())
+        with self.assertRaisesRegex(ValueError, "attachment"):
+            scope.attachments(folder, inventory(folder), docket, {})
+
+    def test_stale_inventory_cannot_replace_any_direct_file(self):
+        root, _, _, _ = fixtures.released(self.temp, True, revision=fixtures.R8)
+        folder = root / "release/support"
+        files = inventory(folder)
+        docket = parse((root / "release/docket.json").read_bytes())
+        records = {k: parse((root / f"release/records/{k}.json").read_bytes()) for k in self.direct}
+        for name in sorted(set().union(*self.direct.values())):
+            path = folder / name
+            original = path.read_bytes()
+            path.unlink()
+            with self.subTest(path=name), self.assertRaises(FileNotFoundError):
+                scope.attachments(folder, files, docket, records)
+            path.symlink_to(fixtures.DOCS / name)
+            with self.subTest(alias=name), self.assertRaisesRegex(ValueError, "indirect"):
+                scope.attachments(folder, files, docket, records)
+            path.unlink()
+            path.write_bytes(original)
+
+    def test_pins_and_each_direct_reference_in_both_releases(self):
+        for revision, prefix in ((fixtures.R7, "sdk-r7"), (fixtures.R8, "sdk-r8")):
+            root, _, _, _ = fixtures.released(self.temp / prefix, True, revision=revision)
+            folder = root / "release/support"
+            files = inventory(folder)
+            docket = parse((root / "release/docket.json").read_bytes())
+            records = {k: parse((root / f"release/records/{k}.json").read_bytes()) for k in self.direct}
+            result = scope.attachments(folder, files, docket, records)
+            self.assertEqual(result["sdk"]["source"]["revision"], revision)
+            self.assertEqual(len(result["sdk"]["supportSha256"]), 5)
+            for name in result["sdk"]["supportSha256"]:
+                missing = files.copy()
+                del missing[name]
+                for broken in (missing, {**files, name: "9" * 64}):
+                    with self.subTest(file=name), self.assertRaisesRegex(ValueError, "attachment"):
+                        scope.attachments(folder, broken, docket, records)
+            for key, names in self.direct.items():
+                for name in names:
+                    changed = deepcopy(records)
+                    del changed[key]["evidence"][name.replace("sdk-r8", prefix)]
+                    with self.subTest(key=key, file=name), self.assertRaisesRegex(ValueError, "direct " + key):
+                        scope.attachments(folder, files, docket, changed)
+                changed = deepcopy(records)
+                changed[key]["revision"] = fixtures.R7 if revision == fixtures.R8 else fixtures.R8
+                with self.subTest(key=key), self.assertRaisesRegex(ValueError, "direct " + key):
+                    scope.attachments(folder, files, docket, changed)
+            with self.assertRaisesRegex(ValueError, "unknown release"):
+                scope.attachments(folder, files, {**docket, "controller": "f" * 40}, records)
+            other = "sdk-r7" if prefix == "sdk-r8" else "sdk-r8"
+            for path in (other + "/descriptor.json", "sdk-r9/timings.json"):
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError, "attachment"):
+                    scope.attachments(folder, {**files, path: "1" * 64}, docket, records)
+
+
 class Denials(Temporary):
     def test_native_full_public_fail_retains_immutable_parent(self):
         self.prepare(False)

@@ -1,4 +1,4 @@
-# Independent R7 report checks
+# Independent R7 and R8 report checks
 
 Run this offline in a trusted checkout, **after** the [operator](../../toolchain/adjudication/README.md)
 has authenticated the upstream runs, collected the result and restored it from the exact four source
@@ -75,12 +75,10 @@ For a failure assessed directly from a PR use the original PR tree digest instea
   public-only failure the earlier positive native checks remain mandatory, while the review must
   supply a release diagnostic for each reason. Any omitted SI metadata is listed in `siMissing`.
   Only the operator's archived fields are compared. Unresolved results stay unresolved.
-* This R7 handoff also checks the exact external [resource measurements](../../docs/evidence/foundation/resources.json)
-  under `release/support/foundation/`. Public release checks additionally require the reviewed
-  [R7 distribution records](../../docs/evidence/sdk-r7/README.md) under `release/support/sdk-r7/`,
-  including the corrected qualification. `attachments.sdk.status` identifies that separate
-  distribution result. It cannot grant an application or release decision. Preserve the role-specific
-  signed installer, timing, failed attempts, raw reviews and comparison evidence independently.
+* Both release scopes check the exact external [resource measurements](../../docs/evidence/foundation/resources.json)
+  under `release/support/foundation/`. The base revision in the authenticated docket selects the
+  reviewed distribution below. Base, reproduction, extension and replay must agree on that revision.
+  The adjudication workflow's own control commit is a separate identity.
 * The original operator, acquisition authentication, eligibility reviews, individual catalogue
   findings, executed controls, branch protection, installation trust, and the authority behind the
   records remain separate obligations. These checks do not run the checker or verifier again.
@@ -91,3 +89,30 @@ For a failure assessed directly from a PR use the original PR tree digest instea
 * Unit fixtures are ephemeral text. They exercise consistent and adversarial records without
   claiming any execution, measurement, issuance or successful release. Synthetic round trips use
   the table layout for boilerplate. Literal cell and link controls check the independent readings.
+
+## Distribution attachments
+
+| Candidate | Docket controller | Directory under `release/support/` |
+| --- | --- | --- |
+| [R7](../../docs/evidence/sdk-r7/README.md) | `7401ad6ebaa7fc51324fbec66a004ba59309ebcb` | `sdk-r7/` |
+| [R8](../../docs/evidence/sdk-r8/README.md) | `7dde37421827058d57ae24aa291c838d573a4dab` | `sdk-r8/` |
+
+The [source and digest pins](scope.py) keep the corrected R7 qualification and the independent R8
+qualification separate. A release from an unknown revision, a mixed SDK directory or a renamed
+record with different bytes fails validation. The `run` check and a refusal rooted directly in a PR
+remain available for historical evidence. Native reviews may cite individual authenticated records.
+Their `attachments.sdk` stays null.
+
+A public dossier needs all five pinned files. Each review must identify the selected revision and
+cite the following files directly in its own evidence map. Additional authenticated links are allowed.
+
+| Finding | Required direct references under the selected SDK directory |
+| --- | --- |
+| SI04 distribution | `descriptor.json`, `qualification.json`, `differences.json`, `REVIEW.md` |
+| SI05 timing | `timings.json`, `qualification.json`, `REVIEW.md` |
+
+The reader checks the installation identities and indexes against the qualifying source, package
+and measured tool digests. `attachments.sdk.status` describes only this distribution. Keep the
+original signed workflow outcomes, failed attempts, installer evidence, raw timing logs and the
+separate reviews. The R8 replay did not change the original workflow's failure. Neither the SDK
+qualification nor these reader controls establish T13, T14, original FULL or a public release.

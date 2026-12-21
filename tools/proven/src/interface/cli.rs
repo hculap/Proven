@@ -1,4 +1,7 @@
-use super::{Client, Command, Control, Engine, Reply, Request, serve, valid_id, valid_symbol};
+use super::{
+    BackgroundAction, Client, Command, Control, Engine, Reply, Request, serve, valid_id,
+    valid_symbol,
+};
 use crate::diagnostic::Diagnostic;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -32,12 +35,12 @@ const USAGE: &[Usage] = &[
         name: "dev",
         syntax: "",
         options: &[],
-        summary: "Build and run the matching checked ELF on loopback. Stop with Ctrl-C.",
+        summary: "Run the matching checked ELF on loopback. The installed SDK watches for edits and reports failed reloads. Stop with Ctrl-C.",
     },
     Usage {
         name: "build",
-        syntax: "",
-        options: &[],
+        syntax: "[--strict]",
+        options: &["--strict"],
         summary: "Verify the full program and publish its executable. Print the path and SHA-256.",
     },
     Usage {
@@ -48,9 +51,15 @@ const USAGE: &[Usage] = &[
     },
     Usage {
         name: "prove",
-        syntax: "[--strict]",
-        options: &["--strict"],
-        summary: "Verify the full program, sources and action evidence. Strict mode is always active. Save the returned run ID for later commands.",
+        syntax: "[--strict] [--background | --status JOB | --cancel JOB]",
+        options: &[
+            "--strict",
+            "--background",
+            "--status",
+            "--cancel",
+            "--worker",
+        ],
+        summary: "Verify the full program and publish only a checked executable. Strict mode is always active. In the installed SDK, --background returns a job ID. Use --status JOB or --cancel JOB to manage it.",
     },
     Usage {
         name: "test",
@@ -187,13 +196,14 @@ impl Arguments {
                 .split_once('=')
                 .map_or((arg.as_str(), None), |(k, v)| (k, Some(v.to_owned())));
             let value = match flag {
-                "--help" | "--json" | "--strict" | "--check" => {
+                "--help" | "--json" | "--strict" | "--check" | "--background" => {
                     if inline.is_some() {
                         result.errors.push(usage(format!("{flag} takes no value.")));
                     }
                     String::new()
                 }
-                "--app" | "--run-id" | "--only" | "--suite" | "--operation" | "--index" => {
+                "--app" | "--run-id" | "--only" | "--suite" | "--operation" | "--index"
+                | "--status" | "--cancel" | "--worker" => {
                     match inline.or_else(|| args.next_if(|item| !item.starts_with('-'))) {
                         Some(value)
                             if !value.is_empty() && !value.chars().any(char::is_control) =>
@@ -313,7 +323,35 @@ pub fn parse(
                 }
                 Command::Check { only }
             }
-            "prove" => Command::Prove,
+            "prove" => {
+                let mut actions = Vec::new();
+                if args.flags.contains_key("--background") {
+                    actions.push(BackgroundAction::Start);
+                }
+                for (flag, make) in [
+                    (
+                        "--status",
+                        BackgroundAction::Status as fn(String) -> BackgroundAction,
+                    ),
+                    ("--cancel", BackgroundAction::Cancel),
+                    ("--worker", BackgroundAction::Worker),
+                ] {
+                    if let Some(id) = args.flags.get(flag) {
+                        if !valid_id(id) {
+                            args.errors.push(usage("Invalid background job ID."));
+                        }
+                        actions.push(make(id.clone()));
+                    }
+                }
+                if actions.len() > 1 {
+                    args.errors
+                        .push(usage("Select one background proof action."));
+                }
+                match actions.pop() {
+                    Some(action) => Command::Background { action },
+                    None => Command::Prove,
+                }
+            }
             "build" => Command::Build,
             "dev" => Command::Dev,
             "test" => {

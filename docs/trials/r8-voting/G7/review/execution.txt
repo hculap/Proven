@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=a547e7c834b8c8a4fc5b37826cca136848dc0e0d3394496280e579358330fbd4
+proposal=44cb60700abc46d6951abb51ba171c585258fae8d87b2690e32e2cdca8365ee9
+freeze=6bbc4fdaf09aa0734c1047643a438703099585a6308930a915a60c601950da74
+sdk=eaafe72ff54eca6f9be726e9ef308f1774b134fa1ce623493ba1dd6025c60704
+changes=bounded
+mode=development
+reviewedAtNs=1797845558919275435
+review=I reviewed the bounded G7 development scope at 7dde374 and the signed R8 descriptor for 50764891098 against the recorded release, publication, CLI, operator and lock identities. The empty voting-api start has no submitted project, hidden supplement, execution capability or MCP grant. The 21 instruction files agree with the installed starter. I checked the four public operations against the owner intent at 5a6e00d and reconciled the 490 private HTTP probes with the frozen roster, including invalid input, distinct business refusals, saturation, both polls and both options. I checked the separate client and worker paths for public-only materials, network-denied participant commands, sealed source and authority, read-only SDK, one timed session and retained denials. Only fresh creation and bounded general-v1 diagnostics are in scope. I contributed to the pre-existing frozen test materials and supervision controls. I act only as execution reviewer of this proposal. Require independent technical review and sealing, a pinned schedule and successful isolation preflight before measurement. Strict runs, proof and witness review, execution, replay and release require separate evidence and authorization.

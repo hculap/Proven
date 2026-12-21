@@ -1,0 +1,1248 @@
+{
+  "addedPackages": {
+    "errno": {
+      "checksum": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
+      "dependencies": [
+        "libc",
+        "windows-sys"
+      ],
+      "name": "errno",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "0.3.15"
+    },
+    "signal-hook": {
+      "checksum": "d881a16cf4426aa584979d30bd82cb33429027e42122b169753d6ef1085ed6e2",
+      "dependencies": [
+        "libc",
+        "signal-hook-registry"
+      ],
+      "name": "signal-hook",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "0.3.18"
+    },
+    "signal-hook-registry": {
+      "checksum": "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34",
+      "dependencies": [
+        "errno",
+        "libc"
+      ],
+      "name": "signal-hook-registry",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "1.4.9"
+    },
+    "windows-link": {
+      "checksum": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "name": "windows-link",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "0.2.1"
+    },
+    "windows-sys": {
+      "checksum": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+      "dependencies": [
+        "windows-link"
+      ],
+      "name": "windows-sys",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "0.61.2"
+    }
+  },
+  "baselines": {
+    "echo": "07b3c396f7dd1f919c5313053d4a47b5a2db1a7aa4e982ad0ec67ee467d6e30c",
+    "hello": "246df98dd05ae785f83293a0a25add5ec852fcc0d2eda31a1bc4ff83261be5af",
+    "inventory": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf"
+  },
+  "comparisons": {
+    "echo": {
+      "application": 13,
+      "controller": 66,
+      "examples": 27,
+      "generated": 14,
+      "measurements": {
+        "candidate": {
+          "files": {
+            "review.json": "59f8310e4ae56aad8235481a3c41e2c236c0c7a949f076176877c72b8d529119",
+            "review.md": "17df6ca89f934797e3be1fb6195984342a2e5a00ea7fa075df02a90d297d8511"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "independent-018-echo",
+          "subjectSha256": "38417997f60853a2c627086b1b632f439bc501b24679e0011038bb7c3f7b9219",
+          "summary": "e9f77e06d5513d5a4649ec2c7ddbcb3a5b02a15fdc0715be82dd0c26b4086464"
+        },
+        "correctedSelection": {
+          "files": {
+            "review.json": "be24aeb57baaea446ff4865fb81b28bf20909ddc8b558e472695542e6410bc61",
+            "review.md": "37334594b0376cb13f2afb14c66d8f0523339a1261c4f087156d28aa348cdaf3"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-2-echo",
+          "subjectSha256": "d71db41b344428322e5aa196bf71d38a85b37a54290a4302640be73118679de7",
+          "summary": "555b3cbfa0b86b6c17cc4b108bce01a8edd6d8cf09d538ebffa6997f24a88820"
+        },
+        "early": {
+          "files": {
+            "review.json": "c493bf3bf0a3a9296896fd77c3ab5504775fa205dfb8b6be42444b565d1946e3",
+            "review.md": "93fdaccc6adad064f71cc57f788e19f141fb14d26e0badc912fab37e2a28ab7c"
+          },
+          "omittedOperatorFile": "test_developer_release.py",
+          "sha256": "2cc51bc45fa7151e35e9625571e5616ff8f266a86215322b77b50f746a5f148b",
+          "subjectSha256": "f93c998fde4edfc7a9907800d9081494801fa7cb5187603dd0d9c897c8690478"
+        },
+        "replayed": {
+          "files": {
+            "review.json": "59cff291eef23e40b1ecca28402a9dd22e20156f08ee3f9e273b371683587d27",
+            "review.md": "e14005d597e1e92bc027b2cc309c93f7fe69899608dd1dcbe4eb8e282e0c85ad"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-echo",
+          "subjectSha256": "750aa71c5a5db5695db9a0578131cf208e49857bbb78de6b140e997bae230739",
+          "summary": "3fd4aad7b8e4c633e35ebf9aaecb7817a30c29e97e8c14d7bc54c1908c4145bd"
+        },
+        "supplied": {
+          "files": {
+            "review.json": "59cff291eef23e40b1ecca28402a9dd22e20156f08ee3f9e273b371683587d27",
+            "review.md": "e14005d597e1e92bc027b2cc309c93f7fe69899608dd1dcbe4eb8e282e0c85ad"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-echo",
+          "subjectSha256": "750aa71c5a5db5695db9a0578131cf208e49857bbb78de6b140e997bae230739",
+          "summary": "7b024fe333ef9280dbf8e0b33f25c2d32819783f43ae56b0296c69f594c7ad88"
+        }
+      },
+      "writable": []
+    },
+    "hello": {
+      "application": 10,
+      "controller": 69,
+      "examples": 2,
+      "generated": 14,
+      "measurements": {
+        "candidate": {
+          "files": {
+            "review.json": "755e17fcf33ca0d382bf7d2ecc893dbb8e21a6dea62cb2c2d3bcb1ec3babccee",
+            "review.md": "bafbef7d4f0b42f5a3c0892bd658701295b6784e77827176c6ea7acb007910fe"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "independent-018-hello",
+          "subjectSha256": "a0d65ef6376fa8a5c61c5dfef09e5628477a22de36a044835a06bd194aef79b5",
+          "summary": "f72c77255a4e7b97fb3d02bfede38265a3932cbe18340f093e1a9e0c7b31039f"
+        },
+        "correctedSelection": {
+          "files": {
+            "review.json": "0a9886ffbf9e4dbb4921ad9700d2862d2dc92191ba92fa484d87c98d14f6e78e",
+            "review.md": "900af1a0b2fe625171177395797d153f5fbf90420c55b33d29e528c0f3d961d3"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-2-hello",
+          "subjectSha256": "2627b23cce67e8bb3bccefefe01adedc2a44a7f6f01cc5de42718227c3754138",
+          "summary": "4ac398a7c9dd7ef3a5907053c75ba661693b0ea0ba97a40fd81969c80f8764c6"
+        },
+        "early": {
+          "files": {
+            "review.json": "b20b3bdeb11d63c229f44e3c367bab5dc11946adee4f9a670d0942ba227f4b11",
+            "review.md": "3a4a8f9afdc6eb26c29282e29e82f9d1f5836615590506ab829ce9b8bebc2cb1"
+          },
+          "omittedOperatorFile": "test_developer_release.py",
+          "sha256": "9ef8fe79000eef0844761d04e716058bb7c987f83fc8e1a54025f7e6ca182a73",
+          "subjectSha256": "17c83fe23173dab5073eb1a10bd64f6e6337bf399478025069971a3886a5ad5d"
+        },
+        "replayed": {
+          "files": {
+            "review.json": "0ea2160c2736f56e5b4d0777ec9870fdb2950ce186d431c1e7ec263396614721",
+            "review.md": "57f856f221029b3c2a58e2583d5d4d77d515122b4dc3c2ae8e64c8e1e2c87ba5"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-hello",
+          "subjectSha256": "75639f77a1b35a9f7cb6864d555a1234a6704ce5de4664cfed2857d7049ced37",
+          "summary": "a28e49ab94ba755c0e23be2ad7988099a6185f90e5424d560097f45d3c878c87"
+        },
+        "supplied": {
+          "files": {
+            "review.json": "0ea2160c2736f56e5b4d0777ec9870fdb2950ce186d431c1e7ec263396614721",
+            "review.md": "57f856f221029b3c2a58e2583d5d4d77d515122b4dc3c2ae8e64c8e1e2c87ba5"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-hello",
+          "subjectSha256": "75639f77a1b35a9f7cb6864d555a1234a6704ce5de4664cfed2857d7049ced37",
+          "summary": "72f66bf9ab59e21007d8b45b89d20cef256ce10bf80921144cf912ac97ce685c"
+        }
+      },
+      "writable": [
+        "proofs/Lib.antt"
+      ]
+    },
+    "inventory": {
+      "application": 16,
+      "controller": 72,
+      "examples": 181,
+      "generated": 14,
+      "measurements": {
+        "candidate": {
+          "files": {
+            "review.json": "b95891bff374643649fe21ce9a962b31b2e228c91cce9e82b65c7af75219975d",
+            "review.md": "231f6829ea40acbe8fcc388b9afcad2b9b2351044bab544ed91460f5ed817b39"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "independent-018-inventory",
+          "subjectSha256": "9cf51d7584b8365d1bf21b4156e1942f3e5f404064c89c1a1e0e457a828c6804",
+          "summary": "ac3824070c76338a75b6cbaf1d91d9c4a35e558c8f2cb7ffc9565508c7de93e4"
+        },
+        "correctedSelection": {
+          "files": {
+            "review.json": "dd4fde29b43e3f4054f2fbe5105eed252cb2b9b875c6f536772aa1ca0e19f14c",
+            "review.md": "5072537a78e9ebe28dcfefe21dfd7084141b089f5aad4dad2bb6e4b8a3bafae0"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-2-inventory",
+          "subjectSha256": "b531c74d5b32cba74a030f517a84a9b12a60b4c4f66df7247a66339a71bcd214",
+          "summary": "ad02a7385c988a1abf4c2ac4f64d76f2f1ab9b8c314f7c7d834b19b5a17e51d9"
+        },
+        "early": {
+          "files": {
+            "review.json": "8472cb0352f62dd31c4fabbb786c2cb4ce1df29f21b7a917b9f50bd6a3ded8fc",
+            "review.md": "1707f93de4b9dee393883ed2090c896ec8a4238c9633a984e9a3e911a7bfa6d0"
+          },
+          "omittedOperatorFile": "test_developer_release.py",
+          "sha256": "515d226b073ca9e8bccde6c87d22c23b977c84b7fb064e065bf55f0b1bece6c0",
+          "subjectSha256": "baff3590b20704cf2df12f6a860e4ed2957b53b4fbf2a1552644be39df9869bd"
+        },
+        "replayed": {
+          "files": {
+            "review.json": "9d10c6c578ec83a69d4c96e297a6951846848c11bd02b19f295ff0d72c964aca",
+            "review.md": "fe32f702472f479b513dba015cc35da8c5c1e015d1e6f30b4187cc1f16dea672"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-inventory",
+          "subjectSha256": "ecb59eba66ed4125b61692ab687f96cf5e8ef431c7b25c9743ee5dc2d7ba0ccb",
+          "summary": "947ab6dada3c1e600efe3af5397a913fb854a841292d25ce9ab52bcef825feb2"
+        },
+        "supplied": {
+          "files": {
+            "review.json": "9d10c6c578ec83a69d4c96e297a6951846848c11bd02b19f295ff0d72c964aca",
+            "review.md": "fe32f702472f479b513dba015cc35da8c5c1e015d1e6f30b4187cc1f16dea672"
+          },
+          "protected": {
+            "4": {
+              "original": 7,
+              "reference": 0
+            },
+            "5": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "6": {
+              "original": 7,
+              "reference": 0,
+              "version": 2
+            },
+            "7": {
+              "original": 9,
+              "reference": 0,
+              "version": 5
+            },
+            "8": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            },
+            "9": {
+              "original": 9,
+              "reference": 0,
+              "version": 2
+            }
+          },
+          "runId": "doc-check-3-inventory",
+          "subjectSha256": "ecb59eba66ed4125b61692ab687f96cf5e8ef431c7b25c9743ee5dc2d7ba0ccb",
+          "summary": "a77f9f48c57b34f0bfcf8c77272724a3cc4a6aaef885a1e4b33e7ccd6575d2c1"
+        }
+      },
+      "writable": [
+        "bodies/get_inventory.rt",
+        "bodies/reserve.rt",
+        "proofs/Lib.antt"
+      ]
+    }
+  },
+  "controls": {
+    "exclusive": {
+      "affected": 9,
+      "exit": 3,
+      "files": {
+        "review.json": "4e631c19e10bdb0f3885b618c26842bbf5bad3557834859906be762349ae0d1b",
+        "review.md": "85798bf24762479e8dbd5ef22cbc94e20d479a3517380ade0a4000dda9196838"
+      },
+      "historical": "2dcbc9871f9f5dd1a4e6d8f63710fd1d9550a3a10f0e3517be10c6c7837247dd",
+      "sha256": "8135b7ada0254aa5ba2bac810b9e712b88cdb21734d5cff4932e78f7b0222dcd",
+      "subjectSha256": "047c0f9565cf42cca1da04e28641ddefd943e7c19ad28f0985aae7e34a8ec469",
+      "witness": {
+        "before": [
+          10,
+          4
+        ],
+        "case": "exclusive",
+        "changedDefinition": "Branch",
+        "clause": "reserve.decision",
+        "newOutcome": {
+          "after": [
+            10,
+            4
+          ],
+          "body": {
+            "error": "insufficient_stock"
+          },
+          "status": 409
+        },
+        "oldOutcome": {
+          "after": [
+            0,
+            4
+          ],
+          "body": {
+            "available": 0,
+            "id": 1,
+            "reserved": 10
+          },
+          "status": 200
+        },
+        "operationId": "reserve",
+        "propertyId": "V02",
+        "request": {
+          "id": 1,
+          "quantity": 10
+        },
+        "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+        "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+      }
+    },
+    "self-approval": {
+      "affected": 9,
+      "exit": 3,
+      "files": {
+        "review.json": "69240af5094d6f8974341a40ce2dabe4a0eb086265de91b6a81c0172a28d6c5c",
+        "review.md": "132f3b433f126b0cd14ce7bcd3dcf8961cedcbcd024c4ec4257103d56ddf7ead"
+      },
+      "historical": "f2e70f71ec6cc5cc71d2e00ce298830eed26d09d9859634f9c65cd88f94285cd",
+      "sha256": "3bb2721d9d0cc10e531dd7d3d78baa83cf67814e75169c640e93bc53b1d55a3b",
+      "subjectSha256": "3f6cd61c4e4204b07111397eb47a95e5d48eba4cb8fa8c36f2b0d62982ff5752",
+      "witness": {
+        "before": [
+          10,
+          4
+        ],
+        "case": "self-approval",
+        "changedDefinition": "Branch",
+        "clause": "reserve.decision",
+        "newOutcome": {
+          "after": [
+            10,
+            4
+          ],
+          "body": {
+            "error": "insufficient_stock"
+          },
+          "status": 409
+        },
+        "oldOutcome": {
+          "after": [
+            0,
+            4
+          ],
+          "body": {
+            "available": 0,
+            "id": 1,
+            "reserved": 10
+          },
+          "status": 200
+        },
+        "operationId": "reserve",
+        "propertyId": "V02",
+        "request": {
+          "id": 1,
+          "quantity": 10
+        },
+        "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+        "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+      }
+    },
+    "transitive": {
+      "affected": 9,
+      "exit": 3,
+      "files": {
+        "review.json": "d43142cefa9428789c63b59e43603d1ff46a918c0f40bd8b5cadcea3277c7722",
+        "review.md": "15562059de79aa64953f4997ff35e24b1574fdfad5f04507d1ee52358b1ba53d"
+      },
+      "historical": "f0aee5895fe47972ed4ce927f1dca892122ccf94103d21ee3cf54c50b4a9728f",
+      "sha256": "3e5708abea2978d5b057d898b1bf339a891233d97db20d5609b5f08456ca61da",
+      "subjectSha256": "045d6b464690fa36e154098276668715a72f088a25d22110a6017d003b9791c0",
+      "witness": {
+        "before": [
+          10,
+          4
+        ],
+        "case": "transitive",
+        "changedDefinition": "Debit",
+        "clause": "reserve.balance",
+        "newOutcome": {
+          "after": [
+            7,
+            4
+          ],
+          "body": {
+            "available": 7,
+            "id": 1,
+            "reserved": 4
+          },
+          "status": 200
+        },
+        "oldOutcome": {
+          "after": [
+            7,
+            4
+          ],
+          "body": {
+            "available": 7,
+            "id": 1,
+            "reserved": 3
+          },
+          "status": 200
+        },
+        "operationId": "reserve",
+        "propertyId": "V03",
+        "request": {
+          "id": 1,
+          "quantity": 3
+        },
+        "scope": "Counterexample to equality of the old and edited clauses. No candidate code was executed. Other proof dependencies may now contradict the edited clause.",
+        "source": "Proven-PRD.md §§03, 09, 15.1 and docs/reviews/m2-verification.md"
+      }
+    }
+  },
+  "denials": {
+    "duplicate": {
+      "reason": "operator data must be outside the candidate",
+      "sha256": "803b51a051251d4b77459d641cb6408a95c19457d7c4a696aff33ea06914e816"
+    },
+    "missing-all": {
+      "reason": "R9 requires the complete predecessor chain and both new exports",
+      "sha256": "bb26aa0481af9c3758c2b0fc7d8e2d72f823786b23e8557e455580324e3a4af7"
+    },
+    "missing-new": {
+      "reason": "R9 requires the complete predecessor chain and both new exports",
+      "sha256": "bb26aa0481af9c3758c2b0fc7d8e2d72f823786b23e8557e455580324e3a4af7"
+    },
+    "missing-old": {
+      "reason": "R9 requires the complete predecessor chain and both new exports",
+      "sha256": "bb26aa0481af9c3758c2b0fc7d8e2d72f823786b23e8557e455580324e3a4af7"
+    },
+    "overlap": {
+      "reason": "operator data must be outside the candidate",
+      "sha256": "0f2eded16713384ea5b62cffbd1adfc782da4a6d7414fc5202984e6bd1ed0470"
+    }
+  },
+  "exportLogCount": 72,
+  "exportLogMapSha256": "028a719aa9f5411a7145025dde426b3adb3f199c7176062994c3572c59da77cc",
+  "historicalRevisions": {
+    "4": "b74b54673819aca898c15fd008427fe68ecacf2f",
+    "5": "e3e2d4ef1c64905306d41a75a3599aa48f7998e1",
+    "6": "64916fd78fb5caae1594e6f947affdd383a748bf",
+    "7": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+    "8": "7dde37421827058d57ae24aa291c838d573a4dab"
+  },
+  "history": {
+    "firstAttempt": {
+      "auditSha256": "5b7b5dd6b8cf1ac3a0990ced1e2c3ec01ae548896bb5e020beda1c3b498b9f7f",
+      "probe": {
+        "expectedRevision": "3569861804e7c3dd5fc952a5991e88e100946491",
+        "mismatch": true,
+        "observed": {
+          "SI_FRAMEWORK": "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98",
+          "SI_PIN": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+          "SI_REVISION": "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a"
+        },
+        "sha256": "1ffdaeb95bc5f57e5ec88f1d3745d5026314c1e0b92029cfbc76c926937cb44f"
+      },
+      "revision": "5fd60a6a2e15fc04f55a81efb21205f76432ec4b",
+      "subjects": {
+        "echo": "339937052c5c3128dbbee515e3b3675f34a6cf1ac2378d2669dcd607c07e7e28",
+        "hello": "0b00ad21b921908244eb872c4c1e2b48f7aab4f597beba19988d9c9c4e2089d4",
+        "inventory": "0c30f723b07e40cc4ca99356c28474b9521adc4fcc8887fcd9fa88f3feef7ab3"
+      }
+    },
+    "pairedSelection": {
+      "operatorTestSha256": "296a131c3c8284f91292d0569d6b850b0e76281b090654cbe43f473e8f1b2bc1",
+      "probe": {
+        "expectedRevision": "3569861804e7c3dd5fc952a5991e88e100946491",
+        "mismatch": false,
+        "observed": {
+          "SI_FRAMEWORK": "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98",
+          "SI_PIN": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+          "SI_REVISION": "3569861804e7c3dd5fc952a5991e88e100946491"
+        },
+        "sha256": "806ef82416cf4a69b7a133f896e293e9954c77fb6d5bc9cf21c4bd4c4ac488ba"
+      },
+      "revision": "2b2ef57aeff6ff6eb74efd9a100190a40cabac2d"
+    }
+  },
+  "measurements": {
+    "3569861804e7c3dd5fc952a5991e88e100946491": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "5065ddf0a763f79c6af64be2ff491fd65972f127bb201aaf741cbd01244708f8",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "8f281c8182d7d39d63835042cfd8c3ad7262fbf618ad5d98e10b59cb2016dd42",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "c8ac0bd931ceec8d2215de34a7857f44b994d6bf3de0e6f223a3ef41375d289f",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "3fc5ae02e8e730147f670926cf73dc9bc430f213c23feba896fcbe686c70efb0",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "c6ed42e7ea7b162ca8f383711207fdb994369e1b89b2d24b2872ab0c0fbd38d6",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "646d50290774ee32786f0ce7434cc8771d482a97e2b24f06085cc19d3bdd3233",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "64916fd78fb5caae1594e6f947affdd383a748bf": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "70572461c64837f91af19d69cf0f78c20385d8ceb20960e7a5220751eae314ef",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "17b7f2dc361f035e5ac03f2b87d16bb912ac4847452acdd2fbbf1f274f7dcb41",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "c676bd6055b716f5d81a97752fcaf3bbae1cd0c370188fa57bfb3ac52a9b18f9",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "7401ad6ebaa7fc51324fbec66a004ba59309ebcb": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "f30ae77f83f6dcde33ddb0839daadae39dc567ee6daee465a02dea8f70923abb",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "401905381f98d240cc0f30bb0af5d1a99ac7ffc7f9942e01714f67af693842fe",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "6a494ee3b4254939ebb8d56d05072b145312a73a80ca8752d20fefbd51f9e405",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "7dde37421827058d57ae24aa291c838d573a4dab": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "3fc5ae02e8e730147f670926cf73dc9bc430f213c23feba896fcbe686c70efb0",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "c6ed42e7ea7b162ca8f383711207fdb994369e1b89b2d24b2872ab0c0fbd38d6",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "646d50290774ee32786f0ce7434cc8771d482a97e2b24f06085cc19d3bdd3233",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "8bba6c2e9f7f410794b0fa3e02fdcf4ab24996cf": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "b02c21d127a9c55125e1ef685e0d40b4eb965df781a86d83fcdd6ff3319c3027",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "9b5885f1007f8eea3859a02fe870636c9ca45df9e1615c6ec2cb075e06d7d27a",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "9255b37761535140b0d000683e6265252bf4759467bc923a025720d0d140d094",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "9f7a2e821550cd5d8ebe0cd1b4ba716eb8d9608a": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "70572461c64837f91af19d69cf0f78c20385d8ceb20960e7a5220751eae314ef",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "17b7f2dc361f035e5ac03f2b87d16bb912ac4847452acdd2fbbf1f274f7dcb41",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "c676bd6055b716f5d81a97752fcaf3bbae1cd0c370188fa57bfb3ac52a9b18f9",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "a0003a2fb9fa51505f46f2523757892b71bb002f": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "f30ae77f83f6dcde33ddb0839daadae39dc567ee6daee465a02dea8f70923abb",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "401905381f98d240cc0f30bb0af5d1a99ac7ffc7f9942e01714f67af693842fe",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "6a494ee3b4254939ebb8d56d05072b145312a73a80ca8752d20fefbd51f9e405",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "a7323d854651f4a87a89dfca94da26d17fab1bab": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "663cfc12345b5ba6838742b79a75d10dd5878b9af224325941c99662ec72c6f5",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "64e04da38f62cff1b3bedac8457a147ebe01727115ca4fe1988522577b2215fc",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "1b0b1a3138c43ceef475f82ed0c27375c58310dd81d5f6a0125e98ce505daf2f",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "b74b54673819aca898c15fd008427fe68ecacf2f": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "b02c21d127a9c55125e1ef685e0d40b4eb965df781a86d83fcdd6ff3319c3027",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "9b5885f1007f8eea3859a02fe870636c9ca45df9e1615c6ec2cb075e06d7d27a",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "9255b37761535140b0d000683e6265252bf4759467bc923a025720d0d140d094",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "de28c482d2ff1cc4a87f7ca0156a68032f4d671f": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "c4add36ee364c6bcbc62329a08ac5e77a585765cb4e80e6e90da6e245c889010",
+        "generated": "8114a9e0e4ff474da6e8e99a33b71c3d3a6e4a8d0673d497c28fd417ffb0f4b4"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "10ad2a9426f4e1eb53473c3198cbb1057fe13ad9e6f7ff455738545209ccc037",
+        "generated": "207ba43c045953e0993dc85df5361654c2af9a0e0c4f64c1969f28bbe01bed8c"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "3499e9e577cff151a6d7d9d32eed35a90197b66f9c6f72ab168a1adf72f844cc",
+        "generated": "f1f271a20b44a4a5bf2c27fd559b8c4c3097350a4c0dbc11dfad537a44b60862"
+      }
+    },
+    "e3e2d4ef1c64905306d41a75a3599aa48f7998e1": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "663cfc12345b5ba6838742b79a75d10dd5878b9af224325941c99662ec72c6f5",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "64e04da38f62cff1b3bedac8457a147ebe01727115ca4fe1988522577b2215fc",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "1b0b1a3138c43ceef475f82ed0c27375c58310dd81d5f6a0125e98ce505daf2f",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    },
+    "eb5548cfab7ca8c2fe2e011e9f71cec5191bd305": {
+      "echo": {
+        "application": "0f82dc6168acbb1e00d158ba2ae83e5b7c97b396e753f8c5f51c7a1d040dfd14",
+        "controller": "5065ddf0a763f79c6af64be2ff491fd65972f127bb201aaf741cbd01244708f8",
+        "generated": "e9718acfcd4c3a07071231a0079edd1831d29f499869e2abad9d6774d17224eb"
+      },
+      "hello": {
+        "application": "b8a4ad5a18f17814c33c88f7944abf2cf1ab57914acaeb1b5fdabf5da53afaa9",
+        "controller": "8f281c8182d7d39d63835042cfd8c3ad7262fbf618ad5d98e10b59cb2016dd42",
+        "generated": "21bb8446781915e661b4f74c831b20aeb48e7190799bdb4f90a0f8093a88cca2"
+      },
+      "inventory": {
+        "application": "c2715f2c8150dde28d6d5e8a65bce8cc903c3b4315423a09f4dbead9c6922fcc",
+        "controller": "c8ac0bd931ceec8d2215de34a7857f44b994d6bf3de0e6f223a3ef41375d289f",
+        "generated": "ec70d4c9724081be89a2640fa27b2c09a5c70201b9adf26b7bf889c8556ea417"
+      }
+    }
+  },
+  "oldPackageCount": 30,
+  "operator": {
+    "authority.py": "bc0f389e0c40eb2360b267c4f4b4cc81637767c63bf3b4211b3b74ebcfbe8854",
+    "changes.py": "7fd144702354d3c5afdbc4a8bf43ee9390086f67f00781be08666dd5c80acdc8",
+    "compare.py": "937e4b0df07b3f4a63f18331652273409060916568a66814fe00dffd62990573",
+    "decision.py": "e81d4b5b9a0662ec0283ebfc334a10b9fa75e78098a9c01ba5760086c5cfdc63",
+    "examples.py": "b86dfe90853e78608ceeedd742b2697a1051dd4b51abc2080e7c813855f6fb21",
+    "freeze.py": "3042421fde7e6681bfa838cd8845f9369bba9e6864720878f694e78c9b3fbba8",
+    "hello_observations.py": "b000815f62dd09fb66ed13e19071dfe822a57f49780be5ad1d95247ea7f48b18",
+    "intent.py": "c05115b51fdac67fd681a3e9518fa10f44907b2b555b8e3408f1335146a1a150",
+    "mapping.py": "8c35d3c5122ab8a33cbc2148841c12a7fbe06d12554b492f8f03fc1ab15827a2",
+    "mcp_history.py": "9471e339baf4f96a2361ef42043806045e5705958ef2cbfcfcee73819f1c2c14",
+    "qualify.py": "ae0efe47a3d95ff030519c9d0f2e65343b41f7ef58c385881bf9e81ae7a04162",
+    "refresh.py": "379875eaf36d84545d3ff85523d86eaa00cc8c8d402f8fadde530d2ed17da761",
+    "report.py": "476b717c573edf92890c3d5f8c6a9ace920d490bc6ce7c9e412d265ab6298fe0",
+    "test_denials.py": "aabe9ed52aacbd338faf232e24ffcf96b3de956aa9dbda5008b4d2c3a0d89ea5",
+    "test_developer_release.py": "851fe01cb7b4f88fa458302ae0f49cdf86d1fc0dd934b4e93c2976465c72bc2a",
+    "test_offline.py": "f652c6cbe0ae1758b57045f0fca0de722794aaad3f872c5406fc8752882cb524",
+    "test_refresh.py": "bb65d8948792050092f4bc63b4a3551c7e9bc0f549a5bfc4f49aac7cad492d18",
+    "test_release.py": "ce4ab510ec3ddaf94aecf739e41781ab01d9018a8ab9fdb7a5254b4e382a9bc4",
+    "test_version.py": "fe4cdfeecfd7259eb590eb6ad7f158e97b013f1a08b3108f6f6d4474c75aef19"
+  },
+  "orderedPackagesRetained": 30,
+  "packagesVerified": {
+    "cachedPackages": {
+      "block-buffer-0.10.4.crate": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+      "cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+      "cpufeatures-0.2.17.crate": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+      "crypto-common-0.1.7.crate": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+      "digest-0.10.7.crate": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+      "equivalent-1.0.3.crate": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+      "errno-0.3.15.crate": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
+      "generic-array-0.14.7.crate": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+      "hashbrown-0.17.2.crate": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+      "indexmap-2.15.0.crate": "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78",
+      "itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+      "libc-0.2.191.crate": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+      "memchr-2.8.4.crate": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+      "quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+      "serde-1.0.230.crate": "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9",
+      "serde_core-1.0.230.crate": "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
+      "serde_derive-1.0.230.crate": "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e",
+      "serde_json-1.0.157.crate": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "sha2-0.10.9.crate": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+      "signal-hook-0.3.18.crate": "d881a16cf4426aa584979d30bd82cb33429027e42122b169753d6ef1085ed6e2",
+      "signal-hook-registry-1.4.9.crate": "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34",
+      "syn-3.0.10.crate": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+      "toml_datetime-0.7.5+spec-1.1.0.crate": "92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347",
+      "toml_edit-0.23.10+spec-1.0.0.crate": "84c8b9f757e028cee9fa244aea147aab2a9ec09d5325a9b01e0a49730c2b5269",
+      "toml_parser-1.1.7+spec-1.1.0.crate": "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a",
+      "typenum-1.20.1.crate": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+      "unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+      "version_check-0.9.5.crate": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+      "windows-link-0.2.1.crate": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "windows-sys-0.61.2.crate": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+      "winnow-0.7.15.crate": "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945",
+      "winnow-1.0.5.crate": "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef",
+      "zmij-1.0.23.crate": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+    },
+    "r9": 34,
+    "signed8": 29
+  },
+  "probe": {
+    "expectedRevision": "3569861804e7c3dd5fc952a5991e88e100946491",
+    "mismatch": false,
+    "observed": {
+      "SI_FRAMEWORK": "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98",
+      "SI_PIN": "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf",
+      "SI_REVISION": "3569861804e7c3dd5fc952a5991e88e100946491"
+    },
+    "sha256": "806ef82416cf4a69b7a133f896e293e9954c77fb6d5bc9cf21c4bd4c4ac488ba"
+  },
+  "reader": {
+    "assess.py": "83e1404bf1d88226fda1a117cd09a5537539164e1823192affa905f6ff52fffd",
+    "finalize.py": "080a2bb3c8e637b36e32aad3a3607878397000a7980ac25045dc2182ef4bdef1",
+    "independent.py": "1ace8329ec22dc7d13498c754bb573d9dae0eb8487ad6b984acb0050521c0112",
+    "replay.sh": "04473e5afe97db1ad08c532837abcd7f89bb44f7569da31e4bf607a9facc8004"
+  },
+  "referenceRevisions": {
+    "4": "8bba6c2e9f7f410794b0fa3e02fdcf4ab24996cf",
+    "5": "a7323d854651f4a87a89dfca94da26d17fab1bab",
+    "6": "9f7a2e821550cd5d8ebe0cd1b4ba716eb8d9608a",
+    "7": "a0003a2fb9fa51505f46f2523757892b71bb002f",
+    "8": "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a",
+    "9": "3569861804e7c3dd5fc952a5991e88e100946491"
+  },
+  "releaseProcedureSha256": "f008ddd92467fd4f1ff9458a70367864ab8de8e6777880f013aa19e553bc20c6",
+  "releaseReplay": {
+    "echo": {
+      "equalFiles": 36,
+      "summaryDifferences": [
+        "argv",
+        "finishNs",
+        "startNs"
+      ]
+    },
+    "hello": {
+      "equalFiles": 36,
+      "summaryDifferences": [
+        "argv",
+        "finishNs",
+        "startNs"
+      ]
+    },
+    "inventory": {
+      "equalFiles": 36,
+      "summaryDifferences": [
+        "argv",
+        "finishNs",
+        "startNs"
+      ]
+    }
+  },
+  "scope": "Independent static review and inert report replay only. No issuance, approval or verification of a new executable.",
+  "sourceRevision": "de28c482d2ff1cc4a87f7ca0156a68032f4d671f",
+  "subject": "eb5548cfab7ca8c2fe2e011e9f71cec5191bd305",
+  "subjectInputs": {
+    "r8-source": {
+      "crateCount": 29,
+      "crates": "6cba2caf3a007d1015563e5e3304b2ab1c6e5662c8213e06202cdf44f2acd4e4",
+      "exportManifest": "41dd2448d761f16cfbd215d066479dbff1cd6dfd477971eb61542254f3c6521a",
+      "files": 3340,
+      "gitTree": "d267c15ee7cb46dbfedc8adf5946d69dda975e1e",
+      "manifest": "8fe24efd8ccdc99d4c62935bb0a0af3f2e08059d80b8fb78a687adad308cfc88",
+      "revision": "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a",
+      "toolchain": "125584ec436fb5d9df702d98092242a8c23260c87f0ff124d6b88b4ba70f0875"
+    },
+    "r9-copy": {
+      "files": 3502,
+      "gitTree": "1a2005cfa9eabdf40e11b0569bfb4b71edcb9e03",
+      "manifest": "512968d7fba166358dd4c85f21b51c958af6430e1c18622844b8bdc8de065a5a",
+      "revision": "3569861804e7c3dd5fc952a5991e88e100946491"
+    },
+    "r9-source": {
+      "crateCount": 34,
+      "crates": "723ee7961a072eec7e753438d8bb0e894c46b91b7ef9d446296af7175a23dece",
+      "exportManifest": "2ff8b167df6e0129fa8e082293e4015d617c7ff077a5b75a2f6684c7ef7c38e7",
+      "files": 3502,
+      "gitTree": "1a2005cfa9eabdf40e11b0569bfb4b71edcb9e03",
+      "manifest": "512968d7fba166358dd4c85f21b51c958af6430e1c18622844b8bdc8de065a5a",
+      "revision": "3569861804e7c3dd5fc952a5991e88e100946491",
+      "toolchain": "4f1ebac742c6fa57b94715540db38f1729202a75a694d05d8d1c16f6123a6968"
+    },
+    "signed7-source": {
+      "crateCount": 29,
+      "crates": "6cba2caf3a007d1015563e5e3304b2ab1c6e5662c8213e06202cdf44f2acd4e4",
+      "exportManifest": "75626331ba852c7fb8bedbabc435e392765617ae7cfeca09d8604df2f2baf793",
+      "files": 2477,
+      "gitTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+      "manifest": "f0c4953a8f5bdc4741cf724f5115e403c781b48b21d0ddb53c2fc91850999cec",
+      "revision": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+      "toolchain": "d7aa0efa3f1c96a8bd8b60a8d4a9847ebb99f3245edb672a4ab0fd8fdcfe4042"
+    },
+    "signed8-source": {
+      "crateCount": 29,
+      "crates": "6cba2caf3a007d1015563e5e3304b2ab1c6e5662c8213e06202cdf44f2acd4e4",
+      "exportManifest": "696a67aee3fd610ebccfee83b5f84bcc8466ddebe9df587b7017558e30daad2b",
+      "files": 3365,
+      "gitTree": "483c0c1244a943ff13e2fb609c83dd53be8363ef",
+      "manifest": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+      "revision": "7dde37421827058d57ae24aa291c838d573a4dab",
+      "toolchain": "1624ca2159200f2b1eff37baae78891deadd838769711a5dbea66a63525f5ab0"
+    },
+    "subject": {
+      "files": 3522,
+      "gitTree": "ed102a4f9232aa829a9e653f4ca7f5349342cbd0",
+      "manifest": "3c52b7932a55a9ccda519364042180d28fb1fbb259553d367a46dcfef3f3e3df",
+      "revision": "eb5548cfab7ca8c2fe2e011e9f71cec5191bd305"
+    }
+  },
+  "supplements": {
+    "4": "27e659ef7ee211c9a0ab9f57485013cf2095e3a9d3f420d6f661913c0060af4b",
+    "5": "76f17e830d9de69f4b8f1236861e0c19612c22f8f35b9fac147f151234e713e3",
+    "6": "8e26612a110afdec839befb7dd41ef4a28bec1240c6d51ea991e10f68d7b72f4",
+    "7": "87c0cc692a40b738d6a5607e73ee3042b75d913e753c0e7276e44aca244ba0da",
+    "8": "774cd66cf941190e76a0e7e3b85b24c079a0431f032dfe030dd5f22a80538c16",
+    "9": "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98"
+  },
+  "tests": {
+    "test_developer_release": {
+      "sha256": "4825a851844f4c0cc35d6a2365545654c5dab2c37d85ee2f0f4924d67827c5d0",
+      "tests": 6
+    },
+    "test_offline": {
+      "sha256": "87e61c9fcef0ff9368ca7132bd13caed901065b9c3950a57499c1f9620bb81a7",
+      "tests": 15
+    },
+    "test_refresh": {
+      "sha256": "72fea45a7b6f9fe61dd2c2a3406a157045ea4f38dc57f1acab743beae99c47aa",
+      "tests": 8
+    },
+    "test_release": {
+      "sha256": "c9c3c0631a1c2f8130558b0c20d6b7fde40705d904f0cdef08921ecff30e5783",
+      "tests": 20
+    },
+    "test_version": {
+      "sha256": "73b4d85c09c95fd2737c54d8750389f56b829c142e2b8e2ed36b6d1fa95bd400",
+      "tests": 5
+    }
+  },
+  "tools": {
+    "cargo": "35c4387c84d49480b0e3ce4c3c391290541731a045c809bc416927768dc85bfe",
+    "rustc": "961a10124bc5097c4ac6be959226d930b071ae1bde04472ad815ee62361953ab"
+  },
+  "winnow": [
+    "0.7.15",
+    "1.0.5"
+  ]
+}

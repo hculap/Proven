@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "cfd426de5b02c2fa005f58ecba47cde8ae1f83ac01d2a30a89c4bf53d453164b",
+  "artifact": {
+    "digest": "sha256:a016cfa913b5274222efcf44cb25b87b70a642a2d7de4e2b3d120eded6810f20",
+    "id": 17421936204,
+    "name": "samples-1",
+    "size_in_bytes": 19250977
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "6ba28e0997b96abd9cd0848fc3478d1a72f0a0b09f3a00f7ce7353046ae4ad58",
+  "commit": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50761926584,
+  "runId": "gh-50761926584-1",
+  "workflow": ".github/workflows/samples.yml"
+}
