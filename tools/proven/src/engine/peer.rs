@@ -5,6 +5,7 @@
 //! policy, exclusive namespaces, application listeners and final drain.
 
 mod identity;
+mod journal;
 mod network;
 mod protocol;
 mod serve;
@@ -14,6 +15,7 @@ mod tests;
 use super::{Poll, bad, create, directory, file_digest, fs, invoke, io, require, tools};
 use crate::integrity::{digest, resident::Session};
 use identity::{Context, Guard};
+pub(super) use journal::History;
 use protocol::{Frame, Wire};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -37,6 +39,21 @@ const CACHE: &str = "/work/cache";
 const MAXIMUM: Duration = Duration::from_secs(5400);
 const HANDSHAKE: Duration = Duration::from_secs(120);
 const TICK: Duration = Duration::from_millis(10);
+
+pub(super) fn selected(session: &Session, name: &str) -> io::Result<bool> {
+    if !session.is_sealed() && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none() {
+        return Ok(false);
+    }
+    let data: serde_json::Value = serde_json::from_slice(&session.peer_plan(false)?.raw)?;
+    if data.get("rustPeer").is_none() && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none() {
+        return Ok(false);
+    }
+    require(
+        identity::project(&data)? == name,
+        "selected project differs from plan",
+    )?;
+    Ok(true)
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -75,7 +92,23 @@ pub struct Listener {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Memory {
+    pub server_pgid: u32,
+    pub samples: u64,
+    #[serde(rename = "peakKiB")]
+    pub peak_kib: u64,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Receipt {
+    pub memory: Option<Memory>,
+    /// One-based. The first command has no predecessor. The live peer
+    /// retains only the SHA-256 of the precise last acknowledgement.
+    pub sequence: u64,
+    pub previous_sha256: Option<String>,
+    pub files: super::Digests,
+    pub inputs_sha256: String,
     pub role: Role,
     pub invocation: String,
     pub name: String,
@@ -120,6 +153,7 @@ pub fn request_in(
     let ctx = Context::open(session, false)?;
     require(name == ctx.name, "project not enrolled by observer")?;
     ctx.workspace(session)?;
+    let sources = journal::inputs()?;
     let control = ctx.socket()?;
     let mut wire = Wire::open(UnixStream::connect(CONTROL)?)?;
     let peer = Guard::remote(&ctx, &wire.socket, true)?;
@@ -144,6 +178,12 @@ pub fn request_in(
     let receipt: Receipt = serde_json::from_slice(&raw)?;
     let after =
         network::observe(&ctx, &peer.identity)?.ok_or_else(|| bad("Bazel did not remain live"))?;
+    if let Some(stats) = &receipt.memory {
+        require(
+            stats.server_pgid == serve::server_group(after.server.pid)?,
+            "server group changed",
+        )?;
+    }
     require(
         before.as_ref().is_none_or(|old| old == &after),
         "Bazel daemon changed",
@@ -164,6 +204,12 @@ pub fn request_in(
         "unexpected peer command interval or encoding",
     )?;
     ctx.outputs(&receipt, &raw)?;
+    require(
+        receipt.inputs_sha256 == sources
+            && journal::inputs()? == sources
+            && receipt.files == journal::logs(&frame)?,
+        "request inputs or original output hashes changed",
+    )?;
     ctx.check(session)?;
     ctx.workspace(session)?;
     peer.check(&ctx, &wire.socket, true)?;

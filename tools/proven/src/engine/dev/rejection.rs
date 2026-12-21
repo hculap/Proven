@@ -306,6 +306,15 @@ pub(in crate::engine) fn record(
             .logs
             .insert(file.into(), file_digest(&build.evidence.join(file))?);
     }
+    attribute(build, profile, observed, upstream)
+}
+
+pub(in crate::engine) fn attribute(
+    build: &Build<'_>,
+    profile: &LinkedProfile,
+    observed: crate::action::ProgramFailure,
+    upstream: &Upstream,
+) -> io::Result<Record> {
     let mut entries = parse(
         build,
         &observed.transcript,

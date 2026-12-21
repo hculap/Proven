@@ -328,6 +328,28 @@ impl Context {
         Ok(None)
     }
 
+    fn index(&self) -> Checks<(PathBuf, Map, String)> {
+        let (sdk, _) = self.sdk.as_ref().ok_or_else(|| tool("SDK required"))?;
+        let trusted: Value = data(sdk, "share/locks/cache.json")?;
+        let expected = library()?["cacheSha256"]
+            .as_str()
+            .ok_or_else(|| tool("missing cache identity"))?
+            .to_owned();
+        let from = sdk.join("lib/upstream-cache/ac");
+        let files = snapshot(&from, &[])?;
+        let map: Map = serde_json::from_value(trusted["files"].clone()).map_err(tool)?;
+        let selected: Map = map
+            .into_iter()
+            .filter_map(|(name, hash)| name.strip_prefix("ac/").map(|k| (k.to_owned(), hash)))
+            .collect();
+        require(
+            trusted["archiveSha256"] == expected && files == selected,
+            "CACHE_DRIFT",
+            "Changed upstream action index",
+        )?;
+        Ok((from, files, expected))
+    }
+
     pub fn suites(&self) -> Checks<engine::Suites> {
         let mut suites: engine::Suites = data(&self.baseline, "policy/unit.json")?;
         let shared: engine::Suites = data(&self.plan.bundle, "framework/runtime-tests.json")?;
@@ -479,8 +501,20 @@ impl Driver<'_> {
         run.record(ctx, &gate)?;
         let directory = mkdirs(&run.directory, rel)?;
         let staging = Scratch::new(ctx)?;
-        let root = staging.0.join("module");
-        let inputs = ctx.workspace(source, &root)?;
+        let staged = staging.0.join("module");
+        let inputs = ctx.workspace(source, &staged)?;
+        let name = ctx.program_name()?;
+        let (tools, _) = ctx.tools()?;
+        let mut peer = if matches!(job, Activity::Program) && rel == "build" {
+            engine::iteration::Workspace::open(tools, &name, &|| self.control.poll())
+                .map_err(tool)?
+        } else {
+            None
+        };
+        let root = peer
+            .as_ref()
+            .map(|w| w.module().to_owned())
+            .unwrap_or_else(|| staged.clone());
         let mut trial =
             match job {
                 Activity::Development(only) if ctx.sdk.is_some() => Some(
@@ -489,9 +523,18 @@ impl Driver<'_> {
                 _ => None,
             };
         let direct = trial.as_ref().and_then(incremental::Session::direct);
-        let cache = if direct.is_some() { None } else { ctx.cache()? };
+        let cache = if direct.is_some() {
+            None
+        } else if peer.as_ref().is_some_and(|p| p.warm()) {
+            Some(ctx.index()?)
+        } else {
+            ctx.cache()?
+        };
         if let Some((from, files, _)) = &cache {
-            let target = staging.0.join("upstream-cache");
+            let target = peer
+                .as_ref()
+                .map(|w| w.destination().to_owned())
+                .unwrap_or_else(|| staging.0.join("upstream-cache"));
             files::stage_cache(from, &target, files)?;
             for name in files.keys() {
                 let file = target.join(name);
@@ -500,10 +543,11 @@ impl Driver<'_> {
                     .map_err(tool)?;
             }
         }
-        let name = ctx.program_name()?;
-        let (tools, _) = ctx.tools()?;
         let lock = library()?;
-        let home = staging.0.join("home");
+        let home = peer
+            .as_ref()
+            .map(|w| w.home().to_owned())
+            .unwrap_or_else(|| staging.0.join("home"));
         let link = directory.join("link");
         let compiler = lock["compilerSha256"]
             .as_str()
@@ -529,10 +573,13 @@ impl Driver<'_> {
             inputs: baseline,
         };
         write(
-            &root,
+            &staged,
             ".bazelrc",
             engine::bazelrc(&build).map_err(tool)?.as_bytes(),
         )?;
+        if let Some(w) = &mut peer {
+            w.activate(&build, &staged).map_err(tool)?;
+        }
         for name in [
             "MODULE.bazel",
             "MODULE.bazel.lock",
@@ -563,6 +610,12 @@ impl Driver<'_> {
             Ok(())
         };
         let result = match job {
+            Activity::Program if peer.is_some() => peer
+                .as_mut()
+                .ok_or_else(|| tool("lost enrolled workspace"))?
+                .compile(&build, &poll)
+                .map(Box::new)
+                .map(Output::Complete),
             Activity::Development(only) => match direct {
                 Some(root) => engine::develop_incremental(&build, root, only, &poll),
                 None => engine::develop_controlled(&build, only, &poll),
@@ -754,7 +807,7 @@ impl Context {
                 .ok_or_else(|| tool("compiler"))?,
             policy::LIBRARY,
             cache,
-            independent,
+            independent.clone(),
         )
         .map_err(|e| deny("PROGRAM_PROFILE", e.to_string()))?;
         let worker = Path::new(
@@ -767,8 +820,16 @@ impl Context {
                 .as_str()
                 .ok_or_else(|| deny("WORKER_PATH", "Missing original link path"))?,
         );
+        let (tools, _) = self.tools()?;
+        let enrolled = rel == "build"
+            && variant == Variant::Production
+            && engine::iteration::enrolled(tools, &name).map_err(tool)?;
         require(
-            worker.starts_with(&self.plan.private) && archive == link,
+            (if enrolled {
+                worker == Path::new("/work/module")
+            } else {
+                worker.starts_with(&self.plan.private)
+            }) && archive == link,
             "WORKER_PATH",
             "Unauthorized replay paths",
         )?;
@@ -776,8 +837,25 @@ impl Context {
         profile
             .verify_inputs(&live, &link)
             .map_err(|e| deny("SOURCE_MISMATCH", e.to_string()))?;
-        let program = action::audit_linked(&live, &link, &profile, Some((worker, archive)))
-            .map_err(|e| deny("PUBLICATION_DRIFT", e.to_string()))?;
+        let program = if enrolled {
+            let build = engine::Build {
+                workspace: worker,
+                home: Path::new("/work/guest/home"),
+                evidence: archive,
+                tools,
+                name: &name,
+                compiler_sha256: lock["compilerSha256"]
+                    .as_str()
+                    .ok_or_else(|| tool("compiler"))?,
+                library_lock: policy::LIBRARY,
+                cache_archive_sha256: cache,
+                inputs: &independent,
+            };
+            engine::iteration::replay(&build, &live)
+        } else {
+            action::audit_linked(&live, &link, &profile, Some((worker, archive)))
+        }
+        .map_err(|e| deny("PUBLICATION_DRIFT", e.to_string()))?;
         receipt
             .check_program(&program)
             .map_err(|e| deny("BINDING_DRIFT", e.to_string()))?;

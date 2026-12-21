@@ -214,7 +214,7 @@ pub(super) fn preflight(build: &Build<'_>) -> io::Result<()> {
 
 // Bazel owns convenience links. Follow one only into the new HOME's
 // private output tree, then read a direct file at its expected location.
-fn output(build: &Build<'_>, link: &str, suffix: &str) -> io::Result<PathBuf> {
+pub(super) fn output(build: &Build<'_>, link: &str, suffix: &str) -> io::Result<PathBuf> {
     let target = build.workspace.join(link).canonicalize()?;
     require(
         target.starts_with(build.home.join(".cache/bazel"))

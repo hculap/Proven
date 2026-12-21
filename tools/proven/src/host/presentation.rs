@@ -307,16 +307,45 @@ fn projection(
         "REPORT_PUBLICATION",
         "Cannot reconcile the checked program, publication and run evidence",
     )?;
-    let metrics = format!("{link}/program/launch.metrics.json");
-    let stats: Value = data(&run.directory, &metrics)?;
-    require(
-        stats["exitCode"] == 0
-            && stats["timeout"] == false
-            && stats["samples"].as_u64().is_some_and(|n| n > 0),
-        "REPORT_METRICS",
-        "The audited build has missing or contradictory process measurements",
-    )?;
-    r.run.timings.peak_kib = decode(&stats["processGroupPeakKiB"])?;
+    let persistent = program.logs.contains_key("iteration.json");
+    let (graph, command, metrics) = if persistent {
+        let command = format!("{link}/program/command.json");
+        let receipt: engine::peer::Receipt = data(&run.directory, &command)?;
+        let memory = receipt
+            .memory
+            .ok_or_else(|| deny("REPORT_METRICS", "Missing server measurements"))?;
+        require(
+            receipt.code == 0
+                && receipt.invocation == program.invocation.invocation_id
+                && memory.samples > 0
+                && memory.peak_kib > 0,
+            "REPORT_METRICS",
+            "Mismatched server process or samples",
+        )?;
+        r.run.timings.peak_kib = Some(memory.peak_kib);
+        r.checks.limitations.push("This engineering session has no release credit. Memory samples cover the Bazel server process group. Only the current execution appears in the action list. The session record identifies the upstream invocation and any retained runtime dependencies.".into());
+        (
+            format!("{link}/graph/program.json"),
+            command,
+            format!("{link}/iteration.json"),
+        )
+    } else {
+        let metrics = format!("{link}/program/launch.metrics.json");
+        let stats: Value = data(&run.directory, &metrics)?;
+        require(
+            stats["exitCode"] == 0
+                && stats["timeout"] == false
+                && stats["samples"].as_u64().is_some_and(|n| n > 0),
+            "REPORT_METRICS",
+            "The audited build has missing or contradictory process measurements",
+        )?;
+        r.run.timings.peak_kib = decode(&stats["processGroupPeakKiB"])?;
+        (
+            format!("{link}/program.json"),
+            format!("{link}/program/launch.command.json"),
+            metrics,
+        )
+    };
     r.run.timings.full_proof_ms = Some(proof.elapsed_ms);
     r.checks.limitations.push("Peak memory is the maximum sampled process-group RSS in KiB for the production Bazel build. Samples can miss short peaks or count shared pages more than once. Elapsed time spans the run and includes time between commands.".into());
     let spawns = format!("{link}/program/spawns.json");
@@ -348,10 +377,10 @@ fn projection(
     }
     b.evidence = vec![
         format!("{link}/engine.json"),
-        format!("{link}/program.json"),
+        graph,
         spawns,
         format!("{link}/program/launch.log"),
-        format!("{link}/program/launch.command.json"),
+        command,
         format!("{link}/program/events.jsonl"),
         metrics,
         format!("{link}/upstream/receipt.json"),

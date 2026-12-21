@@ -21,7 +21,7 @@ use std::io::BufReader;
 const PIN: &str = "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa";
 const COMPILER: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/rattle";
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Upstream {
     pub invocation: Invocation,
@@ -36,7 +36,7 @@ pub struct Upstream {
     pub logs: Digests,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
     pub target: String,
@@ -278,6 +278,18 @@ pub(super) fn audit(
         logs.insert(format!("upstream/{file}"), file_digest(&dir.join(file))?);
     }
     let invocation = events::read(&dir, build.workspace, command, &plan.checksum)?;
+    reconcile(build, plan, invocation, logs)
+}
+
+/// Only after authenticating the dedicated library process and BEP.
+/// Both execution profiles must satisfy the same upstream projection.
+pub(super) fn reconcile(
+    build: &Build<'_>,
+    plan: &LinkedPlan,
+    invocation: Invocation,
+    logs: Digests,
+) -> io::Result<Upstream> {
+    let dir = build.evidence.join("upstream");
     let mut ledger = Ledger::default();
     ledger.read(
         &dir.join("spawns.json"),

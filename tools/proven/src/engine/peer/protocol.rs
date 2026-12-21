@@ -1,6 +1,6 @@
 use super::*;
 
-const LIMIT: usize = 32768;
+pub(super) const LIMIT: usize = 32768;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct Frame {
@@ -158,6 +158,7 @@ impl Receipt {
         bazel_file: (u64, u64),
     ) -> io::Result<()> {
         let directory = frame.directory();
+        self.schema(frame)?;
         require(
             self.role == frame.role
                 && self.invocation == frame.invocation

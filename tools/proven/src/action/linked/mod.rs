@@ -3,6 +3,7 @@ mod capture;
 mod events;
 mod execute;
 mod grammar;
+pub(crate) mod persistent;
 pub(super) mod persistent_events;
 mod profile;
 mod resident;

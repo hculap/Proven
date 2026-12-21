@@ -6,6 +6,7 @@
 //! It never publishes an ELF, launches the application or awards a kill.
 mod dev;
 mod invoke;
+pub mod iteration;
 pub mod peer;
 #[cfg(test)]
 mod tests;

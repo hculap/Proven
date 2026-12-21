@@ -330,6 +330,13 @@ fn command_receipt_requires_the_live_identities_recipe_and_paths() {
     };
     let dir = frame.directory();
     let original = Receipt {
+        memory: None,
+        sequence: 1,
+        previous_sha256: None,
+        files: ["stdout", "stderr", "events.jsonl", "program.json"]
+            .map(|k| (k.into(), "c".repeat(64)))
+            .into(),
+        inputs_sha256: "d".repeat(64),
         role: Role::Graph,
         invocation: ID.into(),
         name: ctx.name.clone(),
@@ -364,6 +371,10 @@ fn command_receipt_requires_the_live_identities_recipe_and_paths() {
     );
     let raw = serde_json::to_value(&original).unwrap();
     for (field, alternative) in [
+        ("/sequence", json!(0)),
+        ("/previousSha256", json!("a".repeat(64))),
+        ("/inputsSha256", json!("xyz")),
+        ("/files/stderr", json!("unbound")),
         ("/role", json!("program")),
         ("/invocation", json!("x")),
         ("/name", json!("Other")),

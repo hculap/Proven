@@ -1,0 +1,271 @@
+//! Authenticate the entire ordered command log using the last receipt
+//! held in the live sibling. The caller never supplies a log location.
+use super::super::{Digests, Inputs};
+use super::*;
+use crate::integrity::is_digest;
+use std::collections::BTreeSet;
+
+fn names(role: Role) -> [&'static str; 4] {
+    [
+        "events.jsonl",
+        "stdout",
+        "stderr",
+        if role == Role::Graph {
+            "program.json"
+        } else {
+            "spawns.json"
+        },
+    ]
+}
+
+pub(super) fn logs(frame: &Frame) -> io::Result<Digests> {
+    let dir = frame.directory();
+    names(frame.role)
+        .into_iter()
+        .map(|name| {
+            let p = dir.join(name);
+            let m = p.symlink_metadata()?;
+            require(
+                m.is_file() && m.nlink() == 1 && p.canonicalize()? == p,
+                "indirect peer record",
+            )?;
+            Ok((name.into(), file_digest(&p)?))
+        })
+        .collect()
+}
+
+fn package(root: &Path, current: &Path, out: &mut Digests, depth: u32) -> io::Result<()> {
+    require(
+        depth < 40 && current.canonicalize()? == current && current.symlink_metadata()?.is_dir(),
+        "indirect input package",
+    )?;
+    for entry in fs::read_dir(current)? {
+        let p = entry?.path();
+        let m = p.symlink_metadata()?;
+        if m.is_dir() {
+            package(root, &p, out, depth + 1)?;
+        } else {
+            let path = p
+                .strip_prefix(root)
+                .ok()
+                .and_then(Path::to_str)
+                .ok_or_else(|| bad("invalid source path"))?;
+            require(
+                m.is_file()
+                    && m.nlink() == 1
+                    && m.mode() & 0o7022 == 0
+                    && out.insert(path.to_owned(), file_digest(&p)?).is_none(),
+                "changed package file",
+            )?;
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn inputs() -> io::Result<String> {
+    let mut inputs = Inputs::new();
+    for area in ["app", "runtime"] {
+        let dir = Path::new(WORKSPACE).join(area);
+        let mut files = Digests::new();
+        package(&dir, &dir, &mut files, 0)?;
+        require(
+            files.contains_key("BUILD.bazel"),
+            "missing package build definition",
+        )?;
+        inputs.insert(area.into(), files);
+    }
+    Ok(digest(&serde_json::to_vec(&inputs)?))
+}
+
+impl Receipt {
+    pub(super) fn schema(&self, frame: &Frame) -> io::Result<()> {
+        require(
+            match &self.memory {
+                None => self.sequence == 1,
+                Some(m) => {
+                    self.sequence > 1 && m.server_pgid > 0 && m.samples > 0 && m.peak_kib > 0
+                }
+            },
+            "missing JVM measurement",
+        )?;
+        require(
+            self.sequence > 0
+                && match &self.previous_sha256 {
+                    None => self.sequence == 1 && frame.role == Role::Graph,
+                    Some(h) => self.sequence > 1 && is_digest(h),
+                }
+                && is_digest(&self.inputs_sha256)
+                && self.files.len() == 4
+                && names(frame.role)
+                    .iter()
+                    .all(|k| self.files.get(*k).is_some_and(|v| is_digest(v)))
+                && self.directory == frame.directory()
+                && self.events == self.directory.join("events.jsonl")
+                && self.output == frame.output()
+                && self.stdout == self.directory.join("stdout")
+                && self.stderr == self.directory.join("stderr")
+                && self.metadata == self.directory.join("command.json")
+                && self.argv == frame.argv(&self.name)
+                && self.environment == protocol::environment()
+                && self.cwd == Path::new(WORKSPACE)
+                && (self.code == 0 || (frame.role == Role::Program && self.code == 1)),
+            "invalid peer receipt fields",
+        )
+    }
+    pub(in crate::engine) fn stamp_hash(&self) -> io::Result<String> {
+        Ok(digest(&self.encode()?))
+    }
+    pub(crate) fn session(&self) -> io::Result<String> {
+        Ok(digest(&serde_json::to_vec(&(
+            &self.plan_sha256,
+            &self.peer,
+            &self.observer,
+            &self.server,
+            &self.listener,
+            &self.cwd,
+            &self.name,
+            &self.environment,
+            CACHE,
+        ))?))
+    }
+}
+/// Only a live, authenticated peer response can establish this prefix.
+/// Re-read command files from the private guest after receiving its tip.
+pub(in crate::engine) struct History {
+    rows: Vec<Receipt>,
+}
+impl History {
+    pub(in crate::engine) fn rows(&self) -> &[Receipt] {
+        &self.rows
+    }
+    pub(in crate::engine) fn extend(&mut self, receipt: Receipt) -> io::Result<()> {
+        let n = self.rows.len();
+        let frame = Frame::new(receipt.role, &receipt.invocation)?;
+        receipt.schema(&frame)?;
+        let role = match n {
+            0 => Role::Graph,
+            1 => Role::Upstream,
+            _ if n.is_multiple_of(2) => Role::Program,
+            _ => Role::Graph,
+        };
+        require(
+            receipt.sequence == n as u64 + 1
+                && receipt.role == role
+                && self.rows.iter().all(|x| {
+                    x.invocation != receipt.invocation && x.directory != receipt.directory
+                })
+                && self.rows.last().map(Receipt::stamp_hash).transpose()?
+                    == receipt.previous_sha256,
+            "dropped, replayed or reordered command",
+        )?;
+        if let Some(last) = self.rows.last() {
+            require(
+                last.session()? == receipt.session()?
+                    && last.stop_ns <= receipt.start_ns
+                    && (role == Role::Graph
+                        || (last.client == receipt.client
+                            && last.inputs_sha256 == receipt.inputs_sha256)),
+                "changed server, caller, invocation time or source within a build",
+            )?;
+        }
+        self.rows.push(receipt);
+        Ok(())
+    }
+    fn checked(ctx: &Context, count: usize, tip: Option<String>) -> io::Result<Self> {
+        let mut order = BTreeMap::new();
+        let requests = Path::new(REQUESTS);
+        ctx.private(requests)?;
+        for entry in fs::read_dir(requests)? {
+            let path = entry?.path();
+            ctx.private(&path)?;
+            let meta = path.join("command.json");
+            require(
+                ctx.regular(&meta)?.len() <= protocol::LIMIT as u64,
+                "oversized previous record",
+            )?;
+            let raw = fs::read(&meta)?;
+            let r: Receipt = serde_json::from_slice(&raw)?;
+            let frame = Frame::new(r.role, &r.invocation)?;
+            r.schema(&frame)?;
+            require(
+                path == r.directory
+                    && r.encode()? == raw
+                    && r.name == ctx.name
+                    && r.plan_sha256 == ctx.plan
+                    && r.observer == ctx.owner,
+                "command outside enrollment",
+            )?;
+            ctx.outputs(&r, &raw)?;
+            let mut keys = BTreeSet::from(names(r.role).map(OsStr::new));
+            keys.insert(OsStr::new("command.json"));
+            for f in fs::read_dir(&path)? {
+                require(
+                    keys.remove(f?.file_name().as_os_str()),
+                    "extra file in committed request",
+                )?;
+            }
+            require(
+                keys.is_empty()
+                    && logs(&frame)? == r.files
+                    && order.insert(r.sequence, r).is_none(),
+                "partial or changed request",
+            )?;
+        }
+        let mut result = Self { rows: Vec::new() };
+        for r in order.into_values() {
+            result.extend(r)?;
+        }
+        require(
+            count == result.rows.len()
+                && tip == result.rows.last().map(Receipt::stamp_hash).transpose()?,
+            "journal differs from live peer",
+        )?;
+        Ok(result)
+    }
+    pub(in crate::engine) fn inspect(
+        session: &Session,
+        name: &str,
+        poll: Poll<'_>,
+    ) -> io::Result<Self> {
+        poll()?;
+        let ctx = Context::open(session, false)?;
+        require(name == ctx.name, "project outside enrolled session")?;
+        let control = ctx.socket()?;
+        let mut wire = Wire::open(UnixStream::connect(CONTROL)?)?;
+        let peer = Guard::remote(&ctx, &wire.socket, true)?;
+        network::control(&peer.identity)?;
+        let before = network::observe(&ctx, &peer.identity)?;
+        let nonce = invoke::uuid()?;
+        let mut packet = Frame::new(Role::Graph, &nonce)?.encode();
+        packet[0] = b'H';
+        wire.send(&packet, poll)?;
+        let raw = wire.receive(poll)?;
+        let (answer, count, tip): (String, usize, Option<String>) = serde_json::from_slice(&raw)?;
+        require(answer == nonce, "wrong peer acknowledgement")?;
+        // Do not block the remote acknowledgement on local disk IO.
+        peer.check(&ctx, &wire.socket, true)?;
+        wire.send(b"A", poll)?;
+        wire.confirm(poll)?;
+        let history = Self::checked(&ctx, count, tip)?;
+        match (&before, history.rows.last()) {
+            (Some(live), Some(r)) => require(
+                r.peer == peer.identity
+                    && r.server == live.server
+                    && r.listener == live.listener
+                    && r.role == Role::Program,
+                "inconsistent live journal",
+            )?,
+            (None, None) => (),
+            _ => return Err(bad("inconsistent peer enrollment")),
+        }
+        ctx.check(session)?;
+        peer.alive()?;
+        network::control(&peer.identity)?;
+        require(
+            ctx.socket()? == control && network::observe(&ctx, &peer.identity)? == before,
+            "lost execution authority while reading history",
+        )?;
+        poll()?;
+        Ok(history)
+    }
+}

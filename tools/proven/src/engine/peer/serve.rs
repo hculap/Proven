@@ -51,6 +51,7 @@ impl Drop for Running {
 }
 
 struct Completed {
+    memory: Option<Memory>,
     command: Identity,
     argv: Vec<String>,
     start_ns: u64,
@@ -59,7 +60,21 @@ struct Completed {
     code: i32,
 }
 
-fn execute(ctx: &Context, frame: Option<&Frame>, poll: Poll<'_>) -> io::Result<Completed> {
+pub(super) fn server_group(pid: u32) -> io::Result<u32> {
+    fs::read_to_string(format!("/proc/{pid}/stat"))?
+        .rsplit_once(')')
+        .and_then(|(_, row)| row.split_whitespace().nth(2))
+        .and_then(|g| g.parse().ok())
+        .filter(|&g| g > 0)
+        .ok_or_else(|| bad("no server process group"))
+}
+
+fn execute(
+    ctx: &Context,
+    frame: Option<&Frame>,
+    server: Option<u32>,
+    poll: Poll<'_>,
+) -> io::Result<Completed> {
     let (dir, argv, timeout) = match frame {
         Some(f) => (f.directory(), f.argv(&ctx.name), MAXIMUM),
         None => (
@@ -90,7 +105,25 @@ fn execute(ctx: &Context, frame: Option<&Frame>, poll: Poll<'_>) -> io::Result<C
         .as_mut()
         .ok_or_else(|| bad("missing Bazel client"))?;
     let command = ctx.command(child.id())?;
+    let mut memory = server
+        .map(server_group)
+        .transpose()?
+        .map(|server_pgid| Memory {
+            server_pgid,
+            samples: 0,
+            peak_kib: 0,
+        });
+    let mut next = Duration::ZERO;
     let exit = protocol::retry(timeout, poll, || {
+        if let Some(stats) = &mut memory
+            && start.elapsed() >= next
+        {
+            let (rss, count) = invoke::sample(stats.server_pgid)?;
+            require(count > 0 && rss > 0, "empty JVM process group")?;
+            stats.samples += 1;
+            stats.peak_kib = stats.peak_kib.max(rss);
+            next = start.elapsed() + Duration::from_millis(100);
+        }
         child
             .try_wait()?
             .ok_or_else(|| io::ErrorKind::WouldBlock.into())
@@ -106,6 +139,7 @@ fn execute(ctx: &Context, frame: Option<&Frame>, poll: Poll<'_>) -> io::Result<C
         "invalid command interval",
     )?;
     Ok(Completed {
+        memory,
         command,
         argv,
         start_ns,
@@ -122,6 +156,7 @@ struct Peer {
     listener: UnixListener,
     endpoint: (u64, u64),
     schedule: Schedule,
+    last: Option<String>,
     live: Option<network::Live>,
 }
 
@@ -163,15 +198,21 @@ impl Peer {
     fn serve(&mut self, stream: UnixStream) -> io::Result<()> {
         let mut wire = Wire::open(stream)?;
         let caller = Guard::remote(&self.ctx, &wire.socket, false)?;
-        let frame = Frame::parse(&wire.fixed::<37>(&|| self.keep())?)?;
+        let packet = wire.fixed::<37>(&|| self.keep())?;
+        if packet[0] == b'H' {
+            return self.head(packet, wire, caller);
+        }
+        let frame = Frame::parse(&packet)?;
         self.schedule.admit(&frame)?;
         self.stable()?;
+        let inputs_sha256 = journal::inputs()?;
         require(
             self.observe()? == self.live,
             "wrong pre-command daemon state",
         )?;
         caller.check(&self.ctx, &wire.socket, false)?;
-        let result = execute(&self.ctx, Some(&frame), &|| {
+        let server = self.live.as_ref().map(|live| live.server.pid);
+        let result = execute(&self.ctx, Some(&frame), server, &|| {
             self.keep()?;
             caller.alive()?;
             protocol::quiet(&wire.socket)
@@ -180,7 +221,16 @@ impl Peer {
         self.stable()?;
         caller.check(&self.ctx, &wire.socket, false)?;
         let directory = frame.directory();
+        require(
+            journal::inputs()? == inputs_sha256,
+            "inputs changed inside the command",
+        )?;
         let receipt = Receipt {
+            memory: result.memory,
+            sequence: self.schedule.seen.len() as u64,
+            previous_sha256: self.last.clone(),
+            files: journal::logs(&frame)?,
+            inputs_sha256,
             role: frame.role,
             invocation: frame.invocation.clone(),
             name: self.ctx.name.clone(),
@@ -223,11 +273,38 @@ impl Peer {
             "daemon changed before commit",
         )?;
         self.live = Some(live);
+        self.last = Some(digest(&raw));
         wire.send(b"K", &|| self.keep())?;
         require(
             receipt.code == 0 || (frame.role == Role::Program && receipt.code == 1),
             "unexpected command exit, refusing further requests",
         )
+    }
+
+    // This opcode can only read the committed tip. It never advances
+    // the build schedule or starts a process, and echoes a fresh nonce.
+    fn head(&self, mut packet: [u8; 37], mut wire: Wire, caller: Guard) -> io::Result<()> {
+        packet[0] = b'G';
+        let nonce = Frame::parse(&packet)?.invocation;
+        self.ctx.check(&self.session)?;
+        require(self.ctx.socket()? == self.endpoint, "lost peer endpoint")?;
+        network::control(&self.ctx.here)?;
+        caller.check(&self.ctx, &wire.socket, false)?;
+        require(
+            self.observe()? == self.live,
+            "unexpected server at inspection",
+        )?;
+        protocol::quiet(&wire.socket)?;
+        let mut record = serde_json::to_vec(&(nonce, self.schedule.seen.len(), &self.last))?;
+        record.push(b'\n');
+        wire.send(&record, &|| self.keep())?;
+        require(
+            wire.fixed::<1>(&|| self.keep())? == *b"A",
+            "tip not acknowledged",
+        )?;
+        caller.check(&self.ctx, &wire.socket, false)?;
+        protocol::quiet(&wire.socket)?;
+        wire.send(b"K", &|| self.keep())
     }
 
     fn finish(&mut self) -> io::Result<()> {
@@ -237,7 +314,7 @@ impl Peer {
         )?;
         self.stable()?;
         self.observe()?;
-        let result = execute(&self.ctx, None, &|| self.keep())?;
+        let result = execute(&self.ctx, None, None, &|| self.keep())?;
         require(result.code == 0, "Bazel shutdown failed")?;
         let raw = serde_json::json!({
             "argv":result.argv, "cwd":WORKSPACE, "environment":protocol::environment(),
@@ -320,6 +397,7 @@ pub(super) fn run() -> io::Result<()> {
         listener,
         endpoint,
         schedule: Schedule::default(),
+        last: None,
         live: None,
     }
     .dispatch()

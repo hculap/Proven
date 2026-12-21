@@ -67,7 +67,7 @@ impl CommandResult {
     }
 }
 
-fn uuid() -> io::Result<String> {
+pub(super) fn uuid() -> io::Result<String> {
     let mut random = [0_u8; 16];
     fs::File::open("/dev/urandom")?.read_exact(&mut random)?;
     random[6] = random[6] & 15 | 64;
@@ -255,7 +255,7 @@ fn env_for(build: &Build<'_>) -> io::Result<BTreeMap<&'static str, String>> {
 
 // Sample Linux process-group members only. Do not retain /proc contents
 // or arguments. This upper estimate counts shared resident pages per process.
-fn sample(group: u32) -> io::Result<(u64, usize)> {
+pub(super) fn sample(group: u32) -> io::Result<(u64, usize)> {
     let mut kib = 0;
     let mut members = 0;
     for entry in fs::read_dir("/proc")?.flatten() {
