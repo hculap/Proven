@@ -45,18 +45,18 @@ def run(name, args, cwd, env=ENV, strict=True):
         start = time.monotonic_ns()
         try:
             process = subprocess.run(args, cwd=cwd, stdin=subprocess.DEVNULL, env=env,
-                                     stdout=out, stderr=err, timeout=360)
+                                     stdout=out, stderr=err, timeout=360, check=False)
         except subprocess.TimeoutExpired:
             record(path / "timeout.json", {"argv": args, "startNs": start, "stopNs": time.monotonic_ns()})
             raise
         stop = time.monotonic_ns()
         after = resource.getrusage(resource.RUSAGE_CHILDREN)
     code = process.returncode
-    record(path / "command.json", dict(
-        argv=args, cwd=str(cwd), environment=env, startNs=start, stopNs=stop, elapsedNs=stop-start,
-        exit=code, userSeconds=after.ru_utime-before.ru_utime, systemSeconds=after.ru_stime-before.ru_stime,
-        minorFaults=after.ru_minflt-before.ru_minflt, majorFaults=after.ru_majflt-before.ru_majflt,
-    ))
+    record(path / "command.json", {
+        "argv": args, "cwd": str(cwd), "environment": env, "startNs": start, "stopNs": stop, "elapsedNs": stop-start,
+        "exit": code, "userSeconds": after.ru_utime-before.ru_utime, "systemSeconds": after.ru_stime-before.ru_stime,
+        "minorFaults": after.ru_minflt-before.ru_minflt, "majorFaults": after.ru_majflt-before.ru_majflt,
+    })
     print(name, code, (stop - start) / 1e9, flush=True)
     if code:
         print((path / "stderr").read_bytes()[-500:].decode(errors="replace"), flush=True)
@@ -154,10 +154,10 @@ def probe(root, row, name, threads, variant):
     cache.mkdir()
     require(not output.exists() and not list(cache.iterdir()), "reused outputs")
     code = run(name, argv, root, env, strict=False)
-    record(RESULT / name / "output.json", dict(
-        exit=code, primary=sha(output) if output.is_file() else None,
-        bytes=output.stat().st_size if output.is_file() else None, all=files(folder),
-    ))
+    record(RESULT / name / "output.json", {
+        "exit": code, "primary": sha(output) if output.is_file() else None,
+        "bytes": output.stat().st_size if output.is_file() else None, "all": files(folder),
+    })
     shutil.rmtree(folder)
     return code
 
@@ -213,6 +213,10 @@ def main():
     setup()
     if (INPUT / "experiment.txt").read_text() == "03\n":
         return minimum()
+    if (INPUT / "experiment.txt").read_text() == "04\n":
+        from retained import experiment
+
+        return experiment(sys.modules[__name__])
     generate("starter")
     bazel("cold")
     edit(APP, parse((INPUT / "edit.json").read_bytes())["edit"])
