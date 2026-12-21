@@ -52,8 +52,7 @@ def load(root, exports, project):
 
 
 def packages(raw):
-    parsed = tomllib.loads(raw.decode())
-    return {p["name"]: p for p in parsed["package"]}
+    return tomllib.loads(raw.decode())["package"]
 
 
 class DeveloperRelease(unittest.TestCase):
@@ -166,21 +165,26 @@ class DeveloperRelease(unittest.TestCase):
         }
         self.assertEqual(previous, tomllib.loads(b[MANIFEST].decode()))
         old, new = packages(a[LOCK]), packages(b[LOCK])
-        self.assertEqual(new.keys() - old.keys(), EXTRA.keys())
-        self.assertEqual(new.keys(), old.keys() | EXTRA.keys())
+        self.assertEqual(
+            {p["name"] for p in new} - {p["name"] for p in old}, EXTRA.keys()
+        )
+        additions = [p for p in new if p["name"] in EXTRA]
+        self.assertCountEqual([p["name"] for p in additions], EXTRA.keys())
+        added = {p["name"]: p for p in additions}
         for key, (version, dependencies) in EXTRA.items():
-            self.assertEqual(new[key]["version"], version)
-            self.assertEqual(new[key].get("dependencies", []), dependencies)
+            self.assertEqual(added[key]["version"], version)
+            self.assertEqual(added[key].get("dependencies", []), dependencies)
             self.assertEqual(
-                new[key]["source"],
+                added[key]["source"],
                 "registry+https://github.com/rust-lang/crates.io-index",
             )
-            self.assertRegex(new[key]["checksum"], "^[a-f0-9]{64}$")
-        old["proven"]["version"] = "0.1.8"
-        old["proven"]["dependencies"] = sorted(
-            old["proven"]["dependencies"] + ["signal-hook"]
-        )
-        self.assertEqual(old, {k: v for k, v in new.items() if k not in EXTRA})
+            self.assertRegex(added[key]["checksum"], "^[a-f0-9]{64}$")
+        (local,) = [p for p in old if p["name"] == "proven"]
+        self.assertEqual(local["version"], "0.1.7")
+        local["version"] = "0.1.8"
+        local["dependencies"] = sorted(local["dependencies"] + ["signal-hook"])
+        # Preserve the old ordered records including both versions of winnow.
+        self.assertEqual(old, [p for p in new if p["name"] not in EXTRA])
 
     def test_rejects_rewritten_authority_or_other_edits(self):
         base = refresh.baseline("inventory")
