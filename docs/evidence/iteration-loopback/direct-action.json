@@ -1,0 +1,50 @@
+{
+  "driverSha256": "c8e159f5f174a6f6cc768e372e2bb216193b356e90ceeffe89afc00ff1d32fc4",
+  "history": {
+    "broken": {
+      "actions": 3,
+      "code": 1,
+      "supplied": [
+        "hello.tests.theorem",
+        "hello.theorem"
+      ]
+    },
+    "changed": {
+      "actions": 4,
+      "code": 0,
+      "supplied": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ]
+    },
+    "cold": {
+      "actions": 54,
+      "code": 0,
+      "supplied": []
+    },
+    "control": {
+      "actions": 4,
+      "code": 0,
+      "supplied": []
+    },
+    "repair": {
+      "actions": 4,
+      "code": 0,
+      "supplied": [
+        "hello.tests.theorem",
+        "hello.theorem",
+        "hello.verdict"
+      ]
+    }
+  },
+  "planSha256": "19fb2dde6e2bae729640ba545577bd3586682398ce4521f0cef8697e7d255745",
+  "releaseCredit": false,
+  "timesNs": {
+    "broken": 9549409190,
+    "changed": 20162476614,
+    "cold": 1170665166194,
+    "control": 20399083566,
+    "repair": 16629614597
+  }
+}

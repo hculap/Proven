@@ -1,0 +1,59 @@
+{
+  "run": 50917285243,
+  "revision": "ab548a2cba248855f0b297d10a653c4884f8cbbe",
+  "artifactId": 17487507742,
+  "zipSha256": "6096046fc60918cf262fd576c8f5beed924c77ccf6805fc79bdc550749a7262f",
+  "tarSha256": "5a490b079ef3b90ff135b81be8d6443e1185bcb6df1dabb0946973886f6f95d4",
+  "originalResult": "failure",
+  "legacyError": "wire disagreement in targets row 1",
+  "editedBuildRan": false,
+  "releaseCredit": false,
+  "commands": {
+    "jsonproto": {
+      "uuid": "3a32203e-8cd6-4cf3-887c-6a3e46fae7ce",
+      "pid": 119,
+      "sha256": "3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7",
+      "bytes": 3178675,
+      "elapsedNs": 1321632859,
+      "timing": [
+        {
+          "cpuTimeInMs": "3190",
+          "wallTimeInMs": "1256",
+          "analysisPhaseTimeInMs": "60",
+          "criticalPathTime": "0s"
+        }
+      ]
+    },
+    "proto": {
+      "uuid": "eb06ae04-da93-42d2-9738-dafd45b9b144",
+      "pid": 119,
+      "sha256": "2600d87742adf22a5e5a937e579cdf694598c6afdb46fc003a7e9a577297178f",
+      "bytes": 1866513,
+      "elapsedNs": 571095537,
+      "timing": [
+        {
+          "cpuTimeInMs": "1670",
+          "wallTimeInMs": "513",
+          "analysisPhaseTimeInMs": "11",
+          "criticalPathTime": "0s"
+        }
+      ]
+    }
+  },
+  "offlineEquivalentRows": {
+    "artifacts": 7615,
+    "actions": 749,
+    "targets": 140,
+    "depSetOfFiles": 1197,
+    "configuration": 2,
+    "aspectDescriptors": 0,
+    "ruleClasses": 18,
+    "pathFragments": 8885
+  },
+  "coldProjection": {
+    "actions": 749,
+    "proofPlans": 194,
+    "paramFiles": 3,
+    "proofsAndParamsSha256": "46ed73894734f7a547da00d280936d64c0e9a5209162629ac9300aab283b7f19"
+  }
+}

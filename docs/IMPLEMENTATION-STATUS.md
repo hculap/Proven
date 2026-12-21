@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 23:12 UTC
+
+**FAIL.** Latest engineering controller 52173431. The last signed protected base remains R9 at eb28db19. The unsigned package from 0d078ec5 passed build job 157178096679. The local Rust test log dev-warm-a4.log SHA-256 134d9d35074b460a780d0de27ab669f06ef51fb0b10b52525f59ccbc24ed5ab1 records 195 passed and 46 hosted exclusions. Clippy log dev-warm-a4-clippy.log is 00be0d3ad854e75b6d5188178efdd45785866b6c1c48d38a8b5123ef70f1487e. No unsigned result clears an acceptance gate.
+
+[Driver results and artifact identities](evidence/iteration-loopback/DRIVER.md) include direct action run 50917121022 and two distinct failed runs. Projected worker 50917100452 stopped at the first return to idle. Strict client 50920735670 lost the peer transaction after its second publication action. New client action remains incomplete. The [witness comparison](evidence/iteration-loopback/WITNESS.md) changes the binary and does not meet LAT01. The generator stays unchanged. Seven fresh full graph pairs agreed and the coordinator reproduced the independent result e6706f18. Current production evidence remains full JSON.
+
+Active jobs at the last poll were 50917659498 (unsigned installed and timing), 50921243576 (watcher), 50921995131 (worker boundary), 50914440214 (AnTT detail), 50919772338 (ready batches) and 50921062205 (free span retention). Next retrieve verified ZIPs under r10/{distribution,rehearsals,phases}, audit process ownership races, compare all worker products with clean controls, and qualify the complete installed path. The exact T13 policy and the sole replication remain unissued until signed speed qualification.
+
 ### 21 December 2026, 22:36 UTC
 
 **FAIL.** Signed R9 at eb28db19 remains ineligible, the eligibility trial and benchmark transfer remain on hold. The latest local implementation at f6396734 and controller at 4160e4db passed 187 Rust tests with 46 host-specific tests ignored, Clippy, 126 observer and 19 ticket controls. The last [installed Hello run](evidence/iteration-loopback/README.md#history-reader-on-an-installed-sdk) on unsigned 769f88f9 still took 17.403754 s for an edit. [Driver evidence](evidence/iteration-loopback/DRIVER.md) records failed attempts separately from the fresh image comparisons. The [layout study](evidence/iteration-worker/README.md#definition-layout-data) matched its independent primary outputs. No LAT gate has passed.

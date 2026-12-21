@@ -1,0 +1,111 @@
+{
+  "releaseCredit": false,
+  "commandCount": 23,
+  "samples": {
+    "json1": {
+      "first": "jsonproto",
+      "edited": true,
+      "jsonNs": 916129726,
+      "protoNs": 364570705,
+      "jsonMinusProtoNs": 551559021,
+      "buildNs": 11870142996,
+      "unionNs": 11075000000,
+      "comparisonNs": 534153413,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866220
+      },
+      "publishedSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+    },
+    "wire1-baseline": {
+      "first": "jsonproto",
+      "edited": false,
+      "jsonNs": 818365030,
+      "protoNs": 315846120,
+      "jsonMinusProtoNs": 502518910,
+      "buildNs": 10478150648,
+      "unionNs": 10016000000,
+      "comparisonNs": 534044762,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866687
+      },
+      "publishedSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+    },
+    "wire1": {
+      "first": "proto",
+      "edited": true,
+      "jsonNs": 716220744,
+      "protoNs": 364814303,
+      "jsonMinusProtoNs": 351406441,
+      "buildNs": 9476260185,
+      "unionNs": 9017000000,
+      "comparisonNs": 535448775,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866085
+      },
+      "publishedSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+    },
+    "wire2-baseline": {
+      "first": "jsonproto",
+      "edited": false,
+      "jsonNs": 716741408,
+      "protoNs": 264861528,
+      "jsonMinusProtoNs": 451879880,
+      "buildNs": 9489865908,
+      "unionNs": 8969000000,
+      "comparisonNs": 542763082,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866331
+      },
+      "publishedSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+    },
+    "wire2": {
+      "first": "proto",
+      "edited": true,
+      "jsonNs": 667955902,
+      "protoNs": 317966483,
+      "jsonMinusProtoNs": 349989419,
+      "buildNs": 9493177464,
+      "unionNs": 9100000000,
+      "comparisonNs": 544619258,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866282
+      },
+      "publishedSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+    },
+    "json2-baseline": {
+      "first": "proto",
+      "edited": false,
+      "jsonNs": 715688909,
+      "protoNs": 416101943,
+      "jsonMinusProtoNs": 299586966,
+      "buildNs": 9381576942,
+      "unionNs": 8998000000,
+      "comparisonNs": 550408390,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866305
+      },
+      "publishedSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+    },
+    "json2": {
+      "first": "jsonproto",
+      "edited": true,
+      "jsonNs": 767493243,
+      "protoNs": 264858672,
+      "jsonMinusProtoNs": 502634571,
+      "buildNs": 9436418624,
+      "unionNs": 9006000000,
+      "comparisonNs": 541834726,
+      "bytes": {
+        "jsonproto": 3178675,
+        "proto": 1866096
+      },
+      "publishedSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+    }
+  }
+}

@@ -54,3 +54,96 @@ python3 -IBS toolchain/iteration/driver/ticket/operator/test_actions.py -v
 ~~~
 
 [Independent review](review-origin/REVIEW.md) replayed the four archives and the derivative roster. The coordinator ran [the same reader](review-origin/review.py) in a second offline, read-only namespace. Its output matched [result.json](review-origin/result.json) at SHA-256 `598565b5ed8ab5edc3006cb430f1def91919d55200dcb30742c0e8f7550eba8e`. It includes every actual spawn, both cache transitions and every measured output difference. It confers no authority on the subsequent live worker.
+
+## Retained auxiliary outputs and authenticated clients
+
+[The witness comparison](WITNESS.md) also provided the actual auxiliary
+file names and bytes for the measured Hello target. Commit `ce48777d`
+checks that layout in [runfiles.py](../../../toolchain/iteration/loopback/runfiles.py).
+It requires the private directories, the embedded absolute workspace
+targets of all three runfiles links, the 301-byte manifest
+(`7e4ce17197f47259fa3bf710c2046c5d311aee1603860bb4bf58539f97995d0f`)
+and 14-byte repository mapping
+(`664b1d137951e26bf69bcd778768e3acc5ff57f950c1a8b0d77729f7328424b0`).
+Both action pilots compare the auxiliary inventory before and after the
+regular file census. These links are only classified by lstat and readlink,
+never traversed. No primary output is exempt. [Controls](../../../toolchain/iteration/loopback/test_runfiles.py)
+include a modified link and wrong regular bytes. Original failed observations
+are unchanged. The two replacement pilots are separate from the SDK tests.
+
+The [graph transport pilot](graph-failed.json) at `ab548a2cba248855f0b297d10a653c4884f8cbbe`
+**failed** before the edited build. On that run the full binary graph and
+the JSON graph had different local identifiers and different outer order.
+The first pair took 1,321,632,859 and 571,095,537 ns in JSON then binary order.
+One pair establishes no speedup. The corrected [comparison](../../../toolchain/iteration/graph_wire.py)
+in `42ba6a91` matches the references, ordered payloads, dependencies and
+multiplicities through a bijection. The independent observation and
+coordinator replay of run 50917285243 produced the same JSON record
+(`20eed7243d65093dc62078a01623ced6cdbce8d1d646bc28945c39b469f83de9`)
+and covered 749 actions. Neither transport has replaced the product's
+evidence reader.
+
+The SDK assembled by [50917659498](https://github.com/hculap/Proven/actions/runs/50917659498/job/157178096679)
+was unsigned. Source `0d078ec5aaf845e69a7a4aeb3d9b610a54f50680`,
+receipt `a274795a1b791e5ca6f7d44b9d501718413d532d41ad54aa4083fe60e72ee9d5`,
+CLI `b8a8e3c47c13701de662540069a37c988d33347742f5aaf91b50856d48e6fdb5`,
+SDK lock `803e91f94acac7f76c1d892c1deaacd164694f7204dcbfdd36cba05823560818`,
+archive `aadc14279322299863d20ad8a75da4ad7a23cbb20a1ffd52340e818a3817311e`,
+artifact `17488547652` ZIP `aa927ae57785bf3d5eafcf9fcfbbf32616c94e465c3d86ec6d10bb074f19e7ce`.
+In this engineering profile the installed client reuses only measured
+read-only SDK contents under an unbroken lease. Mutable application inputs
+are checked anew. The reload enrollment is separate from the strict proof
+profile. The observer authenticates the watcher's process, raw events,
+listener ownership, served bytes and current ELF across each request.
+[The separate reader](../../../toolchain/iteration/loopback/reload_review.py)
+replays the held guest evidence. Neither enrollment confers signed acceptance.
+
+~~~sh
+python3 -IBS toolchain/iteration/loopback/test_rust_reload.py -v
+python3 -IBS toolchain/iteration/loopback/test_reload_review.py -v
+~~~
+
+### Recorded joins
+
+* [Direct action run 50917121022](https://github.com/hculap/Proven/actions/runs/50917121022)
+  at `cb993faee6cb0cd99f39c5dc513b6c56973f791a` completed all five build attempts, including the
+  failed proof. Artifact `17489997983` ZIP SHA-256
+  `a6aeaff2fa203eea93042c997d42b9a882fb9ffd650b319a0ad9e58b58171d35`,
+  inner tar.zst `eaa53dfc259dadd488de9cf207e2855b74a4e20e0f6930931c2d7ef241d1c2d6`.
+  The coordinator replayed `action_study.review` from the original controls,
+  receipts and result directory. [direct-action.json](direct-action.json)
+  is the original response, SHA-256 `7aceff1e63f1b24988d23e288ae4df4d1081b18bfeccbcb7747edaa7ad665ea9`.
+  The wrapper handled 54 cold and 4 changed compiler calls. The pilot intervals through return from the build
+  for changed, rejected, repaired and unseeded control were respectively
+  20.162476614, 9.549409190, 16.629614597 and 20.399083566 seconds.
+  This confirms the direct path only. No qualifying save-to-response window ran.
+* [Projected worker run 50917100452](https://github.com/hculap/Proven/actions/runs/50917100452)
+  at `ce48777de39a2601ee5b7860ac2bb69cd6b265b9` stopped at the cold post-PV idle check, before
+  the first accepted program. The captured diagnostic is `retained compiler child, cwd or file`
+  from `tickets.py:219`. It does not distinguish the four checked conditions.
+  Artifact `17488773693` ZIP SHA-256
+  `7e32afb78df1ef9e38b060b92590641afcf46cbcfa5c8aa63be0770bcbb86c71`,
+  inner tar.zst `a102cdc6def1ce21900f9237881b4a18bcef66ed804dc3b64336a80178aabf69`.
+  All four checks remain mandatory in `52173431`, with distinct diagnostics.
+  The 20 ticket and action controls passed with the read-only prior sample mounted at `/data`.
+* [Strict client run 50920735670](https://github.com/hculap/Proven/actions/runs/50920735670)
+  at `819d7ca83c8cb61aad7f0d1f81101b27bfe5342e` recorded five broker commands and a second
+  successful Bazel process exit. The Rust peer then recorded `unexpected peer EOF`
+  and outer custody terminated before recording the edited client status.
+  This fails the changed view even though its Program took 8.922299392 seconds.
+  Artifact `17489711687` ZIP SHA-256
+  `0cf9cada856f24ccc879a64d2551d0b39df00b49a314cb8055ad1236bbf839dd`,
+  inner tar.zst `66da3899fade6f5d708cafb10379aa58625a7ff4432e152f1d61c67e5739a53f`.
+  See `result/peer.stderr`, `native/broker/requests` and `native/chronicle`.
+* [Graph comparison 50920213675](https://github.com/hculap/Proven/actions/runs/50920213675)
+  at `42ba6a91c29c7e36f6f5215218915d5bc023246e` completed [seven paired comparisons](graph-pairs.json).
+  Artifact `17490835229` ZIP SHA-256
+  `01018308b778fa3c40803c4bcfe259ce758c01442a829d170b585ab3ac402db6`,
+  inner tar.zst `8f920aa316e10c6b36107bd46ab556e534c82b33b7329362e1d109cb8fcff1d5`.
+  The median observed graph intervals were 716,741,408 ns for JSON and
+  317,966,483 ns for binary. The first command performs analysis and the
+  second has already analyzed inputs. These are engineering intervals in
+  alternating order. They do not establish end-to-end gains.
+  Replay the independent reader on the extracted absolute result directory
+  with `bash docs/evidence/iteration-loopback/review-graph/read.sh "$result"`.
+  Expected output SHA-256 `e6706f189b812e5fa8c759d3f0a00cd5cd1e0c1bb4cf2fe79368c0c9a50c2449`.
