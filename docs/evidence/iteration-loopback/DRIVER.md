@@ -147,3 +147,43 @@ python3 -IBS toolchain/iteration/loopback/test_reload_review.py -v
   Replay the independent reader on the extracted absolute result directory
   with `bash docs/evidence/iteration-loopback/review-graph/read.sh "$result"`.
   Expected output SHA-256 `e6706f189b812e5fa8c759d3f0a00cd5cd1e0c1bb4cf2fe79368c0c9a50c2449`.
+
+### Reload measurement and custody refusals
+
+* [Reload 50921243576](https://github.com/hculap/Proven/actions/runs/50921243576)
+  at `095bbe4d7d2807b68fa5c8e74b9a1ca09d8c4ae0` used unsigned SDK run 50917659498.
+  Artifact `17490089577` ZIP SHA-256
+  `cbbbefc44bfdd39166825976982c98dad76f08b1ee1b8cfa6b832e08e03cd8d5`,
+  inner tar.zst `8f0fb27c3d1ac9f91c3dcb8bfeb8d1d486aa24b9c16c2b577d06f4f9b309ba6f`.
+  The original [reader output](reload-15.json) has SHA-256
+  `21b145fb57f8a79f36bba3bc30d5f242f9bff2dd96c6b0b112124039a99663bc`.
+  Replaying `loopback.reload_review.review` from the plan, native inventory, guest
+  stdout and all records with `iteration/state` mounted read-only at `/state`
+  matched it. The initial interval was 111.961856331 seconds. Edit, proof
+  rejection and repair took 13.612980924, 7.117632469 and 13.322645041
+  seconds respectively. All exceed LAT01. The watcher served the three
+  accepted views under distinct process IDs. The rejected view had no new service.
+  The edited interval includes 927.81 ms in Graph and 10,068.16 ms in Program
+  from `native/broker/requests/*/command.json`. The remainder includes
+  watcher, preparation, inter-command and post-build work.
+* [Ticket 50921995131](https://github.com/hculap/Proven/actions/runs/50921995131)
+  at `52173431419417d8701a2871cdd3bba392722225` failed at idle custody. Artifact `17489858452`
+  ZIP SHA-256 `9fa47dd9eb0d5cb4b9875111f69ec459dccfef598844f9c14bdd937263a1aef8`,
+  inner tar.zst `30b1fc629cdf1ba3e0aaf06b5dd4a1696721c174ef9c4d9d2dbaa1e65df004f4`.
+  The bounded diagnostic in `guest/stderr` shows three pipes and six
+  extra descriptors in task 683. Compute SHA-256 over each absolute link
+  target without a newline. Entries 15 through 17 match the known
+  `/sys/fs/cgroup/system.slice/memory.{max,current,stat}` in that order.
+  Entries 12 through 14 remain unidentified. This agrees with a lifetime
+  extending past the request in `antt-meter/src/lib.rs`. We retain the
+  rejection and require the complete idle census after every request.
+* [Build dump 50922916646](https://github.com/hculap/Proven/actions/runs/50922916646)
+  at `a37420313be552c2a4a208d0021a227d343e586c` failed with `missing requested local dump broken`.
+  Artifact `17491615262` ZIP SHA-256
+  `ef12eb41bb33ffe552f9c423d5765d397bea91a3b52a233e39b0c305a1744a71`,
+  inner tar.zst `1c22819e78c6ac9b8a43660ca553f372e91977ad6cc4411ce2593c4816b3491e`.
+  Of six requested `analysis.pb` files, only cold, dump1, dump2-baseline,
+  dump2 and repair exist. The independent graph reader observed 749 actions
+  in each available dump, with zero argument or parameter file rows.
+  A dump alone fails §15.2 even in those successful builds. Keep the
+  targeted query with complete arguments on every view.

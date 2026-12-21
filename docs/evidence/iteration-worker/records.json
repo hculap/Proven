@@ -1427,6 +1427,1652 @@
     "sourcePatchSha256": "c8c9da385f38339017468863aa98c3034fd10e06002efbc8ec2f2c1bb7df1b3f",
     "zip": "e6c2ebb30833be417b5b1d9992408853bc27fa4481d9dc94f6081e0afee27fdb"
   },
+  "16": {
+    "artifact": 17491245526,
+    "cases": {
+      "baseline": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "a57cc8a2add94c00344a23db93b689e6081cab4d5151071cdc3db12c563ed208",
+        "compared": 6,
+        "elapsedNs": 12308471753,
+        "inputsSha256": "2deddbcfe47f5a95141ef969dee0397adf7c9f4e1208a17bcf63ba85f9b8e306",
+        "outputsSha256": "7b8d8a209ae368fd518d8f3314538141b3b81c1e76257e4757c28c849d1529ab",
+        "parallel": false
+      },
+      "broken": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "ae703b33d55ba9c0cec08c7746f1e628214cd3426ba256bf53a11a048d32265b",
+        "compared": 0,
+        "elapsedNs": 2115740677,
+        "inputsSha256": "31ff8a0e536db24a81858bce712d2a4e78ee94814c06691be546f3812179d72b",
+        "outputsSha256": "edad5850efab3738dc7aec3484f302c66203499656c8eebabb92e6cc36bbb7fc",
+        "parallel": false
+      },
+      "change": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "26752728f65e1212f9c43569b877d74e9b8e640660700f706ebe74a8af25fa94",
+        "compared": 6,
+        "elapsedNs": 8072941881,
+        "inputsSha256": "f2e302a6cdbfa3d860492476347607e2094a7297b2f2cc51a2419da678e07a2c",
+        "outputsSha256": "ef7cd16e770100be57fc272a87c932af7dd80014f4c72c781ce4a6c29543034e",
+        "parallel": true
+      },
+      "detail": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "26752728f65e1212f9c43569b877d74e9b8e640660700f706ebe74a8af25fa94",
+        "compared": 6,
+        "elapsedNs": 9808813875,
+        "inputsSha256": "776c5646a85b847380b46826b0e1112ea6219ca9cc2f5f5465f83bba0a8a4a96",
+        "outputsSha256": "b195e05767aa5a7a913fc980a6e7b96af15bb1570537434bd5a51093659eee08",
+        "parallel": false
+      },
+      "repair": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "26752728f65e1212f9c43569b877d74e9b8e640660700f706ebe74a8af25fa94",
+        "compared": 6,
+        "elapsedNs": 3492981665,
+        "inputsSha256": "347216fa018845d0e084c4be6ed6f48af8a50d5d84310cfd189e5003ecefd0e8",
+        "outputsSha256": "889b3a7729672d014f7afd3a657d9c9017d804d4aea30319703d41978f0e1461",
+        "parallel": true
+      },
+      "repeat": {
+        "cacheFiles": 729,
+        "cacheMapSha256": "26752728f65e1212f9c43569b877d74e9b8e640660700f706ebe74a8af25fa94",
+        "compared": 6,
+        "elapsedNs": 8001750432,
+        "inputsSha256": "f2e302a6cdbfa3d860492476347607e2094a7297b2f2cc51a2419da678e07a2c",
+        "outputsSha256": "19dddc41cf149af93ff5983e80918cd8ed40b3a931522f5208dd5a2a323ffa7b",
+        "parallel": true
+      }
+    },
+    "conclusion": "success",
+    "controls": {
+      "independent": {
+        "bep": "3c86b7a7e1032e57bc509cc49adee9b7128a9aefedb7fa00a79e9ff8c1a33d8b",
+        "command": "4976ed4ab8c68da447f746cb0127b6b128c1a06fe6bc579f912ab89162d368a1",
+        "elapsedNs": 28240692821,
+        "products": {
+          "hello": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f",
+          "hello.rtb": "b6122a883c7021b401bbe7af08fd052329f026920a48432a6d86cd1aad038fc7",
+          "hello.rtg": "616930bc46967dd6e9081fc9484d94720bf9812c46fcc0153d53a39d6189ad5e",
+          "hello.tests.theorem": "ff1e534f2ed9db0d3fec93301e17d87e8233e2a44c7198b7849190383c88f5ec",
+          "hello.theorem": "e79dfaa500edfa9eb9568c3d9a99352966abdb2ba8e204dd4766f31a6e2002c6",
+          "hello.verdict": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+        },
+        "spawns": "d72c12bd88dc2854f29cd1df9c73ca204ba6ab8b8d48114b81735ed4ba5aa2f5"
+      },
+      "production": {
+        "bep": "0fd0e258cf6a00d5a58212fb336e85a4c41fc03b00fe42f54c424d1526742b6d",
+        "command": "648670dad3ad03d06f9d7571dc69688c3ff2e120ba46343ad883012f6b02391f",
+        "elapsedNs": 748150933098,
+        "products": {
+          "hello": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+          "hello.rtb": "5dae6e5bd3ab3819592dbe907777c45bfb71ce17acea4d249e3748345defbc72",
+          "hello.rtg": "616930bc46967dd6e9081fc9484d94720bf9812c46fcc0153d53a39d6189ad5e",
+          "hello.tests.theorem": "d7be3e8e9737b9ced175f7b7f0245c04695dbe384b5eb0de08f4dbc5f5190154",
+          "hello.theorem": "30a38451ad8fb24bff8becfcbba664dc8b254f651c44d000536eec8a57a5c080",
+          "hello.verdict": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+        },
+        "spawns": "74002c2bf10be8b3b698df0848c7c5eeec611460fe9ccc64e45f95bbeed9b28e"
+      }
+    },
+    "driver": "e69e087ba88efad2cf0eb5a8f0423d5df6769e9beaec2ec8103ac3fb6814933a",
+    "guestStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "id": 50914440214,
+    "job": 157167149411,
+    "mismatchedProducts": {},
+    "negativeSha256": "f910d1389cfe698232345a4c799185defa29c3061c6e0ecf0c764454293fd33b",
+    "packed": "5925c3159e65838b5357271818ae2d1c28614d3617b107652efbf4180264293d",
+    "profile": {
+      "tests": {
+        "commandSha256": "0060e5d576353696a00cd8e7f5439560f2d1e7a14a85816bb4314c3169e77143",
+        "counters": {
+          "admit.admit": [
+            235,
+            727321602,
+            70689391
+          ],
+          "admit.admit_once": [
+            346,
+            430952606,
+            753372
+          ],
+          "admit.admit_recording": [
+            343,
+            397985437,
+            50721
+          ],
+          "admit.load": [
+            383,
+            444119162,
+            196523071
+          ],
+          "ahead.promise": [
+            346,
+            8093411,
+            578319
+          ],
+          "ahead.settle": [
+            16,
+            25722515,
+            312244
+          ],
+          "ahead.take_in": [
+            3,
+            2020551,
+            44955
+          ],
+          "artifact.enter_tables": [
+            1284,
+            65650334,
+            65650334
+          ],
+          "artifact.loaded_since": [
+            3554,
+            183165,
+            183165
+          ],
+          "artifact.note_what_came": [
+            3554,
+            853749,
+            853749
+          ],
+          "artifact.open_by_need": [
+            33,
+            8439344,
+            703969
+          ],
+          "artifact.open_late": [
+            707,
+            137759813,
+            37984229
+          ],
+          "artifact.read_head": [
+            2602,
+            41777784,
+            41777784
+          ],
+          "below.of_a_check": [
+            1,
+            18525,
+            18525
+          ],
+          "below.parts_of": [
+            243,
+            51512663,
+            51512663
+          ],
+          "below.read_below": [
+            1174,
+            67750379,
+            43915867
+          ],
+          "below.read_whole": [
+            24,
+            3838,
+            3838
+          ],
+          "bring.enter": [
+            173,
+            52919181,
+            2374517
+          ],
+          "bring.hold": [
+            173,
+            16911149,
+            16911149
+          ],
+          "bring.settle": [
+            173,
+            3773543,
+            3773543
+          ],
+          "by_need.bring": [
+            404,
+            474992291,
+            117089
+          ],
+          "by_need.bring_in": [
+            404,
+            474875202,
+            17293672
+          ],
+          "by_need.by_hands": [
+            12,
+            169491691,
+            954560
+          ],
+          "by_need.enter_the_rows_of": [
+            194,
+            2835469,
+            1215397
+          ],
+          "by_need.give_unless_shared": [
+            243,
+            10359,
+            10359
+          ],
+          "by_need.give_what_is_due": [
+            384,
+            40438,
+            40438
+          ],
+          "by_need.may_share_a_name": [
+            12,
+            8523934,
+            8523934
+          ],
+          "by_need.next": [
+            2960,
+            61484229,
+            61484229
+          ],
+          "by_need.open_under_symbols": [
+            243,
+            476377,
+            466018
+          ],
+          "by_need.shares": [
+            173,
+            1210164,
+            1210164
+          ],
+          "by_need.the_kernel_takes": [
+            983,
+            260787144,
+            260723895
+          ],
+          "by_need.walk_on": [
+            212,
+            12908873,
+            12908873
+          ],
+          "by_need.which": [
+            983,
+            352911,
+            352911
+          ],
+          "carried.hold": [
+            2705,
+            112526618,
+            112526618
+          ],
+          "carried.the_kernel_takes": [
+            2293,
+            78371856,
+            10858162
+          ],
+          "carried.unnoted": [
+            2293,
+            67513694,
+            67409298
+          ],
+          "checking.a_turn": [
+            1969,
+            1313472131,
+            1568647
+          ],
+          "checking.begins": [
+            1940,
+            565696240,
+            5788169
+          ],
+          "checking.chooses": [
+            1968,
+            484656669,
+            484656669
+          ],
+          "checking.closes": [
+            14,
+            1414458,
+            1377123
+          ],
+          "checking.comes_to": [
+            1940,
+            69813758,
+            67719464
+          ],
+          "checking.completes_the_reports": [
+            1,
+            1451814,
+            1451814
+          ],
+          "checking.elaborate_graph": [
+            1,
+            1321368914,
+            2525774
+          ],
+          "checking.ends": [
+            1,
+            3800702,
+            2348718
+          ],
+          "checking.ends_the_last_turn": [
+            1969,
+            245217071,
+            181218889
+          ],
+          "checking.enter_by_need": [
+            197,
+            222573536,
+            2714275
+          ],
+          "checking.files": [
+            14,
+            1154187,
+            1154187
+          ],
+          "checking.goes_by_its_names": [
+            14,
+            6123228,
+            6120282
+          ],
+          "checking.its_file_holds": [
+            1940,
+            69545249,
+            67941871
+          ],
+          "checking.judges_its_file": [
+            1940,
+            130823627,
+            6902487
+          ],
+          "checking.lay_out_what_is_to_come": [
+            1,
+            952297,
+            952297
+          ],
+          "checking.leaves_it_unopened": [
+            1926,
+            46861552,
+            46861552
+          ],
+          "checking.looks_for_its_file": [
+            1940,
+            349309179,
+            152599224
+          ],
+          "checking.looks_up": [
+            14,
+            2343,
+            2343
+          ],
+          "checking.makes_its_lines": [
+            14,
+            13764859,
+            13401740
+          ],
+          "checking.open_what_it_reaches": [
+            100,
+            24192819,
+            12223573
+          ],
+          "checking.parses_it": [
+            14,
+            37500,
+            37500
+          ],
+          "checking.takes_back_what_it_made": [
+            1,
+            170,
+            170
+          ],
+          "checking.takes_it_unread": [
+            1940,
+            200925,
+            200925
+          ],
+          "checking.walks_it": [
+            14,
+            3599854,
+            2938222
+          ],
+          "checks.check_modules": [
+            1,
+            1754940664,
+            231
+          ],
+          "checks.check_modules_on": [
+            1,
+            1754940433,
+            3091952
+          ],
+          "checks.check_modules_once": [
+            1,
+            1751848481,
+            136566074
+          ],
+          "entry.admit_checked": [
+            235,
+            728305318,
+            983716
+          ],
+          "entry.bring": [
+            13,
+            1548126,
+            1548126
+          ],
+          "entry.check_group": [
+            235,
+            25355551,
+            25355551
+          ],
+          "entry.fill": [
+            13,
+            1033784506,
+            2878919
+          ],
+          "entry.plugin": [
+            13,
+            1003635046,
+            52080447
+          ],
+          "entry.submit_so": [
+            235,
+            756937425,
+            3276556
+          ],
+          "fetched.fetch_ahead": [
+            1940,
+            1958034,
+            1958034
+          ],
+          "fetched.fetch_in_order": [
+            1254,
+            1215334,
+            136260
+          ],
+          "fetched.take": [
+            6593,
+            104189228,
+            104189228
+          ],
+          "files.pack_for": [
+            14,
+            6732701,
+            6732701
+          ],
+          "graph.asks_anew_what_is_passed_on": [
+            1,
+            618010,
+            618010
+          ],
+          "graph.bring_the_lists_together": [
+            1,
+            160,
+            160
+          ],
+          "graph.follow": [
+            66385,
+            1929862862,
+            13659136
+          ],
+          "graph.lies_over": [
+            1,
+            65001,
+            65001
+          ],
+          "graph.load_roots": [
+            1,
+            283766993,
+            815404
+          ],
+          "graph.read_whole": [
+            3114,
+            20652236,
+            19916437
+          ],
+          "graph.settle_the_mentions": [
+            2,
+            1597108,
+            1422529
+          ],
+          "graph.take_in_lower": [
+            1,
+            151,
+            151
+          ],
+          "graph.take_what_is_shown": [
+            1,
+            1578061,
+            1575848
+          ],
+          "graph.visit_named": [
+            66492,
+            2197495108,
+            213332704
+          ],
+          "groups.admit_group": [
+            71,
+            382471227,
+            141887
+          ],
+          "groups.admit_group_here": [
+            71,
+            382329340,
+            382312449
+          ],
+          "groups.close_unit": [
+            350,
+            512109,
+            512109
+          ],
+          "hands.join": [
+            12,
+            158328787,
+            39546142
+          ],
+          "hands.order": [
+            12,
+            850295,
+            850295
+          ],
+          "hands.tasks": [
+            12,
+            834115,
+            590585
+          ],
+          "parts.off_the_shelf": [
+            2293,
+            2903627,
+            2061846
+          ],
+          "parts.shelves": [
+            194,
+            309849,
+            309849
+          ],
+          "recorded.admit_recorded": [
+            316,
+            390891027,
+            43099190
+          ],
+          "recorded.judge_the_record": [
+            316,
+            23625168,
+            23625168
+          ],
+          "recorded.save_pack": [
+            14,
+            25486814,
+            25486814
+          ],
+          "shelf.json": [
+            1689,
+            17440118,
+            17440118
+          ],
+          "shelf.rows_in": [
+            1689,
+            38257110,
+            20816992
+          ],
+          "walks.make": [
+            14,
+            1110842038,
+            14105426
+          ],
+          "walks.setup": [
+            14,
+            545564,
+            545564
+          ],
+          "walks.walk": [
+            14,
+            116068,
+            116068
+          ],
+          "walks.what_it_read": [
+            14,
+            16022173,
+            16022173
+          ]
+        },
+        "elapsedNs": 2474724452,
+        "stderrSha256": "494e8eff5bb756769484d10e5e89c36e002233ae7d334785ff56f69bb322ad19"
+      },
+      "theorem": {
+        "commandSha256": "ba661a1bfa5dbdf5673e339da9b5476661f2945409d37568490e1b531dc867b5",
+        "counters": {
+          "admit.admit": [
+            216,
+            628989811,
+            59403863
+          ],
+          "admit.admit_once": [
+            327,
+            365038262,
+            679479
+          ],
+          "admit.admit_recording": [
+            324,
+            335366449,
+            45842
+          ],
+          "admit.load": [
+            365,
+            431050446,
+            186044014
+          ],
+          "ahead.promise": [
+            327,
+            7197369,
+            535028
+          ],
+          "ahead.settle": [
+            13,
+            23042638,
+            339639
+          ],
+          "ahead.take_in": [
+            3,
+            1839141,
+            38812
+          ],
+          "artifact.enter_tables": [
+            1321,
+            65667366,
+            65667366
+          ],
+          "artifact.loaded_since": [
+            3793,
+            190317,
+            190317
+          ],
+          "artifact.note_what_came": [
+            3793,
+            811115,
+            811115
+          ],
+          "artifact.open_by_need": [
+            30,
+            9751270,
+            703949
+          ],
+          "artifact.open_late": [
+            738,
+            137441230,
+            34659594
+          ],
+          "artifact.read_head": [
+            2631,
+            49489629,
+            49489629
+          ],
+          "below.of_a_check": [
+            1,
+            15679,
+            15679
+          ],
+          "below.parts_of": [
+            307,
+            52408879,
+            52408879
+          ],
+          "below.read_below": [
+            1173,
+            74618601,
+            47586875
+          ],
+          "below.read_whole": [
+            24,
+            3304,
+            3304
+          ],
+          "bring.enter": [
+            200,
+            52382879,
+            2489565
+          ],
+          "bring.hold": [
+            200,
+            15363395,
+            15363395
+          ],
+          "bring.settle": [
+            200,
+            3953601,
+            3953601
+          ],
+          "by_need.bring": [
+            449,
+            498004158,
+            126143
+          ],
+          "by_need.bring_in": [
+            449,
+            497878015,
+            17886742
+          ],
+          "by_need.by_hands": [
+            15,
+            191670084,
+            1011762
+          ],
+          "by_need.enter_the_rows_of": [
+            217,
+            2810346,
+            1174914
+          ],
+          "by_need.give_unless_shared": [
+            237,
+            10106,
+            10106
+          ],
+          "by_need.give_what_is_due": [
+            366,
+            36012,
+            36012
+          ],
+          "by_need.may_share_a_name": [
+            15,
+            8466547,
+            8466547
+          ],
+          "by_need.next": [
+            3172,
+            72500049,
+            72500049
+          ],
+          "by_need.open_under_symbols": [
+            237,
+            471100,
+            460994
+          ],
+          "by_need.shares": [
+            200,
+            1236383,
+            1236383
+          ],
+          "by_need.the_kernel_takes": [
+            1031,
+            266674987,
+            266610532
+          ],
+          "by_need.walk_on": [
+            237,
+            13875013,
+            13875013
+          ],
+          "by_need.which": [
+            1031,
+            318284,
+            318284
+          ],
+          "carried.hold": [
+            2866,
+            114818929,
+            114818929
+          ],
+          "carried.the_kernel_takes": [
+            2497,
+            80297816,
+            9094736
+          ],
+          "carried.unnoted": [
+            2497,
+            71203080,
+            71092112
+          ],
+          "checking.a_turn": [
+            2042,
+            1335236186,
+            1544461
+          ],
+          "checking.begins": [
+            2019,
+            581364260,
+            5822660
+          ],
+          "checking.chooses": [
+            2041,
+            479948951,
+            479948951
+          ],
+          "checking.closes": [
+            11,
+            1166297,
+            1142702
+          ],
+          "checking.comes_to": [
+            2019,
+            72025845,
+            69815523
+          ],
+          "checking.completes_the_reports": [
+            1,
+            1529630,
+            1529630
+          ],
+          "checking.elaborate_graph": [
+            1,
+            1342978968,
+            2280562
+          ],
+          "checking.ends": [
+            1,
+            3941796,
+            2412006
+          ],
+          "checking.ends_the_last_turn": [
+            2042,
+            260178522,
+            181520915
+          ],
+          "checking.enter_by_need": [
+            260,
+            246737291,
+            3201303
+          ],
+          "checking.files": [
+            11,
+            866848,
+            866848
+          ],
+          "checking.goes_by_its_names": [
+            11,
+            6386806,
+            6383890
+          ],
+          "checking.its_file_holds": [
+            2019,
+            72266771,
+            70460502
+          ],
+          "checking.judges_its_file": [
+            2019,
+            134113350,
+            6960498
+          ],
+          "checking.lay_out_what_is_to_come": [
+            1,
+            862649,
+            862649
+          ],
+          "checking.leaves_it_unopened": [
+            2008,
+            46877866,
+            46877866
+          ],
+          "checking.looks_for_its_file": [
+            2019,
+            359379181,
+            153300848
+          ],
+          "checking.looks_up": [
+            11,
+            1332,
+            1332
+          ],
+          "checking.makes_its_lines": [
+            11,
+            10166847,
+            9966180
+          ],
+          "checking.open_what_it_reaches": [
+            124,
+            25637150,
+            12019796
+          ],
+          "checking.parses_it": [
+            11,
+            36157,
+            36157
+          ],
+          "checking.takes_back_what_it_made": [
+            1,
+            160,
+            160
+          ],
+          "checking.takes_it_unread": [
+            2019,
+            174855,
+            174855
+          ],
+          "checking.walks_it": [
+            11,
+            3425406,
+            2872648
+          ],
+          "checks.check_modules": [
+            1,
+            1804114247,
+            239
+          ],
+          "checks.check_modules_on": [
+            1,
+            1804114008,
+            3185698
+          ],
+          "checks.check_modules_once": [
+            1,
+            1800928310,
+            142579700
+          ],
+          "entry.admit_checked": [
+            216,
+            629796898,
+            807087
+          ],
+          "entry.bring": [
+            10,
+            1166450,
+            1166450
+          ],
+          "entry.check_group": [
+            216,
+            26156058,
+            26156058
+          ],
+          "entry.fill": [
+            10,
+            950302202,
+            2224702
+          ],
+          "entry.plugin": [
+            10,
+            923868513,
+            60683965
+          ],
+          "entry.submit_so": [
+            216,
+            659293984,
+            3341028
+          ],
+          "fetched.fetch_ahead": [
+            2019,
+            2072837,
+            2072837
+          ],
+          "fetched.fetch_in_order": [
+            1304,
+            1287951,
+            137485
+          ],
+          "fetched.take": [
+            6863,
+            110612941,
+            110612941
+          ],
+          "files.pack_for": [
+            11,
+            5673016,
+            5673016
+          ],
+          "graph.asks_anew_what_is_passed_on": [
+            1,
+            657775,
+            657775
+          ],
+          "graph.bring_the_lists_together": [
+            1,
+            150,
+            150
+          ],
+          "graph.follow": [
+            67733,
+            1898176789,
+            13702000
+          ],
+          "graph.lies_over": [
+            1,
+            57438,
+            57438
+          ],
+          "graph.load_roots": [
+            1,
+            305944965,
+            807619
+          ],
+          "graph.read_whole": [
+            3192,
+            19453506,
+            18655185
+          ],
+          "graph.settle_the_mentions": [
+            2,
+            1448809,
+            1281236
+          ],
+          "graph.take_in_lower": [
+            1,
+            140,
+            140
+          ],
+          "graph.take_what_is_shown": [
+            1,
+            1396581,
+            1393265
+          ],
+          "graph.visit_named": [
+            67877,
+            2188108914,
+            230863260
+          ],
+          "groups.admit_group": [
+            65,
+            322667778,
+            144028
+          ],
+          "groups.admit_group_here": [
+            65,
+            322523750,
+            322509232
+          ],
+          "groups.close_unit": [
+            331,
+            465503,
+            465503
+          ],
+          "hands.join": [
+            15,
+            180430159,
+            68698717
+          ],
+          "hands.order": [
+            15,
+            863801,
+            863801
+          ],
+          "hands.tasks": [
+            15,
+            897815,
+            670536
+          ],
+          "parts.off_the_shelf": [
+            2497,
+            3699693,
+            2174497
+          ],
+          "parts.shelves": [
+            217,
+            329325,
+            329325
+          ],
+          "recorded.admit_recorded": [
+            297,
+            328565911,
+            37281223
+          ],
+          "recorded.judge_the_record": [
+            297,
+            21343980,
+            21343980
+          ],
+          "recorded.save_pack": [
+            11,
+            19982164,
+            19982164
+          ],
+          "shelf.json": [
+            1821,
+            10501445,
+            10501445
+          ],
+          "shelf.rows_in": [
+            1821,
+            31010748,
+            20509303
+          ],
+          "walks.make": [
+            11,
+            1016551874,
+            14206394
+          ],
+          "walks.setup": [
+            11,
+            469791,
+            469791
+          ],
+          "walks.walk": [
+            11,
+            82967,
+            82967
+          ],
+          "walks.what_it_read": [
+            11,
+            12421658,
+            12421658
+          ]
+        },
+        "elapsedNs": 2471591680,
+        "stderrSha256": "32f47afd5583855c4bc58f37f4c410a56354b0f59de490bcaad9fe2a5d69f946"
+      },
+      "verdict": {
+        "commandSha256": "9694124e5460c6af1bb100f6ee6aa518605991ad037831cae12de2b52c088a9f",
+        "counters": {
+          "admit.admit": [
+            157,
+            921013506,
+            64837153
+          ],
+          "admit.admit_once": [
+            191,
+            744188232,
+            482862
+          ],
+          "admit.admit_recording": [
+            184,
+            338859130,
+            27723
+          ],
+          "admit.load": [
+            203,
+            187497570,
+            913281
+          ],
+          "ahead.promise": [
+            191,
+            264180927,
+            252248
+          ],
+          "ahead.settle": [
+            6,
+            73170181,
+            3358491
+          ],
+          "ahead.take_in": [
+            7,
+            8824681,
+            163629
+          ],
+          "artifact.enter_tables": [
+            2176,
+            85182686,
+            85182686
+          ],
+          "artifact.give_on_trust": [
+            86,
+            2625535,
+            2625535
+          ],
+          "artifact.loaded_since": [
+            38979,
+            1812974,
+            1812974
+          ],
+          "artifact.note_what_came": [
+            38979,
+            2811556,
+            2811556
+          ],
+          "artifact.open_by_need": [
+            44,
+            17320282,
+            726083
+          ],
+          "artifact.open_late": [
+            530,
+            85801829,
+            50711052
+          ],
+          "artifact.read_head": [
+            3167,
+            34280836,
+            34280836
+          ],
+          "below.of_a_check": [
+            1,
+            15720,
+            15720
+          ],
+          "below.parts_of": [
+            1981,
+            305555360,
+            305555360
+          ],
+          "below.read_below": [
+            919,
+            27466969,
+            17288082
+          ],
+          "below.read_whole": [
+            100,
+            11442,
+            11442
+          ],
+          "bring.enter": [
+            115,
+            60554384,
+            10364098
+          ],
+          "bring.hold": [
+            115,
+            27522003,
+            27522003
+          ],
+          "bring.settle": [
+            115,
+            1499070,
+            1499070
+          ],
+          "by_need.bring": [
+            208,
+            1263602204,
+            83458
+          ],
+          "by_need.bring_in": [
+            208,
+            1263518746,
+            82994491
+          ],
+          "by_need.by_hands": [
+            23,
+            780420692,
+            5751606
+          ],
+          "by_need.enter_the_rows_of": [
+            1344,
+            61583566,
+            14876566
+          ],
+          "by_need.give_unless_shared": [
+            153,
+            3919528,
+            19701
+          ],
+          "by_need.give_what_is_due": [
+            157,
+            3899978,
+            1274443
+          ],
+          "by_need.may_share_a_name": [
+            23,
+            15922468,
+            15922468
+          ],
+          "by_need.next": [
+            38603,
+            62874201,
+            62874201
+          ],
+          "by_need.open_under_symbols": [
+            153,
+            8717554,
+            632830
+          ],
+          "by_need.shares": [
+            115,
+            3796703,
+            3796703
+          ],
+          "by_need.the_kernel_takes": [
+            719,
+            378687894,
+            378635654
+          ],
+          "by_need.walk_on": [
+            165,
+            84102057,
+            84102057
+          ],
+          "by_need.which": [
+            719,
+            379892,
+            379892
+          ],
+          "carried.hold": [
+            38299,
+            512117490,
+            512117490
+          ],
+          "carried.the_kernel_takes": [
+            38118,
+            1815928517,
+            233390600
+          ],
+          "carried.unnoted": [
+            38118,
+            1582537917,
+            1580786567
+          ],
+          "checking.a_turn": [
+            2982,
+            2952690011,
+            46172423
+          ],
+          "checking.begins": [
+            2978,
+            2778542983,
+            9570252
+          ],
+          "checking.chooses": [
+            2978,
+            507115,
+            507115
+          ],
+          "checking.closes": [
+            3,
+            1436354,
+            1428389
+          ],
+          "checking.comes_to": [
+            2978,
+            59003018,
+            56591598
+          ],
+          "checking.completes_the_reports": [
+            1,
+            1325076,
+            1325076
+          ],
+          "checking.elaborate_graph": [
+            1,
+            2966147737,
+            9382960
+          ],
+          "checking.ends": [
+            1,
+            2263638,
+            938422
+          ],
+          "checking.ends_the_last_turn": [
+            2982,
+            34226865,
+            34222025
+          ],
+          "checking.enter_by_need": [
+            65,
+            1079115892,
+            11829999
+          ],
+          "checking.files": [
+            3,
+            27677806,
+            2274498
+          ],
+          "checking.goes_by_its_names": [
+            3,
+            903,
+            903
+          ],
+          "checking.its_file_holds": [
+            2978,
+            157435171,
+            154898684
+          ],
+          "checking.judges_its_file": [
+            2978,
+            273172778,
+            23089684
+          ],
+          "checking.lay_out_what_is_to_come": [
+            4,
+            1396020,
+            1396020
+          ],
+          "checking.leaves_it_unopened": [
+            2975,
+            68168510,
+            68168510
+          ],
+          "checking.looks_for_its_file": [
+            2978,
+            1393767345,
+            272246382
+          ],
+          "checking.looks_up": [
+            3,
+            380,
+            380
+          ],
+          "checking.makes_its_lines": [
+            3,
+            31446258,
+            31446258
+          ],
+          "checking.open_what_it_reaches": [
+            34,
+            36684359,
+            15114126
+          ],
+          "checking.parses_it": [
+            3,
+            4690,
+            4690
+          ],
+          "checking.takes_back_what_it_made": [
+            1,
+            140,
+            140
+          ],
+          "checking.takes_it_unread": [
+            2978,
+            231771,
+            231771
+          ],
+          "checking.walks_it": [
+            3,
+            1042792226,
+            86234
+          ],
+          "checks.check_modules": [
+            1,
+            3960501681,
+            201
+          ],
+          "checks.check_modules_on": [
+            1,
+            3960501480,
+            2390315
+          ],
+          "checks.check_modules_once": [
+            1,
+            3958111165,
+            177263616
+          ],
+          "entry.admit_checked": [
+            157,
+            921506690,
+            493184
+          ],
+          "entry.bring": [
+            3,
+            439145,
+            439145
+          ],
+          "entry.check_group": [
+            157,
+            7969437,
+            7969437
+          ],
+          "entry.fill": [
+            3,
+            1015165315,
+            1452726
+          ],
+          "entry.plugin": [
+            3,
+            1008612828,
+            15361494
+          ],
+          "entry.submit_so": [
+            157,
+            933286833,
+            3810706
+          ],
+          "fetched.fetch_ahead": [
+            2978,
+            2146820,
+            2146820
+          ],
+          "fetched.fetch_in_order": [
+            2978,
+            2411420,
+            264600
+          ],
+          "fetched.take": [
+            7749,
+            45986580,
+            45986580
+          ],
+          "files.pack_for": [
+            3,
+            9458487,
+            9458487
+          ],
+          "graph.asks_anew_what_is_passed_on": [
+            1,
+            528942,
+            528942
+          ],
+          "graph.bring_the_lists_together": [
+            5,
+            35608,
+            35608
+          ],
+          "graph.follow": [
+            128569,
+            2944764207,
+            20812043
+          ],
+          "graph.lies_over": [
+            1,
+            10479,
+            10479
+          ],
+          "graph.load_roots": [
+            1,
+            721617578,
+            1935158
+          ],
+          "graph.read_whole": [
+            3897,
+            29134373,
+            27482228
+          ],
+          "graph.settle_the_mentions": [
+            5,
+            1966219,
+            1760344
+          ],
+          "graph.take_in_lower": [
+            5,
+            763,
+            763
+          ],
+          "graph.visit_named": [
+            128734,
+            3674182487,
+            377484746
+          ],
+          "groups.admit_group": [
+            56,
+            661859338,
+            118640
+          ],
+          "groups.admit_group_here": [
+            56,
+            661740698,
+            661733776
+          ],
+          "groups.close_unit": [
+            189,
+            264697,
+            264697
+          ],
+          "hands.join": [
+            23,
+            746430444,
+            69904904
+          ],
+          "hands.order": [
+            23,
+            7737348,
+            7737348
+          ],
+          "hands.tasks": [
+            23,
+            4578826,
+            4224805
+          ],
+          "judged.read_of": [
+            1,
+            8322697,
+            8322697
+          ],
+          "parts.off_the_shelf": [
+            38118,
+            40330077,
+            36714359
+          ],
+          "parts.shelves": [
+            1344,
+            1454186,
+            1454186
+          ],
+          "recorded.admit_recorded": [
+            157,
+            332038430,
+            36040038
+          ],
+          "recorded.judge_the_record": [
+            157,
+            140407538,
+            71898043
+          ],
+          "recorded.save_pack": [
+            3,
+            25403308,
+            25403308
+          ],
+          "shelf.json": [
+            26099,
+            229453402,
+            229453402
+          ],
+          "shelf.rows_in": [
+            26099,
+            750783052,
+            521329650
+          ],
+          "standing.carried_below": [
+            1,
+            21531,
+            21061
+          ],
+          "standing.mark_now": [
+            2978,
+            43447843,
+            43447843
+          ],
+          "standing.new": [
+            1,
+            76674756,
+            24903755
+          ],
+          "standing.stands_below": [
+            2978,
+            3424457,
+            3424457
+          ],
+          "walks.make": [
+            3,
+            1042517289,
+            304873
+          ],
+          "walks.setup": [
+            3,
+            188703,
+            188703
+          ],
+          "walks.what_it_read": [
+            3,
+            17588614,
+            17588614
+          ]
+        },
+        "elapsedNs": 4841540038,
+        "stderrSha256": "7c74eddfbaf39693db105c10d69cee34ff6ffb116687f8bafc91d7461c6a78a1"
+      }
+    },
+    "projectionSha256": "2c4bc6f7f5bb4f3a66b30e65063939a94d1a11350cee8172f425fb141f1b31be",
+    "releaseCredit": false,
+    "revision": "2fdce45ef267a058a61b7ff5214819b4888c3445",
+    "sourceId": "78533609191ea290",
+    "sourcePatchSha256": "34b4df32cb1225b0a9b60b77d556a7a9aaeaa520aae12f450334a755e63e82e9",
+    "zip": "d67d72c9c324302a1bb04b21253c3e94a28457d7777ec7a519512b0ae45bd302"
+  },
   "3b": {
     "artifact": 17467981653,
     "cases": {

@@ -96,3 +96,25 @@ The timings above come from `graph.load_roots`, `checking.chooses`, `checking.wa
 [Study 50906071955](https://github.com/hculap/Proven/actions/runs/50906071955/job/157138483536) at `3f6f4b60adfb7431f594a2a493948dbc4877f952` added [immutable definition layouts](../../../toolchain/worker/layout) while continuing to bind the current verification's identities. Artifact 17486618131 has ZIP digest `e6c2ebb30833be417b5b1d9992408853bc27fa4481d9dc94f6081e0afee27fdb` and tar.zst digest `a2832599d4701eb6768049564c8243060bc975840f99ea3c281d2136a27ae65c`.
 
 [Records](records.json), entry `15`, report all six primary outputs and 729 cache members in the edited view. All primary comparison files matched the corresponding clean build. Direct role intervals in `result/*.outputs.json` were 15.956004 s cold, 8.262544 s changed, 8.196810 s repeated, 2.238092 s broken and 6.305960 s repaired. The diagnostic serial verdict took 4.880799 s. These exclude CLI, scheduling by Bazel and service time. These observations cannot isolate a speedup across hosts or establish a LAT result. Two complete ZIP reads reproduced SHA-256 `cd42850ffc320bdae1af9aff31ac76ca58a5aa076268999663562d94ea58d948` for this edition of `records.json`.
+
+## Work inside the native verifier
+
+[Run 50914440214](https://github.com/hculap/Proven/actions/runs/50914440214) at
+`2fdce45ef267a058a61b7ff5214819b4888c3445` instrumented the verifier in a disposable tree.
+Job 157167149411, artifact 17491245526, ZIP SHA-256
+`d67d72c9c324302a1bb04b21253c3e94a28457d7777ec7a519512b0ae45bd302`, inner tar.zst
+`5925c3159e65838b5357271818ae2d1c28614d3617b107652efbf4180264293d`. The coordinator replayed thirteen input ZIPs
+twice. The phase 16 edition of [records.json](records.json) had SHA-256
+`f2f192c3677cd67035b1556571ee40487bfe9acb5418b4890cd7931faab7bb3d`.
+The reader checks the exact counter names as well as counts and bounds.
+Both theorem files, verdict, executable, other primary products and all 729
+auxiliary hashes on the edit matched the clean control.
+
+The direct roles took 8.072941881 s on the edit, 8.001750432 s on
+repeat, 2.115740677 s on the rejected proof and 3.492981665 s on repair.
+The serial diagnostic `result/detail-verdict/stderr` measured 26,099
+`shelf.rows_in` calls with 750,783,052 inclusive ns, 38,118
+`carried.unnoted` calls with 1,582,537,917 inclusive ns, and 56
+`groups.admit_group_here` calls with 661,740,698 inclusive ns. Work on
+multiple threads and nested calls can overlap. These measurements guide
+loader changes and carry no end-to-end or release credit.
