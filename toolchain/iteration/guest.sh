@@ -75,10 +75,13 @@ program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
     install -m444 "$here/../worker/records.py" "$root/operator/tools/"
-    if [[ $(<"$controls/experiment.txt") == phase-07 ]]; then
+    if [[ $(<"$controls/experiment.txt") =~ ^phase-0[78]$ ]]; then
         install -m444 "$here/../worker/workerpipes.py" "$root/operator/tools/"
     fi
-    if [[ $(<"$controls/experiment.txt") == phase-05 ]]; then
+    if [[ $(<"$controls/experiment.txt") == phase-08 ]]; then
+        install -m444 "$here/../worker/decoded/decoder.py" "$root/operator/tools/"
+    fi
+    if [[ $(<"$controls/experiment.txt") =~ ^phase-0[58]$ ]]; then
         install -m444 "$here/../worker/hot/bridge.py" "$root/operator/tools/hotbridge.py"
     fi
     program=observe.py

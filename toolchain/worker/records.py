@@ -124,6 +124,8 @@ def scope(
     )
     if sessions is not None:
         p.require(lower is None and reader is None, "unreviewed role process")
+        if sessions.decoder:
+            sessions.decoder.arm(name, jobs)
         sessions.prepare(jobs)
         if name == "baseline":
             import workerpipes
@@ -214,6 +216,8 @@ def scope(
                 "missing lower check or different lower origin",
             )
     if sessions is not None:
+        if sessions.decoder:
+            sessions.decoder.observe(name, jobs, codes)
         if broken:
             sessions.retire()
         retired = out.parent / name
@@ -249,8 +253,17 @@ def compare(p, root, rows, folder):
 
 
 def explore(
-    p, driver, build, *, use_lower=False, use_reader=False, use_v3=False, resident=False
+    p,
+    driver,
+    build,
+    *,
+    use_lower=False,
+    use_reader=False,
+    use_v3=False,
+    resident=False,
+    decode=False,
 ):
+    p.require(not decode or resident, "decoder outside fixed role process")
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
@@ -263,6 +276,10 @@ def explore(
             not (use_lower or use_reader or use_v3), "unreviewed resident combination"
         )
         with workerpipes.Sessions(p, driver, root) as fleet:
+            if decode:
+                import decoder
+
+                fleet.decoder = decoder.Decoder(p, driver, root, rows)
             return workload(p, driver, build, root, rows, sessions=fleet)
     return workload(
         p,
@@ -349,6 +366,8 @@ def workload(
     repair = measure("repair", changed)
     if sessions is not None:
         sessions.retire()
+        if sessions.decoder:
+            sessions.decoder.close()
     p.require(before == p.files(first), "modified warm producer")
     if reader is not None:
         reader.close()

@@ -199,6 +199,7 @@ class Sessions:
     def __init__(self, p, driver, root):
         self.p, self.driver, self.root = p, driver, root
         self.lanes = {}
+        self.decoder = None
         self.log = p.RESULT / "sessions"
         self.log.mkdir()
         self.count = 0
