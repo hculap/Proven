@@ -11,22 +11,28 @@ import probe as p
 DRIVER = p.INPUT / "profile-driver"
 
 
-def build():
+def build(phase="production"):
     folder = p.MODULE / "trusted"
-    folder.mkdir()
-    copied = shutil.copyfile(DRIVER, folder / "observed")
-    copied.chmod(0o500)
+    copied = folder / "observed"
     control = folder / "BUILD.bazel"
-    control.write_text(
-        'genrule(name="driver", srcs=["observed"], outs=["compiler"], '
-        'cmd="cp $< $@", executable=True, visibility=["//visibility:public"])\n'
+    if phase == "production":
+        folder.mkdir()
+        shutil.copyfile(DRIVER, copied)
+        copied.chmod(0o500)
+        control.write_text(
+            'genrule(name="driver", srcs=["observed"], outs=["compiler"], '
+            'cmd="cp $< $@", executable=True, visibility=["//visibility:public"])\n'
+        )
+        shutil.copyfile(control, p.RESULT / "compiler.BUILD.bazel")
+    p.require(
+        p.sha(control) == p.sha(p.RESULT / "compiler.BUILD.bazel"),
+        "compiler rule drift",
     )
-    shutil.copyfile(control, p.RESULT / "compiler.BUILD.bazel")
     p.require(
         p.sha(copied) == p.sha(DRIVER) != p.COMPILER, "missing separate executable"
     )
     p.require(not list(Path("/work/cache").iterdir()), "unexpected dependency cache")
-    out = p.RESULT / "production"
+    out = p.RESULT / phase
     args = [
         "/sdk/bin/bazel",
         "--nosystem_rc",
@@ -43,7 +49,7 @@ def build():
         f"--build_event_json_file={out}/events.jsonl",
         p.TARGET,
     ]
-    p.run("production", args, p.MODULE, timeout=9600)
+    p.run(phase, args, p.MODULE, timeout=9600)
     p.require(p.sha(copied) == p.sha(DRIVER), "mutated driver")
 
 
@@ -126,6 +132,10 @@ def main():
         {**p.host(), **p.capacity(), "driverSha256": p.sha(DRIVER)},
     )
     p.setup(signed_cache=False)
+    if (p.INPUT / "experiment.txt").read_text() == "phase-03\n":
+        import records
+
+        return records.explore(p, DRIVER, build)
     p.generate("starter")
     p.edit(p.APP, p.parse((p.INPUT / "edit.json").read_bytes())["edit"])
     p.generate("edited")

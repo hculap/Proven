@@ -27,6 +27,11 @@ fn observe_proven_phase(label: &str) {
 """
 
 LISTENER = """
+        // Record individual declarations on the first cold, isolated check, too.
+        // This is the native CheckOptions default. No change to checking or acceptance.
+        if std::env::var_os("PROVEN_DECLS").is_some() {
+            options.keeps_records = |_, _| true;
+        }
         if std::env::var_os("PROVEN_PHASES").is_some() {
             use antt_elab::session::{Event, Progress};
             options.progress = Some(Progress::to(|event| {

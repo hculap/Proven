@@ -122,7 +122,7 @@ def bazel(name, query=False, strict=True, *, target=TARGET):
     return run(name, args, MODULE, strict=strict)
 
 
-def actions(path, target=TARGET):
+def actions(path, target=TARGET, kinds=("RattleTheorem", "RattleVerdict")):
     data = path.read_text()
     parser = json.JSONDecoder()
     offset = 0
@@ -131,7 +131,7 @@ def actions(path, target=TARGET):
             offset += 1
             continue
         row, offset = parser.raw_decode(data, offset)
-        if row["targetLabel"] == target and row["mnemonic"] in ("RattleTheorem", "RattleVerdict"):
+        if row["targetLabel"] == target and row["mnemonic"] in kinds:
             require(not row["cacheHit"] and row["exitCode"] == 0, "missing fresh application action")
             yield row
 
