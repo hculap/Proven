@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 07:35 UTC
+
+**[G7 independently verified](evidence/g7-r7/REVIEW.md).** Reviewed 7401ad6ebaa7fc51324fbec66a004ba59309ebcb, including executable and negative controls, against d5d9e7f. Rechecked all 115 file digests and seven common source trees. Shared proof and concrete instantiations retain the [documented host assumptions](evidence/controls-r7/formal.md). G7 covers the declared profile, including the independent Voting trial.
+
+Original R7 benchmark closed with 21 passes, six correct refusals and three errors. Publication review is underway. The [R7B pilot](https://github.com/hculap/Proven/actions/runs/50747627078) returned the expected exit 4 on both supplied defects without a model session. Review the pilot and publish the original before freezing the replication. [T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. The [exact T13 policy](trials/r7-eligibility/README.md) has both technical reviews and still awaits the owner's decision. No T13 participant started. Release adjudication remains open.
+
 ### 21 December 2026, 07:07 UTC
 
 **M4 verified on the signed R7 source.** [Original PR](evidence/qualification-r7/README.md) and [independent CI review](evidence/controls-r7/ci/REVIEW.md) agree on the required success and separate wrong-verdict refusal. I rechecked both IDs through GitHub and the 71 observer file digests. Both report validators agreed on all 2,813 attached files. These are PR results only. The [supplemental CLI failures](evidence/qualification-r7/supplemental.md) were reproduced with the original trace files. The [R7 agent instructions](observations/ag03-50648173839/README.md) match the client demonstration bytes. [Voting](evidence/voting-r7/README.md) is published at e48804d with the unmodified submission, verified and replayed. A separate reviewer is assessing the complete G7 scope.
