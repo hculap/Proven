@@ -6,6 +6,10 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 11:38 UTC
+
+[Signed R8 Voting](evidence/voting-r8/README.md) independently reviewed in both assessments. [Four preliminary workflow results](DEVELOPER-ACCEPTANCE.md#first-four-disposable-pilots) retained including two failures. At 2df30c1 the corrected parser and private upstream index passed local ARM checks. No verified signed successor. Follow [checks 50792167983](https://github.com/hculap/Proven/actions/runs/50792167983) and [background 50792181339](https://github.com/hculap/Proven/actions/runs/50792181339). Authenticate both attempts and independently inspect real cache, job and timing data. Finish the SI03 chain for the new host from paired exports at 3569861. Preserve [R8 protected CI](https://github.com/hculap/Proven/actions/runs/50762063801) and [CLI](https://github.com/hculap/Proven/actions/runs/50761926535) results as history. Release and both transferred trials remain on hold.
+
 ### 21 December 2026, 11:06 UTC
 
 [Implementation 42de098 and pilot e7eaad6](DEVELOPER-ACCEPTANCE.md) reached native host integration. Offline tests and Clippy passed. [Pilot 50786531189](https://github.com/hculap/Proven/actions/runs/50786531189) exercises the installed CLI and MCP on a disposable projection. Record its first failures, verify actual dependency and cache attribution, time all edits, run the other suites and qualify the signed candidate separately.
