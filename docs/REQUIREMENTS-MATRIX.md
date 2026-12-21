@@ -1,5 +1,7 @@
 # Proven PoC 0.1 requirement and evidence ledger
 
+**Additional mandatory release hold from 21 December** — [Developer workflow and evidence](DEVELOPER-ACCEPTANCE.md) applies alongside all rows below. [R8 failed the timing screen](evidence/developer-r8/warm_latency.log). [Both unstarted assignments moved](reviews/developer-decision.md).
+
 [PRD v1.0](../Proven-PRD.md) governs. [YAML v1.0](../Proven-Backlog.yaml) supplies task edges and downstream test links. [Input hashes](review-inputs.sha256) identify the original files in the review workspace. Acceptance cells retain PRD criteria. The detailed schedules below the tables are part of the corresponding rows. [Status](IMPLEMENTATION-STATUS.md) records current preparation and sequencing.
 
 **Status at review** — All P0 work is outstanding. `NOT_RUN` means no acceptance credit, B tasks remain `not_started`, required proofs start `UNVERIFIED`, tests start `NOT_RUN`, trust controls await evidence. B01 lacks a compatible host. Source inspection, local preflight and example arithmetic do not close any row.

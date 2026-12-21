@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 10:49 UTC
+
+**Release blocked.** The owner added the [developer workflow](DEVELOPER-ACCEPTANCE.md) and [transferred the two unstarted trials](reviews/developer-decision.md). R8 at 7dde374 fails all four warm intervals in the supplied test. Keep its SI05 observations. The signed SDK qualification at 8cc0432 covers the prior distribution criteria only. R8 T13 and benchmark admission stopped before dispatch. The T13 issuer remains closed against previous attempts.
+
+R8 [CLI](https://github.com/hculap/Proven/actions/runs/50761926535), [protected base](https://github.com/hculap/Proven/actions/runs/50762063801) and [voting replay](https://github.com/hculap/Proven/actions/runs/50779177338) remain active for historical evidence. Integrate the installed watcher, direct pinned AnTT development launches with private state, background lifecycle and strict rebuilds. Measure the installed candidate, independently review warm and strict results, then requalify the first compliant candidate before any reassignment.
+
 ### 21 December 2026, 10:27 UTC
 
 **R8 distribution verified.** [SDK01–06 and SI04–05](evidence/sdk-r8/REVIEW.md) passed for 7dde37421827058d57ae24aa291c838d573a4dab after a [separate comparison](https://github.com/hculap/Proven/actions/runs/50778633733) of all reviewed records. The two original installation jobs retain failure status. [R8 Voting](https://github.com/hculap/Proven/actions/runs/50779177338) has two independent, limited scope reviews for plan fe6456d7e60b95cf77d92f2b59f0ebf44eb80655f7c6a6f73088c23e75c72f69. The primary assessor started. Require its clean replay and separate evidence review.
