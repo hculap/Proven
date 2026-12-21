@@ -1,4 +1,4 @@
-name: Check reviewed Hello intent on the published R8 executable
+name: Check reviewed Hello intent on the published R9 executable
 on:
   push:
     branches: [feat/proven-native]
@@ -30,16 +30,16 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > out/build/evidence/worker
           git ls-files -z | xargs -0 sha256sum > out/build/evidence/inputs.sha256
           bash toolchain/host.sh > out/build/evidence/preflight.log
-          python3 -IB toolchain/cycle/measurement.py samples 50761926584 \
-            7dde37421827058d57ae24aa291c838d573a4dab out/build/acquired > out/build/evidence/origin.json
+          python3 -IB toolchain/cycle/measurement.py samples 50800249767 \
+            eb28db19e760a4a5729c2cd87b154959b521aa1c out/build/acquired > out/build/evidence/origin.json
       - name: Exercise the unchanged native binary on isolated loopback
         working-directory: out/build
         run: |
           "$GITHUB_WORKSPACE/toolchain/guest.sh" /usr/bin/python3 -IBS \
-            "$GITHUB_WORKSPACE/tests/intent/hello_r8.py" observe "$PWD/evidence"
+            "$GITHUB_WORKSPACE/tests/intent/hello_r9.py" observe "$PWD/evidence"
       - name: Recheck the raw bytes and all tracked sources
         run: |
-          python3 -IBS tests/intent/hello_r8.py audit out/build/evidence
+          python3 -IBS tests/intent/hello_r9.py audit out/build/evidence
           sha256sum --strict --quiet -c out/build/evidence/inputs.sha256
           git diff --exit-code HEAD
       - if: always()
