@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 11:06 UTC
+
+[Implementation 42de098 and pilot e7eaad6](DEVELOPER-ACCEPTANCE.md) reached native host integration. Offline tests and Clippy passed. [Pilot 50786531189](https://github.com/hculap/Proven/actions/runs/50786531189) exercises the installed CLI and MCP on a disposable projection. Record its first failures, verify actual dependency and cache attribution, time all edits, run the other suites and qualify the signed candidate separately.
+
+[R8 prepared checker controls](evidence/controls-r8/README.md) reacquired and verified. R8 [voting replay](https://github.com/hculap/Proven/actions/runs/50779177338) matched the measured submission. Historical R8 CLI and protected base workers remain in progress. The [hold and single transfer](reviews/developer-decision.md) still apply.
+
 ### 21 December 2026, 10:49 UTC
 
 **Release blocked.** The owner added the [developer workflow](DEVELOPER-ACCEPTANCE.md) and [transferred the two unstarted trials](reviews/developer-decision.md). R8 at 7dde374 fails all four warm intervals in the supplied test. Keep its SI05 observations. The signed SDK qualification at 8cc0432 covers the prior distribution criteria only. R8 T13 and benchmark admission stopped before dispatch. The T13 issuer remains closed against previous attempts.
