@@ -24,7 +24,6 @@ from toolchain.trials.channel import FORBIDDEN
 REPOSITORY = "hculap/Proven"
 REPO_ID = 1503483368
 OWNER_ID = 2321124
-HOME = Path("/mnt/data/projects/Proven/r9/pilots")
 PILOT = ("quick", "full")
 SUITES = ("checks", "dev", "background", "strict")
 CHECKOUT = "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
@@ -1031,10 +1030,10 @@ def main():
     parser.add_argument("--request-sha256", required=True)
     parser.add_argument("--source")
     parser.add_argument("--sdk-sha256")
-    parser.add_argument("--out", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     require(args.run > 0 and args.job > 0, "invalid job or run")
-    root = args.out or HOME / str(args.run) / args.lane
+    root = args.out
     require(
         root.is_absolute() and root.resolve() == root and not root.is_symlink(),
         "expected direct fresh output",

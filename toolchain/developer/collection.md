@@ -15,11 +15,12 @@ capture for project, input, cache and original installation data. Both
 are excluded from acceptance, even if a GitHub job succeeds.
 
 The following arguments identify the first check pilot. Repeat the command
-with `--lane full` for the other capture.
+with `--lane full` and a separate output directory for the other capture.
+Choose an absolute `EVIDENCE` directory on the operator's data volume.
 
 ```sh
 python3 -IBS toolchain/developer/collect.py \
-  --run 50786531189 --job 156725909996 --lane quick \
+  --run 50786531189 --job 156725909996 --lane quick --out "$EVIDENCE/50786531189/quick" \
   --control e7eaad6433590fd31f756608201f65fc1c849d37 \
   --workflow-sha256 d2be59b3c8e897011027c6b715017a017e152eca242e98d997585c522341513d \
   --request-sha256 6095ca8b54ef93a508b9493e19e6ebc881873cc7e5d787df3ccc0bdb2d158d85
@@ -41,7 +42,7 @@ The signed workflow is `.github/workflows/developer.yml`.
 
 ```sh
 python3 -IBS toolchain/developer/collect.py \
-  --run "$RUN" --job "$JOB" --lane "$SUITE" \
+  --run "$RUN" --job "$JOB" --lane "$SUITE" --out "$EVIDENCE/$RUN/$SUITE" \
   --control "$CONTROL" --source "$SOURCE" \
   --workflow-sha256 "$WORKFLOW_SHA256" \
   --request-sha256 "$REQUEST_SHA256" --sdk-sha256 "$SDK_SHA256"
@@ -59,9 +60,7 @@ authorize a release.
 
 ## Custody and failure handling
 
-Use the default private volume
-`/mnt/data/projects/Proven/r9/pilots/<run>/<lane>/`, or supply
-`--out` with a fresh absolute directory on a data volume. Keep the
+Supply `--out` with a fresh absolute directory on a data volume. Keep the
 originals and use a different directory for any new acquisition.
 
 * Exit 0 means the selected worker succeeded and its capture was
