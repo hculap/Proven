@@ -14,7 +14,7 @@ if not __package__:
     __package__ = "toolchain.trials.extension"
 
 from toolchain.trials.channel import digest, identity
-from toolchain.trials.judge.records import sha, tree, write
+from toolchain.trials.judge.records import decode, encode, sha, sub, tree, write
 
 from . import collect, generation, guest, inputs, queue, records, session, variants
 
@@ -90,6 +90,131 @@ class Isolated(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
+
+    def historical_files(self):
+        # Metadata only. There is no extension source, approval or valid grant.
+        op = inputs.overlay
+        base = inputs.adapter.tree(inputs.REPO / inputs.BASE)
+        paths = inputs.adapter.auth.REFERENCES | {op.HERE + "probes.json"}
+        repo = {k: (inputs.REPO / k).read_bytes() for k in paths}
+        app = op.policies(base, False)
+        inspected, files = op.reviewed(repo, base, {}, app, {})
+        self.assertEqual(sub(inspected, inputs.ACTIVE + "/"), app)
+        prior = sub(inspected, inputs.PRIOR + "/")
+        frozen = {k: digest(v) for k, v in prior.items()}
+        inputs.verify_history(files, base, frozen)
+        return base, files, frozen
+
+    def test_exact_predecessors_and_archived_records(self):
+        base, files, frozen = self.historical_files()
+        for path in (
+            inputs.BASE + "/api.toml",
+            inputs.BASE + "/policy/bindings.json",
+            inputs.PRIOR + "/policy/bindings.json",
+            inputs.PRIOR + "/tests/caller.rt",
+            "operator/t13-pr/checks/inventory-ci.json",
+            "operator/t13-pr/checks/inventory.json",
+            "operator/t13-pr/claims/inventory.json",
+            "checks/inventory-t13.json",
+        ):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                inputs.verify_history(files | {path: files[path] + b" "}, base, frozen)
+        with self.assertRaises(ValueError):
+            inputs.verify_history(files, base, {k: digest(v) for k, v in base.items()})
+
+    def test_matching_unapproved_edits_are_rejected(self):
+        base, files, frozen = self.historical_files()
+        key = "policy/bindings.json"
+        for edit in (
+            {"tests": ["T06"]},
+            {"tests": ["standalone_base"]},
+            {"tests": ["standalone_schema", "standalone_schema"]},
+            {"extra": True},
+            {"assumptions": []},
+        ):
+            changed = files.copy()
+            for root in (inputs.PRIOR, inputs.ACTIVE):
+                path = root + "/" + key
+                data = decode(files[path])
+                data["operations"]["openapi"].update(edit)
+                changed[path] = encode(data)
+            # Matching forged pins and two equally changed copies cannot supplant B.
+            pins = frozen | {key: digest(changed[inputs.PRIOR + "/" + key])}
+            with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, "binding"):
+                inputs.verify_history(changed, base, pins)
+        path = "claims/inventory-t13.json"
+        for edit in (
+            {"source": "other"},
+            {"extra": False},
+            {"tests": ["standalone_unit"]},
+        ):
+            data = decode(files[path])
+            data["properties"][0].update(edit)
+            with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, "claim"):
+                inputs.verify_history(files | {path: encode(data)}, base, frozen)
+
+    def test_binding_receipt_covers_all_historical_operations(self):
+        base, files, _ = self.historical_files()
+        prior = sub(files, inputs.PRIOR + "/")
+        for k in ("api.toml", "policy/bindings.json", "policy/catalogue.json"):
+            path = self.root / inputs.PRIOR / k
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(prior[k])
+        earlier = records.routes(
+            self.root / inputs.PRIOR, records.ROUTES - {"can_reserve"}
+        )
+        rows = {"can_reserve": {"binding": {}}, **earlier}
+        operations = [{"operationId": k} for k in rows]
+        stage = {
+            "inserted": "can_reserve",
+            "operations": list(earlier),
+            "declaration": marker(1),
+            "bindings": marker(2),
+        }
+        (self.root / "source").mkdir()
+        (self.root / "source/api.toml").write_bytes(b"inert")
+        write(self.root / "ir.json", {"operations": operations})
+        write(
+            self.root / "instance.json",
+            {
+                "shared": ["U01", "U02", "U03", "U04"],
+                "predecessors": [stage],
+            },
+        )
+        generated = {
+            "app/specs/G7Prior0Declaration.antt": marker(1),
+            "app/specs/G7Prior0.antt": marker(2),
+            "instance.json": sha(self.root / "instance.json"),
+            "ir.json": sha(self.root / "ir.json"),
+        }
+        projection = {
+            op["operationId"]: digest(encode([op, rows[op["operationId"]]["binding"]]))
+            for op in operations
+        }
+        binding = {
+            "declarationSha256": digest(b"inert"),
+            "instanceSha256": generated["instance.json"],
+            "routesSha256": records.H(list(rows.values())),
+            "files": generated,
+            "predecessors": [stage],
+            "projections": projection,
+        }
+
+        def verify(change):
+            records.history(self.root, self.root, rows, binding | change, generated)
+
+        verify({})
+        old = decode(base["policy/bindings.json"])["operations"]
+        for op in operations[1:]:
+            key = op["operationId"]
+            original = digest(encode([op, old[key]]))
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ValueError, "binding digest"),
+            ):
+                verify({"projections": projection | {key: original}})
+        with self.assertRaisesRegex(ValueError, "extension history"):
+            verify({"predecessors": [stage | {"bindings": marker(3)}]})
 
     def test_receipt_mixing(self):
         # Shape checks do not establish worker provenance.

@@ -12,6 +12,17 @@ ID = "inventory-t13"
 PROJECT = "inventory"
 BASE = "examples/inventory"
 NEW = f"examples/{ID}"
+PRIOR = f"{NEW}-prior"
+BINDINGS = "policy/bindings.json"
+ARCHIVE = "operator/t13-pr/"
+PR_FILES = (
+    "reviews/inventory-ci.json",
+    "checks/inventory-ci.json",
+    "checks/inventory.json",
+    "claims/inventory.json",
+    "clauses/inventory.txt",
+    "mutations/inventory.json",
+)
 RULES = f"reviews/{ID}.json"
 CLAIMS = f"claims/{ID}.json"
 CLAUSES = f"clauses/{ID}.txt"
@@ -27,6 +38,12 @@ PINS = {
     INTENT: "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
     INDEPENDENT: "1455725c3421f3f128391d740a784201ce82ddae550d642eb34d6b59ea476577",
     "Proven-Backlog.yaml": "dda30fd5bfdc433f59ff17a74a92f97dd906424c82f220be570f5f895ef415e0",
+}
+PR_TESTS = {
+    "openapi": ["T06"],
+    "health": ["T04", "T05", "T07"],
+    "get_inventory": ["T03", "T04", "T05", "T08", "T09"],
+    "reserve": ["T03", "T04", "T05", "T08", "T09", "T10"],
 }
 BINDING_TESTS = {
     "openapi": ["standalone_schema"],
@@ -66,6 +83,31 @@ def manifest(repo, base):
     original, addition = re.findall(rb"```toml\n(.*?)```", repo[PRD], flags=re.DOTALL)
     require(original == base["api.toml"], "the approved base must have the complete §07 manifest")
     return original + b"\n" + addition
+
+
+def predecessor(repo, base):
+    """Keep the original PR baseline intact. Reindex its SDK copy before adding a route."""
+    data = load(base[BINDINGS])
+    operations = data["operations"]
+    require(
+        {k: v.get("tests") for k, v in operations.items()} == PR_TESTS
+        and PR_TESTS.keys() == BINDING_TESTS.keys() - {OP},
+        "different PR binding tests",
+    )
+    pr = load(repo[INPUTS + "checks/inventory-ci.json"])["cases"]
+    probes = load(repo[HERE + "probes.json"])["cases"]
+    require(
+        [v["id"] for v in pr] == [f"T{i:02}" for i in range(1, 13)]
+        and [v["id"] for v in probes] == [
+            "standalone_unit", "standalone_base", "standalone_schema",
+            "standalone_queries", "standalone_sequence", "standalone_mutation",
+        ]
+        and {v["id"] for v in probes} == {test for tests in BINDING_TESTS.values() for test in tests},
+        "different PR or standalone roster",
+    )
+    for name, binding in operations.items():
+        binding["tests"] = BINDING_TESTS[name]
+    return {**base, BINDINGS: json_bytes(data)}
 
 
 def policies(base, extra_predicate):
@@ -180,14 +222,19 @@ def claims(repo, candidate):
 
 
 def reviewed(repo, base, candidate, app, share):
-    """Build the exact supplemental package inspected by the installed Rust helper."""
+    """Return the SDK inspection scope and the complete protected grant supplement."""
+    prior = predecessor(repo, base)
+    require(
+        all(app.get(k) == v for k, v in policies(base, PREDICATE in candidate).items()),
+        "different projected policies",
+    )
     roster = repo[HERE + "probes.json"]
     rule = {
         "project": PROJECT,
         "profile": "extension",
         "baseline": NEW,
         "publication": "inventory",
-        "parents": [BASE],
+        "parents": [PRIOR],
         "added": [OP],
         "reference": REFERENCE,
         "claims": CLAIMS,
@@ -204,7 +251,7 @@ def reviewed(repo, base, candidate, app, share):
     lines = text.replace(
         at, b"Step s (Call_can_reserve c) o = Edge_can_reserve s c o.effect o.after o.commit\n" + at
     )
-    bundle = {
+    scope = {
         RULES: json_bytes(rule),
         CHECKS: roster,
         CLAIMS: claims(repo, candidate),
@@ -212,14 +259,18 @@ def reviewed(repo, base, candidate, app, share):
         MUTANTS: repo[INPUTS + "mutations/inventory.json"],
         REFERENCE: repo[INDEPENDENT],
         **{f"{NEW}/{k}": data for k, data in app.items()},
+        **{f"{PRIOR}/{k}": data for k, data in prior.items()},
     }
+    # The SDK accepts only the active application and its single parent.
+    # Seal the raw PR inputs separately in the same grant, outside that scope.
+    bundle = {**scope, **{ARCHIVE + k: repo[INPUTS + k] for k in PR_FILES}}
     present = {k[len(BASE) + 1 :]: v for k, v in share.items() if k.startswith(BASE + "/")}
     if present:
         require(present == pins(base), "different inventory predecessor in installed SDK")
     else:
         bundle.update({f"{BASE}/{k}": data for k, data in base.items()})
     require(not (bundle.keys() & share.keys()), "SDK supplement collision")
-    return bundle
+    return scope, bundle
 
 
 def project(repo, base, candidate):

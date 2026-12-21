@@ -16,7 +16,7 @@ HERE = Path(__file__).absolute().parent
 REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO), str(HERE / "t13")]
 import authority as auth
-from overlay import BASE, json_bytes, load, manifest, pins, policies
+from overlay import BASE, json_bytes, load, manifest, pins, policies, predecessor
 from overlay import HERE as ADAPTER
 from storage import tree
 
@@ -123,6 +123,7 @@ def envelope(policy_path, sdk, inputs, pin):
             "manifestSha256": digest(manifest(repo, base)),
             "sdkRevision": sdk["identity"]["revision"],
             "image": sdk["identity"]["image"],
+            "standalonePredecessor": pins(predecessor(repo, base)),
             "defaultPolicy": pins(policies(base, False)),
             "extraPredicatePolicy": pins(policies(base, True)),
             "trial": {

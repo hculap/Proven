@@ -8,7 +8,17 @@ from types import SimpleNamespace
 from toolchain.trials import archive
 from toolchain.trials.assess import stream
 from toolchain.trials.channel import OID, TRIAL, digest, identity, require
-from toolchain.trials.judge.records import checksum, direct, exact, read, sha, sub, tree
+from toolchain.trials.judge.records import (
+    checksum,
+    decode,
+    direct,
+    encode,
+    exact,
+    read,
+    sha,
+    sub,
+    tree,
+)
 from toolchain.trials.judge.run import EXTENSION_OAS
 
 HERE = Path(__file__).absolute().parent
@@ -24,6 +34,98 @@ RUN = re.compile("p-[0-9a-f]{32}")
 PROFILES = {"t13": "issue", "t13-replay": "replay"}
 REF_FIELDS = "trial runId receiptSha256 projectionSha256"
 DEST = Path("/work/operator/issued")
+BASE = "examples/inventory"
+PRIOR = "examples/inventory-t13-prior"
+ACTIVE = "examples/inventory-t13"
+
+
+def verify_history(files, base, frozen):
+    """Reconstruct both predecessors independently of the operator's projection code."""
+    prior = sub(files, PRIOR + "/")
+    key = "policy/bindings.json"
+    require(
+        sub(files, BASE + "/") == base
+        and {k: digest(v) for k, v in prior.items()} == frozen
+        and key in prior
+        and prior == {**base, key: prior[key]},
+        "different PR baseline or historical sources",
+    )
+    original = sub(files, "operator/t13-pr/")
+    require(
+        original
+        == {
+            k: direct(REPO / "toolchain/cli/inputs" / k).read_bytes()
+            for k in (
+                "reviews/inventory-ci.json",
+                "checks/inventory-ci.json",
+                "checks/inventory.json",
+                "claims/inventory.json",
+                "clauses/inventory.txt",
+                "mutations/inventory.json",
+            )
+        },
+        "missing or changed PR records",
+    )
+    expected = decode(base[key])
+    pr = {
+        "get_inventory": "T03 T04 T05 T08 T09",
+        "health": "T04 T05 T07",
+        "openapi": "T06",
+        "reserve": "T03 T04 T05 T08 T09 T10",
+    }
+    probes = {
+        "get_inventory": "unit base sequence",
+        "health": "base",
+        "openapi": "schema",
+        "reserve": "unit base sequence mutation",
+        "can_reserve": "unit queries sequence",
+    }
+    standalone = {
+        k: ["standalone_" + v for v in group.split()] for k, group in probes.items()
+    }
+    require(
+        {k: v.get("tests") for k, v in expected["operations"].items()}
+        == {k: v.split() for k, v in pr.items()}
+        and files["checks/inventory-t13.json"]
+        == direct(HERE.parent / "t13/probes.json").read_bytes(),
+        "different original or standalone test assignments",
+    )
+    for name in pr:
+        expected["operations"][name]["tests"] = standalone[name]
+    current = sub(files, ACTIVE + "/")
+    active = decode(current[key])["operations"]
+    require(
+        encode(decode(prior[key])) == encode(expected)
+        and active.keys() == standalone.keys()
+        and encode({k: active[k] for k in pr}) == encode(expected["operations"])
+        and active["can_reserve"]["tests"] == standalone["can_reserve"],
+        "different standalone predecessor or extension binding",
+    )
+    declared = decode(base["policy/catalogue.json"])["properties"]
+    catalogue = decode(current["policy/catalogue.json"])["properties"]
+    old = decode(original["claims/inventory.json"])["properties"]
+    claims = decode(files["claims/inventory-t13.json"])["properties"]
+    for claim in old:
+        name, source = claim["operationId"], claim["source"]
+        require(
+            name in pr
+            and claim["tests"]
+            and set(claim["tests"]) <= set(pr[name].split())
+            and (source == "clauses/inventory.txt" or source.startswith(BASE + "/")),
+            "unrelated PR claim",
+        )
+        claim["tests"] = standalone[name]
+        claim["source"] = (
+            "clauses/inventory-t13.txt"
+            if source == "clauses/inventory.txt"
+            else ACTIVE + source[len(BASE) :]
+        )
+    require(
+        catalogue == {**declared, "can_reserve": ["V08", "V10", "V11"]}
+        and encode([c for c in claims if c["operationId"] in pr]) == encode(old)
+        and all(c["tests"] == standalone[c["operationId"]] for c in claims),
+        "different projected claim, test list or definition",
+    )
 
 
 def validate_review(review):
@@ -427,16 +529,17 @@ def projection(root, trial, row, review, cfg, share):
         )
     app, mapping = overlay.project(repo, base, candidate)
     grant = slot / "grant"
-    added = overlay.reviewed(repo, base, candidate, app, share)
+    inspected_files, added = overlay.reviewed(repo, base, candidate, app, share)
     extra = overlay.pins(added)
-    scope = adapter.probe_scope(expected, added)
+    scope = adapter.probe_scope(expected, inspected_files)
     require(
         mapping["diff"] == tree(slot / "diff")
         and mapping["app"] == tree(slot / "project", project=True)
         and digest(overlay.json_bytes(mapping))
         == row["projectionSha256"]
         == sha(slot / "projection.json")
-        and tree(slot / "scope/bundle") == extra
+        and tree(slot / "scope/bundle") == scope["files"]
+        and sub(scope["files"], PRIOR + "/") == expected["standalonePredecessor"]
         and sha(slot / "scope/scope.json") == digest(overlay.json_bytes(scope))
         and receipt["scopeSha256"] == sha(slot / "scope/scope.json")
         and extra[overlay.REFERENCE] == EXTENSION_OAS,
@@ -500,6 +603,8 @@ def projection(root, trial, row, review, cfg, share):
     link = overlay.json_bytes({"format": "proven.t13.issued.v1", **stable})
     bundle = {**share, **extra, "operator/t13-issuance.json": digest(link)}
     require(tree(grant / "bundle") == bundle, "different grant bundle")
+    contents = adapter.tree(grant / "bundle", installed=True)
+    verify_history(contents, base, expected["standalonePredecessor"])
     args = SimpleNamespace(
         out=remote,
         mode=PROFILES[row["profile"]],
@@ -511,7 +616,7 @@ def projection(root, trial, row, review, cfg, share):
         args,
         expected,
         mapping["app"],
-        adapter.tree(grant / "bundle", installed=True),
+        contents,
         False,
     )
     require(
