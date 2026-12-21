@@ -223,8 +223,15 @@ impl Session {
             units.push(evidence::unit(&self, build, &files, target, attempts)?);
         }
         let (sdk, lock) = ctx.sdk.as_ref().ok_or_else(|| tool("Missing SDK"))?;
-        integrity::Manifest::verify_development(sdk, lock)
-            .map_err(|e| deny("SDK_PIN", e.to_string()))?;
+        // A warm diagnostic may use this process's revalidated SDK images.
+        // Cold runs and ordinary installations retain their full input scan.
+        match ctx.custody.as_deref() {
+            Some(session) if session.is_sealed() && self.miss.is_none() => {
+                session.verify_development(sdk, lock)
+            }
+            _ => integrity::Manifest::verify_development(sdk, lock),
+        }
+        .map_err(|e| deny("SDK_PIN", e.to_string()))?;
         control.check()?;
         json(
             &run.directory,

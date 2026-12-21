@@ -208,6 +208,20 @@ fn failed(mut reply: Reply) -> Reply {
     reply
 }
 
+// Check small, idle projects more often. Allow twenty times the last
+// scan duration between checks, capped at the original polling interval.
+// In-flight builds, output guards and lock retries use their own cadence.
+fn idle_pause(scan: Duration) -> Duration {
+    scan.saturating_mul(20)
+        .clamp(Duration::from_millis(25), POLL)
+}
+
+// Keep checking complete byte maps until the quiet interval ends.
+// Avoid waiting another full poll when only a fraction of it remains.
+fn settle_pause(stable: Duration) -> Duration {
+    POLL.min(SETTLE.saturating_sub(stable))
+}
+
 /// No service exists during this interval. Read the actual byte map, including
 /// additions and deletions. A persistent invalid path is itself an observable
 /// state, so removing that path wakes the failed session up again.
@@ -215,7 +229,7 @@ fn settle(app: &Path, outer: &Control, stop: &Shutdown) -> Checks<Checks<Map>> {
     let mut candidate = sample(app);
     let mut observed = Instant::now();
     loop {
-        thread::sleep(POLL);
+        thread::sleep(settle_pause(observed.elapsed()));
         stop.check(outer)?;
         let next = sample(app);
         if next != candidate {
@@ -350,6 +364,7 @@ fn session(
         if !superseded && (!had_service || service.is_some()) {
             loop {
                 stop.check(outer)?;
+                let scan = Instant::now();
                 if sample(&request.app) != inputs {
                     break;
                 }
@@ -358,7 +373,7 @@ fn session(
                 {
                     break;
                 }
-                thread::sleep(POLL);
+                thread::sleep(idle_pause(scan.elapsed()));
             }
         }
         if let Some(service) = service {

@@ -89,7 +89,12 @@ fn text(path: &Path) -> io::Result<&str> {
         .ok_or_else(|| bad(format!("non-portable path {}", path.display())))
 }
 
-fn walk(root: &Path, current: &Path, inventory: &mut Inventory) -> io::Result<()> {
+fn walk(
+    root: &Path,
+    current: &Path,
+    inventory: &mut Inventory,
+    measure: &impl Fn(&Path) -> io::Result<String>,
+) -> io::Result<()> {
     for entry in fs::read_dir(current)? {
         let path = entry?.path();
         let name = text(
@@ -114,7 +119,7 @@ fn walk(root: &Path, current: &Path, inventory: &mut Inventory) -> io::Result<()
                 target: text(&link)?.to_owned(),
             }
         } else if meta.is_dir() {
-            walk(root, &path, inventory)?;
+            walk(root, &path, inventory, measure)?;
             Entry::Directory
         } else if meta.is_file() {
             let mode = meta.permissions().mode();
@@ -122,7 +127,7 @@ fn walk(root: &Path, current: &Path, inventory: &mut Inventory) -> io::Result<()
                 return Err(bad(format!("privileged file in SDK at {name}")));
             }
             Entry::File {
-                sha256: file_digest(&path)?,
+                sha256: measure(&path)?,
                 executable: mode & 0o111 != 0,
             }
         } else {
@@ -141,7 +146,7 @@ pub fn measure(root: &Path) -> io::Result<Inventory> {
     }
     let root = root.canonicalize()?;
     let mut inventory = Inventory::new();
-    walk(&root, &root, &mut inventory)?;
+    walk(&root, &root, &mut inventory, &file_digest)?;
     Ok(inventory)
 }
 
@@ -286,12 +291,20 @@ impl Manifest {
     }
 
     fn development_area(root: &Path, area: &str) -> io::Result<Inventory> {
+        Self::development_entries(root, area, &file_digest)
+    }
+
+    fn development_entries(
+        root: &Path,
+        area: &str,
+        measure: &impl Fn(&Path) -> io::Result<String>,
+    ) -> io::Result<Inventory> {
         let mut observed = Inventory::new();
         let path = root.join(area);
         if !path.symlink_metadata()?.is_dir() {
             return Err(bad(format!("indirect SDK directory {area}")));
         }
-        walk(root, &path, &mut observed)?;
+        walk(root, &path, &mut observed, measure)?;
         Ok(observed)
     }
 
@@ -324,9 +337,18 @@ impl Manifest {
                     .map_err(|_| bad("SDK compiler worker stopped"))??,
             ))
         })?;
+        signed.check_development(&compiler, &observed, &executable)
+    }
+
+    fn check_development(
+        &self,
+        compiler: &Path,
+        observed: &Inventory,
+        executable: &str,
+    ) -> io::Result<()> {
         let mut expected = Inventory::new();
         for prefix in ["share/", "bin/"] {
-            for (name, entry) in signed
+            for (name, entry) in self
                 .entries
                 .range(prefix.to_owned()..)
                 .take_while(|(name, _)| name.starts_with(prefix))
@@ -334,9 +356,9 @@ impl Manifest {
                 expected.insert(name.clone(), entry.clone());
             }
         }
-        verify_entries(&expected, &observed)?;
+        verify_entries(&expected, observed)?;
         if compiler.canonicalize()? != compiler
-            || executable != signed.origin.compiler_sha256
+            || executable != self.origin.compiler_sha256
             || compiler.metadata()?.permissions().mode() & 0o111 == 0
             || compiler.metadata()?.permissions().mode() & 0o6000 != 0
         {

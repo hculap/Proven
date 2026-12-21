@@ -13,6 +13,7 @@
 //! opt in. Ordinary installations and read-only binds of writable storage keep
 //! the original full verification path. No approval crosses process boundaries.
 
+mod development;
 mod immutable;
 mod sealed;
 pub use sealed::measurement_request;

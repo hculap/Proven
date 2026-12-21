@@ -110,12 +110,42 @@ fn an_edit_cancels_the_inflight_attempt_even_if_it_returns_a_late_success() {
 }
 
 #[test]
+fn idle_scans_back_off_to_the_original_poll_interval() {
+    for (scan, pause) in [(0, 25), (1, 25), (2, 40), (4, 80), (5, 100), (6, 100)] {
+        assert_eq!(
+            idle_pause(Duration::from_millis(scan)),
+            Duration::from_millis(pause)
+        );
+    }
+    assert_eq!(idle_pause(Duration::MAX), POLL);
+}
+
+#[test]
+fn the_next_sample_never_needs_to_sleep_past_the_settle_deadline() {
+    for (stable, pause) in [
+        (0, 100),
+        (100, 100),
+        (200, 50),
+        (249, 1),
+        (250, 0),
+        (999, 0),
+    ] {
+        assert_eq!(
+            settle_pause(Duration::from_millis(stable)),
+            Duration::from_millis(pause)
+        );
+    }
+}
+
+#[test]
 fn invalid_paths_settle_without_enabling_the_old_service() {
     let app = Scratch::new();
     let stop = Shutdown::default();
     let control = Control::new(None);
     symlink("absent", app.0.join("input")).unwrap();
+    let start = Instant::now();
     let reading = settle(&app.0, &control, &stop).unwrap();
+    assert!(start.elapsed() >= SETTLE);
     assert_eq!(reading.unwrap_err()[0].code, "INDIRECT_INPUT");
     fs::remove_file(app.0.join("input")).unwrap();
     fs::write(app.0.join("input"), b"new").unwrap();

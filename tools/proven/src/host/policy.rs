@@ -160,13 +160,11 @@ fn host_plan(
             "The installed executable was moved",
         )?;
         if let Some(session) = custody {
-            session.verify(root, lock).and_then(|_| {
-                if diagnostic {
-                    integrity::Manifest::verify_development(root, lock)
-                } else {
-                    Ok(())
-                }
-            })
+            if diagnostic {
+                session.verify_development(root, lock)
+            } else {
+                session.verify(root, lock).map(drop)
+            }
         } else if diagnostic {
             integrity::Manifest::verify_development(root, lock)
         } else {
