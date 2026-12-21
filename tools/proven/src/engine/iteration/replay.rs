@@ -7,10 +7,10 @@ use capture::{Mode, command, record};
 pub(super) struct Chain {
     audit: Audit,
     upstream: Option<Upstream>,
+    restore: Snapshot,
 }
 
 pub(super) struct Analyzed {
-    plan: action::LinkedPlan,
     logs: Digests,
     mode: Mode,
 }
@@ -25,13 +25,12 @@ impl Chain {
     ) -> io::Result<Analyzed> {
         require(row.role == Role::Graph, "no program graph")?;
         let root = build.evidence;
-        let mut logs = command(root, row, mode)?;
+        let mut logs = command(root, row, mode, None)?;
         let folder = root.join("graph");
-        let plan = profile.plan(&fs::read(folder.join("program.json"))?, false)?;
-        self.audit.advance(row, &folder, profile, &plan)?;
+        self.audit.analyze(row, &folder, profile)?;
         let sha = record(&root.join("inputs.json"), build.inputs, Mode::Replay)?;
         logs.insert("inputs.json".into(), sha);
-        Ok(Analyzed { plan, logs, mode })
+        Ok(Analyzed { logs, mode })
     }
     pub fn library(
         &mut self,
@@ -45,11 +44,17 @@ impl Chain {
             "no cold upstream record",
         )?;
         let root = build.evidence;
-        let logs = command(root, r, view.mode)?;
+        let logs = command(root, r, view.mode, Some(&mut self.restore))?;
         let folder = root.join("upstream");
         if self.upstream.is_none() {
-            let invocation = self.audit.advance(r, &folder, profile, &view.plan)?;
-            let receipt = upstream::reconcile(build, &view.plan, invocation, logs)?;
+            let invocation = self.audit.advance(r, &folder, profile)?;
+            let receipt = upstream::reconcile(
+                build,
+                self.audit.plan()?,
+                invocation,
+                logs,
+                Some(&self.restore),
+            )?;
             require(
                 receipt.reused == 56 && receipt.executed == 0,
                 "unexpected dedicated upstream execution",
@@ -88,15 +93,15 @@ impl Chain {
             view.mode,
         )?;
         let mut logs = view.logs;
-        logs.extend(command(root, row, view.mode)?);
+        let mut program = Snapshot::default();
+        logs.extend(command(root, row, view.mode, Some(&mut program))?);
         logs.insert("iteration.json".into(), selector);
         logs.insert(
             "upstream/receipt.json".into(),
             capture::raw(&root.join("upstream/receipt.json"))?,
         );
-        self.audit
-            .advance(row, &root.join("program"), profile, &view.plan)?;
-        let outcome = self.audit.decide(root, profile, view.plan, row, logs)?;
+        self.audit.advance(row, &root.join("program"), profile)?;
+        let outcome = self.audit.decide(root, profile, row, logs, program)?;
         if let Decision::Failed(e) = &outcome {
             e.check_invocation(
                 &self.library_ref()?.invocation,

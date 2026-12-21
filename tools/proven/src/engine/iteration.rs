@@ -2,6 +2,7 @@
 //! a broker, supply a path, inject a runtime receipt or change this profile.
 mod capture;
 mod replay;
+pub(crate) use capture::Snapshot;
 #[cfg(test)]
 mod tests;
 use super::*;

@@ -134,16 +134,61 @@ pub(super) fn retained(
     profile: &LinkedProfile,
     bound: super::resident::Bound<'_>,
 ) -> io::Result<Observed> {
-    let mode = match capture.invocation.status.as_str() {
-        "SUCCESS" => Mode::Success,
-        "BUILD_FAILURE" => Mode::OrdinaryFailure,
-        _ => return Err(bad("unsupported retained build outcome")),
+    measured(
+        log,
+        capture,
+        profile,
+        Base::Runtime(bound),
+        retained_mode(capture)?,
+    )
+}
+
+fn retained_mode(capture: &Capture) -> io::Result<Mode> {
+    match capture.invocation.status.as_str() {
+        "SUCCESS" => Ok(Mode::Success),
+        "BUILD_FAILURE" => Ok(Mode::OrdinaryFailure),
+        _ => Err(bad("unsupported retained build outcome")),
+    }
+}
+
+// Called only after independently checking the program stream
+// against the authenticated request. The bounded and original
+// streaming deserializers share every typed and semantic check.
+pub(super) fn peer(
+    log: &Path,
+    verified: Option<&[u8]>,
+    capture: &Capture,
+    profile: &LinkedProfile,
+    runtime: Option<super::resident::Bound<'_>>,
+) -> io::Result<Observed> {
+    let Some(bytes) = verified else {
+        return match runtime {
+            Some(bound) => retained(log, capture, profile, bound),
+            None => observe(log, capture, profile, None, None),
+        };
     };
-    measured(log, capture, profile, Base::Runtime(bound), mode)
+    let (base, mode) = match runtime {
+        Some(bound) => (Base::Runtime(bound), retained_mode(capture)?),
+        None => (Base::Fresh(None), Mode::Success),
+    };
+    let mut rows = serde_json::Deserializer::from_slice(bytes).into_iter::<Spawn>();
+    reconcile(&mut rows, capture, profile, base, mode)
 }
 
 fn measured(
     log: &Path,
+    capture: &Capture,
+    profile: &LinkedProfile,
+    base: Base<'_>,
+    mode: Mode,
+) -> io::Result<Observed> {
+    let mut rows = serde_json::Deserializer::from_reader(BufReader::new(direct_file(log)?))
+        .into_iter::<Spawn>();
+    reconcile(&mut rows, capture, profile, base, mode)
+}
+
+fn reconcile(
+    stream: &mut dyn Iterator<Item = serde_json::Result<Spawn>>,
     capture: &Capture,
     profile: &LinkedProfile,
     base: Base<'_>,
@@ -162,8 +207,6 @@ fn measured(
     let lower = utc(&capture.invocation.start)?;
     let upper = utc(&capture.invocation.finish)?;
     let binary = &capture.graph.binary;
-    let stream = serde_json::Deserializer::from_reader(BufReader::new(direct_file(log)?))
-        .into_iter::<Spawn>();
     for entry in stream {
         let mut row = entry?;
         if row.mnemonic == "TestRunner" {
@@ -315,4 +358,46 @@ fn measured(
         runners,
         edges,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn typed_spawn_stream_rejects_malformed_shapes_in_both_readers() {
+        let row = r#"{"mnemonic":"RattleTheorem","listedOutputs":[],"actualOutputs":[],"targetLabel":"//app:hello","commandArgs":[],"environmentVariables":[],"inputs":[],"runner":"linux-sandbox","cacheHit":false,"status":"","exitCode":0,"metrics":null}"#;
+        let compare = |s: &str, expected: Option<usize>| {
+            let count = |stream: &mut dyn Iterator<Item = serde_json::Result<Spawn>>| {
+                stream
+                    .map(|row| row.map(|_| ()))
+                    .collect::<Result<Vec<_>, _>>()
+                    .ok()
+                    .map(|rows| rows.len())
+            };
+            let bytes = s.as_bytes();
+            assert_eq!(
+                count(&mut serde_json::Deserializer::from_slice(bytes).into_iter()),
+                expected
+            );
+            assert_eq!(
+                count(
+                    &mut serde_json::Deserializer::from_reader(BufReader::new(bytes)).into_iter()
+                ),
+                expected
+            );
+        };
+        compare(row, Some(1));
+        compare(&format!("{row}\n{row}\n"), Some(2));
+        for invalid in [
+            format!("[{row}]"),
+            format!("{row}{{"),
+            row.replace("false", "0"),
+            row.replace("false", r#"false,"cacheHit":true"#),
+            row.replace(r#""inputs":[]"#, r#""inputs":{}"#),
+            row.replace(r#""exitCode":0"#, r#""exitCode":"0""#),
+            row.replace(r#""targetLabel""#, r#""missingTarget""#),
+        ] {
+            compare(&invalid, None);
+        }
+    }
 }

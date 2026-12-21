@@ -2,6 +2,7 @@
 //! The live peer independently commits to every original stream.
 use super::*;
 use serde_json::Value;
+use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -10,13 +11,85 @@ pub(super) enum Mode {
     Replay,
 }
 
-pub(super) fn raw(path: &Path) -> io::Result<String> {
+fn direct(path: &Path) -> io::Result<fs::Metadata> {
     let stat = path.symlink_metadata()?;
     require(
         stat.is_file() && stat.nlink() == 1 && path.canonicalize()? == path,
         "indirect evidence",
     )?;
+    Ok(stat)
+}
+
+pub(super) fn raw(path: &Path) -> io::Result<String> {
+    direct(path)?;
     file_digest(path)
+}
+
+// The first read authenticates the bytes against the command digest.
+// Every reuse still requires a direct, stable, byte-identical file.
+// Only oversize logs take the original streaming and full digest path.
+#[derive(Default)]
+pub(crate) struct Snapshot(Option<(Role, String, Vec<u8>)>);
+
+impl Snapshot {
+    pub(crate) fn verify(&mut self, path: &Path, expected: &str, role: Role) -> io::Result<()> {
+        let limit = match role {
+            Role::Graph => 8,
+            Role::Program => 16,
+            Role::Upstream => 64,
+        } * 1024
+            * 1024;
+        let before = direct(path)?;
+        if self.0.is_none() && before.len() > limit {
+            return require(file_digest(path)? == expected, "changed command stream");
+        }
+        let mut file = fs::File::open(path)?;
+        let pending = if let Some((kind, hash, bytes)) = &self.0 {
+            require(
+                *kind == role && hash == expected && before.len() == bytes.len() as u64,
+                "different command stream",
+            )?;
+            let mut buf = [0; 32768];
+            for chunk in bytes.chunks(buf.len()) {
+                file.read_exact(&mut buf[..chunk.len()])?;
+                require(&buf[..chunk.len()] == chunk, "changed command bytes")?;
+            }
+            None
+        } else {
+            let mut bytes = vec![0; before.len() as usize];
+            file.read_exact(&mut bytes)?;
+            let hash = digest(&bytes);
+            require(hash == expected, "changed command stream")?;
+            Some((role, hash, bytes))
+        };
+        require(file.read(&mut [0])? == 0, "extended command stream")?;
+        for after in [file.metadata()?, direct(path)?] {
+            require(
+                after.is_file()
+                    && after.nlink() == 1
+                    && after.dev() == before.dev()
+                    && after.ino() == before.ino()
+                    && after.len() == before.len()
+                    && after.modified()? == before.modified()?,
+                "archive changed during verification",
+            )?;
+        }
+        if pending.is_some() {
+            self.0 = pending;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn bytes(&self, role: Role, expected: &str) -> io::Result<Option<&[u8]>> {
+        let Some((kind, hash, bytes)) = &self.0 else {
+            return Ok(None);
+        };
+        require(
+            *kind == role && hash == expected,
+            "snapshot outside command",
+        )?;
+        Ok(Some(bytes))
+    }
 }
 
 pub(super) fn record(path: &Path, value: &impl Serialize, mode: Mode) -> io::Result<String> {
@@ -33,7 +106,7 @@ pub(super) fn record(path: &Path, value: &impl Serialize, mode: Mode) -> io::Res
     Ok(sha)
 }
 
-fn copy(from: &Path, to: &Path, sha: &str, mode: Mode) -> io::Result<()> {
+fn copy(from: &Path, to: &Path, mode: Mode) -> io::Result<()> {
     if mode == Mode::Live {
         let input = from.symlink_metadata()?;
         require(
@@ -42,10 +115,15 @@ fn copy(from: &Path, to: &Path, sha: &str, mode: Mode) -> io::Result<()> {
         )?;
         io::copy(&mut fs::File::open(from)?, &mut create(to)?)?;
     }
-    require(raw(to)? == sha, "changed command stream")
+    Ok(())
 }
 
-pub(super) fn command(link: &Path, receipt: &Receipt, mode: Mode) -> io::Result<Digests> {
+pub(super) fn command(
+    link: &Path,
+    receipt: &Receipt,
+    mode: Mode,
+    mut stored: Option<&mut Snapshot>,
+) -> io::Result<Digests> {
     let base = match receipt.role {
         Role::Graph => "graph",
         Role::Upstream => "upstream",
@@ -69,12 +147,15 @@ pub(super) fn command(link: &Path, receipt: &Receipt, mode: Mode) -> io::Result<
         } else {
             &name
         };
-        copy(
-            &receipt.directory.join(original),
-            &dir.join(&name),
-            &sha,
-            mode,
-        )?;
+        let path = dir.join(&name);
+        copy(&receipt.directory.join(original), &path, mode)?;
+        if name == "spawns.json"
+            && let Some(snapshot) = stored.as_deref_mut()
+        {
+            snapshot.verify(&path, &sha, receipt.role)?;
+        } else {
+            require(raw(&path)? == sha, "changed command stream")?;
+        }
         logs.insert(format!("{base}/{name}"), sha);
     }
     Ok(logs)
@@ -170,6 +251,77 @@ pub(super) fn origin(
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::engine::tests::Scratch;
+
+    #[test]
+    fn only_a_verified_large_peer_log_may_fall_back() -> io::Result<()> {
+        let tmp = Scratch::new();
+        let log = tmp.0.join("spawns.json");
+        fs::File::create(&log)?.set_len(16 * 1024 * 1024 + 1)?;
+        let hash = file_digest(&log)?;
+        let mut archive = Snapshot::default();
+        assert!(
+            archive
+                .verify(&log, &digest(b"wrong"), Role::Program)
+                .is_err()
+        );
+        archive.verify(&log, &hash, Role::Program)?;
+        assert!(archive.bytes(Role::Program, &hash)?.is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn retained_bytes_are_never_evidence_by_themselves() -> io::Result<()> {
+        let tmp = Scratch::new();
+        let first = tmp.0.join("original");
+        let later = tmp.0.join("copy");
+        let bytes = vec![b'x'; 65537];
+        let sha = digest(&bytes);
+        let mut archive = Snapshot::default();
+        fs::write(&first, &bytes)?;
+        assert!(
+            archive
+                .verify(&first, &digest(b"wrong"), Role::Upstream)
+                .is_err()
+        );
+        assert!(archive.bytes(Role::Upstream, "wrong")?.is_none());
+        archive.verify(&first, &sha, Role::Upstream)?;
+        assert!(archive.bytes(Role::Program, &sha).is_err());
+        assert_eq!(archive.bytes(Role::Upstream, &sha)?, Some(bytes.as_slice()));
+        assert!(archive.bytes(Role::Upstream, "wrong").is_err());
+        assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+        fs::write(&later, &bytes)?;
+        archive.verify(&later, &sha, Role::Upstream)?;
+        assert!(
+            archive
+                .verify(&later, &digest(b"wrong"), Role::Upstream)
+                .is_err()
+        );
+        for i in [0, 32768, 65536] {
+            let mut changed = bytes.clone();
+            changed[i] ^= 1;
+            fs::write(&later, &changed)?;
+            assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+            assert!(
+                archive
+                    .verify(&later, &digest(&changed), Role::Upstream)
+                    .is_err()
+            );
+        }
+        fs::write(&later, &bytes[..65536])?;
+        assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+        fs::write(&later, vec![b'x'; 65538])?;
+        assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+        fs::remove_file(&later)?;
+        std::os::unix::fs::symlink(&first, &later)?;
+        assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+        fs::remove_file(&later)?;
+        fs::hard_link(&first, &later)?;
+        assert!(archive.verify(&later, &sha, Role::Upstream).is_err());
+        Ok(())
+    }
+
     #[test]
     fn only_a_direct_run_is_admissible() {
         for value in [

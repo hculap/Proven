@@ -278,7 +278,7 @@ pub(super) fn audit(
         logs.insert(format!("upstream/{file}"), file_digest(&dir.join(file))?);
     }
     let invocation = events::read(&dir, build.workspace, command, &plan.checksum)?;
-    reconcile(build, plan, invocation, logs)
+    reconcile(build, plan, invocation, logs, None)
 }
 
 /// Only after authenticating the dedicated library process and BEP.
@@ -288,16 +288,36 @@ pub(super) fn reconcile(
     plan: &LinkedPlan,
     invocation: Invocation,
     logs: Digests,
+    restore: Option<&super::iteration::Snapshot>,
 ) -> io::Result<Upstream> {
     let dir = build.evidence.join("upstream");
     let mut ledger = Ledger::default();
-    ledger.read(
-        &dir.join("spawns.json"),
-        plan,
-        build.compiler_sha256,
-        build.cache_archive_sha256.is_some(),
-        &invocation,
-    )?;
+    let cache = build.cache_archive_sha256.is_some();
+    if let Some(bytes) = restore
+        .map(|r| {
+            r.bytes(
+                super::peer::Role::Upstream,
+                logs.get("upstream/spawns.json")
+                    .ok_or_else(|| bad("missing upstream spawn digest"))?,
+            )
+        })
+        .transpose()?
+        .flatten()
+    {
+        // Decode the exact authenticated bytes through the same Row
+        // deserializer. No reserialization or alternate JSON vocabulary.
+        for row in serde_json::Deserializer::from_slice(bytes).into_iter::<Row>() {
+            ledger.add(row?, plan, build.compiler_sha256, cache, &invocation)?;
+        }
+    } else {
+        ledger.read(
+            &dir.join("spawns.json"),
+            plan,
+            build.compiler_sha256,
+            cache,
+            &invocation,
+        )?;
+    }
     let projection_sha256 = ledger.verify(build.library_lock, build.compiler_sha256)?;
     let reused = ledger.records.values().filter(|row| row.cache_hit).count();
     Ok(Upstream {

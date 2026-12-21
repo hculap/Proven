@@ -112,6 +112,17 @@ fn program_receipt(
     capture: capture::Capture,
     observed: execute::Observed,
 ) -> io::Result<LinkedProgram> {
+    Ok(program_receipt_with_plan(link, profile, capture, observed)?.0)
+}
+
+// Keep the already checked plan available for runtime origin issuance.
+// The ordinary batch path discards it immediately.
+fn program_receipt_with_plan(
+    link: &Path,
+    profile: &LinkedProfile,
+    capture: capture::Capture,
+    observed: execute::Observed,
+) -> io::Result<(LinkedProgram, LinkedPlan)> {
     check(
         observed.runners.is_empty(),
         "unexpected tests in linked program build",
@@ -145,7 +156,7 @@ fn program_receipt(
         seal: String::new(),
     };
     binding.seal = hash_json(&binding)?;
-    Ok(binding)
+    Ok((binding, capture.graph))
 }
 
 #[derive(Debug, Serialize)]
