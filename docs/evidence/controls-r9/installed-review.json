@@ -1,0 +1,115 @@
+{
+  "actualWorkerKernel": "7.0.0-1018-aws",
+  "archiveManifestSha256": "03bc0d75224bc8c37eb88d92466220bdb6382fa1333780fb386e32edc40618e7",
+  "archiveMembersExcludingChecksums": 12216,
+  "archiveResultLosses": {
+    "authorize": 1,
+    "display": 1,
+    "prove": 1,
+    "strict": 1
+  },
+  "capturePinsSha256": "03779a9e039a6fa7ef04527aa9126db21b66748959ea95a5d5bf940cfbf06050",
+  "captureSha256": "74a04e5e9a86405fafb51a408ffec24a814fa81925d469752cb64f2819d1a63a",
+  "checker": {
+    "binding": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+    "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "elf": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+    "publishAction": "69e167c7e6e3cd49a8ff912f09518c4d47229d636643aadc52beb9af77bc4bdb",
+    "verdictAction": "b09ee8b3a982420f33e34f14d1800fe471075d61d027858b593af581e1c95943"
+  },
+  "checkerRequests": 50,
+  "consumed": {
+    "authorize": 26,
+    "display": 5,
+    "prove": 13,
+    "strict": 2
+  },
+  "custody": {
+    "archiveBytes": 520902660,
+    "archiveSha256": "d67585e98563276d2eb81bd2fe908cf0cf067fb123eb785ef827676add1f8082",
+    "artifact": 17441368717,
+    "attempt": 1,
+    "byteCount": 520902826,
+    "conclusion": "success",
+    "control": "cc59191a8c54b886d42a7e4cac1c47283d1dc519",
+    "job": 156796749830,
+    "metadataSha256": "1dc88a1f41c98704a6abc4ba4a56d545b9c4c096ae206fc140e1b8dfee4765b4",
+    "run": 50807461579,
+    "sdkSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+    "source": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    "ticketSha256": "5fa47f145a582b4cd843b3748e4ed4fdce631f1c16e62766949d7598277dc8fe",
+    "workflowSha256": "1dda8732374c65c992044432d7e41aadd5f73707a8882fb7071f1e42a121ef82",
+    "zipSha256": "aafeb55b39dd662183b994a55c90a86246f6b69dd99e608911fdfb1a64ca094c"
+  },
+  "custodySha256": "c58d4ae3d0f79cc090c8498a26902eac2eaf416292fdd696fcc655970a881259",
+  "developmentCache": {
+    "bytes": 2584759885,
+    "files": 10176
+  },
+  "dispositions": {
+    "CHECKER_REJECTED": 4,
+    "SDK_PIN": 12,
+    "positive": 16
+  },
+  "failedProofPublicationAbsent": "p-9afe10a574f5a452e6a629677c2d0803",
+  "mcp": 10,
+  "observed": 32,
+  "originalArchiveMemberBytes": 3391794464,
+  "parserChecks": 4,
+  "phases": {
+    "baseline": 8,
+    "missing": 6,
+    "recovery": 12,
+    "swapped": 6
+  },
+  "projectReceipts": 39,
+  "replayPinsSha256": "d8a90eee609890a910f4cde7c9a12ae6efd4950e364f306f3867dde2b4ac88fb",
+  "replaySha256": "66b67b2ab5784d91ccdc7256b372e4612d6a61d21211199950f6bc562835a5c9",
+  "retainedPublications": {
+    "recovery": {
+      "checkerReceiptRequest": "16042717116533948176",
+      "checkerReceiptSha256": "3f384eeaa32a56c92785d8f495b5b62705f8d922346ca01c430e80ce3e4e3b3f",
+      "checkerReceiptStage": "prove",
+      "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "inputFiles": 733,
+      "inputsSha256": "fe76e247dc1bfdc2218931fc68871569a98d0a086b37dd4c58157b9aac28d226",
+      "proof": "PROVED",
+      "report": "REJECTED",
+      "reportJsonSha256": "541fb14aa4b3b8f0dd70816524a6945cdeea6456692989dd7abb6fca7a59095a",
+      "reportMarkdownSha256": "7772236db46e072d04090a292e1eb4418afd9515a210940cfa66a2249c424182",
+      "run": "p-cd5c6ee9822e55566f4b28746d1cc37a"
+    },
+    "sample": {
+      "checkerReceiptRequest": "13019627163596790360",
+      "checkerReceiptSha256": "4eb366351dd044bc07d93cdd448137223dfce4f5ea6f4ea420f2979f2a91d24b",
+      "checkerReceiptStage": "strict",
+      "elfSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc",
+      "inputFiles": 733,
+      "inputsSha256": "fe76e247dc1bfdc2218931fc68871569a98d0a086b37dd4c58157b9aac28d226",
+      "proof": "PROVED",
+      "report": "PASS",
+      "reportJsonSha256": "299165030405de83184440825f3def8f7e8cb8656adec472ae72ed3c1dd64826",
+      "reportMarkdownSha256": "3ffa0f2c1f6e63aa671a451064fcf2805648fbcec38c872fa37b73c6dc54e599",
+      "run": "p-ee6e371b1fc083a540021e4acd02ec2b"
+    }
+  },
+  "runnerLedgerSha256": "3e8be8214f14ff24fe9f50656648cd7e26972115564da9addfd9709a4a95c785",
+  "scope": "installed starter + default read-only MCP",
+  "sdkCliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+  "sdkImage": "ubuntu24/20261129.29.1@sha256:028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+  "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+  "sdkManifestSha256": "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb",
+  "sdkSettingsSha256": "10a75aea18e5a5df46ab7b146fb7b65c3fe67cbc0c0a8791d22d8ee25c4d4880",
+  "sourceLedgerSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db",
+  "starterSnapshot": "d791ac236f0220eed1e0f69668789d81b7bc8b122513041ce89b8c9ad5c14c01",
+  "strictReceipts": 2,
+  "substituteSha256": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+  "summarySha256": "10bd220b3707496bf4d796c1edbed43530f3b81d8e2524b2c9f81877d114ba6f",
+  "ticketRecordSha256": "85d88d2a718b399a2c838d7cc47f2c7421c9e7fff9847c3ac08f8cbc2aefff05",
+  "withheldRequests": {
+    "authorize": "14298838150075442916",
+    "display": "10925520937219991113",
+    "prove": "1981348724686483137",
+    "strict": "2683351773929738877"
+  }
+}

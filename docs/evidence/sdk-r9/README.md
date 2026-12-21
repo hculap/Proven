@@ -66,3 +66,51 @@ cmp "$D/sdk.json" docs/evidence/sdk-r9/descriptor.json
 The [hosted verifier](https://github.com/hculap/Proven/actions/runs/50803165632/job/156791879812) and independent local verification used the tag, source, workflow identity, original trusted roots and exact signed subject. Offline result SHA-256 `f3d481ea3fc3fce58ec6eac6454391a41b8f37e1bafeb25f3f96f376fecb3572`. Both unchanged offers matched and all 26 one-change controls were refused. The local control log hashes to `9f12ab56891ddfc57499fe784981c818699ee3bfd1eb04b2fa1ad85c45e07b85`.
 
 [Unsigned preflight](https://github.com/hculap/Proven/actions/runs/50800249758) returned `NEEDS_PURPOSE_REVIEW` on installation. Its host image and ordering of the component license sections differed from the signed builds. Only the two signed builds are paired. Timing, process and installation decisions require the separate signed observations.
+
+## Signed installation findings
+
+The [independent review](REVIEW.md) retained the two failed installation jobs. Each stopped for a purpose decision on 1,329 events, including the test theorem invocation at `check/432`. On each host the initial observer lacked a matching spawn input for that compiler path. The reconstructed diagnostic launcher, previous measured compiler on the same host, matching file identity and action records support the limited classification. The classification supplies no second byte measurement.
+
+The [separate inventory](https://github.com/hculap/Proven/actions/runs/50815523311) is pinned to `a5440eb55c4457121a1df939215996803e59bd07167b99f724907c7c04918166`. Across twelve source archives the original guest histories and both installations matched. The technical review index covered 327 inputs, SHA-256 `dbb41f0c07870f6b6b488a6b83a942214491838b664859165bb8aabdd9503d7c`. The coordinating engineer's separate 162-input index has SHA-256 `f1a71dfc3addb00090e27676bf621c13f5866e44f63ca6482233ac97f01e3f13`. The original size estimate for an older download failed in the local reader. Computing the exact stored ZIP length from the R9 signed asset sizes, names and headers gave 2,284,946,335 bytes for each transfer. A second local comparison first looked for the older clock log paths. The corrected comparison checked the timing worker's clock, transfers, warm result and both independent lane summaries.
+
+The [qualification worker](https://github.com/hculap/Proven/actions/runs/50816927275/job/156829242499) checked all 155 exported records against the authorized observations. [Qualification](qualification.json) returned `CANDIDATE_CROSS_CHECKED`. The [comparison](differences.json) records no outstanding differences. The resulting Hello executable has SHA-256 `a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc`. The broken proof published nothing.
+
+## SI05 observations
+
+Times are seconds rounded from [the signed measurements](timings.json). The installation and diagnostic workers are independent. Standard test and mutation commands ran after proof. The separate [developer workflow](../../DEVELOPER-ACCEPTANCE.md) exercises the installed CLI, background queue, watcher and MCP.
+
+| Worker and interval | Seconds |
+| --- | ---: |
+| Installed, transfer | 42.990 |
+| Installed, installation | 65.675 |
+| Installed, new through first response | 184.039 |
+| Installed, cold dev through response | 176.336 |
+| Installed, edited dev through response | 148.877 |
+| Installed, build | 170.027 |
+| Diagnostics, cold filtered baseline | 107.599 |
+| Diagnostics, edit to diagnostic | 1.845 |
+| Diagnostics, broken CLI / MCP | 1.828 / 1.536 |
+| Diagnostics, repair to check | 1.831 |
+| Diagnostics, edit through all client comparisons | 26.344 |
+| Diagnostics, first unfiltered run requiring the sibling test target | 111.039 |
+| Diagnostics, restored prove / test / mutate | 114.587 / 149.922 / 269.804 |
+
+## Verify the published observations
+
+Run from a trusted checkout while the original assets are available.
+
+~~~bash
+set -euo pipefail
+umask 077
+work=$(mktemp -d)
+gh api repos/hculap/Proven/actions/artifacts/17445017218/zip >"$work/replay.zip"
+echo "3246c31d5f90c30d2f142096d9b82cf8f929d5ff23345fa2f2575352fcc56958  $work/replay.zip" | sha256sum --strict -c -
+for path in qualification.json first/timings.json comparison/differences.json
+do
+  unzip -p "$work/replay.zip" "replay/$path" | cmp - "docs/evidence/sdk-r9/${path##*/}"
+done
+unzip -p "$work/replay.zip" replay/review.json >"$work/review.json"
+echo "e033c7f110c4ff2ee81495afeb2ed323d2e7c79f81ef90dff2cf11ba7e04359e  $work/review.json" | sha256sum --strict -c -
+echo "1203f367e22daba3f1da71a3a07b9446b971d0e13acd1463896d4f7a845a3d29  docs/evidence/sdk-r9/qualification.json" | sha256sum --strict -c -
+python3 -IBS tests/sdk/warm_latency.py docs/evidence/sdk-r9/timings.json
+~~~

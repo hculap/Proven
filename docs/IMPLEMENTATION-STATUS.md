@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 14:08 UTC
+
+Signed SDK01–06 and SI04–05 verified at eb28db19e760a4a5729c2cd87b154959b521aa1c. [Final qualification](evidence/sdk-r9/README.md) run 50816927275, worker 156829242499, operator index 330b306f2ebbd1e2e4ee559a36135d518f8b24b2748e209c28fd642b94058f3d. Both the independent SDK reader and coordinator verified the same 155 export records and the nine comparison fields. The original process-review stops are retained. The four installed developer suites were re-expanded and joined to the signed measurements. Their [separate decision](DEVELOPER-ACCEPTANCE.md) awaits independent review. Public operator f09e329 adds a pre-submission condition. Strengthen direct-ticket reconstruction after the independent review.
+
+AG05 [installed controls](evidence/controls-r9/installed.md) independently verified. [Failed observation and evidence](evidence/controls-r9/incident/README.md) reacquired twice. Await the remaining original legacy and fresh modern late groups, 50800249825 and 50815967676. CLI 50800249727 and protected qualification 50800418236 still running. Continue the external observer then second T14 submission after preserving the original check. G7 and G8 materials staged for review only, no registration or participant start. No trial permit. No release.
+
 ### 21 December 2026, 13:55 UTC
 
 R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c remains in verification. Primary 50800418236 and standalone 50800249727 are running. Both signed installations of 50803165632 correctly stopped for purpose review. The inventory controller 5c4b6de5ff0ce709261b56d9c8dcbf2f5e4122ec is rechecking both in [50815523311](https://github.com/hculap/Proven/actions/runs/50815523311). Complete the independent process review, sign off the exact inventory if supported, requalify and join the signed observations to the four developer suites. Independent warm maximum 4.144760100 seconds across 16 windows. No admission has been issued.

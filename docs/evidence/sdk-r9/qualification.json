@@ -1,0 +1,30 @@
+{
+  "archiveSha256": "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e",
+  "audit": {
+    "build": "5d4650f7d05363ce625d19ba050f8c60c496f213ae4e123fdb2042cdd8dc8d9f",
+    "repeat": "be062ad1b087ea0f029c970ffb215e3b89973e77f23c87c49baaeb3990385c61"
+  },
+  "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "differencesSha256": "d08c047d561ad5d04ae99f87c95ffe3a944444046d5c5e4e23ab624cc888ea3b",
+  "format": "proven.release.result.v1",
+  "indices": {
+    "first": "db5640e0d247a8e01ebd68da8cc451169467c506158b0d5836360795ee3f5854",
+    "second": "2d5dee4e07fecd0043a92c45d556dbd3d4cdfe774d137e16ec8c59520a541ad1"
+  },
+  "inventorySha256": "a5440eb55c4457121a1df939215996803e59bd07167b99f724907c7c04918166",
+  "limits": [
+    "Candidate qualification only. No PRD or final demo decision."
+  ],
+  "package": "proven-0.1.8-r9-x86_64-linux-v3",
+  "reviewSha256": "e033c7f110c4ff2ee81495afeb2ed323d2e7c79f81ef90dff2cf11ba7e04359e",
+  "source": {
+    "ref": "refs/tags/sdk-v0.1.8-r9",
+    "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    "runId": "gh-50803165632-1",
+    "workflowSha256": "e1f3728e3a9f3ccc8b7a2c4d8611e7c28650f5e03500bad81ddbf75498365d5d"
+  },
+  "status": "CANDIDATE_CROSS_CHECKED",
+  "timingsSha256": "bafb5ffd61c44842dde952b87b0099e62de507e76d2201c47bfa2b503d6051a5",
+  "upgrade": true
+}
