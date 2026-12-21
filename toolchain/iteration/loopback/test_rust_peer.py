@@ -59,8 +59,10 @@ class Enrollment(unittest.TestCase):
     def test_explicit_unsigned_tail_and_roster(self):
         self.assertTrue(prepare.selected(b"rust-peer-01\n"))
         self.assertTrue(prepare.selected(b"rust-peer-02\n"))
+        self.assertTrue(prepare.selected(b"rust-peer-03\n"))
+        self.assertTrue(prepare.selected(b"reload-02\n"))
         self.assertFalse(prepare.selected(b"sealed-01\n"))
-        for raw in [b"rust-peer-01", b" rust-peer-01\n", b"rust-peer-03\n", b"RUST-PEER-01\n"]:
+        for raw in [b"rust-peer-01", b" rust-peer-01\n", b"rust-peer-04\n", b"RUST-PEER-01\n"]:
             self.assertRaises(ValueError, prepare.selected, raw)
         self.assertEqual(prepare.NATIVE, run.PROFILE)
         self.assertEqual({p.name for p in prepare.NATIVE_TOOLS}, {
@@ -109,6 +111,53 @@ class Enrollment(unittest.TestCase):
                 ("signed", True), ("releaseCredit", 0), ("loopbackProbe", {"tools": {"peer.py": PIN}}),
             ]:
                 self.assertRaises(ValueError, run.fixture, {**good, key: wrong}, {}, {})
+
+
+class WarmGraphs(Sample):
+    def profile(self):
+        return {
+            "signed": False, "releaseCredit": False, "rustPeer": run.PROFILE,
+            "sealedSdk": {"format": "proven.sealed-sdk.v1", "releaseCredit": False},
+            "loopbackProbe": {"tools": {"graph_wire.py": sha(HERE.parent / "graph_wire.py")}},
+            "warmGraphProto": {"format": "proven.warm-graph-proto.v1", "releaseCredit": False},
+        }
+
+    def test_graph_policy_and_pinned_reader(self):
+        self.assertIsNone(rr.wire_reader({}))
+        self.assertIsNone(review.wire_reader({}))
+        self.assertIsNotNone(rr.wire_reader(self.profile()))
+        self.assertIsNotNone(review.wire_reader(self.profile()))
+        for key, value in [
+            ("signed", True), ("releaseCredit", 0), ("warmGraphProto", None),
+            ("warmGraphProto", {**self.profile()["warmGraphProto"], "releaseCredit": 0}),
+            ("warmGraphProto", {**self.profile()["warmGraphProto"], "flags": []}),
+            ("loopbackProbe", {"tools": {"graph_wire.py": PIN}}),
+            ("rustPeer", {**run.PROFILE, "project": "other"}),
+            ("rattleTicket", None), ("rattleAction", {}),
+        ]:
+            wrong = {**self.profile(), key: value}
+            for reader in rr.wire_reader, review.wire_reader:
+                self.assertRaises(ValueError, reader, wrong)
+
+    def test_only_warm_graph_changes_and_other_members_stay_blocked(self):
+        for role in "graph", "program", "upstream":
+            for sequence in 1, 4:
+                row = {"role": role, "sequence": sequence}
+                expected = "program.json" if role == "graph" else "spawns.json"
+                self.assertEqual(rr.output_file(row, False), expected)
+                if sequence == 4 and role == "graph":
+                    expected = "program.pb"
+                self.assertEqual(rr.output_file(row, True), expected)
+        request = "broker/requests/" + IDS[0] + "/"
+        self.assertIsNone(review.permitted(request + "program.pb", "base"))
+        self.assertEqual(review.permitted(request + "program.pb", "base", wire=True), "file")
+        self.assertIsNone(review.permitted(request + "analysis.pb", "base", wire=True))
+        base = rr.argv("graph", IDS[0])
+        converted = [s.replace("--output=jsonproto", "--output=proto")
+                     .replace("/program.json", "/program.pb") for s in base]
+        self.assertEqual(rr.argv("graph", IDS[0], proto=True), converted)
+        for role in "program", "upstream":
+            self.assertEqual(rr.argv(role, IDS[0], proto=True), rr.argv(role, IDS[0]))
 
 
 class NativeControls(Sample):

@@ -97,7 +97,9 @@ def sources(out, pin, plan):
     expected = {**plan["inputs"], "plan.json": pin}
     exact(tree(controls), expected, "different control scope")
     exact(read(out / "controls.json"), expected, "different retained controls")
-    require(raw(controls / "experiment.txt") == b"reload-01\n", "different experiment selector")
+    wire = core.wire_reader(plan) is not None
+    marker = b"reload-02\n" if wire else b"reload-01\n"
+    require(raw(controls / "experiment.txt") == marker, "different experiment selector")
     fields(plan, {
         "signed": False, "releaseCredit": False, "format": "proven.iteration.v1",
         "sealedSdk": {"format": "proven.sealed-sdk.v1", "releaseCredit": False},
@@ -106,11 +108,12 @@ def sources(out, pin, plan):
     tools = plan["loopbackProbe"]["tools"]
     require(plan.keys() == {"format", "session", "controller", "revision", "sdkLockSha256",
                             "cliSha256", "inputs", "sealedSdk", "loopbackProbe", "rustPeer",
-                            "reload", "signed", "releaseCredit"}
+                            "reload", "signed", "releaseCredit"} | ({"warmGraphProto"} if wire else set())
             and plan["loopbackProbe"]["releaseCredit"] is False
             and tools.keys() == {"probes.py", "probe.py", "hostcost.py", "handoff_observer.py",
                                  "chain.py", "run.py", "rust_run.py", "rust_receipts.py",
                                  "subjects.py", "cases.py", "rust_reload.py"}
+                                 | ({"graph_wire.py"} if wire else set())
             and all(checksum(pin) for pin in tools.values()), "unexpected peer enrollment")
     fields(read(out / "worker.json"), {"controller": plan["controller"], "runId": plan["session"],
                                       "suite": "loopback"}, "unrelated controller or worker")
@@ -343,7 +346,7 @@ def transport(row, admission, observed, listeners, physical):
     return server
 
 
-def argv(role, key):
+def argv(role, key, *, proto=False):
     folder = "/work/broker/requests/" + key
     graph = role == "graph"
     args = [*BAZEL, "aquery" if graph else "build", "--define", "checked=off",
@@ -351,8 +354,10 @@ def argv(role, key):
             "--invocation_id=" + key, "--build_event_json_file=" + folder + "/events.jsonl",
             "--disk_cache=/work/cache"]
     if graph:
-        return [*args, "--include_commandline", "--include_param_files", "--output=jsonproto",
-                "--output_file=" + folder + "/program.json", "deps(//app:hello)"]
+        return [*args, "--include_commandline", "--include_param_files",
+                "--output=proto" if proto else "--output=jsonproto",
+                "--output_file=" + folder + ("/program.pb" if proto else "/program.json"),
+                "deps(//app:hello)"]
     return [*args, "--execution_log_json_file=" + folder + "/spawns.json",
             "--noexecution_log_sort", *(UPSTREAM if role == "upstream" else ["//app:hello"])]
 
@@ -390,7 +395,7 @@ def progress(rows, folder, cold):
             "BEP progress differs from process output")
 
 
-def events(folder, row):
+def events(folder, row, *, proto=False):
     rows = [parse(data) for data in raw(folder / "events.jsonl").splitlines()]
     [start] = [e["started"] for e in rows if "started" in e]
     [finish] = [e["finished"] for e in rows if "finished" in e]
@@ -425,7 +430,8 @@ def events(folder, row):
     targets = ["deps(//app:hello)"] if graph else UPSTREAM if upstream else ["//app:hello"]
     exact(sections["residual"]["chunkList"]["chunk"], targets, "wrong target")
     if graph:
-        fields(opts, {"output": ["jsonproto"], "output_file": [row["output"]],
+        require(not any("aquery_dump" in k for k in opts), "post-build dump not allowed")
+        fields(opts, {"output": ["proto" if proto else "jsonproto"], "output_file": [row["output"]],
                       "include_commandline": ["1"], "include_param_files": ["1"]}, "wrong graph")
     else:
         fields(opts, {"execution_log_json_file": [row["output"]], "execution_log_sort": ["0"]},
@@ -469,6 +475,7 @@ def bazel_command(image, peer, seen, original):
 class Broker:
     def __init__(self, folder, plan, admission, measurement, seen):
         self.folder, self.plan = folder, plan
+        self.reader = core.wire_reader(plan)
         self.admission, self.measurement = admission, measurement
         self.requests, self.sessions, self.seen = [], set(), seen
         self.server = self.bazel = self.cold = self.library = self.restore = None
@@ -481,7 +488,8 @@ class Broker:
         [line] = lines(path, 1)
         row = parse(line)
         number = len(self.requests) + 1
-        output = "program.json" if role == "graph" else "spawns.json"
+        proto = self.reader is not None and role == "graph" and number > 1
+        output = ("program.pb" if proto else "program.json") if role == "graph" else "spawns.json"
         base = "/work/broker/requests/" + key + "/"
         hashes = {k: logs[role + "/" + k] for k in ("events.jsonl", "stdout", "stderr", output)}
         actual = {"command.json": digest(line), **hashes}
@@ -497,7 +505,7 @@ class Broker:
             "planSha256": self.admission["planSha256"], "inputsSha256": typed(inputs),
             "directory": base[:-1], "stdout": base + "stdout", "stderr": base + "stderr",
             "metadata": base + "command.json", "events": base + "events.jsonl",
-            "output": base + output, "argv": argv(role, key), "cwd": "/work/module",
+            "output": base + output, "argv": argv(role, key, proto=proto), "cwd": "/work/module",
             "environment": BAZEL_ENV, "code": code, "files": hashes,
             "startNs": start, "stopNs": stop, "elapsedNs": elapsed, "start": utc(start),
             "end": utc(stop), "listener": peer["listener"],
@@ -527,7 +535,7 @@ class Broker:
         self.sessions.add(session)
         require(len(self.sessions) == 1, "changed native peer, JVM or custody")
         self.requests.append([key, digest(line)])
-        return row, events(target, row)
+        return row, events(target, row, proto=proto)
 
     def capture(self, view, physical, peer, observed, inputs, logs):
         cold = view == "baseline"
@@ -790,6 +798,7 @@ class Replay:
     def __init__(self):
         self.runtime = self.origin = self.upstream = self.baseline = None
         self.journal = {}
+        self.cold_graph = None
 
     def check(self, view, run, observed, inputs, state, logs, broker, invocation):
         cold, failed = view == "baseline", view == "broken"
@@ -798,7 +807,13 @@ class Replay:
         exact(inputs["app"], subset(state["generated"], "app/"), "wrong generated app")
         require(inputs.keys() == {"app", "runtime"} and typed(inputs["runtime"]) == h.RUNTIME_SOURCES,
                 "wrong runtime or source scope")
-        graph = raw(link / "graph/program.json")
+        if broker.reader is None or cold:
+            graph = raw(link / "graph/program.json")
+            if broker.reader is not None:
+                self.cold_graph = broker.reader.current(graph)
+        else:
+            require(self.cold_graph is not None, "missing enrolled cold graph")
+            graph = broker.reader.current(self.cold_graph, raw(link / "graph/program.pb"))
         actions, info = h.plan(graph)
         exact(observed["graph"], info, "different action plan")
         key = state["runId"]

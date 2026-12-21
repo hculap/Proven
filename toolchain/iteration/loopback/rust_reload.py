@@ -298,6 +298,7 @@ def experiment(peer, plan, pin, server):
     strict.transition("baseline", control, reverse, None)
     require(files(APP) == sources["baseline"], "unexpected baseline input")
     original = direct(APP, PROOF).read_text()
+    reader = rr.wire_reader(plan)
     watch = Watch(peer, plan, pin)
     history, previous, chronicle = {}, [], {}
     runtime = None
@@ -309,14 +310,14 @@ def experiment(peer, plan, pin, server):
                     mark = commit(view, rr.VIEWS[index-1], sources, control, reverse, original)
                 physical, reply = watch.receive(stream, view, index+1, mark)
                 roles = ["graph", "upstream", "program"] if index == 0 else ["graph", "program"]
-                previous, rows = rr.collect(previous, roles)
+                previous, rows = rr.collect(previous, roles, wire=reader is not None)
                 endpoint = strict.check_rows(
                     peer, server, rows, physical, plan, pin, view, watch=watch,
                 )
                 run = strict.prove(
                     view, reply, sources[view], snapshots[view], private, seen, watcher=True,
                 )
-                runtime, graph = rr.actions(view, rows, runtime, run)
+                runtime, graph = rr.actions(view, rows, runtime, run, reader=reader, origin=previous[0][0])
                 key = rows[-1]["invocation"]
                 record = direct(rr.CHRONICLE, key + ".json")
                 read(record)
@@ -337,7 +338,7 @@ def experiment(peer, plan, pin, server):
     watch.verify_shutdown()
     drain = peer.finish()
     p.record(p.RESULT / "drain.json", drain)
-    rr.collect(previous, [])
+    rr.collect(previous, [], wire=reader is not None)
     require(files(rr.CHRONICLE) == chronicle, "changed chronicle during shutdown")
     rr.shutdown(drain, rows[-1]["server"])
     p.record(p.RESULT / "findings.json", {

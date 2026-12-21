@@ -38,8 +38,11 @@ TICKET_TOOLS = TOOLS + [HERE / "runfiles.py", HERE / "pilot.py", HERE / "ticket_
 ]
 
 
+WIRE = (b"rust-peer-03\n", b"reload-02\n")
+
+
 def selected(marker):
-    if marker in (b"rust-peer-01\n", b"rust-peer-02\n", b"reload-01\n"):
+    if marker in (b"rust-peer-01\n", b"rust-peer-02\n", b"reload-01\n", *WIRE):
         return True
     require(not any(word in marker.lower() for word in (b"rust-peer", b"reload")),
             "malformed native peer selector")
@@ -49,7 +52,8 @@ def selected(marker):
 def exercise(root, sdk, build, manifest, session, controller):
     marker = (HERE.parent / "rehearse.txt").read_bytes()
     native = selected(marker)
-    watch = marker == b"reload-01\n"
+    watch = marker in (b"reload-01\n", b"reload-02\n")
+    wire = marker in WIRE
     action = marker in (b"action-01\n", b"action-02\n", b"action-03\n", b"action-04\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
     ticket = marker in (b"ticket-02\n", b"ticket-03\n", b"ticket-04\n")
@@ -57,16 +61,20 @@ def exercise(root, sdk, build, manifest, session, controller):
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     if watch:
         tools = [*tools, HERE / "rust_reload.py"]
+    if wire:
+        tools = [*tools, HERE.parent / "graph_wire.py"]
     out = root / "evidence"
     controls = fresh(out / "controls")
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
     (controls / "experiment.txt").write_bytes(
-        b"ticket-02\n" if ticket else b"action-01\n" if action else
+        marker if wire else b"ticket-02\n" if ticket else b"action-01\n" if action else
         b"reload-01\n" if watch else b"rust-peer-01\n" if native else b"loopback-02\n"
     )
     extra = {}
+    if wire:
+        extra["warmGraphProto"] = {"format": "proven.warm-graph-proto.v1", "releaseCredit": False}
     if watch:
         extra["reload"] = {"format": "proven.reload.v1", "releaseCredit": False, "project": "hello"}
     if action:
@@ -134,7 +142,7 @@ def exercise(root, sdk, build, manifest, session, controller):
         if native:
             from toolchain.iteration.loopback.rust_review import retain
 
-            retained = retain(state, out, inputs["sdkLockSha256"])
+            retained = retain(state, out, inputs["sdkLockSha256"], wire=wire)
         require(tree(controls) == before, "different controls")
     require(job["exit"] == 0, "incomplete loopback observation")
     log = (out / "guest" / "stdout").read_bytes().splitlines()

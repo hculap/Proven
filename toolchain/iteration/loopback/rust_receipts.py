@@ -63,7 +63,22 @@ def utc(ns):
     return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(seconds)) + f".{fraction:09d}Z"
 
 
-def argv(role, key):
+def wire_reader(plan):
+    if "warmGraphProto" not in plan:
+        return None
+    import graph_wire
+
+    graph_wire.enrolled(plan)
+    return graph_wire
+
+
+def output_file(row, wire):
+    if row["role"] != "graph":
+        return "spawns.json"
+    return "program.pb" if wire and row["sequence"] > 1 else "program.json"
+
+
+def argv(role, key, *, proto=False):
     require(role in ("graph", "upstream", "program"), "wrong request role")
     folder = REQUESTS / invocation(key)
     graph = role == "graph"
@@ -75,8 +90,10 @@ def argv(role, key):
     ]
     if graph:
         return [
-            *options, "--include_commandline", "--include_param_files", "--output=jsonproto",
-            f"--output_file={folder}/program.json", "deps(//app:hello)",
+            *options, "--include_commandline", "--include_param_files",
+            "--output=proto" if proto else "--output=jsonproto",
+            f"--output_file={folder}/program." + ("pb" if proto else "json"),
+            "deps(//app:hello)",
         ]
     return [
         *options, f"--execution_log_json_file={folder}/spawns.json",
@@ -108,7 +125,7 @@ def order(rows, previous, roles):
     return chain_ids, [row for row, _ in current]
 
 
-def collect(previous, roles):
+def collect(previous, roles, *, wire=False):
     private(ROOT)
     rows = []
     for folder in private(REQUESTS).iterdir():
@@ -120,7 +137,7 @@ def collect(previous, roles):
             and raw.endswith(b"\n") and b"\n" not in raw[:-1],
             "different command layout",
         )
-        output = "program.json" if row["role"] == "graph" else "spawns.json"
+        output = output_file(row, wire)
         expected = {"stdout", "stderr", "events.jsonl", output}
         require(
             {path.name for path in folder.iterdir()} == expected | {"command.json"},
@@ -184,7 +201,7 @@ def memory(row, pgid):
 def observed(row, physical, peer, plan, pin, before, expected_code):
     key = row["invocation"]
     folder = REQUESTS / key
-    output = "program.json" if row["role"] == "graph" else "spawns.json"
+    output = output_file(row, wire_reader(plan) is not None)
     server = peer["server"]
     require(os.getpgid(server["pid"]) == peer["serverPgid"], "changed JVM process group")
     memory(row, peer["serverPgid"])
@@ -192,7 +209,7 @@ def observed(row, physical, peer, plan, pin, before, expected_code):
         "name": "hello", "directory": str(folder), "stdout": str(folder / "stdout"),
         "stderr": str(folder / "stderr"), "metadata": str(folder / "command.json"),
         "events": str(folder / "events.jsonl"), "output": str(folder / output),
-        "argv": argv(row["role"], key), "cwd": str(p.MODULE), "environment": p.ENV,
+        "argv": argv(row["role"], key, proto=output == "program.pb"), "cwd": str(p.MODULE), "environment": p.ENV,
         "code": expected_code, "planSha256": pin,
         "observer": identity(peer["observer"], Path(observer.h.PY), peer["pythonSha256"]),
         "peer": identity(peer["peer"], BINARY, plan["cliSha256"]),
@@ -212,7 +229,7 @@ def observed(row, physical, peer, plan, pin, before, expected_code):
     )
 
 
-def events(folder, row, code):
+def events(folder, row, code, *, wire=False):
     records = [parse(data) for data in direct(folder, "events.jsonl").read_bytes().splitlines()]
     [start] = [item["started"] for item in records if "started" in item]
     [finish] = [item["finished"] for item in records if "finished" in item]
@@ -249,8 +266,12 @@ def events(folder, row, code):
         "wrong BEP identity, command, status or options",
     )
     if graph:
+        output = output_file(row, wire)
         require(
-            options["output_file"] == [str(folder / "program.json")]
+            options["output_file"] == [str(folder / output)]
+            and options["output"] == ["proto" if output == "program.pb" else "jsonproto"]
+            and options["include_commandline"] == ["1"] and options["include_param_files"] == ["1"]
+            and "skyframe_state" not in options and not any("aquery_dump" in k for k in options)
             and sections["residual"]["chunkList"]["chunk"] == ["deps(//app:hello)"],
             "different graph path or target",
         )
@@ -264,11 +285,21 @@ def events(folder, row, code):
     return start
 
 
-def actions(view, rows, runtime, result):
+def actions(view, rows, runtime, result, *, reader=None, origin=None):
     first, last = rows[0], rows[-1]
-    graph_file = REQUESTS / first["invocation"] / "program.json"
-    actions, graph = h.plan(graph_file.read_bytes())
     cold = runtime is None
+    filename = output_file(first, reader is not None)
+    folder = REQUESTS / first["invocation"]
+    graph_file = direct(folder, filename)
+    require(sha(graph_file) == first["files"][filename], "changed current graph")
+    data = graph_file.read_bytes()
+    if reader is not None:
+        require(cold == (first["sequence"] == 1) == (first["invocation"] == origin),
+                "different cold graph origin")
+        initial = direct(REQUESTS / invocation(origin), "program.json")
+        data = reader.current(data) if cold else reader.current(initial.read_bytes(), data)
+    actions, graph = h.plan(data)
+    require(sha(graph_file) == first["files"][filename], "changed graph after analysis")
     if cold:
         chain.check_restore(list(h.spawns(REQUESTS / rows[1]["invocation"] / "spawns.json")))
     folder = REQUESTS / last["invocation"]

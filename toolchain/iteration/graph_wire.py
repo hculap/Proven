@@ -1,11 +1,15 @@
-"""Private graph-02 differential. JSON remains the sole proof-plan input."""
+"""Private graph-02 differential and enrolled full targeted graph comparison."""
 
 import hashlib
+import json
 from collections import Counter
 from graphlib import TopologicalSorter
 from pathlib import Path
 
-import hostcost as h
+if __package__:
+    from . import hostcost as h
+else:
+    import hostcost as h
 from probes import parse, require, sha
 
 # Counterbalance the two direct transports on separate edits. Every transition
@@ -304,16 +308,53 @@ def payload(kind, row, ignored):
     return b"".join(chunk for _, chunk in fields(kind, values))
 
 
-def compare(data, wire):
+def matched(data, wire, *, fixed_configurations):
     """Ignore outer emission order and local IDs only. Every edge survives."""
     require(0 < len(data) <= LIMIT and 0 < len(wire) <= LIMIT, "graph size")
     graph = parse(data)
     expected = Counter(fields(ROOT, graph))
     binary = Decoder(wire).message(ROOT, len(wire))
     require(graph.get("actions") and binary.get("actions"), "empty graph")
+    if fixed_configurations:
+        require(index(binary["configuration"]) == index(graph["configuration"]),
+                "configuration IDs differ from serialized action records")
     remap(binary, graph)
     require(expected == Counter(fields(ROOT, binary)), "different action graph")
+    return graph, binary
+
+
+def compare(data, wire):
+    graph, _ = matched(data, wire, fixed_configurations=False)
     return {key: len(graph.get(key, [])) for key, _ in FIELDS[ROOT]}
+
+
+def enrolled(plan):
+    item = plan["warmGraphProto"]
+    require(
+        plan["signed"] is False and plan["releaseCredit"] is False
+        and plan["rustPeer"]["project"] == "hello"
+        and plan["rustPeer"]["releaseCredit"] is False
+        and plan["rustPeer"]["format"] == "proven.rust-peer.v1"
+        and plan["sealedSdk"]["format"] == "proven.sealed-sdk.v1"
+        and plan["sealedSdk"]["releaseCredit"] is False
+        and {"rattleTicket", "rattleAction"}.isdisjoint(plan)
+        and item == {"format": "proven.warm-graph-proto.v1", "releaseCredit": False}
+        and item["releaseCredit"] is False
+        and plan["loopbackProbe"]["tools"]["graph_wire.py"] == sha(Path(__file__)),
+        "different unsigned warm graph profile or reader",
+    )
+
+
+def current(cold, wire=None):
+    """The measured caller chooses the format. Never infer it from untrusted bytes."""
+    require(hashlib.sha256(cold).hexdigest() ==
+            "3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7",
+            "different cold graph")
+    if wire is None:
+        return cold
+    _, binary = matched(cold, wire, fixed_configurations=True)
+    # A parser view of this command only. Retain the exact protobuf separately.
+    return json.dumps(binary, separators=(",", ":"), ensure_ascii=False).encode()
 
 
 def regular(path):

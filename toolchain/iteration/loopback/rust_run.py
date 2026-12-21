@@ -40,6 +40,7 @@ def fixture(plan, control, lock):
         and "peer.py" not in plan["loopbackProbe"]["tools"],
         "unexpected sealed SDK profile",
     )
+    rr.wire_reader(plan)
     return snapshots(plan, control, lock)
 
 
@@ -235,12 +236,13 @@ def transition(view, control, reverse, original):
 
 
 def check_rows(peer, server, rows, physical, plan, pin, view, *, watch=None):
+    wire = rr.wire_reader(plan) is not None
     before = physical["wallStartNs"]
     endpoint = None
     for row in rows:
         folder = rr.REQUESTS / row["invocation"]
         failed = view == "broken" and row["role"] == "program"
-        start = rr.events(folder, row, int(failed))
+        start = rr.events(folder, row, int(failed), wire=wire)
         current = server(p.GUEST / "home", start)
         require(endpoint is None or endpoint == current, "different server in one proof")
         if endpoint is None:
@@ -253,6 +255,7 @@ def check_rows(peer, server, rows, physical, plan, pin, view, *, watch=None):
             hostcost.events(
                 folder, row["argv"][3], row["invocation"], row, p.TARGET,
                 view == "baseline", False,
+                transport="proto" if rr.output_file(row, wire) == "program.pb" else None,
             )
         before = row["stopNs"]
     require(server(p.GUEST / "home", start) == endpoint, "changed public server metadata")
@@ -289,16 +292,17 @@ def setup(peer, plan):
 
 def experiment(peer, plan, pin, server):
     control, sources, snapshots, private, seen, reverse = setup(peer, plan)
+    reader = rr.wire_reader(plan)
     history, previous, chronicle = {}, [], {}
     runtime = original = None
     for view in rr.VIEWS:
         saved = transition(view, control, reverse, original)
         physical, reply = launch(view)
         roles = ["graph", "upstream", "program"] if view == "baseline" else ["graph", "program"]
-        previous, rows = rr.collect(previous, roles)
+        previous, rows = rr.collect(previous, roles, wire=reader is not None)
         endpoint = check_rows(peer, server, rows, physical, plan, pin, view)
         run = prove(view, reply, sources[view], snapshots[view], private, seen)
-        runtime, graph = rr.actions(view, rows, runtime, run)
+        runtime, graph = rr.actions(view, rows, runtime, run, reader=reader, origin=previous[0][0])
         if view == "baseline":
             original = direct(APP, PROOF).read_text()
         key = rows[-1]["invocation"]
@@ -318,7 +322,7 @@ def experiment(peer, plan, pin, server):
         p.record(p.RESULT / view / "observed.json", history[view])
     drain = peer.finish()
     p.record(p.RESULT / "drain.json", drain)
-    rr.collect(previous, [])
+    rr.collect(previous, [], wire=reader is not None)
     require(files(rr.CHRONICLE) == chronicle, "changed chronicle during shutdown")
     rr.shutdown(drain, rows[-1]["server"])
     p.record(p.RESULT / "findings.json", {

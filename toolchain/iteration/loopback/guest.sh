@@ -79,7 +79,11 @@ if (( $# == 10 )); then
     install -m444 "$here/rust_run.py" "$here/rust_receipts.py" \
         "$here/../../../tests/sdk/developer/subjects.py" "$here/../../../tests/sdk/developer/cases.py" \
         "$root/operator/tools/"
-    if [[ $(<"$controls/experiment.txt") == reload-01 ]]; then
+    marker=$(<"$controls/experiment.txt")
+    if [[ $marker == rust-peer-03 || $marker == reload-02 ]]; then
+        install -m444 "$here/../graph_wire.py" "$root/operator/tools/"
+    fi
+    if [[ $marker == reload-01 || $marker == reload-02 ]]; then
         install -m444 "$here/rust_reload.py" "$root/operator/tools/"
     fi
     tail+=(rust-peer-v1)

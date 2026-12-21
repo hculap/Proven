@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import stat
+import sys
 from pathlib import Path
 
 from common import canonical, checksum, direct, fresh, parse, read, require, sha, token, tree, write
@@ -30,7 +31,24 @@ def private(lock):
     return "guest/cache/proven/" + canonical([APP, checksum(lock)])
 
 
-def permitted(name, base):
+def wire_reader(plan):
+    if "warmGraphProto" not in plan:
+        return None
+    # Import the controller's reviewed helper only, never the guest capture.
+    sdk = Path(__file__).resolve().parents[3] / "tests/sdk"
+    if "probes" in sys.modules:
+        require(Path(sys.modules["probes"].__file__).resolve() == sdk / "probes.py",
+                "different SDK observer module")
+    sys.path.insert(0, str(sdk))
+    try:
+        from toolchain.iteration import graph_wire
+    finally:
+        sys.path.pop(0)
+    graph_wire.enrolled(plan)
+    return graph_wire
+
+
+def permitted(name, base, *, wire=False):
     if name in {
         "broker", "broker/requests", "broker/shutdown", "chronicle",
         "guest", "guest/cache", "guest/cache/proven", base, base + "/records", base + "/latest",
@@ -42,6 +60,7 @@ def permitted(name, base):
             + r"/(command\.json|stdout|stderr|events\.jsonl|program\.json|spawns\.json)",
             name,
         )
+        or (wire and re.fullmatch("broker/requests/" + UUID + r"/program\.pb", name))
         or re.fullmatch(r"broker/shutdown/(command\.json|stdout|stderr)", name)
         or re.fullmatch("chronicle/" + UUID + r"\.json", name)
         or re.fullmatch(base + "/records/" + RUN + r"\.json", name)
@@ -60,7 +79,7 @@ def kind(info):
     )
 
 
-def retain(state, out, lock):
+def retain(state, out, lock, *, wire=False):
     """Keep regular allowlisted files, including incomplete ones, without reencoding."""
     root = fresh(out / "native")
     base = private(lock)
@@ -81,7 +100,7 @@ def retain(state, out, lock):
                 # Record stage names without descending into homes, mutable
                 # caches, Bazel work trees, scratch or pending checker state.
                 records.append({"path": name, "type": category})
-                target = permitted(name, base)
+                target = permitted(name, base, wire=wire)
                 if target is None:
                     if name.startswith(("broker/", "chronicle/", base + "/records/", base + "/latest/")):
                         invalid.append(name)
@@ -173,6 +192,10 @@ def lifetime(raw, log, inputs, pin):
 def review(out, pin, inputs, retained, log):
     raw, folder = out / "result", out / "native"
     same(read(out / "controls/plan.json", pin), inputs)
+    reader = wire_reader(inputs)
+    cold_graph = None
+    if reader is not None:
+        same((out / "controls/experiment.txt").read_text(), "rust-peer-03\n")
     same(read(out / "native-inventory.json"), retained)
     require(not retained["unexpected"] and tree(folder) == retained["files"], "unsafe evidence scope")
     admission, drain = lifetime(raw, log, inputs, pin)
@@ -256,12 +279,32 @@ def review(out, pin, inputs, retained, log):
             else:
                 require(row["memory"] is None, "JVM already running at first graph")
             previous = sha(meta)
-            output = "program.json" if role == "graph" else "spawns.json"
+            proto = reader is not None and role == "graph" and view != "baseline"
+            output = ("program.pb" if proto else "program.json") if role == "graph" else "spawns.json"
             require(
                 set(row["files"]) == {"events.jsonl", "stdout", "stderr", output},
                 "unexpected request output list",
             )
             same(tree(target), {"command.json": previous, **row["files"]})
+            if reader is not None and role == "graph":
+                directory = "/work/broker/requests/" + invocation
+                same(row["output"], directory + "/" + output)
+                same(row["argv"], [
+                    "/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc", "aquery",
+                    "--define", "checked=off", "--lockfile_mode=error", "--jobs=4",
+                    "--spawn_strategy=sandboxed", "--invocation_id=" + invocation,
+                    "--build_event_json_file=" + directory + "/events.jsonl",
+                    "--disk_cache=/work/cache", "--include_commandline", "--include_param_files",
+                    "--output=proto" if proto else "--output=jsonproto",
+                    "--output_file=" + row["output"], "deps(//app:hello)",
+                ])
+                current = reader.regular(target / output).read_bytes()
+                same(sha(reader.regular(app / key / "build/link/graph" / output)), row["files"][output])
+                if not proto:
+                    cold_graph = reader.current(current)
+                graph = reader.current(cold_graph, current) if proto else cold_graph
+                _, info = reader.h.plan(graph)
+                same(observed["graph"], info)
             requests.append([invocation, previous])
         programs[invocation + ".json"] = observed["chronicleSha256"]
     same(requests, findings["requests"])

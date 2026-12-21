@@ -163,11 +163,13 @@ def main():
         )
         p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
         marker = (p.INPUT / "experiment.txt").read_bytes()
-        if marker == b"reload-01\n":
+        require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n")),
+                "unbound graph transport")
+        if marker in (b"reload-01\n", b"reload-02\n"):
             import rust_reload
 
             return rust_reload.experiment(peer, data, sys.argv[2], server)
-        if marker == b"rust-peer-01\n":
+        if marker in (b"rust-peer-01\n", b"rust-peer-03\n"):
             import rust_run
 
             return rust_run.experiment(peer, data, sys.argv[2], server)
