@@ -1,0 +1,98 @@
+{
+  "archiveInputs": {
+    "A": {
+      "archiveSha256": "335c99008118be9bcf86317f4aa5fa6c857187a45422724cee66561e839d000d",
+      "checksumsSha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05",
+      "measurementSha256": "4955a5084d55062b1196e0dba82c3ef7e80e8f9d7fdccc8f80b17ad578aca6df",
+      "policySha256": "ba5b910ca81e961aabd551aec5c3a02fb04511bc2a6a47ab0f47f26258b05d09",
+      "selectedIndexSha256": "ee7652d60916f15e72c60f3d303aa77534d3e3723026e03e97b1876ed020f94c",
+      "workflowIndexSha256": "beb7644ccd13096e9d6a2c313a84c6df2712bc8e7f5f99a52e3fbe2236c07eb7"
+    },
+    "B": {
+      "archiveSha256": "8658665e2e3332328922b49bb0400402dba1464197fe5772e3ca41ec6a7d1f45",
+      "checksumsSha256": "cdf4f871a2f8ff0edb706d6815af392ab95d64b2efb4267af04677111f61139e",
+      "measurementSha256": "861699deb7fd6aa4c9c19e5d706e5e0efeb152587ff0af339e4231ffee996f6b",
+      "policySha256": "09ff89c7c5d6e5ec10f7f84cb529d027eb6a2cb15335a24e8731afa5f74e2028",
+      "selectedIndexSha256": "ede342a0da87d067a6021588d26c96d9ac6319c0345c3c445625fce02e9f6634",
+      "workflowIndexSha256": "10ea71460632228f9f7477707006bcbe670939f4f145c188d8f70a77e12f6a3f"
+    }
+  },
+  "localVerificationRecords": {
+    "A/checksums.txt": {
+      "bytes": 922255,
+      "sha256": "dbb65eccc367578e2ecf8d1021853d774a5278bbbedba864e4fc589b73f9cf05"
+    },
+    "A/index.json": {
+      "bytes": 17569,
+      "sha256": "ee7652d60916f15e72c60f3d303aa77534d3e3723026e03e97b1876ed020f94c"
+    },
+    "B/checksums.txt": {
+      "bytes": 922177,
+      "sha256": "cdf4f871a2f8ff0edb706d6815af392ab95d64b2efb4267af04677111f61139e"
+    },
+    "B/index.json": {
+      "bytes": 17568,
+      "sha256": "ede342a0da87d067a6021588d26c96d9ac6319c0345c3c445625fce02e9f6634"
+    },
+    "B/workflow-pins.json": {
+      "bytes": 689,
+      "sha256": "43a18666dde3597761ab01ea64f8cc74a8c60d17113f978b9a785473933f2da8"
+    },
+    "compare.py": {
+      "bytes": 26028,
+      "sha256": "a2165e688b660af36d05e00773e5cc15688545dfc2e0da1bc5d680c39e8e275d"
+    },
+    "index.py": {
+      "bytes": 2185,
+      "sha256": "8ade1c3f17d5f84850fe79af75da0f8645b345af77b4b34958b7c2c24cf028b6"
+    },
+    "project.py": {
+      "bytes": 4791,
+      "sha256": "6a7e536e1255b76c239a60439d63fb308012e540310c43a58c4e93299affc641"
+    },
+    "read_policy.py": {
+      "bytes": 2452,
+      "sha256": "33df4c91bdcffcb131f1433e5b40357d66bc8a94ee4a3ffb0d07e8e14b636557"
+    },
+    "witness.py": {
+      "bytes": 3121,
+      "sha256": "ebe2754e6c26fde75d6700499e0e681f095807cac193179d6100799227e9a8e3"
+    }
+  },
+  "publicReviewFiles": {
+    "N05-A.json": {
+      "bytes": 5554,
+      "sha256": "380528f3bc5cd06c274e62129fbe0c63338541964bf1ba96cbc8aac2bd3093c6"
+    },
+    "N05-B.json": {
+      "bytes": 5554,
+      "sha256": "e26de399924bc3c32673e0227eed05ed31495d7ed3ca9a148b458d955048acc2"
+    },
+    "REVIEW.md": {
+      "bytes": 12131,
+      "sha256": "e0fe2c35378718e7d9b389775f9f656d20c91e9d5101d5d7eb680bb15e2af28d"
+    },
+    "base-source.json": {
+      "bytes": 23676,
+      "sha256": "08552bca05fafae69d439882d1045299575d179ae72466446b762df7778d43a0"
+    },
+    "comparison.json": {
+      "bytes": 20401,
+      "sha256": "df3ed80d8f12d3850b01bb59f13419a6d8704128625d22b351554e1e34f743f4"
+    },
+    "guest-diff.json": {
+      "bytes": 4567,
+      "sha256": "dba621a8a27f9d3709d71a25d70fc1cc370874983f8f0f5f5f99dff42428d1a8"
+    },
+    "inputs.json": {
+      "bytes": 9804,
+      "sha256": "346f94c8d9d3b706023149a384eb67a4395a4157f38ded77b54f6c1e32b7e605"
+    },
+    "t11-views.json": {
+      "bytes": 38681,
+      "sha256": "a3b862fec733c3d489c244e248d669f1423ca9bbb33244a79829c9593832a782"
+    }
+  },
+  "scope": "Static review of two authenticated base qualifications. No release decision.",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
+}

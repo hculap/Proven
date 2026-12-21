@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "7aa8ea280ab52842641fd47b7d80538347dfaeaf24930a3eb57371506bff7385",
+  "artifact": {
+    "digest": "sha256:05795783c35e9767dee45942969567ea75d2f63fce8101e7aa4a7ad1b175edc6",
+    "id": 17421872716,
+    "name": "m3-1",
+    "size_in_bytes": 23085890
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "b485c1b1538abed3a22903282a283ff54367671a9518ad7cc8c3d8fa26b3c595",
+  "commit": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50761926433,
+  "runId": "gh-50761926433-1",
+  "workflow": ".github/workflows/m3.yml"
+}

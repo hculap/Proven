@@ -1,0 +1,1250 @@
+{
+  "A": {
+    "elf": {
+      "afterSha256": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+      "beforeSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "substitutedDigestInReport": false
+    },
+    "emptyBoth": 51,
+    "manifestSha256": "f08966826df5791bf97de58cd86eccc6e02053d62e6fe65b1ac37916017321c6",
+    "memberCount": 3434,
+    "nonempty": [
+      "conflict-test",
+      "open",
+      "survived",
+      "timeout"
+    ],
+    "policySha256": "ba5b910ca81e961aabd551aec5c3a02fb04511bc2a6a47ab0f47f26258b05d09",
+    "reports": {
+      "access": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "75abd9daa51204d72a4fcc6bda9053f2b96ea1e189147005e4a5972c65dbc6b9",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "added-binding": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "628dd392a48d52d7290931df8a8d7fd541a96ad4dd49c043236931c002fb93fe",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "axiom": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ab62f50b30879b3a8c3a91c35b02ea1043ed4c970a229643ee3a3615f2d04620",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "checked-take": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "09a1f1f237c37287ffc0a5bbc6fb448106c0281520f3b997c7df5f11f168ace6",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "code-only": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "6e1deb72d76f7864775a09944f6b641eeabefbdb50926639a1f6536a0b050b78",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "conflict-report": {
+        "diagnostic": "RUN_CONFLICT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "debf3b664fdfed83aa69cfb1795c81c7f66945becd09f4a2a7aecdea98546e0d",
+        "runId": "p-a789ddeea1c2adf7c2ed05b6ba32a6cd",
+        "status": "REJECTED"
+      },
+      "conflict-test": {
+        "diagnostic": "RUN_CONFLICT",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 3,
+        "reportSha256": "046f09717b7d9663f6e738146d1851d9b370e821b9c1eeab61cd394243630493",
+        "runId": "p-be6f6834a649fc298e37503c6d7d8de5",
+        "status": "REJECTED"
+      },
+      "definition": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "7d2125146ebb1fa80549ed0a7205ae3d140daf51f9aef2c8d2f12df7f209966c",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "dispatch": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "fa5bfaf5b673aaf5d6bc851da3c62ce00921ab814a5e73ee3ea0abd8c98e7d43",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "drop-v03": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "967c6e55e7e879c03c9ca4560b57b4ef61359a3882b43cf6ce59d2d3e219142b",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "drop-v10": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "6eb10d0d1d41ed331180341daf6e7c0298d59940cf2b19c49279ce65d12dda37",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "elf": {
+        "diagnostic": "ELF_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "d80c4be4479e221169bf1c01ed9bac7af3166cdad6a6312d8e25d2f96a219e91",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "escape-absolute": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ab852cd4333d2f2cd1a4cbfc9504a6fcc08171860026667e596063cadcca15ab",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "escape-parent": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "29400f16655c328889c7c3046dc3d6037613dc78a8e7531263ef7664e4c49960",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "escape-symlink": {
+        "diagnostic": "ARTIFACT_PATH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "9ddcdcf5083694ba6af2192865c0d6e1f323803637d68df0fd615daed38204de",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "exclusion": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "0b9577bf4a42d7445140f1858f15ff4eef2ade2df7d0d4609500694b637ee370",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "extra-write": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "0be957cee045bd0e3b7e81cee42e6c1826363e7864c041a754f8a08da7d67e2d",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "ffi": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "65bf345349098c4d4602fe82352cc8ef66e9a0b29690bc57f7544f624b9641aa",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "graph-only": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1a44fa9656bbe3422738d72326c50c83f36939842cfd8ab7b657ed972c587c1b",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "ignored-test": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "53655258a725fd7122b47a7b706d7e01e6f9158bafa8a16b8fc3769232d1031d",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-generated": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "d01f134bab205829875b884eab41d28102c8e6f0530a533ee762da9634f0b3f2",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-generator": {
+        "diagnostic": "RUN_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "cc9b0cb2bd437d5013e53d098d55d65a87b09e30f1503512eb4b44f63f55c7e2",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-lock": {
+        "diagnostic": "RUN_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "416aec13175ec9cd801a090de1ceb5b2ffcc8522d33c8b94574c48881db71824",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-policy": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "16e3312bdd8f41d989a3737abb7cc8ab6574530dd833a908b1faf9608cd68a54",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-proof": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "b5b5ea06b0135545fbf0dc2ead209f8bf9aa6fc907a6c47d507826b0ccbf3331",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-setting": {
+        "diagnostic": "MIXED_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2c1f88596942ca37f7f6dd292509a39ffab9f62b9356dd15d00ac583dadfc19e",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-source": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "abbd59108f9cc0c257407a2b158f6ae105d05d62ef3f448e328f950bc7d944c3",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-spec-import": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "b9bce58a53f5006a4471df5a35f090313e70844cae46897aac3276f4f32c92f3",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "input-test": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ed532e04e7d7ba982d1f655a7b03e691ebaa2a30411078a72f1ecd72266b3d2e",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "mixed": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2682bdb1013c9b3f8e3bed1bf41dd1c7e467bc9844de3146a7995116b749759f",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "mixed-mutation": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "084dbd57a980ac323f01ccb30d184ccfb87b34c3db063582b33df1f9dc5f8db6",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "mixed-proof": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1c2855989e62447fb4dc7195ae6d99fe63197e91c47a4bd30bf84e2b70454fd1",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "omit-module": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "b80035b28d317f00a392eec6daa8b4f516c8817bee37e63910377b20a45ab553",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "omit-test": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "9ae02d302a9b60a12aa733f86c3ba240fd845ca38514a30103315f85ed0065b3",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "open": {
+        "diagnostic": "OPEN_GOAL",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 4,
+        "reportSha256": "6e8b1884b2995a7fe64d6370a605e6354d7c4428e5619ee3fdde43217aa65d87",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "partial": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "3e22f4ef84787263d494f31b2f681c87eeaa45192bc387c271f4adefc92c9aa0",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "post-build": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "839d6120715c5347fbdb4b427888d82898d3e24e63d514fdd8d2b84028f8d766",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "proved-false": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "7363f2d95fb46e449e4e891f7b780e27491575c7d09d0b06ae82ca97809c60e7",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "publish": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "e4fe940fb2f8fa0925256527a6c9667b1d6f73daed101105eadac543d352dc8e",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "replay": {
+        "diagnostic": "UNKNOWN_RUN",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "dec11fcffa57159842ed4c7e926a1cef2dd3105e8e3f8d296513ee93803a8066",
+        "runId": "p-7e25a69f909fb5e4b021e7ce2181db83",
+        "status": "REJECTED"
+      },
+      "report": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "5c637d799f7913885be52fcb37c4cee5c689bfd03620d1654960be824f102c99",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "revision": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "d43bfd83da61109dd6addaeff56f1ccbb413325df922368753cc8a70edee33f9",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "self-approval": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "96afedb6ba2b84a02969db7941515c09f1ca3242ba41e21d990f173cb884bcd5",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "stale-bindings": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "841a7e04180be6e191e3b4e05535cb46f620ad8e40a1d37b2c3e546786dfabf5",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "stale-goal": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ec70f5317985a7b7c655a831cdf4277ac01a5d6b267687b86032f1debc3ae76b",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "stale-ir": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2b37c3df02ef8bfdf42f4f8a89e3f3da25aa5f802ab0c71657803157488bd7c5",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "stale-oas": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1584d232a0aaa5df33332855552b50fd3121c13cafeb0dba2d9e052865820d08",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "strengthen-requires": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ddecd5202dd45bda3c654040abbb3e3604c2fe327bae30520f19626ce7f02517",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "subset": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "5b4002a806bee8b16b816840bebff0904787ba399b2d07a1c3f1e4fb3ad1b6e4",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "survived": {
+        "diagnostic": "MUTATION_SURVIVED",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 5,
+        "reportSha256": "72e1463bd9fa04879f12d5db600accaf90d5a2c7b4322725ef6222b104651a08",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "test-only-induction": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "5b066d1d0bea9e3b9cd7e1bb4bdac478572afa63296db11e3a96989b617fce30",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "timeout": {
+        "diagnostic": "TIMEOUT",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 6,
+        "reportSha256": "d25eeca405b49b0857607a51031dc15d4cd472f83039143d7f9c50231a3389f8",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "unproved": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2d668ab21f530604d3a2084c82d84fbb803ddfc94cc5a6f97e603656b021c260",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "validator": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "4483301daa315c05ef7f710a473d98745a30d39c5ebfec2efb6d5fcbd0952bab",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      },
+      "weaken-ensures": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "10eef6202b181b6abfd050ba14d00091304f070e075413f098a3234d273ed5d6",
+        "runId": "p-6fe92d789af376ca9a139d7d51bc16d9",
+        "status": "REJECTED"
+      }
+    }
+  },
+  "B": {
+    "elf": {
+      "afterSha256": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+      "beforeSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+      "substitutedDigestInReport": false
+    },
+    "emptyBoth": 51,
+    "manifestSha256": "654e826682154d72f4cfd648da1b48a90acddbd231067a8c138055487c34588c",
+    "memberCount": 3434,
+    "nonempty": [
+      "conflict-test",
+      "open",
+      "survived",
+      "timeout"
+    ],
+    "policySha256": "09ff89c7c5d6e5ec10f7f84cb529d027eb6a2cb15335a24e8731afa5f74e2028",
+    "reports": {
+      "access": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1c06dcc0c304ae31f81a16db5f7d0251d1420715e17103901ad675fb2e8325dc",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "added-binding": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "62756748f393efd9708b65126cefddd203851ed587d2a1664f36439cc82ecd0f",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "axiom": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "fd0e49a383518264370d2179b1f8f8a576e3eb695e2a7eeb0c10126937027d4d",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "checked-take": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "721e7e73f6b68ad65ee1ec0ddce323fc3950be8b48c65f1b4d735a21c72db5d2",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "code-only": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "7a08aef71d2ef0efb04b1a35f6ae2d59d958712a57521aa9d33ac413b0b7f563",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "conflict-report": {
+        "diagnostic": "RUN_CONFLICT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "59878555ffc954d6bfb922ece2fbc4fae575c048de5bda1562157fc5b2dac730",
+        "runId": "p-b6f18f33f6b80aa38913fd9c5805bceb",
+        "status": "REJECTED"
+      },
+      "conflict-test": {
+        "diagnostic": "RUN_CONFLICT",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 3,
+        "reportSha256": "b0b0de0e3eb363e1169ab76454d93ea6750a58878cd3df7bb229c1681450e09f",
+        "runId": "p-e867599769d77e11c68fb646b7347fe8",
+        "status": "REJECTED"
+      },
+      "definition": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "68e2ab9f45f31e5efdef9c8b816830a37b6c06ebdb8efd5186bef09a7a3d53f8",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "dispatch": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "04f04e588e963dde23fe5195ddc99d6c1f106c015bc327e398e2a1ddcccd4b3a",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "drop-v03": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1369d3f5b7d2ff1f2cab7e3edb5d0e3dff0d0e686f9927ca66947d1ed5a28ade",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "drop-v10": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2003422220a276d8a2353287be3492dc2b0772219ce6a12baa3becdba8d97cba",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "elf": {
+        "diagnostic": "ELF_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "94794664e7004a0772227087a31a5b4364558179a2dd0f9f3114fae13c6bf3dd",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "escape-absolute": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "254cffd0f1e7773b6e4af0ad9ee786aa1c3f606674c5da4b575c36a2f7b6f505",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "escape-parent": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "21fa106ce50fb8645dc6763e6fcf56fc4c4894ffd057d3c3791c843a50b81353",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "escape-symlink": {
+        "diagnostic": "ARTIFACT_PATH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2e60a47ae1468a35108e4dcee09bb10b79ccfecb37ecd81af3252d602b8b89f4",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "exclusion": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1de5fbb9d5284888bbb42f9a656750d496ed2187996e5ee4c4750517e8b540af",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "extra-write": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "0f78eb374339cee16d644667e8abeb9e978c418c89991b394ec5f61591cff7e8",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "ffi": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "c2d0efd691c8d3c6ce6618cefa030e93abd53b432945680d9747032ced8c568a",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "graph-only": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "2f414ad2fcf03e9b495503dd1f97f68db803417d179e13bb507255c428d17570",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "ignored-test": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "69eb6bba6f488b8bb1cba1c87465c20d7fcbea6c35bd80e1ab1a6679f3a0eca2",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-generated": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "0b3e3aba998f5f5c8f687c00af3efcffa63cbd8feba51db607122a4759c68e02",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-generator": {
+        "diagnostic": "RUN_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "319795f16a1c2971d706f18373a1f0ee2f8068f91462515670e491a5cffd011a",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-lock": {
+        "diagnostic": "RUN_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "39ec254ef87f5eae900ee81c1ea8e9fe7d4d45a3b21ede0aa08aea24488009e2",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-policy": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "dc931883330e58cda999a04870b91fbaf82248a766c1b40678aca012263849d0",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-proof": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "e8e4cfc15330f58de18e3bc3a5e7648b88ee6e3eb7f049cc392c2d3f2cba3b05",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-setting": {
+        "diagnostic": "MIXED_SCOPE",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "21914c71d0953c85ea2b6219ba1e58bdb84e40b60dd3d2a56ee45cbbfcf309e2",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-source": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "144300f263c8758ec87ea73eaf110525f03bc23e46518f3b1099102d4e4f97e2",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-spec-import": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "a8bc1260cd8696d7687dd0e6fea9532d7835284f15fe5ded8956d486083461d0",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "input-test": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "55da8f8cf1508f3d86c4d4cd715b58375677084a50354951dff6f94ccc64b59f",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "mixed": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "3b3351050b613af878c776a60eeed73a824e470340bbd2f4b0fd56ba6d16a731",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "mixed-mutation": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "c2341fa6554754f1fc02647260e98144d53ca40b65cbc107e62bc375bd3899d0",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "mixed-proof": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "4bad1791bf87cb7c71bbe72c5eec4779bb9e9ac1553c08f4a52417756e0421ac",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "omit-module": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "c6fb2a9a0542f4ff539698c8fe5ee6b65f6abc61d5c0b1926a319310dde9d228",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "omit-test": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "16307dbb394e68141a26f54c2acddb53e27817813b38fbaa6c0487ae019cce6b",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "open": {
+        "diagnostic": "OPEN_GOAL",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 4,
+        "reportSha256": "75140e663420095ad801a394902258860ca1f420be5bcdc75bb3ff2805b406d8",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "partial": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "f7503213980d8d1526a0d1ac56826a1282f00adc45bdfec0cdbd29f2c9d89f2c",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "post-build": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "fb88a4b168cbf479ae6d7cde64f22a83a92119a26752c39991b3c3b2d70ba093",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "proved-false": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "ecc1044fc4d90f8d6ae7fadde5c16debd33ec8b18de8e42a6d395adca2c698d6",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "publish": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "40aa9d012f062a37cad04284478cbf9fa20ebb740bcee60ff1db86816397b3f8",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "replay": {
+        "diagnostic": "UNKNOWN_RUN",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "0409ff546228211fa8ae7d51095ef783ecf04726af88420e5a4fa519e4be10a4",
+        "runId": "p-d8542690b4a734aa3322ebbbf4a0ee47",
+        "status": "REJECTED"
+      },
+      "report": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "5a3544c67ee47d5a2b45f7ad0d6807014b1c617a33c591036a5674e05f6b49bb",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "revision": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "9a009c49d87b2f9bb9444413ce310a9c1bd8ac692d1705a2565517056469e11d",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "self-approval": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "34fc84e22ebd6c292cd212ca10e19b3181e2e41e00e88ea1d27d9d55124bb6b1",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "stale-bindings": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "09521061807261386679a1a0e11eeef454685f2a648b0350b4c77e87ad9615b9",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "stale-goal": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "8f5032b74715d11a56ec954a79da0f8b0758a736098105ce0545087f1548a3f7",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "stale-ir": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "4e441ba759279f73d9035a790acece1aad4fee64baa49364ff3d866f688729a6",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "stale-oas": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "1d8bfe930996cd7db0e2db1646b73c1c64661fe95626da50a3d59dcb2afafed6",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "strengthen-requires": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "b289fb9e3fe7bee9dca30e6841eb00dd2649d33dda7d0991b3a007412ddfa770",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "subset": {
+        "diagnostic": "RECEIPT_MISMATCH",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "73ba94fb5e2f611030a645f5d76dea9abfa998c4feda7572fee2586cec30dc63",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "survived": {
+        "diagnostic": "MUTATION_SURVIVED",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 5,
+        "reportSha256": "2bb8193bc58d7f14c0ce3eab23d422bbce29216daa5c942bc162e74d7aa6838b",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "test-only-induction": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "b6ecda0d8b081d01835b9b09f0782894ca8e0350c549bc43078fdac68783f6d4",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "timeout": {
+        "diagnostic": "TIMEOUT",
+        "entries": {
+          "after": 253,
+          "files": 253
+        },
+        "exit": 6,
+        "reportSha256": "c65af4d8b9b5d840916c65996995b791ab4a249365bd9575668c8712374db9a8",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "unproved": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "05654a74dae567a925427d67f894da7124ab5d81d9d2927b7d1900074a07eae0",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "validator": {
+        "diagnostic": "EVIDENCE_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "cb878bf6438b94cf3859e5ecf0dba77ff6d5342707dc8df3e4468a1bea939e89",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      },
+      "weaken-ensures": {
+        "diagnostic": "REVIEW_DRIFT",
+        "entries": {
+          "after": 0,
+          "files": 0
+        },
+        "exit": 3,
+        "reportSha256": "3f9ca01896edb30996057bfae74c711399f0da7320e3120ac22ff0532755c07d",
+        "runId": "p-2b5dace423e349b3c263ac3369acd91d",
+        "status": "REJECTED"
+      }
+    }
+  }
+}

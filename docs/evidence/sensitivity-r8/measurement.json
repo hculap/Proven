@@ -1,0 +1,23 @@
+{
+  "archiveSha256": "7cd1afd8cf16dedc74c144a2f2f0921cfc1f800aa888797b1c6964f06d282c72",
+  "artifact": {
+    "digest": "sha256:89b2c8f15494475089e66cb51ce607b54fbbec7975f5590a97c58cf3c9c02924",
+    "id": 17422528039,
+    "name": "sensitivity-1",
+    "size_in_bytes": 87107773
+  },
+  "attempt": 1,
+  "branch": "feat/proven-native",
+  "checksumsSha256": "2981f05c1f1f323f05d46ecf95c85284dcb96c3c4f0b8e1e90e1719454ce7525",
+  "commit": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "inputsSha256": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+  "repository": "hculap/Proven",
+  "reuse": {
+    "executed": 0,
+    "reused": 51
+  },
+  "run": 50761926537,
+  "runId": "gh-50761926537-1",
+  "workflow": ".github/workflows/sensitivity.yml"
+}
