@@ -226,6 +226,34 @@ fn unregistered_paths_are_rehashed_and_mismatch_spends_session() {
 }
 
 #[test]
+fn cli_measurement_requires_live_independent_enrollment() {
+    let f = Fixture::new();
+    for (flag, name) in [(true, CLI), (false, CLI), (true, BAZEL)] {
+        let mut custody = f.custody();
+        custody.images = Some(f.images());
+        custody.check_images(&f.root).unwrap();
+        let session = Session(
+            Mutex::new(super::super::VerifiedSdk {
+                root: f.root.clone(),
+                pin: "test",
+                verified: Manifest {
+                    format: 1,
+                    target: crate::integrity::TARGET.to_owned(),
+                    origin: f.origin.clone(),
+                    entries: Default::default(),
+                },
+                custody: Some(custody),
+                witness: None,
+            }),
+            flag,
+        );
+        assert!(session.measured_cli(&f.root.join(name)).is_err());
+        assert!(session.0.lock().unwrap().custody.is_none());
+        assert!(session.measured_cli(&f.root.join(CLI)).is_err());
+    }
+}
+
+#[test]
 fn matching_inert_stamps_do_not_establish_live_custody() {
     let f = Fixture::new();
     let mut custody = f.custody();

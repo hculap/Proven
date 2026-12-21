@@ -49,7 +49,7 @@ impl Context {
             )?;
         }
         require(
-            file_digest(&self.exe).map_err(tool)? == self.plan.cli_sha256,
+            policy::running_cli(&self.exe, self.custody.as_deref())? == self.plan.cli_sha256,
             "CLI_DRIFT",
             "Executable changed during command",
         )?;
@@ -59,11 +59,18 @@ impl Context {
                     .verify(sdk, expected)
                     .map_err(|e| deny("SDK_DRIFT", e.to_string()))?;
             }
-            require(
-                one(sdk, integrity::MANIFEST)? == *expected,
-                "SDK_DRIFT",
-                "SDK input lock changed",
-            )?;
+            if self.custody.as_ref().is_some_and(|s| s.is_sealed()) {
+                // Session::verify above already authenticated the exact
+                // manifest pin under the live measurement. Keep the path
+                // and private-file rules on this observation as well.
+                checked_file(sdk, integrity::MANIFEST)?;
+            } else {
+                require(
+                    one(sdk, integrity::MANIFEST)? == *expected,
+                    "SDK_DRIFT",
+                    "SDK input lock changed",
+                )?;
+            }
         }
         require(
             snapshot(&self.plan.bundle, &[])? == self.plan.bundle_files,

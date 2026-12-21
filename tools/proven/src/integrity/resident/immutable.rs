@@ -216,6 +216,28 @@ impl Custody {
 }
 
 impl Session {
+    /// Validate the operator and the current process again before using the
+    /// CLI measurement. This cannot name another SDK file or another root.
+    pub fn measured_cli(&self, exe: &Path) -> io::Result<String> {
+        let mut sdk = self.0.lock().map_err(|_| bad("SDK supervisor failed"))?;
+        let mut verify = || {
+            if !self.is_sealed()
+                || sdk.witness.is_none()
+                || sdk.root.join(CLI).as_os_str() != exe.as_os_str()
+            {
+                return Err(bad("CLI outside sealed installation"));
+            }
+            sdk.manifest()?;
+            let custody = sdk.custody.as_ref().ok_or_else(|| bad("lost SDK"))?;
+            custody.digest(&sdk.root, Source::Cli)
+        };
+        let result = verify();
+        if result.is_err() {
+            sdk.custody = None;
+        }
+        result
+    }
+
     /// Scope the optimization to the two exact tool paths, session root and
     /// embedded pin. A foreign or lost identity permanently spends custody.
     pub(crate) fn check_tool(

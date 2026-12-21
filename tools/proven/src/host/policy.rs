@@ -181,7 +181,7 @@ fn host_plan(
         let (root, lock) = sdk
             .as_ref()
             .ok_or_else(|| refusal("no installed trust anchor"))?;
-        let plan = installed(root, lock, app, exe)?;
+        let plan = installed(root, lock, app, exe, custody)?;
         return Ok((plan, lock.clone(), None, sdk));
     }
     let path = path.ok_or_else(|| refusal("grant path"))?;
@@ -220,7 +220,25 @@ struct Distribution {
     policies: Vec<String>,
 }
 
-fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
+pub(super) fn running_cli(
+    exe: &Path,
+    custody: Option<&integrity::resident::Session>,
+) -> Checks<String> {
+    match custody.filter(|session| session.is_sealed()) {
+        Some(session) => session
+            .measured_cli(exe)
+            .map_err(|e| deny("CLI_DRIFT", e.to_string())),
+        None => file_digest(exe).map_err(tool),
+    }
+}
+
+fn installed(
+    root: &Path,
+    lock: &str,
+    app: &Path,
+    exe: &Path,
+    custody: Option<&integrity::resident::Session>,
+) -> Checks<Plan> {
     let bundle = root.join("share");
     let dist: Distribution = data(&bundle, "projects.json")?;
     relative(&dist.starter)?;
@@ -292,7 +310,7 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
         reviewed,
         revision: dist.revision,
         image: dist.image,
-        cli_sha256: file_digest(exe).map_err(tool)?,
+        cli_sha256: running_cli(exe, custody)?,
         mcp: BTreeSet::new(),
         timeout_seconds: 10800,
         active: true,
@@ -376,7 +394,7 @@ impl Context {
                 && plan.revision.bytes().all(|b| b.is_ascii_hexdigit())
                 && !plan.image.is_empty()
                 && plan.timeout_seconds > 0
-                && plan.cli_sha256 == file_digest(&exe).map_err(tool)?,
+                && plan.cli_sha256 == running_cli(&exe, custody.as_deref())?,
             "GRANT_IDENTITY",
             "Grant, project, revision, CLI or activation does not match the operator",
         )?;
