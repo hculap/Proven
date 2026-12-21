@@ -16,6 +16,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 RUNS = {
+    "14": (50900848219, "809898772a3931716c203fc6ccbd0a34b28e491c"),
     "12": (50896884056, "90c17328f29a97dd62dccdaf15b4f01b3dbc78eb"),
     "11": (50890801892, "6457c2fc464b4ba0639609df5d50006fbbcf2b5a"),
     "10": (50885971041, "f75c671e3ac5fc51d49d6021a42bb292072238a2"),
@@ -28,6 +29,7 @@ RUNS = {
     "8": (50878379683, "eea3107da7e46e54f1ff65a4f2e0481be75c5569"),
 }
 ZIP = {
+    "14": "d48b309e7836f1a0ac69f8357f9eadd2157f78a5745feab322e073046490f9b1",
     "12": "ae8db7611605716f24fb269f96d93a4ef4c6d38f876231e1319751d6d4963d1a",
     "11": "dc07bb21fa9234443d2a6aaee93b5f160a015b793509cb9ccd7c6c6408234c52",
     "10": "4638c2bd9eda14b46a31d977f63502726ff07f0ceb4fde011df455e829a4707c",
@@ -192,6 +194,38 @@ def control(files, role, driver):
     }
 
 
+def meter(files):
+    results = {}
+    for role, expected in (("theorem", 57), ("tests", 57), ("verdict", 61)):
+        base = f"result/detail-{role}/"
+        stream = files[base + "stderr"]
+        invocation = files[base + "command.json"]
+        command = parse(invocation)
+        require(command["exit"] == 0 and command["elapsedNs"] > 0
+                and command["environment"]["PROVEN_PHASES"] == "1"
+                and command["argv"][1] == ("verdict" if role == "verdict" else "theorem"),
+                "unexpected instrumented command")
+        counters = {}
+        for line in stream.splitlines():
+            if not line.startswith(b"profile-v1"):
+                continue
+            match = re.fullmatch(rb"profile-v1 ([a-z_]+\.[a-z_]+) ([0-9]+) ([0-9]+) ([0-9]+)", line)
+            require(match, "invalid meter line")
+            label = match[1].decode()
+            count, inclusive, exclusive = map(int, match.groups()[1:])
+            require(label not in counters and count > 0 and 0 <= exclusive <= inclusive,
+                    "invalid meter counts")
+            counters[label] = [count, inclusive, exclusive]
+        require(len(counters) == expected
+                and counters["checks.check_modules_once"][0] == 1
+                and counters["graph.load_roots"][0] == 1, "missing profile samples")
+        results[role] = {
+            "commandSha256": sha(invocation), "stderrSha256": sha(stream),
+            "elapsedNs": command["elapsedNs"], "counters": counters,
+        }
+    return results
+
+
 def replay(base, phase):
     files, meta = read(base / str(RUNS[phase][0]), phase)
     evidence = "engineering/evidence/"
@@ -293,6 +327,7 @@ def replay(base, phase):
         "projectionSha256": sha(files[evidence + "projection.sha256"]),
         "guestStderrSha256": sha(files["guest/stderr"]), "negativeSha256": sha(text),
         "controls": retained, "cases": cases, "mismatchedProducts": mismatch,
+        **({"profile": meter(files)} if phase == "14" else {}),
     }
 
 

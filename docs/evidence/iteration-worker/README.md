@@ -75,3 +75,18 @@ Phase 11 on `6457c2fc464b4ba0639609df5d50006fbbcf2b5a` kept the reset and tested
 The [phase 12 archive](https://github.com/hculap/Proven/actions/runs/50896884056/artifacts/17481699061) at `90c17328f29a97dd62dccdaf15b4f01b3dbc78eb` exercised [relative node layouts](../../../toolchain/worker/prefix/project.py). Every request creates fresh kernel identities. The disposable compiler had SHA-256 `25267c155a6ae47e3f4fadb5764e57719bacc38ce027fd36ef5a65c0e3319749`. The phase 12 row in [records.json](records.json) reports no product mismatches. The change comparison includes six primary outputs and 729 cache members. The change, broken and repair timers in that row are 6,339,225,022 ns, 1,789,422,028 ns and 5,165,234,754 ns. The ten-run read `initial/phases-06.json` had SHA-256 `0858d6fd040dd782503cbb04ba64188ca72d070bdeb4d7de8e30726d595c4da0`. These internal command windows alone rule out claiming LAT01 for this run.
 
 [Phase 13](https://github.com/hculap/Proven/actions/runs/50899890964) at `e3a9230e515082b797e857a41bb63537a9c4e7ff` failed before running a program. An inserted timer occupied a match arm position at `antt/crates/antt-elab/src/session/checking.rs:5201:5`. Rust reported an unexpected `let` keyword. Preserve this as a build failure. No rejection or latency observation is available. The [archive](https://github.com/hculap/Proven/actions/runs/50899890964/artifacts/17480918909) has ZIP SHA-256 `bf64dccec39ad3bb976ad189333fd360002f58910c2af3180a314fb59098024b`, inner SHA-256 `3c835fdaac24ed1e7e661d51a6b9f34d8e0ecebcdc9fab9b6ed364c2235e6bbc` and `engineering/evidence/rebuild.log` SHA-256 `75ab358f358cbe92558a4c0a32ca419bb50c1de2b13597e9960714e482059085`. The next revision places the timer inside the function and passed a local offline check of the projected AnTT facade.
+
+### Native scheduler and loader measurements
+
+[Phase 14](https://github.com/hculap/Proven/actions/runs/50900848219/artifacts/17485436331) at `809898772a3931716c203fc6ccbd0a34b28e491c` built the corrected timer and a distinct compiler `a9fdae068cda07e4d224af7c4df2d8ee3384dfd1a3581e6718db190e5e36f5c1`. The [archive reader](records.py) checks this run as well as previous outcomes. The `profile` member in [its result](records.json) binds all three detailed commands and their original stderr. Each counter gives calls, inclusive nanoseconds and exclusive nanoseconds on the calling thread. Exclusive time includes waiting. Separate threads and nested functions overlap.
+
+| Instrumented action in the separate detail run | Calls | Inclusive ms | Exclusive ms |
+| --- | ---: | ---: | ---: |
+| Theorem graph loading | 1 | 227.782 | 0.740 |
+| Theorem scheduler, choosing | 2,041 | 414.336 | 414.336 |
+| Verdict graph loading | 1 | 591.307 | 1.673 |
+| Verdict walks | 3 | 899.757 | 723.672 |
+| Verdict by-need workers, caller | 23 | 594.367 | 593.993 |
+| Verdict lower parts | 1,981 | 266.793 | 266.793 |
+
+The timings above come from `graph.load_roots`, `checking.chooses`, `checking.walks_it`, `by_need.by_hands` and `below.parts_of`. Two projections of eleven ZIPs agreed at SHA-256 `655d844ac9d78bdc85162a3c89c78ad61a63ab87c9a378bce649769921d352c5`. The edited, broken and repaired direct measurements were 9.773367 s, 1.878026 s and 3.042644 s. Only the distinct serialized detail invocation requested these Rust counters. Its verdict command alone took 4.086620 s. None of these windows include the complete developer operation.
