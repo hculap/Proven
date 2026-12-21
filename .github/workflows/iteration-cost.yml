@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           mkdir -p out/iteration/evidence/engineering
           cp out/build/evidence/proven.sha256 out/iteration/evidence/engineering/
-          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py,relay.sh,ticket_control.py,witness.py} \
+          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py,relay.sh,ticket_control.py,witness.py,graph_wire.py} \
             toolchain/worker/ticket/{acquire.py,projected.sha256} \
             tests/sdk/probes.py out/iteration/evidence/engineering/
           tar -C out/iteration/evidence -cf - . | zstd -T2 -o out/iteration.tar.zst

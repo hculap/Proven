@@ -223,7 +223,9 @@ def check_actions(path, actions, expected, cold, compiler):
     return current, runtime, windows
 
 
-def events(folder, mode, invocation, command, target, cold, sorted_log):
+def events(
+    folder, mode, invocation, command, target, cold, sorted_log, *, transport=None
+):
     rows = [parse(line) for line in (folder / "events.jsonl").read_bytes().splitlines()]
     [start] = [row["started"] for row in rows if "started" in row]
     [finish] = [row["finished"] for row in rows if "finished" in row]
@@ -258,11 +260,21 @@ def events(folder, mode, invocation, command, target, cold, sorted_log):
     )
     if mode == "aquery":
         require(
-            opts["output"] == ["jsonproto"]
+            opts["output"] == [transport or "jsonproto"]
             and opts["include_commandline"] in (["true"], ["1"])
             and opts["include_param_files"] in (["true"], ["1"]),
             "incomplete graph request",
         )
+        if transport is not None:
+            filename = "program.pb" if transport == "proto" else "program.json"
+            require(
+                transport in ("jsonproto", "proto")
+                and sections["residual"]["chunkList"]["chunk"] == [f"deps({target})"]
+                and opts["output_file"] == [str(folder / filename)]
+                and "skyframe_state" not in opts
+                and not any("aquery_dump" in k for k in opts),
+                "different graph target, output or scope",
+            )
     else:
         [end] = [row for row in rows if "completed" in row]
         require(
@@ -297,7 +309,17 @@ def events(folder, mode, invocation, command, target, cold, sorted_log):
     }
 
 
-def invoke(p, name, mode, cold, direct, sorted_log):
+def invoke(p, name, mode, cold, direct, sorted_log, *, transport=None):
+    if transport is not None:
+        require(
+            mode == "aquery"
+            and not cold
+            and direct
+            and not sorted_log
+            and transport in ("proto", "jsonproto")
+            and (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n",
+            "transport control outside graph study",
+        )
     folder = p.RESULT / name
     invocation = str(uuid.uuid4())
     argv = [
@@ -320,9 +342,14 @@ def invoke(p, name, mode, cold, direct, sorted_log):
             ["--sandbox_base=/dev/shm/scratch", "--noremote_upload_local_results"]
         )
     if mode == "aquery":
-        argv += ["--include_commandline", "--include_param_files", "--output=jsonproto"]
+        argv += [
+            "--include_commandline",
+            "--include_param_files",
+            "--output=" + (transport or "jsonproto"),
+        ]
         if direct:
-            argv.append(f"--output_file={folder}/program.json")
+            filename = "program.pb" if transport == "proto" else "program.json"
+            argv.append(f"--output_file={folder}/{filename}")
         argv.append(f"deps({p.TARGET})")
     else:
         argv += [f"--execution_log_json_file={folder}/spawns.json"]
@@ -351,7 +378,16 @@ def invoke(p, name, mode, cold, direct, sorted_log):
             and values["sandbox_base"] == "/dev/shm/scratch",
             "wrong sandbox or upload configuration",
         )
-    return events(folder, mode, invocation, command, p.TARGET, cold, sorted_log)
+    return events(
+        folder,
+        mode,
+        invocation,
+        command,
+        p.TARGET,
+        cold,
+        sorted_log,
+        transport=transport,
+    )
 
 
 def root_of(p):
@@ -438,7 +474,14 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         require(measured and measured == p.files(seed), "foreign upstream action index")
         p.record(p.RESULT / (name + "-index.json"), measured)
     graph = name + "-graph"
-    query = invoke(p, graph, "aquery", cold, direct, sorted_log)
+    paired = None
+    if not cold and (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n":
+        from graph_wire import pair
+
+        require(direct and not sorted_log, "wrong graph study settings")
+        query, paired = pair(p, name, sources, outputs)
+    else:
+        query = invoke(p, graph, "aquery", cold, direct, sorted_log)
     folder = p.RESULT / graph
     source = folder / ("program.json" if direct else "stdout")
     require(
@@ -446,8 +489,16 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         and (not direct or (folder / "stdout").stat().st_size == 0),
         "unexpected graph transport",
     )
-    actions, info = plan(source.read_bytes())
+    raw_graph = source.read_bytes()
+    actions, info = plan(raw_graph)
     info["sha256"] = sha(source)
+    if paired is not None:
+        require(
+            hashlib.sha256(raw_graph).hexdigest()
+            == info["sha256"]
+            == paired["sha256"]["jsonproto"],
+            "graph changed after comparison",
+        )
     if not cold:
         require(
             not outputs.is_symlink()
@@ -530,6 +581,12 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         else None,
         "releaseCredit": False,
     }
+    if paired is not None:
+        from graph_wire import confirm
+
+        confirm(p, name, paired)
+        report["transport"] = paired
+        report["preparationAndReviewNs"] -= paired["query"]["elapsedNs"]
     p.record(path / "window.json", report)
     return report
 
@@ -556,7 +613,12 @@ def experiment(p):
         }
         phase = "cold"
         prior = measure(p, phase, "starter", None, STARTER, True, True, None)
-        for label, direct, sorted_log in SAMPLES:
+        schedule = SAMPLES
+        if (p.INPUT / "experiment.txt").read_bytes() == b"graph-01\n":
+            import graph_wire
+
+            schedule = graph_wire.SAMPLES
+        for label, direct, sorted_log in schedule:
             phase = label + "-starter"
             if samples:
                 p.edit(p.APP, reverse)

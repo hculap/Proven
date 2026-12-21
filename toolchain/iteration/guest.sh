@@ -77,6 +77,9 @@ fi
 if [[ $suite == cost && $(<"$controls/experiment.txt") == witness-01 ]]; then
     install -m444 "$here/witness.py" "$root/operator/tools/"
 fi
+if [[ $suite == cost && $(<"$controls/experiment.txt") == graph-01 ]]; then
+    install -m444 "$here/graph_wire.py" "$root/operator/tools/"
+fi
 program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
