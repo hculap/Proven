@@ -20,7 +20,7 @@ from toolchain.invoke import run, write
 PROFILE = "inventory-ci"
 SI_PIN = "3232932f732b2789eb948478d8e5e20a6e4cfb8383c40dba9c25fa499c1176cf"
 SI_FRAMEWORK = "b5eedd7027fb2caaca1768c1c74e915bd47cfe70f53e76ad1c2a61c37312cd98"
-SI_REVISION = "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a"
+SI_REVISION = "3569861804e7c3dd5fc952a5991e88e100946491"
 TESTS = [f"T{i:02d}" for i in range(1, 13)]
 MUTANTS = {
     "M-UNCHANGED": "PASSED",

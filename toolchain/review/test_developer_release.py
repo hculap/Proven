@@ -1,6 +1,7 @@
 """Reproduce the 0.1.8 SI03 transition on independently exported trees."""
 
 import argparse
+import ast
 import copy
 import sys
 import tempfile
@@ -69,6 +70,27 @@ class DeveloperRelease(unittest.TestCase):
         cls.packet = pinned(PACKET, PIN)
         cls.parent = pinned(HERE / "baselines/supplement-r8.json", PARENT)
         cls.new = load(ARGS.r9, ARGS.r9_exports, "inventory")
+
+    def test_ci_selects_the_precise_generation_reference(self):
+        source = (HERE.parent / "ci/probe.py").read_text()
+        names = {"SI_PIN", "SI_FRAMEWORK", "SI_REVISION"}
+        values = [
+            (node.targets[0].id, ast.literal_eval(node.value))
+            for node in ast.parse(source).body
+            if isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in names
+        ]
+        self.assertCountEqual(
+            values,
+            [
+                ("SI_PIN", refresh.PINS["inventory"]),
+                ("SI_FRAMEWORK", PIN),
+                ("SI_REVISION", NEW),
+            ],
+        )
+        self.assertIn('baseline.with_name("supplement-r9.json")', source)
 
     def test_exact_package_transition(self):
         for project, pin in refresh.PINS.items():
