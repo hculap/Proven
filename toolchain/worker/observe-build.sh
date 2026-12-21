@@ -31,16 +31,16 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|1[0123456])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|1[01234567])$ ]]; then
   python3 -IBS "$here/session.py"
 fi
 projection=(compiler/cli/rattle/src/{proofs,main}.rt)
-if [[ $(<"$here/study.txt") =~ ^phase-1[0123456]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[01234567]$ ]]; then
   python3 -IBS "$here/claims/project.py" >"$evidence/claims.sources"
   cmp "$here/claims/projected.sha256" "$evidence/claims.sources"
   projection+=(compiler/base/src/{lib,item,item/claims}.rt)
 fi
-if [[ $(<"$here/study.txt") =~ ^phase-1[125]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[1257]$ ]]; then
   python3 -IBS "$here/wire/project.py" >"$evidence/decoder.sources"
   cmp "$here/wire/projected.sha256" "$evidence/decoder.sources"
   printf '\n// SDK wire tables %s\n' "$(sha256sum <"$evidence/decoder.sources" | cut -c1-64)" \
@@ -102,6 +102,10 @@ if [[ $(<"$here/study.txt") == phase-16 ]]; then
       "$(sha256sum <"$evidence/detail.sources" | cut -c1-64)" \
       "$(sha256sum <"$evidence/rows.sources" | cut -c1-64)" >>compiler/cli/rattle/src/main.rt
 fi
+if [[ $(<"$here/study.txt") == phase-17 ]]; then
+  python3 -IBS "$here/scout/project.py" >"$evidence/scout.sources"
+  cmp "$here/scout/projected.sha256" "$evidence/scout.sources"
+fi
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
@@ -111,7 +115,7 @@ for src in "${projection[@]}"; do
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
 dir=build/profiling
-if [[ $(<"$here/study.txt") =~ ^phase-1[0123456]$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-1[01234567]$ ]]; then
   # Changes to base can affect inlined code throughout the toolchain.
   mkdir "$dir"
   optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
