@@ -1,0 +1,9 @@
+{
+  "baseline": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "changes": {},
+  "expectedTree": "de36f94637edd057f76b9dbf5d2eb14c0efff0d8",
+  "inspection": "Reviewed native R7, authenticated member reader comparison, ordered parameter bindings, bounded schema embedding, interruption and replay cleanup plus the exact SI03 restoration. Preserve all requirements, diagnostics, mutation expectations and checker decisions.",
+  "purpose": "initial",
+  "subject": "7401ad6ebaa7fc51324fbec66a004ba59309ebcb",
+  "version": 1
+}
