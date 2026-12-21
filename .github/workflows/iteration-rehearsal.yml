@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [endpoint, domain]
+        suite: [loopback]
     runs-on: ubuntu-24.04
     timeout-minutes: 195
     env:

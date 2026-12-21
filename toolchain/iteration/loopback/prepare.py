@@ -17,6 +17,7 @@ TOOLS = [
     HERE.parent / "hostcost.py",
     HERE / "handoff_observer.py",
     HERE / "peer.py",
+    HERE / "chain.py",
     HERE / "run.py",
 ]
 PROFILE = "proven.loopback-probe.v1"
@@ -28,7 +29,7 @@ def exercise(root, sdk, build, manifest, session, controller):
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
-    (controls / "experiment.txt").write_text("loopback-01\n")
+    (controls / "experiment.txt").write_text("loopback-02\n")
     inputs = {
         "format": "proven.iteration.v1",
         "session": session,
@@ -85,8 +86,25 @@ def exercise(root, sdk, build, manifest, session, controller):
         and result["format"] == PROFILE
         and result["planSha256"] == pin
         and result["commands"]
-        == ["cold-graph", "cold", "changed-graph", "changed", "shutdown"],
+        == [
+            "baseline-graph",
+            "upstream",
+            "baseline",
+            "edited-graph",
+            "edited",
+            "broken-graph",
+            "broken",
+            "repair-graph",
+            "repair",
+            "shutdown",
+        ]
+        and sorted(result["history"]) == ["baseline", "broken", "edited", "repair"],
         "different experiment",
     )
-    print("Commissioning observation only", result["changed"], "ns", flush=True)
+    print(
+        "Commissioning observation only",
+        {k: v["elapsedNs"] for k, v in result["history"].items()},
+        "ns",
+        flush=True,
+    )
     return 0

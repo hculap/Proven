@@ -16,6 +16,18 @@ import probe as p
 from probes import require
 
 SCHEDULE = ("cold-graph", "cold", "changed-graph", "changed", "shutdown")
+CHAIN = (
+    "baseline-graph",
+    "upstream",
+    "baseline",
+    "edited-graph",
+    "edited",
+    "broken-graph",
+    "broken",
+    "repair-graph",
+    "repair",
+    "shutdown",
+)
 START = ["/sdk/bin/bazel", "--nosystem_rc", "--nohome_rc"]
 
 
@@ -28,9 +40,10 @@ def take(channel, count):
     return bytes(data)
 
 
-def command(index, invocation):
-    require(type(index) is int and 0 <= index < len(SCHEDULE), "wrong command")
-    phase = SCHEDULE[index]
+def command(index, invocation, schedule=SCHEDULE):
+    require(schedule in (SCHEDULE, CHAIN), "unknown workload")
+    require(type(index) is int and 0 <= index < len(schedule), "wrong command")
+    phase = schedule[index]
     if phase == "shutdown":
         require(invocation.int == 0, "unexpected shutdown payload")
         return [*START, "shutdown"]
@@ -61,27 +74,42 @@ def command(index, invocation):
             f"--output_file={base}/program.json",
             "deps(//app:hello)",
         ]
+    targets = (
+        ["@rattle//library/std", "@rattle//bazel:checked_linux_logic"]
+        if phase == "upstream"
+        else ["//app:hello"]
+    )
     return [
         *argv,
         f"--execution_log_json_file={base}/spawns.json",
         "--noexecution_log_sort",
-        "//app:hello",
+        *targets,
     ]
 
 
-def serve(channel, execute):
+def serve(channel, execute, schedule=SCHEDULE):
+    require(schedule in (SCHEDULE, CHAIN), "unknown workload")
     channel.sendall(b"R")
     seen = set()
-    for i, phase in enumerate(SCHEDULE):
+    for i, phase in enumerate(schedule):
         frame = take(channel, 17)
         key = uuid.UUID(bytes=frame[1:])
         require(
             frame[0] == i and key not in seen, "wrong sequence or duplicate invocation"
         )
         seen.add(key)
-        argv = command(i, key)
-        code = execute(phase, argv, p.MODULE, timeout=960 if phase == "cold" else 360)
-        require(type(code) is int and code == 0, "Bazel did not complete")
+        argv = command(i, key, schedule)
+        expected = 1 if phase == "broken" else 0
+        code = execute(
+            phase,
+            argv,
+            p.MODULE,
+            timeout=960 if phase in ("cold", "upstream", "baseline") else 360,
+            strict=not expected,
+        )
+        require(
+            type(code) is int and code == expected, "Bazel did not complete as expected"
+        )
         channel.sendall(frame)
     require(channel.recv(1) == b"", "unexpected trailing data")
 
@@ -105,4 +133,6 @@ if __name__ == "__main__":
             and connection.type == socket.SOCK_STREAM,
             "wrong channel",
         )
-        serve(connection, p.run)
+        marker = (p.INPUT / "experiment.txt").read_bytes()
+        require(marker in (b"loopback-01\n", b"loopback-02\n"), "unknown experiment")
+        serve(connection, p.run, CHAIN if marker == b"loopback-02\n" else SCHEDULE)

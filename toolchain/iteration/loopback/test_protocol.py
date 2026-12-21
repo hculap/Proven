@@ -17,6 +17,7 @@ sys.path[:0] = [
 ]
 import peer
 import run
+import chain
 
 
 def request(index):
@@ -37,9 +38,11 @@ class Frame:
     def sendall(self, data):
         self.sent.append(data)
 
-    def invoke(self, name, args, folder, *, timeout):
+    def invoke(self, name, args, folder, *, timeout, strict):
+        if strict != (name != "broken"):
+            raise ValueError("unexpected strict mode")
         self.commands.append((name, args, folder, timeout))
-        return 0
+        return 1 if name == "broken" else 0
 
 
 class Operator(unittest.TestCase):
@@ -90,6 +93,31 @@ class Operator(unittest.TestCase):
             with self.assertRaises((ValueError, RuntimeError, AssertionError)):
                 peer.serve(channel, channel.invoke)
             self.assertEqual(len(channel.commands), dispatched)
+
+    def test_complete_upstream_and_application_schedule(self):
+        steps = peer.CHAIN
+        last = len(steps) - 1
+        frames = [bytes([index]) + uuid.uuid4().bytes for index in range(last)]
+        frames.append(bytes([last]) + bytes(16))
+        channel = Frame(b"".join(frames))
+        peer.serve(channel, channel.invoke, steps)
+        self.assertEqual(channel.sent, [b"R", *frames])
+        self.assertEqual([x[0] for x in channel.commands], list(steps))
+        self.assertEqual(
+            channel.commands[1][1][-2:],
+            ["@rattle//library/std", "@rattle//bazel:checked_linux_logic"],
+        )
+        self.assertEqual(len(set(steps)), len(steps))
+        self.assertEqual(chain.p.TARGET, "//app:hello")
+        for value in (0, 3, 6):
+            stream = Frame(b"".join(frames))
+
+            def misleading(name, *args, **kwargs):
+                return value if name == "broken" else 0
+
+            with self.assertRaises(ValueError):
+                peer.serve(stream, misleading, steps)
+            self.assertEqual(len(stream.sent), 1 + steps.index("broken"))
 
     def test_reject_failed_execution(self):
         channel = Frame(b"".join(self.frames))

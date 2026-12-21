@@ -72,6 +72,7 @@ def profile(root, pin):
     controls = direct(root / "operator/controls")
     require(os.statvfs(controls).f_flag & os.ST_RDONLY, "writable controls")
     plan = pinned(controls / "plan.json", pin)
+    require(plan["signed"] is False and plan["releaseCredit"] is False, "unsigned engineering plan required")
     folder = direct(root / "operator/tools")
     files = {f.name: controlled(f) for f in folder.iterdir()}
     profile_match(plan["loopbackProbe"], files)

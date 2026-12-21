@@ -69,7 +69,7 @@ bind_ro /usr/lib/python3.12 /operator/python/lib/python3.12
 mkdir -p "$root/operator/tools"
 install -m444 "$here/../../../tests/sdk/probes.py" "$root/operator/tools/"
 install -m444 "$here/../probe.py" "$here/../hostcost.py" "$root/operator/tools/"
-install -m444 "$here/run.py" "$here/peer.py" "$here/handoff_observer.py" "$root/operator/tools/"
+install -m444 "$here/run.py" "$here/peer.py" "$here/handoff_observer.py" "$here/chain.py" "$root/operator/tools/"
 bind_ro "$controls" /operator/controls
 mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"

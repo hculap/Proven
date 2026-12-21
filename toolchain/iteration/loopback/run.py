@@ -50,7 +50,9 @@ def server(home, start):
 class Operator:
     """Supply the existing measurement reader with one remote command method."""
 
-    def __init__(self, linked):
+    def __init__(self, linked, schedule=wire.SCHEDULE):
+        require(schedule in (wire.CHAIN, wire.SCHEDULE), "unexpected schedule")
+        self.schedule = schedule
         self.peer = linked
         self.completed = []
         self.invocations = set()
@@ -61,7 +63,7 @@ class Operator:
 
     def run(self, name, argv, cwd):
         index = len(self.completed)
-        require(name == wire.SCHEDULE[index] and cwd == p.MODULE, "unexpected caller")
+        require(name == self.schedule[index] and cwd == p.MODULE, "unexpected caller")
         final = name == "shutdown"
         if final:
             invocation = uuid.UUID(int=0)
@@ -70,13 +72,13 @@ class Operator:
             invocation = uuid.UUID(item.split("=", 1)[1])
         require(
             invocation not in self.invocations
-            and argv == wire.command(index, invocation),
+            and argv == wire.command(index, invocation, self.schedule),
             "different client invocation",
         )
         self.invocations.add(invocation)
         frame = bytes([index]) + invocation.bytes
         channel = self.peer.socket
-        channel.settimeout(990 if name == "cold" else 390)
+        channel.settimeout(990 if name in ("cold", "upstream", "baseline") else 390)
         start = time.monotonic_ns()
         channel.sendall(frame)
         require(
@@ -90,7 +92,7 @@ class Operator:
             and command["environment"] == p.ENV
             and command["cwd"] == str(cwd)
             and type(command["exit"]) is int
-            and command["exit"] == 0
+            and command["exit"] == (1 if name == "broken" else 0)
             and start <= command["startNs"] < command["stopNs"] <= stop
             and command["elapsedNs"] == command["stopNs"] - command["startNs"],
             "unrelated or failed client execution",
@@ -124,7 +126,7 @@ class Operator:
             )
         p.record(folder / "transport.json", evidence)
         self.completed.append(name)
-        return 0
+        return command["exit"]
 
 
 def main():
@@ -146,6 +148,12 @@ def main():
             "changed engineering inputs",
         )
         p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
+        marker = (p.INPUT / "experiment.txt").read_bytes()
+        if marker == b"loopback-02\n":
+            import chain
+
+            return chain.experiment(Operator(peer, wire.CHAIN), data, sys.argv[2])
+        require(marker == b"loopback-01\n", "wrong experiment")
         operator = Operator(peer)
         p.setup()
         p.generate("starter")
