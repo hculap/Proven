@@ -1,0 +1,278 @@
+{
+  "cases": {
+    "argument": {
+      "binding": "arguments",
+      "diagnosticSha256": "9db2feb79c0f0b590c079dd1f082b43b40bab3bed301fdc41afa9727166de876",
+      "edited": {
+        "app/src/main.rt": 181
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-step"
+      ],
+      "logLines": [
+        27,
+        124
+      ],
+      "paired": [],
+      "sha256": "3ccd10c3fcef4717f1a8d2018872f8ef1c47686dd14d10185fff9810ba8a5bd1"
+    },
+    "branch": {
+      "binding": "source",
+      "diagnosticSha256": "325f718a6a531018ac4ad2823f71f091303ca7d869075068d9b41a976150dd90",
+      "edited": {
+        "app/src/main.rt": 154
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-decision"
+      ],
+      "logLines": [
+        29,
+        71
+      ],
+      "paired": [],
+      "sha256": "a90947ca646484038419092936dba3e956fdfca1b84142b7be2c7d14bd65a281"
+    },
+    "clause": {
+      "binding": "projection",
+      "diagnosticSha256": "afa248f69f33c23e19f2116f11b9f00c4796ec0a65285864db03feb07d9cd42d",
+      "edited": {
+        "app/src/main.rt": 126
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-step"
+      ],
+      "logLines": [
+        29,
+        109
+      ],
+      "paired": [],
+      "sha256": "9cb9564727c43d2f02c9756fdaceff57dd4be3be4e999aac3378af702d1d974f"
+    },
+    "contradiction": {
+      "binding": "theorem",
+      "diagnosticSha256": "498a257864540c847054df44686d3bb1116dd687c173d6c6c6aeaac389f9768a",
+      "edited": {
+        "app/src/main.rt": 124
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "reserve-o-requires-clause-arg_r"
+      ],
+      "logLines": [
+        31,
+        71
+      ],
+      "paired": [
+        "reserve-partial-requires-clause-arg_r",
+        "reserve-first-requires-clause-arg_r",
+        "reserve-second-requires-clause-arg_r",
+        "reserve-excess-requires-clause-arg_r",
+        "reserve-unknown-requires-clause-arg_r",
+        "reserve-high-requires-clause-arg_r",
+        "reserve-empty-requires-clause-arg_r"
+      ],
+      "sha256": "649e3e09d1e3fbb1226fefd0a35dc8b107320dc62134411ebfff3e4df4b51836"
+    },
+    "equality": {
+      "binding": "theorem",
+      "diagnosticSha256": "aba05169fbd4bdc09d618688ef1616325fb3af50c7b45cd636837b5389d56734",
+      "edited": {
+        "app/src/main.rt": 124
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "reserve-o-requires-clause-arg_r"
+      ],
+      "logLines": [
+        28,
+        66
+      ],
+      "paired": [
+        "reserve-first-requires-clause-arg_r",
+        "reserve-second-requires-clause-arg_r",
+        "reserve-high-requires-clause-arg_r"
+      ],
+      "sha256": "4ac9572cdb4fede821964a5c24664b6162b86ba747a00b6199199dba7784e98a"
+    },
+    "handler": {
+      "binding": "coverage",
+      "diagnosticSha256": "57fa749b848a9fef6a5f25cf963ef5cf62521d2220ee5affa351883adc65f548",
+      "edited": {
+        "app/src/main.rt": 536
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-applied"
+      ],
+      "logLines": [
+        29,
+        95
+      ],
+      "paired": [],
+      "sha256": "4fa69b98aeb3b0b4e8a0c5e7c20d2dc7b0b4b8bae0450e437851c28348faa0d7"
+    },
+    "induction": {
+      "binding": "integrity",
+      "diagnosticSha256": "bc651fd939448ebeede7ef38bb91bb3da0e9ad89c9e3b297ac98bb771f26262b",
+      "edited": {
+        "app/proofs/Lib.antt": 8,
+        "app/specs/Lib.antt": 227
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-history"
+      ],
+      "logLines": [
+        30,
+        52
+      ],
+      "paired": [],
+      "sha256": "d40d2e5a4e500420cb5dd510dee66ad0706f666f0bb6ce95433af0e5602f2ecc"
+    },
+    "refusal": {
+      "binding": "source",
+      "diagnosticSha256": "323dfd6e0a9645451d029d05ad172ac0070549327f60d2c8c7496714da1dc213",
+      "edited": {
+        "app/src/main.rt": 135
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-then-quantity-available-clause-reject"
+      ],
+      "logLines": [
+        30,
+        60
+      ],
+      "paired": [],
+      "sha256": "127ae078aa4ea8adbbb3f7d17f679a2abef5a1abc99320a09a3745484aead987"
+    },
+    "route": {
+      "binding": "coverage",
+      "diagnosticSha256": "68cd33218cad943f8131a5cade3df384880577999541ca3229f424ee3f0c3090",
+      "edited": {
+        "app/src/main.rt": 319
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns"
+      ],
+      "logLines": [
+        32,
+        59
+      ],
+      "paired": [],
+      "sha256": "0b6f234277c0508db30c1fd8425746444ce931b1aa6f6b11bfe97dd0ebd1509b"
+    },
+    "shared": {
+      "binding": "theorem",
+      "diagnosticSha256": "95a8f7278dd9f38fb49f75a65d3111869d22f55760d327de13d236ad48514d21",
+      "edited": {
+        "app/specs/Lib.antt": 784
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [],
+      "logLines": [
+        30,
+        41
+      ],
+      "paired": [],
+      "sha256": "d46a060f541791ae5b7cc8c65d715292150b33a7e69b1c1522f8f744bb491dee"
+    },
+    "stutter": {
+      "binding": "result",
+      "diagnosticSha256": "5a87f9015c2a9178203e4180b246e467d0906f0b0cfd902ea4fd4b00a7e5fe4e",
+      "edited": {
+        "app/src/main.rt": 193
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-step"
+      ],
+      "logLines": [
+        29,
+        107
+      ],
+      "paired": [],
+      "sha256": "c850938c0c1739efa55d54600d4070838ffc18b9ed1e3a7d4edec7cc8b68f220"
+    },
+    "witness-link": {
+      "binding": "integrity",
+      "diagnosticSha256": "8739c663170872142eb6cbe6d902ef58333e2e0d518a0c38a66ab5d1ac8b84dc",
+      "edited": {
+        "app/proofs/Lib.antt": 12
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "initial-returns-clause-examples"
+      ],
+      "logLines": [
+        30,
+        43
+      ],
+      "paired": [],
+      "sha256": "08836b6484473ae9f121259fa542a412b101afaa6694c8e11c38c7ce425c5ae0"
+    },
+    "write": {
+      "binding": "result",
+      "diagnosticSha256": "e8e961a8e655d3d06fffca875004956c891f0116421be02132e95260f5ed3ad5",
+      "edited": {
+        "app/src/main.rt": 182
+      },
+      "failureTargets": [
+        "//app:inventory",
+        "//app:inventory.tests"
+      ],
+      "goal": [
+        "returns-clause-step"
+      ],
+      "logLines": [
+        27,
+        105
+      ],
+      "paired": [],
+      "sha256": "7927ffe3d9d2e4eb9363a20be357821566fa0d50a11bf3bfb5306e9ec98d27d2"
+    }
+  },
+  "run": "p-21b7031c08083bacf24ea54077301c4b",
+  "unchanged": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+  "unchangedInvocation": "3276806b-f7da-489d-b031-11ce607fd8a0"
+}

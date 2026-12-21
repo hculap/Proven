@@ -1,0 +1,159 @@
+{
+  "interrupted": {
+    "T07": {
+      "expirySeconds": {
+        "delayed-header": 5.006576428000017,
+        "idle": 5.002219188000026,
+        "timeout-body": 5.001521016000197,
+        "trickle": 5.0065185720000045
+      },
+      "maxRecoverySeconds": 0.010158744000136721,
+      "recoveries": 10
+    },
+    "T08": {
+      "expirySeconds": {
+        "trace-timeout": 5.001523401999975
+      },
+      "maxRecoverySeconds": 0.0022825060000286612,
+      "recoveries": 4
+    }
+  },
+  "openapiSha256": "0b53bf9808c2cb376309a250346088bd079fe083dc86d26bc50ad4550f1dcf29",
+  "pairedVectorRequests": 176,
+  "pressure": [
+    {
+      "case": "send-timeout-1",
+      "elapsed": 5.007037450000098,
+      "observedShortWrites": 2,
+      "releaseSeconds": 5.009605396000097
+    },
+    {
+      "case": "send-timeout-2",
+      "elapsed": 5.003488250000146,
+      "observedShortWrites": 2,
+      "releaseSeconds": 5.005870132000155
+    }
+  ],
+  "run": "p-21b7031c08083bacf24ea54077301c4b",
+  "samples": {
+    "T04": {
+      "eventsSha256": "4af19cd3faaabeef14bdc3a31164e4f07f95ed477db94b1d0fb1fdc9527407fa",
+      "exchanges": 29,
+      "operations": {
+        "get_inventory": 20,
+        "health": 1,
+        "openapi": 1,
+        "reserve": 7
+      },
+      "sessions": 2,
+      "status": {
+        "200": 25,
+        "404": 1,
+        "409": 2,
+        "422": 1
+      }
+    },
+    "T05": {
+      "eventsSha256": "3662c54bb7d8932b585e96999d3f7733559364e354c71d71652c17a2d2095bab",
+      "exchanges": 700,
+      "operations": {
+        "-": 60,
+        "get_inventory": 369,
+        "health": 175,
+        "openapi": 1,
+        "reserve": 95
+      },
+      "sessions": 173,
+      "status": {
+        "200": 545,
+        "400": 78,
+        "404": 17,
+        "405": 7,
+        "409": 3,
+        "411": 3,
+        "413": 3,
+        "415": 5,
+        "422": 38,
+        "431": 1
+      }
+    },
+    "T06": {
+      "eventsSha256": "f3f99cbc582fec9269df204868a742588a3de3ffe6ec9c10d8880df59246e2e3",
+      "exchanges": 1,
+      "operations": {
+        "openapi": 1
+      },
+      "sessions": 1,
+      "status": {
+        "200": 1
+      }
+    },
+    "T07": {
+      "eventsSha256": "843c3af89a3b990e4010a37f58aea0d90a3592c454d37eede04335d1fa681a65",
+      "exchanges": 498,
+      "operations": {
+        "-": 4,
+        "get_inventory": 332,
+        "health": 10,
+        "reserve": 152
+      },
+      "sessions": 158,
+      "status": {
+        "200": 494,
+        "400": 2,
+        "413": 1,
+        "431": 1
+      }
+    },
+    "T08": {
+      "eventsSha256": "a465a1be2c388d0c99a6e10c17a399efe3f828af1229a1836e9964042850bece",
+      "exchanges": 747,
+      "operations": {
+        "-": 60,
+        "get_inventory": 401,
+        "health": 180,
+        "openapi": 2,
+        "reserve": 104
+      },
+      "sessions": 177,
+      "status": {
+        "200": 588,
+        "400": 78,
+        "404": 18,
+        "405": 7,
+        "409": 5,
+        "411": 3,
+        "413": 3,
+        "415": 5,
+        "422": 39,
+        "431": 1
+      }
+    },
+    "T09": {
+      "eventsSha256": "8fa7cd754963891d14ec20af06b2a695a3d4f4b0df5bf6279bb2f35e7a1fd064",
+      "exchanges": 1011,
+      "operations": {
+        "get_inventory": 608,
+        "reserve": 403
+      },
+      "sessions": 3,
+      "status": {
+        "200": 624,
+        "404": 100,
+        "409": 187,
+        "422": 100
+      }
+    }
+  },
+  "supplementalT08": {
+    "handlerStatus": {
+      "200": 22,
+      "404": 3,
+      "409": 5
+    },
+    "noCallInterruptions": 4,
+    "pairedExchanges": 747,
+    "rawTraceLines": 751
+  },
+  "totalResponses": 2986
+}

@@ -1,0 +1,304 @@
+{
+  "run": "p-21b7031c08083bacf24ea54077301c4b",
+  "roles": {
+    "artifact-production": 7,
+    "artifact-counts": 2,
+    "artifact-pressure": 1,
+    "suite-production": 1
+  },
+  "stages": {
+    "authorize": 17,
+    "prove": 10,
+    "strict": 1
+  },
+  "shapes": {
+    "preflight": 17,
+    "artifact": 10,
+    "suite": 1
+  },
+  "counts": 28,
+  "checker": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+  "binding": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+  "checks": [
+    {
+      "path": "acceptance/16388737527339256390/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2008,
+      "receiptSha256": "ac116dc501247f25156cf1b37b4e0a63ecc631112141c41d24e34e43fafac077",
+      "decisionSha256": "d1afd62e599b992708703365fda1e4447b1e26abd27d8de797f961c79263324f",
+      "stdinSha256": "dbd18ea922529cf9e2cdc33f6d9e6e99e3793073ccf071bb981ed286eea81c8e",
+      "stdoutSha256": "53f6ab066618e3ecd81348c982d30991f3e90bac4f6eb693159427b7a9aee435"
+    },
+    {
+      "path": "acceptance/751732158192563737/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2003,
+      "receiptSha256": "71e9382d433dac61ec0c607a7fa72b76b8895363c925691cdcae458e911955b9",
+      "decisionSha256": "7432a3d30030eb1bc39454ced813bb958dd2a94c145fe2f3c1d6b1efdb73186d",
+      "stdinSha256": "3c168deb0511ccd621bb1a79ae6ccce9e687dd221171a087ca77c68154b249f3",
+      "stdoutSha256": "6435c09305b5706d1b2aaa699b50ca980afe05f9b94964fad8f0dbf0ca90c050"
+    },
+    {
+      "path": "acceptance/16863162229200215330/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4297,
+      "receiptSha256": "a8f20234958853c61ca9b6f7b4602972a76620f1ca25fd4c59b3da51f5f20189",
+      "decisionSha256": "971938382f73ec3e3f3b4c340bd6e464217c73998c9488d264b2287886d2babf",
+      "stdinSha256": "e504e4a3a5a9381704f344f080155d1e5cc20e1a73252685f0ccf00e1f81d4e8",
+      "stdoutSha256": "b7639f154fdd20e743ec59d8044d36037bb4cb42ab2d68246bee8ede3df978f7"
+    },
+    {
+      "path": "acceptance/16961060432401101008/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4298,
+      "receiptSha256": "183fce08c90d6492067b2ba5d6158e8ff056214e971e7795cdbbb54497a04b01",
+      "decisionSha256": "625c2bd6354de54c7968b11f66bb749661a1761a735f9c330eacdc1e1395ae44",
+      "stdinSha256": "54d9f7e2c1c94b041983da3a168b1cd2783901867e61b4a96a27220f6e1cb165",
+      "stdoutSha256": "5259778b8fc7c3243e7f335679e4c76d0a66a6921399a63888b6ac4106f49b34"
+    },
+    {
+      "path": "acceptance/2943461320743310267/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4296,
+      "receiptSha256": "1573bb4b79ef80091ec0ca28632788399683333a7c1ec45717208d3db2622b2d",
+      "decisionSha256": "1dc8f079301eff17708a3ad83b447ece2ce83f8d6b77e3c94d0dd3bca25b5c25",
+      "stdinSha256": "89f16e0552d626da2039bfa062801b24f508457d6ee356a9e472c5b17abee196",
+      "stdoutSha256": "567477ff29522f1f2457b330fdec1951088e16cce09fbacc445c7dbff5b9e3ff"
+    },
+    {
+      "path": "acceptance/10597495264457269747/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2008,
+      "receiptSha256": "cbfeb68447fa34accf8472c5b6169ea2676d17c2e0b70893a230c8b2ae06921d",
+      "decisionSha256": "7c1f0e8e532f5981b58c80e0c1bda9f6c75ddf6c5b78a073dfe73c030fc8d206",
+      "stdinSha256": "d9a3dee52635907da38e2e4fc28ea0e909c4e89051d687db1f29f71ffc537e1e",
+      "stdoutSha256": "8b96a72eab62b8ddb14f300befbf6225f61f6b0489405b4f7d0157458d139889"
+    },
+    {
+      "path": "acceptance/8541349887883854809/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2006,
+      "receiptSha256": "c298d0d431a59b93eff04ae67c5556766bf610b1e706925f13f880edc4357a51",
+      "decisionSha256": "a85c5a81f38612977e20ce7d221354d7a3bdb99011510edc97ce28cc47c1b361",
+      "stdinSha256": "d7067b335e21962ea53c74654fb9de93a71dd6e247b31f10fe9cfec424e9afd3",
+      "stdoutSha256": "a058a8ce184d8ac8e994668f0d97e534295ec2d8ac9af664270d86f48b35266d"
+    },
+    {
+      "path": "acceptance/9717423654956871187/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4295,
+      "receiptSha256": "314190d221e8cd2f085b694706a99a117cb50f8af10ea91544b252bb3f01e11b",
+      "decisionSha256": "b6552a8cc89ab9e4a10b03b7f4d5a87ea90efccc820446f36421d9cb1dec966f",
+      "stdinSha256": "dc507142f3aa471a6be37d82aa269a9b530f9724e4613998fb8e86c8a5ca9388",
+      "stdoutSha256": "d12cc1b0bccb1614ef2a1990658b82174154e3592032daf3af33b72408db96be"
+    },
+    {
+      "path": "acceptance/15113126041313268641/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2007,
+      "receiptSha256": "c95ed46c7b6c9d09f10282d5308a3ac346cf4a6f3d2c92b8574dbb08d418fc42",
+      "decisionSha256": "42f98c4e573ceef7875c99a68c00e78ad1d5cf75419f024d33728ff5f0751a3a",
+      "stdinSha256": "10c253554f0d3964d52a5504584229951aa37a595b3111f7df27159f07deff71",
+      "stdoutSha256": "68f6fbd69c47cc8890337e06ad39f456062b130b7e6b0f9796b7942abd5eb171"
+    },
+    {
+      "path": "acceptance/12642973724569142037/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4298,
+      "receiptSha256": "0cca098bc335f15e83c947e3f810e788ca41244c04c5e9f41975c343b1b9ccfb",
+      "decisionSha256": "f900915e457c7bdb2f92d4913c5dc75c4dbd6790d7eddf3a17062c8b91bec59a",
+      "stdinSha256": "29fc73b5a3465c3d6c1f6d14a77bbad3f4208e66ae051e6fa10c2ab11aa3592b",
+      "stdoutSha256": "a4c1a2bd321b5b1cb6b9c968e257bfd7582a792c2d2ea3df94352b0b9bd26ccd"
+    },
+    {
+      "path": "acceptance/15382613871944211489/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2007,
+      "receiptSha256": "ff20d2b1bba5eee2583f8b32ec37a124edb4de4e440e2236d2880fb8aa444d9b",
+      "decisionSha256": "e89aeb06d480e76fbd0ce411d44ea46eef09e098f4c12cb024fb7e188049a6b4",
+      "stdinSha256": "2af6e2590da055123879eaceb64b02558f59dd810814bfe313837c08af587ba7",
+      "stdoutSha256": "610c8c907105a25227774a826e4c556c9107a68eb09b7e64c3de113ac039f130"
+    },
+    {
+      "path": "acceptance/583107646335485495/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4293,
+      "receiptSha256": "9cfae20836d82529793ea5ca5a32faf2f02c5adadfa37026be7b0fc3726a8881",
+      "decisionSha256": "bfebb84f9247e185a4a549b9569b3d4d176079b886cb448f0da7b27e0f07b3ac",
+      "stdinSha256": "3bf5eddcfabc83bd0eccbb9ee283832112206496e9b0feb9fa159995927d1094",
+      "stdoutSha256": "6ef076edb397eed77f257756ec428bc5e199b6813c3e9a7e97ed0a611af614cc"
+    },
+    {
+      "path": "acceptance/7759920864050358072/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2004,
+      "receiptSha256": "9d5550ac83c73e816d01250713dae70ab7540d6406edf0bd6752515583f34389",
+      "decisionSha256": "bf6bd9c8849b7910068eff8c23300e48c95cda5541206f3b280b2f393fd0a605",
+      "stdinSha256": "6b1f2ab66f065b529587c48e2eb2b50c12f387ad752f4cdf0884f4faf71ac293",
+      "stdoutSha256": "aa206766099f7eeef1a998019c955212c17dff7d002888771a8b732e48c2a904"
+    },
+    {
+      "path": "acceptance/16733031607923863172/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4297,
+      "receiptSha256": "186bdbb0af2c514b4f55fb9e6cc1526e5a7de554a3d4f233a25729c1c381c02c",
+      "decisionSha256": "12eb140667d256dece0017b3b1864c58dcca60f5f4b867fbaa81ec5c19c1d550",
+      "stdinSha256": "0d819e1b87abc88893b59a45aa2f8019777fe3e90645683dc3d16487d64b67fb",
+      "stdoutSha256": "bd1cd6a1be795622a54f46cd3b614dd309260211ca727025c404cdf9baa882e2"
+    },
+    {
+      "path": "acceptance/10037153259683374380/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2007,
+      "receiptSha256": "c73b9920cc542c2db0acf03da80332c38dc8c3e5bec57384878ddd8adfba2c6e",
+      "decisionSha256": "aeca7bd7ae95dda28e55bad3de6c63a19c4d114dae499b9d3735950a58cd607c",
+      "stdinSha256": "c3e75bfc3a7ca06f4a7e0d217ba9519fe217b3a720be999fce40a5f607626da0",
+      "stdoutSha256": "56cc5e0645cfd141df5a15b220319914d602920428b5da5a2874f08fa69d7fe3"
+    },
+    {
+      "path": "acceptance/7971882106877927856/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2005,
+      "receiptSha256": "fab3d061a8b414c36252e7b413e067d805260b70ee3945c1db87339f0afbfa91",
+      "decisionSha256": "f4d349bc529cb0d94f2cc4601dfcb494ff39c750c5ba756dce8688a50ef4bc94",
+      "stdinSha256": "2e69832ecaad6b0b5ad660fe0f1d5b954a9b61cc3d5508bf460b1a14be03b2a5",
+      "stdoutSha256": "fbfca6dd0c2f4e3cf2d11d0c47e7ee0d73e1d0000192f1100cf029cfc1753bbb"
+    },
+    {
+      "path": "acceptance/4463950609422278784/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4295,
+      "receiptSha256": "da783601e7c466ea761c22946e27c2347f4b23f1e5de01b88dc2294e928600f1",
+      "decisionSha256": "695cb94d4c071e53ed9c727ea05d97ff2e441c4ab27f21e5ea37c0127d4678e5",
+      "stdinSha256": "0e2c02a97334726205e5a23d733ccccc59d80f4fa5b7eac04e1cb2668714b5b8",
+      "stdoutSha256": "3b6300691e5a0f6684e48fbe945b63db6ff3c51261cd6bf50d7658bd75ddde3b"
+    },
+    {
+      "path": "acceptance/255716542543000157/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2004,
+      "receiptSha256": "90bd8a13de0cdff30ce601c6028b0bff8448a32f56a86c24643ecd45770e4fdd",
+      "decisionSha256": "a617dffd236532cb61d0a3ce5f2b3cb12fc9f019e4f2e5cf0df91ac265df1b22",
+      "stdinSha256": "8541d47fbcdba2fd547914acababd4c772f52d70cfe0331be7d591b7912fe182",
+      "stdoutSha256": "c7b651fb86bc2bfb3e1748ca355d51ed1117bc5cae94b01609b5b577ad7e0d91"
+    },
+    {
+      "path": "acceptance/4015773291858555804/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2006,
+      "receiptSha256": "e6b18eecef88db851a6c09c1839ee055108d9f5e341c2e186018e6f28f5797b0",
+      "decisionSha256": "4b1a559625361784df6e6d277e9c8ca85bb177eb694f849f882f99f1b5c52a64",
+      "stdinSha256": "5952a025fc9fd08d50dbe388a46bb2b1084ce016338e009040a714d2a955351e",
+      "stdoutSha256": "5ab78d6a90c38286691d9cb712c2773fea5404bc6c3d262a71e627d58ec2b9bf"
+    },
+    {
+      "path": "acceptance/3872217247513104430/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2005,
+      "receiptSha256": "0219e3583fc7ab95327c9889c1d83fd0b20f34b92f62f5f644af8af1ff848579",
+      "decisionSha256": "9779635a7e38add9d67bc73c1806e4a99b641d23369f10b777d5f866e301e6ee",
+      "stdinSha256": "310a8af689782bbb718b448de4a3ce3081f9bf3f40097889d1972aadd720075e",
+      "stdoutSha256": "c00922315f55e41599b0d4e66f0374c5ef9906aa13d8a1304a112bab81292682"
+    },
+    {
+      "path": "acceptance/18327112836563229870/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2008,
+      "receiptSha256": "c00623d8f4545b1f801c7bc822ec1662a83a31098ebe30619fa33034c9658b05",
+      "decisionSha256": "77c0b446e5bc24c6edffcfa854991a635c327c5456183f5fd25b678bc927fbdb",
+      "stdinSha256": "d244d68418832ca7f0c31549458432fa46003308f99740a16584eb3b83cb76d9",
+      "stdoutSha256": "831662932d916afba5b60478eb645ebbf4d6d45887f1f0ad05b8837ae96d6ffc"
+    },
+    {
+      "path": "acceptance/5547180307799552584/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2005,
+      "receiptSha256": "bd9a92b3939959c505ea67aa6b50a78fa475ac65bc6606751cc0974ee1a2196c",
+      "decisionSha256": "327e92181ede38ae54669ee8fbad765d084cd9939cb7712faffc88c4556fb619",
+      "stdinSha256": "e8adf1359a647311ecf636067d2c026393daf17ef058d49190c602a70cc84ce4",
+      "stdoutSha256": "c522b6f47774af2cf27f00b44d725878b10c625268ee1b03b90fee7c0ac142dc"
+    },
+    {
+      "path": "acceptance/7824472604206776194/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2006,
+      "receiptSha256": "dd2ebacf7d67114c02678afff609efc76b26d3491ed1a96538b5f820d9f31d5a",
+      "decisionSha256": "8ba3a76d68f3b3d0313b601e5c4c1284e58eb1572f101dad30bc4c5376151cea",
+      "stdinSha256": "aec42187dd0bfc98a624dddb703f68f8e446ef6660a7129218248d8c444e0e4c",
+      "stdoutSha256": "284592eebaf4efadbfb961b48d265ab59146f7e79b54fbcdb79d64d978de2235"
+    },
+    {
+      "path": "acceptance/13008114755253992905/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2007,
+      "receiptSha256": "3de1f4fa18340729f12c3419cdc089110bdf7a303d61a635ece5e71d0801ee61",
+      "decisionSha256": "8fa12457f506b47d8c9ceb9992396ab40da47634e47d3c320373c8862d40fe9a",
+      "stdinSha256": "c39b3f53977e83c938fd82683992da9681291207097785ae211151f5a82ecd45",
+      "stdoutSha256": "a28a9304f4312d9441b252ee68e771a3a5d7084526f120f45d973666cd6f3bc6"
+    },
+    {
+      "path": "acceptance/8481192751758260728/receipt.json",
+      "stage": "authorize",
+      "shape": "preflight",
+      "requestBytes": 2005,
+      "receiptSha256": "c19d165c3d467003c46008e612fe4b0e561e657852ba766ee642da9584b139cc",
+      "decisionSha256": "a524936f928f9449860a679c2a7e63c8c726a8b4e899990698310b889a0e5ffa",
+      "stdinSha256": "295daecc0823d7b158293ab867a1e48804b56e00c229f3a3b0cda8af7e8ee4dd",
+      "stdoutSha256": "24ab07c96af2fd1395f2f0fff910f7623cc7ed6eb96713f054100b6e352d02f5"
+    },
+    {
+      "path": "acceptance/1504790908298992036/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4295,
+      "receiptSha256": "2d048ce5d9d7d4d10d521b72bb19400f2bb0438e40905cb56eb86756f89f3e3d",
+      "decisionSha256": "339f641421148ae6db3d5f81a63a8fe645fecf8b917f393f6c6c171a04d42392",
+      "stdinSha256": "8e725ae40e0a2dd3a5a1efdc55a31f8efaf9464c68e05cf9802d85571d8e6a21",
+      "stdoutSha256": "bbe2b7c25f53da4a2888fc2e8f7ec2832559aeb8d5f30a0ed7aba26bfd5c9c56"
+    },
+    {
+      "path": "acceptance/13338533335136546071/receipt.json",
+      "stage": "prove",
+      "shape": "artifact",
+      "requestBytes": 4298,
+      "receiptSha256": "02aa6cef992ed23ded613eae556ddabc3681f79cf92cc3ffbe7c31cb6dfc6ab7",
+      "decisionSha256": "c328b81164fb18ff3a2b02b9e893659360b49d3b00a2057930ef2466e8937cce",
+      "stdinSha256": "38fc3bf2fc7e5c37ac334260224de7770a30b61157a04d285eb50cfc7ab76a6c",
+      "stdoutSha256": "e89e1e2ff32bd28e472dffa2e7a900dd8446f7af4e8e65f92cfd253098101a7b"
+    },
+    {
+      "path": "acceptance/1561509725129135799/receipt.json",
+      "stage": "strict",
+      "shape": "suite",
+      "requestBytes": 5677,
+      "receiptSha256": "34932a97ee0dd7689c9fa1c4339bf2af0cc5a580d5370e43fb8ed7657e0d430b",
+      "decisionSha256": "093285abffc8126338b136285d8d7b97c2df10b39f2d3feb73b51b3d9db1b9e1",
+      "stdinSha256": "bd4ec53c02aa659594e61782309ce721c6b49f9f93439ea419904b98868b15fa",
+      "stdoutSha256": "ecc6f154596f15686d252090db556f1e9b7c354d05e7a3ec04f1a0a48d5970e0"
+    }
+  ]
+}

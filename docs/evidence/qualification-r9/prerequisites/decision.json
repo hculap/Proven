@@ -1,0 +1,14 @@
+{
+  "baseline": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "candidateExecuted": false,
+  "changes": {},
+  "controller": "940cc744c01311062f124f8cf204626cf9c2978c",
+  "exit": 0,
+  "files": 3545,
+  "phase": "policy",
+  "ruleSha256": "32be6d09495d6c85f0d6845a2fb3403529f9dc8212e626bb1a65e9c45b4c0b99",
+  "status": "ADMITTED",
+  "subject": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+  "ticketSha256": "5955366db296b4eb040d9b26e258a307d6a51c2a1b46b9b0067908213791a4f2",
+  "tree": "bb376e5f33ced7a53dff6e60b54a325f4c249f82"
+}
