@@ -4,7 +4,13 @@
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
-**Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+**Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
+
+### 21 December 2026, 16:09 UTC
+
+R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c passed the G2 base behavior audit and the [AG01–04 comparison](evidence/agent-r9/REVIEW.md). The [prepared](evidence/controls-r9/README.md) and [signed developer](evidence/controls-r9/developer/README.md) checker controls each have a second acquisition and independent verification. The supplementary [release reader](../tests/release_views/README.md) passed 35 offline cases on the validation environment. A real release report comparison remains outstanding. The expanded ledger has 49 verified, 66 implemented but unverified, 10 blocked and 2 pending entries. A complete acceptance verdict remains unavailable.
+
+The protected [Inventory job](https://github.com/hculap/Proven/actions/runs/50800418236) is still running. After success, capture the immutable check and the original evidence, submit the CI observer before any further check on this revision and request an independent review. Complete the second clean build. Keep the study queue on hold until the review and developer permit are joined. The owner transfer applies to a qualifying candidate only. A new exact T13 policy and all three approvals remain necessary.
 
 ### 21 December 2026, 15:27 UTC
 
