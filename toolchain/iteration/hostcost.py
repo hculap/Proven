@@ -379,6 +379,9 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         )
         index.rename(detached)
         shutil.copytree(seed, index, copy_function=shutil.copyfile)
+        for folder in [index, *index.iterdir()]:
+            require(folder.is_dir() and not folder.is_symlink(), "invalid index directory")
+            folder.chmod(0o700)
         measured = p.files(index)
         require(measured and measured == p.files(seed), "foreign upstream action index")
         p.record(p.RESULT / (name + "-index.json"), measured)
