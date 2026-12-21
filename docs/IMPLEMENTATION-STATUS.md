@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 15:00 UTC
+
+[R9 diagnostics](evidence/cli-r9/REVIEW.md) and [the two signed starter examples](observations/ag03-50803165632/README.md) verified against eb28db19e760a4a5729c2cd87b154959b521aa1c. Receipt set at 2a0f68cc8e5ac72d0f2c6bab3c6cb9999edcbec9. T12, F13, AG03 and AG04 closed. Independent [proof reviews](evidence/controls-r9/independent.md) confirm the conditional AIV interpretation. R9 enrollment is still held. [Voting](trials/r9-voting/reviews.json) and [benchmark](trials/r9-benchmark/reviews.json) scope reviews at 258d9559f312e2ed39a97917e2dbfee3f28bfab1 issued no grants. No new participant has started.
+
+Running protected base 50800418236 and whole-group modern late controls 50815967676. After the base succeeds, capture it before any reproduction dispatch and launch the independent external status observer. Recheck both the primary verdict and signed developer eligibility before opening model-free setup. T13 still needs its separate freeze, exact owner approval and two technical votes. The prior 50800249825 incomplete fault group remains rejected. Supplemental developer checker controls are being implemented, including first-start artifact reuse. No release decision has been made.
+
 ### 21 December 2026, 14:20 UTC
 
 [Developer acceptance](DEVELOPER-ACCEPTANCE.md) independently verified for eb28db19e760a4a5729c2cd87b154959b521aa1c. Signed observation 3f808b018aa7b7d88e29965a7ee8eb453695990dadd298f92abfa08146842256, reviewer a72f07756598964117ad0c1d4e0b0f2a6c5d41beddab34b6e06165b81b81b650, eligibility a7bc4bc3af3ce1e34ae0ebb3df35ed2d90dbab076c05f2d5071a536c7a412341. The original R8 refusal stands. R9 is the first candidate eligible under the new speed condition. [The additional public operator](reviews/r9-public-preflight.md) at 4d27251 passed 55 local checks. The final control log (SHA-256 8f2cf50c8b9de2e2a144d458b562cad19a664886de407ac68868831e883d913d) covers the four adjudication test files, tests/trials/test_registration.py and test_enrollment.py, and toolchain/developer/qualification_tests.py.
