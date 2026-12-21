@@ -15,6 +15,11 @@ cd out
             -regex 'iteration/state/(guest/my-api|guest/previous|controller/development|guest/cache/proven/[^/]+/development)/.+' \
             -print0
         python3 -IBS "$here/../developer/closed.py" iteration/state
+        if [[ ${SUITE:-} == admission && -f iteration/evidence/experiment.json ]]; then
+            find -P iteration/state/guest -regextype posix-extended -type f \
+              -regex 'iteration/state/guest/(admission-controls|cache/proven/[a-f0-9]{64}/(records|latest))/.+' \
+              -print0
+        fi
     fi
 } | sort -zu > iteration.members
 xargs -0 -r sha256sum -- <iteration.members >iteration.sha256

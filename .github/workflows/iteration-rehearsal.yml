@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [endpoint, domain, prove, build, background]
+        suite: [admission]
     runs-on: ubuntu-24.04
     timeout-minutes: 195
     env:
@@ -40,6 +40,8 @@ jobs:
           toolchain/swap.sh
           python3 -IBS toolchain/iteration/request_tests.py
           python3 -IBS tests/sdk/iteration/test_offline.py
+          python3 -IBS tests/sdk/test_admission_review.py
+          python3 -IBS toolchain/iteration/admission/test_offline.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           run-id: 50858962143
@@ -53,6 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           cp --parents .github/workflows/iteration-rehearsal.yml toolchain/iteration/{rehearse.py,rehearse.txt,controls.py,seal.sh} \
+            toolchain/iteration/admission/{*.py,guest.sh} tests/sdk/{admission_guest,admission_review,test_admission_review}.py \
             tests/sdk/{probes.py,iteration/*.py,iteration/guest.sh,developer/*.py} out/iteration/evidence/engineering/
           bash toolchain/iteration/seal.sh
           sha256sum --strict --quiet -c out/iteration/evidence/inputs.sha256
