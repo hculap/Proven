@@ -301,6 +301,7 @@ impl Run {
             )?;
         }
         if let Some(proof) = &state.proof {
+            background::require_complete(ctx, id)?;
             require(
                 hash == proof.input_sha256
                     && proof.status == "PROVED"

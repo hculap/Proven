@@ -22,6 +22,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BackgroundAction {
+    Start,
+    Status(String),
+    Cancel(String),
+    /// Internal worker. A job ID alone never authorizes this operation.
+    Worker(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
     New {
         name: String,
@@ -30,6 +39,9 @@ pub enum Command {
         only: Option<String>,
     },
     Prove,
+    Background {
+        action: BackgroundAction,
+    },
     Dev,
     Build,
     Test {
@@ -71,7 +83,7 @@ impl Command {
         match self {
             Self::New { .. } => "new",
             Self::Check { .. } => "check",
-            Self::Prove => "prove",
+            Self::Prove | Self::Background { .. } => "prove",
             Self::Dev => "dev",
             Self::Build => "build",
             Self::Test { .. } => "test",
@@ -176,11 +188,15 @@ pub struct Control {
 impl Control {
     /// Constrain a single invocation by the operator's limit. An existing
     /// client deadline and cancellation token remain in force.
-    pub fn bounded(&self,limit:Duration)->Self {
-        Self{cancelled:self.cancelled.clone(),start:self.start,timeout:Some(self.timeout.map_or(limit,|t|t.min(limit)))}
+    pub fn bounded(&self, limit: Duration) -> Self {
+        Self {
+            cancelled: self.cancelled.clone(),
+            start: self.start,
+            timeout: Some(self.timeout.map_or(limit, |t| t.min(limit))),
+        }
     }
 
-    fn new(timeout: Option<Duration>) -> Self {
+    pub fn new(timeout: Option<Duration>) -> Self {
         Self {
             cancelled: Arc::new(AtomicBool::new(false)),
             start: Instant::now(),
@@ -188,7 +204,7 @@ impl Control {
         }
     }
 
-    fn cancel(&self) {
+    pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::Release);
     }
 

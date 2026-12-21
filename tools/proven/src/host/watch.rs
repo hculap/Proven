@@ -1,0 +1,319 @@
+//! The installed CLI owns the listener lifetime. A change retires the
+//! previous service *before* settling a new input map. Every reload opens
+//! the SDK policy again and takes the ordinary full-program path.
+mod service;
+
+use super::*;
+use service::Service;
+use signal_hook::consts::{SIGHUP, SIGINT, SIGQUIT, SIGTERM};
+use std::io;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, mpsc};
+use std::thread;
+
+const POLL: Duration = Duration::from_millis(100);
+const SETTLE: Duration = Duration::from_millis(250);
+
+type Events<'a> = &'a mut dyn FnMut(&Reply) -> io::Result<()>;
+
+// Keep the service in the caller's foreground process group. For forcible
+// termination the launcher must kill the group (SIGKILL cannot be caught).
+// A signal to just the supervisor cancels the build or reaps the service
+// before restoring the conventional Unix termination status.
+#[derive(Default)]
+struct Shutdown {
+    caught: Arc<AtomicUsize>,
+    hooks: Vec<signal_hook::SigId>,
+}
+
+impl Shutdown {
+    fn install() -> Checks<Self> {
+        let mut stop = Self::default();
+        for signal in [SIGHUP, SIGINT, SIGQUIT, SIGTERM] {
+            let id = signal_hook::flag::register_usize(
+                signal,
+                Arc::clone(&stop.caught),
+                signal as usize,
+            )
+            .map_err(tool)?;
+            stop.hooks.push(id);
+        }
+        Ok(stop)
+    }
+
+    fn signal(&self) -> i32 {
+        self.caught.load(Ordering::Acquire) as i32
+    }
+
+    fn check(&self, control: &Control) -> Checks<()> {
+        if self.signal() != 0 {
+            return Err(tool("Developer session interrupted"));
+        }
+        control.check()
+    }
+
+    fn finish(&self) -> Checks<()> {
+        let signal = self.signal();
+        if signal != 0 {
+            signal_hook::low_level::emulate_default_handler(signal).map_err(tool)?;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for Shutdown {
+    fn drop(&mut self) {
+        for id in self.hooks.drain(..) {
+            signal_hook::low_level::unregister(id);
+        }
+    }
+}
+
+fn sample(app: &Path) -> Checks<Map> {
+    inventory(app, policy::APP_EXCLUDES)
+}
+
+/// Poll through slow toolchain operations too. Once an edit is observed, this
+/// attempt can never activate, even if the editor restores the old bytes.
+/// The main thread retains the actual build and the Rattle child. The
+/// scoped monitor can cancel only this attempt, never a later repair.
+fn supervised<T>(
+    app: &Path,
+    inputs: &Checks<Map>,
+    outer: &Control,
+    stop: &Shutdown,
+    action: impl FnOnce(&Control) -> Checks<T>,
+) -> Checks<Option<T>> {
+    stop.check(outer)?;
+    if &sample(app) != inputs {
+        return Ok(None);
+    }
+    let control = Control::new(outer.remaining());
+    let (result, changed) = thread::scope(|scope| {
+        let cancel = control.clone();
+        let (done, receive) = mpsc::channel::<()>();
+        let monitor = thread::Builder::new()
+            .name("proven-watch".into())
+            .spawn_scoped(scope, move || {
+                while let Err(mpsc::RecvTimeoutError::Timeout) = receive.recv_timeout(POLL) {
+                    let changed = &sample(app) != inputs;
+                    if changed || stop.signal() != 0 || outer.poll().is_err() {
+                        cancel.cancel();
+                        return changed;
+                    }
+                }
+                false
+            })
+            .map_err(tool)?;
+        let result = action(&control);
+        drop(done);
+        monitor
+            .join()
+            .map(|changed| (result, changed))
+            .map_err(|_| tool("Dev monitor stopped unexpectedly"))
+    })?;
+    stop.check(outer)?;
+    if changed || &sample(app) != inputs {
+        return Ok(None);
+    }
+    result.map(Some)
+}
+
+/// Obtain the same private lock as one-shot commands, but let a simultaneous
+/// check finish. Do not lose the only edit notification to a transient lock.
+fn acquire(ctx: &Context, control: &Control) -> Checks<fs::File> {
+    loop {
+        control.check()?;
+        match store::lock(ctx) {
+            Err(e) if matches!(e.as_slice(), [d] if d.code == "RUN_BUSY") => thread::sleep(POLL),
+            other => return other,
+        }
+    }
+}
+
+/// Startup can consume an existing checked run only through the usual
+/// replay, checker and publication audit. Reloads always start fresh, even
+/// on an exact repair. Never rebuild to mask a contested prior publication.
+fn attempt(
+    ctx: Context,
+    request: &Request,
+    project: &str,
+    inputs: &Map,
+    first: bool,
+    control: &Control,
+) -> Checks<(Reply, Option<Service>)> {
+    workflow::review_scope(&ctx, &request.command)?;
+    require(
+        ctx.sdk.is_some() && ctx.plan.prepared.is_none() && ctx.private_id()? == project,
+        "DEV_SCOPE",
+        "The project or its trusted inputs changed. Start a new development session.",
+    )?;
+    let bounded = control.bounded(Duration::from_secs(ctx.plan.timeout_seconds));
+    let control = &bounded;
+    let _lock = acquire(&ctx, control)?;
+    require(
+        &ctx.sources == inputs && &ctx.fresh()? == inputs,
+        "INPUT_DRIFT",
+        "Project changed while opening the development snapshot",
+    )?;
+    let previous = if let Some(id) = ctx.latest()? {
+        ctx.validate_review()?;
+        let prior = Run::open(&ctx, &id)?;
+        require(
+            prior.state.proof.is_some() && prior.state.subset.is_none(),
+            "MISSING_PROOF",
+            "Latest publication must contain a complete checked executable",
+        )?;
+        Some(prior)
+    } else {
+        None
+    };
+    let mut run = match previous {
+        Some(prior) if first => prior,
+        _ => Run::start(&ctx)?,
+    };
+    let mut reply = workflow::stage(&ctx, request, control, &mut run)?;
+    reply
+        .data
+        .insert("inputSha256".into(), json!(sha(&run.state.inputs)?));
+    if reply.exit_code() != 0 {
+        return Ok((reply, None));
+    }
+    control.check()?;
+    match Service::start(ctx, run, control, &mut reply) {
+        Ok(service) => Ok((reply, Some(service))),
+        Err(errors) => {
+            reply.diagnostics.extend(errors);
+            reply.result = "REJECTED".into();
+            Ok((reply, None))
+        }
+    }
+}
+
+fn generation(reply: &mut Reply, number: u64) {
+    reply.data.insert("generation".into(), json!(number));
+}
+
+fn failed(mut reply: Reply) -> Reply {
+    // A replay rejection can include links to a historical publication.
+    // Keep diagnostics, input and run identifiers for inspection, never
+    // describe any executable as active after a failed attempt.
+    reply.complete = Some(false);
+    reply.proof = None;
+    reply.elf = None;
+    reply.sha256 = None;
+    reply.address = None;
+    reply.port = None;
+    reply.data.remove("servicePid");
+    reply
+}
+
+/// No service exists during this interval. Read the actual byte map, including
+/// additions and deletions. A persistent invalid path is itself an observable
+/// state, so removing that path wakes the failed session up again.
+fn settle(app: &Path, outer: &Control, stop: &Shutdown) -> Checks<Checks<Map>> {
+    let mut candidate = sample(app);
+    let mut observed = Instant::now();
+    loop {
+        thread::sleep(POLL);
+        stop.check(outer)?;
+        let next = sample(app);
+        if next != candidate {
+            candidate = next;
+            observed = Instant::now();
+        } else if observed.elapsed() >= SETTLE {
+            return Ok(candidate);
+        }
+    }
+}
+
+fn session(
+    request: &Request,
+    outer: &Control,
+    events: Events<'_>,
+    stop: &Shutdown,
+) -> Checks<Reply> {
+    // Resolve the application through the host before taking any samples.
+    // Pin its canonical root and protected project scope. Reviewed edits
+    // can select a different revision of the same project's policy.
+    let initial = Context::open(&request.app)?;
+    workflow::review_scope(&initial, &request.command)?;
+    let mut request = request.clone();
+    request.app = initial.app.clone();
+    let project = initial.private_id()?;
+    let mut inputs = Ok(initial.sources.clone());
+    let mut opening = Some(initial);
+    let mut number = 1u64;
+    loop {
+        let first = number == 1;
+        // Consume this even when the first sample is already superseded
+        // before the build closure runs.
+        let opened = opening.take();
+        let attempt = supervised(&request.app, &inputs, outer, stop, |control| {
+            let current = inputs.as_ref().map_err(Clone::clone)?;
+            let ctx = match opened {
+                Some(ctx) => ctx,
+                None => Context::open(&request.app)?,
+            };
+            attempt(ctx, &request, &project, current, first, control)
+        });
+        stop.check(outer)?;
+        let superseded = matches!(attempt, Ok(None));
+        let (mut reply, mut service) = match attempt {
+            Ok(Some(pair)) => pair,
+            Ok(None) => (Reply::new("SUPERSEDED"), None),
+            Err(errors) => (Reply::failure(errors), None),
+        };
+        if service.is_some() {
+            reply.result = if first { "STARTING" } else { "RELOADED" }.into();
+        } else if !superseded {
+            reply = failed(reply);
+            if first {
+                return Ok(reply);
+            }
+            reply.result = "RELOAD_FAILED".into();
+        }
+        generation(&mut reply, number);
+        events(&reply).map_err(tool)?;
+        if !superseded {
+            loop {
+                stop.check(outer)?;
+                if sample(&request.app) != inputs {
+                    break;
+                }
+                if let Some(service) = &mut service
+                    && !service.poll()?
+                {
+                    break;
+                }
+                thread::sleep(POLL);
+            }
+        }
+        if let Some(service) = service {
+            service.stop()?;
+        }
+        stop.check(outer)?;
+        number = number
+            .checked_add(1)
+            .ok_or_else(|| tool("Too many reloads"))?;
+        let mut changing = Reply::new("RELOADING");
+        generation(&mut changing, number);
+        events(&changing).map_err(tool)?;
+        inputs = settle(&request.app, outer, stop)?;
+    }
+}
+
+pub(super) fn serve(request: &Request, control: &Control, events: Events<'_>) -> Checks<Reply> {
+    require(
+        matches!(request.client, interface::Client::Cli) && request.command == Command::Dev,
+        "DEV_SCOPE",
+        "Watching is available only through the installed dev command",
+    )?;
+    let stop = Shutdown::install()?;
+    let outcome = session(request, control, events, &stop);
+    stop.finish()?;
+    outcome
+}
+
+#[cfg(test)]
+mod tests;

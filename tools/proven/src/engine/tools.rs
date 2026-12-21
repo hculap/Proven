@@ -23,7 +23,7 @@ pub(super) fn path(path: &Path) -> io::Result<&str> {
     Ok(text)
 }
 
-fn direct(dir: &Path) -> io::Result<()> {
+pub(super) fn direct(dir: &Path) -> io::Result<()> {
     path(dir)?;
     require(
         dir.symlink_metadata()?.is_dir() && dir.canonicalize()? == dir,

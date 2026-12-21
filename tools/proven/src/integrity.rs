@@ -249,7 +249,7 @@ impl Manifest {
         Ok(bytes)
     }
 
-    pub fn verify(root: &Path, trusted_sha256: &str) -> io::Result<Self> {
+    fn authenticated(root: &Path, trusted_sha256: &str) -> io::Result<Self> {
         let path = root.join(MANIFEST);
         if !path.symlink_metadata()?.is_file() || !is_digest(trusted_sha256) {
             return Err(bad("untrusted SDK manifest"));
@@ -259,10 +259,46 @@ impl Manifest {
             return Err(bad("SDK manifest differs from the trusted release"));
         }
         let result: Self = serde_json::from_slice(&bytes)?;
-        if result.bytes()? != bytes {
+        result.check(root)?;
+        Ok(result)
+    }
+
+    /// Resolve MCP access and the exact installed inputs of a development
+    /// trial. The trial runs from a private measured copy of the runfiles.
+    /// A miss requires full verification before reading any build inputs.
+    /// This capability deliberately cannot return a verified SDK Manifest.
+    pub fn verify_development(root: &Path, trusted_sha256: &str) -> io::Result<()> {
+        let mut signed = Self::authenticated(root, trusted_sha256)?;
+        let mut observed = Inventory::new();
+        for area in ["bin", "share"] {
+            let path = root.join(area);
+            if !path.symlink_metadata()?.is_dir() {
+                return Err(bad(format!("indirect SDK directory {area}")));
+            }
+            walk(root, &path, &mut observed)?;
+        }
+        signed
+            .entries
+            .retain(|name, _| name.starts_with("share/") || name.starts_with("bin/"));
+        let compiler = root.join(RATTLE);
+        if signed.entries != observed
+            || compiler.canonicalize()? != compiler
+            || file_digest(&compiler)? != signed.origin.compiler_sha256
+            || compiler.metadata()?.permissions().mode() & 0o111 == 0
+            || compiler.metadata()?.permissions().mode() & 0o6000 != 0
+        {
+            return Err(bad(
+                "development SDK inputs differ from the trusted release",
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn verify(root: &Path, trusted_sha256: &str) -> io::Result<Self> {
+        let result = Self::authenticated(root, trusted_sha256)?;
+        if digest(&result.bytes()?) != trusted_sha256 {
             return Err(bad("noncanonical SDK manifest"));
         }
-        result.check(root)?;
         let actual = measure(root)?;
         if result.entries != actual {
             let mismatch = result
