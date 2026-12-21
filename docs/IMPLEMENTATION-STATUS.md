@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 12:40 UTC
+
+R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c has a clean manifest of 3,545 files, SHA-256 c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db. The [protected worker](https://github.com/hculap/Proven/actions/runs/50800418236) started from 940cc74. Its [detached adverse subject](https://github.com/hculap/Proven/actions/runs/50800542804) failed in the importer as required. Capture selectors at b6687be. The pending observer commit eb6f3b4 must wait for the real terminal status. [R8 proof and protocol review](evidence/qualification-r8/REVIEW.md) and [R8 decision replay](evidence/controls-r8/ci/REVIEW.md) close the historical observations only. See [R9 development commands](sdk/DEVELOPMENT.md).
+
+The original R9 assignments have completed samples, state histories, path ordering and member names. Reviewed prepared observations are pending. Distribution job 156772252892 assembled the unsigned R9 candidate. Independent technical review precedes the tag. CLI, M3, MCP, sensitivity, the decision matrix and unsigned installer observations require separate acquisition. Next pin both signed lanes, signed SDK and four installed suites, then independently qualify every developer condition before any transferred work. No R9 study or release decision.
+
 ### 21 December 2026, 12:24 UTC
 
 R8 protected [base](https://github.com/hculap/Proven/actions/runs/50762063801) at 7dde374 passed qualification with p-479955830d080eb998c46611c52d5a56. The [standalone CLI findings](evidence/cli-r8/README.md) include all refusal checks. The [observer](https://github.com/hculap/Proven/actions/runs/50799341612) and independent review cover that history only. R8 remains ineligible.

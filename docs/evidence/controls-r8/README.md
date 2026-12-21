@@ -22,4 +22,4 @@ The coordinator's second acquisition using selector `a8d0576f9df7587d4ed5866a8f4
 
 ## Remaining scope
 
-[External rules](external.json) capture the observed branch enforcement. The protected base observer and isolated release consumers require their own evidence. The [developer release hold](../../DEVELOPER-ACCEPTANCE.md) applies independently. These R8 records cannot qualify a different candidate.
+[External rules](external.json) capture the observed branch enforcement. The [protected observer](ci/REVIEW.md) was independently replayed. Isolated release consumers require separate evidence. The [developer release hold](../../DEVELOPER-ACCEPTANCE.md) applies independently. These R8 records cannot qualify a different candidate.

@@ -1,0 +1,9 @@
+{
+  "baseline": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "changes": {},
+  "expectedTree": "483c0c1244a943ff13e2fb609c83dd53be8363ef",
+  "inspection": "Inspected the R8 full host patch and authority paths, independent N05 map observer, original and standalone test mappings, restored SI03 definitions and preserved earlier no-credit trial. No change to domain, wire rules, acceptance checker or controlled test expectations. Scope is verification of the signed-candidate source only.",
+  "purpose": "initial",
+  "subject": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "version": 1
+}

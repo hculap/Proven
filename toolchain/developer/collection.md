@@ -94,3 +94,84 @@ in these archives.
 
 Run the reader's offline tests with
 `python3 -IBS toolchain/developer/collect_tests.py -v`.
+
+## Start an installed run and qualify the evidence
+
+Work in a clean, statically reviewed operator checkout containing the immutable
+SDK commit and its signed descriptor. Use a fresh private data directory
+outside the checkout. The descriptor, its digest, the SDK source commit and
+the reviewer decision come from the separate signed distribution procedure.
+Inspect the specific source and workflow before issuing the assignment.
+The workflow gets read access to code and artifacts. It does not publish.
+
+~~~bash
+set -euo pipefail
+umask 077
+ref=refs/heads/ci/proven-developer
+previous=$(git ls-remote origin "$ref" | cut -f1)
+args=()
+if [[ -n "$previous" ]]; then
+    git fetch --no-tags --no-write-fetch-head origin "$ref"
+    args=(--previous "$previous")
+fi
+python3 -IBS toolchain/developer/assignment.py --source "$SOURCE" \
+    "${args[@]}" --descriptor "$SDK/descriptor.json" --sha256 "$SDK_SHA256" \
+    --out "$EVIDENCE/ticket.json"
+CONTROL=$(jq -er .control "$EVIDENCE/ticket.json")
+REQUEST_SHA256=$(jq -er .sha256 "$EVIDENCE/ticket.json")
+WORKFLOW_SHA256=$(jq -er .request.workflowSha256 "$EVIDENCE/ticket.json")
+git diff --stat "$SOURCE" "$CONTROL"
+git show "$CONTROL:toolchain/developer/request.json" | sha256sum
+~~~
+
+Compare the reviewed descriptor, exact bytes and parents. Only the single
+request may differ from the operator checkout. Issue the authorized change
+from the same shell after that check. Reject a moved queue tip.
+
+~~~bash
+test "$(git ls-remote origin "$ref" | cut -f1)" = "$previous"
+git push origin "$CONTROL:$ref"
+gh run list --branch ci/proven-developer --commit "$CONTROL" \
+    --json databaseId,headSha,workflowName,status,conclusion
+~~~
+
+Use the resulting RUN and the four distinct job IDs to collect each named
+suite as above. Independently validate the capture identities and SHA-256
+of each authenticated.json. Supply the original SI05 timing and signed SDK
+qualification files with their externally verified pins. Keep WORK as an
+existing private scratch directory on a volume with room to expand the
+largest capture. FINDINGS must be a new absolute path. Run as follows.
+
+~~~bash
+python3 -IBS tests/sdk/warm_latency.py "$SDK/timings.json"
+python3 -IBS toolchain/developer/qualification.py \
+    --sdk "$SDK/descriptor.json" --sdk-sha256 "$SDK_SHA256" \
+    --result "$SDK/qualification.json" --result-sha256 "$RESULT_SHA256" \
+    --timings "$SDK/timings.json" --timings-sha256 "$TIMINGS_SHA256" \
+    --control "$CONTROL" --run "$RUN" --request-sha256 "$REQUEST_SHA256" \
+    --capture checks "$CHECKS_JOB" "$EVIDENCE/$RUN/checks" "$CHECKS_PIN" \
+    --capture dev "$DEV_JOB" "$EVIDENCE/$RUN/dev" "$DEV_PIN" \
+    --capture background "$BACKGROUND_JOB" "$EVIDENCE/$RUN/background" "$BACKGROUND_PIN" \
+    --capture strict "$STRICT_JOB" "$EVIDENCE/$RUN/strict" "$STRICT_PIN" \
+    --work "$WORK" --out "$FINDINGS"
+~~~
+
+The result is a request for independent review. The reviewer must inspect
+the actual captures, the authority source, original timings and replay.
+Keep failures in their original locations. A reviewer who finds every
+requirement met provides a separate review.json in FINDINGS in the
+`proven.developer.review.v1` format with the reviewer's identity,
+decision `VERIFIED`, `observationsSha256` and independent findings on
+`checks`, `dev`, `background`, `strict`, `installation` and `timing`.
+Retain that review and obtain its identity and hash outside the evaluated
+project. Do not have the evaluated project create its own approval.
+
+~~~bash
+python3 -IBS toolchain/developer/eligibility.py --evidence "$FINDINGS" \
+    --sdk "$SDK" --revision "$REVISION" \
+    --reviewer "$REVIEWER" --review-sha256 "$REVIEW_PIN"
+~~~
+
+REVISION is the original signed SDK source commit. The resulting finding
+addresses only the developer condition. The PRD acceptance, experiment
+authorization and broader release review remain independent.

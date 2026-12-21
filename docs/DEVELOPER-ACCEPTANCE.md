@@ -10,6 +10,8 @@
 | [Fresh strict builds](../tools/proven/src/host/build.rs) | IMPLEMENTED_UNVERIFIED | `proven build --strict` and suite strict | Need executed full-program verdict, publication, exact ELF, warm positive followed by broken proof and stale dependency controls. No credit for diagnostics or prior evidence. |
 | Clean installation and independent review | PENDING | Signed distribution and offline audit, all four suites | Need cold and warm timings separately, command logs, SDK and source pins, cache origin, diagnostic and action records, executable identities and review of the final candidate. |
 
+[Development commands and status meanings](sdk/DEVELOPMENT.md) · [Collection and qualification](../toolchain/developer/collection.md)
+
 ## Engineering checks
 
 Implementation at 42de098, [harness](../tests/sdk/developer/README.md) at 31eeaa4. Offline ARM tests ran with the locked compiler and dependencies using `cargo test --locked --offline --all-targets` and `cargo clippy --offline --locked --all-targets -- -D warnings`. The test log SHA-256 is f057f610716e720f10e92a6278896d0e8c86e4880a3b4d218060f6ec1ecd466f, with 140 passes and 40 ignored tests needing other inputs. Clippy log SHA-256 is 5a75b2ae760c068c275aa9b0dacf44662c426691b728ab598bf33758b1647151. The [first hosted pilot](https://github.com/hculap/Proven/actions/runs/50786531189) uses a disposable, unsigned installation. Its results cannot lift the hold.

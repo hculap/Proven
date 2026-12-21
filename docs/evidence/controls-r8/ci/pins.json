@@ -1,0 +1,132 @@
+{
+  "checker": {
+    "binding": "1170982cdc6e0d8db52655896fd5e1d144de6f658aa8c07fe70d566b0569eb67",
+    "compiler": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "elf": "c03208a2e5f3e77d53b816fb546c696f21be060dbebe512fa7d1609ead449a5d",
+    "publishAction": "69e167c7e6e3cd49a8ff912f09518c4d47229d636643aadc52beb9af77bc4bdb",
+    "verdictAction": "b09ee8b3a982420f33e34f14d1800fe471075d61d027858b593af581e1c95943"
+  },
+  "controls": {
+    "fileFaults": 61,
+    "fileFaultsByLayer": {
+      "prepare.checker": 5,
+      "prepare.read": 1,
+      "probe.admission": 1,
+      "probe.review_report/anchor": 1,
+      "probe.review_report/authority": 2,
+      "probe.review_report/command": 2,
+      "probe.review_report/ledger": 32,
+      "probe.review_report/report": 1,
+      "records.strict": 16
+    },
+    "observerCallIds": 183,
+    "postCheckDigestExchanges": 3,
+    "publisherPrerequisites": 9
+  },
+  "format": "proven.independent.observer-review.v1",
+  "negative": {
+    "admission": "4a6aa22e3410e7f71f3a0d05ec9cc75f60e876e4e7ac7e6d6e29ffa7e6c606e6",
+    "archive": "fc62b35b07aa56f2d2829b1c4dcb76069ce1a656121223955c8acc8a42a8fdde",
+    "check": 156644522550,
+    "conclusion": "failure",
+    "control": "b4e5194c436f26d106f07caecf6ced986e929c9f",
+    "evaluateLog": "8d74e5a4268631aa64979fd57d05a3058ad82fe9ae7f4f6302bb703aad368ec1",
+    "evaluation": "skipped after checker import failure",
+    "files": 6,
+    "job": 156644540518,
+    "lock": "80a2c61750496aa05e722a08d49e503e40b2de71d31cfccb5941ecd5d64cf5e4",
+    "manifest": "125816eb88ce60c437b557fc5d99f10801c74b47e7bce8409ae1d690f2cd57e5",
+    "originalLock": "711fd07cdca7728ef0a4a22dc0e2ade390f0312594322a5cddd950e1a700df78",
+    "run": 50762286125,
+    "source": "81ceedbe6c2788cd732387d518d165bf78dc44c4e78cca9802a4c943bf755b75",
+    "subject": "2ade23fab749d28721b312cd25fdc701a694fe29",
+    "swappedDigest": "c68af59da8835e2ed1359df402b23075bd9dfba0562909dab6209ea9edee6bdf",
+    "ticket": "bac4dd592df038a9f6fd69054e9b6a7e18e6ece55fd4f816e7857eea62d8fd31",
+    "trackedFiles": 3365,
+    "zip": "c84327ef0ed357862030e1758ba61d38e6b2dd3b452b12af0727df66451d07ee"
+  },
+  "observer": {
+    "archive": "a9b733bba10beae34a53252270267bb1e54861015557ae37261c75f8e5e85e4a",
+    "beforeFiles": 3132,
+    "controlIndex": "1530a75cb2bf5f440e0b205934706b88bad0069a679f22ef46257fd7673f61c9",
+    "job": 156769154102,
+    "manifest": "69ae8a3eb258e581d627f957d73720451996c8ea1bc5add90936d3c6976965b1",
+    "observations": 67,
+    "publisher": "3fe6dd497d8379490779c0f9b5d0d555bb618c3810634e106d019950898ebca6",
+    "receipt": "b4ab0fbfb9c974a538e2a04e28caf51f7950da4dfcc253526fe5e68cfc062db2",
+    "restoredDecision": "7f7852f1126ffdf3f943787a919c67e55747608cded54bc0d3ff4ca164fc6c0a",
+    "restoredInputs": "fab006b528ec8e8757134689f1ab59ff044f45dec9774c90f2ffeac1e71869d4",
+    "revision": "5c1d615286a04874d033e6f5ffdc7e6d0eb252ad",
+    "run": 50799341612,
+    "summary": "25a41a35a0d75539748903b84db02bde6883b91bc565522e024197fbf9bd2d61",
+    "zip": "1a3a771436a0d7322d6f1de06d879325d8685e5049a5e9a88b36bf98a4361ac8"
+  },
+  "originalMeasurement": "2dccef42a176a96cea07111abef7ed11a9d3522d8427e43fe6a7769a11b2497e",
+  "primary": {
+    "admission": "9139fd0d4079a1f63cce335fdb4313772d4fa8b1d169c11ebf6d25ad0c3cc800",
+    "archive": "de2f519ade69cb4821aec41cffc00f5cbad429614573447e0ea2ab6a328350f0",
+    "check": 156643777841,
+    "commands": [
+      "dev",
+      "mutate",
+      "prove",
+      "report",
+      "test"
+    ],
+    "conclusion": "success",
+    "consumedByStage": {
+      "authorize": 17,
+      "prove": 10,
+      "strict": 1
+    },
+    "control": "06481f3b28eb885d528b09d018b8dc3e69bc161c",
+    "elf": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    "files": 5639,
+    "grant": "8fea361c8f046e6149d28e0e51199f956fbb17ceb01e8b1f5c915c4faa25b20f",
+    "job": 156643797628,
+    "ledger": "21b741cbbfd063a389c81fecb6695a1f12be65f0302ff9e3a26d1ff05fb42f44",
+    "ledgerEntries": 2813,
+    "manifest": "4dd2ef4d8d04c303023c9f9c3e900863e9089decd54be08c8e40ad4fb9c6fe21",
+    "mutations": [
+      "M-BIND",
+      "M-DEADLINE",
+      "M-EXACT",
+      "M-GUARD",
+      "M-SYNTAX",
+      "M-UNCHANGED"
+    ],
+    "probe": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+    "report": "08f5e0b53aad0fc376e69758ec0d1b3050e870d27958dd8af015b4b5a9c1735e",
+    "run": 50762063801,
+    "runId": "p-479955830d080eb998c46611c52d5a56",
+    "source": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+    "state": "5d9ce7fa5bf1d884361ae64b4118830e795d1a99d330d46aa4bf828c9e157a51",
+    "strictRecord": "19a726e21a4bf13c788207d3cc70297e5598cd4f0f7f03593884e775a191fe63",
+    "subject": "7dde37421827058d57ae24aa291c838d573a4dab",
+    "tests": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12"
+    ],
+    "ticket": "68b0a8b347e24bf15916c08a50ca48d06f25cb933f5d980216ccd6c3efae6397",
+    "trackedFiles": 3365,
+    "uniqueReservations": 56,
+    "zip": "1a337cd53050df1924aec8bbbace3ee8d3bc8ca08fd629e4587429fe5f5cb019"
+  },
+  "protection": {
+    "app": 15368,
+    "context": "Proven / reviewed-acceptance",
+    "rule": 30019232,
+    "scope": "refs/heads/main"
+  },
+  "scope": "Historical protected CI, R8 only"
+}
