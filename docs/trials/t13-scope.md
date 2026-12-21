@@ -152,8 +152,17 @@ authority. Preserve the ordinary application write policy for all projects.
   predicate. Use separate review IDs `inventory-base` and `inventory-t13`.
   Bind `profile=extension`, the unchanged
   inventory crate, `baseline=examples/inventory-t13` for the separate
-  reviewed projection, `parents=["examples/inventory"]` and
-  `added=["can_reserve"]`. Retain the original mutation requirements
+  reviewed projection, `parents=["examples/inventory-t13-prior"]` and
+  `added=["can_reserve"]`. Freeze this single predecessor in
+  `standalonePredecessor` before review. Copy B byte for byte except for
+  the re-encoded `policy/bindings.json`, where only each operation's
+  `tests` list changes to the corresponding SDK probe IDs. Require the
+  entire old binding, including those lists, to match the extension.
+  Preserve B verbatim at `examples/inventory` in the protected grant
+  and archive the original PR records under `operator/t13-pr/`.
+  The observer must verify both copies against the qualified B and
+  reconstruct all historical test assignments and source bindings.
+  Retain the original mutation requirements
   from `mutations/inventory.json` byte for byte as `mutations/inventory-t13.json`.
   Copy the frozen extension reference to
   `references/inventory-t13.json`. Use standalone probe IDs above 1000

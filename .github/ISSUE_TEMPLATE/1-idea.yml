@@ -1,0 +1,54 @@
+name: Pitch an idea
+description: Propose a feature, example, error message or doc change before anyone builds it.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas start in **Triage** on the [community board](https://github.com/users/hculap/projects/20). Wait until a maintainer moves yours to **Ready to take** before you build it. See [CONTRIBUTING.md](https://github.com/hculap/Proven/blob/feat/proven-native/CONTRIBUTING.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who runs into it, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What you would change or add.
+    validations:
+      required: true
+  - type: input
+    id: touches
+    attributes:
+      label: What it touches
+      description: The PRD section, user guide section, skill, example or file.
+      placeholder: docs/sdk/USER-GUIDE.md#run-hello
+  - type: textarea
+    id: check
+    attributes:
+      label: Done-check
+      description: The check that would show it works.
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI involvement
+      options:
+        - No AI
+        - AI-assisted, written and checked by me
+        - Drafted by an AI agent, reviewed and approved by me
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the open issues and the board for a duplicate.
+          required: true
+        - label: The idea doesn't weaken a guarantee, add an assumption or change what an approved rule means.
+          required: true

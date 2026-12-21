@@ -1,10 +1,26 @@
 # Proven PoC 0.1 implementation status
 
-## 21 December 2026 · R7 protected base verified, independent extension and release checks open
+## 21 December 2026 · R7 failed acceptance and R8 is in verification
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
+
+### 21 December 2026, 08:37 UTC
+
+**R7 is FAIL. R8 is unqualified.** The [execution](evidence/eligibility-r7/execution/REVIEW.md) and [binding](evidence/eligibility-r7/binding/REVIEW.md) reviews agree on the cause. The still-running [R7 clean base reproduction](https://github.com/hculap/Proven/actions/runs/50742950640) cannot discharge the extension requirement. The protected base run 50646508453 on 7401ad6 remains the last confirmed full base qualification with the separate N05 gap.
+
+Corrected the host at 37178295e2f00fc31d5c58f8a463b0dc26ef6a9a. [Review](reviews/r8-host/REVIEW.md) covers independent render arity, dispatch and refusal maps. Added [independent N05 checks](../tests/refusal_audit/README.md) at cee2fc4 and preserved both test maps under [the extension scope](trials/t13-scope.md). [SI03](../toolchain/review/RELEASE-017.md) and the original protected differences reproduce. The local reports are under out/input/rust/reports/r8 and the R8 evidence volume under r8/si03. The ledger reopens all affected rows.
+
+Next run every affected native lane on one R8 source, verify the hosted operator records, match both N05 maps per case, qualify the distribution and run both clean reproductions on eligible inputs. Keep the failed R7 agent source segregated. No authorization to reset the original trial or move the unused R7B registration has been inferred. No additional T13 or benchmark sessions have started.
+
+### 21 December 2026, 08:12 UTC
+
+**R7 is FAIL.** The [one T13 submission](evidence/eligibility-r7/README.md) was refused by the framework. The agent used 349.216728747 active seconds and two iterations. The binding reader required one ignored input in every reply arm, while the declared path and query require two. The immutable [R7 session record](evidence/eligibility-r7/session.json) preserves the logs' identities and nine calls. No retry, repair or V11 credit. The [independent base review](evidence/original-r7/REVIEW.md) verifies G2–G4 on 7401ad6 but withholds N05. All 55 T11 refusals returned expected reasons. For 51 fresh refusals the CLI omitted the available input maps.
+
+[T14 base](https://github.com/hculap/Proven/actions/runs/50742950640) is running. It cannot replace extension replay. No R7B participant has started. Its initial offline ticket remains undispatched. Owner decisions are pending for the unused benchmark schedule and a fresh extension policy for the corrected SDK. Preserve all original records. No inference of approval from elapsed time.
+
+A separate development checkout in `out/input/candidates/r8-fix` holds corrections to render arity and refusal identity. Run `out/input/rust/dev-r8 cargo test --locked --offline --all-targets` and `out/input/rust/dev-r8 cargo clippy --locked --offline --all-targets -- -D warnings`. First results are in `out/input/rust/reports/r8/n05-{first,clippy}.log` with 115 tests passed and 40 external or specialized cases skipped locally. Next complete independent history and receipt mapping checks, exercise the real caller and all failure paths, review the candidate against the protected R7 inputs, requalify the SDK and rerun affected checks. No replacement release is qualified.
 
 ### 21 December 2026, 07:46 UTC
 

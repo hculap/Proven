@@ -8,7 +8,21 @@ import re
 import time
 
 from admission import HEADERS, require
-from overlay import BASE, HERE, INPUTS, INTENT, PINS, json_bytes, load, manifest, pins, policies, sha
+from overlay import (
+    BASE,
+    HERE,
+    INPUTS,
+    INTENT,
+    PINS,
+    PR_FILES,
+    json_bytes,
+    load,
+    manifest,
+    pins,
+    policies,
+    predecessor,
+    sha,
+)
 from storage import file, name, tree
 
 ROLES = ("domainOwner", "verificationReviewer", "executionReviewer")
@@ -31,12 +45,8 @@ REFERENCES = {
     "docs/trials/t13-scope.md",
     "docs/trials/t13-assignment.md",
     "toolchain/cycle/acceptance.lock.json",
-    INPUTS + "reviews/inventory-ci.json",
-    INPUTS + "checks/inventory.json",
+    *(INPUTS + key for key in PR_FILES),
     "tests/contract/reference/base.openapi.json",
-    INPUTS + "claims/inventory.json",
-    INPUTS + "clauses/inventory.txt",
-    INPUTS + "mutations/inventory.json",
 }
 CHECKERS = ("tests/wire", "tests/contract")
 ASSIGNMENT = "docs/trials/t13-assignment.md"
@@ -196,6 +206,7 @@ def read_inputs(args):
         "manifestSha256": sha(combined),
         "sdkRevision": registry["revision"],
         "image": registry["image"],
+        "standalonePredecessor": pins(predecessor(repo, base)),
         "defaultPolicy": pins(policies(base, False)),
         "extraPredicatePolicy": pins(policies(base, True)),
         "trial": {"attempts": 1, "combinedCheckProve": 30, "minutes": 120, "exclude": "CI_QUEUE_ONLY"},

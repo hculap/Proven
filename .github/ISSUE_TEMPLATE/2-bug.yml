@@ -1,0 +1,44 @@
+name: Report a bug or friction
+description: Something failed, or got in your way while using Proven or its skills.
+labels: [bug]
+body:
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The exact commands, in order.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The full output, including the exit code. Don't trim the diagnostics.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, CPU, SDK release, and whether you're on a VM or cloud machine.
+      placeholder: Ubuntu 24.04, x86-64 cloud VM with AVX2, sdk-v0.1.6-r7
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: AI involvement
+      options:
+        - No AI
+        - AI-assisted, written and checked by me
+        - Drafted by an AI agent, reviewed and approved by me
+    validations:
+      required: true

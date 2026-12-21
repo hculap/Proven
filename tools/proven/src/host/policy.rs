@@ -438,10 +438,14 @@ impl Context {
         Ok(access)
     }
     pub fn source_id(&self) -> Checks<String> {
+        self.source_id_for(&self.sources)
+    }
+
+    pub(super) fn source_id_for(&self, sources: &Map) -> Checks<String> {
         sha(&(
             &self.rules.project,
             &self.rules.profile,
-            &self.sources,
+            sources,
             &self.plan.bundle_files,
             &self.plan.revision,
             &self.plan.cli_sha256,
