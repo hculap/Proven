@@ -45,7 +45,7 @@ def selected(marker):
 def exercise(root, sdk, build, manifest, session, controller):
     marker = (HERE.parent / "rehearse.txt").read_bytes()
     native = selected(marker)
-    action = marker in (b"action-01\n", b"action-02\n")
+    action = marker in (b"action-01\n", b"action-02\n", b"action-03\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
     tools = ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     out = root / "evidence"

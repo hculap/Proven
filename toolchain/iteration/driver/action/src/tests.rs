@@ -1,8 +1,13 @@
 use super::*;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt, symlink};
 
+// Before exec, an unrelated command can temporarily inherit an open socket.
+// Keep the exact EOF assertion isolated from that process creation window.
+static CHILD_OR_EOF: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn observe_the_actual_child_before_accepting_a_receipt() -> Result<()> {
+    let _guard = CHILD_OR_EOF.lock().unwrap();
     let image = Path::new("/usr/bin/sleep");
     let mut child = Command::new(image).arg("5").env_clear().spawn()?;
     let pid = child.id();
@@ -172,6 +177,7 @@ fn rejects_path_substitutions_broken_roles_and_bounds() {
 
 #[test]
 fn exact_frames_and_disconnect() {
+    let _guard = CHILD_OR_EOF.lock().unwrap();
     let (mut a, mut b) = UnixStream::pair().unwrap();
     alive(&mut a).unwrap();
     send(&mut b, &json!({"n":1})).unwrap();
@@ -185,6 +191,12 @@ fn exact_frames_and_disconnect() {
     assert!(receive::<Value>(&mut a).is_err());
     drop(b);
     assert!(alive(&mut a).is_err());
+    let (mut client, owner) = UnixStream::pair().unwrap();
+    let inherited = owner.try_clone().unwrap();
+    drop(owner);
+    alive(&mut client).unwrap();
+    inherited.shutdown(std::net::Shutdown::Both).unwrap();
+    assert!(alive(&mut client).is_err());
 }
 
 #[test]

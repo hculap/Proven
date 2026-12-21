@@ -33,7 +33,7 @@ case "$1" in
       cargo tree --locked --offline --target "$MUSL"
     } > "$work/evidence/versions.log"
     sha256sum Cargo.toml Cargo.lock src/* >"$work/evidence/inputs.sha256"
-    cargo test --offline --locked --all-targets
+    cargo test --offline --locked --all-targets -- --test-threads=1
     cargo build --locked --offline --release --target "$MUSL" --bin proven-action-driver
     bin="$CARGO_TARGET_DIR/$MUSL/release/proven-action-driver"
     readelf -h -l -d "$bin" >"$work/evidence/elf.log"

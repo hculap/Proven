@@ -52,7 +52,7 @@ jobs:
       - name: Build and verify the separate action driver for its engineering lane
         run: |
           set -euo pipefail
-          if [[ ! $(<toolchain/iteration/rehearse.txt) =~ ^action-0[12]$ ]]; then exit 0; fi
+          if [[ ! $(<toolchain/iteration/rehearse.txt) =~ ^action-0[123]$ ]]; then exit 0; fi
           python3 -IBS toolchain/iteration/loopback/test_action_study.py
           mkdir out/build
           cd out/build
@@ -77,7 +77,7 @@ jobs:
             toolchain/iteration/loopback/{*.py,guest.sh} toolchain/iteration/{hostcost,probe}.py \
             toolchain/iteration/admission/{*.py,guest.sh} tests/sdk/{admission_guest,admission_review,test_admission_review}.py \
             tests/sdk/{probes.py,iteration/*.py,iteration/guest.sh,developer/*.py} out/iteration/evidence/engineering/
-          if [[ $(<toolchain/iteration/rehearse.txt) =~ ^action-0[12]$ ]]; then
+          if [[ $(<toolchain/iteration/rehearse.txt) =~ ^action-0[123]$ ]]; then
             cp --parents toolchain/iteration/driver/build.sh toolchain/iteration/driver/action/{Cargo.*,src/*} \
               toolchain/iteration/driver/operator/*.py toolchain/{guest.sh,pins.env,cycle/rust.sh,sdk/rust.sh} \
               out/iteration/evidence/engineering/
