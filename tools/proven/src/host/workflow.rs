@@ -385,7 +385,12 @@ pub fn invoke(r: &Request, control: &Control, events: Events<'_>) -> Checks<Repl
     if let Command::Background { action } = &r.command {
         return background::invoke(&ctx, r, control, action);
     }
-    let _lock = store::lock(&ctx)?;
+    let _lock =
+        if ctx.sdk.is_some() && matches!(r.command, Command::Check { .. } | Command::Describe) {
+            store::handle(&ctx)?
+        } else {
+            store::lock(&ctx)?
+        };
     if matches!(
         r.command,
         Command::Describe
@@ -474,6 +479,9 @@ pub(super) fn stage(ctx: &Context, r: &Request, control: &Control, run: &mut Run
         Freshness::Current
     };
     links(run, &mut reply, matches!(r.command, Command::Check { .. }))?;
+    // Saving and indexing the run, including large action records, can
+    // outlast another edit. Never return CURRENT or activate that old run.
+    run.remeasure(ctx)?;
     Ok(reply)
 }
 

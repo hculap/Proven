@@ -257,6 +257,7 @@ fn response(ctx: &Context, job: &Job, cancel: bool) -> Checks<Reply> {
             "submittedAtMs":job.submitted_at_ms, "startedAtMs":job.started_at_ms,
             "finishedAtMs":job.finished_at_ms, "workerPid":job.worker_pid,
             "workerInvocationId":job.worker_invocation_id, "supersededBy":job.superseded_by,
+            "activePublication":result == Outcome::Proved && ctx.latest()?.as_deref()==Some(&job.job_id),
             "incremental":job.incremental,
             "verdict":if result == Outcome::Proved {job.verdict.as_ref()} else {None},
         }),

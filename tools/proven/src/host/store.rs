@@ -68,6 +68,16 @@ pub struct Run {
 }
 
 pub fn lock(ctx: &Context) -> Checks<fs::File> {
+    let f = handle(ctx)?;
+    f.try_lock()
+        .map_err(|_| deny("RUN_BUSY", "The operator is processing an earlier request"))?;
+    Ok(f)
+}
+
+// A diagnostic command never opens another run or mutates a publication.
+// It has its own unique run and checker requests. Native cache changes use
+// the per-layout exclusive lock in incremental::Session.
+pub fn handle(ctx: &Context) -> Checks<fs::File> {
     let file = ctx.plan.private.join("host.lock");
     require(!file.is_symlink(), "STATE_LOCK", "Indirect lock")?;
     let f = fs::OpenOptions::new()
@@ -78,8 +88,7 @@ pub fn lock(ctx: &Context) -> Checks<fs::File> {
         .write(true)
         .open(file)
         .map_err(tool)?;
-    f.try_lock()
-        .map_err(|_| deny("RUN_BUSY", "The operator is processing an earlier request"))?;
+    checked_file(&ctx.plan.private, "host.lock")?;
     Ok(f)
 }
 

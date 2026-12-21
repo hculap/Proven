@@ -229,8 +229,11 @@ fn execute(driver: &Driver<'_>, ledger: &Ledger, run: &mut Run) -> Checks<()> {
     verdict.verify(&run.directory, &receipt)?;
     driver.control.check()?;
     job.prove(verdict)?;
-    ctx.mark_latest(run)?;
-    lock.save(&job)
+    // The operator's completion record is the commit point. If the worker
+    // disappears before it, the old active run must still be usable. After
+    // it, the new proof is valid by ID even if activation is interrupted.
+    lock.save(&job)?;
+    ctx.mark_latest(run)
 }
 
 fn failed(
@@ -242,6 +245,11 @@ fn failed(
 ) -> Checks<()> {
     let lock = ledger.lock()?;
     let mut job = ledger.get(id)?;
+    if job.result == Outcome::Proved {
+        // A failure updating the optional latest pointer cannot rewrite an
+        // already sealed run or convert a completed proof into a failure.
+        return Ok(());
+    }
     let current = job.matches(ctx)? && ctx.fresh().is_ok();
     if !job.result.active() {
         errors.clone_from(&job.diagnostics);
