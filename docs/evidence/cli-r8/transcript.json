@@ -1,0 +1,105 @@
+{
+  "captures": 68,
+  "controllerSummary": {
+    "captureSha256": "01e26558f58295f11049c9f6c01a5de7c40b6d55ed15c93044f4e13a729a6e15",
+    "cases": 68,
+    "controllerSha256": "ea6507098a4a86a64c8313537dd5a776da02d038d9471b025552e442485a8c4b",
+    "exit": 0,
+    "failures": {},
+    "missing": [],
+    "scope": "T12 transcript verification"
+  },
+  "json": 47,
+  "pairedHelp": 7,
+  "rawExits": {
+    "0": 30,
+    "2": 11,
+    "3": 13,
+    "4": 4,
+    "5": 4,
+    "6": 4,
+    "controllerStopped": 2
+  },
+  "reports": {
+    "priority.24.json": {
+      "inputs": 254,
+      "logs": 2,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "priority.32.json": {
+      "inputs": 254,
+      "logs": 2,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "priority.45.json": {
+      "inputs": 254,
+      "logs": 2,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "priority.63.json": {
+      "inputs": 254,
+      "logs": 2,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "priority.all.json": {
+      "inputs": 254,
+      "logs": 5,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "report.escape.json": {
+      "inputs": 244,
+      "logs": 1,
+      "sha256": "eb04cbd6a8e343a79f97f328adbc61805be90fcededb40546d6882f734045d1e",
+      "status": "REJECTED"
+    },
+    "report.mixed.json": {
+      "inputs": 262,
+      "logs": 1,
+      "sha256": "a65a0892deb51b6d1b1effb04b785c719cac7206af58f7968c12e64133dc381a",
+      "status": "REJECTED"
+    },
+    "report.mixed.text": {
+      "inputs": 262,
+      "logs": 1,
+      "sha256": "938a2475491e4acaeca8192ee490d0550ed78fa516f4dff655a1c5279a565e00",
+      "status": "REJECTED"
+    },
+    "report.ok.json": {
+      "inputs": 254,
+      "logs": 0,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "PASS"
+    },
+    "report.ok.text": {
+      "inputs": 254,
+      "logs": 0,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "PASS"
+    },
+    "report.subset.json": {
+      "inputs": 254,
+      "logs": 3,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "REJECTED"
+    },
+    "report.working.json": {
+      "inputs": 254,
+      "logs": 0,
+      "sha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+      "status": "WORKING"
+    },
+    "truncation.json": {
+      "inputs": 254,
+      "logs": 101,
+      "sha256": "81f46780195d4a03133b7f81b94c4c7dd725d97b4cdb50e929107c584eb2447f",
+      "status": "REJECTED"
+    }
+  },
+  "scope": "Independent inert CLI8 transcript joins. Per-view run IDs and elapsed times may differ.",
+  "text": 21
+}

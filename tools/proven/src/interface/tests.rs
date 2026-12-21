@@ -13,6 +13,32 @@ fn args(text: &str, env: Option<&str>) -> Result<Cli, Vec<Diagnostic>> {
 }
 
 #[test]
+fn background_proofs_are_distinct_from_strict_builds() {
+    let parse_ok = |text| args(text, None).unwrap().command;
+    assert_eq!(parse_ok("build --strict --json"), Command::Build);
+    for (text, action) in [
+        ("prove --background --strict", BackgroundAction::Start),
+        ("prove --status job", BackgroundAction::Status("job".into())),
+        ("prove --cancel job", BackgroundAction::Cancel("job".into())),
+    ] {
+        assert_eq!(parse_ok(text), Command::Background { action });
+    }
+    for invalid in [
+        "prove --status a --cancel b",
+        "prove --cancel",
+        "prove --background --worker job",
+        "prove --status ../../root",
+        "prove --background --background",
+        "check --background",
+        "build --background",
+        "build --strict --run-id old",
+        "build --strict --only initial",
+    ] {
+        assert!(args(invalid, None).is_err(), "{invalid}");
+    }
+}
+
+#[test]
 fn commands_are_strict_and_run_ids_are_explicit() {
     let parse_ok = |text| args(text, None).unwrap().command;
     assert_eq!(parse_ok("prove"), Command::Prove);

@@ -1,0 +1,35 @@
+{
+  "before": "c316f0a81165861b8fa1538f7aaf31249f33789112110cd84f784000a30ff386",
+  "case": "stateless-write",
+  "diagnostics": "1b42bdba697f88d1ee7360e45f95fd90c43172c047dcadc70e34c77be04c9027",
+  "goals": [
+    {
+      "id": "returns-clause-step",
+      "line": 84,
+      "statement": "\u27e6specs.Step s cmd result\u27e7 where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_echo fields_of-cmd.field-0 echo-o.result; }"
+    }
+  ],
+  "inputs": "4c90b5606a317b268e5887dc037198dac488bdf02d156dfc791f9ac0845437ac",
+  "invocation": "2e24113f-5456-4bbc-b0f6-d3b49bb921e6",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "echo",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/src/main.rt": 82
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 71,
+    "line": 71,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "result",
+    "line": 75,
+    "message": "unexpected dispatch implementation",
+    "operationId": null,
+    "path": "app/src/main.rt"
+  }
+}

@@ -1,0 +1,386 @@
+//! A single verified Rattle process owns the listener. Keep the executable
+//! open across spawn, then observe the kernel's live image and TCP ownership
+//! before publishing either the digest or the address to the CLI.
+use super::*;
+use sha2::{Digest, Sha256};
+use std::os::fd::AsRawFd;
+use std::os::unix::{fs::MetadataExt, process::CommandExt};
+use std::process::{Child, Stdio};
+
+const PORT: u16 = 8080;
+
+struct Process(Child);
+
+impl Process {
+    fn alive(&mut self) -> Checks<()> {
+        if let Some(status) = self.0.try_wait().map_err(tool)? {
+            return Err(tool(format!("Checked service stopped ({status})")));
+        }
+        Ok(())
+    }
+
+    fn reap(&mut self) -> Checks<()> {
+        if self.0.try_wait().map_err(tool)?.is_none()
+            && let Err(error) = self.0.kill()
+            && self.0.try_wait().map_err(tool)?.is_none()
+        {
+            return Err(tool(error));
+        }
+        self.0.wait().map_err(tool)?;
+        Ok(())
+    }
+}
+
+impl Drop for Process {
+    fn drop(&mut self) {
+        // Includes cancellation during startup and failure writing an event.
+        let _ = self.reap();
+    }
+}
+
+fn same_file(left: &fs::Metadata, right: &fs::Metadata) -> bool {
+    left.dev() == right.dev() && left.ino() == right.ino()
+}
+
+// Unlike project paths, the kernel magic links for an open fd and a
+// running image must be followed. Hash their contents with bounded memory.
+fn proc_digest(path: &Path) -> Checks<String> {
+    let mut hash = Sha256::new();
+    io::copy(&mut fs::File::open(path).map_err(tool)?, &mut hash).map_err(tool)?;
+    Ok(format!("{:x}", hash.finalize()))
+}
+
+struct Image {
+    path: PathBuf,
+    file: fs::File,
+    sha256: String,
+}
+
+impl Image {
+    fn open(root: &Path, binary: &str, digest: &str) -> Checks<Self> {
+        let path = checked_file(root, binary)?;
+        let file = fs::File::open(&path).map_err(tool)?;
+        let image = Self {
+            path,
+            file,
+            sha256: digest.to_owned(),
+        };
+        image.validate()?;
+        Ok(image)
+    }
+
+    fn validate(&self) -> Checks<()> {
+        direct(&self.path)?;
+        let file = self.file.metadata().map_err(tool)?;
+        require(
+            file.is_file()
+                && file.nlink() == 1
+                && file.mode() & 0o7777 == 0o500
+                && same_file(&file, &self.path.symlink_metadata().map_err(tool)?)
+                && proc_digest(Path::new(&self.descriptor()))? == self.sha256,
+            "ELF_MISMATCH",
+            "The reviewed executable is missing, replaced, writable or changed",
+        )
+    }
+
+    fn descriptor(&self) -> String {
+        format!("/proc/self/fd/{}", self.file.as_raw_fd())
+    }
+
+    fn command(&self, app: &Path) -> Checks<std::process::Command> {
+        // The kernel resolves the inherited file descriptor at exec. The
+        // executable never inherits the descriptor past that point.
+        self.validate()?;
+        let mut command = std::process::Command::new(self.descriptor());
+        command
+            .arg0(&self.path)
+            .current_dir(app)
+            .env_clear()
+            .stdin(Stdio::null())
+            .stdout(Stdio::null());
+        Ok(command)
+    }
+
+    fn observe(&self, pid: u32) -> Checks<()> {
+        let live = PathBuf::from(format!("/proc/{pid}/exe"));
+        require(
+            fs::read_link(&live).map_err(tool)? == self.path
+                && same_file(
+                    &self.file.metadata().map_err(tool)?,
+                    &live.metadata().map_err(tool)?,
+                )
+                && proc_digest(&live)? == self.sha256,
+            "LIVE_IMAGE",
+            "The listening process differs from the checked executable",
+        )
+    }
+}
+
+fn owns_listener(table: &str, sockets: &BTreeSet<String>) -> Checks<bool> {
+    let mut found = false;
+    for row in table.lines().skip(1) {
+        let fields: Vec<_> = row.split_ascii_whitespace().collect();
+        if fields.get(3) != Some(&"0A") {
+            continue;
+        }
+        let inode = fields
+            .get(9)
+            .ok_or_else(|| tool("Incomplete TCP listener record"))?;
+        if sockets.contains(*inode) {
+            require(
+                !found && fields[1] == format!("0100007F:{PORT:04X}"),
+                "DEV_ADDRESS",
+                "Expected one checked listener on 127.0.0.1:8080",
+            )?;
+            found = true;
+        }
+    }
+    Ok(found)
+}
+
+fn listening(pid: u32) -> Checks<bool> {
+    let root = PathBuf::from(format!("/proc/{pid}"));
+    let mut sockets = BTreeSet::new();
+    for fd in fs::read_dir(root.join("fd")).map_err(tool)? {
+        let target = match fs::read_link(fd.map_err(tool)?.path()) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            other => other.map_err(tool)?,
+        };
+        if let Some(inode) = target
+            .to_str()
+            .and_then(|v| v.strip_prefix("socket:["))
+            .and_then(|v| v.strip_suffix(']'))
+        {
+            sockets.insert(inode.to_owned());
+        }
+    }
+    owns_listener(
+        &fs::read_to_string(root.join("net/tcp")).map_err(tool)?,
+        &sockets,
+    )
+}
+
+pub(super) struct Service {
+    process: Process,
+    image: Image,
+    context: Context,
+    directory: PathBuf,
+    links: Vec<interface::Artifact>,
+    observed: Instant,
+}
+
+impl Service {
+    pub(super) fn start(
+        ctx: Context,
+        run: Run,
+        control: &Control,
+        reply: &mut Reply,
+    ) -> Checks<Self> {
+        let proof = run
+            .state
+            .proof
+            .as_ref()
+            .ok_or_else(|| deny("MISSING_PROOF", "Dev requires a full checked program"))?;
+        require(
+            run.state.subset.is_none()
+                && proof.status == "PROVED"
+                && proof.input_sha256 == sha(&run.state.inputs)?
+                && reply.run_id.as_deref() == Some(run.id())
+                && reply.proof.as_ref() == Some(&proof.status)
+                && reply.sha256.as_ref() == Some(&proof.identity)
+                && reply.elf == Some(format!("out/{}/{}", run.id(), proof.executable)),
+            "DEV_PROOF",
+            "Missing or inconsistent full-program evidence",
+        )?;
+        let links = ["bin/publication.json", &proof.receipt]
+            .into_iter()
+            .map(|name| {
+                reply
+                    .artifacts
+                    .iter()
+                    .find(|row| row.path == name)
+                    .cloned()
+                    .ok_or_else(|| deny("DEV_PROOF", "Missing publication or proof receipt"))
+            })
+            .collect::<Checks<Vec<_>>>()?;
+        let image = Image::open(&run.directory, &proof.executable, &proof.identity)?;
+        // Confirm the entire sealed inventory (including the action logs)
+        // after the normal prove/replay path and before handing off the fd.
+        control.check()?;
+        Run::open(&ctx, run.id())?;
+        control.check()?;
+        let mut process = Process(image.command(&ctx.app)?.spawn().map_err(tool)?);
+        let pid = process.0.id();
+        let began = Instant::now();
+        loop {
+            control.check()?;
+            process.alive()?;
+            if listening(pid)? {
+                break;
+            }
+            if began.elapsed() >= Duration::from_secs(8) {
+                return Err(tool("Checked service did not open 127.0.0.1:8080"));
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        run.remeasure(&ctx)?;
+        image.validate()?;
+        image.observe(pid)?;
+        process.alive()?;
+        control.check()?;
+        ctx.mark_latest(&run)?;
+        reply.port = Some(PORT);
+        reply.address = Some(format!("127.0.0.1:{PORT}"));
+        reply.data.insert("servicePid".into(), json!(pid));
+        Ok(Self {
+            process,
+            image,
+            context: ctx,
+            directory: run.directory,
+            links,
+            observed: Instant::now(),
+        })
+    }
+
+    pub(super) fn poll(&mut self) -> Checks<bool> {
+        self.process.alive()?;
+        if self.observed.elapsed() >= Duration::from_secs(1) {
+            match self.context.measure_sources() {
+                Ok(files) if files == self.context.sources => (),
+                Ok(_) => return Ok(false),
+                Err(_) if sample(&self.context.app).as_ref() != Ok(&self.context.sources) => {
+                    return Ok(false);
+                }
+                Err(errors) => return Err(errors),
+            }
+            self.image.validate()?;
+            self.image.observe(self.process.0.id())?;
+            for record in &self.links {
+                require(
+                    one(&self.directory, &record.path)? == record.sha256,
+                    "RECEIPT_MISMATCH",
+                    "A live publication or proof receipt changed",
+                )?;
+            }
+            self.observed = Instant::now();
+        }
+        Ok(true)
+    }
+
+    pub(super) fn stop(mut self) -> Checks<()> {
+        self.process.reap()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::Scratch;
+    use super::*;
+    use std::os::unix::{fs::PermissionsExt, process::ExitStatusExt};
+
+    #[test]
+    fn only_a_matching_socket_inode_on_the_exclusive_address_is_ready() {
+        let owned = BTreeSet::from(["244".to_string()]);
+        // Local address, TCP state and inode fields in /proc/PID/net/tcp.
+        let table = "header\n 0: 0100007F:1F90 00000000:0000 0A 0:0 00:0 0 1000 0 244 1\n";
+        assert!(owns_listener(table, &owned).unwrap());
+        assert!(!owns_listener(&table.replace("244", "245"), &owned).unwrap());
+        assert!(!owns_listener(&table.replace(" 0A ", " 01 "), &owned).unwrap());
+        for invalid in [
+            table.repeat(2),
+            table.replace("0100007F", "00000000"),
+            table.replace("1F90", "1F91"),
+            table.replace(" 244 1", ""),
+        ] {
+            assert!(owns_listener(&invalid, &owned).is_err());
+        }
+    }
+
+    #[test]
+    fn writable_replaced_or_unapproved_files_never_make_a_launch_command() {
+        let app = Scratch::new();
+        let file = app.0.join("program");
+        let expected = digest(b"reviewed");
+        write(&app.0, "program", b"reviewed").unwrap();
+        assert!(Image::open(&app.0, "program", &expected).is_err());
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o500)).unwrap();
+        assert!(Image::open(&app.0, "program", &digest(b"other")).is_err());
+        let image = Image::open(&app.0, "program", &expected).unwrap();
+        assert!(image.command(&app.0).is_ok());
+        fs::rename(&file, app.0.join("previous")).unwrap();
+        write(&app.0, "program", b"reviewed").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o500)).unwrap();
+        assert!(image.command(&app.0).is_err());
+        assert!(image.observe(std::process::id()).is_err());
+    }
+
+    // Run only this test in an isolated child of the unit-test binary.
+    // The test executable stands in for a process, never for a proof,
+    // an SDK acceptance observation or an application.
+    const MODE: &str = "PROVEN_UNIT_TEST_DEV_MODE";
+    const THIS: &str = "host::watch::service::tests::supervisor_signals_reap_the_direct_child";
+
+    #[test]
+    fn supervisor_signals_reap_the_direct_child() {
+        match std::env::var(MODE).as_deref() {
+            Ok("idle") => thread::sleep(Duration::from_secs(30)),
+            Ok("interrupt" | "terminate") => {
+                let stop = Shutdown::install().unwrap();
+                let signal = if std::env::var(MODE).unwrap() == "interrupt" {
+                    SIGINT
+                } else {
+                    SIGTERM
+                };
+                {
+                    let path = std::env::current_exe().unwrap();
+                    let root = path.parent().unwrap();
+                    let image = Image::open(root, "unit", &file_digest(&path).unwrap()).unwrap();
+                    let mut process = Process(
+                        image
+                            .command(root)
+                            .unwrap()
+                            .args(["--exact", THIS])
+                            .env(MODE, "idle")
+                            .spawn()
+                            .unwrap(),
+                    );
+                    process.alive().unwrap();
+                    let pid = process.0.id();
+                    image.observe(pid).unwrap();
+                    println!("service-pid={pid}");
+                    signal_hook::low_level::raise(signal).unwrap();
+                    assert!(stop.check(&Control::new(None)).is_err());
+                }
+                stop.finish().unwrap();
+                panic!("unexpected signal disposition");
+            }
+            _ => {
+                let scratch = Scratch::new();
+                let path = scratch.0.join("unit");
+                fs::copy(std::env::current_exe().unwrap(), &path).unwrap();
+                fs::set_permissions(&path, fs::Permissions::from_mode(0o500)).unwrap();
+                for (mode, signal) in [("interrupt", SIGINT), ("terminate", SIGTERM)] {
+                    let result = std::process::Command::new(&path)
+                        .args(["--exact", THIS, "--nocapture"])
+                        .env_clear()
+                        .env(MODE, mode)
+                        .output()
+                        .unwrap();
+                    assert_eq!(result.status.signal(), Some(signal), "{result:?}");
+                    let output = String::from_utf8(result.stdout).unwrap();
+                    let pid: u32 = output
+                        .split_once("service-pid=")
+                        .unwrap()
+                        .1
+                        .lines()
+                        .next()
+                        .unwrap()
+                        .trim()
+                        .parse()
+                        .unwrap();
+                    assert!(!Path::new(&format!("/proc/{pid}")).exists());
+                }
+            }
+        }
+    }
+}

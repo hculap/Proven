@@ -1,0 +1,35 @@
+{
+  "before": "99fc311586da99a19ead7016385be9306134d6b0760f4fd23201b92bbc215e9a",
+  "case": "write",
+  "diagnostics": "a31cafa9ac74345fc06413b7dc2137ed20441971f32133a48a5de071b8b22c51",
+  "goals": [
+    {
+      "id": "returns-clause-step",
+      "line": 196,
+      "statement": "\u27e6specs.Step s cmd result\u27e7 where s = args.s, cmd = args.cmd, result = match-cmd.value"
+    }
+  ],
+  "inputs": "41a20ec6389154fea02f83f528d877d305b06c9f92b4623a3f1c5392b13bac6c",
+  "invocation": "134b6cf3-2ab5-447e-83a3-3d2a52ee135f",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/src/main.rt": 182
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "result",
+    "line": 176,
+    "message": "unexpected dispatch implementation",
+    "operationId": null,
+    "path": "app/src/main.rt"
+  }
+}

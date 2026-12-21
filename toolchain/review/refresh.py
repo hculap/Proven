@@ -67,7 +67,11 @@ R7_RELEASE = "7401ad6ebaa7fc51324fbec66a004ba59309ebcb"
 R7_PATH = HERE / "baselines/supplement-r7.json"
 R7_SHA = "87c0cc692a40b738d6a5607e73ee3042b75d913e753c0e7276e44aca244ba0da"
 R8 = "37178295e2f00fc31d5c58f8a463b0dc26ef6a9a"
-VERSION_SCHEMAS = (2, 3, 4, 5)
+R8_RELEASE = "7dde37421827058d57ae24aa291c838d573a4dab"
+R8_PATH = HERE / "baselines/supplement-r8.json"
+R8_SHA = "774cd66cf941190e76a0e7e3b85b24c079a0431f032dfe030dd5f22a80538c16"
+R9 = "3569861804e7c3dd5fc952a5991e88e100946491"
+VERSION_SCHEMAS = (2, 3, 4, 5, 6)
 CARGO_014 = {
     "tools/proven/Cargo.lock": "167901931337bc6a544563c5093c5f6e5bbf1e27817815a1f4038a52f7d5ca63",
     "tools/proven/Cargo.toml": "217ad497106f98656f25114f73d57e096100c167351d2b86544c6d3937bb0719",
@@ -83,6 +87,19 @@ CARGO_016 = {
 CARGO_017 = {
     "tools/proven/Cargo.lock": "5647e688a5bfb3c9d0978a560f84b72cbf0e4483b0031968ac40f5b89c7618d7",
     "tools/proven/Cargo.toml": "a06917e3f0c4b06e99ff26b8ce0dd654412849c81ab65047a4fe6cc1eb29f380",
+}
+CARGO_018 = {
+    "tools/proven/Cargo.lock": "5602ec21f40c58a54ff54d258ce322c829044456166d61f39cfbcbb0d1926c99",
+    "tools/proven/Cargo.toml": "f8b6372c50c34b5937484ae4e47a5bf766de7682af34237384e1630233205441",
+}
+# The dev supervisor introduces signal-hook and its pinned transitive packages.
+# Reverse only their exact line ranges and the two local package versions.
+R9_RESTORE = {
+    "tools/proven/Cargo.lock": [
+        [53, 63, ""], [119, 120, 'version = "0.1.7"\n'], [124, 125, ""],
+        [192, 212, ""], [271, 286, ""],
+    ],
+    "tools/proven/Cargo.toml": [[2, 3, 'version = "0.1.7"\n'], [11, 12, ""]],
 }
 # The reader and general profile affect request reachability. The generator
 # changes large OpenAPI constants. Restore all three before the earlier steps.
@@ -151,6 +168,8 @@ def package(schema):
         return Package(R5_RELEASE, R5, R5_PATH, R5_SHA, R6, "0.1.4", "0.1.5", CARGO_014, CARGO_015, "r5")
     if schema == 5:
         return Package(R7_RELEASE, R7, R7_PATH, R7_SHA, R8, "0.1.6", "0.1.7", CARGO_016, CARGO_017, "r7")
+    if schema == 6:
+        return Package(R8_RELEASE, R8, R8_PATH, R8_SHA, R9, "0.1.7", "0.1.8", CARGO_017, CARGO_018, "r8")
     old = CARGO_015 | {path: row["before"] for path, row in R7_FILES.items()}
     new = CARGO_016 | {path: row["after"] for path, row in R7_FILES.items()}
     return Package(R6_RELEASE, R6, R6_PATH, R6_SHA, R7, "0.1.5", "0.1.6", old, new, "r6")
@@ -291,6 +310,8 @@ def before_version(current, schema=2):
         require(digest(raw) == expected, "different release input " + path)
         if schema == 4 and path in R7_FILES:
             files[path] = restore(raw, R7_FILES[path]["restore"])
+        elif schema == 6:
+            files[path] = restore(raw, R9_RESTORE[path])
         else:
             require(raw.count(line) == 1, "wrong local package version")
             files[path] = raw.replace(line, old)
@@ -369,7 +390,7 @@ def audit(base, pin, extension, current, revision, run_id):
         require(hashes(current[section]) == active[section], f"unexpected supplemental {section}")
     prior = recover(base, extension, current)
     changed = {("controller", path) for path in FRAMEWORK} | {("generated", path) for path in OUTPUTS}
-    if extension["schemaVersion"] in (4, 5):
+    if extension["schemaVersion"] in (4, 5, 6):
         changed |= {("controller", path) for path in R7_FILES}
     return compare_pair(base, pin, prior, current, active, revision, run_id, changed, added_maps=True)
 
@@ -587,6 +608,13 @@ def prepare_r8(repo, previous, current, r4, r5, signed_r5, r6, signed_r6, r7, si
     return measure_version(repo, 5, signed_r7, r8)
 
 
+def prepare_r9(repo, previous, current, r4, r5, signed_r5, r6, signed_r6, r7, signed_r7, r8, signed_r8, r9):
+    exports = previous, current, r4, r5, signed_r5, r6, signed_r6, r7, signed_r7, r8
+    disjoint(*exports, signed_r8, r9)
+    require(prepare_r8(repo, *exports) == pinned(R8_PATH, R8_SHA), "R8 supplement differs")
+    return measure_version(repo, 6, signed_r8, r9)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     for name in ("repo", "previous", "current", "output"):
@@ -599,6 +627,8 @@ def main():
     parser.add_argument("--r7", type=Path, help="paired 0.1.6 SI03 reference exports")
     parser.add_argument("--signed-r7", type=Path, help="paired 0.1.6 signed release source exports")
     parser.add_argument("--r8", type=Path, help="paired 0.1.7 SI03 reference exports")
+    parser.add_argument("--signed-r8", type=Path, help="paired 0.1.7 signed release source exports")
+    parser.add_argument("--r9", type=Path, help="paired 0.1.8 SI03 reference exports")
     args = parser.parse_args()
     inputs = args.repo.absolute(), args.previous.absolute(), args.current.absolute()
     require((args.r4 is None) == (args.r5 is None), "both release exports are required")
@@ -614,7 +644,18 @@ def main():
         (args.signed_r7 is None) == (args.r8 is None) and (args.r8 is None or args.r7 is not None),
         "R8 requires the complete predecessor chain and both new exports",
     )
-    if args.r8 is not None:
+    require(
+        (args.signed_r8 is None) == (args.r9 is None) and (args.r9 is None or args.r8 is not None),
+        "R9 requires the complete predecessor chain and both new exports",
+    )
+    if args.r9 is not None:
+        packet = prepare_r9(
+            *inputs, args.r4.absolute(), args.r5.absolute(), args.signed_r5.absolute(),
+            args.r6.absolute(), args.signed_r6.absolute(), args.r7.absolute(),
+            args.signed_r7.absolute(), args.r8.absolute(), args.signed_r8.absolute(),
+            args.r9.absolute(),
+        )
+    elif args.r8 is not None:
         packet = prepare_r8(
             *inputs, args.r4.absolute(), args.r5.absolute(), args.signed_r5.absolute(),
             args.r6.absolute(), args.signed_r6.absolute(), args.r7.absolute(),

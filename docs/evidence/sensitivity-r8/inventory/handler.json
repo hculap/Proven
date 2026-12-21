@@ -1,0 +1,35 @@
+{
+  "before": "3d7c7886e5a06990811e741f15bc9a4fc1bc0ae1fff0dfad9cdbc06ef73438d2",
+  "case": "handler",
+  "diagnostics": "4d2e3494bb94610b5693f1996d71b276c7f3307df327045ee1bb2eaba3a83719",
+  "goals": [
+    {
+      "id": "returns-clause-applied",
+      "line": 540,
+      "statement": "\u27e6specs.g7-applied s segments.now scan.0 scan.1 scan.2 input result\u27e7 where s = args.s, segments = args.segments, scan = args.scan, input = args.input, result = match-scan.value"
+    }
+  ],
+  "inputs": "f54500a85cd767e057f2d2a0446c1a8f0b28f0616f8bf37a73bef4de9366eee2",
+  "invocation": "ae98475d-5d86-49a3-9173-0c1005cd0faf",
+  "message": "`proven_apply` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/src/main.rt": 536
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 526,
+    "line": 526,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "coverage",
+    "line": 530,
+    "message": "unexpected proven_apply implementation",
+    "operationId": null,
+    "path": "app/src/main.rt"
+  }
+}

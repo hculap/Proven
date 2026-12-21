@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ideas start in **Triage** on the [community board](https://github.com/users/hculap/projects/20). Wait until a maintainer moves yours to **Ready to take** before you build it. See [CONTRIBUTING.md](https://github.com/hculap/Proven/blob/feat/proven-native/CONTRIBUTING.md).
+        Ideas start in **Triage** on the [community board](https://github.com/users/hculap/projects/20). An accepted idea moves to **Design**, where the approach and its done-check are settled in the issue. Build only once it reaches **Ready to take**. See [CONTRIBUTING.md](https://github.com/hculap/Proven/blob/feat/proven-native/CONTRIBUTING.md).
   - type: textarea
     id: problem
     attributes:

@@ -111,7 +111,7 @@ fn observe(
     build: &Build<'_>,
     cmd: &CommandResult,
     attempt: &mut DevAttempt,
-    measured_workspace: &Path,
+    measured_workspace: Option<&Path>,
     validation: bool,
 ) -> io::Result<()> {
     let folder = build
@@ -127,45 +127,48 @@ fn observe(
     } else {
         build.name.to_owned()
     };
-    script(
-        &folder,
-        measured_workspace,
-        cmd,
-        &name,
-        attempt.only.as_deref(),
-    )?;
+    if let Some(workspace) = measured_workspace {
+        script(&folder, workspace, cmd, &name, attempt.only.as_deref())?;
+    }
     let stdout = fs::read_to_string(folder.join("stdout"))?;
     let log = fs::read_to_string(build.evidence.join(&cmd.log))?;
     let args = attempt
         .only
         .as_deref()
         .map_or_else(String::new, |p| format!(" --only {p}"));
-    let shown = if attempt.only.is_some() {
-        " <args omitted>"
+    let diagnostics;
+    let stream = if measured_workspace.is_some() {
+        let shown = if attempt.only.is_some() {
+            " <args omitted>"
+        } else {
+            ""
+        };
+        let marker = format!(
+            "INFO: Running command line: bazel-bin/app/{}.dev{shown}",
+            name
+        );
+        require(
+            log.lines()
+                .filter(|s| s.starts_with("INFO: Running command line:"))
+                .eq([&marker[..]])
+                && log.contains("INFO: Build completed successfully")
+                && !log
+                    .lines()
+                    .any(|s| s.starts_with("ERROR:") || s.starts_with("FAILED:")),
+            "unconfirmed trial launch",
+        )?;
+        let (_, tail) = log
+            .split_once(&format!("{marker}\n"))
+            .ok_or_else(|| bad("missing trial output"))?;
+        // The pinned Bazel emits its event-file announcement before exec.
+        tail.strip_prefix("INFO: Build Event Protocol files produced successfully.\n")
+            .unwrap_or(tail)
     } else {
-        ""
+        let (text, trace) = super::trace::split(&log);
+        crate::engine::write_json(&folder.join("antt.json"), &trace)?;
+        diagnostics = text;
+        &diagnostics
     };
-    let marker = format!(
-        "INFO: Running command line: bazel-bin/app/{}.dev{shown}",
-        name
-    );
-    require(
-        log.lines()
-            .filter(|s| s.starts_with("INFO: Running command line:"))
-            .eq([&marker[..]])
-            && log.contains("INFO: Build completed successfully")
-            && !log
-                .lines()
-                .any(|s| s.starts_with("ERROR:") || s.starts_with("FAILED:")),
-        "unconfirmed trial launch",
-    )?;
-    let (_, tail) = log
-        .split_once(&format!("{marker}\n"))
-        .ok_or_else(|| bad("missing trial output"))?;
-    // The pinned Bazel emits its event-file announcement before exec.
-    let stream = tail
-        .strip_prefix("INFO: Build Event Protocol files produced successfully.\n")
-        .unwrap_or(tail);
     if cmd.code == 0 {
         let given = if args.is_empty() {
             String::new()
@@ -203,6 +206,25 @@ fn read_at(
     cmd: &CommandResult,
     only: Option<&str>,
     measured_workspace: &Path,
+    validation: bool,
+) -> DevAttempt {
+    observe_at(build, cmd, only, Some(measured_workspace), validation)
+}
+
+pub(super) fn incremental(
+    build: &Build<'_>,
+    cmd: &CommandResult,
+    only: Option<&str>,
+    validation: bool,
+) -> DevAttempt {
+    observe_at(build, cmd, only, None, validation)
+}
+
+fn observe_at(
+    build: &Build<'_>,
+    cmd: &CommandResult,
+    only: Option<&str>,
+    measured_workspace: Option<&Path>,
     validation: bool,
 ) -> DevAttempt {
     let mut attempt = DevAttempt {

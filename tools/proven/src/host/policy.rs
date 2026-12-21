@@ -130,7 +130,7 @@ pub fn isolated() -> bool {
 }
 
 type HostPlan = (Plan, String, Option<PathBuf>, Option<(PathBuf, String)>);
-fn host_plan(app: &Path, exe: &Path) -> Checks<HostPlan> {
+fn host_plan(app: &Path, exe: &Path, diagnostic: bool) -> Checks<HostPlan> {
     let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
     let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
     let sdk = if let Some(lock) = option_env!("PROVEN_SDK_DIGEST") {
@@ -143,7 +143,12 @@ fn host_plan(app: &Path, exe: &Path) -> Checks<HostPlan> {
             "CLI_LOCATION",
             "The installed executable was moved",
         )?;
-        integrity::Manifest::verify(root, lock).map_err(|e| deny("SDK_PIN", e.to_string()))?;
+        if diagnostic {
+            integrity::Manifest::verify_development(root, lock)
+        } else {
+            integrity::Manifest::verify(root, lock).map(drop)
+        }
+        .map_err(|e| deny("SDK_PIN", e.to_string()))?;
         Some((root.to_owned(), lock.to_owned()))
     } else {
         None
@@ -274,12 +279,15 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
 
 impl Context {
     pub fn open(path: &Path) -> Checks<Self> {
-        Self::resolve(path, false)
+        Self::resolve(path, false, false)
+    }
+    pub fn diagnostic(path: &Path) -> Checks<Self> {
+        Self::resolve(path, false, true)
     }
     pub fn create(path: &Path) -> Checks<Self> {
-        Self::resolve(path, true)
+        Self::resolve(path, true, false)
     }
-    fn resolve(path: &Path, creation: bool) -> Checks<Self> {
+    fn resolve(path: &Path, creation: bool, diagnostic: bool) -> Checks<Self> {
         let start = Instant::now();
         let started = now()?;
         let app = if creation {
@@ -304,7 +312,7 @@ impl Context {
         )?;
         let exe = std::env::current_exe().map_err(tool)?;
         direct(&exe)?;
-        let (plan, authority, control_path, sdk) = host_plan(&app, &exe)?;
+        let (plan, authority, control_path, sdk) = host_plan(&app, &exe, diagnostic)?;
         require(
             plan.schema_version == 1
                 && plan.application == app

@@ -1,0 +1,35 @@
+{
+  "before": "fb450e3a0b2012c9486024a4b46c8a30a037bc43c0ffdd78f43aaae0fe1b6425",
+  "case": "clause",
+  "diagnostics": "87c3e29bdf8a68cde2b11f9b7be6fc319f1369482b34bd1af3d4772060db9a7d",
+  "goals": [
+    {
+      "id": "returns-clause-step",
+      "line": 196,
+      "statement": "\u27e6specs.Step s cmd result\u27e7 where s = args.s, cmd = args.cmd, result = match-cmd.value"
+    }
+  ],
+  "inputs": "628fa90ed66aefe98faac5e06de48ffd89309b8a3ae21e4eb53156486e2211a3",
+  "invocation": "57f92fea-e1ca-4121-923b-adab5c32f9c2",
+  "message": "`dispatch` has goals that its tactic doesn't prove",
+  "project": "inventory",
+  "runId": "gh-50761926537-1",
+  "sites": {
+    "app/src/main.rt": 126
+  },
+  "span": {
+    "column": 1,
+    "endColumn": 2,
+    "endLine": 172,
+    "line": 172,
+    "path": "app/src/main.rt"
+  },
+  "status": "PASS",
+  "violation": {
+    "kind": "projection",
+    "line": 126,
+    "message": "changed clause or clause location",
+    "operationId": "reserve",
+    "path": "app/src/main.rt"
+  }
+}

@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=a547e7c834b8c8a4fc5b37826cca136848dc0e0d3394496280e579358330fbd4
+proposal=44cb60700abc46d6951abb51ba171c585258fae8d87b2690e32e2cdca8365ee9
+freeze=6bbc4fdaf09aa0734c1047643a438703099585a6308930a915a60c601950da74
+sdk=eaafe72ff54eca6f9be726e9ef308f1774b134fa1ce623493ba1dd6025c60704
+changes=bounded
+mode=development
+reviewedAtNs=1797845452216136093
+review=I matched the approved Voting semantics to the four business routes, checked the entire expected HTTP history against an independent state model and traced each decision and boundary reference. I checked the empty general-v1 project scope, the two matching SDK lock records, signed candidate identity and public training files. My review covers bounded development only. No submitted source, proof, execution or release receives credit. A fresh review must bind the submitted invariant, witnesses, preservation and reachability proofs, typed dispatch and history to the executable. Strict verification, publication, tests, live checks and clean replay remain open.

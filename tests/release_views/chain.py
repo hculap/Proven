@@ -111,8 +111,9 @@ def originals(root, files, auth, docket):
                 and all(d[k] == subject[k] for k in ("runId", "recordSha256", "reportSha256"))
                 and subject["workspace"] == f'gh-{d["run"]}-1-job-{d["job"]}', "mixed acquisition")
         audits.add(pin(acquire["auditSha256"]))
-    require(len(audits) == 1 and descriptors["base"]["commit"] == docket["controller"]
-            and descriptors["extension"]["trial"] != descriptors["replay"]["trial"]
+    require(all(row["commit"] == docket["controller"] for row in descriptors.values()),
+            "different release source revision")
+    require(len(audits) == 1 and descriptors["extension"]["trial"] != descriptors["replay"]["trial"]
             and all(descriptors["extension"][k] == descriptors["replay"][k]
                     for k in ("submissionSha256", "snapshot")), "different audit or replay")
     return reports, live

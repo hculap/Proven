@@ -172,7 +172,13 @@ pub fn executable(file: &Path) -> Checks<()> {
     integrity::check_elf(file).map_err(tool)
 }
 
-fn list(path: &Path, prefix: &str, ignore: &[&str], out: &mut Map) -> Checks<()> {
+fn list<T>(
+    path: &Path,
+    prefix: &str,
+    ignore: &[&str],
+    out: &mut BTreeMap<String, T>,
+    measure: &mut impl FnMut(&Path, &str, &fs::Metadata) -> Checks<T>,
+) -> Checks<()> {
     for item in fs::read_dir(path).map_err(tool)? {
         let item = item.map_err(tool)?;
         let name = item
@@ -196,14 +202,14 @@ fn list(path: &Path, prefix: &str, ignore: &[&str], out: &mut Map) -> Checks<()>
             continue;
         }
         if m.is_dir() {
-            list(&item.path(), &format!("{rel}/"), ignore, out)?;
+            list(&item.path(), &format!("{rel}/"), ignore, out, measure)?;
         } else {
             require(
                 m.is_file() && m.nlink() == 1,
                 "INDIRECT_INPUT",
                 format!("Not a direct regular file at {rel}"),
             )?;
-            let hash = file_digest(&item.path()).map_err(tool)?;
+            let hash = measure(&item.path(), &rel, &m)?;
             require(
                 out.insert(rel, hash).is_none(),
                 "INPUT_COLLISION",
@@ -215,9 +221,17 @@ fn list(path: &Path, prefix: &str, ignore: &[&str], out: &mut Map) -> Checks<()>
 }
 
 pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
+    inventory_with(root, ignore, |path, _, _| file_digest(path).map_err(tool))
+}
+
+pub(super) fn inventory_with<T>(
+    root: &Path,
+    ignore: &[&str],
+    mut measure: impl FnMut(&Path, &str, &fs::Metadata) -> Checks<T>,
+) -> Checks<BTreeMap<String, T>> {
     direct(root)?;
-    let mut result = Map::new();
-    list(root, "", ignore, &mut result)?;
+    let mut result = BTreeMap::new();
+    list(root, "", ignore, &mut result, &mut measure)?;
     Ok(result)
 }
 

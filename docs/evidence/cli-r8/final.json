@@ -1,0 +1,193 @@
+{
+  "T12": {
+    "captureSha256": "01e26558f58295f11049c9f6c01a5de7c40b6d55ed15c93044f4e13a729a6e15",
+    "cases": 68,
+    "controllerSha256": "ea6507098a4a86a64c8313537dd5a776da02d038d9471b025552e442485a8c4b",
+    "exit": 0,
+    "failures": {},
+    "missing": [],
+    "scope": "T12 transcript verification"
+  },
+  "commands": {
+    "check.invalid": {
+      "code": "DECL_TOML",
+      "logRef": null,
+      "reconstructedInputSha256": "62228d65d4f7383dc899f004b25f2e44dd31e3144023904bf50ff9c75b9d80e9",
+      "runId": null
+    },
+    "check.unknown": {
+      "code": "UNKNOWN_DIAGNOSTIC",
+      "generatedSpan": {
+        "column": 20,
+        "endColumn": 32,
+        "endLine": 138,
+        "line": 138,
+        "path": "app/src/main.rt"
+      },
+      "goal": null,
+      "invocationId": "p-53de1c120829971a7be5d09a528cdf5b",
+      "propertyId": null,
+      "rawLogSha256": "c7f6ca2584948ad28e88aede5a734a5e0cabb8b38e05052584c4bd76fb4fbd0d",
+      "records": 1,
+      "runId": "p-0fbede425c24d4d3d228338afde287c8",
+      "snapshot": "28ff9e750d183b05978438192e1a34e824ee0dab54a20bc5348d6f511af4975e",
+      "sourceSpan": {
+        "column": 20,
+        "endColumn": 32,
+        "endLine": 9,
+        "line": 9,
+        "path": "bodies/reserve.rt"
+      }
+    },
+    "prove.open": {
+      "code": "OPEN_GOAL",
+      "generatedSpan": {
+        "column": 1,
+        "endColumn": 1,
+        "endLine": 140,
+        "line": 139,
+        "path": "app/src/main.rt"
+      },
+      "goal": "returns-then-id-eq1-clause-balance",
+      "invocationId": "p-262ecd70396b976dadbf2173802b1218",
+      "propertyId": "V03",
+      "rawLogSha256": "b7639a3092bc07928c8e87bb15437dceca8c52e547307b0cbc5d771e3596db79",
+      "records": 1,
+      "runId": "p-0fbede425c24d4d3d228338afde287c8",
+      "snapshot": "c55ea8f0e75ee59fa72a3e3e789003222e352dd10a39f9075dc9117e138202b2",
+      "sourceSpan": {
+        "column": 1,
+        "endColumn": 1,
+        "endLine": 11,
+        "line": 10,
+        "path": "bodies/reserve.rt"
+      }
+    },
+    "prove.timeout": {
+      "calibrationSha256": "519fe172bdc413f562311a31360515dec93558e056e9d74cf82cd91e39c27d2d",
+      "code": "TIMEOUT",
+      "intersectionNs": [
+        131595851375,
+        155776816661
+      ],
+      "invocationId": "p-35926a71042662dee4033e48984941a5",
+      "logRef": "build/link/program/launch.log",
+      "logSha256": "bcff53dbfd3248a383be4bfd86939eb545cc8a4d425a90f9307c921acf03d208",
+      "runId": "p-0fbede425c24d4d3d228338afde287c8",
+      "timeoutSeconds": 144
+    },
+    "report.mixed": {
+      "code": "RECEIPT_MISMATCH",
+      "foreign": "p-82ad8907c8d2364258236ee070988ce0",
+      "invocationId": "p-7e9a9ce012a6e1ef9691edcc107c0c1a",
+      "refusalSha256": "4086c86bc897325392abcdfcd2ab299a6090ef98ed8d907621cfcd3ec51e3ebd",
+      "runId": "p-0fbede425c24d4d3d228338afde287c8"
+    }
+  },
+  "link": {
+    "policyArchiveSha256": "628b4ee4fe0b81b81e6a5ec4ba802ede37fd28a11cf2789aaaa329b876e15c6c",
+    "runId": "p-7668945eaae8971552ff812b113c336e",
+    "workflowArchiveSha256": "1685aa14b80c0255d0c2059b37d74b52dee3d5d5292af6f558e4db556da08bf3"
+  },
+  "mutation": {
+    "goal": "returns-then-id-eq1-clause-balance",
+    "logSha256": "7a787dbb2c440763c7762e7048ecef0a7e897ee77b5ad7a567127620912589b3",
+    "runId": "p-7668945eaae8971552ff812b113c336e",
+    "witness": {
+      "before": [
+        10,
+        4
+      ],
+      "expected": {
+        "body": {
+          "available": 7,
+          "id": 1,
+          "reserved": 3
+        },
+        "entered": true,
+        "status": 200,
+        "stock": [
+          7,
+          4
+        ]
+      },
+      "mutantStock": [
+        10,
+        4
+      ],
+      "propertyId": "V03",
+      "request": {
+        "id": 1,
+        "quantity": 3
+      },
+      "source": "Proven-PRD.md \u00a715.1",
+      "violatedEquality": {
+        "left": 13,
+        "right": 10
+      }
+    }
+  },
+  "parent": {
+    "authoritySha256": "e482aa2e4a13ba37d8863099d8a3891814b639cc1fac752c08ba3de2699d7a99",
+    "cliSha256": "768416cbae25fec86b40ac67757a7ed895bf9134eebce262c64bdb0a6691ad7a",
+    "controllerSha256": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810",
+    "elfSha256": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+    "filesSha256": "df50109f96a4d264f561935f4a4f7563263975e38a9f466e5f1d2370bd21f1d4",
+    "inputsSha256": "791fb2a8f4a3ae4e54ece5e5f264acb1f12ca1318adbaccb9036535b8a289786",
+    "profile": "base",
+    "project": "inventory",
+    "revision": "7dde37421827058d57ae24aa291c838d573a4dab",
+    "runId": "p-7668945eaae8971552ff812b113c336e",
+    "straceSha256": "28f957c227012de0b18d1bd7fff2d396cb693ea60ed8013be68de071e84b5001",
+    "trialReviewSha256": "0f905bb507fa0e172178758ca2eb4509fdbd789e46f02e68e9bee41bb691bf33",
+    "zstdSha256": "7c5468b370f7c47eda07281e3437fafc568f95d10420051e3aa522709f9342c5"
+  },
+  "receipt": "b18b17ab749b6a6e1fbeca6ef3f383ddee6f37cc6e7f26b1d5be280c2582109e",
+  "revision": "7dde37421827058d57ae24aa291c838d573a4dab",
+  "run": "gh-50761926535-1",
+  "scan": {
+    "captures": 68,
+    "codes": {
+      "ARTIFACT_PATH": 1,
+      "BUILD_FAILURE": 3,
+      "DECL_TOML": 4,
+      "ELF_MISMATCH": 4,
+      "INCOMPLETE_STAGES": 1,
+      "INVALID_ARGUMENT": 8,
+      "MISSING_PROOF": 1,
+      "MUTATION_COVERAGE": 1,
+      "MUTATION_SURVIVED": 1,
+      "OPENAPI_DRIFT": 1,
+      "OPEN_GOAL": 105,
+      "RECEIPT_MISMATCH": 1,
+      "RUN_CONFLICT": 2,
+      "TEST_COVERAGE": 1,
+      "TIMEOUT": 1,
+      "UNKNOWN_DIAGNOSTIC": 3,
+      "UNKNOWN_RUN": 1
+    },
+    "diagnostics": 139,
+    "fields": [
+      "code",
+      "exit",
+      "expectedClause",
+      "facts",
+      "generatedSpan",
+      "goal",
+      "logRef",
+      "message",
+      "operationId",
+      "permittedEdits",
+      "phase",
+      "propertyId",
+      "protectedDependencies",
+      "severity",
+      "sourceSpan",
+      "suggestedAction"
+    ],
+    "json": 47,
+    "logRefNull": 24
+  },
+  "scope": "SELECTED_STANDALONE_CLI_OBSERVATIONS",
+  "source": "14522855ce1a4b545feb358f7c7e3782718d0126091d9ec75ef5cb338449d810"
+}

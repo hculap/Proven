@@ -1,1 +1,1 @@
-Measure the 0.1.7 product at 37178295e2f00fc31d5c58f8a463b0dc26ef6a9a and the frozen SI03 controller on the same revision.
+Measure the 0.1.8 product with SI03 reference 3569861804e7c3dd5fc952a5991e88e100946491 on a clean worker.
