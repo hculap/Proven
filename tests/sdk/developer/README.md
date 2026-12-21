@@ -57,9 +57,9 @@ python3 -IBS tests/sdk/developer/audit.py \
 Keep the replay outside the capture. Retain all of `RESULT`, `CONTROLS`,
 the signed inputs, the workflow ledger and revision, the guest project
 `STATE/guest/my-api` including `out/`, and private development cache state
-under `STATE/controller` and `STATE/guest/cache/proven`. For background
-replay include finalized `checker/requests/NUMBER/` records with their
-seven raw siblings, and the six terminal `background/JOB.json` files
+under `STATE/controller` and `STATE/guest/cache/proven`. For every
+suite include finalized `checker/requests/NUMBER/` records with their
+seven raw siblings. For background retain the six terminal `background/JOB.json` files
 with a null launch challenge. Use the operator's
 [`closed.py`](../../../toolchain/developer/closed.py) selection. Omit
 pending requests and mutable state. Keep private operator records off the
@@ -129,10 +129,18 @@ check then build for background proofs. A successful strict compilation
 also needs its own publication decision. The broken background proof ends
 at check. Stopped jobs may have only the ordered prefix seen before the
 stop. Even steps sharing an input digest require distinct command bindings.
+If cancellation or supersession precedes the worker's claim, only the
+submission may exist. Its complete source-only input map and one consumed
+submit receipt must match the independent policy. No worker invocation,
+generated tree, trial or publication gets credit. A claimed worker must
+also have the expected source snapshot.
 Replay computes the SDK or grant digest, source-only map, generated map,
 caller, rights, reviewed nodes and expected control action from the original
 inputs. It uses the independent [decision reader](../../decision/audit.py)
 to bind the checker role logs to actual compiler actions and executed bytes.
+The installed `new` and MCP `describe` calls also require their own private
+checker transcripts. Each suite records a count and digest of the complete
+request map. It rejects missing or extra records.
 
 Each background status and cancel must match its own checker process,
 terminal record, source and response interval. Only the current proved job
@@ -141,6 +149,9 @@ before the host builds its normal reply can lack the invocation ID. In that
 case the reader reports the caller preimage as unavailable, checks the
 negative authority response against both input maps and the raw checker
 request, and awards no positive decision.
+On the guest the audit also checks the empty ledger lock and the exact
+head pointer to the replacement job. The sealed archive omits both.
+Neither pointer nor lock contributes to a proof or to the replay bytes.
 
 On the edit and repair the reader compares the emitted proof with the
 one changed answer in `proofs/Lib.antt`. It requires invalidation of the

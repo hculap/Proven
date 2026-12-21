@@ -2,8 +2,94 @@
 
 from authorizations import once, step, transcript
 from cache_log import private_path
+from cases import no_verdict
 from probes import parse, require, sha
-from subjects import APP, direct, identity, local, read, token
+from subjects import APP, direct, encode, files, identity, local, read, token
+
+
+def request_roster(root, calls):
+    """Rejoin exported and private-only receipts to exactly one physical record each."""
+    records = {str(call["request"]): call["record"] for call in calls}
+    require(
+        len(records) == len(calls) and {p.name for p in root.iterdir()} == set(records),
+        "missing, additional or repeated checker request",
+    )
+    for request, pin in records.items():
+        path = local(root, request)
+        doc = read(direct(path, "final.json"), pin)
+        require(
+            files(path) == {**doc["files"], "final.json": pin},
+            "different private checker files",
+        )
+    return {"count": len(records), "recordsSha256": identity(records)}
+
+
+def private_calls(measured, app, raw, subjects, policy, links, seen):
+    """Account for copy-starter and every describe before matching the ledger."""
+    granted = measured["suite"] == "checks"
+    modes = (False, True) if granted else (False,)
+    roots = {
+        mode: local(
+            app.parents[1],
+            (private_path(subjects, mode) / "checker/requests")
+            .relative_to("/work")
+            .as_posix(),
+        )
+        for mode in modes
+    }
+    calls = {mode: [] for mode in modes}
+    for link in links.values():
+        calls[granted].extend(link["gates"])
+        calls[False].extend(link.get("privateCalls", ()))
+
+    frames = {row["file"]: row for row in measured["frames"]}
+    setup = {"new/reply.output": "starter"}
+    for run in measured["runs"].values():
+        if run["file"].endswith("/check.output"):
+            setup[run["file"].replace("/check.output", "/describe.output")] = run[
+                "view"
+            ]
+    require(len(setup) == (5 if granted else 1), "different setup action count")
+    for name, view in setup.items():
+        mcp = name != "new/reply.output"
+        frame = frames[name]
+        doc = read(direct(raw, name), frame["sha256"])
+        if mcp:
+            doc = doc["result"]["structuredContent"]
+        invocation = token(doc["invocationId"])
+        once(seen, invocation)
+        require(
+            doc["runId"] is None
+            and doc["projectId"] == "hello"
+            and doc["snapshot"] == subjects.source_id(view)
+            and doc["result"] == ("READ" if mcp else "CREATED")
+            and (mcp or doc["data"]["projectPath"] == str(APP)),
+            "different project creation or describe",
+        )
+        no_verdict(doc)
+        review = policy(view, mcp)
+        expected = step(
+            review,
+            review.scope(invocation),
+            "describe" if mcp else "new",
+            "Describe" if mcp else 'New { name: "my-api" }',
+            "read" if mcp else "copy-starter",
+            invocation,
+            mcp,
+        )
+        request = doc["data"]["request"]
+        gate = transcript(local(roots[mcp], request), review, expected, seen)
+        require(
+            frame["launchUtcNs"] // 1000
+            <= gate["timeMicros"]
+            <= frame["receivedUtcNs"] // 1000,
+            "setup gate outside measured response",
+        )
+        calls[mcp].append(gate)
+    return {
+        ("grant" if mode else "installed"): request_roster(roots[mode], calls[mode])
+        for mode in modes
+    }
 
 
 def refused_frame(invocation, identities, challenge):
@@ -107,6 +193,22 @@ def publication(doc):
     )
 
 
+def terminal_roster(directory, jobs, owner):
+    """Verify a live ledger or its exact closed-job projection, never a partial set."""
+    records = {key + ".json" for key in jobs}
+    actual = {f.name for f in directory.iterdir()}
+    if actual == records:
+        return
+    head = f"head-{owner}.json"
+    latest = next(reversed(jobs))
+    require(
+        actual == records | {"state.lock", head}
+        and direct(directory, "state.lock").read_bytes() == b""
+        and direct(directory, head).read_bytes() == encode(latest) + b"\n",
+        "partial or different live job ledger",
+    )
+
+
 def closed_jobs(private, jobs, subjects, links):
     """The sealer omits all open jobs, raw launch challenges and mutable pointers."""
     expected = {
@@ -118,11 +220,9 @@ def closed_jobs(private, jobs, subjects, links):
         "replacement": "PROVED",
     }
     directory = local(private, "background")
-    require(
-        [v["name"] for v in jobs.values()] == list(expected)
-        and {f.name for f in directory.iterdir()} == {k + ".json" for k in jobs},
-        "incomplete job roster or additional private state",
-    )
+    owner = identity([str(APP), "hello", "general-v1"])
+    require([v["name"] for v in jobs.values()] == list(expected), "wrong job roster")
+    terminal_roster(directory, jobs, owner)
     latest = {}
     for key, item in jobs.items():
         path = direct(directory, key + ".json")
@@ -130,7 +230,7 @@ def closed_jobs(private, jobs, subjects, links):
         outcome = expected[item["name"]]
         view = item["view"]
         require(
-            record["owner"] == identity([str(APP), "hello", "general-v1"])
+            record["owner"] == owner
             and record["authority"] == subjects.release["sdkLockSha256"]
             and record["challenge"] is None
             and record["result"] == outcome

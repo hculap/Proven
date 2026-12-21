@@ -139,8 +139,40 @@ def trial_order(visible, jobs, app, subjects):
     return dict(reversed(ordered.items()))
 
 
+def stopped_source(run, state, final, review):
+    """A worker stopped before its claim has no generated source snapshot."""
+    if final["workerInvocationId"] is not None:
+        token(final["workerInvocationId"])
+        require(
+            final["startedAtMs"] is not None
+            and files(local(run, "source")) == review.source,
+            "different claimed job source",
+        )
+        return "worker-snapshot"
+    # The evidence for this case is the independently derived submission
+    # scope and its one consumed checker record. Never accept a missing
+    # snapshot as evidence of a build or a partially completed trial.
+    require(
+        final["startedAtMs"] is None
+        and final["incremental"] is None
+        and final["verdict"] is None
+        and final["activePublication"] is False
+        and state["generated"] == {}
+        and state["inputs"] == state["after"] == review.before
+        and final["inputsSha256"] == identity(review.before)
+        and len(state["checkerReceipts"]) == 1
+        and {p.name for p in run.iterdir()}
+        == {"state.json", "diagnostics.jsonl", "acceptance", "background"}
+        and {p.name for p in local(run, "background").iterdir()} == {"submission.json"}
+        and direct(run, "diagnostics.jsonl").read_bytes() == b"",
+        "unclaimed job has extra activity or different inputs",
+    )
+    return "submission-only"
+
+
 def audit_runs(measured, app, raw, subjects, seen):
     from incremental import trials
+    from private_jobs import check_jobs, private_calls
 
     reviews = {}
 
@@ -230,9 +262,9 @@ def audit_runs(measured, app, raw, subjects, seen):
         run = local(app, "out/" + key)
         review = policy(job["view"])
         state = read(direct(run, "state.json"))
+        source_basis = stopped_source(run, state, job["final"], review)
         require(
-            files(local(run, "source")) == review.source
-            and state["sourceId"] == subjects.source_id(job["view"])
+            state["sourceId"] == subjects.source_id(job["view"])
             and state["project"] == "hello"
             and state["profile"] == "general-v1",
             "different stopped background project",
@@ -280,12 +312,12 @@ def audit_runs(measured, app, raw, subjects, seen):
             "gates": gates,
             "outcome": "CANCELLED" if job["name"] == "cancelled" else "SUPERSEDED",
             "job": job["name"],
+            "sourceBasis": source_basis,
             "stateSha256": sha(direct(run, "state.json")),
         }
     if measured["jobs"]:
-        from private_jobs import check_jobs
-
         check_jobs(measured, app, raw, subjects, policy, links, seen)
+    coverage = private_calls(measured, app, raw, subjects, policy, links, seen)
     sequence = trial_order(trial_runs, measured["jobs"], app, subjects)
     for key, info in trials(sequence, raw, subjects, seen, app.parents[1]).items():
         if key in trial_runs:
@@ -297,7 +329,7 @@ def audit_runs(measured, app, raw, subjects, seen):
                 "native actions exceed the observed interval",
             )
         links[key]["incremental"] = info
-    return links
+    return links, coverage
 
 
 def audit_one(ns, suite, suffix, release, seen):
@@ -358,7 +390,7 @@ def audit_one(ns, suite, suffix, release, seen):
         and bool(measured["overBudget"]) == (session["status"] == "OVER_BUDGET"),
         "unreconciled live and replay observations",
     )
-    links = audit_runs(measured, app, raw, subjects, seen)
+    links, coverage = audit_runs(measured, app, raw, subjects, seen)
     return {
         "sessionSha256": sha(session_file),
         "measuredSha256": session["measuredSha256"],
@@ -366,6 +398,7 @@ def audit_one(ns, suite, suffix, release, seen):
         "status": session["status"],
         "intervalsNs": measured["intervalsNs"],
         "overBudget": measured["overBudget"],
+        "checkerRecords": coverage,
         "runs": links,
     }
 

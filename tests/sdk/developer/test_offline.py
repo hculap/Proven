@@ -12,7 +12,7 @@ from unittest.mock import patch
 HERE = Path(__file__).absolute().parent
 sys.path.insert(0, str(HERE))
 
-from audit import command, initial_scope, once
+from audit import command, initial_scope, once, stopped_source
 from authorizations import actions, binding, sequence
 from cache_log import (
     cache_events,
@@ -26,7 +26,7 @@ from capture import Tape
 from cases import envelope, no_verdict, over_budget, parity, proof_hole, wire
 from incremental import TARGETS, contracts, native_command, origins, unit_cache
 from jobs import status
-from private_jobs import publication
+from private_jobs import publication, request_roster, terminal_roster
 from probes import parse, sha
 from subjects import (
     FIXTURE,
@@ -363,6 +363,101 @@ class Offline(unittest.TestCase):
                 status({**reply, k: v}, job, "CANCELLED")
         with self.assertRaises(ValueError):
             status(reply, job, "SUPERSEDED", by=KEY)
+
+    def test_no_lost_duplicated_or_substituted_private_requests(self):
+        root = self.root
+        path = root / "42"
+        path.mkdir()
+        (path / "stdout").write_bytes(b"answer")
+        write(path / "final.json", {"files": {"stdout": sha(path / "stdout")}})
+        gate = {"request": 42, "record": sha(path / "final.json")}
+        self.assertEqual(request_roster(root, [gate])["count"], 1)
+        for calls in (
+            [],
+            [gate, gate],
+            [{**gate, "request": 7}],
+            [{**gate, "record": ONE}],
+        ):
+            with self.assertRaises(ValueError):
+                request_roster(root, calls)
+        (path / "stdout").write_bytes(b"substitution")
+        with self.assertRaises(ValueError):
+            request_roster(root, [gate])
+
+    def test_live_and_sealed_roster_require_exact_final_jobs(self):
+        root = self.root
+        jobs = {"p-" + "7" * 32: {}, KEY: {}}
+
+        def verify():
+            return terminal_roster(root, jobs, ONE)
+
+        for key in jobs:
+            (root / f"{key}.json").touch()
+        verify()
+        lock = root / "state.lock"
+        head = root / f"head-{ONE}.json"
+        lock.touch()
+        with self.assertRaises(ValueError):
+            verify()
+        write(head, next(iter(jobs)))
+        with self.assertRaises(ValueError):
+            verify()
+        head.write_bytes(encode(KEY) + b"\n")
+        verify()
+        lock.write_bytes(b"not empty")
+        with self.assertRaises(ValueError):
+            verify()
+        lock.write_bytes(b"")
+        (root / "unexpected.json").touch()
+        with self.assertRaises(ValueError):
+            verify()
+
+    def test_unclaimed_stop_requires_only_the_complete_submission(self):
+        run = self.root
+        review = SimpleNamespace(before={"project/file": ONE}, source={"file": ONE})
+        state = {
+            "inputs": review.before,
+            "after": review.before,
+            "checkerReceipts": ["acceptance/1/receipt.json"],
+            "generated": {},
+        }
+        final = {
+            "workerInvocationId": None,
+            "startedAtMs": None,
+            "incremental": None,
+            "verdict": None,
+            "activePublication": False,
+            "inputsSha256": identity(review.before),
+        }
+        (run / "acceptance").mkdir()
+        (run / "background").mkdir()
+        (run / "background/submission.json").touch()
+        (run / "state.json").touch()
+        (run / "diagnostics.jsonl").touch()
+        self.assertEqual(stopped_source(run, state, final, review), "submission-only")
+        for override in [
+            {"startedAtMs": 1},
+            {"startedAtMs": 1, "workerInvocationId": KEY},
+            {"verdict": ONE},
+            {"incremental": ONE},
+            {"inputsSha256": TWO},
+            {"activePublication": True},
+        ]:
+            with self.assertRaises(ValueError):
+                stopped_source(run, state, final | override, review)
+        changed = {"project/file": TWO}
+        with self.assertRaises(ValueError):
+            stopped_source(
+                run,
+                state | {"inputs": changed, "after": changed},
+                final | {"inputsSha256": identity(changed)},
+                review,
+            )
+        for path in ("source", "commands", "build", "background/trial.json"):
+            (run / path).touch()
+            with self.assertRaises(ValueError):
+                stopped_source(run, state, final, review)
+            (run / path).unlink()
 
     def test_stale_worker_inputs(self):
         state = {"inputs": {"generated/program": TWO, "project/file": ONE}}
