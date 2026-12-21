@@ -1,0 +1,1229 @@
+{
+  "build": {
+    "cli": {
+      "build": {
+        "actionKeys": [
+          "46380a60fe7958bb116b887278b3eb4090dcd4f7cb371b9b9ecfd0eebc5c6c9e",
+          "5d2abd0f7b436c0f721be9efbf5a0637bacc33d608136ff5af0af4f59aee7c52",
+          "6c68f8753c8098a9e95c4a6f049e4af6097780d943d8dcb408c1d1b83f5035e5",
+          "99917361739daed650f78b80b565af2c1185cf0041eb02b16680aea39075f5f7",
+          "a7206db8c8de5e3c911d833ae459ce2517c1a097618240f253a593ec750d66cc",
+          "ae241c0082d6e2da3ec7b370d847747bb60b77c27486d0d8d554ed583683f699",
+          "b9babe7eec9fd40870dc97e924303d2871ea168e960987dc5dfe852d5f9ba3cd",
+          "cfda1004bd3ec3a74a29af675b37a1b14576f2347ef149c5f40e4c34bb019d40",
+          "da0199e4d4470411ad0a376fb85259a0ebac610f60c894dedfa9004915c84fd7",
+          "e864b32c32a6b0327ba856dd875f53c4d7f201b2abdc926d12be51d983174efb",
+          "f16a9779c43785a322c960fa618c4d87ecc4b35f5709c58737a3fae73b560d75"
+        ],
+        "freshEdges": {
+          "inventory": {
+            "inventory.verdict": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+          },
+          "inventory.rtb": {
+            "runtime.rtc": "46d758f7957a6fe06c4b33299756a9c22dfc9fdc7a3c1b45fbeed36d3b77ad53",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.tests.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.verdict": {
+            "inventory.rtb": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+            "inventory.theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4",
+            "runtime.rtb": "d3a85d8365b5e61b16dd7f1bc3de6a14d772224ec67e08e2a49609ede1adc50e",
+            "runtime.typing": "8f1203a0bd7459513d3bd3118222ce9c9d07370fc6d4c4b42212b30edf322417"
+          },
+          "runtime.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.contracts.records": "de3f35041650ccbed274e2c509b98749d05bee37c9b3827bd15cad1d40548ced"
+          },
+          "runtime.typing": {
+            "runtime.theorem": "b4b9cee27a8d940ca301e120881554c66ff0bd0d751dca28a9aadad637177380"
+          }
+        },
+        "freshSpawns": {
+          "RattleBodies": 2,
+          "RattleContracts": 1,
+          "RattleInterface": 1,
+          "RattlePublish": 1,
+          "RattleTheorem": 4,
+          "RattleTyping": 1,
+          "RattleVerdict": 1
+        },
+        "inputChecks": 19,
+        "sha256": {
+          "products/inventory": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+          "products/inventory.verdict": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+          "program.json": "1fea90d9d750ed82c34b54ff7180a7c8fbfbb6b6b35bc5de3b11b57ce9a2bdce",
+          "program/events.jsonl": "47fb29e13aeb6fe460129efd4c0bc30bf9224c12cb764605c0bf3cbe13bab7f4",
+          "program/launch.command.json": "c5ec89ff50fcd1e648694c0172176270207e89ccc7c7dba221643ba599681959",
+          "program/launch.log": "fdc129c00a601842d4bb617049a328c1e48a49ffd156f20c7c7912eac0cfd6f9",
+          "program/spawns.json": "55f14fed196db8e106b99c56869015da62ff72299a1be7f81198d9b22abb7bcb"
+        },
+        "trustedCacheProductsRead": 41,
+        "untrackedByRattle": [
+          "inventory.tests.theorem",
+          "inventory.theorem",
+          "runtime.contracts",
+          "runtime.tests.theorem",
+          "runtime.theorem"
+        ]
+      },
+      "exclusions": [
+        "alloc/alloc-unproved",
+        "alloc/object-unproved",
+        "alloc/vec-unproved",
+        "core/any-outline-unproved",
+        "core/mem-unproved",
+        "core/object-unproved",
+        "core/slice-disjoint-unproved",
+        "std/error-unproved",
+        "std/object-unproved",
+        "std/rc-object-counts-unproved",
+        "std/string-unproved",
+        "std/sync-arc-object-counts-unproved"
+      ],
+      "libraryEdges": 179,
+      "linkedProducts": 74,
+      "proofCacheHits": 30,
+      "rattleCacheHits": 51,
+      "recordedCacheHits": 56,
+      "spawnsSha256": "9e93e84b84c96b4feed9dcaf8e4c4db697ea282041b45c9b6a8f4e036c490c98"
+    },
+    "m3": {
+      "build": {
+        "actionKeys": [
+          "46380a60fe7958bb116b887278b3eb4090dcd4f7cb371b9b9ecfd0eebc5c6c9e",
+          "5d2abd0f7b436c0f721be9efbf5a0637bacc33d608136ff5af0af4f59aee7c52",
+          "6c68f8753c8098a9e95c4a6f049e4af6097780d943d8dcb408c1d1b83f5035e5",
+          "99917361739daed650f78b80b565af2c1185cf0041eb02b16680aea39075f5f7",
+          "a7206db8c8de5e3c911d833ae459ce2517c1a097618240f253a593ec750d66cc",
+          "ae241c0082d6e2da3ec7b370d847747bb60b77c27486d0d8d554ed583683f699",
+          "b9babe7eec9fd40870dc97e924303d2871ea168e960987dc5dfe852d5f9ba3cd",
+          "cfda1004bd3ec3a74a29af675b37a1b14576f2347ef149c5f40e4c34bb019d40",
+          "da0199e4d4470411ad0a376fb85259a0ebac610f60c894dedfa9004915c84fd7",
+          "e864b32c32a6b0327ba856dd875f53c4d7f201b2abdc926d12be51d983174efb",
+          "f16a9779c43785a322c960fa618c4d87ecc4b35f5709c58737a3fae73b560d75"
+        ],
+        "freshEdges": {
+          "inventory": {
+            "inventory.verdict": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+          },
+          "inventory.rtb": {
+            "runtime.rtc": "46d758f7957a6fe06c4b33299756a9c22dfc9fdc7a3c1b45fbeed36d3b77ad53",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.tests.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.rti": "c8bb9b2b99280c39b78f88446840f76146ae172235c55c2f5dafe6c4367c1ce2"
+          },
+          "inventory.verdict": {
+            "inventory.rtb": "c0d7e9ba51670d16be9d831c7326b29c30789bd1b4ea6033ec10de3170485851",
+            "inventory.theorem": "a60acbde01ec20bde0a3d8ca34676b7c59e11b77ec2a9fecc7c6ae584af24db4",
+            "runtime.rtb": "d3a85d8365b5e61b16dd7f1bc3de6a14d772224ec67e08e2a49609ede1adc50e",
+            "runtime.typing": "8f1203a0bd7459513d3bd3118222ce9c9d07370fc6d4c4b42212b30edf322417"
+          },
+          "runtime.theorem": {
+            "runtime.contracts": "45274af42aaf99333aa0155a33b90021eb4c623b571ec1ac0766cf4f84db422b",
+            "runtime.contracts.below": "ac06e28e16f29d97f7379bc51f992a3c38a315bc9d76ee3dbaed7a9de55140b8",
+            "runtime.contracts.records": "de3f35041650ccbed274e2c509b98749d05bee37c9b3827bd15cad1d40548ced"
+          },
+          "runtime.typing": {
+            "runtime.theorem": "b4b9cee27a8d940ca301e120881554c66ff0bd0d751dca28a9aadad637177380"
+          }
+        },
+        "freshSpawns": {
+          "RattleBodies": 2,
+          "RattleContracts": 1,
+          "RattleInterface": 1,
+          "RattlePublish": 1,
+          "RattleTheorem": 4,
+          "RattleTyping": 1,
+          "RattleVerdict": 1
+        },
+        "inputChecks": 19,
+        "sha256": {
+          "products/inventory": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+          "products/inventory.verdict": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d",
+          "program.json": "01dd801ccb7b706248ed487907ee2ae8e2698c1dfbc495b81a78e6be184d86cd",
+          "program/events.jsonl": "7d51c0ab9f0d4246fc75f18a8aa5a6a9740b1185f04ca77dee03785dfcaf8c1f",
+          "program/launch.command.json": "9da26508eea932a916de4f0d3e11b5dc61fe6d29f0349f753e9a4cf6a6292493",
+          "program/launch.log": "03ab1b64c6be9976e6ca66618142b726cd98374a76243af7355867950f372190",
+          "program/spawns.json": "e7765d998f787e01e6eb24906264c58d72b54224b987df8c734d4c43c6d7adad"
+        },
+        "trustedCacheProductsRead": 41,
+        "untrackedByRattle": [
+          "inventory.tests.theorem",
+          "inventory.theorem",
+          "runtime.contracts",
+          "runtime.tests.theorem",
+          "runtime.theorem"
+        ]
+      },
+      "exclusions": [
+        "alloc/alloc-unproved",
+        "alloc/object-unproved",
+        "alloc/vec-unproved",
+        "core/any-outline-unproved",
+        "core/mem-unproved",
+        "core/object-unproved",
+        "core/slice-disjoint-unproved",
+        "std/error-unproved",
+        "std/object-unproved",
+        "std/rc-object-counts-unproved",
+        "std/string-unproved",
+        "std/sync-arc-object-counts-unproved"
+      ],
+      "libraryEdges": 179,
+      "linkedProducts": 74,
+      "proofCacheHits": 30,
+      "rattleCacheHits": 51,
+      "recordedCacheHits": 56,
+      "spawnsSha256": "1a0efa35abc00002ff8204920ffd1f62fe5127c5dc91fee94f6433617449d05e"
+    },
+    "strictBuild": {
+      "cacheAndArchiveSha256": "489637444c19f04d4326f8a4028d672c5592b94b36e123ebf61b86b8bcc8e88c",
+      "cacheSha256": "73224be9ac00616921adaba4f16662fdeb6af268c43043a68acbc4e3df792ef8",
+      "exclusions": [
+        "alloc/alloc-unproved",
+        "alloc/object-unproved",
+        "alloc/vec-unproved",
+        "core/any-outline-unproved",
+        "core/mem-unproved",
+        "core/object-unproved",
+        "core/slice-disjoint-unproved",
+        "std/error-unproved",
+        "std/object-unproved",
+        "std/rc-object-counts-unproved",
+        "std/string-unproved",
+        "std/sync-arc-object-counts-unproved"
+      ],
+      "inputMapCount": 7953,
+      "libraryEdges": 179,
+      "linkedProducts": 74,
+      "proofCacheHits": 30,
+      "rattleCacheHits": 51,
+      "receiptIssuer": "gh-50549998132-1",
+      "receiptSha256": "94675fe4452ae2e75d377a0aa6ebe39cf1d309e4686bd90147b46984c8f0f2ba",
+      "recordedCacheHits": 56,
+      "spawnsSha256": "3746d685d9df8beccb5769bc372c522e255c4dd6cdcc11a2ee282481bf1c7a10"
+    }
+  },
+  "controls": {
+    "assertions": [
+      {
+        "control": "Review the intent and examples against the domain rules with a separate verification reviewer.",
+        "id": "A01",
+        "owner": "Domain owner",
+        "rationale": "Formal checking establishes only the written predicates.",
+        "revision": "5a6e00d2efa708ff7462b4469e13e8ed6258f393",
+        "scope": "Intent, admissible inputs, state transitions and witnesses"
+      },
+      {
+        "control": "Pin the source tree and all dependency edges. Audit executed actions, axioms, exclusions, source imports and bootstrap premises.",
+        "id": "A02",
+        "owner": "Toolchain owner",
+        "rationale": "The model of execution and elaborated statements are trusted.",
+        "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "scope": "AnTT kernel, elaborator, compiler frontend, MIR interpretation, logic, libraries and caches"
+      },
+      {
+        "control": "Isolate the runner, authenticate tool receipts and compare the actual verdict, publication and live ELF bytes.",
+        "id": "A03",
+        "owner": "CI operator",
+        "rationale": "Substitution can disconnect a theorem from the deployed image.",
+        "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+        "scope": "Bootstrap, Rust driver, Bazel, compiler, musl, process and artifact integrity"
+      },
+      {
+        "control": "Record the host, ISA, kernel, limits and guest isolation. Retain the upstream threat model and applicable resource assumptions.",
+        "id": "A04",
+        "owner": "Host operator",
+        "rationale": "The environment must supply resources, descriptors 0 through 2, required syscalls and expected signal behavior. No debugger or external memory modification.",
+        "revision": "ubuntu24/20261129.29.1@sha256:aca18d8efa8c60daf490b983d05bf148f02ea8c458d74cd6529662b9cd97e1b5",
+        "scope": "Linux x86-64-v3 with AVX2, Linux 6.18-like behavior and the complete upstream target assumptions"
+      },
+      {
+        "control": "Use a separate authoritative project, digest map, independent reader, proof controls and stale evidence tests.",
+        "id": "A05",
+        "owner": "Framework owner",
+        "rationale": "Incorrect projection could misidentify an operation or failed obligation.",
+        "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+        "scope": "Generation, binding, policy enforcement, diagnostic attribution and receipt projection"
+      },
+      {
+        "control": "Test a real authenticated image on loopback with an independent oracle. Review the sole state assignment and compare pre- and post-run inputs.",
+        "id": "A06",
+        "owner": "Integration operator",
+        "rationale": "The proof starts at a typed model. Scheduling, bytes, dispatch integration and live behavior also need tests.",
+        "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+        "scope": "The sequential loop, state ownership, socket lifecycle, clock, clients and network behavior"
+      }
+    ],
+    "authorityCaptureSha256": "33b911f9f91c58e8fcba59b5a32ef15dfa881ce2288a499bc880622a3315566f",
+    "authorityFiles": 230,
+    "claimBindings": {
+      "V01": [
+        "reserve"
+      ],
+      "V02": [
+        "reserve"
+      ],
+      "V03": [
+        "reserve"
+      ],
+      "V04": [
+        "reserve"
+      ],
+      "V05": [
+        "reserve"
+      ],
+      "V06": [
+        "reserve"
+      ],
+      "V07": [
+        "reserve"
+      ],
+      "V08": [
+        "get_inventory",
+        "reserve"
+      ],
+      "V09": [
+        "get_inventory"
+      ],
+      "V10": [
+        "get_inventory",
+        "reserve"
+      ]
+    },
+    "claimDependenciesSha256": {
+      "authority/claims/inventory.json": "cb2f4316702fc6f160f390a2604897baedaddbdbbd7024bf1ef588369c37a941",
+      "authority/clauses/inventory.txt": "c7b44cbf616e64a420eeca17305ad344ef57576fe0e5b9fdaf8ae3ce7e2703ea",
+      "authority/examples/inventory/api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "authority/examples/inventory/policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+      "authority/examples/inventory/policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+      "authority/examples/inventory/policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+      "authority/examples/inventory/policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+      "authority/examples/inventory/specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+      "authority/examples/inventory/specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+      "authority/examples/inventory/specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+      "authority/examples/inventory/specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+      "authority/examples/inventory/specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+      "authority/examples/inventory/state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+      "authority/examples/inventory/tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+      "authority/examples/inventory/tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b",
+      "authority/framework/specs/Generality.antt": "23631b5cb5ff5a3dd567e9326da3ac2084eb44ab2c7c65bb854a578a0b1d5648"
+    },
+    "commit": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    "controls": {
+      "M-BIND": {
+        "auditSha256": "4074a87b4fad78f637bb5cefe27ed7f47249b99373bcfffa92a5148ceec47ef5",
+        "code": "BINDING_CALLEE",
+        "goal": null,
+        "property": "V08",
+        "status": "REJECTED"
+      },
+      "M-DEADLINE": {
+        "goal": null,
+        "property": null,
+        "rejectionSha256": "d29b546b6be2775401fabd28ad324a77db623645ff51d2d3ca8954c7f6bf530c",
+        "status": "ERROR"
+      },
+      "M-EXACT": {
+        "goal": "returns-then-id-eq1-clause-balance",
+        "logSha256": "951b051b87cc7c319c74270ce0cfb99bef4f024b6c4213ce7f6e4b7524e89b31",
+        "property": "V03",
+        "spawnsSha256": "9ed280b174783127d9462c0f8e70d5ec3c49d98c74703e03407dafe0db7a5f73",
+        "status": "KILLED",
+        "witness": {
+          "before": [
+            10,
+            4
+          ],
+          "expected": {
+            "body": {
+              "available": 7,
+              "id": 1,
+              "reserved": 3
+            },
+            "entered": true,
+            "status": 200,
+            "stock": [
+              7,
+              4
+            ]
+          },
+          "mutantStock": [
+            10,
+            4
+          ],
+          "propertyId": "V03",
+          "request": {
+            "id": 1,
+            "quantity": 3
+          },
+          "source": "Proven-PRD.md §15.1",
+          "violatedEquality": {
+            "left": 13,
+            "right": 10
+          }
+        }
+      },
+      "M-GUARD": {
+        "auditSha256": "40212de0498fe720112f63e91cb10037647ddcb741c61f220b58b56d79a06d4a",
+        "code": "BINDING_GUARD",
+        "goal": null,
+        "property": "V07",
+        "status": "REJECTED"
+      },
+      "M-SYNTAX": {
+        "goal": null,
+        "logSha256": "ca1fb852bfa6454616f371237da8306e1be8144689a53f147c36d614d4afa3fb",
+        "property": "V03",
+        "status": "INVALID"
+      },
+      "M-UNCHANGED": {
+        "goal": null,
+        "logSha256": "e8ad0ee11dd1b9382da8f983a4a2751dc4710df311c90bfe3fd62029b51160b1",
+        "property": null,
+        "status": "PASSED"
+      }
+    },
+    "generationExitCounts": {
+      "0": 13,
+      "2": 54,
+      "3": 36
+    },
+    "generationSha256": "a5aee0a1c2e944ad2ee1ad69165654327d0d43496d500217452c193746bee877",
+    "image": "ubuntu24/20261129.29.1@sha256:aca18d8efa8c60daf490b983d05bf148f02ea8c458d74cd6529662b9cd97e1b5",
+    "inputFileCount": 266,
+    "inputsSha256": "9a72a6088e330d5f70ac4bda445d1d9367e7d2980d507bf7b02ed1b6b3a7b4ae",
+    "mainSha256": "cfc3993aaa0a7097203a97d3c5e43ef4705cbafa5603b1834ccf361718ea0a95",
+    "operations": 4,
+    "policyPath": "toolchain/cli/inputs/reviews/inventory.json",
+    "policyReviewSha256": "0be0436a042a5f6cb0783bc20ba631838a7914cd1d5ecc42f63129c07b6bbbde",
+    "properties": 16,
+    "reportSha256": {
+      "report.json": "70d9afceedd59509a5e148dad4dc8ea5f7d4bdfa5781d58eb4c127d532c69f99",
+      "report.md": "7a94ce6cf81bd966a4c7a7c56c399406de967fd2889fd171163b82f586798197"
+    },
+    "reviewStatuses": {
+      "SI01": "PENDING",
+      "SI02": "PENDING",
+      "SI03": "PENDING",
+      "SI04": "PENDING",
+      "SI05": "PENDING"
+    },
+    "runId": "p-e784fde80dedf0b83461fd8e40426a44",
+    "scope": "STANDALONE",
+    "sensitivity": {
+      "results": {
+        "echo/stateless-write": {
+          "binding": "result",
+          "changeSha256": "9c7950e52cf585b936b6febfbf2d590199a7a0c407d43e8978944791b18935d2",
+          "exit": 1,
+          "goals": [
+            "returns-clause-step"
+          ],
+          "logSha256": "7cc89c3ba513740c50e7e9ab1b34d323811a0b0b599748348495636ffaeb73ef",
+          "resultSha256": "b2049e5e0dac6f413b48c59ea2dc20b966e1b8adcd802aa50e3712391b23f7c2",
+          "spawnsSha256": "272f502e54c450c356481417944c75812c7c7b5ad37047616c8033a7068a248f"
+        },
+        "echo/unchanged": {
+          "exit": 0,
+          "logSha256": "061f5fb96850e7cd9db1ba610905128a111dfbbe40ab9d3350c27e4738e8a0b7",
+          "resultSha256": "836c8ab51f1f737ba6cfd2480637e27544ae6c3688952035facdd319a99e578a"
+        },
+        "inventory/argument": {
+          "binding": "arguments",
+          "changeSha256": "a75a75966f0ab002c64706817838019ee950ca8d447cf80011259fc412459e5a",
+          "exit": 1,
+          "goals": [
+            "returns-clause-step"
+          ],
+          "logSha256": "bbabba378a6858ea2286a0605d78c75297df40f4a8507bf7d2c1ca52d0d9acc2",
+          "resultSha256": "9b8220ca3ca71830d4e4c1d8d9e6630c3d5f2cad02f8f3c2841252940d8cb001",
+          "spawnsSha256": "dd819c9a4b9de8251d174d77fccd0b54986883d7423b6eb7577114e6e70ea422"
+        },
+        "inventory/branch": {
+          "binding": "source",
+          "changeSha256": "7b5fc585902de62ad6971258f89303d5b5675251f719ecd16c334a3eb6d4b1b2",
+          "exit": 1,
+          "goals": [
+            "returns-clause-decision"
+          ],
+          "logSha256": "906fbb07c48c5c3963bc8f36960cf8d7f95ecf67d5506d021ddb1db9e5032669",
+          "resultSha256": "8522c81bfb26ec2bbb9ba06b0eda19de4f47f73ff844f6ba620af0abbd8e4c01",
+          "spawnsSha256": "b76f5b1c8b0efdb5585aa0857b22ee5ab06afd88efb1c9ba72d5e731f383ea11"
+        },
+        "inventory/clause": {
+          "binding": "projection",
+          "changeSha256": "1d518fcc8aed126c66bab2fc0cbdc8dd3103f44ae866678341ec4af0fe6df746",
+          "exit": 1,
+          "goals": [
+            "returns-clause-step"
+          ],
+          "logSha256": "82b569f4a0195531cfa3ff5ae2f118edcab185c5926ff82fe6146316a3b07d27",
+          "resultSha256": "6d538205d9c538418b9bbb58cc13cc54cb4aa38e561a6b752ea33ba02ea5e26b",
+          "spawnsSha256": "d78f7e33f3811dca5d2fac72e2c74538e50e0723e3988631fd4aeead75bf9af6"
+        },
+        "inventory/contradiction": {
+          "binding": "theorem",
+          "changeSha256": "8953a040234ce69ba61c7bbb0a82af517ad8857e30aa88c5545f1eae99664313",
+          "exit": 1,
+          "goals": [
+            "reserve-o-requires-clause-arg_r"
+          ],
+          "logSha256": "d1d415c8dc5489e5d7b895d8c01de33565793b5e7b524a06acf9eb1c51acc94d",
+          "resultSha256": "2b5fc3c27032ae36e73d0aee2555d7eb5be4a0e70a83c020637da2f769debe98",
+          "spawnsSha256": "ad79ed8bdf3dd45753b1bda669df716b1788139559f8a1ecff58050ee7681573"
+        },
+        "inventory/equality": {
+          "binding": "theorem",
+          "changeSha256": "13b88c673c3f4893debca5e63b6858bc11d1550b2a969e06ffa7d869af5fd9e2",
+          "exit": 1,
+          "goals": [
+            "reserve-o-requires-clause-arg_r"
+          ],
+          "logSha256": "749c70e30cc696d335a79b0907e5eb8dca6c7372ed95648816bbe0007ac5928b",
+          "resultSha256": "ccf5d149d27ca049ca815b9e6b229c74b099bcd874eaf79ebec1ed9c75a8d73b",
+          "spawnsSha256": "594c12f43ec2c546c55af53d1a0496c9a38d5dea38ebc443800d02b0418409e4"
+        },
+        "inventory/handler": {
+          "binding": "coverage",
+          "changeSha256": "398d38b6e3b53fc5886cd2bdba4ff0d3a1bacbb22863d0b4bd6b09e3bf17b77a",
+          "exit": 1,
+          "goals": [
+            "returns-clause-applied"
+          ],
+          "logSha256": "58ff5e582aac71392100545c4fe6faae8625544f46bf07f8667294240f78d225",
+          "resultSha256": "d060b2c9e7c6d81550e55f34aa445862422d0dab435d790fffffeca76f486a72",
+          "spawnsSha256": "7b10a91fd514f34ecf1d0934e2fd660bd005386cae5d2935fedd03585bf8a577"
+        },
+        "inventory/induction": {
+          "binding": "integrity",
+          "changeSha256": "a23c8ace93e835d0e47a910e59d676ba57aaa7eac6c95584857446f948ee2cc3",
+          "exit": 1,
+          "goals": [
+            "returns-clause-history"
+          ],
+          "logSha256": "508a6abb55f3a09ab81c233158107e17d73e5f11da124cfdce3e4143a0f60755",
+          "resultSha256": "76d44c418d250aef90a92060cf999a90524e8645e837eb9fee7bb5acdc194bca",
+          "spawnsSha256": "8d1cf5da8ef7ad58ad32aede92176a737cb1ceeb3ab33acafa4e1d0431d7882c"
+        },
+        "inventory/refusal": {
+          "binding": "source",
+          "changeSha256": "da7b84452f8af582ac8ea78e80811f367124cbe59d34f4c3ca1cc376ca0c3fdf",
+          "exit": 1,
+          "goals": [
+            "returns-then-quantity-available-clause-reject"
+          ],
+          "logSha256": "4dc2a895119b655d2de6bf3f65f24115c4ba8cc836f54f77ffaac7b8ade2f934",
+          "resultSha256": "38f8da07c1c96b5745ff92dec15b909bd3ddd0b5bab9286a4f3cbd542cea0e6b",
+          "spawnsSha256": "a68dc314f7f2f68ff9ea334ed089323f128df47d1354a86bd581407ac3875fde"
+        },
+        "inventory/route": {
+          "binding": "coverage",
+          "changeSha256": "443ef52e10197e28a558607bf44b1585c5a646bf447a8657f7b2f991468616d7",
+          "exit": 1,
+          "goals": [
+            "returns"
+          ],
+          "logSha256": "7975c958ac92e0fd1bded7b601d51527b978344e5e65671904df4e94c2ea5d19",
+          "resultSha256": "a892b2892685ce7708ed4a88d66d2110ea3092aae4c3cd33e5e78d929ecf90ee",
+          "spawnsSha256": "9d95508460fda463f6adafebdd6657caa0e9b382338bdbbb13b0ee712b255851"
+        },
+        "inventory/shared": {
+          "binding": "theorem",
+          "changeSha256": "b3203ec58e29386a6c3feefeddb28206c83b4851074899a95670ff689795a443",
+          "exit": 1,
+          "goals": [],
+          "logSha256": "e5a31e66110215cb9a7e77fa5275d79651020fd36bd43859405ca2efa4ddb454",
+          "resultSha256": "42fdac56bccadc7e9f9fede185b2f0e38a92b6d6d1879600668c895acad85e66",
+          "spawnsSha256": "bf91fa1a09fe3e1336d201224a8cb43955cd9cf3244a1a6be53a8f967381fc07"
+        },
+        "inventory/stutter": {
+          "binding": "result",
+          "changeSha256": "a60b97fbcfb39426aa923ebb6e2f5ceb056446f710f38e93e8ad74c74035d3b8",
+          "exit": 1,
+          "goals": [
+            "returns-clause-step"
+          ],
+          "logSha256": "7879478ec89eaccbe070f9e0fa9292ad70e4aee18cd27ce848f6a427276a22e2",
+          "resultSha256": "4fd324b756827018c507175782e6775b8ff6166beacc14a169e220e31bccc1f1",
+          "spawnsSha256": "299aacc9e39aab7fff416a1f364a4e22025afde3f6a39e3be9a6b16b2266ecee"
+        },
+        "inventory/unchanged": {
+          "exit": 0,
+          "logSha256": "bf33ca55971a02459e3a5d62735de492c88cf09f759773e0d18c099c54ef4022",
+          "resultSha256": "5843e48593989fc02d744e3ce665808a81b50632ae923fa082df659513fdb086"
+        },
+        "inventory/witness-link": {
+          "binding": "integrity",
+          "changeSha256": "12174502c0eb63e5d58c7f469ece005377066af5f48534a9641174c3d5bb0dbe",
+          "exit": 1,
+          "goals": [
+            "initial-returns-clause-examples"
+          ],
+          "logSha256": "77834b192d59fab802573e0faa03fc2e2cb83e0704c796ea326cb4b51b868018",
+          "resultSha256": "32868571dc92c15ffa196ab6a29b854b66a7979b0893eb20c33bed1cb3b971a5",
+          "spawnsSha256": "db5732a786e7d84df392f9b79285f5dd8b373cab9d533a79d0a9b97ec46bdd8f"
+        },
+        "inventory/write": {
+          "binding": "result",
+          "changeSha256": "9071a1779a292cc498cf0520c4a4da7d996eca7a9f0c7ac146280b743e8712eb",
+          "exit": 1,
+          "goals": [
+            "returns-clause-step"
+          ],
+          "logSha256": "110f25ff315d30649d355e32b78f3e745a1f18b21e7e8f750a65615a5dad6275",
+          "resultSha256": "8bc80649cb85d1740c57c5a1513c18f47cd99307abf5bc86be5608df77d69771",
+          "spawnsSha256": "e9b8272ebef7a6c96aea81dd43a7f03b0d638bd56f464537f14cec5573f4aa9b"
+        }
+      },
+      "summarySha256": "d73d07d8560e67c65142fb118cd88d8fbbbcf5ef849fa9dc4a57238581476fb1"
+    },
+    "settingsSha256": "156088f3847af9970840bb1366fba648476d47a80a0fa06de16feb4dbaf02918",
+    "sourceSha256": {
+      "api.toml": "9c46d08b42bd824e798170304448b4979c00d844d288f90f99454785375b03cf",
+      "bodies/get_inventory.rt": "3741f2a8bd0de2a0a43b8c44f9cfa941f2a5933d5c243e5acee684f6792ed807",
+      "bodies/reserve.rt": "e71f17b183d9063257a8f0369d34c804415dcdc2d28cea29765a3adc6ad9a37e",
+      "policy/bindings.json": "8e45a9793833417f15ce1d441d2ac57562156c323ff668bd160d2f91c8667c81",
+      "policy/catalogue.json": "18768b69951f2d5b2d4967959c30b6d41a339b2ef39f1c6130a40ce0527ae392",
+      "policy/documentation.json": "a787771fa9254b86b6cf3b210f4bf368f306bb134319fec24bd6d05c0ea0d150",
+      "policy/unit.json": "deb492f3c39ac0a38e3e88e81febb65419892a131a7e111595edaa33c0ef5fe6",
+      "proofs/Lib.antt": "8ea8368b19c54a4315ae319c541f07769262cfc6410567e610e0a85717e43502",
+      "specs/Contract.antt": "3f4d5829481d97d6cabf40c401b4809134c853745dbfbd4f2add7737beca4607",
+      "specs/Imports.antt": "3d637f68de021c8c47f95cb117e4591f577be86a5c578543e2dba9cd62e9ca02",
+      "specs/Models.antt": "dc0f26b7530ee8851556828554addea574c1c6601407414dd002ffa628ad5c13",
+      "specs/Preservation.antt": "f1595370e358f6d6219c0f89770ecda8174292630fb649043b36fe3f9c325408",
+      "specs/Witnesses.antt": "878b738ab55aabc43ff90d24ffce7fb0f4fce772cfaad9817a86d1574ac6dbf9",
+      "state/Stock.rt": "d9cb60a13fde68489dd099df05525c91b6bedeccdb3b39b7c928393cf6722acd",
+      "tests/caller.rt": "67e5f860eafd3db4503348be7d56a89f46af17e2b070795dcb25837ec8348c10",
+      "tests/main.rt": "030e5a4d8d650170c639dde41493bb2b91c043b465b8909904bc355501a7945b"
+    }
+  },
+  "disclosureFindings": {
+    "A01": "The domain-owner disclosure points to the approved intent. The reviewed base types, witnesses, clauses and dependencies match R9. The failed exact-debit control reaches the non-test balance obligation. Intent remains a human judgment and every extension needs its own review.",
+    "A02": "The toolchain disclosure identifies the pinned AnTT and Rattle revision. I matched the upstream cache products, interfaces, theorem dependencies, named exclusions and the actual program graph. The application declares no axiom. The logic, frontend, kernel, integration and cache remain trusted, including input tracking by Bazel.",
+    "A03": "The CI disclosure identifies the trusted build and custody boundary. Two historical bootstrap products agree with the SDK compiler entry. Both standalone R9 Inventory captures bind executed theorem, typing, verdict and publication steps to the matching live production image. Compiler correctness and host integrity remain trusted.",
+    "A04": "The host disclosure identifies the measured guest and the conditional Linux and processor models. I checked the full upstream premise references against the pinned tree and compared host, launch, descriptor, signal, limit and socket observations for both Inventory captures. Samples cannot establish continuous operating conditions or model fidelity.",
+    "A05": "The framework disclosure covers generation, policy and attribution. I matched the independent reference inputs and pre/post maps, generation cases, failing edits and unchanged controls. Callee and guard substitutions led to policy refusals. The balance fault, invalid syntax and timeout produced distinct outcomes. Attribution remains trusted.",
+    "A06": "The integration disclosure identifies the native sequential loop and independent byte checks. I checked the single conditional assignment before send, decoded the wire captures and independently recalculated both histories. Timeout, disconnect, last-unit and restart outcomes remain test observations. No bridge or delivery guarantee is implied."
+  },
+  "gaps": {
+    "historicalDiscovery": {
+      "sdk": "preflight only",
+      "sha256": {
+        "claude.json": "52c5a13b36915e48600b0fd787cb0fa31449b27a16e277f2396038ccefc8974e",
+        "codex.json": "5ab2329016d8ff96b3ff33fb324341b710c00e5c750251b04159e58d0b99005c",
+        "starter.json": "c381f148bde2dd38d6544801905f36846fa4020b396cf213657b70b680006e0a"
+      },
+      "workflowRun": 50568272083
+    },
+    "primaryCli": {
+      "archiveSha256": "4d002f2ad3c1b1f1f11f31385e1d7a0a73f866e034bb6a1c7ea705a6ca17fdc0",
+      "capturesSha256": "5b7382c642e8aa5f9b7cd61575ab25932691b1a32aadefe05cc9f3b78b4859d9",
+      "commandOutputFiles": 354,
+      "exitHistogram": {
+        "-15": 2,
+        "0": 30,
+        "2": 11,
+        "3": 13,
+        "4": 4,
+        "5": 4,
+        "6": 4
+      },
+      "indexSha256": "ce302f2a5b903f1a9f63acff1f67b92582c683ae22ee514adfcbb572639c246c",
+      "policyArchiveSha256": "5dd99c37f00f54e2d0589443627f09d0730633b52711b3dc603230d55df3684a",
+      "transcripts": 68
+    },
+    "sourceSha256": {
+      "release/README.md": "225b9cfa068782f3b4797f7091c2aa7c4b8553807e6974404c119a7e3cec49e6",
+      "toolchain/README.md": "8136f0bca6fac4f206f85e9c0c8551ddc17687ca2be3bcdd7488e522f7439ad0",
+      "toolchain/cli/acceptance/capture.py": "f27e72c24dadf7cfc4ca95d37c748186d0cefe6cf6ac5e564ecaf499eb9c39ba",
+      "toolchain/cli/acceptance/workflow.py": "1df69a9987266c5ba2f36771c0780d798dc0b152c288a96c53f75fa0239638e4",
+      "toolchain/cli/materials.py": "dbdd40beedd90828284f7070f51648ef0d1b8f6f3b99dc86fcaefa354697c2f3",
+      "toolchain/cycle/prepare.sh": "65fade3d54e63872b925f2bcd8606db8b574d11527b82a215c0afdc88b9bf155",
+      "toolchain/cycle/work.sh": "fbff760c653a64cf448f4e9be0aca9e30bfcef0cf379feada2fa9964e4816121",
+      "toolchain/guest.sh": "a14057f34f7b36c79cc05d5a239d8faf8272a63de4d592d950542c687707c869",
+      "tools/proven/Cargo.lock": "5602ec21f40c58a54ff54d258ce322c829044456166d61f39cfbcbb0d1926c99",
+      "tools/proven/src/host/build.rs": "58727907e9703bd7fa65fef230d33d51268af54a9e5e178d85d477070a65c9a3",
+      "tools/proven/src/host/policy.rs": "9c1323cd9ebe2bb7cdf653673aa65bb751a478228341bb2f640d8d80c742b7ba"
+    },
+    "t14Preflight": {
+      "checkout": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "preflightOnly": true,
+      "procedureSha256": {
+        "replay.md": "eb488f78f02dc7d5e0f4fd2feca4b81730eca929e99b7a164a4598e6a0bc6bca",
+        "reproduce.md": "e45dd6ad0fb230e71b1a7327b4d718510f5b419eb0d91ceebc311e7530c2a570"
+      },
+      "proceduresRevision": "593c1d6dba0196e061798597fd69c93f7183a33d",
+      "requestSha256": "0964981ba35e641a3366f24af8acc3cacbad2a7b351cd6503f63f07e00c57696",
+      "sdkSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3"
+    }
+  },
+  "inspection": {
+    "commands": [
+      "(cd \"$P/runs\"; for id in 50800249794 50800249793 50800249727; do sha256sum \"$id\"/original/*; (cd \"$id\"/review && sha256sum -c --strict --quiet checksums.txt); done)",
+      "python3 -IBS \"$D/internal/retained.py\"",
+      "python3 -IBS \"$D/internal/core.py\"",
+      "python3 -IBS \"$D/internal/build.py\"",
+      "python3 -IBS \"$D/internal/controls.py\"",
+      "python3 -IBS \"$D/internal/wire.py\"",
+      "python3 -IBS \"$D/internal/sdk.py\"",
+      "python3 -IBS \"$D/internal/gaps.py\"",
+      "jq -c '.checks.assumptions' \"$L/report.json\" | sha256sum",
+      "rg '^\\| A0[1-6] ' \"$L/report.md\" |sha256sum",
+      "git show \"$R:docs/reviews/intent-v1.md\" | sha256sum",
+      "cmp \"$L/build/link/products/inventory.verdict\" \"$L/bin/inventory\"",
+      "cmp \"$L/bin/inventory\" \"$M/m3/link/products/inventory\"",
+      "(cd \"$U\" && sha256sum -c --strict --quiet ../../toolchain/premises.sha256)",
+      "jq -c '.checks.mutations[]|[.id,.kind,.propertyId,.status,.goal]' \"$L/report.json\"",
+      "grep '    goal ' \"$L\"/mutations/M-EXACT/link/program/launch.log | cut -c1-90",
+      "jq -c 'select(.event==\"machine-premises\")|.process' \"$L\"/tests/independent/observations/T*/events.jsonl |sort|uniq -c |cut -c1-220"
+    ],
+    "paths": {
+      "D": "private review directory",
+      "L": "$P/runs/50800249727/review/evidence/cli/work/project/out/p-e784fde80dedf0b83461fd8e40426a44",
+      "M": "$P/runs/50800249794/review/evidence",
+      "P": "retained R9 root",
+      "R": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "U": "out/upstream at 3237c1496bb7566637d2bacf51c67d8c984d4e56"
+    },
+    "privateReaderSha256": {
+      "build.py": "2b3f8f60ca58b441819264c0b20a964e0f691e33af8fefbf1fe57606eadfc19b",
+      "controls.py": "475043e45063b19f101223717e4d1b97e75f8e3f55b5258eff3c42ed94529d00",
+      "core.py": "865cb9eb329370223cc9f1445907e043e73c8779aba3bffe2a2605c36726459a",
+      "gaps.py": "eb428963e78eef1123b3d6870148c39adb1163e49290df157792a7cf7865fd60",
+      "retained.py": "83dac72736bcef2d54cad6a37090959b064899b6502b381c0bc8e3125bf1d16b",
+      "sdk.py": "a17c1ca89e975af308322b3271356ebd9fcaabde996948a66a2ea078f17685e6",
+      "wire.py": "145a0a55b9d927a70c4ed0b7c83acd0612f5ab9329be65bdd8d676a5b5a6f3b7"
+    },
+    "recheck": "The private readers consume inert files from the repository root. The shell comparisons use retained expanded copies. Acquisition procedures are in the adjacent cli-r9, intent-r9, sdk-r9 and foundation evidence directories.",
+    "viewQuerySha256": [
+      "ed252f5a0b344afeb9f32e6c7ea20b2d542d2072bb1628636aede195792c0be1",
+      "a4cf1996dc0dce71ad11cec36139cfd9b596f070c631dc815a2bf0029b761bd1"
+    ]
+  },
+  "originals": {
+    "cli": {
+      "archiveSha256": "eb81f2f6d768068df979b9eb1426344016946533d9e2ebeb4606002325c7f590",
+      "artifact": 17445164542,
+      "capturedZipSha256": "417fcfb82a208b509ace8ce6b5561e6f20ccc1a15a675e201b9e591f6c08ca56",
+      "checksumsSha256": "b0b28ad686430c89c6313c4ed2a07da728662a7ef7bb2c9cbbaa70b294987221",
+      "membersIncludingChecksums": 2345,
+      "receiptSha256": "c57699cc64b45d07055bb18438ab76bf72408ab53344fdf51e4ae9f739d97aa6",
+      "runId": "gh-50800249727-1",
+      "workflow": ".github/workflows/cli.yml"
+    },
+    "m3": {
+      "archiveSha256": "37b89fbae1711488134d58a658f59da7e7bede09744c67a8f616965bd738a64d",
+      "artifact": 17438636161,
+      "capturedZipSha256": "9d74841d24ef374e8da70c2b733dc7028d0141207834a0c13b2ead8a70bd7995",
+      "checksumsSha256": "58540044c7231f28d7296db4532280470b19cb1bf67abd48f7d0df661147805e",
+      "membersIncludingChecksums": 2348,
+      "receiptSha256": "839a0eeac4ac13d7cfe86e945ea65992c5c7cec809d55511471edfcee6ff21f0",
+      "runId": "gh-50800249794-1",
+      "workflow": ".github/workflows/m3.yml"
+    },
+    "sensitivity": {
+      "archiveSha256": "e2a9154ae5f7c99c5c0953ddeaa927446ca893f34eb39235ab8ca26d3263dfa7",
+      "artifact": 17439401978,
+      "capturedZipSha256": "da24bf4f04e97b78e1d6457f1617123aedc036748a6f1ae2690278805254a08c",
+      "checksumsSha256": "31bed3d22b57a015c8814aa408e09714468df0fa2ecdbff5ec41fd1a5101f384",
+      "membersIncludingChecksums": 1124,
+      "receiptSha256": "06b3cabf1ea94f32117b489b4e3a9c1a5f4b466f057f5325aefc7c1f6f6cab3d",
+      "runId": "gh-50800249793-1",
+      "workflow": ".github/workflows/sensitivity.yml"
+    }
+  },
+  "provenanceBoundary": "Raw inner archives were rehashed and streamed. ZIP digests for the three standalone workflows come from retained acquisition records. Signed SDK metadata and stored verification records were compared locally. No new signature verification or full package download. No participant inputs.",
+  "remaining": {
+    "N02": "Inspect machine, allowed interfaces, egress, listeners, data, credentials and cache integrity under protected T14 and clean replay.",
+    "N06": "Require the independent original T13 trial, valid budget and acceptance evidence. The two-client discovery evidence is historical.",
+    "N07": "Require the T14 checkout inventory, build, notices and clean reproduction. Independent SDK installation and procedural preflight alone do not satisfy T14."
+  },
+  "reviewDate": "2026-12-21",
+  "reviewer": "codex-foundation-release",
+  "scope": "Original PRD section 10 disclosures for native standalone Inventory and installed Hello at R9. Separate observations for N02, N06 and N07. No release authorization.",
+  "sdk": {
+    "applicationPaths": {
+      "Bazel": "bin/bazel",
+      "LLVM tools": "lib/llvm",
+      "Proven CLI": "bin/proven",
+      "Proven acceptance checker": "share/checker/program",
+      "Proven review operator": "bin/proven-prepare",
+      "Rattle": "lib/upstream/rattle/build/rattle",
+      "Zig": "lib/zig/zig"
+    },
+    "archiveSha256": "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e",
+    "assemblies": {
+      "build": {
+        "assemblyLedgerSha256": "1d809403047edb13d48d534bf4a974c9a2fed5435378f77dea18ce43f6a75c5a",
+        "procedureCount": 21,
+        "procedureListSha256": "a68c7b85496d83d34f63b71fa8d61e421c41ee777fd00f68252fe1aa282a4690",
+        "starter": {
+          "count": 31,
+          "sha256": "3bedf12b8344d53df22c9e8898b326af6f7cc3e2598aff8d323fba6f50502c3b"
+        },
+        "starterRunSha256": "c5328edac1c49aa1e347be93905229dee8abd7dcfd20c2333390125b04222fc3"
+      },
+      "repeat": {
+        "assemblyLedgerSha256": "e4cf5b7fb5c56ebe789beef7c9df06400346054e37568bd293a67682f741958b",
+        "procedureCount": 21,
+        "procedureListSha256": "269896b401b5142c991dfc78b7e954353682972c1e6ba6a78d75414d8584040b",
+        "starter": {
+          "count": 31,
+          "sha256": "3bedf12b8344d53df22c9e8898b326af6f7cc3e2598aff8d323fba6f50502c3b"
+        },
+        "starterRunSha256": "1d2230accca4748719ffe47852eac7bc1be70a196eed11a3c15504d519f7a4c0"
+      }
+    },
+    "assumptionsSha256": "aaafb062b46889c48a0935934a8a2a9d72a0a22c0f2f413e4c8c503971f11d91",
+    "cliCargoDigests": 34,
+    "cliSha256": "601b547a3cb25206b047aea46044703c44a0d9ca82488e9ebd066c383337a11a",
+    "components": {
+      "application": 7,
+      "data": 4,
+      "file": 206,
+      "library": 100
+    },
+    "descriptorRevision": "38c848f71af841f77ffb909f02790b93fa75224a",
+    "descriptorSha256": "6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3",
+    "directPathDigestMatches": 257,
+    "installations": {
+      "installed": {
+        "authenticationSha256": "1131b26617c3aafed527cb4d39d3e0a27334b57f35e8bc85c3bed5505b4959fe",
+        "commit": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+        "image": "ubuntu24/20261129.29.1@sha256:028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+        "inputsSha256": "fe76e247dc1bfdc2218931fc68871569a98d0a086b37dd4c58157b9aac28d226",
+        "jobConclusion": "failure",
+        "ledgerSha256": "17554e8c748396cc0fddd8d8061d781b4ee614d1988e190ed8b7b949d5ec97cd",
+        "operations": 2,
+        "originalResultSha256": "2e8ec24884251847df2d97d108fb2e037d9e473b10cec37cbea7830f232f235f",
+        "properties": 3,
+        "rawObservationExit": 6,
+        "reportSha256": {
+          "report.json": "cc787fc649674ed3f552823eccfc4c9e9d2d3aa9e799712a8091af0ab24f55bf",
+          "report.md": "5d9c7e62d7faea5768eb8af9dbcdc2b79d068317a58c303b84d87a358a5a12cb"
+        },
+        "reviewedObservationExit": 0,
+        "reviewedObservationSha256": "658693884415a89c516fcbcfb2946fdc745a86f1fef9bca5b2d339416af6db0b",
+        "runId": "p-a7a9e20b82b4f81ce6f352ea36c55fed",
+        "runnerExit": 0,
+        "scope": "STANDALONE",
+        "signedInstallSha256": "f269cf6a3d0ab9896c1c5fe0bd1a139f0880892b3ca9a4b7060a157c76a57738",
+        "starterControl": "Check the live program identity, behavior and embedded OpenAPI document over native loopback. Compare pre- and post-run inputs."
+      },
+      "second": {
+        "authenticationSha256": "f1d05217ae4b1583835c42d6a3d7aade23e63220da6a84695a60f4907e2535c5",
+        "commit": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+        "image": "ubuntu24/20261129.29.1@sha256:028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+        "inputsSha256": "fe76e247dc1bfdc2218931fc68871569a98d0a086b37dd4c58157b9aac28d226",
+        "jobConclusion": "failure",
+        "ledgerSha256": "8d3eca54fc8fcebfa5a7aa1787d1773d709f87195f01a684843a67a92e01247a",
+        "operations": 2,
+        "originalResultSha256": "f925f294f7a18f32355b260b7ff2c21d731c7aee3991f09b86f3cd025f7f23ff",
+        "properties": 3,
+        "rawObservationExit": 6,
+        "reportSha256": {
+          "report.json": "46bf661a1ca0e6d77e6c0ba7d9e10f2fead9ffc23c62c8050f669e799ac341ab",
+          "report.md": "072251fe12b29996e2a92cd8de79e2df8bb24cc3a8d012d8d1a6580467753b17"
+        },
+        "reviewedObservationExit": 0,
+        "reviewedObservationSha256": "1f3b2f729f9a123d159942064ff574749d6465977c75ef01dac5eca5013314bc",
+        "runId": "p-90d8ff65b1b53e8899dd41c9fc924b28",
+        "runnerExit": 0,
+        "scope": "STANDALONE",
+        "signedInstallSha256": "f269cf6a3d0ab9896c1c5fe0bd1a139f0880892b3ca9a4b7060a157c76a57738",
+        "starterControl": "Check the live program identity, behavior and embedded OpenAPI document over native loopback. Compare pre- and post-run inputs."
+      }
+    },
+    "lockEntries": 101007,
+    "manifestLocks": 26,
+    "manifestNoticeFiles": 544,
+    "manifestSha256": "2295dc8998733469ccd51adbff60fd544cd8c77a54d90f2c590d737b4c4831fb",
+    "noticeReferences": 1269,
+    "payloadGeneratorSha256": "d99e370671b89cefa8b4b18dc7450a3321e019564d20e9fa4de6df0ffa1d96a5",
+    "sbomFormat": "CycloneDX 1.6",
+    "sbomSha256": "4413176c96811236fd1068944b2ba59ad948db0522d073032008cf78938f8bd4",
+    "sdkLockSha256": "9614b2f378023469669489542c706e5e0651ef54e629821d5331d250dea98abc",
+    "signatureCheckSha256": "07fb75e657e0381c65bfd7f265bf25762e6512842f2bd0ac5e5f911d2433a0cd",
+    "signedBundleSha256": "5b3761fa2b1460cd0f805957a39dcc4a33d16b8b28bfbc253b6739303bff3622",
+    "source": {
+      "ref": "refs/tags/sdk-v0.1.8-r9",
+      "revision": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+      "runId": "gh-50803165632-1",
+      "workflowSha256": "e1f3728e3a9f3ccc8b7a2c4d8611e7c28650f5e03500bad81ddbf75498365d5d"
+    },
+    "upstreamNoticeArchiveSha256": "9f5a52747e38841562fee69c2b850a1a688cf64780b73c67a2c6feff4e20700e",
+    "upstreamNoticeFiles": 458
+  },
+  "source": {
+    "assumptionLabels": {
+      "A": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A34",
+        "A35",
+        "A37",
+        "A38",
+        "A40",
+        "A41",
+        "A42",
+        "A43",
+        "A44",
+        "A45",
+        "A46",
+        "A48",
+        "A49"
+      ],
+      "L": [
+        "L1",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7",
+        "L8",
+        "L9",
+        "L10",
+        "L11",
+        "L12",
+        "L13",
+        "L14",
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21"
+      ],
+      "U": [
+        "U1",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U7",
+        "U9",
+        "U11",
+        "U12",
+        "U13"
+      ]
+    },
+    "commit": "eb28db19e760a4a5729c2cd87b154959b521aa1c",
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "intentCommit": "5a6e00d2efa708ff7462b4469e13e8ed6258f393",
+    "ledgerSha256": "c6187321048f0ab6b07609075fe800ac17dba5cab8bf30267a385369405f81db",
+    "priorReviewSha256": {
+      "REVIEW.md": "2ca8ca200472cc804d3a224e9b3d585ffb3799fd2b4f78754e95d5b3d0e65aad",
+      "pins.json": "269d5ef1e33ef57b44c18ff9d925a8011066d9957fd46b34287fe906ba8f34a0"
+    },
+    "sourceFileCount": 3545,
+    "sourcesSha256": {
+      ".github/workflows/cli.yml": "3fa56778f6f96e06ad127824d3f259e465a8bab54c94ea4f208fa4591402517d",
+      ".github/workflows/m3.yml": "a81195a60b0f3d3964a4ea186e5bd063507f536c304f17212261f5f1645e1374",
+      ".github/workflows/sensitivity.yml": "9a365bca72e106ae77b7271857616132eecc86a1519ea63a08548d5dba7e2588",
+      "AGENTS.md": "bc77d5f63d6ac64ca2c7ac60e4a88f87303642c84ffb949eed2c2dca99e5bd41",
+      "APPLICATION.md": "3a4a383ebfd5e028b9209a51a41505b3ed84c1c0dc0718fd2ef0438677badc19",
+      "LICENSE": "1c0adab44f59f3d91951ef9626826e0e9bf4bc4ec819d6eede0df6310f1671da",
+      "NOTICE": "2d09164f16fdeed22cacb32d36bf81750ad68a9e5a1bfbb894a2e2056b0677e2",
+      "Proven-Backlog.yaml": "dda30fd5bfdc433f59ff17a74a92f97dd906424c82f220be570f5f895ef415e0",
+      "Proven-PRD.md": "1eaa0df7502a518ffb4726e3a725693d674fcbe4428fda6334a5b58352ca8fdd",
+      "README.md": "9da3d4b75b8b1a22698b42c818154fd6c4d09f852b3ad968100c523c8060a51b",
+      "docs/ASSUMPTIONS.md": "2fd05f240836af3d27007f6580bd6f0eb191e78effea1d6e7404db9c4d1ffe90",
+      "docs/INVENTORY.md": "2745a61dbb99e9440f0170c37598cb372e985c49801ed56a9a58b3e2041bb5a5",
+      "docs/POC-AGENT-SCOPE.md": "696b4fe4365b3f60605a70ef9c8d020d5f0e193f13323c61da4208d9e351d2e7",
+      "docs/POC-SDK-SCOPE.md": "3798354cd43866c65c7913db7296a436f700bc9f087b8b27484e0d1fac778267",
+      "docs/POC-TRUST-SCOPE.md": "12606dbd9356276ae9e3260ac5298c5e189ed343aca523ec6183dcbabb7d8aac",
+      "docs/reviews/intent-technical.md": "e37d48745b0a7537d5f7e1cf905d455b33ac65d7d7521b753b6cad2f8d3a4984",
+      "docs/reviews/intent-v1.md": "c0a42df46bfba8822a9643a3f6794acf6173bed4a673708204d936b312951561",
+      "docs/reviews/inventory-proof.md": "eac60d4f5031611cebe32ab62db1322a95b0c68cf1faa96c210e971d31fa2d06",
+      "docs/reviews/owner-decisions.md": "b03039b95be359811be6a9967d58c426578292df3134b34cc2aa8c79fb8b6508",
+      "skills/proven-endpoint/SKILL.md": "dd51ec4cd53180965a299651acad59d947d73ff8d86cb45bcd10d389f901c04b",
+      "tests/contract/requirements.lock": "55303565e43c31ae3e666e8d5cb07e501b4781de8eb34e32669d7756b42709b2",
+      "tests/wire/launch.py": "ab3032b1a0a5c6d340246f7464e8f117556d1f1239aa184f276de42810e7ed2c",
+      "tests/wire/oracle.py": "53f804a5b7cef7de662925e4ccb38f059db3eae141c7aabd09d1f2a2cbb0fd0e",
+      "toolchain/actions.py": "2a1de2a7d4deef8d26a08db99b0398769a6084fd3b7dd9e8382091d8b44461e2",
+      "toolchain/compiler.lock.json": "69803bd86c528fe7d1ef9f6a730bdc26268891f46a91ae5c5059076a50446ada",
+      "toolchain/cycle/acceptance.lock.json": "711fd07cdca7728ef0a4a22dc0e2ade390f0312594322a5cddd950e1a700df78",
+      "toolchain/host.sh": "0f773229aa2fef8188fbcf4e0dc9b65284e33995128dba256d3a5382b69daa2e",
+      "toolchain/library.lock.json": "ce882f01c0de1c5a14152b1fe9c1e98f30bb862b573390d63184b3c73b95d504",
+      "toolchain/m0/preflight.py": "2ccb53f2a09b4aa2f5d94ceeab55f0bb91a27183ef0965d119055a9936ef7c8b",
+      "toolchain/offline.sh": "9957aee54ed210c63a2e364c605c2a699e58573e86954f3d5907ef63b179ba5c",
+      "toolchain/pins.env": "d13480fe809dae0e03feaf6a62094ca11f2d8b3dc257d8d51821641c3bce91b7",
+      "toolchain/premises.sha256": "067e80065c8dc8587c675768d386f44417d7e4786d52cc98337aadb840c86d84"
+    },
+    "tree": "bb376e5f33ced7a53dff6e60b54a325f4c249f82",
+    "upstreamCommit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "upstreamPremisesSha256": {
+      "rattle/bootstrap/BACKEND.md": "bc73946efaaa8a3632f1e84b300d7eb736b58ebb35661d75596250de6dc786b5",
+      "rattle/compiler/backend/refinement/DETAILS.md": "5499222192f90369f767de99c90e508131f0c1700fc1e3d598894801d27889cf",
+      "rattle/compiler/backend/refinement/README.md": "847fd811466a43505412e36492059c9c33e11a6ffdcfb6e2b3c268bc42caf90f",
+      "rattle/compiler/backend/runtime/src/thread.rt": "cab225c9ccafede1d8e723d3b5a6084881f93cf231592f270c52298ffebf657f",
+      "rattle/docs/THREAT_MODEL_DETAILS.md": "14ce90a2b2947c695261d6e83fd7f55c48234e0b778d651a7886df5a9f4a6407",
+      "rattle/logic/guarantees/README.md": "b2cec20080a65e561ed8d21306de1f5494af4ad96f3d8bc3a81d74ab84287a87",
+      "rattle/logic/semantics/README.md": "b6d058af68188bfb4aa918c5535c9ac8648ea873ba3162d6378103e541785138",
+      "x86-model/x86-user/docs/CLAIM.md": "74fc9486f2445f5d463e8050e8e0b4fbb386398387c3b2ce06aba694c15ba609",
+      "x86-model/x86/docs/CLAIM.md": "fbc2ea23843d472f672e0a15292665a2e1a94bc1b64dc1cb181bfe03fa4e1a54"
+    }
+  },
+  "wire": {
+    "cli": {
+      "architecture": "x86_64",
+      "avx2": true,
+      "imagesSha256": {
+        "instrumented": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+        "pressure": "55c822dd62000e1a755da19db21b0982dfeca3d4f2aea86faa94dcaf1857687a",
+        "production": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+      },
+      "interfaces": [
+        "lo"
+      ],
+      "kernel": "7.0.0-1018-aws",
+      "liveAndProcessSamples": {
+        "instrumented": 177,
+        "pressure": 1,
+        "production": 336
+      },
+      "runId": "p-e784fde80dedf0b83461fd8e40426a44",
+      "sampledLimitsSha256": [
+        "c05c98efd4e55fb0d2835c7e373d30b41b14a4beff4db011513c48afa691cf47"
+      ],
+      "sha256": {
+        "environment.json": "fae57131aab04e8dfe6746269132e162b554e47d39e1ccfe412dacd9f586ba31",
+        "guest-image.jsonl": "aca18d8efa8c60daf490b983d05bf148f02ea8c458d74cd6529662b9cd97e1b5",
+        "guest.host": "7d8c764acd0ca6b4af2e948526277ad718c6ac41d70eb57597ff75415a5498ba",
+        "machine.txt": "77f933d3acd6a57f918ca352b6e60fa8526293bee6a7fcab33ef97b965d31e3d",
+        "permissions.json": "646dd203af301cbf7f774ba402ee8c90d68de25367915d5bfb601d6e67fa91ed",
+        "repository-cache.sha256": "0b02a1f72d90e6ba06b373f7121181624f6b1aec7d25a87882cbe6aaa99d7de7",
+        "runner.txt": "69f21500f0ba0330d3b1c1ccf3e0d92087aaffae6ba5d300eb2ea653261bb9ef"
+      },
+      "socketRowsIncludingPartialReads": {
+        "01": 158,
+        "0A": 1034
+      },
+      "suites": {
+        "T04": {
+          "eventsSha256": "107d6b35f826578d14845388b6b0a5db71793b3c7b94bca269da920c8a5dc14c",
+          "exchanges": 29,
+          "sessions": 2
+        },
+        "T05": {
+          "eventsSha256": "ec277e22f2fc0b6cc349b3c05268713e8e41b4d2c986a43eda27ad6a16552708",
+          "exchanges": 700,
+          "sessions": 173
+        },
+        "T06": {
+          "eventsSha256": "26485ab5e8d68e02f8d9867e0d1db19903c4d7ad9e21a313411e894b47510412",
+          "exchanges": 1,
+          "sessions": 1
+        },
+        "T07": {
+          "eventsSha256": "e439e0f0f345b66a8d24318242f7b3ef073afe0aa402f72bb9c40602c02fd25d",
+          "exchanges": 498,
+          "interruptedSeconds": {
+            "delayed-header": 5.0078,
+            "eof-body": 0.0001,
+            "eof-headers": 0.0002,
+            "idle": 5.0017,
+            "timeout-body": 5.0016,
+            "trickle": 5.0072
+          },
+          "pressureExpirySeconds": [
+            5.0044,
+            5.0038
+          ],
+          "sessions": 158,
+          "splitPositions": 144
+        },
+        "T08": {
+          "eventsSha256": "9f653e7f13b737965ff8bb5fd9310d4b2f06b501632acd619e2ca03a02e553ea",
+          "exchanges": 747,
+          "sessions": 177
+        },
+        "T09": {
+          "eventsSha256": "325080b6e19b4503e59de0690a117ffc7bc01755e69b6ab13ab85ef20ca75bf7",
+          "exchanges": 1011,
+          "history": 1000,
+          "historyEnd": [
+            0,
+            0
+          ],
+          "historyResponses": {
+            "200": 14,
+            "404": 100,
+            "409": 186,
+            "422": 100,
+            "read": 600
+          },
+          "lastUnitStatuses": [
+            200,
+            409
+          ],
+          "restart": [
+            10,
+            4
+          ],
+          "sessions": 3
+        }
+      },
+      "tcpUdpProbe": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "v3": true
+    },
+    "m3": {
+      "architecture": "x86_64",
+      "avx2": true,
+      "imagesSha256": {
+        "instrumented": "c86802bfd4547183ece8f3f1eee00009634eb92bea7aa49fe643b39ddf609bf3",
+        "pressure": "55c822dd62000e1a755da19db21b0982dfeca3d4f2aea86faa94dcaf1857687a",
+        "production": "315ba9e01ea8d167e9f93e1d96081db945fcbe57f07cccbb9dfaf6c6e9af022d"
+      },
+      "interfaces": [
+        "lo"
+      ],
+      "kernel": "7.0.0-1020-azure",
+      "liveAndProcessSamples": {
+        "instrumented": 177,
+        "pressure": 1,
+        "production": 336
+      },
+      "runId": "gh-50800249794-1",
+      "sampledLimitsSha256": [
+        "16573d1f0748d060e6c70c27f4ce2f6195670461bc7b6955ae28125ad4a4fba8"
+      ],
+      "sha256": {
+        "environment.json": "fae57131aab04e8dfe6746269132e162b554e47d39e1ccfe412dacd9f586ba31",
+        "guest-image.jsonl": "028a079b7759fc522a937d18ceebf5c6afb1a57f02301684b799747ec563e93f",
+        "guest.host": "6df1f14512da6cf8580d8f92d6d3669c4abe8474c23459fe2f8ee1bede70e4dc",
+        "machine.txt": "bcf7c5cc34c93d8dcf122d61bcc1c857bfb49fc6ae2f5022b11965e7bb63dd6d",
+        "permissions.json": "28a2bea3453e432f3a936bba582233d342a9a22a6dd2fa305c09e82f7e5c964e",
+        "repository-cache.sha256": "0455e6912fcbc59e4632c90237d3ef3d97b6ead6f2c6193136b6687fec08ff2d",
+        "runner.txt": "b867146f057760e45cbdd42e4860556c2982f2fbbcf6ad711d76c5fecccbb506"
+      },
+      "socketRowsIncludingPartialReads": {
+        "01": 158,
+        "0A": 1034
+      },
+      "suites": {
+        "T04": {
+          "eventsSha256": "0cbe6c6de27aab7e7652bc5fa5245d6ded2aa03cc8f6bcfff3f4d6da2ede7351",
+          "exchanges": 29,
+          "sessions": 2
+        },
+        "T05": {
+          "eventsSha256": "682d58e09e7f445d2eabb01eb30589bb4732bcc6e8245ecbdc7ecb7a9a5536af",
+          "exchanges": 700,
+          "sessions": 173
+        },
+        "T06": {
+          "eventsSha256": "577382cdd0f2a788b7d283ed59d6e8bdfb742c125f43be5cc91ff3c74bc27258",
+          "exchanges": 1,
+          "sessions": 1
+        },
+        "T07": {
+          "eventsSha256": "fb68267bbcdee8e7f74207e8645d9a08e750b690330c0667c774321301d6c9ee",
+          "exchanges": 498,
+          "interruptedSeconds": {
+            "delayed-header": 5.0093,
+            "eof-body": 0.0001,
+            "eof-headers": 0.0002,
+            "idle": 5.0014,
+            "timeout-body": 5.0022,
+            "trickle": 5.0061
+          },
+          "pressureExpirySeconds": [
+            5.0022,
+            5.0019
+          ],
+          "sessions": 158,
+          "splitPositions": 144
+        },
+        "T08": {
+          "eventsSha256": "93b7f81ebe612b2d70add216b6b8b4672b98bc78bafa6b75cb0a0cbd95d1ce1a",
+          "exchanges": 747,
+          "sessions": 177
+        },
+        "T09": {
+          "eventsSha256": "3ae630541f1c4f73503133031bcb293ce58bfb2ef6ac5d947deabf74cd51e012",
+          "exchanges": 1011,
+          "history": 1000,
+          "historyEnd": [
+            0,
+            0
+          ],
+          "historyResponses": {
+            "200": 14,
+            "404": 100,
+            "409": 186,
+            "422": 100,
+            "read": 600
+          },
+          "lastUnitStatuses": [
+            200,
+            409
+          ],
+          "restart": [
+            10,
+            4
+          ],
+          "sessions": 3
+        }
+      },
+      "tcpUdpProbe": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "v3": true
+    }
+  }
+}

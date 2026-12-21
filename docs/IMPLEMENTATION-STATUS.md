@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 16:30 UTC
+
+R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c has independent checks of [A01–A06 disclosures](evidence/trust-r9/REVIEW.md) and [AIV01–AIV06](evidence/aiv-r9/REVIEW.md). Their premises include the external operator, compiler, host isolation and faithfulness of observations. The live byte protocol remains tested. The native ledger has 39 verified rows out of 83. The expanded ledger has 63 verified out of 127. No AG05, G8 or final release decision follows from these records.
+
+The protected primary 50800418236 continues on job 156773091581. The [study permit](../toolchain/developer/transfer.json) remains on hold. Authenticate the protected primary before issuing any new check on the same source. The offline review reads a frozen copy of the pre-existing report checker at 6623c8052fdf0f1a947bcb252dc5a8f9b33cbefb after the supplemental R9 check was added. The additional reader remains required on real release evidence.
+
 ### 21 December 2026, 16:26 UTC
 
 [Direct CLI checks](evidence/cli-findings-r9/REVIEW.md) identify all five post-preflight cases and both empty change directories needed for an independent T11 replay. Corrected the earlier account of 51 first-stage refusals. Fifty failed at preflight, one at the strict report, and four produced in-run failures. F10 and B16 have independent observations. Protected CI is still a separate decision. Current expanded counts are 51 verified, 64 implemented but unverified, 10 blocked and 2 pending.
