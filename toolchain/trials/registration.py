@@ -121,7 +121,12 @@ def reviewed_pilots(record, observed, sdk, proof):
         and record["sdkSha256"] == sdk
         and record["reviewer"] == "codex-oas_tests"
         and record["reviewSha256"] == digest(proof)
-        and proof.strip()
+        and [
+            line
+            for line in proof.splitlines()
+            if line.strip().startswith(b"observationsSha256=")
+        ]
+        == [b"observationsSha256=" + identity(record["observations"]).encode()]
         and set(record["observations"]) == set(observed) == set(PILOTS),
         "missing independent review of the two starter observations",
     )
@@ -143,11 +148,7 @@ def reviewed_pilots(record, observed, sdk, proof):
             and details["cellSha256"] == identity(cfg)
             and details["outcome"] == "OPEN_GOAL"
             and all(type(details[k]) is int and details[k] > 0 for k in ("run", "job"))
-            and PIN.fullmatch(details["authenticatedSha256"])
-            and all(
-                str(details[k]).encode() in proof
-                for k in ("authenticatedSha256", "run", "job")
-            ),
+            and PIN.fullmatch(details["authenticatedSha256"]),
             "unrelated or failed starter observation",
         )
     require(

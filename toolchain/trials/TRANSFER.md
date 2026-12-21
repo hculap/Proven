@@ -15,7 +15,10 @@ the reviewed checkout before each assignment.
    `docs/reviews/RELEASE-pilots.md` together with `RELEASE-pilots.json` in
    the source used by launch. The operator pins the separate reviewer,
    recorded decision and SHA-256 of that review. The schema and required
-   bindings are in `registration.reviewed_pilots`. The identifiers, jobs
+   bindings are in `registration.reviewed_pilots`. In the independent
+   Markdown review include exactly one standalone line of the form
+   `observationsSha256=HEX`. Compute it over the complete observations
+   object with `toolchain.trials.channel.identity`. The identifiers, jobs
    and receipt pins must match the reviewed archives. Authenticate the
    reviewer and the captured evidence outside the proposed branch.
 2. Run launch exactly once per campaign. Reconstruct the public schedule

@@ -49,7 +49,11 @@ class Registration(unittest.TestCase):
                 "job": 824231 + i,
                 "outcome": "OPEN_GOAL",
             }
-        self.proof = str(self.record["observations"]).encode()
+        self.proof = (
+            str(self.record["observations"]).encode()
+            + b"\nobservationsSha256="
+            + identity(self.record["observations"]).encode()
+        )
         self.record["reviewSha256"] = digest(self.proof)
         for i, row in enumerate(self.chart["order"]):
             extra = {}
@@ -118,6 +122,23 @@ class Registration(unittest.TestCase):
     def test_pilots_must_be_independently_reviewed_and_match(self):
         pin = self.record["sdkSha256"]
         reg.reviewed_pilots(self.record, self.pilots, pin, self.proof)
+        for field in ("job", "authenticatedSha256", "run"):
+            bad = copy.deepcopy(self.record)
+            a, b = bad["observations"].values()
+            if field == "run":
+                a[field] = 1
+            else:
+                a[field], b[field] = b[field], a[field]
+            with self.assertRaises(Refusal):
+                reg.reviewed_pilots(bad, self.pilots, pin, self.proof)
+        for evidence in (self.proof.splitlines()[0], self.proof + b"\n" + self.proof):
+            with self.assertRaises(Refusal):
+                reg.reviewed_pilots(
+                    self.record | {"reviewSha256": digest(evidence)},
+                    self.pilots,
+                    pin,
+                    evidence,
+                )
         for key in self.record["observations"]["AI05"]:
             bad = copy.deepcopy(self.record)
             bad["observations"]["AI05"][key] = 0 if key in {"job", "run"} else "f" * 64
