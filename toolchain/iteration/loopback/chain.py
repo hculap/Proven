@@ -37,6 +37,40 @@ def rebase_index(label):
     p.record(p.RESULT / (label + ".index.json"), original)
 
 
+def restore_keys():
+    # The seven libraries contribute 49 Rattle actions. The dedicated
+    # checked_linux_logic target also restores both logic checks, four
+    # declarations and the bootstrap rule. None is application work.
+    prefix = "@@rattle+//"
+    keys = {("Genrule", prefix + ":bootstrapped")}
+    for label in ("compiler_logic", "linux_logic", "logic", "stated_logic"):
+        keys.add(("Action", prefix + "bazel:" + label))
+    for label in ("checked_logic", "checked_linux_logic"):
+        keys.add(("RattleLogic", prefix + "bazel:" + label))
+    for name in ("core", "os", "access", "heap", "global", "alloc", "std"):
+        target = f"{prefix}library/{name}:{name}"
+        for action in ("Bodies", "Contracts", "Interface", "Object", "Typing", "Theorem"):
+            keys.add(("Rattle" + action, target))
+        keys.add(("RattleTheorem", target + ".tests"))
+    return keys
+
+
+def check_restore(entries):
+    require(
+        len(entries) == 56
+        and {(row["mnemonic"], row["targetLabel"]) for row in entries} == restore_keys()
+        and all(
+            row["cacheHit"] is True
+            and row["runner"] == "disk cache hit"
+            and type(row["exitCode"]) is int
+            and row["exitCode"] == 0
+            and row["status"] == ""
+            for row in entries
+        ),
+        "expected the pinned upstream-only disk restore",
+    )
+
+
 def call(operator, label):
     request = uuid.uuid4()
     expected = 1 if label == "broken" else 0
@@ -89,19 +123,7 @@ def call(operator, label):
         "BEP completion did not match process",
     )
     if label == "upstream":
-        entries = list(h.spawns(folder / "spawns.json"))
-        require(
-            len(entries) == 49
-            and all(
-                row["targetLabel"].startswith("@@rattle+//")
-                and row["cacheHit"] is True
-                and row["runner"] == "disk cache hit"
-                and row["exitCode"] == 0
-                and not row["status"]
-                for row in entries
-            ),
-            "expected the pinned upstream-only disk restore",
-        )
+        check_restore(list(h.spawns(folder / "spawns.json")))
     elif not expected:
         h.events(
             folder,

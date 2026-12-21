@@ -45,6 +45,28 @@ class Frame:
         return 1 if name == "broken" else 0
 
 
+class Restore(unittest.TestCase):
+    def test_exact_restore(self):
+        rows = [
+            dict(mnemonic=m, targetLabel=t, runner="disk cache hit", cacheHit=True,
+                 exitCode=0, status="")
+            for m, t in sorted(chain.restore_keys())
+        ]
+        self.assertEqual(len(rows), 56)
+        self.assertEqual(sum(r["targetLabel"].startswith("@@rattle+//library/") for r in rows), 49)
+        chain.check_restore(rows)
+        for changed in (
+            rows[1:], rows + rows[:1], rows[1:] + rows[1:2],
+            *([dict(rows[0], **patch), *rows[1:]] for patch in (
+                {"targetLabel": "//app:hello"}, {"mnemonic": "RattleVerdict"},
+                {"runner": "remote cache hit"}, {"cacheHit": False},
+                {"exitCode": 1}, {"status": "FAILED"},
+            )),
+        ):
+            with self.assertRaisesRegex(ValueError, "upstream-only"):
+                chain.check_restore(changed)
+
+
 class Operator(unittest.TestCase):
     def setUp(self):
         self.frames = [request(i) for i in range(5)]
