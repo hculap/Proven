@@ -4,6 +4,7 @@
 set -euo pipefail
 umask 077
 export LC_ALL=C
+here=$(dirname "$(realpath "$0")")
 cd out
 [[ $PWD == "$(realpath .)" && ! -L build && ! -L developer-pilot ]]
 printf '%s\n' 'engineering-only' 'signed=false' 'releaseCredit=false' > pilot-scope.txt
@@ -30,8 +31,9 @@ complete() {
     # theorem caches for comparison with the per-command snapshots.
     if [[ -d developer-pilot/state ]]; then
         find -P developer-pilot/state -regextype posix-extended -type f \
-            -regex 'developer-pilot/state(/(checks|dev|background|strict))?/(guest/my-api/.+|(controller|guest/cache/proven/[^/]+)/(development/.+|checker/requests/.+|background/(head-[0-9a-f]{64}|p-[0-9a-f]{32})\.json))' \
+            -regex 'developer-pilot/state(/(checks|dev|background|strict))?/(guest/my-api|controller/development|guest/cache/proven/[^/]+/development)/.+' \
             -print0
+        python3 -IBS "$here/closed.py" developer-pilot/state
     fi
 }
 
