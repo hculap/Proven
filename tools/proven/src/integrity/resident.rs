@@ -13,11 +13,12 @@
 //! opt in. Ordinary installations and read-only binds of writable storage keep
 //! the original full verification path. No approval crosses process boundaries.
 
+mod immutable;
 mod sealed;
 pub use sealed::measurement_request;
 pub(crate) use sealed::{peer_namespace, peer_status};
 
-use super::{CLI, Entry, MANIFEST, Manifest, bad, check_elf, file_digest};
+use super::{CLI, Entry, Manifest, bad, check_elf, file_digest};
 use std::fs::{self, File};
 use std::io;
 use std::os::fd::AsRawFd;
@@ -202,6 +203,7 @@ struct Custody {
     user: (u32, u32),
     executable: File,
     mount: Mount,
+    images: Option<immutable::Images>,
 }
 
 impl Custody {
@@ -221,6 +223,7 @@ impl Custody {
             user,
             executable: File::open(format!("{TASK}/exe"))?,
             mount: Mount::open(root)?,
+            images: None,
         };
         custody.check(root)?;
         Ok((root.to_owned(), custody))
@@ -243,7 +246,8 @@ impl Custody {
         {
             return Err(bad("resident SDK process or executable changed"));
         }
-        check_elf(&exe)
+        check_elf(&exe)?;
+        self.check_images(root)
     }
 }
 
@@ -300,7 +304,7 @@ impl VerifiedSdk {
             Ok(())
         };
         check()?;
-        if file_digest(&self.root.join(MANIFEST))? != self.pin {
+        if custody.digest(&self.root, immutable::Source::Manifest)? != self.pin {
             return Err(bad("resident SDK manifest changed"));
         }
         self.verified.check(&self.root)?;

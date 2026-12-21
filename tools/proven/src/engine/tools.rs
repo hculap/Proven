@@ -170,9 +170,22 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
         path(&program)?;
         check_elf(&program)?;
         require(
-            program.canonicalize()? == program && file_digest(&program)? == wanted,
+            program.canonicalize()? == program,
             format!("untrusted tool {}", program.display()),
         )?;
+        if let Tools::Resident {
+            sdk,
+            manifest_sha256,
+            custody,
+        } = build.tools
+        {
+            custody.check_tool(sdk, manifest_sha256, &program, wanted)?;
+        } else {
+            require(
+                file_digest(&program)? == wanted,
+                format!("untrusted tool {}", program.display()),
+            )?;
+        }
     }
     Ok(())
 }

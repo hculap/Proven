@@ -286,7 +286,17 @@ pub(crate) fn peer_namespace(pid: u32, kind: &str) -> io::Result<String> {
     namespace(&format!("/proc/{pid}"), kind, fs::metadata("/proc")?.dev())
 }
 
-fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io::Result<Vec<u8>> {
+// These fields come from live observations, never from decoding a
+// purported seal. The wire bytes are still compared in full every time.
+#[derive(PartialEq, Eq)]
+struct Observed {
+    bytes: Vec<u8>,
+    plan: String,
+    cli: String,
+    python: String,
+}
+
+fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io::Result<Observed> {
     require(
         cfg!(all(target_os = "linux", target_arch = "x86_64"))
             && custody.process > 1
@@ -334,7 +344,7 @@ fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io
             && same_file(&File::open("/proc/1/exe")?, &File::open(PYTHON)?)?
             && fs::read_link("/proc/self")? == Path::new(&custody.process.to_string()),
     )?;
-    let cli = file_digest(Path::new(PROGRAM))?;
+    let cli = custody.digest(Path::new(SDK), super::immutable::Source::Cli)?;
     let raw = fs::read(PLAN)?;
     require(
         raw.len() <= 64 * 1024 * 1024
@@ -368,7 +378,12 @@ fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io
         observer_start,
         python_sha256: file_digest(Path::new(PYTHON))?,
     };
-    encoded(&record)
+    Ok(Observed {
+        bytes: encoded(&record)?,
+        plan: plan_sha256.to_owned(),
+        cli: record.cli_sha256,
+        python: record.python_sha256,
+    })
 }
 
 fn encoded(record: &Measurement<'_>) -> io::Result<Vec<u8>> {
@@ -384,10 +399,14 @@ pub(super) struct Witness {
     file: File,
     procfs: File,
     row: String,
-    record: Vec<u8>,
+    record: Observed,
 }
 
 impl Witness {
+    pub(super) fn cli(&self) -> &str {
+        &self.record.cli
+    }
+
     fn open(custody: &Custody, pin: &str, entries: usize) -> io::Result<Self> {
         Self::open_as(custody, pin, entries, Context::Sealed)
     }
@@ -399,7 +418,7 @@ impl Witness {
         let table = fs::read_to_string("/proc/thread-self/mountinfo")?;
         let row = row(&table, DIRECTORY, mount_id(&dir)?)?.to_owned();
         let record = inspect(custody, pin, entries, context)?;
-        let file = protected_record(&dir, &record)?;
+        let file = protected_record(&dir, &record.bytes)?;
         Ok(Self {
             owner: File::open("/proc/1")?,
             root,
@@ -453,10 +472,10 @@ fn measure() -> io::Result<()> {
     exclusive()?;
     let verified = Manifest::verify(&root, pin)?;
     require(confined(&verified.entries))?;
-    let bytes = inspect(&custody, pin, verified.entries.len(), Context::Measure)?;
+    let measured = inspect(&custody, pin, verified.entries.len(), Context::Measure)?;
     custody.check(&root)?;
     exclusive()?;
-    io::stdout().lock().write_all(&bytes)
+    io::stdout().lock().write_all(&measured.bytes)
 }
 
 /// Internal probe, invoked only under the verified, dropped operator launch.
@@ -493,7 +512,7 @@ impl Session {
             return Ok(None);
         }
         let pin = pin.ok_or_else(|| bad("uninstalled CLI"))?;
-        let (root, custody) = Custody::open()?;
+        let (root, mut custody) = Custody::open()?;
         require(root == Path::new(SDK) && root.join(CLI) == Path::new(PROGRAM))?;
         let verified = Manifest::authenticated(&root, pin)?;
         require(
@@ -502,7 +521,7 @@ impl Session {
                 && file_digest(&root.join(MANIFEST))? == pin,
         )?;
         let witness = Witness::open(&custody, pin, verified.entries.len())?;
-        custody.check(&root)?;
+        custody.enroll(&root, pin, &witness, &verified.origin)?;
         let sdk = VerifiedSdk {
             root,
             pin,
@@ -521,7 +540,14 @@ impl Session {
         let mut validate = || {
             require(sdk.root() == Path::new(SDK) && sdk.pin == pin)?;
             let entries = sdk.manifest()?.entries.len();
-            let custody = sdk.custody.as_ref().ok_or_else(|| bad("lost SDK"))?;
+            let VerifiedSdk {
+                root,
+                verified,
+                custody,
+                witness,
+                ..
+            } = &mut *sdk;
+            let custody = custody.as_mut().ok_or_else(|| bad("lost SDK"))?;
             let context = match (self.is_sealed(), sibling) {
                 (true, false) => {
                     require(std::env::var_os(OPT_IN).as_deref() == Some(OsStr::new("1")))?;
@@ -538,26 +564,25 @@ impl Session {
             // sides of the lock and header checks. Full-inventory sessions
             // have no such witness and must inspect the operator seal now.
             let fresh;
-            let witness = match (&sdk.witness, context) {
+            let witness = match (witness.as_ref(), context) {
                 (Some(held), Context::Sealed) => held,
                 (None, Context::Sibling | Context::Watcher) => {
                     fresh = Witness::open_as(custody, pin, entries, context)?;
+                    if custody.images.is_none() {
+                        custody.enroll(root, pin, &fresh, &verified.origin)?;
+                    }
                     &fresh
                 }
                 _ => return Err(bad("inconsistent sealed SDK context")),
             };
-            let record: serde_json::Value = serde_json::from_slice(&witness.record)?;
             let raw = fs::read(PLAN)?;
-            require(crate::integrity::digest(&raw) == record["planSha256"])?;
+            require(crate::integrity::digest(&raw) == witness.record.plan)?;
             custody.check(Path::new(SDK))?;
             Ok(PeerPlan {
                 raw,
                 user: custody.user,
-                bazel: sdk.verified.origin.bazel_sha256.clone(),
-                python: record["pythonSha256"]
-                    .as_str()
-                    .ok_or_else(|| bad("observer pin missing"))?
-                    .to_owned(),
+                bazel: verified.origin.bazel_sha256.clone(),
+                python: witness.record.python.clone(),
             })
         };
         let result = validate();
