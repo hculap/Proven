@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=d256cbb323797c11f03818feac0e36055d9665621c9a61471c0148d81393022b
+proposal=a9b416886ad722f27b7b8c73904376ecf4b6d482f56efe5010dd42852d3232b4
+freeze=cb3c005e8b32706eee430c51caea0048addeee3f3c5e80722c9fcba37cbf4ef4
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=development
+reviewedAtNs=1797863287151851896
+review=I matched the empty grade-api start and signed training set to the independent brief. I checked the threshold at 59, 60 and 61, the 0 and 100 endpoints and invalid query cases. The hidden evaluator separately covers the full valid range. This is a general diagnostic scope with no supplied implementation, no execution bundle and only MCP check in C. Keep the evaluator outside the isolated candidate view. Any full verification and publication require a separate exact project review.

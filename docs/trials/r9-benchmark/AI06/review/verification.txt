@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=13a627fdabe087cfafac7c3cbaa4b021a2f84d19d2956f5834c28ee05145af77
+proposal=76dda80d12b650285f83772161c0d3fcb28e3c2d3a83ea8a957840d6e5a5b29b
+freeze=0570768fc805a60bc96b13c0345d557ab0cbbb173f969e062e5cd645c6dde8d4
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=development
+reviewedAtNs=1797863059424238486
+review=I checked the credits predecessor, ten-unit initial balance, debit relation and invariant. The 33 frozen probes separate empty-object use from malformed or inadmissible inputs and follow reads, depletion and rejection. This draft covers the bounded read extension. Later review must establish the old contract, state and test preservation, the new read effect and the checked extension instance.

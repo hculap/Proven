@@ -1,0 +1,23 @@
+{
+  "format": 2,
+  "wire": "general-v1",
+  "profile": "general-v1",
+  "crateName": "larger",
+  "contracts": {},
+  "properties": {
+    "larger": [
+      "Maximum",
+      "LeastUpperBound"
+    ],
+    "openapi": []
+  },
+  "reserved": [
+    "main",
+    "initial",
+    "dispatch",
+    "validate",
+    "render",
+    "prepare",
+    "serve"
+  ]
+}

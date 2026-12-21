@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=5f79a905baf7213eef249df5a52adccecc40a847cc6fca5a1dd69d148918f522
+proposal=26af41d765db04f18f8531b4d34a15e6413bb3e849acf7939f32f3696af1b259
+freeze=4f7225729a5497748043e5853b9401d253d5be3f22940b4619a14b6ce3d52a47
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=supplied
+reviewedAtNs=1797863287151068531
+review=I checked the supplied source and frozen witness. The seeded branch returns 99 where the protected rule and test require 100. Input 100 is outside the domain. The grant limits edits to bodies/advance.rt and preserves the contract, proof inputs, reference, tests, mutation cases and signed tools. I checked that only C receives the scoped MCP actions and execution uses a reviewed read-only snapshot. An independently observed original failure remains required before assignment. No repair is assessed here.

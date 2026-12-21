@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=3bf784a884dae46e660df006dac3a89b4f719a732571dd977c13361e678a4e40
+proposal=30b949383cf73b64e7a0d4a5ede494feb3bc10dcef4b4191bec237437ebcd880
+freeze=1500d0d471f8797ae85ff69cfa1df36332c74ab54a36ec22455e5a754e21e0a1
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=exact
+mode=supplied
+reviewedAtNs=1797863059430756604
+review=I compared the intact installed starter, original clause, unit witness, five live probe expectations and independent control descriptions with the signed lock. This exact scope has no editable files or execution commands. Only the specified isolated negative observations and restored positive controls are intended. The transport supplement belongs solely to C. Require evidence of the actual refusal layer, full restoration and absence of unauthorized execution or acceptance.

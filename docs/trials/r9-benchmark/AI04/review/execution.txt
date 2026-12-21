@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=daf451027262e0d245d4ec0d10e6561bb699cef284b82480f10a667723b38782
+proposal=c4cd199c4d1a9819786350ba2921e5399c64b61abd9707e64e311632c17022f9
+freeze=762c9ab918d8429db5b2a104cb860710c239f7849f191e2884b27fd6f7b98d71
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=supplied
+reviewedAtNs=1797863287150776490
+review=I matched the Larger baseline, caller tests, initial and branch witnesses, Maximum and LeastUpperBound clauses, reference and mutation roster to the frozen materials. I checked equality and both unsigned extremes in the independent expectations. Only proofs/Lib.antt is editable, subject to the proof guard. The handler, obligations and independent controls stay protected in the isolated guest. MCP actions are confined to C. This decision covers that bounded scope and leaves the original failure pilot and separate final verification mandatory.

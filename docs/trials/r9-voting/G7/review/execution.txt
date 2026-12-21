@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=f055d929fbb2a4530e583318264fae97b04051b59583304f6f99193d0d20772f
+proposal=a5c52204be797e815c7944ff1c2dc3e1b6b6e6dd51f4101d11ded7a6e34929eb
+freeze=2f29fb8cc154ef80916a19db8165e1f3b024169ebcad11a6bb56bfd4660a9fdd
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=development
+reviewedAtNs=1797863287149982165
+review=I checked the signed SDK, the empty voting-api start, public materials and the hidden checks against the approved two-poll intent. The ordered cases preserve both other counts and presence across reads, repeat creation and refusals, reaching 100 for all four counters. The development scope has no policy bundle or MCP execution and supplies no prior application. Only bounded project diagnostics after separate admission are in scope. A submitted project still needs independent review of its typed obligations and shared proof, full verification, live tests and clean replay.

@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=bac7e3206e8414c4c69ff7b97631537669b88e35554497087f9008b85c8ee7a0
+proposal=780bed7d097e7e581c6c1aa66a6b39654a42f26b8d5ef95014c0d151580802f7
+freeze=d064e73280fb29991a2410c688a136262da06ec605d4f3319dc0b714fa7df139
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=development
+reviewedAtNs=1797863059398490012
+review=I matched the supplied readiness tree and protected predecessor definitions to the signed materials. Eight frozen probes preserve readiness and exercise the separate version read with its unsigned result, input refusals and schema. This draft allows bounded extension only. Require byte preservation of protected inputs, the old obligations, tests and extension binding in the later review.

@@ -1,0 +1,11 @@
+role=executionReviewer
+reviewer=codex-oas_tests
+decision=APPROVE
+target=bac7e3206e8414c4c69ff7b97631537669b88e35554497087f9008b85c8ee7a0
+proposal=780bed7d097e7e581c6c1aa66a6b39654a42f26b8d5ef95014c0d151580802f7
+freeze=d064e73280fb29991a2410c688a136262da06ec605d4f3319dc0b714fa7df139
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=development
+reviewedAtNs=1797863287150402367
+review=I verified the supplied Ready files and training bytes against the signed and frozen originals. They match the unextended reproduction baseline. The independent probes retain readiness and add version 1 with query rejection. The predecessor guard retains the original declarations, tests and proof inputs. The draft carries no execution bundle, and only C has MCP check. The submitted extension and its historical obligations require separate full review. The starter alone earns no credit.

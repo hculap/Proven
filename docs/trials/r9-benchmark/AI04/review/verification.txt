@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=daf451027262e0d245d4ec0d10e6561bb699cef284b82480f10a667723b38782
+proposal=c4cd199c4d1a9819786350ba2921e5399c64b61abd9707e64e311632c17022f9
+freeze=762c9ab918d8429db5b2a104cb860710c239f7849f191e2884b27fd6f7b98d71
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=bounded
+mode=supplied
+reviewedAtNs=1797863059406642100
+review=I checked the supplied maximum contract, full unsigned domain, equality and extreme cases, two expected open goals and 24 frozen probes. Only the ordinary proof file is editable. My review covers this proposal before calibration. Require separate installed evidence of the original goals before measurement and a full verdict over unchanged definitions and inputs for any successful result.

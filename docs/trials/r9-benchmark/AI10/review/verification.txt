@@ -1,0 +1,11 @@
+role=verificationReviewer
+reviewer=codex-review-exports
+decision=APPROVE
+target=7099a1ff0b635ea44222d26a89cf23d80193f3ec0f95aec8eced4130a77f1183
+proposal=309bbce554881ed7c6bde800924f3445a9cb1568a31bb0535fa2e509f8da8519
+freeze=ed2082945dbac81e04652934eee099d5843247406339becc60877bc2ecfc7a2d
+sdk=6e29c29bfef2e01393d884c4ed19f14bb592d4f814e10ee66b4d7bb4df645ed3
+changes=exact
+mode=supplied
+reviewedAtNs=1797863059447738346
+review=I checked the unchanged readiness baseline, clause, source map, unit assertion, five probes and independent reproduction rubric. The proposal permits no edits. A successful outcome requires genuinely clean workspaces, equal SDK and deterministic artifacts, matching verdicts and a separate account of both executable hashes and any differences.
