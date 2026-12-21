@@ -74,6 +74,9 @@ install -m444 "$here/relay.py" "$root/operator/tools/"
 if [[ $suite == cost && $(<"$controls/experiment.txt") == origin-01 ]]; then
     install -m444 "$here/ticket_control.py" "$root/operator/tools/"
 fi
+if [[ $suite == cost && $(<"$controls/experiment.txt") == witness-01 ]]; then
+    install -m444 "$here/witness.py" "$root/operator/tools/"
+fi
 program=probe.py
 if [[ $suite == phases ]]; then
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"

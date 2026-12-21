@@ -221,6 +221,10 @@ def main():
         setup(signed_cache=False)
         return experiment(sys.modules[__name__])
     setup()
+    if (INPUT / "experiment.txt").read_bytes() == b"witness-01\n":
+        from witness import experiment
+
+        return experiment(sys.modules[__name__])
     if (INPUT / "experiment.txt").read_text() in ("07\n", "08\n"):
         from hostcost import experiment
 
