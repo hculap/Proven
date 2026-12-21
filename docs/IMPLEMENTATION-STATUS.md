@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. No release gate has a complete verdict.
 
+### 21 December 2026, 13:55 UTC
+
+R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c remains in verification. Primary 50800418236 and standalone 50800249727 are running. Both signed installations of 50803165632 correctly stopped for purpose review. The inventory controller 5c4b6de5ff0ce709261b56d9c8dcbf2f5e4122ec is rechecking both in [50815523311](https://github.com/hculap/Proven/actions/runs/50815523311). Complete the independent process review, sign off the exact inventory if supported, requalify and join the signed observations to the four developer suites. Independent warm maximum 4.144760100 seconds across 16 windows. No admission has been issued.
+
+AG05 installed 50807461579 captured 32 calls. In [50800249825](https://github.com/hculap/Proven/actions/runs/50800249825/job/156772335268) the modern late group failed. The expected second proof result loss did not occur. Two separate readers found all four new responses intact and consumed in call 006. Preserve that failure. A new complete modern late group [50815967676](https://github.com/hculap/Proven/actions/runs/50815967676) uses the identical 274-path product b90cc52c046c3e66b072a05872a74b13501cac3f2595f541b7ad245d36fe543a with the same observer. Check the original remaining groups and compare the entire product before accepting any supplemental result. Save the primary protected result and the CI observer before the T14 second submission.
+
 ### 21 December 2026, 13:28 UTC
 
 [Installed R9 workers](DEVELOPER-ACCEPTANCE.md) have four successful hosted conclusions on 50807289345. All captures re-expanded and matched the independent guest audit. The isolated exercise log digest is 4c532672a9db1f82e564296d0a24304fd0f64345fd3b01f3461f6920f61a916f. The original signed [SI05 observation](https://github.com/hculap/Proven/actions/runs/50803165632/job/156794409498) has four short intervals inside five seconds. The release qualification is still open. Keep the four workflow windows of interest distinct from SI05. The maximum over all 16 developer windows was 4.145 s. A full automatic reload still took minutes.
