@@ -1,0 +1,143 @@
+{
+  "callerSourceSha256": {
+    "changed": "21eb2389ae7bb73aa49c183f7508f346ba62fc3c41b8d615f663325ce932871e",
+    "cold": "723a1747eeba6606c116ce2271a5925acb9cef5f9119e3ec6906936df0f1af9a"
+  },
+  "capture": {
+    "artifact": 17473141020,
+    "controlSource": "22865b93cfcd8581a2d5f2508bd8713dd71df8f7",
+    "controller": "8b38722d31a8611ec848f71f22e86daf9621d330",
+    "membersInManifest": 343,
+    "run": 50881013770,
+    "tarZstSha256": "83c44d37b54309f863a738a17f45b46682b066a0de0327c64dca661ebfc3e5a1",
+    "zipSha256": "79dfd07cbae66bc6bc6b067af99433b7c38eb022a33cbc44845b4711944f648f"
+  },
+  "changed": {
+    "actionRecordSha256": "5e30b2a1a194c287538d921afea9da760e7cb870d0dce10aaba81cb67d187c93",
+    "actions": {
+      "app/hello": "RattlePublish",
+      "app/hello.rtb": "RattleBodies",
+      "app/hello.tests.theorem": "RattleTheorem",
+      "app/hello.theorem": "RattleTheorem",
+      "app/hello.verdict": "RattleVerdict"
+    },
+    "buildElapsedNs": 7960934641,
+    "compilerSpawnUnionNs": 7090000000,
+    "elapsedAfterGenerationNs": 9029946521,
+    "externalNs": 9029946521,
+    "freshProgramActions": 5,
+    "freshRuntimeActions": 0,
+    "graph": {
+      "actions": 749,
+      "paramFiles": 3,
+      "proofPlans": 194,
+      "proofsAndParamsSha256": "46ed73894734f7a547da00d280936d64c0e9a5209162629ac9300aab283b7f19",
+      "sha256": "3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7"
+    },
+    "invocations": [
+      "3b81330c-b85b-4358-952e-b11414a410bb",
+      "045d918a-36e5-496f-9f5b-de5ccbadaa6b"
+    ],
+    "queryElapsedNs": 816249055,
+    "runtimeRecordSha256": "e96270f3ce687648df545eea49abd5a3cc6dcebb9c35b6e5c520cf86ec6bd71c",
+    "sinceSaveNs": 15170009778,
+    "sourcesSha256": "8bf372fd47d91336beb0e8a0e1ceb3bd482b0f6c8252d96831fe303dbc71b9f1",
+    "testTheoremSha256": "85d1ed956ee5369832cf792c047d89da7b41ce1153c5360b56a15669b62f29c6",
+    "theoremSha256": "a5800932a74cf67d49bea554bf56a5f4dabf5cf9bee135e3f512cf8d9e6a8206",
+    "upstreamDiskHits": 0,
+    "verdictAndPublicationSha256": "eee3c86b892abc5eb9a128e11921536610202af91dea35a95346891c7e07100f"
+  },
+  "cold": {
+    "actionRecordSha256": "73bedb5274f964c012ea6fda68f582f6a13fa8c3b74fe5b22a11fea1608f7a67",
+    "actions": {
+      "app/hello": "RattlePublish",
+      "app/hello.rtb": "RattleBodies",
+      "app/hello.tests.theorem": "RattleTheorem",
+      "app/hello.theorem": "RattleTheorem",
+      "app/hello.verdict": "RattleVerdict",
+      "runtime/runtime.contracts": "RattleContracts",
+      "runtime/runtime.rtb": "RattleBodies",
+      "runtime/runtime.rti": "RattleInterface",
+      "runtime/runtime.tests.theorem": "RattleTheorem",
+      "runtime/runtime.theorem": "RattleTheorem",
+      "runtime/runtime.typing": "RattleTyping"
+    },
+    "buildElapsedNs": 40464389265,
+    "compilerSpawnUnionNs": 16627000000,
+    "elapsedAfterGenerationNs": 57996165609,
+    "externalNs": 57996165609,
+    "freshProgramActions": 5,
+    "freshRuntimeActions": 6,
+    "graph": {
+      "actions": 749,
+      "paramFiles": 3,
+      "proofPlans": 194,
+      "proofsAndParamsSha256": "46ed73894734f7a547da00d280936d64c0e9a5209162629ac9300aab283b7f19",
+      "sha256": "3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7"
+    },
+    "invocations": [
+      "7174f107-2682-4731-b251-d2d19d0085f2",
+      "e6b8958b-75ba-4140-bade-8e4910075796"
+    ],
+    "queryElapsedNs": 16985707120,
+    "runtimeRecordSha256": "e96270f3ce687648df545eea49abd5a3cc6dcebb9c35b6e5c520cf86ec6bd71c",
+    "sinceSaveNs": null,
+    "sourcesSha256": "94a2bc4be9cbf486fb28e727ed05cc77b77422ae1d030e008ad4f474ef88a104",
+    "testTheoremSha256": "d05deaf7bd6e6a8a7d7f45f900fb752de697859a289ea90a158a0fb6e56135f8",
+    "theoremSha256": "152d32a8ca5490f06e607c959788e0dfd040b25699388504024e52571515154c",
+    "upstreamDiskHits": 49,
+    "verdictAndPublicationSha256": "a22fa292ef1c9a8f2de98392c51d701c8cb064edb74a3fd7c6c41a1f9cfcc9bc"
+  },
+  "editedFiles": [
+    "policy/bindings.json",
+    "policy/documentation.json",
+    "specs/Contract.antt",
+    "specs/Witnesses.antt",
+    "tests/caller.rt"
+  ],
+  "releaseCredit": false,
+  "transition": {
+    "address": "[::1]:34901",
+    "applicationNetwork": "net:[4026532317]",
+    "buildNetwork": "net:[4026532376]",
+    "format": "proven.loopback-probe.v1",
+    "innerJavaExit": [
+      12,
+      0
+    ],
+    "inventory": {
+      "cliSha256": "770cde39ee097d3eb8060e2b9eb0b57facf35bb6f36122eb2c4cc1048b88e599",
+      "directories": 14847,
+      "fileBytes": 9397623553,
+      "files": 84951,
+      "inventorySha256": "28fe915b53f2243b29b352a52743e588a0405ff0460b770868e468f0bf407c10",
+      "links": 1288,
+      "members": 101086,
+      "pageBytes": 9620705280,
+      "revision": "12b6335d7331775f4ab22aeffd2e98461e801b5b",
+      "sdkLockSha256": "ac51f24ecfd033d1cc27f5e86c293153c99e1a84636972d736aed19b1fcceb0a"
+    },
+    "observer": [
+      1
+    ],
+    "orderedExit": true,
+    "outerReaped": [
+      [
+        113,
+        0
+      ],
+      [
+        111,
+        0
+      ]
+    ],
+    "peer": [
+      3
+    ],
+    "planSha256": "15a195ebde439b69b17df0eea84fb3e480e4783e6b009efc8c1f6d11b2a8adb3",
+    "releaseCredit": false,
+    "serverPid": 12,
+    "socketInode": 13830,
+    "sources": 53
+  }
+}

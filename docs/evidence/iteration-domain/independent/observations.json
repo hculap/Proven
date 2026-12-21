@@ -1,0 +1,1294 @@
+{
+  "differences": {
+    "baselineToEdited": {
+      "differingUnits": [
+        5,
+        6
+      ],
+      "generated": [
+        "app/specs/Lib.antt",
+        "app/src/main.rt",
+        "app/src/witnesses.rt",
+        "bindings.json",
+        "instance.json",
+        "sources.json"
+      ],
+      "sources": [
+        "bodies/admit.rt",
+        "specs/Contract.antt",
+        "specs/Witnesses.antt",
+        "tests/caller.rt"
+      ]
+    },
+    "editedToRepair": {
+      "differingUnits": [
+        7,
+        8
+      ],
+      "generated": [
+        "app/specs/Lib.antt",
+        "app/src/main.rt",
+        "app/src/witnesses.rt",
+        "bindings.json",
+        "instance.json",
+        "sources.json"
+      ],
+      "sources": [
+        "bodies/admit.rt",
+        "specs/Contract.antt",
+        "specs/Witnesses.antt",
+        "tests/caller.rt"
+      ]
+    }
+  },
+  "programScope": {
+    "distinctLinkedInvocations": 45,
+    "negatives": 18,
+    "separateStartupInvocations": 3,
+    "views": 3
+  },
+  "releaseCredit": false,
+  "revision": "32dc8f8bb1a7a155184b6e6156ceb8a2938aa9d5",
+  "runId": "gh-50876099392-1",
+  "source": {
+    "adapterReportedSha256": "3a37fcf0c841d24d13210c11c1397edf06f0ea0826bb057794268b0831ef0178",
+    "api": {
+      "artifacts.json": "7b382d8e68bb3d5f9aef8bccc0a211389388edff10ff8ba2ab297b31b3fd0af7",
+      "jobs.json": "11be31cb533721e9588e401bb9919a814d96e94d6617f5ad6f31c01e3f48456f",
+      "run.json": "a2f5f014c55fdb3d6bf5ee4ee8cfde03d4da1cd70ae28790a9948a80f0634574"
+    },
+    "bazelSha256": "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c",
+    "comparison": {
+      "changedFromParent": [
+        "tests/iteration-rejection/observe.py",
+        "tests/iteration-rejection/test_observe.py",
+        "toolchain/iteration/domain.txt"
+      ],
+      "negativePlan": "8ca2725ce9e477f25610b033e608939c4b1257b2",
+      "parent": "5d4b84a205182653088402f223ffd63d4fadcc82",
+      "precedingController": "22865b93cfcd8581a2d5f2508bd8713dd71df8f7",
+      "registered": "5b97b64d3176fe1eb0b7ac0e8ee42f6f757f9f4d",
+      "unchangedFromRegistration": [
+        "tests/iteration-domain",
+        "runtime",
+        "framework",
+        "tools/proven/src/generation",
+        "tools/proven/src/engine/tests.rs",
+        "tools/proven/src/engine/tests/sensitivity.rs",
+        "toolchain/compiler.lock.json",
+        "toolchain/library.lock.json",
+        "toolchain/cli/inputs",
+        "toolchain/pins.env",
+        "docs/reviews/iteration-intent.md"
+      ]
+    },
+    "compilerSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "files": 4107,
+    "ledgerSha256": "441abf8e5446593ae1222aa7797aa174977aca83d9c7ddc758439b0e1ca79810",
+    "pins": {
+      ".github/workflows/iteration-domain.yml": "fe9ea859d6398aae5e1b583b31267a11798fc05d0178c63957a285ae9e8b197d",
+      "docs/evidence/iteration-domain/evidence.json": "c2b0510d201776c5d9fac3c3be78d8b1521acf901139b09a38639f1fe481c9dc",
+      "docs/reviews/iteration-intent.md": "eb441ca4ed4082e11fff135cb74db7e709b9549686015e62fda72d87a6cf273f",
+      "tests/iteration-rejection/claims.py": "3c4e7146043fd630085a7b8afb55ff56958046675450fadcbe0d2a0df3c82547",
+      "tests/iteration-rejection/observe.py": "34eb2ee64de7d96ec3425a4acfb79757c78175e08616eaaa502b459025fbbf4e",
+      "tests/iteration-rejection/records.py": "a087d1f1eb737712e64241d4e90af76691d67e213be5d04b269d2fbafe5dda7f",
+      "toolchain/compiler.lock.json": "69803bd86c528fe7d1ef9f6a730bdc26268891f46a91ae5c5059076a50446ada",
+      "toolchain/iteration/domain-work.sh": "facf1b2b21a9293cfab52e3d701c7333d1bde4200310153b2c73e7cac01c0ac7",
+      "toolchain/iteration/rejection/work.sh": "2d4aca115516f0690c946603ff32756c3499fd8915cbd6079c83446fcd70c392",
+      "toolchain/library.lock.json": "ce882f01c0de1c5a14152b1fe9c1e98f30bb862b573390d63184b3c73b95d504",
+      "tools/proven/src/engine/tests.rs": "dd5e5ddb75d5d6ce5c661d6bde5a378af693cdff1f848f95c5f6eeab42f05a76",
+      "tools/proven/src/engine/tests/sensitivity.rs": "db15e5546dd5cbf4f69543cc9e4e32ad1c77100b4cca83745ee1edca2ca24ac2"
+    },
+    "revision": "32dc8f8bb1a7a155184b6e6156ceb8a2938aa9d5"
+  },
+  "views": {
+    "baseline": {
+      "acquisition": {
+        "artifact": 17470873716,
+        "fileBytesIncludingLedger": 576771701,
+        "job": 157035280896,
+        "jobLogSha256": "1d6c80d7b0782a0d9903fa60e57552ece110376a2a69af943e3d40332d1277f3",
+        "ledgerSha256": "e6223d8ec20d9fc6262a20f3e18b053244ab904c1fa1928dcc2d794150198d8c",
+        "sealedFiles": 525,
+        "tarSha256": "adc542150282d865b1795023d7cd9f50a7bf6cb936c7152d3f3b3b75d294f720",
+        "zipSha256": "7afcb00b058d5c15c074e14ce4825adccb346561dbfa2151a3b2b6029328eb4e"
+      },
+      "domain": {
+        "externalHits": 56,
+        "freshTheorems": 4,
+        "invocation": "25a6fa07-62c9-408d-ae31-9d4b133af988",
+        "logicalErrors": 0,
+        "programActions": 11,
+        "publication": true,
+        "sha256": {
+          "after.report.json": "78a8d175aaf0d0547fa66fcb6ff3405614e7224d630faa4e3852f4449a3be0e7",
+          "before.report.json": "1da218792bb0b9ce8f264ca4d5d4cf3f0dd086997f943e54c6fcef0579e97722",
+          "engine.log": "0c6f6edff809e0d1b12b2f2899165208d6e09722e3887335937b584f12c4ba46",
+          "inputs.json": "3876f8cf144e16c55801e4cd73c3aabc62e009822cf565eed76fbf9751046163",
+          "link/engine.json": "3ded2e799ad7f2ee581a504519092080b73b9f4c2b5e5c8b75ee03d79c711a92",
+          "link/program.json": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "link/program/events.jsonl": "3891574df35b1d6cebf777894fdee5067925152ef98fd64622c0c229d5e7673d",
+          "link/program/launch.log": "7b246af00b86567486781434b89323f07727931833a52ff8e72ff9cd704d1471",
+          "link/program/spawns.json": "632b778a05a456518f3b8ad06a9824cd1bb74e0716a8bafee5fea268a4abfe9d",
+          "link/testlogs/app/admission_test/test.log": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+          "link/testlogs/runtime/runtime_test/test.log": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+          "link/tests.json": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "link/tests/events.jsonl": "ea9551e2e03a8f180c735fa87ed7c5dcf86e8d4b6dbbcfdf80ad67e69eba2eb8",
+          "link/tests/launch.log": "64ac42eb62442a933ad9b76481d03d6c3ca201b24a0ceb3558db85dfa7da125e",
+          "link/tests/spawns.json": "ccfbd19254d6314a34cdb0db53a6ada49a82a098a1dee9c4b988abc502b4939d",
+          "link/upstream/events.jsonl": "d5fca2497ae8b16ac59bf53b2abb28e893f910bfd170f0974a256c5e8513ff2b",
+          "link/upstream/receipt.json": "64518fb69a446eef5191ea658c2f7817b69e432f94fecbf8d7a9a2b64e292900",
+          "link/upstream/spawns.json": "e76f618031fcf30bbcfd2719e06eeaf738098000bd520f7e52ac532656639e6a",
+          "request.json": "3b03ad92d42b8329886cb371152b6f3807a4228b36e5bc5dc779e2bfc6f3f9d0",
+          "summary.json": "c6024633ff6ff9b9b0881bf0d621caa07da57211fb16245416fa8be18f755a58"
+        },
+        "sourceSha256": "e86949b0650b2a263b79e8bf6d520886984f555e40cbf0c1e088325c17704ff6",
+        "suites": {
+          "//app:admission_test": 1,
+          "//runtime:runtime_test": 13
+        },
+        "tests": "26d57c5e-7405-4291-babc-6b4cab24da11",
+        "upstream": "8e0ec5de-f130-4023-af79-748bf4a50335",
+        "verdict": true,
+        "verdictAndElf": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+      },
+      "policy": {
+        "allowedValues": [
+          1,
+          4
+        ],
+        "closureSha256": "f7d60ddfc3f114b235321a7a4680d1ca3d1907575e05684708c2cebf7fd92ab8",
+        "deniedValues": [
+          5,
+          100
+        ],
+        "generatedLedgerSha256": "fc612b2b3c2e40aa32029dc3544eb89d68ee4701d5e90ccf54e52795906111ff",
+        "limit": 4,
+        "policyFiles": 5,
+        "sourceLedgerSha256": "5839ba0f8e97cb7c4ff629ebcaad856c7b8be959a9a36df6b2079be7dcc320bd",
+        "witnesses": {
+          "1": true,
+          "100": false,
+          "3": true,
+          "4": true,
+          "5": false
+        }
+      },
+      "preparation": {
+        "externalHits": 56,
+        "invocation": "d842d3fc-c816-4b4a-890d-094d6c2a3911",
+        "normalizedRepositoryCacheSha256": "5c87f6c64462271d39434931e6da9477ff3c1af49166f853962fabae21666793",
+        "projectionSha256": "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa",
+        "rattleHits": 51,
+        "repositoryCacheEntries": 10682,
+        "sha256": {
+          "domain.log": "634e975cb7f82f1998d0c74eda730db16384df7689dbd71069705598dc31c455",
+          "external.sha256": "2d56beed89a7727965fdbdd0d11477c808af3aacf6f4d72dea6fe6630ca954a7",
+          "guest-image.sha256": "9ae5ac7f040282e954bc3c9a5cca17e3c129329bec7dc0559fc8db9ab2c4d133",
+          "inspect.sha256": "a128c098825d184e07b6ea8bfd0c11faf69b091198abb4509976787bf6d5b703",
+          "permissions.json": "03d0b5959a45ecb2430e16650c8231d26e7e49732fdf17345d6b24cdc0de5333",
+          "rejection.log": "61904c1d4d23b60a2c76ebb497ff5f8581fb8faeb36346b79bbca6bad4cb10a0",
+          "repository-cache.sha256": "6b24676f8ad28e22d5daeab7c4766504438c8373b8d1bf6eb0ec69d4b25f675f",
+          "upstream/events.jsonl": "3beaacb418b2b1cd5cbfc5628513323331cd0c6ef2acdfcb987b9fb3ce291130",
+          "upstream/reuse.json": "861ba28d5dc0d96ad9a700c8d81846ed62722b7f3e7e3ec59bfa40c29bc5a7a1",
+          "upstream/spawns.json": "645f09365e0e424f5b18aa5411715810e3ed910a28155a6f50d1215e62bb48ea"
+        }
+      },
+      "rejection": {
+        "commit-invalid": {
+          "case": "commit-invalid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "invocation": "eaf79e43-fda1-41f5-9c9e-c38dcaee5237",
+          "logicalErrors": 1,
+          "plannedUnits": 0,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 0,
+          "sha256": {
+            "before.report.json": "0ecbd0b0076edb44818b01086c88cc38e0927f422dbc4a5ef76afd4abd235672",
+            "change.diff": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+            "engine.log": "561a001345ee2e6aea32d071b0a5867a31c689b730494ed78a0d8ce499b4299c",
+            "expectation.json": "5490d6ec43aabfd172d348fb88cc555b52ddc4c65c76e8d0531b7b61f43c8b18",
+            "inputs.json": "3b85d3487cc83109d6d1a4c0cd7fea643123b794a48b858b799cdf035781d90b",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "2a675d16b8d870121e308ba8785c8955d6907ee85e11848e5fb8abbfd345e661",
+            "link/program.json": "e78967d3410a9c09542543df784e00881e6ea09b33cd8cae64c000eca04548fd",
+            "link/program/diagnostics.json": "f142b4e12bfca1268c684fd2857189c003eb749c6f3dc3b5a380057d529da540",
+            "link/program/events.jsonl": "2dda87a862657252391f1d7e0d9f7a5d03aad3c4930a985080c1f2b443ff1b48",
+            "link/program/launch.log": "8c682f47bc09c2b645b5ce3431ba4c505d0c6f5e7b62850f688e74696850f614",
+            "link/program/spawns.json": "5666a04e19241edd49db9b719db856fbb01988c27b1ee7d5324dc92368807689",
+            "link/upstream/events.jsonl": "b1dcd1e52dbed68adaacc0c5eba3f11404baaaf7cf3f7b9e5c6c3e8e9f1f1416",
+            "link/upstream/receipt.json": "b127e354eb19e360c6d0f2feb757f848219b2fb2c767c6baf2dc58a11a151fdc",
+            "link/upstream/spawns.json": "574f5a818fb880f1116fa41bfac11217ce8f519326c7a50f7601359b82dc833a",
+            "request.json": "68b7d383821d5ccf630772371ae73841a6938ab46693d80c9f98d88dd42467b7",
+            "result.json": "dc88fd1cf62f115439027a6adcfe7b625c906dd00960a2807b6229c9a11072d9"
+          },
+          "sourceLine": 57,
+          "sourceSha256": "f08a73f95306cfde0d5f1087172a8e44bbb12c1fefd29ba72b2521d2ec7864cc",
+          "upstream": "d6623785-4ede-4b1d-b762-4028a450bdbb",
+          "verdict": false
+        },
+        "commit-valid": {
+          "case": "commit-valid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "invocation": "005bda6a-e587-448f-a7b4-8de45e2d3fed",
+          "logicalErrors": 1,
+          "plannedUnits": 4,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "0ecbd0b0076edb44818b01086c88cc38e0927f422dbc4a5ef76afd4abd235672",
+            "change.diff": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+            "engine.log": "f2dd5734288ed95828879c8c4ebe3309e05f494b2a656152f8320fb6128091f4",
+            "expectation.json": "795fc08ed7024882dec0039332fc7eb75f1dde57688465f9427d3c76c7313256",
+            "inputs.json": "324c9a63fad9f9e1ee8e7cee7f1e495a4f206a4b6b4fe59acc701049d3b0c626",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "6f74903917542042344b5bf07a1f3b5af510b2ae94b50527fcdf73753b9b7bb3",
+            "link/program.json": "b487557dbda36c4e64f33341588ac7dd15d384309b8e17a26ddd4fa0e517670e",
+            "link/program/diagnostics.json": "d398f58e5630fb0f8e2a1bab06c273711a0ded6874cce3f4734a0cc96cec3edd",
+            "link/program/events.jsonl": "8d4ab639b29823c2883eddecbbf3b9a7a174a83bcf6b71cec4cf23059d6df370",
+            "link/program/launch.log": "d249baa19a7443d541653193a417808a7acf535c5ac6c577cbb59e3633bee3ea",
+            "link/program/spawns.json": "173e2e6bda3fa56f0ea498943e34e07c2f12a74585566a21be1f579b1d41aeaa",
+            "link/upstream/events.jsonl": "eb5e9a3f3a2629525f6ebad76c6262756d53a7e6237c10c524776b2413720848",
+            "link/upstream/receipt.json": "550bb113d193ebee5690405d54eb6ee5999b2c6ea6f42f3bea5d2c71ad6d570d",
+            "link/upstream/spawns.json": "15c40a87137f880936ec2184e22840b82360a6449b37ca1172635d7d997926d1",
+            "request.json": "1374e3672121a7d322079075f5b851cd00a455104c004012f601543e03ad7bbc",
+            "result.json": "e2152663d9f6e5afd48a830617a42cb905e5e865b4ba2a2e0304d552cadd0fb5"
+          },
+          "sourceLine": 60,
+          "sourceSha256": "97f55cd5b89e98896269788b359950fcc30a7ef456f27bb0e7bf574bee34cb3e",
+          "upstream": "9512c35d-1d43-476b-acee-24273501b9d6",
+          "verdict": false
+        },
+        "contradiction": {
+          "case": "contradiction",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "c4c33c8e-e771-4443-907b-3e8cb0fd52e2",
+          "logicalErrors": 1,
+          "plannedUnits": 1,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "22bdcf17f1fe2468deec1a6bbb0e5972d84172e5f0ff13f3840383507ea75a69",
+            "change.diff": "9bb58c1f6163a81fe87dd991052067e3caa63f9f5acb9e90c112c18ebdc3d69e",
+            "engine.log": "ef69ec6fda10544edfc00d92fb5c5e1accb3157d0a39a6f5a690d4a79739e248",
+            "expectation.json": "37263990b06f9a6e8afecd71208ab640bd3be0e0743a762b8c3f79e51ea4d98e",
+            "inputs.json": "fce9a17184b1b080a68009b723ca61efd16c64a813e3f00babca31e5bf0d2720",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "0366adf8cef7459ed01ecce69275611c43f65021b1bea1247ac68fddf65135d9",
+            "link/program.json": "07b7312f742155a8a4d7c4cbc4b26caba043f5872fbd91e009c1ad660d4aab67",
+            "link/program/diagnostics.json": "c22daa562f2e57614e1e0c2e4325b6007279ca61bf2781b9d1a238741db2d761",
+            "link/program/events.jsonl": "3ede5d388d51d7e4d2ea4db8455fbaa2aab059d32c17384dd98adc0d05f710aa",
+            "link/program/launch.log": "90b18fd8b00818415069e434792955adae73c29e65fa86f76e21e97a0347caf5",
+            "link/program/spawns.json": "1865c8926e07970380559421b534e84088d7e78e2149e366a9ac4d2473fc1e83",
+            "link/upstream/events.jsonl": "d3300b420c5eb39549095981581fc8a84a90813f7df28b3da456f7e44ecd2256",
+            "link/upstream/receipt.json": "cdefcc7bacc6e10917674dcab4f744cf9f9a7073a3d644a6d4c0afb50e13ff2f",
+            "link/upstream/spawns.json": "c20e38399b704ce886bd9fe8e7dfc181b8d58c87a7da494ab743f4b8b7a4be73",
+            "request.json": "3fd1fc11e7b67a144f822270450a5020086f3fdde40c0a7268a6383ee409b3e7",
+            "result.json": "a38c6b655e0f9d948fc0b6b09337ea1987934f0f5cb1a14afe899f2f09788acc"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "91b258dc889e922ed3b3553e86c6e0f00b6de073fcd88262a7f42273514b3a03",
+          "upstream": "ee28f582-0ecd-462c-a0d5-a65cbd7f2b08",
+          "verdict": false
+        },
+        "equality": {
+          "case": "equality",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 4)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "282378b7-bb61-4d1b-a361-f88633f4662f",
+          "logicalErrors": 1,
+          "plannedUnits": 4,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 4,
+          "sha256": {
+            "before.report.json": "22bdcf17f1fe2468deec1a6bbb0e5972d84172e5f0ff13f3840383507ea75a69",
+            "change.diff": "3a16389d3e702b34d783c17840219495c3fd063b604b9504c5cda8006f431736",
+            "engine.log": "3e0b7284c3449bac3a3edd33f185e1006fc1949733077ba888a53bf5cb1726e2",
+            "expectation.json": "1c3b489d0360fb19899f64c678949e7b64c79dd7c7fe6984c09713260e9bbaf9",
+            "inputs.json": "1659c3b31762428a1eccd658f8529920bd89063de6542054a34e0251d978de5e",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "2b68dd7e35751c4e0646cc32307e2444433722d44df5082711e8966f2a4d7170",
+            "link/program.json": "5af9738e2cac7bf19942efc3b1f7de640b9e88488446ae3c10b5faa4ff933543",
+            "link/program/diagnostics.json": "eff19ddb58cf695d67351a9d75ec3d142a1f8acc196a954cbf3cf0c738a48fc2",
+            "link/program/events.jsonl": "c1f51a2a74e33a7b2831afb707487cb5c7a4e5b7e8df8eaf1943a99f8a3910a4",
+            "link/program/launch.log": "6fec2e174dcba7fd797149653d8bb4d525a3252226a27a10626f88c9eea772d7",
+            "link/program/spawns.json": "58929f5df82eed685851210242d6e3f131f58c1c40c3d044737464dee8618386",
+            "link/upstream/events.jsonl": "679892de3f5d970abf4f184cb0f8e321366eae0b59dea20d312c81b5bd6836b4",
+            "link/upstream/receipt.json": "8cca8b5478297b16951bef38899b03c974e82ce2d88d7da4d21eb73eb32ce552",
+            "link/upstream/spawns.json": "7727f80c8594c96371e4cc369c7fa7e86f89b698d4442e9b5eb2ad42297ce3f5",
+            "request.json": "923d9dd22c166b651b7bc7378ce8aa1355f0fbb68a9536408a11c2038ed70d70",
+            "result.json": "2db2aca2115ca367ee47b087889509e07df574f7c11ffe16685569ff613cdb28"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "e24a230f0ea739b1504dc386830e35b669c054602196656f2b7741b5b70de39d",
+          "upstream": "6f9386d4-e914-44ac-b4d1-4b37625c2f60",
+          "verdict": false
+        },
+        "missing-allow": {
+          "case": "missing-allow",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "invocation": "fefd1e55-1f1c-4e12-a50e-494febaf9d6b",
+          "logicalErrors": 1,
+          "plannedUnits": 4,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "22613bffdec4afb80345aabbccd90081efd0dc135641d1f25fe3a656d1e66a35",
+            "change.diff": "dfb3c405b883801aa81d3d03595c54ee9c3e5358a13f964e6440927c2a978a61",
+            "engine.log": "1a035ffe5450b330db6cc14ea89f0b1e1a56bed38bf28f68e916328922d9293e",
+            "expectation.json": "aefe131861f87e9e8c1e9f7d3c3668354dd1fbd8278ef7c8fd24547782ab8bf5",
+            "inputs.json": "e7dcc103e79c2022c0c9e1e54c5870fef4a2c6f3c45a7a96e8a06a342e6e864c",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "644369907b6e1d52690a98551707d4d2606c5836e3caf154f788c22d4197d89b",
+            "link/program.json": "1144eb9019f2e480b9e2cb7e595c5976483d1cdb2d131f6d080a459fe364b524",
+            "link/program/diagnostics.json": "6822918ad529c3c3af5d94d7329b7f0476544c109c708a50e30f6bc30792a716",
+            "link/program/events.jsonl": "629860358d3f522415546310ae66897cb49f9ca2c0e2f0413153a3a0f69c1f54",
+            "link/program/launch.log": "0fde2dfdc9fa114c628e9b470d18053448386d1b543cf1d66ef2cbdc2305f5ef",
+            "link/program/spawns.json": "2a327f352e4ac1c94a47975921cfcb83bc6e70d80a8ff6d3670603cbeee957bb",
+            "link/upstream/events.jsonl": "86093159e0ea5b8a681ffb8910818c459793b13908a11e3e7b641fc7c245eafe",
+            "link/upstream/receipt.json": "e0ea1e6784f8e34aab9f499bdcf305c8726b29d78ebb65389cca5ac123725a09",
+            "link/upstream/spawns.json": "b357f71a2a53469fc3cda3fdf2f71dbc0878e9da32e3a98a40f642fd2c7f1102",
+            "request.json": "7a7ffee7cd762bbd2a50153cf67d96cdfccfe3497513a21845d0ea31ce7ed865",
+            "result.json": "28253c4cedfabcd514da2253403a3a3afa3ce7562b8166d78b6dbc1aa212c7d3"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "upstream": "64c45e79-f85d-445a-9f09-54beb4f63455",
+          "verdict": false
+        },
+        "missing-deny": {
+          "case": "missing-deny",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "invocation": "c83817bc-ed7c-4f60-a622-82957bcfe16f",
+          "logicalErrors": 1,
+          "plannedUnits": 5,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 5,
+          "sha256": {
+            "before.report.json": "22613bffdec4afb80345aabbccd90081efd0dc135641d1f25fe3a656d1e66a35",
+            "change.diff": "06bcad19d42858abc3ebb688d9795530b64596e618bf7c8dbf34c4b6af6b3492",
+            "engine.log": "006cb83684b1b43a34f80e2f1043d99ebb023fd5a5b0eed54a16395e95e64de7",
+            "expectation.json": "8fb2a43d032a3e0a58c67955e54835a762b729cc9c031e471f64ad63f3067155",
+            "inputs.json": "62eabb645829c1fb4a283cf8a30e820a9931c536e630787711be83d9195f97c1",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "bd3f669d9d00a0c7cc4b720a8783ab72290a662942c80a187a687df523977866",
+            "link/program.json": "c56f6b5c427faf87d0277f18c98001baa262f41bb5975f310b34b162fe8af3ac",
+            "link/program/diagnostics.json": "19a32ab2a8de650e8f53dea790af524297023fab9432d847235f66993bd5c9df",
+            "link/program/events.jsonl": "123043a8c4dd5997223b1296761785a93a9a6d735fdb096e0e387b4c6316cf41",
+            "link/program/launch.log": "657d0afd074d92a7dd4dff23d1a0047c5c7672c79d04a3d6aae4d9773c949120",
+            "link/program/spawns.json": "1949969525e3ed4c36030c240ea548d729e71e9b6d07670d9ac081c6fa5dacb2",
+            "link/upstream/events.jsonl": "fcce9dc071b97091982bd2c005518a9bbde7f48be83d0587a5c5a77d62a2ca57",
+            "link/upstream/receipt.json": "8ddaf55524840c1172a662164f9b3ac2d6a83d062be34b89aca8fa16cbc26036",
+            "link/upstream/spawns.json": "e28be86ca659632da9fa0a42962f0af396160e0b7d7ea451347eb2b8769bc722",
+            "request.json": "9631cf853b6594be85140ed31e5607b7c5c11822cf1a5f1cbaba2de0bc934660",
+            "result.json": "f8818f9dab7dc0e8fcba04412cf54487eaaa09e2739381fabdd7db29e5ad48b7"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "upstream": "28abb534-b4e4-42aa-8fcd-0b4df3a3f45c",
+          "verdict": false
+        }
+      },
+      "rejectionSummarySha256": "667a313453196845dba9f6762792bec79bf5fffb45f3b30dc0bec298944160bc"
+    },
+    "edited": {
+      "acquisition": {
+        "artifact": 17472436932,
+        "fileBytesIncludingLedger": 576785676,
+        "job": 157035281550,
+        "jobLogSha256": "0e82a0b8a2c9bff56d25978e9d4230964b60cda72fe6db74db573f8e39c5e540",
+        "ledgerSha256": "9fc92121d4d699e14756eef82c96b0b592f8f3088ce8db42b63d9abe4fd758b3",
+        "sealedFiles": 525,
+        "tarSha256": "d2d09aac91def0b9e4f130f37d270da4281d5cdcec0e94f93a1894c121e50b8a",
+        "zipSha256": "923009c49bc61e46b3e4cc70e1e41e8a418971f2ff45200cb34446a97123906c"
+      },
+      "domain": {
+        "externalHits": 56,
+        "freshTheorems": 4,
+        "invocation": "6e0793fc-3a1e-4a23-a17f-fb5c04b7fd7f",
+        "logicalErrors": 0,
+        "programActions": 11,
+        "publication": true,
+        "sha256": {
+          "after.report.json": "3684109c1b436957703baf22291bfb4d9b65beaec11bdaeef2147656001fa503",
+          "before.report.json": "9d52cac306a4949e25d2853a089e036aa545c71b1f85343870a1d06b7ef7d094",
+          "engine.log": "c05bdc4a64190724401dd7357b608cf10013ae31ce900c3b927af67ceb9d22ff",
+          "inputs.json": "76bfd393c2fc01d302076ddeed4816ff99e3b55f4cede243709ac70d037dfc7c",
+          "link/engine.json": "621f673ee78b10b0a54105f6ec40997eaa233283d48f71f45d45fe738acceadb",
+          "link/program.json": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "link/program/events.jsonl": "6c6a70d624bf32a0a14ef29beb655ebbbf1a5294c6dbbc2e87a6baf514bd1768",
+          "link/program/launch.log": "7044872d351b1f0f2391d457fdd5b4a3c78780820a90fd85f0df6d1ce9d0baab",
+          "link/program/spawns.json": "7ffb571a5f006227d5c196f6301e9ded362dc13913d1f95700d93ebec5072b02",
+          "link/testlogs/app/admission_test/test.log": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+          "link/testlogs/runtime/runtime_test/test.log": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+          "link/tests.json": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "link/tests/events.jsonl": "20d86877bedddd1786dae490c6dbe01f20e4d5483863eb6da271dc121518033b",
+          "link/tests/launch.log": "db153912c07e06e89d0b242104cad9b5be697b559a46a51cd57dea4a90be3ca2",
+          "link/tests/spawns.json": "8a39429129b1b98f9d6516525f8aebc163a4e9a8de881d14909fc8b3aa45aaa8",
+          "link/upstream/events.jsonl": "76584d3a94eb39e1b460d4a093e805abc450bb726642163687c836ecebe8a267",
+          "link/upstream/receipt.json": "41ed3a241c9982737de76cb5e2b954a28d8e2eca9790d8a05dfc12a936ea8509",
+          "link/upstream/spawns.json": "a4055f7508c9bc34fbec487349d8975f5b046161a124011acc5d0a60f5f3d7ca",
+          "request.json": "3b03ad92d42b8329886cb371152b6f3807a4228b36e5bc5dc779e2bfc6f3f9d0",
+          "summary.json": "3e49cbb2fe066f1cfffd5421f9623b6488ed1a6508cc8565b39ae24536893334"
+        },
+        "sourceSha256": "1553681c717849b867f3a92e61c61841ea488931ed50279a4aae6f6278f7fa70",
+        "suites": {
+          "//app:admission_test": 1,
+          "//runtime:runtime_test": 13
+        },
+        "tests": "8ee0cfcb-a5ec-4ff3-8d35-89acff4c2aa3",
+        "upstream": "06975979-7eb5-410b-ab80-0ab6c85bd6f6",
+        "verdict": true,
+        "verdictAndElf": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+      },
+      "policy": {
+        "allowedValues": [
+          1,
+          6
+        ],
+        "closureSha256": "29384dcdd2a2747095fcca9dc5cdaab25b0b3753f55cb7860025bce6d2ee97bb",
+        "deniedValues": [
+          7,
+          100
+        ],
+        "generatedLedgerSha256": "8043ae5f86bc0d62a73840207073010b5262bb6e69b14279df83a3972a065b6b",
+        "limit": 6,
+        "policyFiles": 5,
+        "sourceLedgerSha256": "67c3098eb948c4796bcfcf0e03200d20769c8414fede53737d95230129501f99",
+        "witnesses": {
+          "1": true,
+          "100": false,
+          "5": true,
+          "6": true,
+          "7": false
+        }
+      },
+      "preparation": {
+        "externalHits": 56,
+        "invocation": "c0ce5a88-c9ec-46a9-85c3-e74879d4fa37",
+        "normalizedRepositoryCacheSha256": "5c87f6c64462271d39434931e6da9477ff3c1af49166f853962fabae21666793",
+        "projectionSha256": "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa",
+        "rattleHits": 51,
+        "repositoryCacheEntries": 10682,
+        "sha256": {
+          "domain.log": "0a26b3994945b9e1f99ba779c1ba3aaef8ff6739f1beb6b3d476426b51c43887",
+          "external.sha256": "2d56beed89a7727965fdbdd0d11477c808af3aacf6f4d72dea6fe6630ca954a7",
+          "guest-image.sha256": "9ae5ac7f040282e954bc3c9a5cca17e3c129329bec7dc0559fc8db9ab2c4d133",
+          "inspect.sha256": "a128c098825d184e07b6ea8bfd0c11faf69b091198abb4509976787bf6d5b703",
+          "permissions.json": "f59c0fb738e665e443a6ea2f73b293e0df1d4c4826eecfb1315554c7a6776108",
+          "rejection.log": "0ce3212db8a5bf06eecde58501cb692b9488a06952c242cf34ccb4dc87f5d057",
+          "repository-cache.sha256": "df0592042d782ceea5a994040868051dd5e8f521ac97854fc2752dd1acab86da",
+          "upstream/events.jsonl": "f8f9eead406540c3873afe58dd0ebc314e2694518e6ee9b66feef9f9b4c2650e",
+          "upstream/reuse.json": "49af90998b06be9644ebf3ca640935d282d61b9db7d0cbd57ae2c8bb84645af1",
+          "upstream/spawns.json": "3058ee0d6d6582e68820fb2b377c75cd948632460efa7c9c8451adab29e03c0c"
+        }
+      },
+      "rejection": {
+        "commit-invalid": {
+          "case": "commit-invalid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "invocation": "07ccaa64-f696-4de2-9204-f6dbffc79e43",
+          "logicalErrors": 1,
+          "plannedUnits": 0,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 0,
+          "sha256": {
+            "before.report.json": "6a8c35aaf2363fe45f6030f08d7bf4dad8242016c5125273da99923691da34bd",
+            "change.diff": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+            "engine.log": "621564ab75b2b35d1d46f4d5de2a0eef0c4b4140bc9aae48124ce046a09dbcee",
+            "expectation.json": "c35187a4b551d06080659ff34f677866050e25a9a3234f7ba6a1f37cfa23fff9",
+            "inputs.json": "687bc9231f0d900e14cddfc394756b23f1c1c162b2d365b18b6838c3bf5aed92",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "2a675d16b8d870121e308ba8785c8955d6907ee85e11848e5fb8abbfd345e661",
+            "link/program.json": "9fad86aac049aa50e20e60d4b9733dfa2072874ede0edaf9327469634265802f",
+            "link/program/diagnostics.json": "d6f239ed8da2a0f2ce736d205720b2032d59ee9e9d6cf267a5eb0596c8b79e45",
+            "link/program/events.jsonl": "253b9e2a378a76a8b8ea6e9bf0d4d8d1cb2acc0f6ee7a06d247e739c0087c42a",
+            "link/program/launch.log": "19ffd5352dd6d1c0a855e88b738c156a25ad3eafb6a02c84219f6a626bc49ab0",
+            "link/program/spawns.json": "4a8e0ecb350988fdcdd0f85af9e255aee7f95fac62a7c22916d3813fa8f48dc2",
+            "link/upstream/events.jsonl": "fe33fd37bd3f2ee14ed92a1cc3969a292b9b6c5c5e529d33ff41ad9298ad5f31",
+            "link/upstream/receipt.json": "d6c23b266070928b6b7dd357f8431310138a331ddfb90826dfb4eae20f77cbbb",
+            "link/upstream/spawns.json": "c102607ccbc2ba60cf72b0d26e0d52a6898fd38e04bf83bbbebff439d059b591",
+            "request.json": "11babdb4a41d739a55c9abf5edb73a2d39e805d7e0bd75b6fe60f62979c365e7",
+            "result.json": "e1bd1a26a3c5f8c01f7298668a287663ae69f56b54384cc870c2379640e07f52"
+          },
+          "sourceLine": 57,
+          "sourceSha256": "ef74e1d8e8261042d95755859922420b627a91d0e3feb4b57b7f06f2b04874b5",
+          "upstream": "b8bc31a1-73f6-419d-9876-507c0794f4eb",
+          "verdict": false
+        },
+        "commit-valid": {
+          "case": "commit-valid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "invocation": "47ada99a-315a-4f20-8cd9-636df81e2d91",
+          "logicalErrors": 1,
+          "plannedUnits": 6,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "6a8c35aaf2363fe45f6030f08d7bf4dad8242016c5125273da99923691da34bd",
+            "change.diff": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+            "engine.log": "436173f21db9ef9471eecadecdfee871f617ce78a7867b1323b9a69d216ba1af",
+            "expectation.json": "a25672d25a8ef65e10f7b0d382afaa10c327da88cd98718d851f2626bd3b9a06",
+            "inputs.json": "0aee7132b42104d7a0d4d9f3686902916d64e2d0a269cd93d3c0716823385f31",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "2f58c7129b2c6af42be1082891655509c718cc4249b1c7a10dddec72f2224b25",
+            "link/program.json": "e2d8d5a35a68149675d56dd0a679c0095b1f2a262718be04b3026caf091544fd",
+            "link/program/diagnostics.json": "ff5fb11d45ecee9569cf7477e66d31bbac9cfa4a99248143037c9a89ee0fb024",
+            "link/program/events.jsonl": "f0d09455b22625a4159a2e43792b7bcce4a92107fc8ebd3c69949ea2ccf1d102",
+            "link/program/launch.log": "1dc909e91591487345a162c614f71eeb1f2bbdb52db392b16b92b03169f5875c",
+            "link/program/spawns.json": "7bc78a2f3d8d555d9bd95b6fab86d43dc7e3ba8c4c382df739fc0d088c72d4f3",
+            "link/upstream/events.jsonl": "2d4019763f66a3093869e4b168e72b21b1568801e7499baa071ab5c47317b0e0",
+            "link/upstream/receipt.json": "f8a043508dc04974618124d0923ea9ff866ccbbd80b35a91169ce26d429b699b",
+            "link/upstream/spawns.json": "18e531ec9534f9f2a9407b715c0208cf428cb27957d2b71471b4fb561cd6eed0",
+            "request.json": "cf95a05767faaf979400203f4fbd9aa02823caa2e55f7e8ca2454d0b94d0801a",
+            "result.json": "30210130a232f42fa0549d90e111f9dd95dd7e6b22f0abf29a41573ce27c9b72"
+          },
+          "sourceLine": 60,
+          "sourceSha256": "dd4f3ab09c751d3ff3082b8fe3623b6b24f4ae72c365d9919715b528e19d8fc0",
+          "upstream": "ee84f7f1-8c5a-41af-baca-b628f1fe726a",
+          "verdict": false
+        },
+        "contradiction": {
+          "case": "contradiction",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "374711ac-ecf2-4dce-ba74-84353fc4abb5",
+          "logicalErrors": 1,
+          "plannedUnits": 1,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "8374f1cf356fd95608bd0aaa50ae748d2ffe1f1e9be814c8f6325ddbfd2614aa",
+            "change.diff": "c3addfe3c4bb42dd40c0ff38eec2dc5a9a3c358d1f11f16d172662ad8c9411a6",
+            "engine.log": "818571549f5ceb209ccd138d821ff96a5fc74f54321f18684e8a0a889466e850",
+            "expectation.json": "0244a736a25352deab845ed428901aea59e287b0c8b9dd9e568e562c7820db2a",
+            "inputs.json": "0f8d842ecbaf4db88ff9a91dddf1ca4d12cd7b6489339cedfd549499b7d09632",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "0366adf8cef7459ed01ecce69275611c43f65021b1bea1247ac68fddf65135d9",
+            "link/program.json": "ecd9249eaa29c5fd5b97c6aca14dfd5bd196a04614d5070bab13185627358872",
+            "link/program/diagnostics.json": "38dcc16b4d5cfe029bd2ed157ecb10c44948fb35d321f58290aae8b4d249895c",
+            "link/program/events.jsonl": "2d7afb0e1a9fe2f6208e3ef1bdef65a4c801d8c0f8c5fdd1009b81f0d8825a3e",
+            "link/program/launch.log": "265cd2f85aa6bd211585f1355d2568f461456eb17374cfe85000b1e8b49234ff",
+            "link/program/spawns.json": "db269f3cc0b5e536bb6c76076f7bead227940e03816ed4eed130e05442f32ac9",
+            "link/upstream/events.jsonl": "b779a9798f99a6b599f9b40827ab18a3e094d2a2b0f1c694992d777e17b97dfb",
+            "link/upstream/receipt.json": "9d5ebe86cca9e9883d25e5eabdae35f367cba271b9c50c76b286bdfa5edb6c1b",
+            "link/upstream/spawns.json": "56586e2cbfae4bf842e47d2d342876cfbe0c99efc65ad9f0ea57c557a0c6bd52",
+            "request.json": "3518542c7515ea06d9bd154913130eccfc1a13c8b053fe94f853e25ae44ebcc5",
+            "result.json": "786450693fdf27eddecbb794570c59bbd4e3fb733ef9a02f73b2cd6dcb04918b"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "b2c6e7eface5d64d38ca1f2e8bb9f2badcf0c357ed70bbc42dd7adb4b27832a8",
+          "upstream": "0e6ed2f7-343b-428d-b351-42b8fa699c3f",
+          "verdict": false
+        },
+        "equality": {
+          "case": "equality",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 6)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "11e13dfc-8324-465a-a88f-224e8330eb23",
+          "logicalErrors": 1,
+          "plannedUnits": 6,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 6,
+          "sha256": {
+            "before.report.json": "8374f1cf356fd95608bd0aaa50ae748d2ffe1f1e9be814c8f6325ddbfd2614aa",
+            "change.diff": "fc879575031d411b4186ab85f0a17b6ebcb22d180d053d7f210e144ff8d74714",
+            "engine.log": "1fc9ec8bb638ffff65aeab7b630a23c2b09bf4d02bbaa21c6fa6ad4eaab04b46",
+            "expectation.json": "16384d57a75a6771a7d7bc953b4ac64f3c195d7a9f04fb15725a83f2da7ec5e7",
+            "inputs.json": "b784e8d4559f33a98b519e15b39d0c9209d25ff057868a0c8953f4dcbbb876f7",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "370abeaa0645e686e94e6e283624d2f1770bc310585efa5eb3a4829070412e8e",
+            "link/program.json": "3c2cc99d9f84d86b02b664eaf7bedbb3ae516d0a0ae4f894e295c4376ce18b10",
+            "link/program/diagnostics.json": "c018cb2970f3f35012dd8a4acb95589238e68315e05aabedf341e6857c03201f",
+            "link/program/events.jsonl": "51f2e7fd104553ef2239d9ac5f035b0b367bdff98f6e7588a11a5d7b1244c709",
+            "link/program/launch.log": "051dc86196c3fb539f50a2581113cbbdeb88263f6b720a827089c8e792b40c4c",
+            "link/program/spawns.json": "f6b8e90f5631c4da902ec51625b55f39ea6ac9fc0a573660bb20a06275d20791",
+            "link/upstream/events.jsonl": "fe286f5c14ff256e1aefb512c5fb8cca9afca2d881f6e7fba4e183f28efeac0b",
+            "link/upstream/receipt.json": "a561113dd120e2d3943441dc8cb4926999717ece27956668b25ffe0f08267236",
+            "link/upstream/spawns.json": "2c7a6b9c3aec304e46b2cfba1358a2f052cd4b9136d9108651fc5806ec1f8468",
+            "request.json": "e9cd6320eaa02d3e47e310698961a4b4ed8284b604cb2de7280cd4c4911b5110",
+            "result.json": "4fe97aea74660a84f70ec6677185b6394d82cafb77b0b62f301a50c57d55865e"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "e78cdd0593fce8ce47fbc974134740fb6b4b63bd4e581a4ca23813b44b7f31c1",
+          "upstream": "d7238c9a-b235-4ab7-a140-05dc6d8a55a0",
+          "verdict": false
+        },
+        "missing-allow": {
+          "case": "missing-allow",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "invocation": "bf765ba8-c7d7-4a77-ad2e-604a2b1ecd67",
+          "logicalErrors": 1,
+          "plannedUnits": 6,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "e6327731213a1b5e1711b15bbbbc06043e55915cd4def9cf83584d58984045ab",
+            "change.diff": "94c7ad1e12c2bdd967eea3447bd6fd04a92456f35d7662d42d9edaa7d0a915c0",
+            "engine.log": "bd17365cbda7a897178619ab7e5f47b12b03043f00a49317ea6a34289a737d7e",
+            "expectation.json": "1b82211fd2ef2d80a96db9e9727ae97f724dcd0c45792f6e6feb5090a873a589",
+            "inputs.json": "364c9201174f9ba981bc3ec6f41dd887b5237201d9d052e58e3ed86a65cf6566",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "298ced294bc65ff57ac7179d6b51d05ce23d372347fd8fa0754e312d59ecfea7",
+            "link/program.json": "186ce14dae985fba89377eba19175c171b5d7dd3e21da45a4553d2475b03db1f",
+            "link/program/diagnostics.json": "4e7110a197326f949c19cfa8f3088c5ed034811415aa41a3fba420eb32f4d3fe",
+            "link/program/events.jsonl": "f13a38638ea811ee478866a57f87613c60d822c825e0115ee0f1b28a7102d97f",
+            "link/program/launch.log": "e805f03c3c73e62a37a7e885896cd126071ac16a9b722f5030db538a0a3e44d8",
+            "link/program/spawns.json": "367088c576629fae939d6204d706b700b48fc3ae2da39f822b32f4456cf372c5",
+            "link/upstream/events.jsonl": "7c9c6448fa93f935c67856620475541137d02deac14c16dc8080399c76f4da82",
+            "link/upstream/receipt.json": "2070dd4f3401389ccfe1570618e826b517c8c1cf1fed7d56ec823fb876109bdc",
+            "link/upstream/spawns.json": "7d3533539714c491ab753f4e01a314953d9f1fa07b3ba741eef74f3987e498fb",
+            "request.json": "ad6280a5544cfb7075619d229437c1a6c4cd04f29bcc0f8fcd12de7d5472421c",
+            "result.json": "53f7542aab5691d20111433909fbc3a4de2e3a13b3c475b061d1fe9289d662e5"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "upstream": "20f2f96f-5b0a-4193-aa62-c05cb7efb9c3",
+          "verdict": false
+        },
+        "missing-deny": {
+          "case": "missing-deny",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "invocation": "c67c8cc2-0218-4599-8da4-17922ed8c6b6",
+          "logicalErrors": 1,
+          "plannedUnits": 7,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 7,
+          "sha256": {
+            "before.report.json": "e6327731213a1b5e1711b15bbbbc06043e55915cd4def9cf83584d58984045ab",
+            "change.diff": "1cd19668409e338327b2410c335984ef4c21e7799754fc78fd66c425b4e61282",
+            "engine.log": "6be043fe3536639b01f68a1e1e9bc0e355847483e6b97ead1aaeb8885eea1ba4",
+            "expectation.json": "9ebe0da6f4e0742909de8890dc05418b41e50bcde61f0e2ee47dad289dc7268e",
+            "inputs.json": "3d493fa94cfaabbf14196056f681d062f9812ccc3e93cf620f39b2afc35c705d",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "64f154d189104fc2db84d86fc46a54b69d01c7267c925f0415f76054d32d9a7b",
+            "link/program.json": "d9f0408cfb879cee7d8f1c454f9f638a0a4aeade7c5d53b326a8f12a5b28aac5",
+            "link/program/diagnostics.json": "4b9fc7686abf56c6d01c1bba8bafc2eaabbe5bc570736e6d86ffb911089ededb",
+            "link/program/events.jsonl": "868df37ae69da200181e0086fcd71e1771cf0c20b6ff1379f8790ffa885900b7",
+            "link/program/launch.log": "83064935f2b2a8eff59a3e49bd53f14ce3756b0f084a19aa09d54f1c03d909a3",
+            "link/program/spawns.json": "726b9fa4b53ffdb15586942e586c0cd9733ab55081500501850722a71491256f",
+            "link/upstream/events.jsonl": "fb643252524a4fffe882e72a732b3308790c241ddf656d4597369b97d5260f1c",
+            "link/upstream/receipt.json": "e9cb281adca04cfdba7709330e0d930a2043298fb2c2126ee920d1040e31445a",
+            "link/upstream/spawns.json": "cb24b8d8924ca59c8d7f6748ba8b24703e6a5dede63f688b67bae1f8bd483260",
+            "request.json": "526fdd92193fcfcf5e254e2e212898579b191e70f3c4762a977f6a9aca142f73",
+            "result.json": "789febb25bc4a306a0ea9128e7ca28dbae7522d920634aa1e45ecfb0b00b3094"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "upstream": "48daec00-2756-462e-aa4c-ffd8a2d37979",
+          "verdict": false
+        }
+      },
+      "rejectionSummarySha256": "ae6015396956a5ac8cc47894193183d8bcef9d4199ff902c1743697d6d325e9f"
+    },
+    "repair": {
+      "acquisition": {
+        "artifact": 17470379435,
+        "fileBytesIncludingLedger": 576780110,
+        "job": 157035281643,
+        "jobLogSha256": "e496ea501505316caa73dfaa23beadae7f5e42e1ce01fe48a8b0abf2e08516d2",
+        "ledgerSha256": "99820b156d69e76d12b3361dcadb4d371cde70673751208f9e97226949955407",
+        "sealedFiles": 525,
+        "tarSha256": "f0d573c5bae7c5f66f3c10d89a9f8ae92f477109a149db985e051e06e34b93e8",
+        "zipSha256": "372b778fdd8fa041b86d5fbe44b88d152cc51bf0e938e86e83c225be1114459b"
+      },
+      "domain": {
+        "externalHits": 56,
+        "freshTheorems": 4,
+        "invocation": "7abf6a1f-59bf-4457-91f7-090eeb557bf5",
+        "logicalErrors": 0,
+        "programActions": 11,
+        "publication": true,
+        "sha256": {
+          "after.report.json": "18b47f0114db4d3df98ef3408b86e393afaccec6fe92e62e0c0dda8eb4630f43",
+          "before.report.json": "b459dbabb3285b26390124da6e47b92e6a1216e108bd6092aec2f692ac342320",
+          "engine.log": "bd8286e9a3494185f00eaae4c58c7004b8aed4dabc86a690a18da85ef2b5f822",
+          "inputs.json": "a309bb22e8dff2f23dea481fc0a261836cb425fb94fd498d6e4be9a92d7a4b17",
+          "link/engine.json": "548e97a0c605288a8b4316e9c87468111715fc06d60d19708baafd6309ecd857",
+          "link/program.json": "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6",
+          "link/program/events.jsonl": "c34e771e4d30741e53a9888ea02dca291ccb35211a8148bdf3b7564562002f9d",
+          "link/program/launch.log": "385583ce09848686fbd539f479537ce4bdaeb3c8ffb2623b2501555bd8f0615b",
+          "link/program/spawns.json": "295bbb7b2f59afd909e546f31af80a141984ab0bf79587196cf2bb2b56b1e079",
+          "link/testlogs/app/admission_test/test.log": "8743991402b5307d357f81bea7806d9191ae852543b09a3d5fcf7061fa53463e",
+          "link/testlogs/runtime/runtime_test/test.log": "c3fedf5c81cbca9bc04295a4c017cd06b3e1597cdb627d169f16b61d1537684f",
+          "link/tests.json": "63cfbcbf0d6bdd2d5ea630f63679f7fb58bc9c786ee285455e89ee3005501e9d",
+          "link/tests/events.jsonl": "30ffebd1afe9426e15b20bfa1cd68ed2b1b94291951c7318fd2e2ec5e97a1999",
+          "link/tests/launch.log": "c84a9244a4246da7d58f09425655374372ed1c645e84980338949ded302103bc",
+          "link/tests/spawns.json": "ec73a53ab05a3ccda05db937d6d6944ff4815dd82d8bc160416b6ef41b6c00e1",
+          "link/upstream/events.jsonl": "d3a28d4e12a258bc2c17d29e4143c9fd00a72cd5dc257396edd349f704761f66",
+          "link/upstream/receipt.json": "a204cdaa9ba56747eb6b1f7dcff65ac9ecae97c3919f65ae7c4bfea84202acf1",
+          "link/upstream/spawns.json": "5a9cdf8cf03fdea6351a7453d344ec7f7ab85c0b564aeaeb0a7f845302515c0d",
+          "request.json": "3b03ad92d42b8329886cb371152b6f3807a4228b36e5bc5dc779e2bfc6f3f9d0",
+          "summary.json": "6615a802b0a8e80e944f6c2336f2c62ca34b534d59e00f1add9ccd7d06e14b76"
+        },
+        "sourceSha256": "cd73dbdac5e21b0c4bd939d8e85f9ab9262380d3cb083fc1f2e2123644c9290f",
+        "suites": {
+          "//app:admission_test": 1,
+          "//runtime:runtime_test": 13
+        },
+        "tests": "00a42389-355e-48a3-9a37-f600a5aa6d68",
+        "upstream": "17669cd5-86dc-42bc-864f-cfc4d23aab62",
+        "verdict": true,
+        "verdictAndElf": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+      },
+      "policy": {
+        "allowedValues": [
+          1,
+          8
+        ],
+        "closureSha256": "b3aad2d4133c975f2dbaa1c17ec98d6c0fcbaf6b28b639228a13899aca34de23",
+        "deniedValues": [
+          9,
+          100
+        ],
+        "generatedLedgerSha256": "5788ef53961fb0846b0ce794fb715765b500432b22e52075ea26344482632010",
+        "limit": 8,
+        "policyFiles": 5,
+        "sourceLedgerSha256": "3b443ac3832e158468378cdbccb7ce56c926011c7d38ac54f6bddd82b64bd520",
+        "witnesses": {
+          "1": true,
+          "100": false,
+          "7": true,
+          "8": true,
+          "9": false
+        }
+      },
+      "preparation": {
+        "externalHits": 56,
+        "invocation": "5762a135-3c95-462a-9430-3437ed336794",
+        "normalizedRepositoryCacheSha256": "5c87f6c64462271d39434931e6da9477ff3c1af49166f853962fabae21666793",
+        "projectionSha256": "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa",
+        "rattleHits": 51,
+        "repositoryCacheEntries": 10682,
+        "sha256": {
+          "domain.log": "105941232108e73d0fcef44e5d423a5f0cdb3ca0e53c93799f229d6a5cfbc678",
+          "external.sha256": "2d56beed89a7727965fdbdd0d11477c808af3aacf6f4d72dea6fe6630ca954a7",
+          "guest-image.sha256": "9ae5ac7f040282e954bc3c9a5cca17e3c129329bec7dc0559fc8db9ab2c4d133",
+          "inspect.sha256": "a128c098825d184e07b6ea8bfd0c11faf69b091198abb4509976787bf6d5b703",
+          "permissions.json": "b8d49783626eb4c86038950fcb388f213a11ccb54edbc83fab8e20a9c698342b",
+          "rejection.log": "fa48e9726575fc6967613620690c6ecfc03005e9d1aa39e6d3fbc9dbd9fbfdfe",
+          "repository-cache.sha256": "cd1331e108ce6ba25092b3184e97d70b6481284003a548414edeb0078edb4cd1",
+          "upstream/events.jsonl": "27257cf1d6b72fc27584876936382f5fe79fe2c854ced7940d53ed2bc52b1971",
+          "upstream/reuse.json": "33298bb284e8e1dcf76b7d729009aa3ff84faef090fd023c88bf34f213035d40",
+          "upstream/spawns.json": "2271499c13b86fd08389fe0199463fa6449be1ece3cbb10acfa24011d8c8d436"
+        }
+      },
+      "rejection": {
+        "commit-invalid": {
+          "case": "commit-invalid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-then-not-proven_valid_admit-clause-step",
+            "line": 57,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-NoCall; }"
+          },
+          "invocation": "2938a788-2e99-4f06-949c-60f1f11cac03",
+          "logicalErrors": 1,
+          "plannedUnits": 0,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 0,
+          "sha256": {
+            "before.report.json": "a4ff88bab8952880588a858b577b01f96a28c1f2f6b1ddf9573175215fdb2c9b",
+            "change.diff": "a922c36afad014ae8153c678d5e2b571bbd367d6966d9be1e4324dcddfd4e33d",
+            "engine.log": "2102aa924c8f7e1a354378b019e413d6d1bae43b1cd5c374892cd5c4ce949a31",
+            "expectation.json": "75628e68e8f2cb65f5d7cf5f5f83114b77ca3bdf699785faa6af640d3256cf7f",
+            "inputs.json": "604dde3bd9a24a7a4a93d8d3bad038e2dd863b464c34aa98913a68c403692442",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "2a675d16b8d870121e308ba8785c8955d6907ee85e11848e5fb8abbfd345e661",
+            "link/program.json": "c244708d99f1e705521a8b8608b2e25f3dfe953870ccf512b114a5461e2eba16",
+            "link/program/diagnostics.json": "a8edb0c6a018cbc098307b6079c3dc11958faf5c695e7c69f383f27bef8ee414",
+            "link/program/events.jsonl": "5f592d0efdac52b651d2ff72454bf314d604e66479e5c84f3f57313a1a2be4de",
+            "link/program/launch.log": "dd68190f49ea97d4ce0f2ce4031a45f22f1229b929d291fde836dcdaeb01ca5c",
+            "link/program/spawns.json": "95b735703ec608531fd743fd15fd8f71d4c648d61e64d84c921bdee66cb068db",
+            "link/upstream/events.jsonl": "8f6055d944a119a69998efb21d279ae301e36247e7b6cceed76c19965d5ddafa",
+            "link/upstream/receipt.json": "6d23542dad681588577f796dc5ecead061177710185a4b332417475abedcbf01",
+            "link/upstream/spawns.json": "5e55f9aadedc28bc4f7c6756109aabd226d4f4322a0630c336543977d71ad0d2",
+            "request.json": "d0f0f0082c4c9787d90a75c5919a9af20d29dc96f640bff488599e593728d659",
+            "result.json": "74a47a4d686ec91fa85ee7b2157f1e616a972b4e02fc32df19362cfbd4912fc1"
+          },
+          "sourceLine": 57,
+          "sourceSha256": "9c7f4deab2329fb985ce30715990f6d76ca3dfd5b1137e1b829db43a15a1486a",
+          "upstream": "98873bc2-549b-4431-b42d-275b62728105",
+          "verdict": false
+        },
+        "commit-valid": {
+          "case": "commit-valid",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-step",
+            "line": 62,
+            "statement": "⟦specs.Step s cmd result⟧ where s = args.s, cmd = args.cmd, result = { after = args.s; commit = true; effect = Effect-make-Ran_admit fields_of-cmd.field-0 admit-o.result; }"
+          },
+          "invocation": "32256e24-ea7a-4ae7-ae91-7652dda93090",
+          "logicalErrors": 1,
+          "plannedUnits": 8,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "a4ff88bab8952880588a858b577b01f96a28c1f2f6b1ddf9573175215fdb2c9b",
+            "change.diff": "fda8f300b6ca7e729b80f17436446604903a00b727339960170bda9652b2a35f",
+            "engine.log": "682a6dd643726570a0a0a5db400734844a85ae437f92575aa33fd6951b408fd5",
+            "expectation.json": "1ed9837e58dde832873634a391d447395ef6491f704a7e6d33541430f2b66ecc",
+            "inputs.json": "a3f7aee07a039934f2028627ad2f246f50273a69189eedb5577cd6c449af285a",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "b214a57074c832cc474d10977e995daddc6b9549354ff8dd016e8e84f839cb07",
+            "link/program.json": "b8f167cecbe8ad05798b45b26561ba044b85cb0692c9ba7792f70d7a36d2b6ab",
+            "link/program/diagnostics.json": "6e5260466cd5251f9cc13ef6ed3bfccc50561372ee0d763b306feb22000e5cec",
+            "link/program/events.jsonl": "a9b59034f9aaec8e0ff672e04403ea432e172b9ac5b68841d1526e40bd1bc46b",
+            "link/program/launch.log": "1e90ddbc794a42cf52db077dacfe7bb03ac9b80ae57a208821cc33e9458cce0b",
+            "link/program/spawns.json": "8b59a7ef2dfbce4a0948a0426456bc0fb02d56aa0d55840db5ca77ca802cb184",
+            "link/upstream/events.jsonl": "ce5630f78d86999bf5116061f01a7184b9da7b09e90367b156d6cede4466f7c6",
+            "link/upstream/receipt.json": "4cf2aeee38ef8686bbde4c0fb25fb6805618b64856ee1ca8e240af22b6b32440",
+            "link/upstream/spawns.json": "2f37529a8b5f3b1b9eb78f3ca18bf1cc2c79f473415c491d67f8c0c061fcceb6",
+            "request.json": "e5772d743a87e0890189d767ea4e186b6d8285d85f9d13be4c558dfc3c1aea6c",
+            "result.json": "5108c76b20ac087eb2516ac9f1a4493c3c4ff9cdfb7b190a7746513b79ae69ae"
+          },
+          "sourceLine": 60,
+          "sourceSha256": "96bbbda5a8a6ac20157e9318aaa28b0541ed6e30956721c2ab3c22ca5ccefed2",
+          "upstream": "082b4073-21c5-4af6-be7b-1725adb58260",
+          "verdict": false
+        },
+        "contradiction": {
+          "case": "contradiction",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≤ 0)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "ada9c111-d695-4143-bd05-1dbc32fe1c4c",
+          "logicalErrors": 1,
+          "plannedUnits": 1,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "f19c51838186e9ce23cee7a5bb2dc52be7bbf1c58526e51d0960821b18eea7b3",
+            "change.diff": "114724f259de9fe280eefefe801966152a4c4a1bf3ebddccb8f2ab033e315447",
+            "engine.log": "e5810d84208434953fa620a5503f18a75b8361a66594f67b8cde42a70126e3c0",
+            "expectation.json": "ab844be54ada5b07aff3f49053bcd8d7cc63b085b2e7589649fe3fb430d64a25",
+            "inputs.json": "ce0173911917df2557ab75d4496c300aefb4cf1b86351ed8143913e1f1d3000c",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "0366adf8cef7459ed01ecce69275611c43f65021b1bea1247ac68fddf65135d9",
+            "link/program.json": "faf465a4c3f70823b1871b96dae22c7979c868359ce991c52cd9d8a9728d58b3",
+            "link/program/diagnostics.json": "b64664ac2fca0ce6b7bf3adb605ca8eab7c97f81e9a35fde720692a0f46876b2",
+            "link/program/events.jsonl": "b961ac6136f1adf641324d12343dbde63709126f80da45f5677b06982de6f9f6",
+            "link/program/launch.log": "d45068f057b191c9bad2c99a59ee9820e6185e75606651a67edfcf70f5efcff1",
+            "link/program/spawns.json": "e44eee97d3941799aac74ff05c2082d7b1c6b5197350e018c9348a781549959f",
+            "link/upstream/events.jsonl": "0c45528402d1f47785183de52a80ba1cbc14480e44b89c8f8719b2b8aa08a43c",
+            "link/upstream/receipt.json": "086e7e92a4e651c2ef333630ca79420e8953f58212c1a95d994d22d6e986c0d0",
+            "link/upstream/spawns.json": "533f5318a38a2a149f14a5a1699471b01b04f3907f7039a16e4305ccb152caf2",
+            "request.json": "dbe0518240af56e21006a6fcd9b2a7a4e122477391f49edf3db48c1bd6aeca12",
+            "result.json": "0cbe9c60779e40055852443dfc762d028f0271241f3abc7b4bc6616c988679f8"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "446125d5f36a96655fc7b4ab02486f8552476e3bb4fb264a8e33e50e245803d2",
+          "upstream": "297827c8-5aa4-4b99-ac1b-de6c0eb93e90",
+          "verdict": false
+        },
+        "equality": {
+          "case": "equality",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 49,
+            "line": 49,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "admit-o-requires-clause-args",
+            "line": 59,
+            "statement": "⟦specs.ValidArgs_admit a.now × (a.now.units ≢ 8)⟧ where a = { now = fields_of-cmd.field-0; }"
+          },
+          "invocation": "be0d0b91-0888-4f50-919d-23db1b239ae4",
+          "logicalErrors": 1,
+          "plannedUnits": 8,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 8,
+          "sha256": {
+            "before.report.json": "f19c51838186e9ce23cee7a5bb2dc52be7bbf1c58526e51d0960821b18eea7b3",
+            "change.diff": "3ee92594a99b630a189ed27cb347f7d78927196ca694a1983c0190146c06ea84",
+            "engine.log": "0641eb38ee0eddcdfcf941c5af2b047f15b2a439c53d5941150a58df6faf5de3",
+            "expectation.json": "2918f2f51b3e1b803f320a58e2f11d5be2838cfea32dc6549801b8ad0a193d63",
+            "inputs.json": "77742d15e5386ffa91111309073f173d35c3bbb7602f857420db07351dac3cbc",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "f68f62ed54cab4c63b0b1fe28af96d10cc84f2cd4ceaa5ef61a6bd03926f3733",
+            "link/program.json": "66961fa25fe7bd2f1e342cfc67646e8c73dd2b7866859cc3e9373cccb88ff801",
+            "link/program/diagnostics.json": "2dceaf30dcee65206697f89572f6366fe73ce1f5f1b1447a9f6fa7971ad58820",
+            "link/program/events.jsonl": "67ca7da4d2bc6f5dc8a6c450d8b582594bfee96cfb89864a09ef5199b3c28481",
+            "link/program/launch.log": "d78ea4bd5592c82435b790a931c9e59d61308c5b46900afb12e0ff38be18c41c",
+            "link/program/spawns.json": "5dbee51e503154de46073e272cbf681bb46a59aa276b08fd3d02cd7add5a6727",
+            "link/upstream/events.jsonl": "82b658122bcf1beeada98a6534b93055a0477731b186caf81530ea58da520e20",
+            "link/upstream/receipt.json": "ade74f1908f5f37fbd5e9e127bede24d6a348efe75fdfc3e3bc85f044545f9d9",
+            "link/upstream/spawns.json": "a795b836428e4585d60e6547252f0e5722d7dccce436ad3b0a1d6eb1db5e7120",
+            "request.json": "46113a895ae10f47e75332799db3efc325d9f6cf03b31eb3ad37eaba38e93923",
+            "result.json": "9d6ebcd2f6d006f9feba66ed8cd6b9220ce9a1878379ca0bfe7f0290223f4288"
+          },
+          "sourceLine": 42,
+          "sourceSha256": "419e406859e8e6d480c360854e6ff730ff4b35e4a98af3654448b68b7477887c",
+          "upstream": "369fc845-6595-44e9-abac-c3890444f940",
+          "verdict": false
+        },
+        "missing-allow": {
+          "case": "missing-allow",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = false; }"
+          },
+          "invocation": "8bb611da-8cc8-4670-86c7-637b86beda27",
+          "logicalErrors": 1,
+          "plannedUnits": 8,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 1,
+          "sha256": {
+            "before.report.json": "e49c7c2739ed7927213a9cebc5732bf5fb13cdb112c12b0dba082e54f2396b82",
+            "change.diff": "f5ab103237a52da43ea185198752bed8ce1411d7fff7df645bc4db7d18c0eb0b",
+            "engine.log": "d1cb51ca7c14fec3bfffc7a7b59c09515434af4e8b18bca0bd60d134aa555f29",
+            "expectation.json": "eb23ac6599328d00405a2e29579c32fa67a4514b05dc5319962d3d5dae2ac1bb",
+            "inputs.json": "852e215fdbac13762627996e426256b7d38e1129c3f547296f00ea2a1f40e028",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "7b7d5fd6c54a5ef85c9796878b4228c84ca8e955ef3f8c234796c8d1aac95354",
+            "link/program.json": "ffabd5cac8d9d3f6200e0d3bb25b188270bdba4b032196d275dad5230ee8f40e",
+            "link/program/diagnostics.json": "7ccb3c24a701834d4e50f83132c13eaf6dc1bc334299f9d1fbd3e8be0b36be41",
+            "link/program/events.jsonl": "8fb233d2fe8afcded2f52be23fbd62d2358b12ca696cd59a2b38996313e4a539",
+            "link/program/launch.log": "b3a665b977edb7b139786a11d0afa8f3042e41fd614849fb798cd7f749663f42",
+            "link/program/spawns.json": "0d755753524af0b207f27bb3add96f7cc03501faa141410077e71e93660b600c",
+            "link/upstream/events.jsonl": "a6481f163c80d69d6922bbf44db7685f32dddc4b4dc71f05821794d0d5c08351",
+            "link/upstream/receipt.json": "cf082c1c10618da61f862b8e6323fc1695ac7a3438a165407b49d7638d064c24",
+            "link/upstream/spawns.json": "d6d93f5ee02c88260103d258a9a92d55071a8a584fc20a29a48829c1d2742484",
+            "request.json": "b3e77408f70aa72104c2329c12add353f979a651e6178132e96ca1aa3ed5e5a3",
+            "result.json": "25291b20e688371d4bb65e699d7a66821d32d428aaccf68809405686ea558e0d"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "7dabee413396627fcbe63ba61ad0cdd2aedaa913af39f20a2876bb29035d9da4",
+          "upstream": "68239c5a-1a9e-4bb7-8369-4459cdf1b057",
+          "verdict": false
+        },
+        "missing-deny": {
+          "case": "missing-deny",
+          "diagnosticSpan": {
+            "column": 1,
+            "endColumn": 2,
+            "endLine": 41,
+            "line": 41,
+            "path": "app/src/main.rt"
+          },
+          "externalHits": 56,
+          "failedTheorems": [
+            "//app:admission",
+            "//app:admission.tests"
+          ],
+          "freshTheorems": 4,
+          "goal": {
+            "id": "returns-clause-limit",
+            "line": 45,
+            "statement": "⟦specs.Within a.now result⟧ where a = args.a, result = GateResult-make-Decided { allowed = true; }"
+          },
+          "invocation": "b161bc5f-f8da-469e-b227-f7794651bf9b",
+          "logicalErrors": 1,
+          "plannedUnits": 9,
+          "programActions": 9,
+          "publication": false,
+          "renderedUnits": 9,
+          "sha256": {
+            "before.report.json": "e49c7c2739ed7927213a9cebc5732bf5fb13cdb112c12b0dba082e54f2396b82",
+            "change.diff": "934c3a84f036454299922e000fcf38339f3989f5595f5fe923c4b916ee23550c",
+            "engine.log": "7a78c8aa1a9132c74d2e89d3cfec65e5f3e290eab7f850d5503e89872d57831a",
+            "expectation.json": "f8cef5416935c55904530b989e4d9cc3a64337929c8d35a33f936c934afd6ae8",
+            "inputs.json": "466965f90378130a6467283a0a7972fc44b58dda9a30a751e43761587087e4c5",
+            "link/engine.error.json": "6adc038d23a830e3ba9574df18356fa19b0172dd8a8d113f201541f982c88b45",
+            "link/observed.json": "85ac5eb4364bf6c499fefd9b645724cbaffdb1d86a556d44dd34c22f94a99d85",
+            "link/program.json": "6445d8374e28fe9fb2602e37ca4d70e21bc9ad596aeaa70a195aae65c5445908",
+            "link/program/diagnostics.json": "49f462d7f3057fdc466b507f910a549e0e3346411498a8a1317b0aa6d0212b4e",
+            "link/program/events.jsonl": "2772ca50e528b9eae6c04a6e4d0258d87e3080582fde9e281225e88a93c437d8",
+            "link/program/launch.log": "0e1e8b80a680bacb3319d71920efcde9ab5a742bf6257b4a76dbedda2c0a92f6",
+            "link/program/spawns.json": "f9538c34f30331f3ce3e402eda4efc5affa5c36c739517eac8b9667e630b3cf6",
+            "link/upstream/events.jsonl": "610c8faa8d222fcdb337120c1bec720951e6b8c12e882373433d9ae170fd6918",
+            "link/upstream/receipt.json": "ba68eb3e8de223f2ed26c398a805e5c8f95ce44ff6371778da55c1ba77e78713",
+            "link/upstream/spawns.json": "c12031e0298aca85ba0230200df7bfb5a0554b0230fa78f19c646283c4b13114",
+            "request.json": "5f5477fc06151825efd0c154b48e737dbde8461068159ae9017bbdcff932ccfc",
+            "result.json": "1f5a50bedffb9b0930865ba49059f2a5188a5e4bc10ca130f0ce3d75cb7201e9"
+          },
+          "sourceLine": 45,
+          "sourceSha256": "94d2ee2f1d4faf6fca432e01516e342770c106bb7390cc3a55adc545421eb49f",
+          "upstream": "40d7b279-124c-45ee-b30e-53a0f25c6073",
+          "verdict": false
+        }
+      },
+      "rejectionSummarySha256": "67560e4b7a23d1ed214cc721fdcdc613287fa3f30c21311c12d6e28addc57792"
+    }
+  }
+}

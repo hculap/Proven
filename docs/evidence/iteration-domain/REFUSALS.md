@@ -17,7 +17,9 @@ For each limit the normal binding check first rejected the isolated edit. The ne
 | Commit an invalid input | `returns-then-not-proven_valid_admit-clause-step` | 57 |
 | Commit a valid input | `returns-clause-step` | 62 |
 
-The [control table](../../../toolchain/iteration/rejection/README.md) gives constructed witnesses. The actual commit-on-valid diagnostic uses one unit in each view. Equality at the limit also violates that rule. The two missing-decision diagnostics show the wrong boolean. The boundary inputs for them come from the frozen expectations.
+The [independent raw transcript review](independent/REVIEW.md) reads the wrapped assignments in both theorem diagnostics for each refusal. In case order the actual units are 1, L, 1, L + 1, 0 and 1, with L the current threshold. The [control table](../../../toolchain/iteration/rejection/README.md) uses L for missing-allow and commit-valid. Both 1 and L violate the corresponding mutated rules. The other four observed assignments match the planned examples.
+
+The [separate offline reader](independent/REPRODUCE.md) reproduced the [observations](independent/observations.json) on the coordinator's read-only acquisition. The SHA-256 of its 12-entry manifest is `74bbe90d15e24e0cecdec64afa79b3b7659274bfa5e472eb53c082d8cec1dd3f`. Output SHA-256 is `db6ce273719a3731377f16e5436ebd0b2f29d83bcd1fa14e42d107c32ea39056`.
 
 The [earlier run](https://github.com/hculap/Proven/actions/runs/50872227918) remains failed. Its reader compared a per-case private repository-cache location with the positive workspace. The [correction](https://github.com/hculap/Proven/commit/32dc8f8bb1a7a155184b6e6156ceb8a2938aa9d5) authenticates the exact new location against the isolated workspace and compares all other configuration bytes to the original digest. The obligations and witnesses are unchanged.
 
