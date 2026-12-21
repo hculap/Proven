@@ -12,6 +12,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+pub mod resident;
+
 pub const TARGET: &str = "x86_64-linux-v3";
 pub const RATTLE: &str = "lib/upstream/rattle/build/rattle";
 pub const BAZEL: &str = "bin/bazel";

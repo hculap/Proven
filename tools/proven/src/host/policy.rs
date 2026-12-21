@@ -74,6 +74,7 @@ pub struct Context {
     pub baseline: PathBuf,
     pub checked: Map,
     pub sdk: Option<(PathBuf, String)>,
+    pub(super) custody: Option<std::sync::Arc<integrity::resident::Session>>,
     pub exe: PathBuf,
     pub checker: ck::Controller,
     pub parent_roots: Vec<PathBuf>,
@@ -130,9 +131,24 @@ pub fn isolated() -> bool {
 }
 
 type HostPlan = (Plan, String, Option<PathBuf>, Option<(PathBuf, String)>);
-fn host_plan(app: &Path, exe: &Path, diagnostic: bool) -> Checks<HostPlan> {
+fn host_plan(
+    app: &Path,
+    exe: &Path,
+    diagnostic: bool,
+    custody: Option<&integrity::resident::Session>,
+) -> Checks<HostPlan> {
     let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
     let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
+    if custody.is_some() {
+        require(
+            !diagnostic
+                && path.is_none()
+                && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none()
+                && option_env!("PROVEN_SDK_DIGEST").is_some(),
+            "SDK_MODE",
+            "Resident verification requires the installed policy",
+        )?;
+    }
     let sdk = if let Some(lock) = option_env!("PROVEN_SDK_DIGEST") {
         let root = exe
             .parent()
@@ -143,7 +159,9 @@ fn host_plan(app: &Path, exe: &Path, diagnostic: bool) -> Checks<HostPlan> {
             "CLI_LOCATION",
             "The installed executable was moved",
         )?;
-        if diagnostic {
+        if let Some(session) = custody {
+            session.verify(root, lock).map(drop)
+        } else if diagnostic {
             integrity::Manifest::verify_development(root, lock)
         } else {
             integrity::Manifest::verify(root, lock).map(drop)
@@ -279,15 +297,26 @@ fn installed(root: &Path, lock: &str, app: &Path, exe: &Path) -> Checks<Plan> {
 
 impl Context {
     pub fn open(path: &Path) -> Checks<Self> {
-        Self::resolve(path, false, false)
+        Self::resolve(path, false, false, None)
+    }
+    pub(super) fn open_watched(
+        path: &Path,
+        custody: Option<std::sync::Arc<integrity::resident::Session>>,
+    ) -> Checks<Self> {
+        Self::resolve(path, false, false, custody)
     }
     pub fn diagnostic(path: &Path) -> Checks<Self> {
-        Self::resolve(path, false, true)
+        Self::resolve(path, false, true, None)
     }
     pub fn create(path: &Path) -> Checks<Self> {
-        Self::resolve(path, true, false)
+        Self::resolve(path, true, false, None)
     }
-    fn resolve(path: &Path, creation: bool, diagnostic: bool) -> Checks<Self> {
+    fn resolve(
+        path: &Path,
+        creation: bool,
+        diagnostic: bool,
+        custody: Option<std::sync::Arc<integrity::resident::Session>>,
+    ) -> Checks<Self> {
         let start = Instant::now();
         let started = now()?;
         let app = if creation {
@@ -312,7 +341,8 @@ impl Context {
         )?;
         let exe = std::env::current_exe().map_err(tool)?;
         direct(&exe)?;
-        let (plan, authority, control_path, sdk) = host_plan(&app, &exe, diagnostic)?;
+        let (plan, authority, control_path, sdk) =
+            host_plan(&app, &exe, diagnostic, custody.as_deref())?;
         require(
             plan.schema_version == 1
                 && plan.application == app
@@ -418,6 +448,7 @@ impl Context {
             baseline,
             checked,
             sdk,
+            custody,
             exe,
             checker,
             parent_roots,

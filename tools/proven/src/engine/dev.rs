@@ -463,7 +463,10 @@ pub fn develop_incremental(
     check_control(Stage::Preflight, poll)?;
     let prepare = || {
         super::require(
-            matches!(build.tools, super::Tools::Installed { .. }) && only.is_none_or(valid_prefix),
+            matches!(
+                build.tools,
+                super::Tools::Installed { .. } | super::Tools::Resident { .. }
+            ) && only.is_none_or(valid_prefix),
             "unqualified incremental invocation",
         )?;
         tools::direct(root)?;

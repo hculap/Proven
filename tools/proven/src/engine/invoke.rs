@@ -239,7 +239,9 @@ mod tests {
 fn env_for(build: &Build<'_>) -> io::Result<BTreeMap<&'static str, String>> {
     let system = "/usr/bin:/bin";
     let search = match build.tools {
-        Tools::Installed { sdk, .. } => format!("{}/bin:{system}", path(sdk)?),
+        Tools::Installed { sdk, .. } | Tools::Resident { sdk, .. } => {
+            format!("{}/bin:{system}", path(sdk)?)
+        }
         Tools::Prepared { .. } => system.to_owned(),
     };
     Ok(BTreeMap::from([

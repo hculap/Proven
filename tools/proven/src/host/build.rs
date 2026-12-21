@@ -272,9 +272,16 @@ impl Context {
                 .as_ref()
                 .ok_or_else(|| deny("SDK_PIN", "Missing installed toolchain"))?;
             Ok((
-                engine::Tools::Installed {
-                    sdk,
-                    manifest_sha256: sha,
+                match &self.custody {
+                    Some(session) => engine::Tools::Resident {
+                        sdk,
+                        manifest_sha256: sha,
+                        custody: session,
+                    },
+                    None => engine::Tools::Installed {
+                        sdk,
+                        manifest_sha256: sha,
+                    },
                 },
                 sdk.join("lib/upstream/rattle"),
             ))

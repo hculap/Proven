@@ -45,19 +45,21 @@ fn absent(name: &Path) -> io::Result<()> {
 impl Tools<'_> {
     pub(super) fn bazel(self) -> PathBuf {
         match self {
-            Self::Installed { sdk, .. } => sdk.join(BAZEL),
+            Self::Installed { sdk, .. } | Self::Resident { sdk, .. } => sdk.join(BAZEL),
             Self::Prepared { bazel, .. } => bazel.into(),
         }
     }
     fn upstream(self) -> PathBuf {
         match self {
-            Self::Installed { sdk, .. } => sdk.join("lib/upstream/rattle"),
+            Self::Installed { sdk, .. } | Self::Resident { sdk, .. } => {
+                sdk.join("lib/upstream/rattle")
+            }
             Self::Prepared { upstream, .. } => upstream.into(),
         }
     }
     fn repositories(self) -> PathBuf {
         match self {
-            Self::Installed { sdk, .. } => sdk.join("lib/repos"),
+            Self::Installed { sdk, .. } | Self::Resident { sdk, .. } => sdk.join("lib/repos"),
             Self::Prepared {
                 repository_cache, ..
             } => repository_cache.into(),
@@ -69,7 +71,7 @@ impl Tools<'_> {
 /// the same absolute home and SDK/repository paths for the subsequent build.
 pub fn bazelrc(build: &Build<'_>) -> io::Result<String> {
     let mut text = RC.to_owned();
-    if let Tools::Installed { sdk, .. } = build.tools {
+    if let Tools::Installed { sdk, .. } | Tools::Resident { sdk, .. } = build.tools {
         text.push_str(&format!("common --repo_env=CC={}/bin/cc\n", path(sdk)?));
     }
     text.push_str(&format!(
@@ -117,22 +119,32 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
         .lines()
         .find_map(|s| s.strip_prefix("BAZEL_SHA256="))
         .ok_or_else(|| bad("missing Bazel pin"))?;
-    match build.tools {
+    let origin = match build.tools {
         Tools::Installed {
             sdk,
             manifest_sha256,
         } => {
             direct(sdk)?;
-            let manifest = Manifest::verify(sdk, manifest_sha256)?;
-            require(
-                manifest.origin.bazel_sha256 == pin
-                    && manifest.origin.compiler_sha256 == build.compiler_sha256,
-                "SDK and build tool pins disagree",
-            )?;
+            Some(Manifest::verify(sdk, manifest_sha256)?.origin)
+        }
+        Tools::Resident {
+            sdk,
+            manifest_sha256,
+            custody,
+        } => {
+            direct(sdk)?;
+            Some(custody.verify(sdk, manifest_sha256)?)
         }
         Tools::Prepared { bazel_sha256, .. } => {
-            require(bazel_sha256 == pin, "unexpected prepared Bazel")?
+            require(bazel_sha256 == pin, "unexpected prepared Bazel")?;
+            None
         }
+    };
+    if let Some(origin) = origin {
+        require(
+            origin.bazel_sha256 == pin && origin.compiler_sha256 == build.compiler_sha256,
+            "SDK and build tool pins disagree",
+        )?;
     }
     let upstream = build.tools.upstream();
     direct(&upstream)?;
@@ -170,7 +182,7 @@ pub(super) fn preflight(build: &Build<'_>) -> io::Result<()> {
         build.tools.upstream(),
         build.tools.repositories(),
     ];
-    if let Tools::Installed { sdk, .. } = build.tools {
+    if let Tools::Installed { sdk, .. } | Tools::Resident { sdk, .. } = build.tools {
         roots.push(sdk.to_owned());
     }
     for dir in [build.home, build.evidence] {

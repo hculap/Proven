@@ -56,6 +56,11 @@ pub enum Tools<'a> {
         sdk: &'a Path,
         manifest_sha256: &'a str,
     },
+    Resident {
+        sdk: &'a Path,
+        manifest_sha256: &'a str,
+        custody: &'a crate::integrity::resident::Session,
+    },
     Prepared {
         bazel: &'a Path,
         bazel_sha256: &'a str,

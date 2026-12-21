@@ -54,6 +54,11 @@ impl Context {
             "Executable changed during command",
         )?;
         if let Some((sdk, expected)) = &self.sdk {
+            if let Some(session) = &self.custody {
+                session
+                    .verify(sdk, expected)
+                    .map_err(|e| deny("SDK_DRIFT", e.to_string()))?;
+            }
             require(
                 one(sdk, integrity::MANIFEST)? == *expected,
                 "SDK_DRIFT",

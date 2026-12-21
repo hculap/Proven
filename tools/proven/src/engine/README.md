@@ -43,6 +43,18 @@ the engine as trusted inputs.
 |---|---|
 | `Tools::Prepared` | `bazel` is the actual ELF recorded by `evidence/bazel.sha256`, `bazel_sha256` its digest, `upstream` the detached Rattle directory containing `build/rattle`, `repository_cache` the root containing `content_addressable/sha256`. Authenticate the entire checkout, configuration and repo inputs independently. |
 | `Tools::Installed` | `sdk` is the canonical installed version directory after resolving any current-version link. Supply `manifest_sha256` from the external release trust chain. The engine verifies the manifest inventory, `bin/bazel`, `lib/upstream/rattle/build/rattle` and installed repositories before launch and after a result. |
+| `Tools::Resident` | Operator-only opt-in for the installed watcher. The supervisor checks the full inventory once, then holds the installation under [filesystem and process guards](../integrity/resident.rs). The path and lock must equal those measured at acquisition. Each use checks custody, the whole manifest digest and the tool pins. All command, proof, input, publication and policy checks still apply. |
+
+Set `PROVEN_RESIDENT_SDK=1` for `proven dev` only inside a dedicated isolated
+guest under exclusive operator control. Put the authenticated installation on
+its own fresh tmpfs, close all writable handles and remount the filesystem
+read-only with nodev and nosuid. Give the CLI no capabilities or privilege
+gain, no tracer, real procfs and a private mount namespace. Exclude all other
+mounts of the same filesystem and privileged writers for the entire session.
+The guard cannot detect a remount restored between observations or an alias in
+another namespace. If the profile is unavailable the watcher uses ordinary full
+verification. A guard failure after acquisition invalidates the session. No
+session persists across processes or transfers proof results between edits.
 
 Use `cache_archive_sha256: None` by default. For opt-in reuse, independently
 authenticate the archive against the cold receipt and measure the bytes.

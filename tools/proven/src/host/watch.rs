@@ -275,7 +275,20 @@ fn session(
     // Resolve the application through the host before taking any samples.
     // Pin its canonical root and protected project scope. Reviewed edits
     // can select a different revision of the same project's policy.
-    let initial = Context::open(&request.app)?;
+    // The operator may opt in to keeping the fully measured SDK on a
+    // dedicated immutable filesystem. Never carry an external grant across
+    // reloads. Ordinary installations continue with full verification.
+    let custody = if std::env::var_os("PROVEN_RESIDENT_SDK").as_deref() == Some("1".as_ref())
+        && std::env::var_os("PROVEN_AUTHORITY").is_none()
+        && std::env::var_os("PROVEN_AUTHORITY_SHA256").is_none()
+    {
+        integrity::resident::Session::acquire()
+            .map_err(|e| deny("SDK_PIN", e.to_string()))?
+            .map(Arc::new)
+    } else {
+        None
+    };
+    let initial = Context::open_watched(&request.app, custody.clone())?;
     workflow::review_scope(&initial, &request.command)?;
     let mut request = request.clone();
     request.app = initial.app.clone();
@@ -292,7 +305,7 @@ fn session(
             let current = inputs.as_ref().map_err(Clone::clone)?;
             let ctx = match opened {
                 Some(ctx) => ctx,
-                None => Context::open(&request.app)?,
+                None => Context::open_watched(&request.app, custody.clone())?,
             };
             attempt(ctx, &request, &project, current, first, control)
         });

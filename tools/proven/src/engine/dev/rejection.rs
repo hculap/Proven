@@ -28,6 +28,11 @@ fn scope(build: &Build<'_>) -> io::Result<String> {
             sdk,
             manifest_sha256,
         } => serde_json::to_vec(&("installed", sdk, manifest_sha256))?,
+        crate::engine::Tools::Resident {
+            sdk,
+            manifest_sha256,
+            ..
+        } => serde_json::to_vec(&("resident", sdk, manifest_sha256))?,
         crate::engine::Tools::Prepared {
             bazel,
             bazel_sha256,
