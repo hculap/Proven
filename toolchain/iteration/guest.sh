@@ -47,7 +47,11 @@ done
 for pair in fd:self/fd stdin:self/fd/0 stdout:self/fd/1 stderr:self/fd/2; do
     ln -s "/proc/${pair#*:}" "$root/dev/${pair%:*}"
 done
-mount -t tmpfs -o size=128m,nosuid,nodev,mode=1777 tmpfs "$root/dev/shm"
+shm=128m
+if [[ $suite == cost && $(<"$controls/experiment.txt") == 08 ]]; then
+    shm=1536m
+fi
+mount -t tmpfs -o size=$shm,nosuid,nodev,mode=1777 tmpfs "$root/dev/shm"
 cp /etc/ld.so.cache "$root/etc/"
 printf '127.0.0.1 localhost\n::1 localhost\n' > "$root/etc/hosts"
 printf 'hosts: files\npasswd: files\ngroup: files\n' > "$root/etc/nsswitch.conf"

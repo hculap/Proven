@@ -19,7 +19,8 @@ BAZEL = "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c"
 CONFIG = "060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2"
 PROGRAM = {APP + ext for ext in (".rtb", ".tests.theorem", ".theorem", ".verdict", "")}
 LIBRARY = {
-    RUNTIME + ext for ext in (".rtb", ".rti", ".contracts", ".theorem", ".tests.theorem", ".typing")
+    RUNTIME + ext
+    for ext in (".rtb", ".rti", ".contracts", ".theorem", ".tests.theorem", ".typing")
 }
 # Canonical projections independently reproduced from R9 cost probes
 # 50849092909 and 50851069298. The cold plan is checked anew in this experiment.
@@ -60,7 +61,11 @@ def plan(data):
         return unique((a["id"], a) for a in graph[name])
 
     parts, files = index("pathFragments"), index("artifacts")
-    sets, targets, configs = index("depSetOfFiles"), index("targets"), index("configuration")
+    sets, targets, configs = (
+        index("depSetOfFiles"),
+        index("targets"),
+        index("configuration"),
+    )
 
     @cache
     def path(i):
@@ -115,7 +120,8 @@ def plan(data):
         "proofsAndParamsSha256": pin,
     }
     require(
-        len(graph["actions"]) == 749 and len(params) == 3 and pin == GRAPH, "changed action graph"
+        len(graph["actions"]) == 749 and len(params) == 3 and pin == GRAPH,
+        "changed action graph",
     )
     return actions, info
 
@@ -156,7 +162,8 @@ def files(items):
     return unique(
         (f["path"], f["digest"]["hash"])
         for f in items
-        if f["digest"]["hashFunctionName"] == "SHA-256" and not f.get("symlinkTargetPath")
+        if f["digest"]["hashFunctionName"] == "SHA-256"
+        and not f.get("symlinkTargetPath")
     )
 
 
@@ -188,15 +195,22 @@ def check_actions(path, actions, expected, cold, compiler):
         require(
             len(incoming) == len(row["inputs"])
             and len(produced) == len(row["actualOutputs"])
-            and (key == APP or incoming[COMPILER] == compiler == incoming[node["args"][0]]),
+            and (
+                key == APP
+                or incoming[COMPILER] == compiler == incoming[node["args"][0]]
+            ),
             "incorrect compiler or artifact digest",
         )
         records[key] = {
             "inputs": digest(incoming),
             "outputs": digest(produced),
             "primary": produced[key],
-            "consumed": {k: v for k, v in incoming.items() if k.startswith((APP, RUNTIME))},
-            "products": {k: produced[k] for k, tree in node["outputs"].items() if not tree},
+            "consumed": {
+                k: v for k, v in incoming.items() if k.startswith((APP, RUNTIME))
+            },
+            "products": {
+                k: produced[k] for k, tree in node["outputs"].items() if not tree
+            },
         }
         windows[key] = window(row)
     require(not remaining, "missing app or runtime execution")
@@ -253,7 +267,8 @@ def events(folder, mode, invocation, command, target, cold, sorted_log):
         [end] = [row for row in rows if "completed" in row]
         require(
             sections["residual"]["chunkList"]["chunk"] == [target]
-            and end["id"]["targetCompleted"] == {"label": target, "configuration": {"id": CONFIG}}
+            and end["id"]["targetCompleted"]
+            == {"label": target, "configuration": {"id": CONFIG}}
             and end["completed"]["success"] is True
             and opts["execution_log_json_file"] == [str(folder / "spawns.json")]
             and (
@@ -274,7 +289,11 @@ def events(folder, mode, invocation, command, target, cold, sorted_log):
         "externalMinusBepNs": command["elapsedNs"] - (stop - begin) * 1_000_000,
         "clientStartupMs": int(opts["startup_time"][0]),
         "commandWaitMs": int(opts["command_wait_time"][0]),
-        "timing": [r["buildMetrics"].get("timingMetrics", {}) for r in rows if "buildMetrics" in r],
+        "timing": [
+            r["buildMetrics"].get("timingMetrics", {})
+            for r in rows
+            if "buildMetrics" in r
+        ],
     }
 
 
@@ -295,6 +314,11 @@ def invoke(p, name, mode, cold, direct, sorted_log):
         f"--build_event_json_file={folder}/events.jsonl",
     ]
     argv.append("--disk_cache=/work/cache")
+    in_memory = (p.INPUT / "experiment.txt").read_text() == "08\n"
+    if in_memory:
+        argv.extend(
+            ["--sandbox_base=/dev/shm/scratch", "--noremote_upload_local_results"]
+        )
     if mode == "aquery":
         argv += ["--include_commandline", "--include_param_files", "--output=jsonproto"]
         if direct:
@@ -308,6 +332,25 @@ def invoke(p, name, mode, cold, direct, sorted_log):
     p.run(name, argv, p.MODULE)
     command = parse((folder / "command.json").read_bytes())
     require(command["argv"] == argv and command["exit"] == 0, "wrong command")
+    if in_memory:
+        [options] = [
+            line["structuredCommandLine"]
+            for line in map(parse, (folder / "events.jsonl").read_bytes().splitlines())
+            if line.get("structuredCommandLine", {}).get("commandLineLabel")
+            == "canonical"
+        ]
+        values = {
+            entry["optionName"]: entry["optionValue"]
+            for section in options["sections"]
+            if section["sectionLabel"] == "command options"
+            for entry in section["optionList"]["option"]
+            if entry["optionName"] in ("remote_upload_local_results", "sandbox_base")
+        }
+        require(
+            values["remote_upload_local_results"] in ("false", "0")
+            and values["sandbox_base"] == "/dev/shm/scratch",
+            "wrong sandbox or upload configuration",
+        )
     return events(folder, mode, invocation, command, p.TARGET, cold, sorted_log)
 
 
@@ -335,10 +378,16 @@ def join(current, runtime, windows, cold):
             parent, pin = products[path]
             require(
                 pin == value
-                and ((parent in LIBRARY and not cold) or windows[parent][1] <= windows[key][0] + 1),
+                and (
+                    (parent in LIBRARY and not cold)
+                    or windows[parent][1] <= windows[key][0] + 1
+                ),
                 "substituted or out-of-order local dependency",
             )
-    require(current[APP]["primary"] == current[APP + ".verdict"]["primary"], "changed publication")
+    require(
+        current[APP]["primary"] == current[APP + ".verdict"]["primary"],
+        "changed publication",
+    )
     return products
 
 
@@ -359,7 +408,8 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         # Keep previous outputs separate even on a return to identical bytes.
         outputs = root_of(p) / BIN / "app"
         require(
-            outputs.resolve(strict=True) == outputs and outputs.is_dir(), "unexpected output tree"
+            outputs.resolve(strict=True) == outputs and outputs.is_dir(),
+            "unexpected output tree",
         )
         previous = p.GUEST / ("before-" + name)
         require(not previous.exists() and not previous.is_symlink(), "reused archive")
@@ -380,7 +430,9 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         index.rename(detached)
         shutil.copytree(seed, index, copy_function=shutil.copyfile)
         for folder in [index, *index.iterdir()]:
-            require(folder.is_dir() and not folder.is_symlink(), "invalid index directory")
+            require(
+                folder.is_dir() and not folder.is_symlink(), "invalid index directory"
+            )
             folder.chmod(0o700)
         measured = p.files(index)
         require(measured and measured == p.files(seed), "foreign upstream action index")
@@ -398,7 +450,8 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
     info["sha256"] = sha(source)
     if not cold:
         require(
-            not outputs.is_symlink() and (not outputs.exists() or not list(outputs.iterdir())),
+            not outputs.is_symlink()
+            and (not outputs.exists() or not list(outputs.iterdir())),
             "app outputs restored during analysis",
         )
     build = invoke(p, name, "build", cold, direct, sorted_log)
@@ -411,12 +464,17 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         "started": (live / "stat").read_text().rsplit(") ", 1)[1].split()[19],
         "exeSha256": sha(live / "exe"),
     }
-    require(query["pid"] == pid and (cold or identity == prior["server"]), "server changed")
+    require(
+        query["pid"] == pid and (cold or identity == prior["server"]), "server changed"
+    )
     current, runtime, windows = check_actions(
         path / "spawns.json", actions, expected[1], cold, p.COMPILER
     )
     require(
-        all(build["startMs"] <= lo <= hi <= build["stopMs"] + 1 for lo, hi in windows.values()),
+        all(
+            build["startMs"] <= lo <= hi <= build["stopMs"] + 1
+            for lo, hi in windows.values()
+        ),
         "action outside invocation",
     )
     if not cold:
@@ -436,7 +494,10 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
     all_spawns = union(windows.values()) * 1_000_000
     compiler = union(w for k, w in windows.items() if k != APP) * 1_000_000
     process = query["elapsedNs"] + build["elapsedNs"]
-    require(0 <= compiler <= all_spawns <= build["elapsedNs"], "inconsistent spawn intervals")
+    require(
+        0 <= compiler <= all_spawns <= build["elapsedNs"],
+        "inconsistent spawn intervals",
+    )
     report = {
         "generation": generation,
         "sourcesSha256": expected[0],
@@ -464,7 +525,9 @@ def measure(p, name, generation, save, expected, direct, sorted_log, prior):
         "queryPlusBuildOutsideSpawnsNs": process - all_spawns,
         "preparationAndReviewNs": stop - begin - process,
         "afterGenerateOutsideCompilerNs": stop - begin - compiler,
-        "sinceSaveOutsideCompilerNs": stop - save - compiler if save is not None else None,
+        "sinceSaveOutsideCompilerNs": stop - save - compiler
+        if save is not None
+        else None,
         "releaseCredit": False,
     }
     p.record(path / "window.json", report)
@@ -476,7 +539,12 @@ def experiment(p):
     samples = {}
     phase = "starter"
     try:
-        require(p.TARGET == "//app:hello" and native(Path("/sdk/bin/bazel")) == BAZEL, "wrong SDK")
+        if (p.INPUT / "experiment.txt").read_text() == "08\n":
+            Path("/dev/shm/scratch").mkdir()
+        require(
+            p.TARGET == "//app:hello" and native(Path("/sdk/bin/bazel")) == BAZEL,
+            "wrong SDK",
+        )
         changes = parse((p.INPUT / "edit.json").read_bytes())["edit"]
         p.generate("starter")
         reverse = {
@@ -500,7 +568,9 @@ def experiment(p):
             saved = now()
             p.generate(phase)
             generation, phase = phase, label
-            report = measure(p, phase, generation, saved, EDITED, direct, sorted_log, prior)
+            report = measure(
+                p, phase, generation, saved, EDITED, direct, sorted_log, prior
+            )
             require(
                 report["program"][APP]["primary"] != prior["program"][APP]["primary"],
                 "unchanged edited result",
