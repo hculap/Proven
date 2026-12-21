@@ -10,7 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).absolute().parent))
 import handoff_observer as handoff
 import hostcost
-import peer as wire
 import probe as p
 from probes import native, parse, require, sha
 
@@ -50,7 +49,11 @@ def server(home, start):
 class Operator:
     """Supply the existing measurement reader with one remote command method."""
 
-    def __init__(self, linked, schedule=wire.SCHEDULE):
+    def __init__(self, linked, schedule=None):
+        import peer as wire
+
+        if schedule is None:
+            schedule = wire.SCHEDULE
         require(schedule in (wire.CHAIN, wire.SCHEDULE), "unexpected schedule")
         self.schedule = schedule
         self.peer = linked
@@ -62,6 +65,8 @@ class Operator:
         return getattr(p, name)
 
     def run(self, name, argv, cwd):
+        import peer as wire
+
         index = len(self.completed)
         require(name == self.schedule[index] and cwd == p.MODULE, "unexpected caller")
         final = name == "shutdown"
@@ -149,6 +154,12 @@ def main():
         )
         p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
         marker = (p.INPUT / "experiment.txt").read_bytes()
+        if marker == b"rust-peer-01\n":
+            import rust_run
+
+            return rust_run.experiment(peer, data, sys.argv[2], server)
+        import peer as wire
+
         if marker == b"loopback-02\n":
             import chain
 

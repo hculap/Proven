@@ -12,7 +12,6 @@ import uuid
 from pathlib import Path
 
 import hostcost as h
-import peer
 import probe as p
 from probes import digest, edit, local, parse, require, sha
 
@@ -268,6 +267,8 @@ def exercise(operator, view, expected, saved, runtime):
 
 
 def experiment(operator, data, pin):
+    import peer
+
     require(
         data["sealedSdk"] == {"format": "proven.sealed-sdk.v1", "releaseCredit": False}
         and data["sealedSdk"]["releaseCredit"] is False

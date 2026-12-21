@@ -5,7 +5,8 @@ umask 077
 here=$(dirname "$(realpath "$0")")
 if ((EUID != 0)); then
     [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted &&
-       ${RUNNER_ARCH:-} == X64 && $(uname -m) == x86_64 && $# == 6 ]]
+       ${RUNNER_ARCH:-} == X64 && $(uname -m) == x86_64 &&
+       ( $# == 6 || ( $# == 7 && ${7:-} == rust-peer-v1 ) ) ]]
     sdk=$1 controls=$2 data=$3 output=$4 suite=$5 pin=$6
     [[ $suite == endpoint && $pin =~ ^[0-9a-f]{64}$ ]]
     for d in "$sdk" "$controls" "$data" "$output"; do
@@ -22,7 +23,8 @@ if ((EUID != 0)); then
         /usr/bin/unshare --mount --pid --fork --kill-child --mount-proc --net --propagation private \
         /bin/bash -p "$here/guest.sh" --inside "$(id -u)" "$(id -g)" "$@"
 fi
-[[ $$ == 1 && $# == 9 && $1 == --inside && $2 != 0 && $3 != 0 ]]
+[[ $$ == 1 && $1 == --inside && $2 != 0 && $3 != 0 &&
+   ( $# == 9 || ( $# == 10 && ${10:-} == rust-peer-v1 ) ) ]]
 uid=$2 gid=$3 sdk=$4 controls=$5 data=$6 output=$7 suite=$8 pin=$9
 [[ $suite == endpoint && $pin =~ ^[0-9a-f]{64}$ ]]
 umask 022
@@ -69,10 +71,19 @@ bind_ro /usr/lib/python3.12 /operator/python/lib/python3.12
 mkdir -p "$root/operator/tools"
 install -m444 "$here/../../../tests/sdk/probes.py" "$root/operator/tools/"
 install -m444 "$here/../probe.py" "$here/../hostcost.py" "$root/operator/tools/"
-install -m444 "$here/run.py" "$here/peer.py" "$here/handoff_observer.py" "$here/chain.py" "$root/operator/tools/"
+install -m444 "$here/run.py" "$here/handoff_observer.py" "$here/chain.py" "$root/operator/tools/"
+tail=(loopback-probe sealed-sdk-v1)
+if (( $# == 10 )); then
+    install -m444 "$here/rust_run.py" "$here/rust_receipts.py" \
+        "$here/../../../tests/sdk/developer/subjects.py" "$here/../../../tests/sdk/developer/cases.py" \
+        "$root/operator/tools/"
+    tail+=(rust-peer-v1)
+else
+    install -m444 "$here/peer.py" "$root/operator/tools/"
+fi
 bind_ro "$controls" /operator/controls
 mount --bind "$data" "$root/work"
 mount --bind "$data/tmp" "$root/tmp"
 mount --bind "$output" "$root/result"
 exec /usr/bin/setpriv --no-new-privs /usr/bin/python3 -IBS \
-    "$here/../appliance/enter.py" "$uid" "$gid" "$sdk" "$suite" "$pin" loopback-probe sealed-sdk-v1
+    "$here/../appliance/enter.py" "$uid" "$gid" "$sdk" "$suite" "$pin" "${tail[@]}"

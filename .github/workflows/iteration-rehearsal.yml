@@ -48,6 +48,7 @@ jobs:
           python3 -IBS toolchain/iteration/appliance/test_review_lease.py
           python3 -IBS toolchain/iteration/loopback/test_handoff.py
           python3 -IBS toolchain/iteration/loopback/test_protocol.py
+          python3 -IBS toolchain/iteration/loopback/test_rust_peer.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           run-id: 50886952420

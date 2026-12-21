@@ -21,16 +21,32 @@ TOOLS = [
     HERE / "chain.py",
     HERE / "run.py",
 ]
+NATIVE_TOOLS = [p for p in TOOLS if p.name != "peer.py"] + [
+    HERE / "rust_run.py",
+    HERE / "rust_receipts.py",
+    REPO / "tests/sdk/developer/subjects.py",
+    REPO / "tests/sdk/developer/cases.py",
+]
 PROFILE = "proven.loopback-probe.v1"
+NATIVE = {"format": "proven.rust-peer.v1", "releaseCredit": False, "project": "hello"}
+
+
+def selected(marker):
+    if marker == b"rust-peer-01\n":
+        return True
+    require(b"rust-peer" not in marker.lower(), "malformed native peer selector")
+    return False
 
 
 def exercise(root, sdk, build, manifest, session, controller):
+    native = selected((HERE.parent / "rehearse.txt").read_bytes())
+    tools = NATIVE_TOOLS if native else TOOLS
     out = root / "evidence"
     controls = fresh(out / "controls")
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
     shutil.copyfile(FIXTURE, controls / "edit.json")
-    (controls / "experiment.txt").write_text("loopback-02\n")
+    (controls / "experiment.txt").write_bytes(b"rust-peer-01\n" if native else b"loopback-02\n")
     inputs = {
         "format": "proven.iteration.v1",
         "session": session,
@@ -42,15 +58,16 @@ def exercise(root, sdk, build, manifest, session, controller):
         "sealedSdk": {"format": "proven.sealed-sdk.v1", "releaseCredit": False},
         "loopbackProbe": {
             "format": PROFILE,
-            "tools": {p.name: sha(p) for p in TOOLS},
+            "tools": {p.name: sha(p) for p in tools},
             "releaseCredit": False,
         },
+        **({"rustPeer": NATIVE} if native else {}),
         "signed": False,
         "releaseCredit": False,
     }
     require(
         build["signed"] is False
-        and len(TOOLS) == len(inputs["loopbackProbe"]["tools"])
+        and len(tools) == len(inputs["loopbackProbe"]["tools"])
         and build["identity"]["revision"] == inputs["revision"]
         and build["sdkLockSha256"] == inputs["sdkLockSha256"],
         "different package",
@@ -75,11 +92,16 @@ def exercise(root, sdk, build, manifest, session, controller):
                 raw,
                 "endpoint",
                 pin,
+                *(["rust-peer-v1"] if native else []),
             ],
             allow=(0, 1, 5, 6),
             markers=True,
         )
     finally:
+        if native:
+            from toolchain.iteration.loopback.rust_review import retain
+
+            retained = retain(state, out, inputs["sdkLockSha256"])
         require(tree(controls) == before, "different controls")
     require(job["exit"] == 0, "incomplete loopback observation")
     log = (out / "guest" / "stdout").read_bytes().splitlines()
@@ -91,6 +113,13 @@ def exercise(root, sdk, build, manifest, session, controller):
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if native:
+        from toolchain.iteration.loopback.rust_review import review
+
+        checked = review(out, pin, inputs, retained, log)
+        write(out / "rust-peer-review.json", checked)
+        print("Unsigned native peer observation only", checked["elapsedNs"], "ns", flush=True)
+        return 0
     for label in ("new", "generate-baseline", "generate-edited", "generate-broken", "generate-repair"):
         command = read(raw / label / "command.json")
         require(
