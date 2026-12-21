@@ -1,0 +1,245 @@
+toolchain/iteration/request_tests.py
+test_duplicate_or_missing_proof (__main__.Tests.test_duplicate_or_missing_proof) ... ok
+test_edited_constant_cannot_be_substituted (__main__.Tests.test_edited_constant_cannot_be_substituted) ... ok
+test_exact_endpoint (__main__.Tests.test_exact_endpoint) ... ok
+test_foreign_or_missing_policy (__main__.Tests.test_foreign_or_missing_policy) ... ok
+test_independent_gate_requires_all_suites (__main__.Tests.test_independent_gate_requires_all_suites) ... ok
+test_old_signed_sdk_cannot_be_assigned (__main__.Tests.test_old_signed_sdk_cannot_be_assigned) ... ok
+test_prepared_outputs_and_links (__main__.Tests.test_prepared_outputs_and_links) ... ok
+test_suites_are_separate_from_old_background (__main__.Tests.test_suites_are_separate_from_old_background) ... ok
+test_transport_pins_the_slow_proof_and_edit_review_inputs (__main__.Tests.test_transport_pins_the_slow_proof_and_edit_review_inputs) ... ok
+test_transport_requires_complete_signature_and_oracle (__main__.Tests.test_transport_requires_complete_signature_and_oracle) ... ok
+test_wrong_failure_authority (__main__.Tests.test_wrong_failure_authority) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.250s
+
+OK
+toolchain/iteration/controls_tests.py
+test_edited_starter_cannot_replace_validation (__main__.Inputs.test_edited_starter_cannot_replace_validation) ... ok
+test_exact_inputs (__main__.Inputs.test_exact_inputs) ... ok
+test_foreign_proof_permission (__main__.Inputs.test_foreign_proof_permission) ... ok
+test_validation_substitution (__main__.Inputs.test_validation_substitution) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.559s
+
+OK
+toolchain/iteration/eligibility_tests.py
+test_each_strict_ceiling_broken_case_and_repair (__main__.Eligibility.test_each_strict_ceiling_broken_case_and_repair) ... ok
+test_exact_pins_required_even_for_coherent_packets (__main__.Eligibility.test_exact_pins_required_even_for_coherent_packets) ... ok
+test_external_review_and_replayed_installed_release (__main__.Eligibility.test_external_review_and_replayed_installed_release) ... ok
+test_freshness_and_terminal_states (__main__.Eligibility.test_freshness_and_terminal_states) ... ok
+test_held_rejects_indirect_record (__main__.Eligibility.test_held_rejects_indirect_record) ... ok
+test_partial_action_graph_even_when_replay_and_transport_agree (__main__.Eligibility.test_partial_action_graph_even_when_replay_and_transport_agree) ... ok
+test_plans_need_domain_and_proof_dependency_changes (__main__.Eligibility.test_plans_need_domain_and_proof_dependency_changes) ... ok
+test_repeated_or_mixed_runs_and_guest_outputs (__main__.Eligibility.test_repeated_or_mixed_runs_and_guest_outputs) ... ok
+test_resealed_unrelated_receipts (__main__.Eligibility.test_resealed_unrelated_receipts) ... ok
+test_self_consistent_packets_still_need_distinct_measured_inputs (__main__.Eligibility.test_self_consistent_packets_still_need_distinct_measured_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.357s
+
+OK
+toolchain/developer/collect_tests.py
+test_aliases_links_padding_limits_and_second_tape (__main__.Archive.test_aliases_links_padding_limits_and_second_tape) ... ok
+test_checker_must_be_closed_and_content_addressed (__main__.Archive.test_checker_must_be_closed_and_content_addressed) ... ok
+test_checksum_missing_extra_mixed_and_repeated (__main__.Archive.test_checksum_missing_extra_mixed_and_repeated) ... ok
+test_denies_unapproved_fields_and_live_authorization_material (__main__.Archive.test_denies_unapproved_fields_and_live_authorization_material) ... ok
+test_gnu_long_names_from_actual_tar (__main__.Archive.test_gnu_long_names_from_actual_tar) ... ok
+test_one_authenticated_zip_and_closed_nonexecutable_records (__main__.Archive.test_one_authenticated_zip_and_closed_nonexecutable_records) ... ok
+test_open_background_is_not_public (__main__.Archive.test_open_background_is_not_public) ... ok
+test_reject_unsafe_names_other_lanes_and_unreviewed_state (__main__.Archive.test_reject_unsafe_names_other_lanes_and_unreviewed_state) ... ok
+test_zip_reader_blocks_wrong_name_extra_member_and_changed_digest (__main__.Archive.test_zip_reader_blocks_wrong_name_extra_member_and_changed_digest) ... ok
+test_actor_attempt_tree_branch_and_zip_link_are_independent (__main__.Boundaries.test_actor_attempt_tree_branch_and_zip_link_are_independent) ... ok
+test_correct_job_each_lane_and_failed_attempt (__main__.Boundaries.test_correct_job_each_lane_and_failed_attempt) ... ok
+test_distinct_marker_and_unedited_signed_host (__main__.Boundaries.test_distinct_marker_and_unedited_signed_host) ... ok
+test_failed_step_cannot_be_hidden_by_green_conclusion (__main__.Boundaries.test_failed_step_cannot_be_hidden_by_green_conclusion) ... ok
+test_signed_suite_marker_and_sdk_root (__main__.Boundaries.test_signed_suite_marker_and_sdk_root) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.045s
+
+OK
+tests/trials/test_enrollment.py
+test_owner_history_and_older_speed_failure (__main__.Enrollment.test_owner_history_and_older_speed_failure) ... ok
+test_previous_grant_and_relabelled_slow_sdk_do_not_qualify (__main__.Enrollment.test_previous_grant_and_relabelled_slow_sdk_do_not_qualify) ... ok
+test_reserve_once_before_staging (__main__.Enrollment.test_reserve_once_before_staging) ... ok
+test_retained_actual_prerequisites_cannot_qualify_another_product (__main__.Enrollment.test_retained_actual_prerequisites_cannot_qualify_another_product) ... ok
+test_single_campaign_and_distinct_voting (__main__.Enrollment.test_single_campaign_and_distinct_voting) ... ok
+test_three_phase_limit_and_original_binding (__main__.Enrollment.test_three_phase_limit_and_original_binding) ... ok
+test_wrong_local_ticket_and_stale_parent_rejected (__main__.Enrollment.test_wrong_local_ticket_and_stale_parent_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.202s
+
+OK
+tests/sdk/iteration/test_domain.py
+test_domain_and_effects (__main__.Approval.test_domain_and_effects) ... ok
+test_published_controls_and_cross_view (__main__.Approval.test_published_controls_and_cross_view) ... ok
+test_reviewed_witness_and_unit_points (__main__.Approval.test_reviewed_witness_and_unit_points) ... ok
+test_role_selection (__main__.Approval.test_role_selection) ... ok
+test_stale_reference_or_exposed_body (__main__.Approval.test_stale_reference_or_exposed_body) ... ok
+test_view_and_hole_isolation (__main__.Approval.test_view_and_hole_isolation) ... ok
+test_discriminators (__main__.Intent.test_discriminators) ... ok
+test_owner_boundaries (__main__.Intent.test_owner_boundaries) ... ok
+test_wire_classes (__main__.Intent.test_wire_classes) ... ok
+test_stale_or_numeric_answer (__main__.Wire.test_stale_or_numeric_answer) ... ok
+test_wrong_verb_and_framing (__main__.Wire.test_wrong_verb_and_framing) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.036s
+
+OK
+tests/sdk/iteration/test_offline.py
+test_no_prepared_executable (__main__.Files.test_no_prepared_executable) ... ok
+test_one_term_only (__main__.Files.test_one_term_only) ... ok
+test_order_and_end_of_replay (__main__.Files.test_order_and_end_of_replay) ... ok
+test_private_publication_drift (__main__.Files.test_private_publication_drift) ... ok
+test_reject_indirection (__main__.Files.test_reject_indirection) ... ok
+test_replay_does_not_launch (__main__.Files.test_replay_does_not_launch) ... ok
+test_scripts_are_bound (__main__.Files.test_scripts_are_bound) ... ok
+test_single_directory_commit (__main__.Files.test_single_directory_commit) ... ok
+test_background_cannot_stop_early (__main__.Limits.test_background_cannot_stop_early) ... ok
+test_broken_and_repair_are_mandatory (__main__.Limits.test_broken_and_repair_are_mandatory) ... ok
+test_equality_and_ambiguity_results (__main__.Limits.test_equality_and_ambiguity_results) ... ok
+test_limit_bracket_rejects_clock_head_start (__main__.Limits.test_limit_bracket_rejects_clock_head_start) ... ok
+test_strictly_less_for_each_edit (__main__.Limits.test_strictly_less_for_each_edit) ... ok
+test_tampering (__main__.Limits.test_tampering) ... ok
+test_same_input_replacement_does_not_authorize_another_command (__main__.Stages.test_same_input_replacement_does_not_authorize_another_command) ... ok
+test_http_strict (__main__.Wire.test_http_strict) ... ok
+test_nonchanging_and_wrong_pid (__main__.Wire.test_nonchanging_and_wrong_pid) ... ok
+test_old_elf_and_wrong_content (__main__.Wire.test_old_elf_and_wrong_content) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.013s
+
+OK
+toolchain/adjudication/test_iteration.py
+test_both_scopes_recheck_both_views_and_every_approval_byte (__main__.Iteration.test_both_scopes_recheck_both_views_and_every_approval_byte) ... ok
+test_consistent_but_wrong_timing_and_both_recomputed_links (__main__.Iteration.test_consistent_but_wrong_timing_and_both_recomputed_links) ... ok
+test_missing_lat_is_blocked_even_if_earlier_developer_review_passed (__main__.Iteration.test_missing_lat_is_blocked_even_if_earlier_developer_review_passed) ... ok
+test_moving_direct_links_to_other_gate_is_not_equivalent (__main__.Iteration.test_moving_direct_links_to_other_gate_is_not_equivalent) ... ok
+test_native_export_includes_all_iteration_bytes_and_descriptor (__main__.Iteration.test_native_export_includes_all_iteration_bytes_and_descriptor) ... ok
+test_release_queue_always_calls_external_review (__main__.Iteration.test_release_queue_always_calls_external_review) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.323s
+
+OK
+tests/release_views/test_iteration.py
+test_authenticated_replay_recomputes_all_budgets (__main__.Iteration.test_authenticated_replay_recomputes_all_budgets) ... ok
+test_catalogue_rejects_recomputed_json_and_markdown_drift (__main__.Iteration.test_catalogue_rejects_recomputed_json_and_markdown_drift) ... ok
+test_conflicting_resealed_observations (__main__.Iteration.test_conflicting_resealed_observations) ... ok
+test_current_native_scope_joins_external_record_and_explicit_hold (__main__.Iteration.test_current_native_scope_joins_external_record_and_explicit_hold) ... ok
+test_exact_native_and_public_direct_evidence (__main__.Iteration.test_exact_native_and_public_direct_evidence) ... ok
+test_external_approval_cannot_be_chosen_by_the_docket (__main__.Iteration.test_external_approval_cannot_be_chosen_by_the_docket) ... ok
+test_no_new_authority_for_archived_candidate (__main__.Iteration.test_no_new_authority_for_archived_candidate) ... ok
+test_resealed_overlaps_untrusted_terminals_and_substitutions (__main__.Iteration.test_resealed_overlaps_untrusted_terminals_and_substitutions) ... ok
+test_resealed_review_exercise_and_workflow_drift (__main__.Iteration.test_resealed_review_exercise_and_workflow_drift) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.832s
+
+OK
+tests/release_views/test_offline.py
+test_native_denial_from_pr (__main__.Denials.test_native_denial_from_pr) ... ok
+test_native_full_public_fail_retains_immutable_parent (__main__.Denials.test_native_full_public_fail_retains_immutable_parent) ... ok
+test_authentic_but_mixed_support (__main__.Distribution.test_authentic_but_mixed_support) ... ok
+test_exact_r8_and_minimum_direct_references (__main__.Distribution.test_exact_r8_and_minimum_direct_references) ... ok
+test_missing_direct_link_even_with_full_docket (__main__.Distribution.test_missing_direct_link_even_with_full_docket) ... ok
+test_native_cannot_relabel_foreign_support (__main__.Distribution.test_native_cannot_relabel_foreign_support) ... ok
+test_pins_and_each_direct_reference_in_both_releases (__main__.Distribution.test_pins_and_each_direct_reference_in_both_releases) ... ok
+test_r8_cannot_borrow_the_entire_r7_sdk (__main__.Distribution.test_r8_cannot_borrow_the_entire_r7_sdk) ... ok
+test_r8_native_has_no_sdk_credit (__main__.Distribution.test_r8_native_has_no_sdk_credit) ... ok
+test_r8_rejects_an_internally_consistent_r7_trial_pair (__main__.Distribution.test_r8_rejects_an_internally_consistent_r7_trial_pair) ... ok
+test_stale_inventory_cannot_replace_any_direct_file (__main__.Distribution.test_stale_inventory_cannot_replace_any_direct_file) ... ok
+test_base_cannot_cover_extension_or_false_kill (__main__.Files.test_base_cannot_cover_extension_or_false_kill) ... ok
+test_exact_direct_views (__main__.Files.test_exact_direct_views) ... ok
+test_schema_input_maps_and_actions (__main__.Files.test_schema_input_maps_and_actions) ... ok
+test_sidecar_and_unresolved_link (__main__.Files.test_sidecar_and_unresolved_link) ... ok
+test_unsafe_local_files (__main__.Files.test_unsafe_local_files) ... ok
+test_wrong_name_and_aliases (__main__.Files.test_wrong_name_and_aliases) ... ok
+test_ambiguous_raw_records (__main__.Human.test_ambiguous_raw_records) ... ok
+test_exact_independent_si_cells_and_links (__main__.Human.test_exact_independent_si_cells_and_links) ... ok
+test_structured_text (__main__.Human.test_structured_text) ... ok
+test_acquisitions_and_replays_belong_to_the_observed_job (__main__.R9.test_acquisitions_and_replays_belong_to_the_observed_job) ... ok
+test_developer_links_in_both_operator_views (__main__.R9.test_developer_links_in_both_operator_views) ... ok
+test_direct_evidence_bytes_even_after_inventory (__main__.R9.test_direct_evidence_bytes_even_after_inventory) ... ok
+test_each_attachment_and_direct_reference (__main__.R9.test_each_attachment_and_direct_reference) ... ok
+test_mixed_trial_or_sdk_and_reassigned_g9_evidence (__main__.R9.test_mixed_trial_or_sdk_and_reassigned_g9_evidence) ... ok
+test_native_has_no_developer_or_distribution_credit (__main__.R9.test_native_has_no_developer_or_distribution_credit) ... ok
+test_rehashed_catalogues_cannot_relabel_the_developer_decision (__main__.R9.test_rehashed_catalogues_cannot_relabel_the_developer_decision) ... ok
+test_signed_attachments_and_separate_developer_decision (__main__.R9.test_signed_attachments_and_separate_developer_decision) ... ok
+test_warm_window_scope_budget_and_separate_si05 (__main__.R9.test_warm_window_scope_budget_and_separate_si05) ... ok
+test_broken_dossier_and_raw_records (__main__.Release.test_broken_dossier_and_raw_records) ... ok
+test_clock_or_superseded_sdk_qualification (__main__.Release.test_clock_or_superseded_sdk_qualification) ... ok
+test_exact_r7_and_identical_status_but_wrong_si_fields (__main__.Release.test_exact_r7_and_identical_status_but_wrong_si_fields) ... ok
+test_roles_replay_and_program (__main__.Release.test_roles_replay_and_program) ... ok
+test_serde_and_markdown_drift_together (__main__.Release.test_serde_and_markdown_drift_together) ... ok
+test_wrong_docket_scope_or_receipt (__main__.Release.test_wrong_docket_scope_or_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 16.138s
+
+OK
+toolchain/adjudication/test_dossier.py
+test_gaps_and_profile (__main__.Packaging.test_gaps_and_profile) ... ok
+test_newline_and_public_filter (__main__.Packaging.test_newline_and_public_filter) ... ok
+test_report_id_boundaries (__main__.Packaging.test_report_id_boundaries) ... ok
+test_scopes_and_round_trip (__main__.Packaging.test_scopes_and_round_trip) ... ok
+test_unauthored_and_changed (__main__.Packaging.test_unauthored_and_changed) ... ok
+test_wrong_criterion (__main__.Packaging.test_wrong_criterion) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.488s
+
+OK
+toolchain/adjudication/test_offline.py
+test_denial_is_separate_from_aborted_or_positive_invocation (__main__.Offline.test_denial_is_separate_from_aborted_or_positive_invocation) ... ok
+test_denial_never_publishes_and_empty_dirs_need_no_member (__main__.Offline.test_denial_never_publishes_and_empty_dirs_need_no_member) ... ok
+test_discarded_members_still_hashed (__main__.Offline.test_discarded_members_still_hashed) ... ok
+test_dossier_no_extra_or_changed_data (__main__.Offline.test_dossier_no_extra_or_changed_data) ... ok
+test_hydration_original_bytes_required (__main__.Offline.test_hydration_original_bytes_required) ... ok
+test_no_candidate_command_path (__main__.Offline.test_no_candidate_command_path) ... ok
+test_prior_reservation_preserved_and_private (__main__.Offline.test_prior_reservation_preserved_and_private) ... ok
+test_refused_actor_and_retried_run (__main__.Offline.test_refused_actor_and_retried_run) ... ok
+test_role_path_and_snapshot (__main__.Offline.test_role_path_and_snapshot) ... ok
+test_role_strict_record_uniqueness (__main__.Offline.test_role_strict_record_uniqueness) ... ok
+test_stream_guards (__main__.Offline.test_stream_guards) ... ok
+test_trial_replay_must_link_real_issuance (__main__.Offline.test_trial_replay_must_link_real_issuance) ... ok
+test_zip_authentication_and_member_type (__main__.Offline.test_zip_authentication_and_member_type) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.046s
+
+OK
+toolchain/adjudication/test_development.py
+test_both_views_and_preserved_roster (__main__.PublicCondition.test_both_views_and_preserved_roster) ... ok
+test_committed_assignment_must_match_json_types (__main__.PublicCondition.test_committed_assignment_must_match_json_types) ... ok
+test_complete_reconstruction_before_and_after_packaging (__main__.PublicCondition.test_complete_reconstruction_before_and_after_packaging) ... ok
+test_disallow_unrelated_authority_and_nested_docket (__main__.PublicCondition.test_disallow_unrelated_authority_and_nested_docket) ... ok
+test_intervening_worker_preserves_prior_receipt_verbatim (__main__.PublicCondition.test_intervening_worker_preserves_prior_receipt_verbatim) ... ok
+test_no_self_approval (__main__.PublicCondition.test_no_self_approval) ... ok
+test_omissions_and_substitutions (__main__.PublicCondition.test_omissions_and_substitutions) ... ok
+test_other_scope_or_qualification_cannot_supply_a_public_role (__main__.PublicCondition.test_other_scope_or_qualification_cannot_supply_a_public_role) ... ok
+test_reject_consistently_rerendered_drift (__main__.PublicCondition.test_reject_consistently_rerendered_drift) ... ok
+test_retired_replay_and_prior_unregistered_campaign (__main__.PublicCondition.test_retired_replay_and_prior_unregistered_campaign) ... ok
+test_substituted_replay_descriptor_or_original (__main__.PublicCondition.test_substituted_replay_descriptor_or_original) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.066s
+
+OK
+toolchain/adjudication/test_catalogue.py
+test_incomplete (__main__.Catalogue.test_incomplete) ... ok
+test_indirect (__main__.Catalogue.test_indirect) ... ok
+test_literal_body (__main__.Catalogue.test_literal_body) ... ok
+test_mixed (__main__.Catalogue.test_mixed) ... ok
+test_round_trip (__main__.Catalogue.test_round_trip) ... ok
+test_unsafe (__main__.Catalogue.test_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.429s
+
+OK

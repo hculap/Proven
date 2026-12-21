@@ -1,0 +1,6 @@
+Independent observer and guest identities match qualification source
+fixture-resealed no_change REJECTED repeated dependenciesSha256
+fixture-resealed unchanged_install REJECTED mixed source trees
+fixture-resealed fresh_execution REJECTED conflicting responses for one program
+fixture-resealed foreign_project REJECTED wrong warmup or repair inputs
+fixture-resealed omitted_snapshot REJECTED repeated snapshot

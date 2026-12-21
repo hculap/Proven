@@ -1,0 +1,10 @@
+old no_change REJECTED expected the pinned independent review of every iteration condition
+fixture-resealed no_change REJECTED repeated iteration dependenciesSha256
+old unchanged_install REJECTED expected the pinned independent review of every iteration condition
+fixture-resealed unchanged_install REJECTED unrelated source installedVerificationSha256
+old fresh_execution REJECTED expected the pinned independent review of every iteration condition
+fixture-resealed fresh_execution REJECTED one serving image has conflicting reviewed responses
+old foreign_project REJECTED expected the pinned independent review of every iteration condition
+fixture-resealed foreign_project REJECTED missing separate domain change and affected proof
+old omitted_snapshot REJECTED expected the pinned independent review of every iteration condition
+fixture-resealed omitted_snapshot REJECTED repeated iteration snapshot

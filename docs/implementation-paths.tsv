@@ -49,3 +49,5 @@ LAT04	tools/proven/src/host/background.rs tools/proven/src/host/background/worke
 LAT01 LAT02 LAT03 LAT04 SDK01	toolchain/worker toolchain/iteration/retained.py toolchain/iteration/hostcost.py .github/workflows/worker-study.yml
 SI01 SI02 SI03 LAT02 LAT03 LAT04	tests/iteration-domain docs/reviews/iteration-intent.md docs/evidence/iteration-domain toolchain/iteration/controls.py toolchain/iteration/controls_tests.py
 F12 N05 T12 B13	toolchain/cli/acceptance/attachment.py toolchain/cli/acceptance/test_attachment.py
+LAT01 LAT02 LAT03 LAT04 G6 G9	tests/sdk/iteration toolchain/iteration/assignment.py toolchain/iteration/hosted.py toolchain/iteration/collect.py toolchain/iteration/qualification.py toolchain/iteration/rehearse.py .github/workflows/iteration.yml .github/workflows/iteration-rehearsal.yml
+LAT01 LAT02 LAT03 LAT04 B18 G6 G9	toolchain/iteration/eligibility.py toolchain/iteration/eligibility_tests.py toolchain/adjudication/iteration.py toolchain/adjudication/ITERATION.md tests/release_views/iteration.py tests/release_views/test_iteration.py docs/evidence/iteration-observer

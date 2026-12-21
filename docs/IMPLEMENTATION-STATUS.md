@@ -6,6 +6,14 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 21 December 2026, 18:10 UTC
+
+**Acceptance still fails.** R9 at eb28db19e760a4a5729c2cd87b154959b521aa1c remains the last signed subject, ineligible for the new gates. The [observer](evidence/iteration-observer/REVIEW.md) and [two corrected readers](evidence/iteration-observer/readers/FINDINGS.md) have offline coverage through 3fdaedd6f20bd7ff7c0bf5450be8f4537b9eba9c. The latter revision rejects contradictory installations, inputs, dependencies and responses. The complete [offline run](evidence/iteration-observer/readers/iteration-suites-03.log) passed. This includes no signed LAT observations.
+
+The projected timers in 50860031960 and 50861762930 failed to compile after exact pristine reproduction. Both logs identify E0433. The corrected copy passed an isolated type check. The first host experiment 50861891969 timed out while rebuilding the standard library. Keep the failed receipts in `/mnt/data/projects/Proven/r10`. No unsigned run contributes to release eligibility.
+
+In progress at 5e41ac57f1d472bff463d8d4445f3229e0bccfc5 are [initial unsigned package](https://github.com/hculap/Proven/actions/runs/50858962143), [five guest rehearsals](https://github.com/hculap/Proven/actions/runs/50865367514), [corrected timers](https://github.com/hculap/Proven/actions/runs/50862851183), [separate standard slices](https://github.com/hculap/Proven/actions/runs/50863707737), [fresh index](https://github.com/hculap/Proven/actions/runs/50864639562) and [tmpfs sandbox](https://github.com/hculap/Proven/actions/runs/50865803110). Check each job, verify receipt digests and compare to real cold products before choosing the warm path. Exercise separate admission negatives. Keep the original compiler and fully verified fallback. The host still needs a reviewed private session, pinned worker and fresh measurements. T13 and the replication remain unissued.
+
 ### 21 December 2026, 17:48 UTC
 
 **FAIL remains the release decision.** The signed R9 qualification and [its independent review](evidence/qualification-r9/REVIEW.md) apply to the historical scope. The native [admission study](evidence/iteration-domain/REVIEW.md) has passed all three typed builds at a2ed0e123604788828d994ea78ed4d950971d9b1. Last integrated revision ebc115f2e4d6bb8894f8a21898f8c96d27625cbd adds offline-tested T12 retention, still awaiting a protected run. No trial has been released.
