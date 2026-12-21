@@ -1,0 +1,41 @@
+All checks passed!
+13 files already formatted
+test_domain_and_effects (__main__.Approval.test_domain_and_effects) ... ok
+test_published_controls_and_cross_view (__main__.Approval.test_published_controls_and_cross_view) ... ok
+test_reviewed_witness_and_unit_points (__main__.Approval.test_reviewed_witness_and_unit_points) ... ok
+test_role_selection (__main__.Approval.test_role_selection) ... ok
+test_stale_reference_or_exposed_body (__main__.Approval.test_stale_reference_or_exposed_body) ... ok
+test_view_and_hole_isolation (__main__.Approval.test_view_and_hole_isolation) ... ok
+test_discriminators (__main__.Intent.test_discriminators) ... ok
+test_owner_boundaries (__main__.Intent.test_owner_boundaries) ... ok
+test_wire_classes (__main__.Intent.test_wire_classes) ... ok
+test_stale_or_numeric_answer (__main__.Wire.test_stale_or_numeric_answer) ... ok
+test_wrong_verb_and_framing (__main__.Wire.test_wrong_verb_and_framing) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.081s
+
+OK
+test_no_prepared_executable (__main__.Files.test_no_prepared_executable) ... ok
+test_one_term_only (__main__.Files.test_one_term_only) ... ok
+test_order_and_end_of_replay (__main__.Files.test_order_and_end_of_replay) ... ok
+test_private_publication_drift (__main__.Files.test_private_publication_drift) ... ok
+test_reject_indirection (__main__.Files.test_reject_indirection) ... ok
+test_replay_does_not_launch (__main__.Files.test_replay_does_not_launch) ... ok
+test_scripts_are_bound (__main__.Files.test_scripts_are_bound) ... ok
+test_single_directory_commit (__main__.Files.test_single_directory_commit) ... ok
+test_background_cannot_stop_early (__main__.Limits.test_background_cannot_stop_early) ... ok
+test_broken_and_repair_are_mandatory (__main__.Limits.test_broken_and_repair_are_mandatory) ... ok
+test_equality_and_ambiguity_results (__main__.Limits.test_equality_and_ambiguity_results) ... ok
+test_limit_bracket_rejects_clock_head_start (__main__.Limits.test_limit_bracket_rejects_clock_head_start) ... ok
+test_strictly_less_for_each_edit (__main__.Limits.test_strictly_less_for_each_edit) ... ok
+test_tampering (__main__.Limits.test_tampering) ... ok
+test_same_input_replacement_does_not_authorize_another_command (__main__.Stages.test_same_input_replacement_does_not_authorize_another_command) ... ok
+test_http_strict (__main__.Wire.test_http_strict) ... ok
+test_nonchanging_and_wrong_pid (__main__.Wire.test_nonchanging_and_wrong_pid) ... ok
+test_old_elf_and_wrong_content (__main__.Wire.test_old_elf_and_wrong_content) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.100s
+
+OK

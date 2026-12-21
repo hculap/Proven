@@ -1,0 +1,17 @@
+{
+  "checks/iteration-baseline.json": "63a531a77ace8bea172e6da7e19219145398457dfc576b9668bbb2942d813d84",
+  "checks/iteration-edited.json": "4efd3847cc7e814f6185c56c9651f5e9c3d4f32076ef0daa67dbb50b560f090f",
+  "checks/iteration-repair.json": "564ba1e3f1c2edc94cd68289458661d47b529392463b35e883900a92875bb7aa",
+  "claims/iteration-baseline.json": "fa10f2f3208709319cba7c43e475db1fe2456aadd79cc667dc47e0e16766ccc6",
+  "claims/iteration-edited.json": "8fb8814a7d0993140dfa20a20a7c35fb9603edd2b987c3c9051d015cb1b8199e",
+  "claims/iteration-repair.json": "06afb81cd44765580a7ee4691237785b3447b3db64e8b8b08d14b0efe739e2ac",
+  "mutations/iteration-baseline.json": "5a6c885abd6da10e576b26c61735b66e9592e15a737c97a98947c64bcaeee4a0",
+  "mutations/iteration-edited.json": "9429d1e9628f3853b13fe0e6b6709cdfbb93795c90b0a209ca689584e412f850",
+  "mutations/iteration-repair.json": "a91a6e3766146b4ba764ecd405da3889dde1ca32bda73b1e7ad9a11192d55c6b",
+  "references/iteration-baseline.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+  "references/iteration-edited.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+  "references/iteration-repair.json": "27a247d5900c9e0fc77be512ffde317eba7ff0afada431b6a921445b3675bfad",
+  "reviews/iteration-baseline.json": "e8afd18cfe1605ad61250b9fe99d2479e3e00ca5eedcfe532951893df1d3a70b",
+  "reviews/iteration-edited.json": "482ce7bdc32e9465b6cb74107f126d0193a76bf577bcb9096b9499cb9c4f4370",
+  "reviews/iteration-repair.json": "902ca6e11fd0faaa86501b46197b3088cb7cb4895612636d62a022911c3aecc4"
+}
