@@ -78,7 +78,9 @@ def output_file(row, wire):
     return "program.pb" if wire and row["sequence"] > 1 else "program.json"
 
 
-def argv(role, key, *, proto=False):
+def argv(role, key, *, proto=False, project="hello"):
+    h.app_path(project)
+    require(not proto or project == "hello", "unregistered graph transport")
     require(role in ("graph", "upstream", "program"), "wrong request role")
     folder = REQUESTS / invocation(key)
     graph = role == "graph"
@@ -93,11 +95,11 @@ def argv(role, key, *, proto=False):
             *options, "--include_commandline", "--include_param_files",
             "--output=proto" if proto else "--output=jsonproto",
             f"--output_file={folder}/program." + ("pb" if proto else "json"),
-            "deps(//app:hello)",
+            f"deps(//app:{project})",
         ]
     return [
         *options, f"--execution_log_json_file={folder}/spawns.json",
-        "--noexecution_log_sort", *(TARGETS if role == "upstream" else [p.TARGET]),
+        "--noexecution_log_sort", *(TARGETS if role == "upstream" else [f"//app:{project}"]),
     ]
 
 
@@ -198,7 +200,7 @@ def memory(row, pgid):
         )
 
 
-def observed(row, physical, peer, plan, pin, before, expected_code):
+def observed(row, physical, peer, plan, pin, before, expected_code, *, project="hello"):
     key = row["invocation"]
     folder = REQUESTS / key
     output = output_file(row, wire_reader(plan) is not None)
@@ -206,10 +208,11 @@ def observed(row, physical, peer, plan, pin, before, expected_code):
     require(os.getpgid(server["pid"]) == peer["serverPgid"], "changed JVM process group")
     memory(row, peer["serverPgid"])
     expected = {
-        "name": "hello", "directory": str(folder), "stdout": str(folder / "stdout"),
+        "name": project, "directory": str(folder), "stdout": str(folder / "stdout"),
         "stderr": str(folder / "stderr"), "metadata": str(folder / "command.json"),
         "events": str(folder / "events.jsonl"), "output": str(folder / output),
-        "argv": argv(row["role"], key, proto=output == "program.pb"), "cwd": str(p.MODULE), "environment": p.ENV,
+        "argv": argv(row["role"], key, proto=output == "program.pb", project=project),
+        "cwd": str(p.MODULE), "environment": p.ENV,
         "code": expected_code, "planSha256": pin,
         "observer": identity(peer["observer"], Path(observer.h.PY), peer["pythonSha256"]),
         "peer": identity(peer["peer"], BINARY, plan["cliSha256"]),
@@ -229,7 +232,9 @@ def observed(row, physical, peer, plan, pin, before, expected_code):
     )
 
 
-def events(folder, row, code, *, wire=False):
+def events(folder, row, code, *, wire=False, project="hello"):
+    h.app_path(project)
+    require(not wire or project == "hello", "unregistered graph transport")
     records = [parse(data) for data in direct(folder, "events.jsonl").read_bytes().splitlines()]
     [start] = [item["started"] for item in records if "started" in item]
     [finish] = [item["finished"] for item in records if "finished" in item]
@@ -272,12 +277,12 @@ def events(folder, row, code, *, wire=False):
             and options["output"] == ["proto" if output == "program.pb" else "jsonproto"]
             and options["include_commandline"] == ["1"] and options["include_param_files"] == ["1"]
             and "skyframe_state" not in options and not any("aquery_dump" in k for k in options)
-            and sections["residual"]["chunkList"]["chunk"] == ["deps(//app:hello)"],
+            and sections["residual"]["chunkList"]["chunk"] == [f"deps(//app:{project})"],
             "different graph path or target",
         )
     else:
         require(
-            sections["residual"]["chunkList"]["chunk"] == (TARGETS if role == "upstream" else [p.TARGET])
+            sections["residual"]["chunkList"]["chunk"] == (TARGETS if role == "upstream" else [f"//app:{project}"])
             and options["execution_log_json_file"] == [str(folder / "spawns.json")]
             and options["execution_log_sort"] in (["false"], ["0"]),
             "wrong BEP targets or logs",
@@ -285,7 +290,9 @@ def events(folder, row, code, *, wire=False):
     return start
 
 
-def actions(view, rows, runtime, result, *, reader=None, origin=None):
+def actions(view, rows, runtime, result, *, reader=None, origin=None, project="hello"):
+    app = h.app_path(project)
+    require(reader is None or project == "hello", "unregistered graph transport")
     first, last = rows[0], rows[-1]
     cold = runtime is None
     filename = output_file(first, reader is not None)
@@ -298,7 +305,7 @@ def actions(view, rows, runtime, result, *, reader=None, origin=None):
                 "different cold graph origin")
         initial = direct(REQUESTS / invocation(origin), "program.json")
         data = reader.current(data) if cold else reader.current(initial.read_bytes(), data)
-    actions, graph = h.plan(data)
+    actions, graph = h.plan(data, project=project)
     require(sha(graph_file) == first["files"][filename], "changed graph after analysis")
     if cold:
         chain.check_restore(list(h.spawns(REQUESTS / rows[1]["invocation"] / "spawns.json")))
@@ -317,23 +324,28 @@ def actions(view, rows, runtime, result, *, reader=None, origin=None):
     )
     p.record(p.RESULT / (view + ".inputs.json"), snapshot)
     if view == "broken":
-        chain.check_hole(read(p.RESULT / "baseline.inputs.json")["app"], generated)
-        chain.refusal(folder, actions, generated, runtime)
+        if project == "admission":
+            require(h.digest(generated) == h.ADMISSION[view][0]
+                    and generated["proofs/Lib.antt"] == h.ADMISSION_HOLE,
+                    "different registered Admission refusal")
+        else:
+            chain.check_hole(read(p.RESULT / "baseline.inputs.json")["app"], generated)
+        chain.refusal(folder, actions, generated, runtime, project=project)
         return runtime, graph
-    expected = h.STARTER if view == "edited" else h.EDITED
+    expected = h.registered(project, view)
     require(h.digest(generated) == expected[0], "unexpected generation")
     current, fresh, times = h.check_actions(
-        folder / "spawns.json", actions, expected[1], cold, p.COMPILER
+        folder / "spawns.json", actions, expected[1], cold, p.COMPILER, project=project
     )
     if cold:
         runtime = fresh
-    joined = h.join(current, runtime, times, cold)
+    joined = h.join(current, runtime, times, cold, project=project)
     root = h.root_of(p)
     require(
         all(sha(root / path) == value for path, (_, value) in joined.items())
-        and not (root / (h.APP + ".verdict.axioms")).exists()
+        and not (root / (app + ".verdict.axioms")).exists()
         and sha(root / h.COMPILER) == p.COMPILER
-        and current[h.APP]["primary"] == sha(direct(result, "bin/hello")),
+        and current[app]["primary"] == sha(direct(result, "bin/" + project)),
         "different proof, publication or runtime",
     )
     return runtime, graph

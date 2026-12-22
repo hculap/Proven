@@ -390,10 +390,14 @@ class Peer:
                 "invalid JVM request",
             )
         if watch is not None:
-            from rust_reload import Watch
+            require(self.native and self.ticket_guard is None and server_pid is not None,
+                    "unexpected watch peer")
+            if self.profile["rustPeer"]["project"] == "admission":
+                from admission_run import AdmissionWatch as Watch
+            else:
+                from rust_reload import Watch
 
-            require(self.native and self.ticket_guard is None and type(watch) is Watch
-                    and server_pid is not None, "unexpected watch peer")
+            require(type(watch) is Watch, "unexpected watch peer")
 
         def actors():
             if watch is not None:

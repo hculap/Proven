@@ -161,7 +161,9 @@ def launch(label):
     return command, reply
 
 
-def prove(view, reply, source, snapshot, private, seen, *, watcher=False):
+def prove(view, reply, source, snapshot, private, seen, *, watcher=False, project="hello"):
+    hostcost.app_path(project)
+    require(reply["projectId"] == project, "different current project")
     key, request = token(reply["runId"]), token(reply["invocationId"])
     require(
         key not in seen and request not in seen and key != request
@@ -204,17 +206,17 @@ def prove(view, reply, source, snapshot, private, seen, *, watcher=False):
     else:
         proof = state["proof"]
         identity_pin = checksum(reply["sha256"])
-        target = direct(run, "bin/hello")
+        target = direct(run, "bin/" + project)
         require(
             reply["result"] == (("STARTING" if view == "baseline" else "RELOADED")
                                 if watcher else "PROVED")
             and reply["proof"] == proof["status"] == "PROVED"
-            and reply["freshness"] == "CURRENT" and reply["elf"] == f"out/{key}/bin/hello"
+            and reply["freshness"] == "CURRENT" and reply["elf"] == f"out/{key}/bin/{project}"
             and proof == read(direct(run, "bin/publication.json"))
-            and proof["identity"] == links["bin/hello"] == native(target) == identity_pin
+            and proof["identity"] == links["bin/" + project] == native(target) == identity_pin
             and proof["receipt"] in links and "bin/publication.json" in links
             and all(sha(direct(run, "build/link/products/" + f)) == identity_pin
-                    for f in ("hello", "hello.verdict")),
+                    for f in (project, project + ".verdict")),
             "unrelated verdict, publication or executable",
         )
     return run
@@ -236,13 +238,14 @@ def transition(view, control, reverse, original):
 
 
 def check_rows(peer, server, rows, physical, plan, pin, view, *, watch=None):
+    project = plan["rustPeer"]["project"]
     wire = rr.wire_reader(plan) is not None
     before = physical["wallStartNs"]
     endpoint = None
     for row in rows:
         folder = rr.REQUESTS / row["invocation"]
         failed = view == "broken" and row["role"] == "program"
-        start = rr.events(folder, row, int(failed), wire=wire)
+        start = rr.events(folder, row, int(failed), wire=wire, project=project)
         current = server(p.GUEST / "home", start)
         require(endpoint is None or endpoint == current, "different server in one proof")
         if endpoint is None:
@@ -250,10 +253,10 @@ def check_rows(peer, server, rows, physical, plan, pin, view, *, watch=None):
             live = peer.check(**endpoint, **({"watch": watch} if watch is not None else {}))
             live["serverPgid"] = os.getpgid(live["server"]["pid"])
             p.record(p.RESULT / view / "transport.json", live)
-        rr.observed(row, physical, live, plan, pin, before, int(failed))
+        rr.observed(row, physical, live, plan, pin, before, int(failed), project=project)
         if row["role"] != "upstream" and not failed:
             hostcost.events(
-                folder, row["argv"][3], row["invocation"], row, p.TARGET,
+                folder, row["argv"][3], row["invocation"], row, f"//app:{project}",
                 view == "baseline", False,
                 transport="proto" if rr.output_file(row, wire) == "program.pb" else None,
             )

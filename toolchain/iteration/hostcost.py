@@ -17,7 +17,8 @@ RUNTIME = BIN + "runtime/runtime"
 COMPILER = BIN + "external/rattle+/rattle"
 BAZEL = "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c"
 CONFIG = "060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2"
-PROGRAM = {APP + ext for ext in (".rtb", ".tests.theorem", ".theorem", ".verdict", "")}
+PROGRAM_SUFFIXES = (".rtb", ".tests.theorem", ".theorem", ".verdict", "")
+PROGRAM = {APP + ext for ext in PROGRAM_SUFFIXES}
 LIBRARY = {
     RUNTIME + ext
     for ext in (".rtb", ".rti", ".contracts", ".theorem", ".tests.theorem", ".typing")
@@ -54,7 +55,44 @@ def unique(items):
     return obj
 
 
-def plan(data):
+# Installed Admission rehearsal 50866382160. Same canonical action projection,
+# a different registered graph, generated sources and program on each view.
+ADMISSION_GRAPH = "0ebc8bcbf1a7d824ac58a895f64ce3e551ec9c2185f5b418ad951bf9ac8d3cb3"
+ADMISSION = {
+    "baseline": (
+        "9815d67a509e05f17832ac7294af8de0839285b65aaf29bbba70ad820c4c0cd8",
+        "ea0965a3b6b794093db4695d6187ae1b77efcacf6245b8e16b3bfa2f3573c55c",
+    ),
+    "edited": (
+        "2857be119534e40002cf41ce191d15d4fbf996bd7bdb12a4cf401d4f64be0111",
+        "0bb6b72279719b6a140956dad22f004b379dda4bdd40e8e0819f1370de39cef4",
+    ),
+    "broken": (
+        "ba76edfd45f3f84791aa629bcc20b1356020eeb6593fc8bb2f3f3bb5410c3b18",
+        "c07e8ef2a171fa5cc97460214d9ba891556815c923722d9ca23b3eafcce3f1cf",
+    ),
+    "repair": (
+        "c94b0db545c3789ff831b6e96d74a82b13fc6d34b258f8cc02aac820c177e40e",
+        "b946ad341ec3c3f2322dfba9c6844c4d39ad0face1bbef7c267ece242ef0c4ad",
+    ),
+}
+ADMISSION_HOLE = "afa0a5060b12e02bb5c6074233680f1d4a14a8b90f56ec7ac6bc4e6b913de58e"
+
+
+def app_path(project):
+    require(project in ("hello", "admission"), "unregistered application")
+    return BIN + "app/" + project
+
+
+def registered(project, view):
+    app_path(project)
+    if project == "admission":
+        return ADMISSION[view]
+    return STARTER if view == "edited" else EDITED
+
+
+def plan(data, *, project="hello"):
+    app_path(project)
     graph = parse(data)
 
     def index(name):
@@ -120,7 +158,7 @@ def plan(data):
         "proofsAndParamsSha256": pin,
     }
     require(
-        len(graph["actions"]) == 749 and len(params) == 3 and pin == GRAPH,
+        len(graph["actions"]) == 749 and len(params) == 3 and pin == (ADMISSION_GRAPH if project == "admission" else GRAPH),
         "changed action graph",
     )
     return actions, info
@@ -167,8 +205,10 @@ def files(items):
     )
 
 
-def check_actions(path, actions, expected, cold, compiler):
-    remaining = PROGRAM | LIBRARY if cold else PROGRAM.copy()
+def check_actions(path, actions, expected, cold, compiler, *, project="hello"):
+    app = app_path(project)
+    program = {app + ext for ext in PROGRAM_SUFFIXES}
+    remaining = program | LIBRARY if cold else program.copy()
     records, windows = {}, {}
     for row in spawns(path):
         if cold and row["targetLabel"].startswith("@@"):
@@ -196,7 +236,7 @@ def check_actions(path, actions, expected, cold, compiler):
             len(incoming) == len(row["inputs"])
             and len(produced) == len(row["actualOutputs"])
             and (
-                key == APP
+                key == app
                 or incoming[COMPILER] == compiler == incoming[node["args"][0]]
             ),
             "incorrect compiler or artifact digest",
@@ -206,7 +246,7 @@ def check_actions(path, actions, expected, cold, compiler):
             "outputs": digest(produced),
             "primary": produced[key],
             "consumed": {
-                k: v for k, v in incoming.items() if k.startswith((APP, RUNTIME))
+                k: v for k, v in incoming.items() if k.startswith((app, RUNTIME))
             },
             "products": {
                 k: produced[k] for k, tree in node["outputs"].items() if not tree
@@ -214,7 +254,7 @@ def check_actions(path, actions, expected, cold, compiler):
         }
         windows[key] = window(row)
     require(not remaining, "missing app or runtime execution")
-    current = {k: records[k] for k in PROGRAM}
+    current = {k: records[k] for k in program}
     runtime = {k: records[k] for k in LIBRARY} if cold else {}
     require(
         digest(current) == expected and (not cold or digest(runtime) == LIB),
@@ -412,7 +452,8 @@ def root_of(p):
     return root
 
 
-def join(current, runtime, windows, cold):
+def join(current, runtime, windows, cold, *, project="hello"):
+    app = app_path(project)
     products = unique(
         (path, (key, value))
         for key, row in (runtime | current).items()
@@ -431,7 +472,7 @@ def join(current, runtime, windows, cold):
                 "substituted or out-of-order local dependency",
             )
     require(
-        current[APP]["primary"] == current[APP + ".verdict"]["primary"],
+        current[app]["primary"] == current[app + ".verdict"]["primary"],
         "changed publication",
     )
     return products

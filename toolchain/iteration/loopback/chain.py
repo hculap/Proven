@@ -136,7 +136,8 @@ def call(operator, label):
     return folder
 
 
-def refusal(folder, actions, source, runtime):
+def refusal(folder, actions, source, runtime, *, project="hello"):
+    app = h.app_path(project)
     log = (folder / "stderr").read_bytes()
     out = h.root_of(p) / h.BIN / "app"
     require(
@@ -145,12 +146,12 @@ def refusal(folder, actions, source, runtime):
         and b"initial-returns-clause-examples known = ?" in log
         and not any(
             (out / rel).exists()
-            for rel in ("hello", "hello.verdict", "hello.verdict.axioms")
+            for rel in (project, project + ".verdict", project + ".verdict.axioms")
         ),
         "missing attributed proof refusal or unexpected output",
     )
     rows = list(h.spawns(folder / "spawns.json"))
-    pending = {h.APP + ext for ext in (".rtb", ".tests.theorem", ".theorem")}
+    pending = {app + ext for ext in (".rtb", ".tests.theorem", ".theorem")}
     prior = {k: v for row in runtime.values() for k, v in row["products"].items()}
     require(len(rows) == len(pending), "wrong number of attempts during rejection")
     for row in rows:

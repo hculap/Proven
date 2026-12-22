@@ -83,7 +83,13 @@ if (( $# == 10 )); then
     if [[ $marker == rust-peer-03 || $marker == reload-02 ]]; then
         install -m444 "$here/../graph_wire.py" "$root/operator/tools/"
     fi
-    if [[ $marker == reload-01 || $marker == reload-02 ]]; then
+    if [[ $marker == admission-peer-01 || $marker == admission-reload-01 ]]; then
+        sdk_tests=$here/../../../tests/sdk
+        install -m444 "$here/admission_profile.py" "$here/admission_run.py" \
+            "$sdk_tests/admission_review.py" "$sdk_tests/developer/"{capture,jobs}.py \
+            "$sdk_tests/iteration/"{domain,fixtures,limits,observe,scenarios}.py "$root/operator/tools/"
+    fi
+    if [[ $marker == reload-01 || $marker == reload-02 || $marker == admission-reload-01 ]]; then
         install -m444 "$here/rust_reload.py" "$root/operator/tools/"
     fi
     tail+=(rust-peer-v1)

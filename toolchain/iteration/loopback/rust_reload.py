@@ -82,13 +82,14 @@ def task(pid, parent):
     return value
 
 
-def service(reply, parent):
+def service(reply, parent, *, project="hello"):
+    require(project in ("hello", "admission"), "unknown service")
     pid = reply["data"]["servicePid"]
     require(type(pid) is int and pid > 1 and pid != parent, "invalid service pid")
     first = task(pid, parent)
     proc = Path("/proc", str(pid))
     exe = proc / "exe"
-    expected = direct(APP, "out/" + token(reply["runId"]) + "/bin/hello")
+    expected = direct(APP, "out/" + token(reply["runId"]) + "/bin/" + project)
     listeners = observer.domain(1)
     require(len(listeners) == 1 and listeners[0]["address"] == "127.0.0.1:8080",
             "wrong application listener")

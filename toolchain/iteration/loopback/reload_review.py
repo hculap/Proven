@@ -161,7 +161,7 @@ def task(item, owner):
     return pid
 
 
-def launch(out, log, plan, pin, snapshots):
+def admitted(out, log, plan, pin):
     root = out / "result"
     controls = raw(out / "guest/stdout").splitlines()
     require(list(log) == controls, "different launcher transcript")
@@ -178,6 +178,12 @@ def launch(out, log, plan, pin, snapshots):
             and guard["releaseCredit"] is False, "invalid guest bounds")
     require(closed["releaseCredit"] is False and admission["javaExit"] is None
             and admission["javaExitObservedNs"] is None, "foreign or already retired peer")
+    return admission, drain, leased["measurement"]
+
+
+def launch(out, log, plan, pin, snapshots):
+    root = out / "result"
+    admission, drain, measurement = admitted(out, log, plan, pin)
     initial, new = core.launch(root, "new", 0)
     lines(root / "new/stdout", 1)
     require(not raw(root / "new/stderr"), "unexpected new command diagnostics")
@@ -204,7 +210,7 @@ def launch(out, log, plan, pin, snapshots):
             and initial["wallStopNs"] <= watch["wallStartNs"]
             and len({task(initial["task"], owner), task(watch["task"], owner),
                      positive(admission["peer"]["ids"][0])}) == 3, "overlap or unexpected process")
-    return admission, drain, leased["measurement"], watch, lines(folder / "stdout", 7), initial, new
+    return admission, drain, measurement, watch, lines(folder / "stdout", 7), initial, new
 
 
 def changing(reply, generation):
@@ -346,7 +352,9 @@ def transport(row, admission, observed, listeners, physical):
     return server
 
 
-def argv(role, key, *, proto=False):
+def argv(role, key, *, proto=False, project="hello"):
+    h.app_path(project)
+    require(not proto or project == "hello", "unregistered graph transport")
     folder = "/work/broker/requests/" + key
     graph = role == "graph"
     args = [*BAZEL, "aquery" if graph else "build", "--define", "checked=off",
@@ -357,9 +365,9 @@ def argv(role, key, *, proto=False):
         return [*args, "--include_commandline", "--include_param_files",
                 "--output=proto" if proto else "--output=jsonproto",
                 "--output_file=" + folder + ("/program.pb" if proto else "/program.json"),
-                "deps(//app:hello)"]
+                f"deps(//app:{project})"]
     return [*args, "--execution_log_json_file=" + folder + "/spawns.json",
-            "--noexecution_log_sort", *(UPSTREAM if role == "upstream" else ["//app:hello"])]
+            "--noexecution_log_sort", *(UPSTREAM if role == "upstream" else [f"//app:{project}"])]
 
 
 def utc(ns):
@@ -395,7 +403,9 @@ def progress(rows, folder, cold):
             "BEP progress differs from process output")
 
 
-def events(folder, row, *, proto=False):
+def events(folder, row, *, proto=False, project="hello"):
+    h.app_path(project)
+    require(not proto or project == "hello", "unregistered graph transport")
     rows = [parse(data) for data in raw(folder / "events.jsonl").splitlines()]
     [start] = [e["started"] for e in rows if "started" in e]
     [finish] = [e["finished"] for e in rows if "finished" in e]
@@ -427,7 +437,7 @@ def events(folder, row, *, proto=False):
     require(not {"remote_cache", "remote_executor", "output_groups", "skyframe_state"} & opts.keys()
             and sections["command"]["chunkList"]["chunk"] == [mode], "unsupported Bazel scope")
     upstream = row["role"] == "upstream"
-    targets = ["deps(//app:hello)"] if graph else UPSTREAM if upstream else ["//app:hello"]
+    targets = [f"deps(//app:{project})"] if graph else UPSTREAM if upstream else [f"//app:{project}"]
     exact(sections["residual"]["chunkList"]["chunk"], targets, "wrong target")
     if graph:
         require(not any("aquery_dump" in k for k in opts), "post-build dump not allowed")
@@ -475,6 +485,8 @@ def bazel_command(image, peer, seen, original):
 class Broker:
     def __init__(self, folder, plan, admission, measurement, seen):
         self.folder, self.plan = folder, plan
+        self.project = plan["rustPeer"]["project"]
+        h.app_path(self.project)
         self.reader = core.wire_reader(plan)
         self.admission, self.measurement = admission, measurement
         self.requests, self.sessions, self.seen = [], set(), seen
@@ -500,12 +512,13 @@ class Broker:
         require(before <= start < stop <= physical["wallStopNs"]
                 and elapsed <= physical["elapsedNs"], "request outside CLI interval")
         expected = {
-            "role": role, "name": "hello", "invocation": key, "sequence": number,
+            "role": role, "name": self.project, "invocation": key, "sequence": number,
             "previousSha256": self.requests[-1][1] if self.requests else None,
             "planSha256": self.admission["planSha256"], "inputsSha256": typed(inputs),
             "directory": base[:-1], "stdout": base + "stdout", "stderr": base + "stderr",
             "metadata": base + "command.json", "events": base + "events.jsonl",
-            "output": base + output, "argv": argv(role, key, proto=proto), "cwd": "/work/module",
+            "output": base + output, "argv": argv(role, key, proto=proto, project=self.project),
+            "cwd": "/work/module",
             "environment": BAZEL_ENV, "code": code, "files": hashes,
             "startNs": start, "stopNs": stop, "elapsedNs": elapsed, "start": utc(start),
             "end": utc(stop), "listener": peer["listener"],
@@ -535,7 +548,7 @@ class Broker:
         self.sessions.add(session)
         require(len(self.sessions) == 1, "changed native peer, JVM or custody")
         self.requests.append([key, digest(line)])
-        return row, events(target, row, proto=proto)
+        return row, events(target, row, proto=proto, project=self.project)
 
     def capture(self, view, physical, peer, observed, inputs, logs):
         cold = view == "baseline"
@@ -648,19 +661,25 @@ def refusal(run, state):
         exact(read(run / path), error, "unexpected failed stage")
 
 
-def run_state(run, anchor, plan, bundle, source, reply, physical, used):
-    failed = reply["result"] == "RELOAD_FAILED"
+def run_state(run, anchor, plan, bundle, source, reply, physical, used, *, command="dev"):
+    project = plan["rustPeer"]["project"]
+    h.app_path(project)
+    require(command == "dev" or (project == "admission" and command == "prove"),
+            "unsupported command")
+    failed = reply["result"] == ("RELOAD_FAILED" if command == "dev" else "REJECTED")
+    binary = "bin/" + project
+    product = "build/link/products/" + project
     key, request, snapshot = token(reply["runId"]), token(reply["invocationId"]), checksum(reply["snapshot"])
     logs = tree(run)
     state = read(run / "state.json")
     call = read(run / "commands" / (request + ".json"))
     original = state["inputs"]
     pin = typed(original)
-    private_id = typed([core.APP, "hello", "general-v1", bundle, plan["revision"]])
-    exact(anchor, {"runId": key, "project": "hello", "privateId": private_id, "sourceId": snapshot,
+    private_id = typed([core.APP, project, "general-v1", bundle, plan["revision"]])
+    exact(anchor, {"runId": key, "project": project, "privateId": private_id, "sourceId": snapshot,
                    "inputsSha256": pin, "files": logs}, "unbound private run or files")
     fields(state, {
-        "schemaVersion": 1, "runId": key, "project": "hello", "profile": "general-v1",
+        "schemaVersion": 1, "runId": key, "project": project, "profile": "general-v1",
         "revision": plan["revision"], "sourceId": snapshot, "after": original,
         "diagnostics": reply["diagnostics"], "subset": None, "tests": {}, "mutations": {},
         "verifiedTests": False, "verifiedMutations": False,
@@ -675,13 +694,14 @@ def run_state(run, anchor, plan, bundle, source, reply, physical, used):
         expected.update({prefix + "/" + k: v for k, v in items.items()})
     exact(original, expected, "different source, SDK or generation scope")
     members(run / "commands", [request + ".json"])
-    exact(call, {"command": "dev", "invocation": request, "runId": key, "source": snapshot,
+    exact(call, {"command": command, "invocation": request, "runId": key, "source": snapshot,
                  "inputs": pin, "exit": reply["exit"], "elapsedMs": positive(call["elapsedMs"])},
           "unrelated command")
     require(call["elapsedMs"] * 1_000_000 <= physical["receivedNs"] - physical["startNs"]
             and physical["wallStartNs"] // 1_000_000 <= positive(state["started"])
             <= physical["wallStopNs"] // 1_000_000
-            and reply["data"]["inputSha256"] == pin, "stale or contradictory generation")
+            and (reply["data"]["inputSha256"] == pin if command == "dev" else reply["data"] == {}),
+            "stale or contradictory generation")
     exact([parse(x) for x in raw(run / "diagnostics.jsonl").splitlines()], state["diagnostics"],
           "diagnostic stream does not match state")
     checker(run, logs, state["checkerReceipts"], failed, used)
@@ -691,7 +711,7 @@ def run_state(run, anchor, plan, bundle, source, reply, physical, used):
         refusal(run, state)
     else:
         identity = checksum(reply["sha256"])
-        target = direct(run / "bin/hello")
+        target = direct(run / binary)
         with target.open("rb") as stream:
             head = stream.read(20)
         require(not reply["diagnostics"] and head[:7] == b"\x7fELF\x02\x01\x01"
@@ -700,18 +720,18 @@ def run_state(run, anchor, plan, bundle, source, reply, physical, used):
                 "not a clean native Linux x86-64 publication")
         receipt = state["checkerReceipts"][-1]
         proof = state["proof"]
-        exact(proof, {"name": "hello", "directory": "build", "executable": "bin/hello",
+        exact(proof, {"name": project, "directory": "build", "executable": binary,
                       "status": "PROVED", "identity": identity, "inputSha256": pin,
                       "receipt": receipt, "elapsedMs": positive(proof["elapsedMs"])},
               "wrong proof-to-program binding")
         require(proof["elapsedMs"] <= call["elapsedMs"], "impossible proof duration")
         exact(read(run / "bin/publication.json"), proof, "wrong publication")
-        require(logs["bin/hello"] == logs["build/link/products/hello"]
-                == logs["build/link/products/hello.verdict"] == identity,
+        require(logs[binary] == logs[product]
+                == logs[product + ".verdict"] == identity,
                 "different verified, published or running ELF")
-        members(run / "bin", ("hello", "publication.json"))
-        members(run / "build/link/products", ("hello", "hello.verdict"))
-        required.extend(["bin/hello", "bin/publication.json", receipt])
+        members(run / "bin", (project, "publication.json"))
+        members(run / "build/link/products", (project, project + ".verdict"))
+        required.extend([binary, "bin/publication.json", receipt])
     exact(reply["artifacts"], [{"path": k, "sha256": logs[k]} for k in required],
           "missing, stale or unrelated linked artifact")
     return state, subset(logs, "build/link/")
@@ -737,11 +757,12 @@ def failed_decision(failure):
     return typed(row, ordered=True)
 
 
-def runtime_origin(actions, graph, inputs, session, library, cache, program, products, decision):
+def runtime_origin(actions, graph, inputs, session, library, cache, program, products, decision,
+                   *, project="hello"):
     configs = {a["actionKey"]: a["configurationId"] for a in parse(graph)["actions"]
                if a.get("mnemonic", "").startswith("Rattle")}
     context = typed(["proven.runtime.context.v1", session, COMPILER, library, cache,
-                     h.CONFIG, "hello", inputs["runtime"], inputs["app"]["BUILD.bazel"]])
+                     h.CONFIG, project, inputs["runtime"], inputs["app"]["BUILD.bazel"]])
     pins = {}
     for key in h.LIBRARY:
         action = actions[key]
@@ -755,8 +776,10 @@ def runtime_origin(actions, graph, inputs, session, library, cache, program, pro
             "contextSha256": context, "actions": pins, "products": products}
 
 
-def execution(folder, actions, current, runtime, result, failed):
-    keyset = {h.APP + suffix for suffix in (".rtb", ".tests.theorem", ".theorem")} if failed else set(current)
+def execution(folder, actions, current, runtime, result, failed, *, project="hello"):
+    app = h.app_path(project)
+    hole = h.ADMISSION_HOLE if project == "admission" else HOLE
+    keyset = {app + suffix for suffix in (".rtb", ".tests.theorem", ".theorem")} if failed else set(current)
     by_output = unique([(a["output"], a) for a in result["actions"]])
     require(keyset == by_output.keys(), "missing or extra program actions")
     prior = {k: v for r in runtime.values() for k, v in r["products"].items()}
@@ -765,7 +788,7 @@ def execution(folder, actions, current, runtime, result, failed):
         [key] = keyset.intersection(row["listedOutputs"])
         keyset.remove(key)
         node = actions[key]
-        code = int(failed and key != h.APP + ".rtb")
+        code = int(failed and key != app + ".rtb")
         fields(row, {"commandArgs": node["args"], "targetLabel": node["label"],
                      "mnemonic": node["mnemonic"], "cacheHit": False, "exitCode": code,
                      "status": "NON_ZERO_EXIT" if code else ""}, "changed proof action")
@@ -777,7 +800,7 @@ def execution(folder, actions, current, runtime, result, failed):
                 and sorted((e["name"], e["value"]) for e in row["environmentVariables"])
                 == sorted((e["key"], e.get("value", "")) for e in node["env"])
                 and command["startNs"] // 1_000_000 <= start <= stop <= command["stopNs"] // 1_000_000
-                and (key == h.APP or inputs[h.COMPILER] == COMPILER)
+                and (key == app or inputs[h.COMPILER] == COMPILER)
                 and all(result["sources"][k] == v for k, v in inputs.items()
                         if k.startswith(("app/", "runtime/")))
                 and all(prior[k] == v for k, v in inputs.items() if k.startswith(h.RUNTIME)),
@@ -788,7 +811,7 @@ def execution(folder, actions, current, runtime, result, failed):
                               "runner": row["runner"], "metrics": row["metrics"]},
               "changed per-action receipt")
         if code:
-            require(key not in outputs and inputs["app/" + PROOF] == HOLE, "wrong failed theorem")
+            require(key not in outputs and inputs["app/" + PROOF] == hole, "wrong failed theorem")
         else:
             require(key in outputs, "missing successful action")
     require(not keyset, "missing action spawn")
@@ -801,6 +824,8 @@ class Replay:
         self.cold_graph = None
 
     def check(self, view, run, observed, inputs, state, logs, broker, invocation):
+        project = broker.project
+        app = h.app_path(project)
         cold, failed = view == "baseline", view == "broken"
         link = run / "build/link"
         exact(read(link / "inputs.json"), inputs, "wrong archived input map")
@@ -814,7 +839,7 @@ class Replay:
         else:
             require(self.cold_graph is not None, "missing enrolled cold graph")
             graph = broker.reader.current(self.cold_graph, raw(link / "graph/program.pb"))
-        actions, info = h.plan(graph)
+        actions, info = h.plan(graph, project=project)
         exact(observed["graph"], info, "different action plan")
         key = state["runId"]
         request = read(run / "build/request.json")
@@ -823,8 +848,8 @@ class Replay:
         library = state["inputs"]["toolchain/library.lock.json"]
         exact(request, {"before": build_pin, "cache": cache, "compiler": COMPILER,
                         "generated": typed(state["generated"]), "root": "/work/module",
-                        "link": core.APP + "/out/" + key + "/build/link", "name": "hello",
-                        "project": "hello", "profile": "general-v1", "runId": key,
+                        "link": core.APP + "/out/" + key + "/build/link", "name": project,
+                        "project": project, "profile": "general-v1", "runId": key,
                         "source": app_pin, "revision": state["revision"]}, "different build request")
         exact(read(run / "build/after.json"), {"inputs": build_pin, "runId": key, "source": app_pin},
               "post-build drift")
@@ -849,7 +874,11 @@ class Replay:
         folder = link / "program"
         require(logs["program/launch.log"] == logs["program/stderr"], "unrelated program transcript")
         if failed:
-            exact(inputs["app"], {**self.baseline, PROOF: HOLE}, "unrelated negative edit")
+            if project == "admission":
+                require(typed(inputs["app"]) == h.ADMISSION[view][0]
+                        and inputs["app"][PROOF] == h.ADMISSION_HOLE, "unrelated negative edit")
+            else:
+                exact(inputs["app"], {**self.baseline, PROOF: HOLE}, "unrelated negative edit")
             diagnostic = read(folder / "diagnostics.json")
             result = diagnostic["failure"]
             transcript = result["transcript"]
@@ -867,33 +896,35 @@ class Replay:
             engine = read(link / "engine.json")
             fields(engine, {"kind": "BUILT", "tests": None, "upstream": upstream}, "wrong engine result")
             result = engine["program"]
-            expected = h.STARTER if view == "edited" else h.EDITED
+            expected = h.registered(project, view)
             require(typed(inputs["app"]) == expected[0], "wrong generation")
-            current, fresh, times = h.check_actions(folder / "spawns.json", actions, expected[1], cold, COMPILER)
+            current, fresh, times = h.check_actions(
+                folder / "spawns.json", actions, expected[1], cold, COMPILER, project=project,
+            )
             if cold:
                 self.runtime = fresh
-            products = h.join(current, self.runtime, times, cold)
+            products = h.join(current, self.runtime, times, cold, project=project)
             active = {**fresh, **current}
             fields(result, {"libraryLockSha256": library, "cacheArchiveSha256": cache,
                             "archivedSha256": observed["sha256"],
                             "edges": {k: v["consumed"] for k, v in active.items()},
                             "products": {k: v for row in active.values() for k, v in row["products"].items()}},
                    "changed program proof, dependencies or cache")
-            require(products[h.APP][1] == observed["sha256"], "different published product")
+            require(products[app][1] == observed["sha256"], "different published product")
             current = active
             decision = typed(result, ordered=True)
             if cold:
                 runtime = {k: v for r in self.runtime.values() for k, v in r["products"].items()}
                 self.origin = runtime_origin(actions, graph, inputs, session, library, cache,
-                                             result, runtime, decision)
+                                             result, runtime, decision, project=project)
         receipts = {k: v for k, v in logs.items() if not k.startswith("upstream/")
                     and k not in ("engine.json", "engine.error.json", "program/diagnostics.json")}
         receipts["upstream/receipt.json"] = logs["upstream/receipt.json"]
-        fields(result, {"target": "//app:hello", "compilerSha256": COMPILER, "invocation": invocation,
+        fields(result, {"target": "//app:" + project, "compilerSha256": COMPILER, "invocation": invocation,
                         "logs": receipts, "sources": {name + "/" + k: v for name, items in inputs.items()
                                                      for k, v in items.items() if k != "BUILD.bazel"}},
                "wrong application or engine transcript")
-        execution(folder, actions, current, self.runtime, result, failed)
+        execution(folder, actions, current, self.runtime, result, failed, project=project)
         journal = invocation_id + ".json"
         pin = checksum(observed["chronicleSha256"])
         exact(read(broker.folder / "chronicle" / journal, pin), {

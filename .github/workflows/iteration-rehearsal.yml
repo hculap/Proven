@@ -50,6 +50,7 @@ jobs:
           python3 -IBS toolchain/iteration/loopback/test_protocol.py
           python3 -IBS toolchain/iteration/loopback/test_rust_peer.py
           python3 -IBS toolchain/iteration/loopback/test_rust_reload.py
+          python3 -IBS toolchain/iteration/loopback/test_admission_latency.py
           python3 -IBS toolchain/iteration/loopback/test_reload_review.py
       - name: Build and verify the separate action driver for its engineering lane
         run: |

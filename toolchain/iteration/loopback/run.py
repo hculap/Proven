@@ -165,6 +165,10 @@ def main():
         marker = (p.INPUT / "experiment.txt").read_bytes()
         require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n")),
                 "unbound graph transport")
+        if "admissionLatency" in data or marker.startswith(b"admission-"):
+            import admission_run
+
+            return admission_run.experiment(peer, data, sys.argv[2], server)
         if marker in (b"reload-01\n", b"reload-02\n"):
             import rust_reload
 

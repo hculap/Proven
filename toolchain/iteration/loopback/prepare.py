@@ -9,7 +9,8 @@ REPO = HERE.parents[2]
 sys.path[:0] = [str(REPO), str(REPO / "toolchain/install-checks")]
 from common import capture, fresh, parse, read, require, sha, tree, write
 
-from toolchain.iteration.controls import FIXTURE
+from toolchain.iteration.controls import DOMAIN, FIXTURE, reviewed
+from toolchain.iteration.loopback import admission_profile as admission
 from toolchain.iteration.appliance.review_lease import review as review_lease
 
 TOOLS = [
@@ -42,9 +43,9 @@ WIRE = (b"rust-peer-03\n", b"reload-02\n")
 
 
 def selected(marker):
-    if marker in (b"rust-peer-01\n", b"rust-peer-02\n", b"reload-01\n", *WIRE):
+    if marker in (b"rust-peer-01\n", b"rust-peer-02\n", b"reload-01\n", *WIRE, *admission.MODES):
         return True
-    require(not any(word in marker.lower() for word in (b"rust-peer", b"reload")),
+    require(not any(word in marker.lower() for word in (b"rust-peer", b"reload", b"admission")),
             "malformed native peer selector")
     return False
 
@@ -52,13 +53,16 @@ def selected(marker):
 def exercise(root, sdk, build, manifest, session, controller):
     marker = (HERE.parent / "rehearse.txt").read_bytes()
     native = selected(marker)
-    watch = marker in (b"reload-01\n", b"reload-02\n")
+    domain = marker in admission.MODES
+    watch = marker in (b"reload-01\n", b"reload-02\n") or admission.MODES.get(marker) == "dev"
     wire = marker in WIRE
     action = marker in (b"action-01\n", b"action-02\n", b"action-03\n", b"action-04\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
     ticket = marker in (b"ticket-02\n", b"ticket-03\n", b"ticket-04\n")
     require(ticket or b"ticket-" not in marker.lower(), "malformed ticket selector")
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
+    if domain:
+        tools = [*tools, *admission.additions(HERE)]
     if watch:
         tools = [*tools, HERE / "rust_reload.py"]
     if wire:
@@ -67,15 +71,26 @@ def exercise(root, sdk, build, manifest, session, controller):
     controls = fresh(out / "controls")
     for path in (".bazelversion", ".bazelrc", "MODULE.bazel", "MODULE.bazel.lock"):
         shutil.copyfile(REPO / path, controls / path)
-    shutil.copyfile(FIXTURE, controls / "edit.json")
+    if domain:
+        require(sha(REPO / "docs/reviews/iteration-intent.md") == admission.INTENT,
+                "different approved Admission intent")
+        share = sdk / "share"
+        item = reviewed(fresh(controls / "domain"), share, read(share / "projects.json")["policies"],
+                        DOMAIN, "initial-returns-clause-examples")
+        require(item["project"] == item["publication"] == admission.PROJECT,
+                "different installed Admission authority")
+    else:
+        shutil.copyfile(FIXTURE, controls / "edit.json")
     (controls / "experiment.txt").write_bytes(
-        marker if wire else b"ticket-02\n" if ticket else b"action-01\n" if action else
+        marker if wire or domain else b"ticket-02\n" if ticket else b"action-01\n" if action else
         b"reload-01\n" if watch else b"rust-peer-01\n" if native else b"loopback-02\n"
     )
     extra = {}
     if wire:
         extra["warmGraphProto"] = {"format": "proven.warm-graph-proto.v1", "releaseCredit": False}
-    if watch:
+    if domain:
+        extra.update(admission.grants(marker))
+    elif watch:
         extra["reload"] = {"format": "proven.reload.v1", "releaseCredit": False, "project": "hello"}
     if action:
         from toolchain.iteration.loopback import action_study
@@ -99,7 +114,7 @@ def exercise(root, sdk, build, manifest, session, controller):
             "tools": {p.name: sha(p) for p in tools},
             "releaseCredit": False,
         },
-        **({"rustPeer": NATIVE} if native else {}),
+        **({"rustPeer": NATIVE} if native and not domain else {}),
         **extra,
         "signed": False,
         "releaseCredit": False,
@@ -154,6 +169,14 @@ def exercise(root, sdk, build, manifest, session, controller):
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if domain:
+        from toolchain.iteration.loopback.admission_replay import review
+
+        checked = review(out, pin, inputs, retained, log)
+        write(out / "admission-latency-review.json", checked)
+        print("Unsigned Admission observation only", checked["criterion"], checked["elapsedNs"],
+              "ns, over budget", checked["overBudget"], "ambiguous", checked["ambiguous"], flush=True)
+        return 0
     if watch:
         from toolchain.iteration.loopback.reload_review import review
 
