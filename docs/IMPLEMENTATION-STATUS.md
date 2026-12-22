@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 03:02 UTC
+
+**FAIL.** The [fourth cold experiment](evidence/iteration-worker/COMMISSION.md) lost the GitHub runner. Preserved the original failure annotation and its only artifact. `78166b66` remains the latest local Rust test revision. The original independent archive reader is tracked at `33474275`. All 12 historical refusal controls passed. It needs a separately reviewed configuration for the new workflow.
+
+[Commissioning](https://github.com/hculap/Proven/actions/runs/50959062504) at `d9de71d1` and [the separate SDK link study](https://github.com/hculap/Proven/actions/runs/50951350532) at `c9b563fb` are running. Collect all available evidence, correct any failures and require separate replay before enabling a cache. The Program controller and independent observer are staged locally for the eventual third guest. They confer no authority on either earlier job. No new T13 or G8 trial.
+
 ### 22 December 2026, 02:51 UTC
 
 **FAIL.** The [unsigned Program consumer](evidence/iteration-worker/COMMISSION.md) at `78166b66` passed the local unit and lint runs. Process identity controls passed in both profiles. The current CLI can require a second, separately approved cold and restored library before admitting any worker action. No such authority has been granted. No measured trial was issued.

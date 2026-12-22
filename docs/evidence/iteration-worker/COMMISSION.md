@@ -197,3 +197,32 @@ The preliminary witness test refused the host's additional groups with
 primary group, as required by the real guest. No task authority check
 changed. The retained replay predates the new scheduler. Only a fresh
 hosted run can exercise those two together. No LAT or release credit.
+## Runner loss after the graph correction
+
+The [fourth run](https://github.com/hculap/Proven/actions/runs/50950108387/job/157287099024)
+at `e0f536e9b81a74a71a1a4e9e5ee75c9c42c67877` finished packaging.
+GitHub retained only `worker-kit-1`, artifact `17502052163`. Its ZIP
+SHA-256 is `9f8a1d64a6cc583312f6f2a83a51ce63fcde8f39d230a0ff18bb597fc4c8ae28`
+and the inner archive is `24eb5c9f47878c017875144d84675f7f447f0cb84803d29002ef042c22acae09`.
+All five members passed `sha256sum --strict -c SHA256SUMS` in
+`r10/commission/50950108387/worker-kit/kit`.
+
+Step 9 began at 02:08:20 UTC. The job failed while that step was still
+marked in progress. GitHub reported that the hosted runner lost
+communication. The job logs API returned HTTP 404 twice and the workflow
+log ZIP was empty. The private `annotations.json` SHA-256 is
+`129ff5e45abbc25e2c2e2e9b72a16121daaf4ddb3c7bd661dbb9e564b3467c7f`.
+There was no upstream execution evidence or reusable cache. Neither this
+failure nor the earlier staging checks qualify a compiler or prove the
+guest's failure mode.
+
+The [bounded follow-up](https://github.com/hculap/Proven/actions/runs/50959062504)
+uses `d9de71d114f8af11c0128d127b2857a9c814360f`. Step 9 now runs
+`bash toolchain/worker/companion/cold-resources.sh`. The previous
+`50947738219` capture's `before.json` recorded 10,588,487,680 SDK
+page bytes on tmpfs. The wrapper allocates separate temporary swap for
+the resident SDK on the disposable hosted VM, samples only aggregate
+memory pressure and lowers the priority of the two unchanged assembly
+and archive commands. It only runs on the enrolled GitHub job. This is
+a test of resource pressure as one possible cause. All upstream roles,
+proof and output checks remain mandatory.
