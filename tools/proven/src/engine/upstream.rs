@@ -110,7 +110,7 @@ struct Ledger {
 impl Ledger {
     fn add(
         &mut self,
-        mut row: Row,
+        row: Row,
         plan: &LinkedPlan,
         compiler: &str,
         cache: bool,
@@ -140,6 +140,10 @@ impl Ledger {
                 "nonlocal or stale upstream execution",
             )?;
         }
+        self.add_verified(row, plan, compiler)
+    }
+
+    fn add_verified(&mut self, mut row: Row, plan: &LinkedPlan, compiler: &str) -> io::Result<()> {
         row.listed_outputs.sort();
         let label = row
             .listed_outputs
@@ -245,18 +249,58 @@ impl Ledger {
                     .all(|(p, s)| self.products.get(p) == Some(s)),
             "missing or altered cold library product",
         )?;
-        let normalized: BTreeMap<_, _> = self
-            .records
-            .iter()
-            .map(|(name, row)| (name, &row.sha256))
-            .collect();
-        let observed = digest(&serde_json::to_vec(&normalized)?);
+        let observed = self.projection()?;
         require(
             observed == PIN,
             format!("unrecognized upstream projection {observed}"),
         )?;
         Ok(observed)
     }
+
+    fn projection(&self) -> io::Result<String> {
+        let normalized: BTreeMap<_, _> = self
+            .records
+            .iter()
+            .map(|(name, row)| (name, &row.sha256))
+            .collect();
+        Ok(digest(&serde_json::to_vec(&normalized)?))
+    }
+}
+
+/// This read-only exercise can only compare disk hits with an independently
+/// authenticated cold projection. It never issues a production Upstream.
+pub(super) fn restore_only(
+    path: &Path,
+    plan: &LinkedPlan,
+    compiler: &str,
+    expected: &str,
+) -> io::Result<String> {
+    let rows = serde_json::Deserializer::from_reader(BufReader::new(fs::File::open(path)?))
+        .into_iter::<Row>();
+    let mut ledger = Ledger::default();
+    for row in rows {
+        let item = row?;
+        require(
+            item.cache_hit
+                && item.runner == "disk cache hit"
+                && item.target_label.starts_with("@@rattle+//")
+                && item.exit_code == 0
+                && item.status.is_empty()
+                && ledger.records.len() < 56,
+            "expected exclusively restored upstream rows",
+        )?;
+        events::stamp(&item.metrics.start_time)?;
+        ledger.add_verified(item, plan, compiler)?;
+    }
+    let observed = ledger.projection()?;
+    require(
+        ledger.records.len() == 56
+            && observed == expected
+            && observed != PIN
+            && ledger.products.get(COMPILER).is_some_and(|s| s == compiler),
+        "different cold and restored library projections",
+    )?;
+    Ok(observed)
 }
 
 pub(super) fn audit(

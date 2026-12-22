@@ -16,6 +16,7 @@ pub use client::invoke;
 mod tests;
 
 pub const SOCKET: &str = "/work/actions/control";
+pub(super) const ACTIONS: &str = "/work/actions";
 pub const WORKER: &str = "/sdk/lib/worker/engine";
 pub const DRIVER: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/rattle";
 pub const ORIGINAL: &str = "/sdk/lib/upstream/rattle/build/rattle";

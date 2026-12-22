@@ -11,7 +11,12 @@ fn names(frame: &Frame) -> [&'static str; 4] {
 
 fn expected(frame: &Frame, ctx: &Context) -> BTreeSet<&'static str> {
     let mut keys = BTreeSet::from(names(frame));
-    if ctx.commission.is_some() && frame.role == Role::Upstream {
+    if ctx
+        .commission
+        .as_ref()
+        .is_some_and(commission::Profile::is_cold)
+        && frame.role == Role::Upstream
+    {
         keys.insert(commission::LOG);
     }
     keys
@@ -33,7 +38,12 @@ pub(super) fn logs(frame: &Frame, ctx: &Context) -> io::Result<Digests> {
         .collect()
 }
 
-fn package(root: &Path, current: &Path, out: &mut Digests, depth: u32) -> io::Result<()> {
+pub(super) fn package(
+    root: &Path,
+    current: &Path,
+    out: &mut Digests,
+    depth: u32,
+) -> io::Result<()> {
     require(
         depth < 40 && current.canonicalize()? == current && current.symlink_metadata()?.is_dir(),
         "indirect input package",

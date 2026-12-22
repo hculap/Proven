@@ -229,10 +229,10 @@ impl Peer {
         let mut approval = None;
         if let Some(profile) = &self.ctx.commission {
             match frame.role {
-                Role::Graph => require(
-                    self.query.is_none() && fs::read_dir(CACHE)?.next().is_none(),
-                    "commissioning query on existing cache",
-                )?,
+                Role::Graph => {
+                    require(self.query.is_none(), "repeated commissioning query")?;
+                    profile.before()?;
+                }
                 Role::Upstream => {
                     let query = self.query.as_ref().ok_or_else(|| bad("no library query"))?;
                     require(
@@ -241,8 +241,13 @@ impl Peer {
                             && query.inputs_sha256 == inputs_sha256,
                         "wrong library caller",
                     )?;
-                    approval = Some(profile.authorize(query, &frame.invocation)?);
-                    pool = Some(profile.open(&self.ctx)?);
+                    let scope = profile.authorize(query, &frame.invocation)?;
+                    if profile.is_cold() {
+                        approval = Some(scope);
+                        pool = Some(profile.open(&self.ctx)?);
+                    } else {
+                        profile.before()?;
+                    }
                 }
                 Role::Program => return Err(bad("application request during cache commissioning")),
             }

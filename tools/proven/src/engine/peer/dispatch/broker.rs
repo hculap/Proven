@@ -16,7 +16,6 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::time::Duration;
 
-const ACTIONS: &str = "/work/actions";
 const LANES: &str = "/work/actions/lanes";
 
 record!(Observation {

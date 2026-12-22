@@ -4,6 +4,7 @@
 //! can never request a program verdict or install an unreviewed cache.
 use super::*;
 use crate::action::LinkedPlan;
+mod restore;
 
 pub(super) const OPTION: &str = "--operator-commission-library";
 pub(super) const MIRROR: &str = "/sdk/lib/worker/upstream/rattle";
@@ -26,6 +27,8 @@ pub(super) struct Profile {
     client_sha256: String,
     engine_sha256: String,
     mode: String,
+    #[serde(skip)]
+    restore: Option<restore::Restore>,
 }
 
 impl Profile {
@@ -48,7 +51,10 @@ impl Profile {
                     .is_some_and(crate::integrity::is_digest)
                 && self.format == "proven.worker-commission.v1"
                 && !self.release_credit
-                && self.mode == "cold"
+                && matches!(
+                    (self.mode.as_str(), plan.get("workerRestoration")),
+                    ("cold", None) | ("restore", Some(serde_json::Value::Object(_)))
+                )
                 && self.inputs_sha256 == GENERATED
                 && self.client_sha256 == DRIVER
                 && self.engine_sha256 == ENGINE
@@ -59,9 +65,13 @@ impl Profile {
 
     pub fn read(plan: &serde_json::Value) -> io::Result<Option<Self>> {
         let Some(settings) = plan.get("workerCommission") else {
+            require(
+                plan.get("workerRestoration").is_none(),
+                "orphan cache enrollment",
+            )?;
             return Ok(None);
         };
-        let profile: Self = serde_json::from_value(settings.clone())?;
+        let mut profile: Self = serde_json::from_value(settings.clone())?;
         profile.authorized(plan)?;
         let bytes = fs::read(COMPONENTS)?;
         let receipt: serde_json::Value = serde_json::from_slice(&bytes)?;
@@ -79,12 +89,36 @@ impl Profile {
                 && build["engineCombinedSourcesSha256"] == PROJECTION,
             "changed supplemental compiler component",
         )?;
+        if let Some(record) = plan.get("workerRestoration") {
+            profile.restore = Some(restore::Restore::read(
+                record,
+                &profile.components_sha256,
+                plan["session"]
+                    .as_str()
+                    .ok_or_else(|| bad("no restoration session"))?,
+            )?);
+        }
         Ok(Some(profile))
+    }
+
+    pub fn is_cold(&self) -> bool {
+        self.mode == "cold" && self.restore.is_none()
+    }
+
+    pub fn before(&self) -> io::Result<()> {
+        if let Some(restore) = &self.restore {
+            return restore.verify_contents();
+        }
+        require(
+            self.is_cold() && fs::read_dir(CACHE)?.next().is_none(),
+            "expected empty commissioning cache",
+        )
     }
 
     pub fn open(&self, ctx: &Context) -> io::Result<dispatch::Pool> {
         require(
-            ctx.sibling
+            self.is_cold()
+                && ctx.sibling
                 && ctx.name == "hello"
                 && file_digest(Path::new(dispatch::ORIGINAL))? == PRISTINE
                 && file_digest(&Path::new(MIRROR).join("build/rattle"))? == DRIVER
@@ -102,7 +136,7 @@ impl Profile {
         )
     }
 
-    pub fn authorize(&self, first: &Receipt, id: &str) -> io::Result<dispatch::Approval> {
+    fn query(&self, first: &Receipt) -> io::Result<(LinkedPlan, String, String)> {
         let inputs = journal::packages()?;
         let pin = digest(&serde_json::to_vec(&inputs)?);
         require(
@@ -121,6 +155,11 @@ impl Profile {
             "library query changed",
         )?;
         let plan = LinkedPlan::program_query(&bytes, "hello", &inputs)?;
+        Ok((plan, query, pin))
+    }
+
+    pub fn authorize(&self, first: &Receipt, id: &str) -> io::Result<dispatch::Approval> {
+        let (plan, query, pin) = self.query(first)?;
         let program = dispatch::Approval::from_graph(&plan, "hello", id, &query, &pin, true)?;
         let library = dispatch::Approval::library(&plan, id, &query, &pin)?;
         require(
@@ -147,9 +186,10 @@ pub(super) fn run() -> io::Result<()> {
         .as_ref()
         .ok_or_else(|| bad("missing commissioning grant"))?;
     require(
-        journal::inputs()? == GENERATED && fs::read_dir(CACHE)?.next().is_none(),
-        "commissioning requires a clean cache and the approved application",
+        journal::inputs()? == GENERATED,
+        "commissioning requires the approved application",
     )?;
+    policy.before()?;
     let query = request_in(&session, Role::Graph, &invoke::uuid()?, &ctx.name, &|| {
         Ok(())
     })?;
@@ -163,6 +203,35 @@ pub(super) fn run() -> io::Result<()> {
             && build.code == 0,
         "changed commissioning session",
     )?;
+    if let Some(restore) = &policy.restore {
+        require(
+            build.files.len() == 4 && !Path::new(dispatch::ACTIONS).try_exists()?,
+            "compiler endpoint during restoration",
+        )?;
+        let (plan, _, _) = policy.query(&query)?;
+        let observed = super::super::upstream::restore_only(
+            &build.output,
+            &plan,
+            DRIVER,
+            restore.projection(),
+        )?;
+        let execution = file_digest(&build.output)?;
+        require(
+            build.files.get("spawns.json") == Some(&execution),
+            "changed restoration spawns",
+        )?;
+        restore.verify_contents()?;
+        println!(
+            "{}",
+            serde_json::json!({
+                "format":"proven.worker-restoration-observation.v1","releaseCredit":false,
+                "graph":query.invocation,"upstream":id,"graphSha256":query.stamp_hash()?,
+                "upstreamSha256":build.stamp_hash()?,"executionSha256":execution,
+                "upstreamProjectionSha256":observed,
+            })
+        );
+        return Ok(());
+    }
     let raw = fs::read(build.directory.join(LOG))?;
     let receipt: dispatch::Journal = serde_json::from_slice(&raw)?;
     receipt.verify(&approval, &build, DRIVER, ENGINE)?;
