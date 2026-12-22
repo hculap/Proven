@@ -346,6 +346,17 @@ def edits(trial):
     up = ask("GET", "/health")
     trial.note("guide-health", up == (200, {"status": "up"}), answer=up)
 
+    # What Vim keeps beside an open file is no edit.
+    mark = len(dev.events)
+    swap = app / "bodies/.add.rt.swp"
+    swap.write_bytes(b"unsaved")
+    time.sleep(1.5)
+    trial.note(
+        "editor-file",
+        len(dev.events) == mark and ask("GET", "/health") == up,
+        events=dev.names(mark),
+    )
+
     body = guide["bodies/add.rt"]
     mark = len(dev.events)
     saved = save(app, {"bodies/add.rt": body.replace("left + right", 'left + "right"')})
@@ -370,6 +381,7 @@ def edits(trial):
 
     # The empty directory of the deleted body stays behind.
     mark = len(dev.events)
+    swap.unlink()
     (app / "bodies/add.rt").unlink()
     saved = save(app, original)
     preview(
@@ -379,6 +391,76 @@ def edits(trial):
     save(app, edited(app, HEALTH))
     trial.run("own-build", "build", "--json", cwd=app, expected=3)
     trial.run("own-check", "check", "--json", cwd=app, expected=3)
+
+
+def running(trial):
+    """Command lines of the tools that work for this trial right now."""
+    roots = (str(trial.program.parents[1]), str(trial.work))
+    rows = []
+    for entry in Path("/proc").glob("[0-9]*"):
+        try:
+            line = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode()
+            state = (entry / "stat").read_text().rsplit(")", 1)[1].split()[0]
+        except (OSError, ValueError):
+            continue
+        if (
+            state not in "ZX"
+            and int(entry.name) != os.getpid()
+            and any(root in line for root in roots)
+        ):
+            rows.append(line[:160])
+    return rows
+
+
+def interrupted(trial, app):
+    """Press Ctrl-C while a build compiles. None of its tools may stay."""
+    process = subprocess.Popen(
+        [trial.program, "build", "--json"],
+        cwd=app,
+        env=trial.env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    end = time.monotonic() + 180
+    tools = []
+    while process.poll() is None and time.monotonic() < end:
+        # An action, not only the command itself or Bazel.
+        tools = [
+            row
+            for row in running(trial)
+            if "bazel" not in row.split()[0] and "/bin/proven " not in row
+        ]
+        if tools:
+            break
+        time.sleep(0.2)
+    time.sleep(3)
+    pressed = time.monotonic()
+    os.killpg(process.pid, signal.SIGINT)
+    try:
+        code = process.wait(60)
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        code = None
+    ended = time.monotonic()
+    time.sleep(1)
+    left = running(trial)
+    trial.note(
+        "interrupted-build",
+        bool(tools) and code == -signal.SIGINT and not left,
+        exit=code,
+        seconds=round(ended - pressed, 2),
+        tools=len(tools),
+        left=left[:5],
+    )
+
+
+def sandboxes(app):
+    """How Bazel separated the actions of the builds in this project."""
+    names = set()
+    for log in app.glob("out/*/build/link/program/spawns.json"):
+        names.update(re.findall(r'"runner":\s*"([^"]+)"', log.read_text()))
+    return sorted(names)
 
 
 def proof(trial):
@@ -406,7 +488,12 @@ def proof(trial):
         ],
     )
     dev.stop()
+    interrupted(trial, app)
     built = trial.run("build", "build", "--json", cwd=app)
+    trial.note("sandbox", True, runners=sandboxes(app))
+    state = app / "out" / str(built.get("runId")) / "state.json"
+    stored = state.exists() and json.loads(state.read_text()).get("networked")
+    trial.note("network-recorded", stored is True)
     if built.get("elf"):
         program = subprocess.Popen(
             [app / built["elf"]], cwd=app, env={}, stdout=subprocess.DEVNULL
@@ -496,8 +583,14 @@ def main():
         for line in Path("/proc/net/dev").read_text().splitlines()[2:]
     ]
     trial = Trial(args.sdk.resolve(), args.work.resolve(), args.out.resolve())
+    # Ubuntu denies namespaces to ordinary programs unless this is 0.
+    rule = Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
     trial.note(
-        "machine", set(devices) != {"lo"}, interfaces=devices, processors=os.cpu_count()
+        "machine",
+        set(devices) != {"lo"},
+        interfaces=devices,
+        processors=os.cpu_count(),
+        namespacesRestricted=rule.read_text().strip() if rule.exists() else None,
     )
     memory = Memory()
     memory.start()

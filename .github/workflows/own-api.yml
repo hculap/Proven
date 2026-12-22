@@ -40,6 +40,11 @@ jobs:
       - name: Compile the provisional CLI without network access
         working-directory: out/build
         run: '"$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash "$GITHUB_WORKSPACE/toolchain/developer/pilot-build.sh"'
+      - name: Restrict namespaces as an unchanged Ubuntu 24.04 does
+        if: matrix.part == 'proof'
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
       - name: Use it as a person would, with the usual network
         run: |
           set -euo pipefail
