@@ -1,0 +1,77 @@
+{
+  "absent": [
+    "result/detail-verdict/command.json",
+    "result/detail-verdict/stderr",
+    "result/detail-verdict/stdout",
+    "result/findings.json"
+  ],
+  "credit": false,
+  "driver": "2b56e2627a5655217c2e592432747f717eb5197aa2952433b477fe9b66e668a0",
+  "metadata": {
+    "artifact": 17506330487,
+    "conclusion": [
+      "failure",
+      "failure"
+    ],
+    "inner": "3522f1b6f3e4fdf7a09f0e188be656e025144749a339db665e4dd118bae4bd7e",
+    "job": 157291251018,
+    "nonSuccess": [
+      "Verify the offline SDK and sample inside a separate namespace"
+    ],
+    "revision": "c9b563fbd7b079f4a397513f4a7c5ade9b8f5d8a",
+    "run": 50951350532,
+    "variant": "native",
+    "zip": "2bc3fb0db393f1256c4a50206ebd2a04dac00e8a52e634bbe2d9e3fa0d500d1b"
+  },
+  "negatives": [
+    "diagnostic",
+    "expired",
+    "partial",
+    "truncated"
+  ],
+  "projection": {
+    "before.sha256": "38533a24cc565894b19f0362b1038dd742449863353e3d16780fde57b6472859",
+    "manifest.rs": "a7a0dc0dc9370a3b6824af7c5505b828c6981f000b0176763ebcfd0a3de2ad5b",
+    "owner.rs": "1d0edf6699cb329246bef280251a218dd5231bf3bd318256b5e32f4f4bfc4863",
+    "project.py": "5441ff4dc7cd46040acde2320676b1ff2cd4142b226e2bb7f9d8e10b1980e349",
+    "projected.sha256": "b336f4b5bf931520dd57c6f2e82b98ba31244f13eccd733e5f0a93c030e58b6a",
+    "split.rs": "d244a5b75d3c7d0b3e5d9232ef4321e63699e43b6aa371eb3956a11502a6ff84"
+  },
+  "selected": 4446,
+  "sessions": {
+    "tests": {
+      "elapsedNs": 4404825887,
+      "header": "d55f945af94f863d78b0a379c3ddd0ebf8de906853548ff192f819f385d76aa6",
+      "nargs": 130,
+      "nlogic": 41,
+      "requestExit": null,
+      "response": "50560101",
+      "stderrSha": "ac864d82edf5cb336210f1e053b1fbaf16b3e3e12c33cbf017f97be189fe4a05",
+      "stdin": "01",
+      "terminalExit": -9
+    },
+    "theorem": {
+      "elapsedNs": 4203377548,
+      "header": "2dd690c83dc90b6dc2f1f7a706fc57eb9a7307f39c641eca8b7a8f739d6715dd",
+      "nargs": 129,
+      "nlogic": 41,
+      "requestExit": null,
+      "response": "50560101",
+      "stderrSha": "9cc921c8d79f6b4936a25aeba551eec9bc04d54c179619bdc26b85c21fbd2d95",
+      "stdin": "01",
+      "terminalExit": -9
+    },
+    "verdict": {
+      "elapsedNs": 2100475439,
+      "header": "e1e94ca190f8fad3037a948b1ef1c12a4c2d2d883ccb7fde8f91be86130696f5",
+      "nargs": 124,
+      "nlogic": 42,
+      "requestExit": 1,
+      "response": "",
+      "stderrSha": "5422aa1bdda37e3c28076a83b4aac3187dbc27eeff8b29d6de84822e9d14388b",
+      "stdin": "01",
+      "terminalExit": 1
+    }
+  },
+  "sources": 248
+}

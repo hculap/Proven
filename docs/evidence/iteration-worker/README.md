@@ -181,3 +181,27 @@ No broader reuse was granted. `initial/phases-15.json` and `initial/phases-15b.j
 both reproduced the nineteen-entry index SHA-256
 `d4150c1bd98e95228e505223fe7669a0caa1a201efe7133b0b47e5bb82b5743e`.
 The result exceeds LAT01 before CLI or service overhead.
+
+## Native link experiment and argument binding
+
+[Run 50951350532](https://github.com/hculap/Proven/actions/runs/50951350532/job/157291251018)
+at `c9b563fbd7b079f4a397513f4a7c5ade9b8f5d8a` stopped at the first
+verdict. The [independent failure record](link-failure-23.json) identifies the
+compiler, both archives, the projected sources and all three sessions.
+Its SHA-256 is `8902f7cf44a7a3f5264996f0fe6e49355330bda9113a64ed845f1df8867c9168`.
+The coordinator rechecked the job, ZIP, tar, projection from Git, process
+identities, arguments, responses, diagnostics and the absence of the
+listed outputs. The two theorem calls answered before the verdict failed.
+The process log explicitly reports `sdk-link-v1 refused project mappings`,
+`retained=false` and an error. There is no positive comparison or LAT credit.
+
+[Run 50961092977](https://github.com/hculap/Proven/actions/runs/50961092977)
+at `d18e1ee727edd8f811a60c1bddbb21ebd0efb198` uses the exact NUL-terminated
+kernel arguments already authenticated by the probe. It checks every
+logic folder in order, the single checked-logic directory and the unique
+output against the cache path. If Rust registers an argument list, that
+list must also match. A non-Rust musl entry point may leave it empty.
+The first failure did not identify which mapping differed.
+The disposable local rehearsal reproduced the eight wire and four native
+projection pins and passed the staging test (`dispatch/commission/native-phase-24a.log`,
+SHA-256 `2a8a3bcd1268f3460711e06422a71e4882f622f830cf2b3d705f13d70be5d5a3`).
