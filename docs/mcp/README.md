@@ -1,6 +1,6 @@
 # Local tools
 
-Run `proven mcp --app PATH` under the same isolated, reviewed controller
+Run `proven mcp --app PATH` under the same reviewed controller
 as the CLI. Configure the client with the installed executable as its
 command and `["mcp", "--app", "PATH"]` as arguments. The process reads
 and writes one UTF-8 JSON-RPC object per line. Diagnostic logs go to

@@ -2,7 +2,7 @@
 
 You are a coding agent on a Mac, and your user gave you this folder. Find out whether a person with a Mac can use Proven inside an x86-64 Linux container, and bring back a report. Talk to your user in their language.
 
-Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. Nobody has tried it on a Mac yet. "It does not work, because …" is as useful as "it works".
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. On a hosted Intel Mac the SDK installed, but the virtual disk was so slow (25 minutes for the installation alone) that we stopped before the first preview. Nobody has tried it on a person's Mac yet. "It does not work, because …" is as useful as "it works".
 
 ## Rules
 

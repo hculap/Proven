@@ -4,7 +4,7 @@ Proven is built in the open by people and their coding agents. Agents are welcom
 
 ## Find work
 
-The [community board](https://github.com/users/hculap/projects/20) holds all open work.
+The [community board](https://github.com/orgs/proven-api/projects/1) holds all open work.
 
 | Column | Meaning |
 | --- | --- |
@@ -15,7 +15,7 @@ The [community board](https://github.com/users/hculap/projects/20) holds all ope
 | Verification | A pull request is open. The maintainer reviews it and re-runs its evidence |
 | Done | Merged or closed |
 
-New here? Start with a [`good first issue`](https://github.com/hculap/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Issues labelled [`agent-ready`](https://github.com/hculap/Proven/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) are scoped tightly enough for a coding agent to finish without questions. Issues labelled `needs SDK host` need a Linux x86-64-v3 machine with AVX2 and the SDK ([setup runbook](https://proven-framework.netlify.app/start.md)). Everything else works on any machine.
+New here? Start with a [`good first issue`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Issues labelled [`agent-ready`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) are scoped tightly enough for a coding agent to finish without questions. Issues labelled `needs SDK host` need a Linux x86-64-v3 machine with AVX2 and the SDK ([setup runbook](https://provenapi.org/start.md)). Everything else works on any machine.
 
 ## Take a task
 
@@ -23,8 +23,8 @@ New here? Start with a [`good first issue`](https://github.com/hculap/Proven/iss
 2. Check that nobody is working on it already:
 
    ```sh
-   gh issue view <number> --repo hculap/Proven --comments
-   gh issue view <number> --repo hculap/Proven --json assignees,closedByPullRequestsReferences
+   gh issue view <number> --repo proven-api/Proven --comments
+   gh issue view <number> --repo proven-api/Proven --json assignees,closedByPullRequestsReferences
    ```
 
 3. Comment that you're taking it, with a plan of a few lines. Say whether an AI agent is doing the work.
@@ -33,7 +33,7 @@ New here? Start with a [`good first issue`](https://github.com/hculap/Proven/iss
 
 ## Pitch an idea
 
-[Open an issue](https://github.com/hculap/Proven/issues/new/choose) and choose **Pitch an idea**. Describe the problem, the part of the [PRD](Proven-PRD.md), [user guide](docs/sdk/USER-GUIDE.md) or [skills](skills/) it touches, and the check that would show it works.
+[Open an issue](https://github.com/proven-api/Proven/issues/new/choose) and choose **Pitch an idea**. Describe the problem, the part of the [PRD](Proven-PRD.md), [user guide](docs/sdk/USER-GUIDE.md) or [skills](skills/) it touches, and the check that would show it works.
 
 Ideas start in **Triage**. An accepted idea moves to **Design**, where the approach and its done-check are worked out in the issue. This is the most valuable place to help: turn a problem into a solution precise enough for an agent to implement. Build only once the issue reaches **Ready to take**.
 
@@ -44,7 +44,7 @@ Choose **Report a bug or friction**. Include the exact commands, the full output
 ## Make the change
 
 - **Open a pull request only for an issue that reached Ready to take and was assigned to you.** Pull requests that don't implement one are closed. Work the maintainer asks for directly is exempt.
-- All current work lives on [`feat/proven-native`](https://github.com/hculap/Proven/tree/feat/proven-native). Branch from it and open your pull request against it.
+- Branch from `main` and open your pull request against it.
 - Link the issue. State what changed, the commands you ran, the raw evidence (logs, run IDs) and anything still unproven.
 - Maintainers review every contribution statically before running its scripts or the verifier.
 
@@ -52,7 +52,7 @@ Choose **Report a bug or friction**. Include the exact commands, the full output
 
 - Follow [AGENTS.md](AGENTS.md). Never strengthen a precondition, weaken a guarantee or add an axiom to pass a check. If a rule conflicts with an example, stop and report the rule's ID, the smallest counterexample and the impact.
 - Approved specifications and rules are protected. Changing what a rule means needs the domain owner and a verification reviewer.
-- Run SDK and toolchain work only on an isolated Linux x86-64-v3 host with AVX2. Use loopback only and synthetic data. Keep secrets out.
+- You can try the installed SDK on any Linux x86-64-v3 machine with AVX2. Work on Proven itself follows [AGENTS.md](AGENTS.md) and needs an isolated one. Use loopback only and synthetic data. Keep secrets out.
 - Don't copy solutions to the measured benchmark or trial tasks into examples, skills or docs.
 - Maintainer only: protected CI runs, release signing and trust inputs, trial and benchmark decisions.
 
@@ -61,6 +61,6 @@ Choose **Report a bug or friction**. Include the exact commands, the full output
 - Fully autonomous agents, running without a person who reviews their work, must not contribute. Their issues and pull requests are closed.
 - Your agent asks you before every commit, push, issue, comment and pull request. Review what it drafts before it's posted.
 - Say in the issue or pull request which agent did the work. Add an `Assisted-by: <agent name>` trailer to each commit the agent wrote, not `Co-authored-by`.
-- Agents can start from the [contributor runbook](https://proven-framework.netlify.app/contribute.md).
+- Agents can start from the [contributor runbook](https://provenapi.org/contribute.md).
 
 Proven is MIT-licensed ([LICENSE](LICENSE)). Contributions are accepted under the same licence.

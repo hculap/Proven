@@ -1,10 +1,18 @@
 # Proven PoC 0.1 implementation status
 
-## 22 December 2026 · R7 failed acceptance and R9 misses the mandatory reload budget
+## 22 December 2026 · R10 previews any API, the acceptance of the first PoC is open
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
+
+### 22 December 2026, 15:00 UTC
+
+**R10 is public. The first PoC is not accepted.** The owner [ordered this release and allowed it before acceptance](reviews/preview-decision.md). [R10](https://github.com/proven-api/Proven/releases/tag/sdk-v0.1.9-r10) at `b0458655` is a signed candidate. [Its run](https://github.com/proven-api/Proven/actions/runs/51066202770) built it twice with identical results and published it at 13:33 UTC. The run is red all the same: after publication, `installed` and `second` stop at `NEEDS_PURPOSE_REVIEW`, as they did for R9. `proven dev` now shows any declared API after every save, and an installed SDK works on an ordinary Linux machine. A proof still needs approved rules.
+
+[Hosted machines with an ordinary network](https://github.com/proven-api/Proven/actions/runs/51070807549) followed the public guide with the signed SDK, one of them word for word. A save was answered after 0.5 to 0.6 s and a compile error was shown after 0.5 s. The full proof of Hello took 2 to 3 minutes. LAT03 allows 30 s, so it is not met. The machines had a network, so nothing here earns LAT credit. The trial of the preview and the proof also passed in [WSL 2 on a hosted Windows machine](https://github.com/proven-api/Proven/actions/runs/51078414503), where the full proof took 6 to 7 minutes. The registered measurements, T13 and the authorized replication have not run for R10.
+
+The rule that kept `main` at the original documents is lifted. `main` holds the current code, and a commit there says nothing about acceptance. The largest gap for users is the approval of an own API, which takes a second reviewer and an operator with an offline machine.
 
 ### 22 December 2026, 07:55 UTC
 

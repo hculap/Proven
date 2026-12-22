@@ -29,7 +29,7 @@ body:
     attributes:
       label: Environment
       description: OS, CPU, SDK release, and whether you're on a VM or cloud machine.
-      placeholder: Ubuntu 24.04, x86-64 cloud VM with AVX2, sdk-v0.1.6-r7
+      placeholder: Ubuntu 24.04, x86-64 cloud VM with AVX2, sdk-v0.1.9-r10
     validations:
       required: true
   - type: dropdown

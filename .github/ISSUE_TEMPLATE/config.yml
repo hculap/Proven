@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Community board
-    url: https://github.com/users/hculap/projects/20
+    url: https://github.com/orgs/proven-api/projects/1
     about: Pick a task that's ready to take.
   - name: Runbook for coding agents
-    url: https://proven-framework.netlify.app/contribute.md
+    url: https://provenapi.org/contribute.md
     about: Point your agent here to find work or pitch an idea.
