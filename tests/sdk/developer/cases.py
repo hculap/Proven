@@ -250,7 +250,7 @@ class Watch:
         self.start = proc.start
         self.pending = True
         self.pid = self.shown = None
-        self.stopped = 0
+        self.working = []
         self.preview()
 
     def receive(self, label):
@@ -273,7 +273,8 @@ class Watch:
         self.start = self.tape.edit(view)
         if self.pending:
             self.boundary("superseded", "SUPERSEDED")
-            self.stopped += 1
+            if self.generation not in self.working:
+                self.exercise.unopened.append(self.generation)
         self.generation += 1
         self.boundary("reload", "RELOADING")
         self.tape.stopped(self.pid)
@@ -299,6 +300,10 @@ class Watch:
     def save(self, view):
         self.edit(view)
         self.preview()
+
+    def proving(self):
+        self.tape.proving(self.proc)
+        self.working.append(self.generation)
 
     def terminal(self):
         label = f"generation-{self.generation}"
@@ -369,6 +374,7 @@ class Exercise:
         self.previews = {}
         self.refusals = {}
         self.stopped = {}
+        self.unopened = []
 
     def record(self, name, doc, step, command, *, only=False, background=None):
         view = self.tape.view
@@ -504,25 +510,30 @@ class Exercise:
             watch.save("broken")
             watch.disproved()
             watch.save("restored")
-            # Daily edits usually arrive while the previous proof still runs.
-            for view in ("starter", "restored"):
-                tape.proving(proc)
-                watch.save(view)
+            # A daily edit usually arrives while the previous proof runs.
+            watch.proving()
+            watch.save("starter")
+            tape.cleared(proc)
+            # It can also arrive while the next proof still reads the SDK.
+            watch.save("restored")
             watch.proved()
             watch.refused("stale")
             watch.save("restored")
-            tape.proving(proc)
+            watch.proving()
         require(proc.exit in (0, 130, -2), "unexpected watcher shutdown")
         tape.stopped(watch.pid)
         tape.quiet()
-        self.abandoned(watch.stopped + 1)
+        self.abandoned(len(watch.working))
 
     def abandoned(self, count):
         """Runs that an edit or the final signal stopped hold no result.
 
-        The host seals only a run that still matches the project. An edit
-        therefore leaves a command record and no state. The signal changes no
-        source, so the last run is sealed as cancelled.
+        A proof that was stopped before it had opened the SDK leaves no run.
+        The host seals only a run that matches the project. An edit therefore
+        leaves a command record, and a state only if the old source returned
+        before the host was done. Whether that run names the edit or the stop
+        depends on the same moment. The signal changes no source, so the last
+        run is always sealed as cancelled.
         """
         subjects = self.tape.subjects
         accepted = {subjects.source_id(view): view for view in ("starter", "restored")}
@@ -550,8 +561,8 @@ class Exercise:
                     state["runId"] == key
                     and state["sourceId"] == row["source"]
                     and state["proof"] is None
-                    and row["exit"] == 6
-                    and [d["code"] for d in state["diagnostics"]] == ["CANCELLED"],
+                    and [d["code"] for d in state["diagnostics"]]
+                    == ["INPUT_DRIFT" if row["exit"] == 3 else "CANCELLED"],
                     "a stopped run is sealed with a result",
                 )
             require(not (run / "bin").exists(), "a stopped run published a program")
@@ -563,9 +574,11 @@ class Exercise:
                 "stateSha256": sha(run / "state.json") if sealed else None,
             }
         require(
-            [row["view"] for row in self.stopped.values() if row["stateSha256"]]
-            == ["restored"],
-            "only the run that the signal stopped can be sealed",
+            any(
+                (row["view"], row["exit"]) == ("restored", 6) and row["stateSha256"]
+                for row in self.stopped.values()
+            ),
+            "the run that the signal stopped is not sealed",
         )
 
     def refused(self, reply):
@@ -657,4 +670,5 @@ class Exercise:
             + over_budget(self.previews, PREVIEW_NS - 1),
             "refusals": self.refusals,
             "stopped": self.stopped,
+            "unopened": self.unopened,
         }

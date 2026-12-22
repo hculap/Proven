@@ -22,7 +22,7 @@ from cache_log import (
     observations,
     terminal,
 )
-from capture import Tape, leftovers, processes
+from capture import Tape, depth, leftovers, processes
 from cases import Exercise, envelope, no_verdict, over_budget, parity, proof_hole, wire
 from incremental import TARGETS, contracts, native_command, origins, unit_cache
 from interrupted import generations, previews, stopped
@@ -72,6 +72,7 @@ class Session:
         self.queue = []
         self.generation = 1
         self.calls = []
+        self.working = False
         self.follow()
 
     def tick(self, amount=1_000_000):
@@ -85,9 +86,14 @@ class Session:
         return key
 
     def stop(self, status):
-        """An edit leaves the command record. A signal also seals the run."""
+        """An edit leaves the command record. A signal also seals the run. A
+        proof that has not opened the SDK yet has no run at all."""
         key = f"p-{self.runs:032x}"
         run = self.app / "out" / key
+        if not self.working:
+            (run / "commands").rmdir()
+            run.rmdir()
+            return
         row = {
             "runId": key,
             "command": "dev",
@@ -168,6 +174,7 @@ class Session:
         if pending:
             self.stop(3)
             self.push("SUPERSEDED")
+        self.working = False
         self.view = view
         self.generation += 1
         self.push("RELOADING")
@@ -198,7 +205,11 @@ class Session:
         self.calls.append((label, doc["data"]["servicePid"]))
 
     def proving(self, proc):
+        self.working = True
         self.calls.append(("proving", self.generation))
+
+    def cleared(self, proc):
+        self.calls.append(("cleared", self.generation))
 
     def stopped(self, pid=None):
         self.calls.append(("stopped", pid))
@@ -237,16 +248,27 @@ class Previews(unittest.TestCase):
                 (row["view"], row["exit"], row["stateSha256"] is not None)
                 for row in exercise.stopped.values()
             ],
-            [("restored", 3, False), ("starter", 3, False), ("restored", 6, True)],
+            [("restored", 3, False), ("restored", 6, True)],
         )
+        self.assertEqual(exercise.unopened, [5])
         # The first preview compiles the library and has no limit here.
         self.assertEqual(
             sorted(exercise.previews), [f"preview-{n}" for n in (2, 3, 4, 5, 6, 8)]
         )
         self.assertIn("preview-1", exercise.intervals)
         self.assertEqual(
-            [row for row in tape.calls if row[0] in ("proving", "kept-3", "quiet")],
-            [("kept-3", 103), *(("proving", n) for n in (4, 5, 8)), ("quiet",)],
+            [
+                row
+                for row in tape.calls
+                if row[0] in ("proving", "cleared", "kept-3", "quiet")
+            ],
+            [
+                ("kept-3", 103),
+                ("proving", 4),
+                ("cleared", 5),
+                ("proving", 8),
+                ("quiet",),
+            ],
         )
         # Each edit retires the program that ran before it.
         self.assertEqual(
@@ -329,20 +351,35 @@ class Previews(unittest.TestCase):
             path.unlink()
             write(path, row)
 
-        def early(run):
-            state = {"runId": run.name, "sourceId": read(command(run))["source"]}
-            stop = {"proof": None, "diagnostics": [{"code": "CANCELLED"}]}
-            write(run / "state.json", {**state, **stop})
+        def early(code, **changes):
+            def seal(run):
+                state = {"runId": run.name, "sourceId": read(command(run))["source"]}
+                stop = {"proof": None, "diagnostics": [{"code": code}]}
+                write(run / "state.json", {**state, **stop, **changes})
+
+            return seal
+
+        def extra(run):
+            (run.parent / KEY).mkdir()
 
         for number, damage, reason in (
-            (4, early, "sealed with a result"),
+            (4, early("CANCELLED"), "sealed with a result"),
+            (4, early("INPUT_DRIFT", proof="PROVED"), "sealed with a result"),
             (4, lambda run: (run / "bin").mkdir(), "published a program"),
-            (5, lambda run: command(run).unlink(), "repeated stopped command"),
-            (5, lambda run: write(run / "commands/other", {}), "repeated stopped"),
-            (5, lambda run: altered(command(run), exit=0), "different stopped command"),
-            (5, lambda run: altered(command(run), runId=KEY), "different stopped"),
-            (5, lambda run: altered(command(run), source="x"), "different stopped"),
-            (8, lambda run: (run / "state.json").unlink(), "only the run"),
+            (4, lambda run: command(run).unlink(), "repeated stopped command"),
+            (4, lambda run: write(run / "commands/other", {}), "repeated stopped"),
+            (4, lambda run: altered(command(run), exit=0), "different stopped command"),
+            (4, lambda run: altered(command(run), runId=KEY), "different stopped"),
+            (4, lambda run: altered(command(run), source="x"), "different stopped"),
+            (4, extra, "missing or unexplained"),
+            (8, lambda run: (run / "state.json").unlink(), "is not sealed"),
+            (
+                8,
+                lambda run: altered(
+                    run / "state.json", diagnostics=[{"code": "INPUT_DRIFT"}]
+                ),
+                "sealed with a result",
+            ),
             (
                 8,
                 lambda run: altered(run / "state.json", proof="PROVED"),
@@ -367,6 +404,42 @@ class Previews(unittest.TestCase):
             ):
                 self.play(damage=once_only)
             self.assertEqual(len(applied), 1)
+
+    def test_a_stopped_run_can_be_sealed_when_its_source_returns(self):
+        for code, exits in (("INPUT_DRIFT", 3), ("CANCELLED", 6)):
+
+            def seal(generation, run, code=code, exits=exits):
+                if generation == 4:
+                    (path,) = (run / "commands").iterdir()
+                    row = {**read(path), "exit": exits}
+                    path.unlink()
+                    write(path, row)
+                    state = {"runId": run.name, "sourceId": "source restored"}
+                    stop = {"proof": None, "diagnostics": [{"code": code}]}
+                    write(run / "state.json", {**state, **stop})
+
+            _, exercise = self.play(damage=seal)
+            self.assertEqual(
+                [
+                    (row["exit"], row["stateSha256"] is not None)
+                    for row in exercise.stopped.values()
+                ],
+                [(exits, True), (6, True)],
+            )
+
+    def test_only_tools_below_bazel_count_as_a_proof(self):
+        # The process list of a hosted session. The second verifier lost its
+        # parents when an edit killed the Bazel client that had started it.
+        rows = [
+            {"pid": pid, "parent": parent}
+            for pid, parent in ((20, 7), (21, 20), (22, 21), (30, 1), (31, 30), (40, 7))
+        ]
+        self.assertEqual(
+            {row["pid"]: depth(rows, row["pid"], 7) for row in rows},
+            {20: 1, 21: 2, 22: 3, 30: 0, 31: 0, 40: 1},
+        )
+        loop = [{"pid": 50, "parent": 51}, {"pid": 51, "parent": 50}]
+        self.assertEqual(depth(loop, 50, 7), 0)
 
     def test_the_process_list_leaves_out_only_the_recorder(self):
         row = processes()[os.getpid()]
@@ -401,9 +474,12 @@ class Stopped(unittest.TestCase):
             "sdkLockSha256": TWO,
         }
         self.bundle = {"rules.json": ONE}
-        self.measured = {"stopped": {}, "frames": []}
+        self.measured = {"stopped": {}, "frames": [], "unopened": [5]}
         self.clock = 0
-        self.runs = [self.stop(4, "starter"), self.stop(8, "restored", sealed=True)]
+        first = self.stop(4, "starter")
+        self.shown(5, "restored")
+        self.frame("superseded-5", {"result": "SUPERSEDED"})
+        self.runs = [first, self.stop(8, "restored", sealed=True)]
 
     def source_id(self, view):
         source = {"main.rt": digest(view.encode())}
@@ -442,13 +518,16 @@ class Stopped(unittest.TestCase):
         row = {"file": file, "sha256": pin, "receivedUtcNs": self.tick()}
         self.measured["frames"].append(row)
 
-    def stop(self, number, view, sealed=False):
-        key = f"p-{number:032x}"
-        run = self.app / "out" / key
+    def shown(self, number, view):
         self.frame(f"reload-{number}", {"result": "RELOADING"})
         shown = {"sha256": digest(b"preview %d" % number)}
         doc = {"result": "PREVIEW_UNVERIFIED", "data": {"preview": shown}}
         self.frame(f"preview-{number}", {**doc, "snapshot": self.source_id(view)})
+
+    def stop(self, number, view, sealed=False):
+        key = f"p-{number:032x}"
+        run = self.app / "out" / key
+        self.shown(number, view)
         for path in ("source", "generated", "commands", "build/link/products"):
             (run / path).mkdir(parents=True)
         (run / "source/main.rt").write_text(view)
@@ -574,6 +653,13 @@ class Stopped(unittest.TestCase):
         def unknown(run):
             del self.measured["stopped"][run.name]
 
+        def opened(run):
+            self.measured["unopened"] = []
+
+        def swapped(run):
+            self.measured["stopped"][run.name]["exit"] = 3
+            command(exit=3)(run)
+
         for index, change, reason in (
             (0, lambda run: (run / "bin").mkdir(), "left a program or a verdict"),
             (0, text("build/link/products/hello"), "left a program or a verdict"),
@@ -581,7 +667,7 @@ class Stopped(unittest.TestCase):
             (0, text("source/main.rt"), "different source"),
             (0, text("source/extra"), "different source"),
             (0, text("generated/hello.rt"), "different command or inputs"),
-            (0, text("state.json"), "edited run was sealed"),
+            (0, text("state.json"), "an unreported state"),
             (0, command(exit=0), "different command or inputs"),
             (0, command(command="prove"), "different command or inputs"),
             (0, command(elapsedMs=-1), "different command or inputs"),
@@ -591,6 +677,8 @@ class Stopped(unittest.TestCase):
             (0, other, "different source"),
             (0, unknown, "has no run"),
             (1, unknown, "has no run"),
+            (0, opened, "has no run"),
+            (1, swapped, "the result of an edit"),
             (1, state(proof={"status": "PROVED"}), "sealed state differs"),
             (1, state(checkerReceipts=[]), "sealed state differs"),
             (1, text("generated/hello.rt"), "sealed state differs"),
@@ -612,7 +700,7 @@ class Stopped(unittest.TestCase):
         def check():
             return previews(self.measured, self.app, self.raw, self.requests)
 
-        shown = {f"preview-{n}": digest(b"preview %d" % n) for n in (4, 8)}
+        shown = {f"preview-{n}": digest(b"preview %d" % n) for n in (4, 5, 8)}
         self.assertEqual(check(), shown)
         for folder in (self.runs[0] / "build", self.requests):
             for content in (b"preview 4", b"see " + shown["preview-8"].encode()):

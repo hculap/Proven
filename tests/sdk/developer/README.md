@@ -103,12 +103,15 @@ the witness dependency with its starter version.
   `GET /openapi.json`. The latter must match the independent SDK reference.
   HTTP observations are tests.
 
-  Two edits and the final signal arrive while a proof is running. Each one
-  must stop that proof, and its run must hold no result. The host seals only
-  a run that still matches the project. An edit therefore leaves the command
-  record without a `state.json`, and only the run that the signal stopped is
-  sealed as cancelled. Neither a process nor a working directory may outlive
-  the session.
+  An edit and the final signal arrive while a proof is running. Each one
+  must stop that proof together with the tools it had started, and its run
+  must hold no result. The host seals only a run that matches the project.
+  An edit therefore leaves the command record, and a `state.json` with
+  `INPUT_DRIFT` or `CANCELLED` only if the old source returned before the
+  host was done. The run that the signal stopped is always sealed as
+  cancelled. Another edit follows its predecessor's preview at once, while
+  the proof still reads the SDK. That proof must leave no run. Neither a
+  process nor a working directory may outlive the session.
 
   The clock for a preview runs from the save to the first response of the
   process that the event names. Each preview except the first is held to the
@@ -167,14 +170,15 @@ On the guest the audit also checks the empty ledger lock and the exact
 head pointer to the replacement job. The sealed archive omits both.
 Neither pointer nor lock contributes to a proof or to the replay bytes.
 
-A development proof that an edit stopped has no sealed state. Replay
+A development proof that an edit stopped usually has no sealed state. Replay
 therefore rebuilds its input map from the reviewed source and the generated
 tree of the run and compares it with the digest in the command record. It
 requires the granted generator and build steps, no publication step and no
 program, verdict or engine receipt. Every such run must belong to exactly
-one generation by its source and its time, and every stopped generation must
-have a run. The run that the final signal stopped is sealed, and its state
-must equal the rebuilt one.
+one generation by its source and its time. Every stopped generation must
+have a run, except the one that was replaced while its proof still read the
+SDK. The run that the final signal stopped is sealed. A sealed state must
+equal the rebuilt one.
 
 A preview has no run. Replay takes the digest of each preview program from
 its event and requires that no file under `out/` and no checker request

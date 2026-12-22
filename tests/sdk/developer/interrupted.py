@@ -1,7 +1,7 @@
 """Account for the proofs that an edit or the final signal stopped, and for every preview.
 
-An edit leaves no sealed state, so nothing here relies on a summary by the
-host. The input map is rebuilt from the reviewed source and the generated
+An edit usually leaves no sealed state, so nothing here relies on a summary by
+the host. The input map is rebuilt from the reviewed source and the generated
 tree of the run, then compared with the digest in its command record.
 """
 
@@ -98,7 +98,7 @@ def stopped(measured, app, raw, subjects, policy, seen):
         review = policy(view)
         state = rebuilt(key, run, review, subjects, view)
         if item["stateSha256"] is None:
-            require(not (run / "state.json").exists(), "an edited run was sealed")
+            require(not (run / "state.json").exists(), "an unreported state")
         else:
             sealed = read(direct(run, "state.json"), item["stateSha256"])
             require(
@@ -159,6 +159,10 @@ def stopped(measured, app, raw, subjects, policy, seen):
         ]
         require(len(matching) == 1, "a stopped proof matches no single generation")
         window = windows.pop(matching[0])
+        require(
+            window["before"] is not None or item["exit"] == 6,
+            "the signal left the result of an edit",
+        )
         links[key] = {
             "scope": scope,
             "gates": gates,
@@ -170,7 +174,8 @@ def stopped(measured, app, raw, subjects, policy, seen):
             },
             "stateSha256": item["stateSha256"],
         }
-    require(not windows, "a stopped generation has no run")
+    # The recorder saved these again before their proofs had opened the SDK.
+    require(sorted(windows) == measured["unopened"], "a stopped generation has no run")
     return links
 
 

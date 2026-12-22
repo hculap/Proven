@@ -63,6 +63,18 @@ def leftovers(private):
     )
 
 
+def depth(rows, pid, root):
+    """Steps from a process up to the session, or zero if it lost its parents."""
+    parents = {row["pid"]: row["parent"] for row in rows}
+    steps = 0
+    while pid != root:
+        if pid not in parents or steps == len(rows):
+            return 0
+        pid = parents[pid]
+        steps += 1
+    return steps
+
+
 class Tape:
     """The scenario supplies the expected operations independently on both passes."""
 
@@ -239,11 +251,15 @@ class Tape:
         return folder, item["answeredNs"]
 
     def proving(self, proc):
-        """Wait until the proof tools themselves are busy. Only they are
-        started by something other than the CLI."""
+        """Wait until the proof tools themselves are busy. The CLI starts the
+        preview compiler and Bazel itself, so a proof tool is at least two
+        steps below it. What an earlier proof left behind has no such path."""
 
-        def busy(row):
-            return row["parent"] != proc.pid and row["ticks"] >= CLOCK / 2
+        def busy(rows):
+            return any(
+                row["ticks"] >= CLOCK / 2 and depth(rows, row["pid"], proc.pid) > 1
+                for row in rows
+            )
 
         def observe():
             deadline = time.monotonic() + 600
@@ -251,16 +267,39 @@ class Tape:
                 before = processes()
                 time.sleep(1)
                 rows = [
-                    {**row, "ticks": row["ticks"] - before[pid]["ticks"]}
+                    {"pid": pid, **row, "ticks": row["ticks"] - before[pid]["ticks"]}
                     for pid, row in processes().items()
                     if pid in before and pid != proc.pid
                 ]
-                if any(map(busy, rows)):
+                if busy(rows):
                     return {"atNs": now(), "load": os.getloadavg(), "processes": rows}
                 require(time.monotonic() < deadline, "no proof is running")
 
         obs = self.event({"kind": "proving", "pid": proc.pid}, observe)
-        require(any(map(busy, obs["processes"])), "the proof tools were idle")
+        require(busy(obs["processes"]), "the proof tools were idle")
+
+    def cleared(self, proc):
+        """A stopped proof takes its tools along. One that kept running would
+        compete with the next preview and the next proof."""
+
+        def lost(rows):
+            return [row for row in rows if not depth(rows, row["pid"], proc.pid)]
+
+        def observe():
+            deadline = time.monotonic() + 10
+            while True:
+                rows = [
+                    {"pid": pid, **row}
+                    for pid, row in processes().items()
+                    if pid != proc.pid
+                ]
+                if not lost(rows):
+                    return {"atNs": now(), "processes": rows}
+                require(time.monotonic() < deadline, f"left running {lost(rows)}")
+                time.sleep(0.02)
+
+        obs = self.event({"kind": "cleared", "pid": proc.pid}, observe)
+        require(not lost(obs["processes"]), "a stopped proof left a tool running")
 
     def quiet(self):
         """Nothing that a session started or built for itself may outlive it."""
