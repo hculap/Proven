@@ -31,6 +31,22 @@ The verified checker is unchanged. It still allows no stage except display unles
 
 The difference stays visible. Replies on a machine with a network name it, the run records it, every report of that run repeats it, and the release adjudicator refuses the run.
 
-## Open
+## An ordinary Linux machine
 
-At 10:06 UTC the owner was asked whether an installed SDK may run on an ordinary Linux machine with a network. An independent verification review of the changed scope is pending. This record approves no signed release, trial, proof rule, compiler change or exception.
+Up to R9 an installed SDK refused every machine that has another network interface than loopback. Even `proven new` failed there. At 10:11 UTC the owner was asked whether R10 may run on an ordinary x86 Linux machine with a network. The question said that an application keeps listening on `127.0.0.1` only, that the proof is calculated the same way, that CI and approvals by an operator still need a machine without a network, and that this changes a recorded requirement.
+
+At 12:32 UTC the coordinator repeated the question in the chat. "Czy mogę wydać R10 w wersji, która działa na zwykłym Linuksie z siecią, a po wydaniu zdjąć z gałęzi `main` w repozytorium Proven regułę wymagającą zaliczonego odbioru i przenieść tam kod?" In English, may I release R10 in the version that runs on an ordinary Linux machine with a network, and after the release lift the rule of the branch `main` in the Proven repository that requires a passed acceptance, and move the code there?
+
+At 12:36 UTC the owner answered "tak". In English, yes.
+
+PV07 of the scope applies this answer to ordinary machines.
+
+## The branch `main`
+
+The rule of `main` demands the check "Proven / reviewed-acceptance", which no candidate has passed. The same answer allows lifting it once R10 is published, so that `main` can hold the current code for people who read it or contribute. A commit on `main` is therefore no sign of acceptance. The acceptance conditions and the rule that protects release tags stay.
+
+## A public candidate before acceptance
+
+At 09:54 UTC the owner asked how to release as fast as possible, even at the price of later fixes in the code, and at 10:01 UTC ordered R10 with the message above. R10 is therefore published as a signed SDK candidate that anyone may use, like R7 to R9 before it. It does not meet LAT03 and LAT04. Its publication accepts neither the first PoC nor any missing measurement, and the acceptance conditions stay as they are.
+
+Two separate technical reviews read the changed code and the new meaning of `isolated`. This record approves no trial, proof rule or compiler change.

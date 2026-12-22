@@ -793,7 +793,7 @@ descriptive. Preserve neutral or negative results.
 
 All four rows require independent review, clean supported guests with the exact installed signed SDK, separate copies or sessions, distinct setup and cold records, one warm-up on unchanged input and no precomputation of edited results. Start one external monotonic clock at save completion. Include all triggered work up to the required observation. Preserve every window, queueing, failures, start, end, duration and outcome. Bind every source and dependency, executed action, verdict, publication, run ID and ELF. Previous service, stale result, queued work and diagnostics cannot confer credit. A preview confers credit for LAT01 and LAT02 only and never for a proof, publication or report. The release controller and both report views must enforce all four rows. Missing evidence, missed limits or missing enforcement block release.
 
-### Rules for the preview · [PV01–PV06](POC-PREVIEW-SCOPE.md#rules-for-the-preview)
+### Rules for the preview · [PV01–PV07](POC-PREVIEW-SCOPE.md#rules-for-the-preview)
 
 | ID | Rule | Acceptance and retained evidence | Status |
 | --- | --- | --- | --- |
@@ -803,5 +803,6 @@ All four rows require independent review, clean supported guests with the exact 
 | PV04 | Freshness | An edit retires the running program before a new build starts. A failed build leaves no listener. Match every response to the process and source of its own preview event. | IMPLEMENTED_UNVERIFIED |
 | PV05 | Proof follows a reviewed source | The full proof of the same source follows each preview of a source that the selected review covers. Success replaces the preview with the checked executable at the same address. Failure reports the proof diagnostics and keeps the preview labelled. An edit during a proof ends that proof without a verdict or publication. | IMPLEMENTED_UNVERIFIED |
 | PV06 | No review, no proof | An installed SDK previews any other source and ends its proof stage with `UNREVIEWED`. No run, verdict or publication appears, and every strict command refuses the source with exit 3. Under an external grant a preview accepts only what the grant accepts. | IMPLEMENTED_UNVERIFIED |
+| PV07 | Ordinary machines | An installed SDK creates, previews, proves and builds on a supported machine with other interfaces than loopback. The server listens on loopback only. Replies and every report of a run with a decision from such a machine name it, and the release adjudicator refuses the run. An external grant refuses the machine with exit 3. | IMPLEMENTED_UNVERIFIED |
 
 These rows need an independent review of the changed scope and a run on an installed signed SDK. Unit tests and unsigned hosted sessions cannot close them.

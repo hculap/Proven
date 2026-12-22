@@ -13,7 +13,7 @@ LOCATIONS = ROOT / "docs/implementation-paths.tsv"
 STATUS = {"PENDING", "IMPLEMENTED_UNVERIFIED", "VERIFIED", "BLOCKED"}
 DETAIL = {"G7 interface", "G7 profile", "G7 binding", "G7 trial"}
 CODES = {"F": 15, "N": 7, "V": 11, "T": 14, "B": 18, "A": 6}
-EXTRA = {"SDK": 6, "U": 4, "AG": 6, "AIV": 6, "AI": 10, "SI": 5, "LAT": 4, "PV": 6}
+EXTRA = {"SDK": 6, "U": 4, "AG": 6, "AIV": 6, "AI": 10, "SI": 5, "LAT": 4, "PV": 7}
 
 
 def ensure(ok, text):
