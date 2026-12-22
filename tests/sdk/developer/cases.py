@@ -283,7 +283,9 @@ class Watch:
 
     def preview(self):
         label = f"preview-{self.generation}"
-        doc = self.receive(label)
+        self.previewed(label, self.receive(label))
+
+    def previewed(self, label, doc):
         self.shown = unverified(doc, 0)
         require(
             doc["snapshot"] == self.tape.subjects.source_id(self.tape.view),
@@ -341,25 +343,37 @@ class Watch:
         )
         wire(folder, self.shown["port"], self.tape.subjects, self.tape.view)
 
-    def refused(self, view):
-        """The review refuses both the preview and the proof of this edit."""
+    def unreviewed(self, view):
+        """No review covers this edit. It stays a preview and opens no run."""
         self.edit(view)
+        starter, source = (self.tape.subjects.sources[n] for n in ("starter", view))
+        paths = {path for path, _ in starter.items() ^ source.items()}
         docs = {}
         for index in (1, 2):
-            doc = self.receive(f"refusal-{self.generation}-{index}")
-            require(
-                doc["exit"] == 3
-                and all(d["code"] == "REVIEW_DRIFT" for d in doc["diagnostics"]),
-                "not refused by the review",
-            )
+            label = f"unreviewed-{self.generation}-{index}"
+            doc = self.receive(label)
+            require(doc["result"] not in docs, "repeated event")
             docs[doc["result"]] = doc
-        require(docs.keys() == {"PREVIEW_FAILED", "RELOAD_FAILED"}, "missing refusal")
-        unverified(docs["PREVIEW_FAILED"], 3)
-        envelope(docs["RELOAD_FAILED"], "dev", 3)
-        no_verdict(docs["RELOAD_FAILED"])
-        require("preview" not in docs["RELOAD_FAILED"]["data"], "refused program runs")
-        self.exercise.refused(docs["RELOAD_FAILED"])
-        self.tape.stopped()
+            if doc["result"] == "PREVIEW_UNVERIFIED":
+                self.previewed(label, doc)
+        require(
+            docs.keys() == {"PREVIEW_UNVERIFIED", "UNREVIEWED"},
+            "missing preview or notice of an unreviewed source",
+        )
+        notice = docs["UNREVIEWED"]
+        envelope(notice, "dev", 0)
+        no_verdict(notice)
+        row = notice["data"]["unreviewed"]
+        require(
+            notice["complete"] is False
+            and notice["runId"] is notice["invocationId"] is None
+            and notice["artifacts"] == []
+            and len(notice["limitations"]) == 1
+            and notice["snapshot"] == docs["PREVIEW_UNVERIFIED"]["snapshot"]
+            and notice["data"].get("preview") in (None, self.shown)
+            and (row["files"], row["first"]) == (len(paths), sorted(paths)[:8]),
+            "an unreviewed source has a result about a proof",
+        )
         self.pending = False
 
 
@@ -517,7 +531,7 @@ class Exercise:
             # It can also arrive while the next proof still reads the SDK.
             watch.save("restored")
             watch.proved()
-            watch.refused("stale")
+            watch.unreviewed("stale")
             watch.save("restored")
             watch.proving()
         require(proc.exit in (0, 130, -2), "unexpected watcher shutdown")

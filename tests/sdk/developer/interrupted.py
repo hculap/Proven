@@ -35,7 +35,7 @@ def generations(measured, raw):
         if kind != "reload":
             continue
         require(not rest, "unexpected reload event")
-        if {f"generation-{number}", f"refusal-{number}-1"} & events.keys():
+        if {f"generation-{number}", f"unreviewed-{number}-1"} & events.keys():
             continue
         end = events.get(f"superseded-{number}")
         result[int(number)] = {

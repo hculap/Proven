@@ -97,7 +97,8 @@ the witness dependency with its starter version.
   edit must first show a preview that is labelled as unverified and names no
   run, proof or checked executable. The full proof then has to replace it at
   startup and on reload. A broken proof is reported while its preview stays
-  up. An unapproved edit gets neither a preview nor a proof. The old listener
+  up. An edit without a review keeps its preview, gets the notice
+  `UNREVIEWED` and opens no run. The old listener
   must disappear on every edit. For each program verify the actual child,
   executable identity and socket ownership, then capture `GET /hello` and
   `GET /openapi.json`. The latter must match the independent SDK reference.

@@ -96,13 +96,13 @@ class Measurements(unittest.TestCase):
             timing.parity(item, other)
 
     def test_capture_exactly_one_response(self):
-        def replay(raw, n):
+        def replay(raw, n, **kind):
             r, w = os.pipe()
             with os.fdopen(w, "wb") as out:
                 out.write(raw)
             file = self.directory / str(n)
             with os.fdopen(r, "rb") as stream:
-                doc, received = timing.response(SimpleNamespace(stdout=stream), file, 1)
+                doc, received = timing.response(SimpleNamespace(stdout=stream), file, 1, **kind)
             self.assertEqual(file.read_bytes(), raw)
             self.assertGreater(received, 0)
             return doc
@@ -111,6 +111,14 @@ class Measurements(unittest.TestCase):
         for index, raw in enumerate((b"{}\n{}\n", b"{}", b"", b'{"id":0,"id":1}\n'), 1):
             with self.assertRaises(ValueError):
                 replay(raw, index)
+        shown, last = b'{"result":"PREVIEW_UNVERIFIED"}\n', b'{"result":"REJECTED"}\n'
+        for index, raw in enumerate((last, shown + last), 5):
+            self.assertEqual(replay(raw, index, session=True), {"result": "REJECTED"})
+        for index, raw in enumerate((last + last, shown + last[:-1], b""), 7):
+            with self.assertRaises(ValueError):
+                replay(raw, index, session=True)
+        with self.assertRaises(ValueError):
+            replay(shown + last, 10)
 
     def test_review_is_external_and_disjoint(self):
         sdk = fresh(self.directory / "sdk")

@@ -65,7 +65,9 @@ class Session:
         self.change = change
         self.damage = damage
         self.view = "starter"
-        self.subjects = SimpleNamespace(source_id="source {}".format)
+        starter = {STALE: ONE, "edit": ONE}
+        sources = {"starter": starter, "stale": {**starter, "edit": TWO}}
+        self.subjects = SimpleNamespace(source_id="source {}".format, sources=sources)
         self.clock = self.runs = 0
         self.start = self.tick()
         self.steps = []
@@ -141,10 +143,6 @@ class Session:
             "complete": False,
             "limitations": ["Unverified preview. No proof covers it."],
         }
-        if self.view == "stale":
-            self.push("PREVIEW_FAILED", 3, **label)
-            self.push("RELOAD_FAILED", 3)
-            return
         shown = {
             "verified": False,
             "address": "127.0.0.1:8080",
@@ -153,9 +151,21 @@ class Session:
             "sha256": ONE,
         }
         snapshot = f"source {self.view}"
+        if self.view == "stale":
+            changed = {"comparedWith": "hello", "files": 1, "first": ["edit"]}
+            limits = ["This SDK has no review for this source."]
+            self.push(
+                "UNREVIEWED",
+                snapshot=snapshot,
+                complete=False,
+                limitations=limits,
+                data={"unreviewed": changed},
+            )
         self.push(
             "PREVIEW_UNVERIFIED", snapshot=snapshot, data={"preview": shown}, **label
         )
+        if self.view == "stale":
+            return
         key = self.out()
         if self.view == "broken":
             self.push("RELOAD_FAILED", 4, runId=key, data={"preview": shown})
@@ -253,7 +263,8 @@ class Previews(unittest.TestCase):
         self.assertEqual(exercise.unopened, [5])
         # The first preview compiles the library and has no limit here.
         self.assertEqual(
-            sorted(exercise.previews), [f"preview-{n}" for n in (2, 3, 4, 5, 6, 8)]
+            sorted(exercise.previews),
+            [f"preview-{n}" for n in (2, 3, 4, 5, 6, 8)] + ["unreviewed-7-2"],
         )
         self.assertIn("preview-1", exercise.intervals)
         self.assertEqual(
@@ -277,7 +288,7 @@ class Previews(unittest.TestCase):
                 for name, pid, *_ in filter(lambda c: c[1:], tape.calls)
                 if name == "stopped"
             ],
-            [201, 202, 103, 104, 105, 206, None, None, 108],
+            [201, 202, 103, 104, 105, 206, 107, 108],
         )
 
     def test_replay_finds_the_stopped_generations_by_their_event_names(self):
@@ -306,7 +317,13 @@ class Previews(unittest.TestCase):
         def dropped(result):
             return lambda _, doc: None if doc["result"] == result else doc
 
+        def renamed(result):
+            return lambda _, doc: (
+                {**doc, "result": "RELOADED"} if doc["result"] == result else doc
+            )
+
         preview = "PREVIEW_UNVERIFIED"
+        other = {"comparedWith": "hello", "files": 1, "first": [STALE]}
         shown = {
             "verified": False,
             "address": "127.0.0.1:8080",
@@ -333,11 +350,17 @@ class Previews(unittest.TestCase):
             (on("RELOADED", 2, extra={"preview": shown}), "wrong live event"),
             (on("RELOADED", 2, extra={"servicePid": 102}), "wrong live event"),
             (on("RELOAD_FAILED", 3, extra={"preview": shown}), "clearly identified"),
-            (on("RELOAD_FAILED", 7, extra={"preview": shown}), "refused program"),
-            (on("PREVIEW_FAILED", 7, extra={"preview": shown}), "names a program"),
+            (on("UNREVIEWED", 7, extra={"preview": shown}), "result about a proof"),
+            (on("UNREVIEWED", 7, extra={"servicePid": 7}), "references a proof"),
+            (on("UNREVIEWED", 7, complete=True), "references a proof"),
+            (on("UNREVIEWED", 7, complete=None), "result about a proof"),
+            (on("UNREVIEWED", 7, runId=KEY), "result about a proof"),
+            (on("UNREVIEWED", 7, snapshot="source restored"), "result about a proof"),
+            (on("UNREVIEWED", 7, extra={"unreviewed": other}), "result about a proof"),
+            (renamed("UNREVIEWED"), "missing preview or notice"),
             (dropped("SUPERSEDED"), "wrong dev generation"),
             (dropped("RELOADING"), "missing or reordered"),
-            (dropped("PREVIEW_FAILED"), "missing refusal|pop from empty"),
+            (dropped("UNREVIEWED"), "pop from empty"),
         ):
             with self.assertRaisesRegex((ValueError, IndexError), reason):
                 self.play(change)

@@ -177,6 +177,12 @@ def advertised(data, port, elf_sha):
     )
 
 
+def previewed(data):
+    """Digests that a session announced for programs without a proof."""
+    rows = re.findall(r'preview"?:?\s*(\{[^{}]*\})', data)
+    return {parse(row).get("sha256") for row in rows}
+
+
 def await_listener(proc, stdout, deadline, standalone=False):
     while time.monotonic() < deadline:
         require(proc.poll() is None, "server exited before startup")
@@ -188,7 +194,9 @@ def await_listener(proc, stdout, deadline, standalone=False):
             try:
                 executable = live / "exe"
                 checksum = native(executable)
-                if standalone or advertised(text, port, checksum):
+                if standalone or (
+                    advertised(text, port, checksum) and checksum not in previewed(text)
+                ):
                     return {
                         "pid": pid,
                         "port": port,

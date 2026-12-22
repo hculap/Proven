@@ -165,22 +165,35 @@ def diagnostic(doc, plan):
     require("diagnostics.jsonl" in [a["path"] for a in doc["artifacts"]], "missing diagnostics artifact")
 
 
-def response(proc, destination, seconds):
+def response(proc, destination, seconds, session=False):
+    """Read one reply. A session can announce its preview before it ends."""
     deadline = time.monotonic() + seconds
     chunks = bytearray()
     with destination.open("xb") as f:
-        while not chunks.endswith(b"\n"):
+        while session or not chunks.endswith(b"\n"):
             remaining = deadline - time.monotonic()
             if remaining <= 0 or not select.select([proc.stdout], [], [], remaining)[0]:
                 raise TimeoutError("no complete independent response")
             data = os.read(proc.stdout.fileno(), 65536)
+            if session and not data and chunks.endswith(b"\n"):
+                break
             require(data, "incomplete response")
             f.write(data)
             chunks.extend(data)
             require(len(chunks) <= 16 * 1024 * 1024, "response exceeds limit")
         received = now()
-    require(chunks.count(b"\n") == 1, "unexpected extra frame")
-    return parse(chunks), received
+    return final(chunks, session), received
+
+
+def final(data, session=False):
+    *events, last = data.removesuffix(b"\n").split(b"\n")
+    require(
+        not events
+        or session
+        and all(parse(row)["result"].startswith("PREVIEW_") for row in events),
+        "unexpected extra frame",
+    )
+    return parse(last)
 
 
 def finish(proc, event):
@@ -267,7 +280,8 @@ class Record:
 
     def cli(self, label, args, exit=0, cause=None, *, grant=None, app=APP):
         with self.child(label, [*args, "--json"], grant=grant, app=app) as (proc, folder, event):
-            doc, received = response(proc, folder / "stdout", 3600 if not exit or exit == 4 else 120)
+            limit = 3600 if not exit or exit == 4 else 120
+            doc, received = response(proc, folder / "stdout", limit, args[0] == "dev")
             event.update(receivedNs=received, stdoutSha256=sha(folder / "stdout"), runId=doc.get("runId"))
             self.result["timingsNs"][label] = received - event["startNs"]
         require(event["exit"] == exit, f"{label} exited {event['exit']} instead of {exit}")

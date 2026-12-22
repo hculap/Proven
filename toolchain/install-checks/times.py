@@ -205,7 +205,7 @@ def rejections(raw, state, session):
     changes = reproduce.rows(session["controls"], "path")
     require(changes.keys() == {pair[1] for pair in expected.values()}, "missing or additional controls")
     for name, (code, rel) in expected.items():
-        doc = read(raw / name / "stdout")
+        doc = timing.final(direct(raw / name / "stdout").read_bytes(), name == "cache-change")
         require(
             doc["exit"] == 3 and any(d["code"] == code for d in doc["diagnostics"]),
             "missing stale-data response",

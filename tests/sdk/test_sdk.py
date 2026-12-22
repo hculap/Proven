@@ -76,6 +76,11 @@ class OfflineChecks(unittest.TestCase):
         self.assertTrue(p.advertised(line, 8080, "a" * 64))
         self.assertFalse(p.advertised(line, 808, "a" * 64))
         self.assertFalse(p.advertised(line + "b", 8080, "a" * 64))
+        row = {"address": "127.0.0.1:8080", "sha256": "b" * 64, "verified": False}
+        session = json.dumps({"data": {"generation": 1, "preview": row}}) + "\n"
+        for shown in (session, session.replace(": ", ":"), f"  preview  {json.dumps(row)}\n"):
+            self.assertEqual(p.previewed(shown + line), {"b" * 64})
+        self.assertEqual(p.previewed(line), set())
 
     def test_http_and_oas(self):
         body = b'{"message":"Hello, world!"}'
