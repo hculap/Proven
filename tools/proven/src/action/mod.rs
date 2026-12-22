@@ -21,7 +21,7 @@ mod execution;
 mod failure;
 mod graph;
 mod linked;
-pub(crate) use failure::ProgramFailure;
+pub(crate) use failure::{ProgramFailure, memory_notice};
 pub(crate) use linked::persistent;
 mod plan;
 pub(crate) mod progress;

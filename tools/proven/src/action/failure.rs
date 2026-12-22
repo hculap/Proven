@@ -1,6 +1,7 @@
 //! Attribute a failed pinned build. A theorem rejection can be eligible for
 //! comparison to an independent witness. This module cannot declare a kill.
 mod events;
+pub(crate) use events::memory_notice;
 #[cfg(test)]
 mod tests;
 

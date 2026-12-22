@@ -116,6 +116,58 @@ fn open(name: &str) -> String {
     )
 }
 
+/// AnTT says at most once that its jobs waited for memory. A trial that
+/// passes still passes, and one that fails keeps its open goals.
+#[test]
+fn a_memory_notice_changes_no_outcome() {
+    const NOTE: &str = "antt: memory is short, so some of the 16 jobs wait at times: 812 MiB are left to take. Under `ulimit -v` or `ulimit -d` each job's stack counts as 1 GiB\n";
+    let tmp = Scratch::new();
+    let inputs = input(&tmp, "src/main.rt", "first\n");
+    let build = Build {
+        evidence: &tmp.0,
+        ..fixture(&tmp, &inputs)
+    };
+    let observe = |name: &str, code: i32, log: &str| {
+        let folder = tmp.0.join(name);
+        fs::create_dir(&folder).unwrap();
+        let passes =
+            "fixture passes its trial. Only a build checks the rest, and gives a verdict.\n";
+        fs::write(folder.join("stdout"), if code == 0 { passes } else { "" }).unwrap();
+        fs::write(folder.join("launch.log"), log).unwrap();
+        let command = invoke::CommandResult {
+            stage: Stage::Development,
+            log: Path::new(name).join("launch.log"),
+            code,
+            timeout: false,
+            invocation: name.into(),
+            argv: vec![],
+            start: String::new(),
+            end: String::new(),
+        };
+        let seen = trial::incremental(&build, &command, None, false);
+        let kinds = seen.diagnostics.iter().map(|d| d.kind).collect::<Vec<_>>();
+        (seen.reported, kinds)
+    };
+    let failed = open("f_1") + "found 1 error\n";
+    for (name, note) in [("quiet", ""), ("short", NOTE)] {
+        assert_eq!(observe(name, 0, note), (Some(0), vec![]));
+        let seen = observe(&format!("{name}-open"), 1, &format!("{note}{failed}"));
+        assert_eq!(seen, (Some(1), vec![DevKind::OpenGoal]));
+    }
+    // Any other text around the outcome is still a failure of the tool.
+    let other = "antt: out of memory\n";
+    for (name, code, log) in [
+        ("other", 0, other.to_owned()),
+        ("twice", 0, NOTE.repeat(2)),
+        ("late", 0, format!("{other}{NOTE}")),
+        ("other-open", 1, format!("{other}{failed}")),
+        ("twice-open", 1, NOTE.repeat(2) + &failed),
+    ] {
+        let (_, kinds) = observe(name, code, &log);
+        assert_eq!(kinds, [DevKind::ToolFailure], "{name}");
+    }
+}
+
 #[test]
 fn accumulate_and_recover_exact_functions() {
     let tmp = Scratch::new();

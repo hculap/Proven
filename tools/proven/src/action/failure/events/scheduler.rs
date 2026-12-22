@@ -14,6 +14,17 @@ fn decimal(value: &str) -> Option<u64> {
     (n.to_string() == value).then_some(n)
 }
 
+/// The job count of this notice, if the line is exactly that. AnTT writes
+/// it at most once, after its jobs have waited for some seconds in all.
+pub(crate) fn memory_notice(line: &str) -> Option<&str> {
+    let (jobs, left) = line
+        .strip_prefix(START)?
+        .strip_suffix(END)?
+        .split_once(WAIT)?;
+    (decimal(jobs).is_some_and(|n| n > 1) && decimal(left).is_some_and(|n| n <= (u64::MAX >> 20)))
+        .then_some(jobs)
+}
+
 pub(super) fn before_error<'a>(
     block: &'a str,
     mnemonic: &str,
@@ -28,21 +39,15 @@ pub(super) fn before_error<'a>(
     let (line, diagnostic) = block
         .split_once('\n')
         .ok_or_else(|| bad("missing compiler diagnostic"))?;
-    let (jobs, left) = line
-        .strip_prefix(START)
-        .and_then(|line| line.strip_suffix(END))
-        .and_then(|line| line.split_once(WAIT))
-        .ok_or_else(|| bad("unexpected compiler diagnostic prefix"))?;
+    let jobs = memory_notice(line).ok_or_else(|| bad("unexpected compiler diagnostic prefix"))?;
     let mut flags = args.iter().enumerate().filter(|(_, s)| *s == "--threads");
     check(
         mnemonic == "RattleTheorem"
-            && decimal(jobs).is_some_and(|n| n > 1)
             && flags
                 .next()
                 .and_then(|(i, _)| args.get(i + 1))
                 .is_some_and(|n| n == jobs)
             && flags.next().is_none()
-            && decimal(left).is_some_and(|n| n <= (u64::MAX >> 20))
             && diagnostic.starts_with("error: "),
         "unbound resource notice or missing compiler error",
     )?;

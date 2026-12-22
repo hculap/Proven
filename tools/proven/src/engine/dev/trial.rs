@@ -1,6 +1,7 @@
 use super::{
     Build, DevAttempt, DevDiagnostic, DevKind, diagnostics, fs, invoke::CommandResult, io, tools,
 };
+use crate::action::memory_notice;
 use crate::engine::{bad, require};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader};
@@ -168,6 +169,12 @@ fn observe(
         crate::engine::write_json(&folder.join("antt.json"), &trace)?;
         diagnostics = text;
         &diagnostics
+    };
+    // The launcher chose the number of jobs, so this notice has no recorded
+    // argument to agree with. It says nothing about the theorem.
+    let stream = match stream.split_once('\n') {
+        Some((line, rest)) if memory_notice(line).is_some() => rest,
+        _ => stream,
     };
     if cmd.code == 0 {
         let given = if args.is_empty() {
