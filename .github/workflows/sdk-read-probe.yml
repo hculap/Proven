@@ -1,0 +1,41 @@
+name: SDK read cost (engineering measurement, no release credit)
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/iteration/sdkread/request.txt']
+permissions:
+  contents: read
+jobs:
+  read:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Unpack the signed R9 archive after checking its pinned digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP"/{parts,sdk,scratch,result}
+          gh release download sdk-v0.1.8-r9 --repo hculap/Proven --pattern '*.tar.zst.part0?' --dir "$RUNNER_TEMP/parts"
+          cat "$RUNNER_TEMP"/parts/*.part01 "$RUNNER_TEMP"/parts/*.part02 > "$RUNNER_TEMP/sdk.tar.zst"
+          rm -r "$RUNNER_TEMP/parts"
+          echo "c742c157326322feeba40c7d707621c3ee34ecb0e62e9e06f94b39a3b06f5a6e  $RUNNER_TEMP/sdk.tar.zst" | sha256sum --strict -c -
+          zstd -dc --long=31 "$RUNNER_TEMP/sdk.tar.zst" | tar -xf - -C "$RUNNER_TEMP/sdk"
+          rm "$RUNNER_TEMP/sdk.tar.zst"
+          df -h "$RUNNER_TEMP"; free -m; lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core'
+      - name: Time the passes
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ImageOS" "$ImageVersion" > "$RUNNER_TEMP/result/runner.txt"
+          lscpu > "$RUNNER_TEMP/result/lscpu.txt"
+          python3 -IBS toolchain/iteration/sdkread/probe.py "$RUNNER_TEMP/sdk" "$RUNNER_TEMP/scratch" "$RUNNER_TEMP/result/read.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: sdk-read-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
