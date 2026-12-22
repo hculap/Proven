@@ -19,6 +19,17 @@ pub(super) fn failure(errors: Vec<Diagnostic>) -> Reply {
     reply
 }
 
+/// Only a proof or a test reads these files. A preview compiles none of
+/// them, so a project can add them after its endpoint already answers.
+const PROOFS: [&str; 6] = [
+    "proofs/Lib.antt",
+    "specs/Contract.antt",
+    "specs/Models.antt",
+    "specs/Preservation.antt",
+    "specs/Witnesses.antt",
+    "tests/caller.rt",
+];
+
 /// The program that a preview compiles and the name of its crate.
 type Subject = (Tree, String);
 
@@ -36,8 +47,14 @@ fn subject(ctx: &Context, source: &Path) -> Checks<Subject> {
     own(source)
 }
 
+/// The source is a private copy. The user's project gets no new file.
 fn own(source: &Path) -> Checks<Subject> {
     let declare = || {
+        for name in PROOFS {
+            if !source.join(name).exists() {
+                replace(source, name, b"")?;
+            }
+        }
         let project = Project::load(source, source)?;
         let name = project.catalogue.crate_name.clone();
         require(
@@ -479,10 +496,64 @@ mod tests {
         let text = |path: &str| String::from_utf8(tree.files[Path::new(path)].clone()).unwrap();
         assert!(text("app/src/main.rt").contains("health"));
         assert!(text("openapi.json").contains("/health"));
+        // A handler with a body of its own next to the constant.
+        edit(
+            "api.toml",
+            "[route.hello]",
+            "[model.Terms]\nleft = \"i32\"\nright = \"i32\"\n\n[model.Sum]\nsum = \"i64\"\n\n[route.add]\npost = \"/add\"\nbody = \"Terms\"\nok = \"Sum\"\naccess = \"none\"\n\n[route.hello]",
+        );
+        edit(
+            "policy/catalogue.json",
+            "\"hello\": [",
+            "\"add\": [\"ExactSum\"], \"hello\": [",
+        );
+        edit(
+            "policy/bindings.json",
+            "\"hello\": {",
+            "\"add\": {\"kind\":\"handler\",\"decision\":\"Addition\",\"success\":\"Added\",\"clauses\":[{\"id\":\"sum\",\"predicate\":\"AddsBoth\",\"args\":[\"a\",\"result\"],\"properties\":[\"ExactSum\"]}],\"tests\":[\"response\"],\"assumptions\":[\"A01\"]}, \"hello\": {",
+        );
+        assert_eq!(exit_code(&own(&app).err().unwrap()), 2);
+        let body = "{\n    Addition::Added(Sum { sum: a.r.left as i64 + a.r.right as i64 })\n}\n";
+        replace(&app, "bodies/add.rt", body.as_bytes()).unwrap();
+        let (tree, _) = own(&app).unwrap();
+        let main = String::from_utf8(tree.files[Path::new("app/src/main.rt")].clone()).unwrap();
+        assert!(main.contains("Sum { sum: a.r.left as i64 + a.r.right as i64 }"));
+        // Nothing that only a proof or a test reads reaches the program.
+        for folder in ["proofs", "specs", "tests"] {
+            fs::remove_dir_all(app.join(folder)).unwrap();
+        }
+        let (bare, _) = own(&app).unwrap();
+        let compiled = |tree: &Tree| {
+            let mut files = tree.files.clone();
+            files.retain(|path, _| path.starts_with("app/src") && !path.ends_with("witnesses.rt"));
+            files
+        };
+        assert_eq!(compiled(&bare).len(), 2);
+        assert!(compiled(&bare) == compiled(&tree));
         // The reviewed declarations still refuse the same source.
         assert!(Project::load(&app, hello).is_err());
         fs::remove_file(app.join("policy/bindings.json")).unwrap();
         assert_eq!(exit_code(&own(&app).err().unwrap()), 2);
+    }
+
+    // The complete example of the public guide, as a reader would copy it.
+    #[test]
+    fn the_own_project_of_the_user_guide_can_be_previewed() {
+        let guide = fs::read_to_string("../../docs/sdk/USER-GUIDE.md").unwrap();
+        let root = Scratch::new();
+        let mut names = BTreeSet::new();
+        for block in guide.split("\n**Project source** · `").skip(1) {
+            let (name, rest) = block.split_once('`').unwrap();
+            let (_, text) = rest.split_once("```").unwrap().1.split_once('\n').unwrap();
+            let (text, _) = text.split_once("```\n").unwrap();
+            replace(&root.0, name, text.as_bytes()).unwrap();
+            names.insert(name);
+        }
+        assert!(names.contains("api.toml") && names.contains("bodies/tune.rt"));
+        let (tree, name) = own(&root.0).unwrap();
+        println!("{} files, crate {name}", names.len());
+        let main = String::from_utf8(tree.files[Path::new("app/src/main.rt")].clone()).unwrap();
+        assert!(main.contains("Setting::Applied(Indicator { lamp: b })"));
     }
 
     // A real generated program and a report in the compiler's own layout.
