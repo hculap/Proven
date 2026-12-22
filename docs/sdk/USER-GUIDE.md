@@ -46,7 +46,7 @@ The standalone ELF also serves loopback. Restarting starts a new process with th
 
 ## Add your own endpoint
 
-`proven dev` runs any API that you declare, as an unverified preview. Keep it running in the Hello project and replace these files. The example adds `GET /health` with a fixed answer and `POST /add` with code of its own.
+`proven dev` runs any API that you declare, as an unverified preview. That program has all your rights and no sandbox, like any program that you compile yourself. Keep `proven dev` running in the Hello project and replace these files. The example adds `GET /health` with a fixed answer and `POST /add` with code of its own.
 
 **Your file** · `api.toml`
 

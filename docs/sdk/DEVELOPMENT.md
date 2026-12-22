@@ -40,7 +40,11 @@ The preview needs version 0.1.9. Up to 0.1.8 the first event is `STARTING`, and 
 
 ## Work on your own API
 
-A preview accepts any source. [Add an endpoint](USER-GUIDE.md#add-your-own-endpoint) to Hello, or start `proven dev` in a project of your own. The installed starter's review covers only a bounded set of changes to Hello. For everything else the event `UNREVIEWED` follows the preview. It is no failure. It means that nothing beyond compilation was checked, and that `build`, `prove`, `test` and `check` refuse the same source with exit 3. Under an operator's grant a preview accepts only what the grant accepts, and the machine must have no network interface except loopback.
+A preview accepts any source. [Add an endpoint](USER-GUIDE.md#add-your-own-endpoint) to Hello, or start `proven dev` in a project of your own. The installed starter's review covers only a bounded set of changes to Hello. For everything else the event `UNREVIEWED` says so once per save. It normally follows the preview. After the start it can come first, because the first preview takes longer. It is no failure. It means that nothing beyond compilation was checked, and that `build`, `prove`, `test` and `check` refuse the same source with exit 3. Under an operator's grant a preview accepts only what the grant accepts, and the machine must have no network interface except loopback.
+
+Such a preview is unproved code. It runs with all your rights and without a sandbox, like any program that you compile yourself. While `proven dev` is open, whoever can write to the project can run code as you, and that includes a coding agent. Open only projects that you trust.
+
+Every save reads and copies the whole project directory. Keep secrets, large data and other dependencies outside it. The directories `.git` and `out` do not count. Neither do the swap, lock and backup files that Vim, Emacs or Kate keep beside an open file.
 
 An own project needs `api.toml`, `policy/catalogue.json`, `policy/bindings.json`, `policy/documentation.json`, the state type in `state/` and one body per handler in `bodies/`. Add the files under `specs/`, `proofs/` and `tests/` when you prepare the proof. Follow the [edit rules](USER-GUIDE.md#before-editing) for a source that has a review. A change to a protected declaration, witness, dependency, grant or project identity can require a new review or a new session. An old binary cannot satisfy the new source.
 

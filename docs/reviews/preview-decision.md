@@ -25,6 +25,12 @@ At 10:01 UTC the owner answered "zlo R10 z podem z dowolnefo api, zloz SDK potme
 
 PV05 and PV06 of the scope apply this answer. An installed SDK previews any source. The approval that a proof, a published executable, tests and reports need is unchanged.
 
+## What the checker is told
+
+The verified checker is unchanged. It still allows no stage except display unless the controller sends `isolated` equal to 1. Until now that meant that loopback was the only interface. For a reviewed installed SDK the value means that the machine satisfies the review. An operator's grant still needs loopback only, measured at every decision.
+
+The difference stays visible. Replies on a machine with a network name it, the run records it, every report of that run repeats it, and the release adjudicator refuses the run.
+
 ## Open
 
 At 10:06 UTC the owner was asked whether an installed SDK may run on an ordinary Linux machine with a network. An independent verification review of the changed scope is pending. This record approves no signed release, trial, proof rule, compiler change or exception.

@@ -77,8 +77,11 @@ and [Linux claim][linux] apply. In particular assume the following.
   a step outside the machine checks.
 * The review of an installed SDK also accepts a machine with other network
   interfaces, users and programs. Assume that none of them changes the SDK,
-  the private home, the project or the running process. A result from such a
-  machine names this limitation.
+  the private home, the project or the running process. The program of an
+  unverified preview is one of them. Assume too that no build step uses the
+  network. Bazel can prevent that only where the machine allows namespaces
+  to ordinary programs. The replies and reports of such a machine name this
+  limitation.
 * The host permits the required system calls, including restarts and
   runtime calls. File descriptors 0 through 2 start open. SIGPIPE starts
   unblocked and the runtime ignores it. No unexpected pending signal,

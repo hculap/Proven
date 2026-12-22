@@ -80,6 +80,12 @@ beside `sdk/`. The parent must support local locking and atomic rename.
 Retained local receipts help detect rollback. Someone who can change the
 trusted notice or the user's entire installed tree is outside this boundary.
 
+The starter of 0.1.9 differs from earlier ones, and the review of an SDK
+covers only its own starter. After the upgrade a Hello project from an older
+SDK still runs as an unverified preview, but `build`, `prove`, `check` and
+`test` refuse it. Create a project with `proven new` and copy your files
+over. A project with an operator's grant needs a new grant for the new SDK.
+
 Only exit 0 means success. Exit 2 indicates incorrect usage, 3 a refusal
 and 6 a setup or availability failure. Preserve stderr and treat all other
 failures as incomplete. Reconcile any interrupted switch with the authenticated
