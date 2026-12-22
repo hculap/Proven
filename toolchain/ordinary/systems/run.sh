@@ -8,7 +8,7 @@
 #   run.sh serve      keep Hello running for a look from the host system
 #   run.sh stop       end `serve`
 #   run.sh report     write REPORT.md and pack the results
-#   run.sh all        check, install, preview, proof, report
+#   run.sh all        check, install, preview, proof, report. Exits 1 after a failure.
 #
 # Run it as an ordinary user. The records go to ~/proven-test and the SDK to
 # ~/.local/proven, as in https://provenapi.org/start.md. PATIENCE=10 makes the
@@ -22,6 +22,9 @@ out=$base/out
 installed=$HOME/.local/proven/current
 patience=${PATIENCE:-1}
 read -r name pin < "$here/kit.txt"
+# What the installer and `proven` look for in /proc/cpuinfo. An emulator can have
+# a feature and still not name it there, and then both refuse.
+features=(avx avx2 bmi1 bmi2 f16c fma movbe abm sse4_2 popcnt cx16 lahf_lm)
 mkdir -p "$out" ~/.local
 
 record() { # record LABEL COMMAND... keeps the output, the exit and the time
@@ -45,9 +48,7 @@ facts() {
     df -BG "$HOME"
     echo "kind: $(kind)"
     /lib64/ld-linux-x86-64.so.2 --help 2>&1 | grep -F 'x86-64-v' || echo "no x86-64 loader"
-    for flag in avx avx2 bmi1 bmi2 fma f16c movbe; do
-        grep -qw "$flag" /proc/cpuinfo && echo "cpu flag $flag" || echo "cpu flag $flag is not listed"
-    done
+    grep -m1 '^flags' /proc/cpuinfo || echo "no flags in /proc/cpuinfo"
     ip -brief address 2> /dev/null | awk '{print "interface", $1, $2}'
     cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2> /dev/null
     gh version 2>&1 | head -n 1
@@ -69,6 +70,10 @@ missing() { # The same checks as step 1 of the public guide.
     [[ $(uname -sm) == "Linux x86_64" ]] || echo "Linux x86_64, this is $(uname -sm)"
     [[ $(/lib64/ld-linux-x86-64.so.2 --help 2> /dev/null) == *'x86-64-v3 (supported, searched)'* ]] ||
         echo "a processor with x86-64-v3 and AVX2"
+    local flag
+    for flag in "${features[@]}"; do
+        [[ " $(grep -m1 '^flags' /proc/cpuinfo) " == *" $flag "* ]] || echo "the feature $flag in /proc/cpuinfo"
+    done
     test -x /usr/bin/kill || echo "/usr/bin/kill"
     local c
     for c in gh jq tar zstd sha256sum find awk flock nproc realpath cmp sort locale cat chmod cp cut \
@@ -171,11 +176,15 @@ case ${1:-} in
     stop) touch "$base/stop" ;;
     report) exec python3 -IBS "$here/report.py" "$here" "$base" ;;
     all)
-        check && install && {
-            trial edits preview
-            trial proof proof
-        }
-        exec python3 -IBS "$here/report.py" "$here" "$base"
+        failed=0
+        if check && install; then
+            trial edits preview || failed=1
+            trial proof proof || failed=1
+        else
+            failed=1
+        fi
+        python3 -IBS "$here/report.py" "$here" "$base"
+        exit "$failed"
         ;;
     *)
         sed -n '2,17p' "$0"

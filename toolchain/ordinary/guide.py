@@ -125,7 +125,7 @@ text = shell(
     preflight,
     ["kill ok", "gh ok", "UTF-8", "port 8080 free", "(supported, searched)"],
 )
-note("nothing-missing", "missing:" not in text)
+note("nothing-missing", "missing" not in text)
 shell("kit", kit, ["proven-trust-r", ": OK"])
 shell("install", install, ["proven"])
 if all(step["ok"] for step in steps):

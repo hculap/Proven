@@ -78,46 +78,51 @@ jobs:
           path: proven-windows-report.zip
           if-no-files-found: error
 
+  # The two hosts below follow AGENT-macos.md: a Mac with an Intel processor, and
+  # the same container on Linux.
   container:
     needs: pack
     strategy:
       fail-fast: false
       matrix:
         include:
-          # The container that a Mac with an Intel processor runs.
-          - {system: x86-64, runner: ubuntu-24.04, cpu: '', patience: 2}
-          # A Mac with Apple Silicon and without Rosetta emulates the processor like this.
-          - {system: arm64-qemu, runner: ubuntu-24.04-arm, cpu: '-e QEMU_CPU=max', patience: 10}
+          - {system: mac-intel, runner: macos-15-intel}
+          - {system: linux, runner: ubuntu-24.04}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 180
-    env:
-      CPU: ${{ matrix.cpu }}
-      PATIENCE: ${{ matrix.patience }}
+    timeout-minutes: 120
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: packages
-      - name: Emulate x86-64 programs
-        if: matrix.system == 'arm64-qemu'
-        run: docker run --privileged --rm tonistiigi/binfmt --install amd64
+      - name: Start Linux on the Mac
+        if: matrix.system == 'mac-intel'
+        run: |
+          sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h /
+          brew install --quiet colima docker
+          colima start proven --vm-type vz --cpu 4 --memory 8 --disk 60
+          docker info --format '{{.OperatingSystem}} {{.NCPU}} {{.MemTotal}}'
       - name: Start the container
         run: |
           set -euo pipefail
           unzip -q proven-r*-macos-test.zip
           cd proven-r*-macos-test
-          docker run --rm --platform linux/amd64 $CPU ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+          docker run --rm --platform linux/amd64 ubuntu:24.04 bash -c '
+            /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v3
+            for f in avx avx2 bmi1 bmi2 f16c fma movbe abm sse4_2 popcnt cx16 lahf_lm; do
+              grep -qw $f /proc/cpuinfo || echo "missing $f"
+            done; echo DONE'
           docker volume create proven-test
-          docker run -d --name proven-test --init --platform linux/amd64 $CPU \
+          docker run -d --name proven-test --init --platform linux/amd64 \
             -p 127.0.0.1:8090:8090 -v proven-test:/home/tester ubuntu:24.04 sleep infinity
           docker cp linux proven-test:/kit
           docker exec proven-test bash /kit/setup.sh container
           docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
       - name: Run the trial
-        run: docker exec -u tester -w /home/tester -e PATIENCE proven-test bash kit/run.sh all
+        run: docker exec -u tester -w /home/tester -e PATIENCE=2 proven-test bash kit/run.sh all
       - name: Look at it from the host system
         run: |
           set -euo pipefail
-          tester=(-u tester -w /home/tester -e PATIENCE proven-test)
+          tester=(-u tester -w /home/tester -e PATIENCE=2 proven-test)
           docker exec -d "${tester[@]}" bash -c 'bash kit/run.sh serve > serve.log 2>&1'
           for i in $(seq 1 600); do docker exec "${tester[@]}" grep -qE 'READY|FAILED' serve.log && break; sleep 2; done
           curl -i --max-time 20 http://127.0.0.1:8090/hello

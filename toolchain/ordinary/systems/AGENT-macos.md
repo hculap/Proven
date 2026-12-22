@@ -6,7 +6,7 @@ Proven is an experimental API framework for coding agents. Its SDK is a program 
 
 ## Rules
 
-1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (half an hour on an Intel Mac, perhaps several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
+1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (about half an hour on an Intel Mac, a few minutes or several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
 2. **A refusal or a crash of Proven is a result.** Write it down. Don't change the scripts, the SDK or its checks to get past it. You may change how Linux runs, as step 2 describes.
 3. **Send nothing.** The outcome is one ZIP file for your user.
 4. **No private data in the report.** The scripts replace the user name. You check what you write yourself.
@@ -26,20 +26,35 @@ colima start proven --vm-type vz --cpu 4 --memory 8 --disk 60                 # 
 colima start proven --vm-type vz --vz-rosetta --cpu 4 --memory 8 --disk 60    # Apple Silicon
 ```
 
-## 2. Find a variant with AVX2
+## 2. Look at the processor that Linux sees
 
-On an Intel Mac there is only one variant, and it should run at almost full speed. On Apple Silicon the processor is emulated, so try these in order. Stop at the first one that prints `x86-64-v3 (supported, searched)`:
+Proven needs twelve processor features and refuses to start when `/proc/cpuinfo` does not name one of them. This prints what is missing:
 
 ```sh
-docker run --rm --platform linux/amd64 ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
-docker run --rm --platform linux/amd64 -e QEMU_CPU=max ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+docker run --rm --platform linux/amd64 ubuntu:24.04 bash -c '
+  /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v3
+  for f in avx avx2 bmi1 bmi2 f16c fma movbe abm sse4_2 popcnt cx16 lahf_lm; do
+    grep -qw $f /proc/cpuinfo || echo "missing $f"
+  done; echo DONE'
 ```
 
-- **A. Rosetta.** Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. AVX2 probably needs macOS 15 or later.
-- **B. QEMU for programs.** Turn Rosetta off in the same setting, or start Colima without `--vz-rosetta`. Then use the second command. Add `-e QEMU_CPU=max` to `docker run` in step 3 too. Slow.
-- **C. QEMU for a whole machine.** `colima start proven-x86 --arch x86_64 --vm-type qemu --cpu-type max --cpu 4 --memory 8 --disk 60`. Very slow.
+You want to see `x86-64-v3 (supported, searched)` and no `missing` line.
 
-Note the output of every variant that you try. If none has AVX2, that is the answer: skip to step 6 and say so.
+**An Intel Mac** should pass at once, and Proven should run at almost full speed. Go on with step 3.
+
+**Apple Silicon** has to emulate the processor, and we expect trouble. Write down what each variant prints:
+
+- **A. Rosetta**, two minutes. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. We expect at least `missing abm`. If nothing is missing, go on with step 3.
+- **B. A whole emulated machine**, several hours. It should have every feature, but it is many times slower. Try it only if your user agrees to the time:
+
+  ```sh
+  brew install colima docker qemu lima-additional-guestagents
+  colima start proven-x86 --arch x86_64 --vm-type qemu --cpu-type max --cpu 4 --memory 8 --disk 60
+  ```
+
+Leave out Docker without Rosetta, where QEMU emulates single programs. We tried it on a hosted ARM machine, and the installer of Proven refused with `AVX2 unavailable`.
+
+If no variant passes, or your user does not want to wait for B, that is the answer. Skip to step 6 and say so.
 
 ## 3. Start the container
 
@@ -58,23 +73,23 @@ docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
 
 ## 4. Run the trial
 
-It downloads and installs the signed SDK, previews APIs that nobody reviewed, makes a mistake and repairs it, waits for a full proof, and builds the program. On Apple Silicon keep `PATIENCE=10`, which makes the trial wait longer. On an Intel Mac use `PATIENCE=2`.
+It downloads and installs the signed SDK, previews APIs that nobody reviewed, makes a mistake and repairs it, waits for a full proof, and builds the program. `PATIENCE` makes the trial wait longer. Use 2 on an Intel Mac or with Rosetta and 20 on a whole emulated machine.
 
 ```sh
-caffeinate -i -t 21600 &          # keeps the Mac awake for up to six hours
-docker exec -d -u tester -w /home/tester -e PATIENCE=10 proven-test \
+caffeinate -i -t 21600 &          # keeps the Mac awake for up to six hours, `kill %1` ends it
+docker exec -d -u tester -w /home/tester -e PATIENCE=2 proven-test \
   bash -c 'bash kit/run.sh all > all.log 2>&1'
 docker exec proven-test tail -n 5 /home/tester/all.log
 ```
 
-Look at the log every few minutes. It ends with `PACKED`. If the preview worked but the proof runs for more than three hours, stop there with `docker restart proven-test`. That is a finding too.
+Look at the log every few minutes. It ends with `PACKED`. If the preview worked but the proof runs for more than three hours, stop it with `docker restart proven-test`. That is a finding too.
 
 ## 5. Look at it from the Mac
 
 A person wants to see the answer in the browser of the Mac. The service listens only inside the container, so a small relay passes it on to port 8090.
 
 ```sh
-docker exec -d -u tester -w /home/tester -e PATIENCE=10 proven-test \
+docker exec -d -u tester -w /home/tester -e PATIENCE=2 proven-test \
   bash -c 'bash kit/run.sh serve > serve.log 2>&1'
 docker exec proven-test tail -n 3 /home/tester/serve.log   # wait for READY
 curl -i http://127.0.0.1:8090/hello                         # or open it in the browser
