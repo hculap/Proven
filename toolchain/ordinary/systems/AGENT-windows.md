@@ -9,7 +9,7 @@ Proven is an experimental API framework for coding agents. Its SDK is a program 
 1. **Ask first.** One question at the start is enough. Name the download (about 3 GB with Ubuntu), the disk (up to 30 GB on the system drive), the time (about 45 minutes) and a possible restart if WSL is not installed. Everything stays in one Linux distribution of its own, which you offer to remove at the end.
 2. **A refusal or a crash of Proven is a result.** Write it down. Don't change the scripts, the SDK or its checks to get past it.
 3. **Leave other distributions alone.** Never unregister one that you did not create.
-4. **Send nothing.** The outcome is one ZIP file for your user. The scripts replace the user name in it. You check what you write yourself.
+4. **Send nothing, and no private data.** The outcome is one ZIP file for your user. The scripts record nothing about Windows itself. Check what you write in the notes: no user name, no computer name, no path of the user.
 
 ## 1. Look at the PC
 
@@ -24,7 +24,7 @@ wsl --version
 wsl --list --verbose
 ```
 
-You need an x64 processor from about 2013 or later, 30 GB of free disk and, for the full proof, 16 GB of memory, because WSL takes half of it. On an ARM64 PC WSL runs ARM Linux, so stop: Proven cannot run there.
+You need an x64 processor with AVX2 (Intel has it since 2013, AMD since 2015, some cheap models later), 30 GB of free disk and, for the full proof, 16 GB of memory, because WSL takes half of it. On an ARM64 PC WSL runs ARM Linux, so stop: Proven cannot run there.
 
 If `wsl --version` fails, WSL is missing or old. `wsl --install --no-distribution` in an administrator PowerShell installs it and may need a restart. `wsl --update` brings an old one up to date. Ask before either.
 
@@ -38,7 +38,7 @@ wsl -d proven-test -u root -- bash linux/setup.sh
 wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh check
 ```
 
-The setup copies this folder into Linux, because files on the Windows drive are slow there and have the wrong permissions. `CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If `--name` is unknown, update WSL. If that is not possible, use the name `Ubuntu-24.04`, but only if no distribution has that name yet.
+The setup copies the folder `linux` into the Linux home directory, and everything runs there and not on the Windows drive. `CHECK OK` means that the processor, the commands, 26 GB of free disk and port 8080 are there. It does not look at the memory. Otherwise each `MISSING:` line names what is wrong. If `--name` is unknown, update WSL. If that is not possible, use the name `Ubuntu-24.04`, but only if no distribution has that name yet.
 
 ## 3. Run the trial
 
@@ -48,7 +48,7 @@ It downloads and installs the signed SDK, previews APIs that nobody reviewed, ma
 wsl -d proven-test -u tester --cd /home/tester -- env PATIENCE=2 bash kit/run.sh all
 ```
 
-It takes 15 to 45 minutes. Run it with your tool's own background option and keep that `wsl` command alive. WSL can stop a distribution when no `wsl` command runs, even if a program still works inside it. The output ends with `PACKED`.
+It took about half an hour on the hosted machine. Run it with your tool's own background option and keep that `wsl` command alive. WSL can stop a distribution when no `wsl` command runs, even if a program still works inside it. The output ends with `PACKED`.
 
 ## 4. Look at it from Windows
 
@@ -70,9 +70,10 @@ Expect `{"message":"Hello, world!"}`. Note which of the two addresses answered.
 
 ## 5. Bring back the report
 
-Fill in the notes, then pack once more and copy the archive next to this file:
+Pack what there is, which also writes the empty notes. Fill them in, pack once more and copy the archive next to this file:
 
 ```powershell
+wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh report
 wsl -d proven-test -u tester -- cp /home/tester/proven-test/NOTES.md NOTES.md
 # fill in NOTES.md
 wsl -d proven-test -u tester -- cp NOTES.md /home/tester/proven-test/NOTES.md

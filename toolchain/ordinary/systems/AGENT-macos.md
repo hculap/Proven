@@ -9,7 +9,7 @@ Proven is an experimental API framework for coding agents. Its SDK is a program 
 1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (about half an hour on an Intel Mac, a few minutes or several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
 2. **A refusal or a crash of Proven is a result.** Write it down. Don't change the scripts, the SDK or its checks to get past it. You may change how Linux runs, as step 2 describes.
 3. **Send nothing.** The outcome is one ZIP file for your user.
-4. **No private data in the report.** The scripts replace the user name. You check what you write yourself.
+4. **No private data in the report.** The scripts record nothing about the Mac itself. Check what you write in the notes: no user name, no host name, no path of the user.
 
 ## 1. Look at the Mac
 
@@ -18,7 +18,7 @@ sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h 
 docker version; docker context ls; docker info --format '{{.OperatingSystem}} {{.NCPU}} {{.MemTotal}}'
 ```
 
-`arm64` means Apple Silicon, `x86_64` an Intel Mac. The Linux side needs at least 8 GB of memory, 4 processors and 30 GB of free disk. If the user has Docker Desktop, OrbStack or Colima, use it. If there is nothing, suggest Colima, which is free and needs no window:
+`arm64` means Apple Silicon, `x86_64` an Intel Mac. The Linux side needs at least 8 GB of memory, 4 processors and 30 GB of free disk. If the user has Docker Desktop, OrbStack or Colima, use it. If there is nothing, suggest Docker Desktop or Colima. Colima is free and needs no window. On an Intel Mac Homebrew has no ready packages for it any more and compiles them, which takes 15 minutes or more:
 
 ```sh
 brew install colima docker
@@ -44,8 +44,8 @@ You want to see `x86-64-v3 (supported, searched)` and no `missing` line.
 
 **Apple Silicon** has to emulate the processor, and we expect trouble. Write down what each variant prints:
 
-- **A. Rosetta**, two minutes. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. We expect at least `missing abm`. If nothing is missing, go on with step 3.
-- **B. A whole emulated machine**, several hours. It should have every feature, but it is many times slower. Try it only if your user agrees to the time:
+- **A. Rosetta**, a quick look. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. A published copy of what Rosetta reports has no `abm`, so we expect at least `missing abm`. If nothing is missing, go on with step 3.
+- **B. A whole emulated machine**, probably several hours. It should have every feature, but it is many times slower. Try it only if your user agrees to the time:
 
   ```sh
   brew install colima docker qemu lima-additional-guestagents
@@ -69,14 +69,14 @@ docker exec proven-test bash /kit/setup.sh container
 docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
 ```
 
-`CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If the variant is at fault, remove the container and the volume, and try the next variant.
+`CHECK OK` means that the processor, the commands, 26 GB of free disk and port 8080 are there. It does not look at the memory. Otherwise each `MISSING:` line names what is wrong. If the variant is at fault, remove the container and the volume, and try the next variant.
 
 ## 4. Run the trial
 
 It downloads and installs the signed SDK, previews APIs that nobody reviewed, makes a mistake and repairs it, waits for a full proof, and builds the program. `PATIENCE` makes the trial wait longer. Use 2 on an Intel Mac or with Rosetta and 20 on a whole emulated machine.
 
 ```sh
-caffeinate -i -t 21600 &          # keeps the Mac awake for up to six hours, `kill %1` ends it
+caffeinate -i -t 21600 & echo $!  # keeps the Mac awake for up to six hours, `kill NUMBER` ends it
 docker exec -d -u tester -w /home/tester -e PATIENCE=2 proven-test \
   bash -c 'bash kit/run.sh all > all.log 2>&1'
 docker exec proven-test tail -n 5 /home/tester/all.log
@@ -100,9 +100,10 @@ Expect `{"message":"Hello, world!"}`.
 
 ## 6. Bring back the report
 
-Copy the notes, fill them in, put them back and pack once more:
+Pack what there is, which also writes the empty notes. Fill them in, put them back and pack once more:
 
 ```sh
+docker exec -u tester -w /home/tester proven-test bash kit/run.sh report
 docker cp proven-test:/home/tester/proven-test/NOTES.md NOTES.md
 # fill in NOTES.md
 docker cp NOTES.md proven-test:/home/tester/proven-test/NOTES.md
@@ -115,4 +116,4 @@ If no container ever started, fill in `linux/NOTES.template.md` with the output 
 
 ## 7. Clean up
 
-Ask, then remove what you made: `docker rm -f proven-test; docker volume rm proven-test`. If you started a Colima profile for this, `colima delete proven` removes it with everything in it.
+Ask, then remove what you made: `docker rm -f proven-test; docker volume rm proven-test`. If you started a Colima profile for this, `colima delete --data proven` removes it with everything in it. The profile of variant B is `proven-x86`.

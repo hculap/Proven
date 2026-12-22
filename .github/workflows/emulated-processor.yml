@@ -1,0 +1,95 @@
+name: Proven on an emulated processor (no release credit)
+# A Mac with Apple Silicon has to emulate x86-64. R10 refuses a processor whose
+# features /proc/cpuinfo does not name, and this measures what lies behind that
+# refusal. It is an experiment for a later release and supports no claim.
+on:
+  push:
+    branches: [feat/proven-native, main]
+    paths: ['toolchain/ordinary/systems/emulated.txt']
+permissions:
+  contents: read
+jobs:
+  pack:
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          read -r name pin site < toolchain/ordinary/attempt.txt
+          curl -fsSLO "$site/trust/$name.tar"
+          echo "$pin  $name.tar" | sha256sum --strict -c -
+          python3 -IB toolchain/ordinary/systems/pack.py "$name.tar" out/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: packages
+          path: out/packages
+          if-no-files-found: error
+
+  emulated:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # QEMU translates single programs, as Docker on a Mac does without
+          # Rosetta. The file names the features, because QEMU has them but shows
+          # the /proc/cpuinfo of the ARM processor.
+          - {system: programs, runner: ubuntu-24.04-arm, patience: 10}
+          # QEMU emulates the whole machine, variant B of AGENT-macos.md.
+          - {system: machine, runner: macos-15, patience: 20}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 340
+    env:
+      PATIENCE: ${{ matrix.patience }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packages
+      - name: Emulate programs
+        if: matrix.system == 'programs'
+        run: |
+          docker run --privileged --rm tonistiigi/binfmt --install amd64
+          for i in 0 1 2 3; do
+            printf 'processor\t: %s\nmodel name\t: QEMU, named by hand\nflags\t\t: %s\n\n' "$i" \
+              'fpu lm cx16 lahf_lm abm sse4_1 sse4_2 popcnt movbe avx f16c fma bmi1 avx2 bmi2'
+          done > cpuinfo
+          echo "OPTIONS=-e QEMU_CPU=max -v $PWD/cpuinfo:/proc/cpuinfo:ro" >> "$GITHUB_ENV"
+      - name: Emulate a machine
+        if: matrix.system == 'machine'
+        run: |
+          sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h /
+          brew install --quiet colima docker qemu lima-additional-guestagents
+          time colima start proven-x86 --arch x86_64 --vm-type qemu --cpu-type max --cpu 3 --memory 5 --disk 60
+      - name: Start the container
+        run: |
+          set -euo pipefail
+          unzip -q proven-r*-macos-test.zip
+          cd proven-r*-macos-test
+          docker volume create proven-test
+          docker run -d --name proven-test --init --platform linux/amd64 ${OPTIONS:-} \
+            -p 127.0.0.1:8090:8090 -v proven-test:/home/tester ubuntu:24.04 sleep infinity
+          docker cp linux proven-test:/kit
+          docker exec proven-test bash /kit/setup.sh container
+          docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
+      - name: Install and preview
+        run: |
+          docker exec -u tester -w /home/tester -e PATIENCE proven-test bash kit/run.sh install
+          docker exec -u tester -w /home/tester -e PATIENCE proven-test bash kit/run.sh preview
+      - name: Prove
+        timeout-minutes: 180
+        run: docker exec -u tester -w /home/tester -e PATIENCE proven-test bash kit/run.sh proof
+      - name: Bring back the report
+        if: always()
+        run: |
+          docker exec -u tester -w /home/tester proven-test bash kit/run.sh report
+          docker cp proven-test:/home/tester/proven-test/proven-report.zip proven-${{ matrix.system }}-report.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: report-${{ matrix.system }}
+          path: proven-${{ matrix.system }}-report.zip
+          if-no-files-found: error
