@@ -45,7 +45,7 @@ You want to see `x86-64-v3 (supported, searched)` and no `missing` line.
 **Apple Silicon** has to emulate the processor, and we expect trouble. Write down what each variant prints:
 
 - **A. Rosetta**, a quick look. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. A published copy of what Rosetta reports has no `abm`, so we expect at least `missing abm`. If nothing is missing, go on with step 3.
-- **B. A whole emulated machine**, probably several hours. It should have every feature, but it is many times slower. Try it only if your user agrees to the time:
+- **B. A whole emulated machine**. On a hosted M1 Mac with 3 processors and 5 GB of memory for Linux it had every feature, and the trial of the preview passed. The installation and that trial took 47 minutes. The full proof and the build ended with `TIMEOUT` after 25 to 27 minutes each, before the proof itself began. A faster Mac may get further. Try it only if your user agrees to about two and a half hours, or more if it does:
 
   ```sh
   brew install colima docker qemu lima-additional-guestagents
