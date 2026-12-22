@@ -259,6 +259,8 @@ def compare(pins, expected, records, archives, cold_pins, cold_records, prior_ro
     campaign.consecutive(obj(cold_records / "run.json", first["runSha256"]), obj(records / "run.json", p["runSha256"]))
     tracked = origin.measured(operator, p["sourcesSha256"])
     auth, accepted = campaign.handoff(operator, tracked, p, first)
+    campaign.measurements(raw(records / f"{p['job']}.log", p["jobLogSha256"], 16 * bound.MIB),
+                          steps[8], accepted["checks"]["cacheBytes"])
     storage, observer = imports(operator, helper, tracked)
     closure(operator, helper)
     selected = operator / HANDOFF / (p["authorizationSha256"] + ".json")

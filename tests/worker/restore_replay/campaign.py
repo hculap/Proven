@@ -13,7 +13,19 @@ import origin
 import replay as cold
 
 WORKFLOW = ".github/workflows/worker-restore.yml"
-WORKFLOW_SHA = "f67c2bc1553302caed3a754a1b83336f7bf1dd7758c737c9348a3800b30010d8"
+WORKFLOW_SHA = "a6bc67bd25a51825fb3adf72df2e1a7f0f54a4314c4082fe9280c5e70e78d3a8"
+WORKFLOW_ID = 463374870
+RESOURCE = "toolchain/worker/companion/program-resources.sh"
+MARKER = "toolchain/worker/companion/restore-attempt.txt"
+RESTORE_INPUTS = {
+    WORKFLOW: WORKFLOW_SHA,
+    RESOURCE: "07819acb907593f592168d5f27e5e99f3f26a4025f2c461ecd6b66437928f9ba",
+    MARKER: "cdeea3b9722d0b62892cdc81e286546fe6eb27491a3b64118d049a985ef8eb1d",
+    "toolchain/iteration/appliance/lease.py": "13eea9a8ad3629b036691d09a6c57e2e8ed7360cc893d35dd834f5d4838cfd6c",
+    "toolchain/iteration/appliance/handoff.py": "568e6c15ef409b70e4def1fd4ff136f57ea7869ecd1b7338cf3a938bc18a20a2",
+    "toolchain/iteration/loopback/handoff_observer.py":
+        "2bffd77abff34acb04bf849ece50f5a0ac4aa5bdf048523514bffa4b64a45c2f",
+}
 NAME = "Independently observed worker library restoration"
 ROLES = {"kit": "worker-restoration-kit", "restore": "worker-restore"}
 APPROVALS = ("coldPinsSha256", "coldAssessmentSha256", "authorizationSha256")
@@ -29,7 +41,8 @@ def pins(path, expected):
     p = obj(path, digest(expected), MIB)
     need(set(p) == {"format", "run", "job", "revision", "attempt", "workflowId",
                     *ROLES, *bound.PINS, *APPROVALS}, "different restore pins")
-    fields(p, {"format": "proven.restore-replay-input.v1", "attempt": 1}, "wrong profile or attempt")
+    fields(p, {"format": "proven.restore-replay-input.v1", "attempt": 1,
+               "workflowId": WORKFLOW_ID}, "wrong profile or attempt")
     need(type(p["revision"]) is str and re.fullmatch("[0-9a-f]{40}", p["revision"])
          and p["revision"] != "0" * 40, "invalid revision")
     identities = [ident(p[k]) for k in ("run", "job", "workflowId")]
@@ -113,6 +126,65 @@ def downloads(p, records, lengths, log):
          "different restore checkout")
 
 
+def measurements(log, step, payload):
+    """Check the exact restoration invocation and its capacity observations. No performance claim."""
+    rows = [(m[1], m[2]) for m in re.finditer(
+        rb"(?m)^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.\d{7}Z ([^\r\n]*)\r?$", log)]
+    wrapper = b"bash " + RESOURCE.encode() + b" --restore"
+    start, = (i for i, (_, s) in enumerate(rows) if b"bash " + RESOURCE.encode() in s)
+    stop = next(i for i, (_, s) in enumerate(rows) if i > start and s.startswith(b"##[group]Run "))
+    jq = (b"jq -e '.releaseCredit == false and .executed == 0 and .restored == 56' "
+          b"out/iteration/evidence/restoration.json")
+    script = [b"##[group]Run set -euo pipefail", b"\x1b[36;1mset -euo pipefail\x1b[0m",
+              b"\x1b[36;1m" + wrapper + b"\x1b[0m", b"\x1b[36;1m" + jq + b"\x1b[0m",
+              b"shell: /usr/bin/bash -e {0}", b"##[endgroup]"]
+    need(start >= 2 and [s for _, s in rows[start-2:start+4]] == script, "different restoration command")
+    begin, end = instant(step["started_at"]), instant(step["completed_at"])
+    last = begin
+    for stamp, _ in rows[start-2:stop]:
+        now = instant(stamp.decode("ascii") + "Z")
+        need(last <= now <= end, "resource observation outside restoration")
+        last = now
+
+    header, = (i for i, (_, s) in enumerate(rows) if s.startswith(b"Program capacity"))
+    declared = re.fullmatch(rb"Program capacity, library bytes=([1-9]\d{0,10}), temporary swap GiB=([1-9]\d?)",
+                            rows[header][1])
+    need(start + 4 <= header < stop and declared, "missing or misplaced capacity")
+    amount, added = map(int, declared.groups())
+    need(type(payload) is int and 0 < payload <= amount
+         and added == (amount + (1 << 30) - 1) // (1 << 30) + 1 and added <= 10,
+         "different library size or swap calculation")
+    memory = pressure = disks = 0
+    totals, previous = set(), 0
+    for i, (_, body) in enumerate(rows):
+        if body.startswith(b"MemTotal:"):
+            m = re.fullmatch(rb"MemTotal:(\d{1,10}) MemAvailable:(\d{1,10}) SwapTotal:(\d{1,10}) "
+                             rb"SwapFree:(\d{1,10}) Dirty:(\d{1,10}) Shmem:(\d{1,10}) KiB", body)
+            need(header < i < stop and m, "wrong memory observation")
+            ram, available, swap, free, dirty, shared = map(int, m.groups())
+            # toolchain/swap.sh supplies an eight-GiB floor. Each temporary file
+            # can lose a four-KiB page to its header on the selected x64 guest.
+            need(all(v == str(int(v)).encode() for v in m.groups()) and ram > 0
+                 and max(available, dirty, shared) <= ram and free <= swap
+                 and swap >= ((8 + added) << 20) - 8, "inconsistent memory or temporary swap")
+            totals.add((ram, swap))
+            memory += 1
+        elif body.startswith(b"memory pressure"):
+            m = re.fullmatch(rb"memory pressure full avg10=(\d{1,3}\.\d\d) avg60=(\d{1,3}\.\d\d) "
+                             rb"avg300=(\d{1,3}\.\d\d) total=(\d{1,20})", body)
+            need(header < i < stop and m and pressure < memory
+                 and all(int(v.replace(b".", b"")) <= 10000 for v in m.groups()[:3])
+                 and previous <= int(m[4]) < 2**64, "different pressure observation")
+            previous = int(m[4])
+            pressure += 1
+        elif header < i < stop and re.fullmatch(rb" *\d{1,20}", body):
+            need(disks < pressure and 0 < int(body) < 2**64 and body.strip() == str(int(body)).encode(),
+                 "different free-space observation")
+            disks += 1
+    need(len(totals) == 1 and memory == pressure == disks and memory >= 2, "missing capacity sample")
+    return amount, added, memory
+
+
 def hosted(records, p):
     def metadata(k):
         return obj(records / (k + ".json"), p[k + "Sha256"], 2 * MIB)
@@ -139,7 +211,8 @@ def consecutive(prior, current):
 
 def handoff(operator, tracked, p, first):
     distinct(p, first)
-    need(tracked[WORKFLOW] == WORKFLOW_SHA
+    fields(tracked, RESTORE_INPUTS, "unreviewed restoration inputs")
+    need(raw(operator / MARKER) == b"commission-restore-02\n"
          and tracked[COMPANION + "restore.py"] == cold.HELPER
          and tracked[COMPANION + "proposal.json"] == cold.PROPOSAL
          and raw(operator / COMPANION / "restore-profile.txt") == b"commission-restore-01\n"

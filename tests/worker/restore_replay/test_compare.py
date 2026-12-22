@@ -16,8 +16,8 @@ import origin
 
 SOURCE = Path("/operator")
 HELPER = Path("/helper")
-REVISION = "e0f536e9b81a74a71a1a4e9e5ee75c9c42c67877"
-TREE = "9bd4d8c50a644ad5f6c79ba487512b0157de5de6585e4b40407016a939a0c8bd"
+REVISION = "c014f16863732d1a0b626c92f6164624be145d16"
+TREE = "c0f62857afb5821590781262a48cf410f7d7f4acba6b32f8b2b83c034d018c40"
 
 
 def h(s):
@@ -41,7 +41,7 @@ def subjects():
     first = {"format": "proven.cold-replay-input.v1", "run": 11, "job": 12, "attempt": 1,
              "revision": "a" * 40, **{k: h("before." + k) for k in bound.PINS},
              **{k: artifact("worker-" + k, i) for i, k in enumerate(bound.ROLES, 13)}}
-    p = {"format": "proven.restore-replay-input.v1", "run": 21, "job": 22, "attempt": 1, "workflowId": 23,
+    p = {"format": "proven.restore-replay-input.v1", "run": 21, "job": 22, "attempt": 1, "workflowId": 463374870,
          "revision": "b" * 40, **{k: h("after." + k) for k in (*bound.PINS, *campaign.APPROVALS)},
          "kit": artifact("worker-restoration-kit", 24), "restore": artifact("worker-restore", 25)}
     return first, p
@@ -150,8 +150,12 @@ class Controls(unittest.TestCase):
     def test_control_sources(self):
         self.assertEqual(self.tracked[campaign.WORKFLOW], campaign.WORKFLOW_SHA)
         self.assertEqual(self.tracked[campaign.COMPANION + "restore.py"], campaign.cold.HELPER)
-        self.assertEqual(len(self.tracked), 4438)
-        self.assertFalse((SOURCE / campaign.COMPANION / "restore-trial.txt").exists())
+        self.assertEqual(len(self.tracked), 4494)
+        self.assertEqual(raw(SOURCE / campaign.MARKER), b"commission-restore-02\n")
+        for path, digest in campaign.RESTORE_INPUTS.items():
+            self.assertEqual(self.tracked[path], digest)
+        selected = raw(SOURCE / campaign.COMPANION / "restore-trial.txt")
+        self.assertEqual(selected, b"5da9dd0a578b1af13e21447ebaf629179d8bcf8e52dd0478250a3372e2204111\n")
 
     def test_pins(self):
         first, p = subjects()
@@ -161,6 +165,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(campaign.pins(target, sha(wire(p))), p)
         self.assertRaises(ValueError, campaign.pins, target, h("changed"))
         for key, value in ((["attempt"], True), (["job"], 0), (["revision"], "0" * 40),
+                           (["workflowId"], 463235009),
                            (["restore", "id"], p["kit"]["id"]), (["restore", "name"], "worker-cold-1"),
                            (["authorizationSha256"], p["coldAssessmentSha256"])):
             data = wire(changed(p, key, value))
@@ -179,6 +184,33 @@ class Controls(unittest.TestCase):
         for key, value in ((["steps", 8, "conclusion"], "skipped"), (["steps", 9, "number"], True),
                            (["steps", 3, "name"], "different"), (["name"], "commission")):
             self.assertRaises(ValueError, campaign.completed, p, run, changed(jobs, ["jobs", 0, *key], value))
+
+    def test_capacity_records(self):
+        step = {"started_at": "2026-01-01T10:10:01Z", "completed_at": "2026-01-01T10:10:03Z"}
+        command = [
+            b"##[group]Run set -euo pipefail", b"\x1b[36;1mset -euo pipefail\x1b[0m",
+            b"\x1b[36;1mbash toolchain/worker/companion/program-resources.sh --restore\x1b[0m",
+            b"\x1b[36;1mjq -e '.releaseCredit == false and .executed == 0 and .restored == 56' "
+            b"out/iteration/evidence/restoration.json\x1b[0m", b"shell: /usr/bin/bash -e {0}", b"##[endgroup]",
+            b"Program capacity, library bytes=7230000000, temporary swap GiB=8",
+        ]
+        sample = [
+            b"MemTotal:16000000 MemAvailable:6400000 SwapTotal:16777208 SwapFree:16777208 Dirty:4 Shmem:0 KiB",
+            b"memory pressure full avg10=0.01 avg60=4.02 avg300=0.03 total=446", b"39123456780",
+        ]
+        body = command + sample + [b"guest starting"] + sample + [b"##[group]Run set -euo pipefail"]
+        log = b"".join(b"2026-01-01T10:10:02.0000000Z " + row + b"\n" for row in body)
+        self.assertEqual(campaign.measurements(log, step, 7227000000), (7230000000, 8, 2))
+        for a, b in ((b"--restore", b"--program"), (b".restored == 56", b".restored > 0"),
+                     (b"10:10:02.", b"10:10:04."), (b"swap GiB=8", b"swap GiB=9"),
+                     (b"7230000000", b"7220000000"), (b"SwapTotal:16777208", b"SwapTotal:16777207"),
+                     (b"SwapFree:16777208", b"SwapFree:16777209"), (b"Dirty:4", b"Dirty:20000000"),
+                     (b"avg10=0.01", b"avg10=110.01"), (b"total=446", b"total=447"),
+                     (b"39123456780", b"0"), (b"MemTotal:", b"Unknown:")):
+            with self.subTest(field=a):
+                self.assertIn(a, log)
+                self.assertRaises((ValueError, StopIteration), campaign.measurements, log.replace(a, b, 1),
+                                  step, 7227000000)
 
     def test_commission_order(self):
         before, after = "2026-01-01T04:53:06Z", "2026-01-01T04:53:07Z"
@@ -206,7 +238,8 @@ class Controls(unittest.TestCase):
         first, p = subjects()
         auth, approved = prior(first, p)
         # Keep test selectors exclusively in memory.
-        docs = {campaign.COMPANION + "restore-profile.txt": b"commission-restore-01\n",
+        docs = {campaign.MARKER: b"commission-restore-02\n",
+                campaign.COMPANION + "restore-profile.txt": b"commission-restore-01\n",
                 campaign.COMPANION + "restore-trial.txt": (p["authorizationSha256"] + "\n").encode(),
                 campaign.HANDOFF + p["authorizationSha256"] + ".json": wire(auth),
                 campaign.HANDOFF + p["coldAssessmentSha256"] + ".json": wire(approved)}
@@ -230,6 +263,8 @@ class Controls(unittest.TestCase):
             self.assertRaises(ValueError, campaign.handoff, SOURCE, tracked, {**p, "coldPinsSha256": h("foreign")}, first)
             wrong = {**tracked, campaign.COMPANION + "restore.py": h("wrong")}
             self.assertRaises(ValueError, campaign.handoff, SOURCE, wrong, p, first)
+            for path in campaign.RESTORE_INPUTS:
+                self.assertRaises(ValueError, campaign.handoff, SOURCE, {**tracked, path: h(path)}, p, first)
 
     def test_cache_paths(self):
         _, _, files = cache()

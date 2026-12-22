@@ -7,7 +7,7 @@ All JSON objects below have exact key sets. Every digest (including each kit mem
 The restore pins object contains exactly these fields.
 
 - `format` equals `proven.restore-replay-input.v1`.
-- `run`, `job`, `workflowId`, `attempt` and `revision` identify the separately authenticated restoration, first attempt only.
+- `run`, `job`, `workflowId`, `attempt` and `revision` identify the separately authenticated restoration, first attempt only. The reviewed restoration workflow ID is `463374870` from the original hosted metadata for 50969437473.
 - `runSha256`, `jobsSha256`, `artifactsSha256` and `jobLogSha256` cover raw `run.json`, `jobs.json`, `artifacts.json` and `<job>.log`.
 - `sourcesSha256` and `inventorySha256` cover raw `builder/proven.sha256` and `iteration.sha256`.
 - `coldPinsSha256`, `coldAssessmentSha256` and `authorizationSha256` cover the original cold campaign pins, independent cold assessment and separately selected restore-only handoff proposal.
