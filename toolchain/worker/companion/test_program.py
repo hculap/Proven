@@ -35,7 +35,7 @@ def source():
     checks = {name: h(name) for name in p.CHECKS.split()}
     checks.update(dict.fromkeys(p.COUNT_FIELDS, 80))
     checks.update(proofEdges=len(proof["proof-edges.json"]), theorems=len(proof["theorems.json"]),
-                  planSha256=p.restore.PLAN)
+                  planSha256=h("restore-session-plan"))
     checks["kitMembers"] = {
         **{k: checks[v] for k, v in p.KIT.items()}, "SHA256SUMS": h("sha"),
         "worker-components.json": cold["workerSha256"],
@@ -54,7 +54,10 @@ def source():
     lock = dict(format="proven.worker-library.v1", releaseCredit=False, library=proof,
                 coldReceiptSha256=cold["assessmentSha256"],
                 restoreReceiptSha256=p.stage.sha(p.stage.encode(receipt)+b"\n"), **shared)
-    return cold, receipt, lock
+    cold_checks = dict(planSha256=h("cold-session-plan"), readerSha256=h("coldReaderSha256"),
+                       externalPinsSha256=h("coldPinsSha256"), cacheFiles=80,
+                       graphSha256=h("graphSha256"), spawnsSha256=h("cold-upstream"))
+    return cold, receipt, lock, cold_checks
 
 
 class Controls(unittest.TestCase):
@@ -83,7 +86,12 @@ class Controls(unittest.TestCase):
             ("cacheSha256", p.stage.ORIGINAL_CACHE), ("inventorySha256", p.stage.EMPTY),
             ("cacheManifestSha256", h("other")), ("graphSha256", "0"*64),
             ("upstreamProjectionSha256", p.stage.ORIGINAL_LEDGER), ("librarySha256", h("other")),
-            ("checks.planSha256", h("plan")), ("checks.theorems", 0), ("checks.proofEdges", 178),
+            ("checks.planSha256", p.restore.PLAN), ("checks.planSha256", h("cold-session-plan")),
+            ("coldPinsSha256", h("other")), ("checks.coldReaderSha256", h("other")),
+            ("checks.readerSha256", h("coldReaderSha256")), ("checks.cacheFiles", 81),
+            ("checks.externalPinsSha256", h("coldPinsSha256")), ("spawnsSha256", h("cold-upstream")),
+            ("graphSha256", h("unrelated-graph")),
+            ("checks.theorems", 0), ("checks.proofEdges", 178),
             ("checks.kitMembers.proven", h("other")), ("checks.cacheFiles", True),
             ("checks.kitMembers.worker-components.json", h("extra")), ("checks.cacheActionsSha256", None),
             ("kit.id", 101), ("restore.id", 201), ("restore.tarSha256", h("archive:cold")),
@@ -91,7 +99,7 @@ class Controls(unittest.TestCase):
         ]
         for path, value in differences:
             with self.subTest(path=path, value=value):
-                cold, observed, lock = copy.deepcopy(original)
+                cold, observed, lock, initial = copy.deepcopy(original)
                 item = observed
                 while path.startswith(("checks.", "kitMembers.", "kit.", "restore.")):
                     key, path = path.split(".", 1)
@@ -99,7 +107,7 @@ class Controls(unittest.TestCase):
                 item[path] = value
                 lock["restoreReceiptSha256"] = p.stage.sha(p.stage.encode(observed)+b"\n")
                 with self.assertRaises(ValueError):
-                    p.reviewed(h("auth"), cold, observed, lock)
+                    p.reviewed(h("auth"), cold, observed, lock, initial)
 
     def test_wrong_grant(self):
         sample = source()
@@ -110,10 +118,10 @@ class Controls(unittest.TestCase):
             ("restoreReceiptSha256", h("assessed")), ("library", {}), ("workerSha256", h("other")),
         ):
             with self.subTest(key=key):
-                cold, observed, lock = copy.deepcopy(sample)
+                cold, observed, lock, initial = copy.deepcopy(sample)
                 lock[key] = value
                 with self.assertRaises(ValueError):
-                    p.reviewed(h("auth"), cold, observed, lock)
+                    p.reviewed(h("auth"), cold, observed, lock, initial)
 
 
 if __name__ == "__main__":

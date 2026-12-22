@@ -50,7 +50,7 @@ def record(digest):
     return data
 
 
-def reviewed(authorization, cold, assessment, lock):
+def reviewed(authorization, cold, assessment, lock, cold_checks):
     """Join independently selected, separately measured campaigns."""
     stage.schema(lock, """format releaseCredit compilerSha256 engineSha256 workerSha256
         cacheSha256 cacheManifestSha256 upstreamProjectionSha256 coldReceiptSha256
@@ -60,6 +60,19 @@ def reviewed(authorization, cold, assessment, lock):
     stage.schema(checks, CHECKS + " " + " ".join(COUNT_FIELDS))
     for content in (lock, assessment, checks):
         pins(content)
+    # These are controls/plan.json from two different executions. The
+    # component build proposal is checked on its own in stage_cache().
+    pins(cold_checks)
+    require(len({checks["planSha256"], cold_checks["planSha256"], restore.PLAN}) == 3,
+            "mixed compiler proposal and session plans")
+    restore.fields(checks, {
+        "coldReaderSha256": cold_checks["readerSha256"],
+        "cacheFiles": cold_checks["cacheFiles"],
+    }, "different cold replay or library inventory")
+    require(checks["readerSha256"] != cold_checks["readerSha256"]
+            and checks["externalPinsSha256"] != cold_checks["externalPinsSha256"]
+            and assessment["spawnsSha256"] != cold_checks["spawnsSha256"],
+            "reused cold attestation or upstream transcript")
     restore.fields(lock, {
         "format": "proven.worker-library.v1", "releaseCredit": False,
         "workerSha256": cold["workerSha256"], "compilerSha256": client.CLIENT,
@@ -77,6 +90,8 @@ def reviewed(authorization, cold, assessment, lock):
         "format": "proven.restore-replay.v1", "result": "MATCH", "signed": False, "releaseCredit": False,
         "attempt": 1, "repository": "hculap/Proven", "workflow": ".github/workflows/worker-restore.yml",
         "coldRun": cold["run"], "coldRevision": cold["revision"],
+        "coldPinsSha256": cold_checks["externalPinsSha256"],
+        "graphSha256": cold_checks["graphSha256"],
         "rawColdReceiptSha256": cold["coldReceiptSha256"], "coldProjectionSha256": cold["projectionSha256"],
         "coldAssessmentSha256": cold["assessmentSha256"], "authorizationSha256": authorization,
         "restored": 56, "executed": 0,
@@ -103,7 +118,7 @@ def reviewed(authorization, cold, assessment, lock):
     require(all(positive(checks[k]) for k in COUNT_FIELDS)
             and checks["proofEdges"] == len(lock["library"]["proof-edges.json"])
             and checks["theorems"] == len(lock["library"]["theorems.json"])
-            and checks["planSha256"] == restore.PLAN and stage.pin(members["SHA256SUMS"]) != stage.EMPTY
+            and stage.pin(members["SHA256SUMS"]) != stage.EMPTY
             and members["worker-components.json"] == lock["workerSha256"]
             and all(members[p] == checks[k] for p, k in KIT.items()), "wrong restored build")
 
@@ -116,7 +131,7 @@ def authority():
             == b"commission-program-01\n", "wrong Program selector")
     lock = record(pin)
     assessment = record(lock["restoreReceiptSha256"])
-    reviewed(permission, cold, assessment, lock)
+    reviewed(permission, cold, assessment, lock, record(cold["assessmentSha256"])["checks"])
     return pin, lock, assessment
 
 
