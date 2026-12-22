@@ -27,9 +27,8 @@ for path in ("toolchain/ordinary/own_api.py", "docs/sdk/USER-GUIDE.md", "LICENSE
     shared[f"linux/{path}"] = (repo / path).read_bytes()
 
 target.mkdir(parents=True, exist_ok=True)
-for system, extra in {"macos": ["Dockerfile"], "windows": []}.items():
+for system in ("macos", "windows"):
     files = {"AGENT.md": (here / f"AGENT-{system}.md").read_bytes(), **shared}
-    files |= {f"linux/{path}": (here / path).read_bytes() for path in extra}
     folder = f"proven-{release}-{system}-test"
     with zipfile.ZipFile(target / f"{folder}.zip", "w", zipfile.ZIP_DEFLATED) as pack:
         for path, data in sorted(files.items()):

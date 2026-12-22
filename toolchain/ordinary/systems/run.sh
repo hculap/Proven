@@ -136,8 +136,10 @@ serve() {
     local work=$base/work-serve dev relay=
     rm -rf "$work" "$base/stop"
     mkdir -p "$work"
-    (cd "$work" && proven new hello) || return
-    cd "$work/hello" || return
+    (cd "$work" && proven new hello) && cd "$work/hello" || {
+        echo "FAILED to create a project"
+        return 5
+    }
     proven dev --json > "$out/serve.jsonl" 2>&1 &
     dev=$!
     # A container cannot publish a port of its own loopback address.
@@ -151,6 +153,7 @@ serve() {
         sleep 1
     done
     echo
+    ((i < 300 * patience)) || echo "FAILED to answer, see serve.jsonl"
     echo "READY for a look from the host system, for 20 minutes or until run.sh stop"
     for ((i = 0; i < 1200; i++)); do
         [[ -e $base/stop ]] && break

@@ -2,7 +2,7 @@
 
 You are a coding agent on a Mac, and your user gave you this folder. Find out whether a person with a Mac can use Proven inside an x86-64 Linux container, and bring back a report. Talk to your user in their language.
 
-Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). Nobody has tried it on a Mac yet. "It does not work, because …" is as useful as "it works".
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. Nobody has tried it on a Mac yet. "It does not work, because …" is as useful as "it works".
 
 ## Rules
 
@@ -46,11 +46,12 @@ Note the output of every variant that you try. If none has AVX2, that is the ans
 Run this in the folder of this file. The names are used below.
 
 ```sh
-docker build --platform linux/amd64 -t proven-test linux
 docker volume create proven-test
 docker run -d --name proven-test --init --platform linux/amd64 \
-  -p 127.0.0.1:8090:8090 -v proven-test:/home/tester proven-test
-docker exec proven-test bash kit/run.sh check
+  -p 127.0.0.1:8090:8090 -v proven-test:/home/tester ubuntu:24.04 sleep infinity
+docker cp linux proven-test:/kit
+docker exec proven-test bash /kit/setup.sh container
+docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
 ```
 
 `CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If the variant is at fault, remove the container and the volume, and try the next variant.
@@ -61,8 +62,9 @@ It downloads and installs the signed SDK, previews APIs that nobody reviewed, ma
 
 ```sh
 caffeinate -i -t 21600 &          # keeps the Mac awake for up to six hours
-docker exec -d -e PATIENCE=10 proven-test bash -c 'bash kit/run.sh all > all.log 2>&1'
-docker exec proven-test tail -n 5 all.log
+docker exec -d -u tester -w /home/tester -e PATIENCE=10 proven-test \
+  bash -c 'bash kit/run.sh all > all.log 2>&1'
+docker exec proven-test tail -n 5 /home/tester/all.log
 ```
 
 Look at the log every few minutes. It ends with `PACKED`. If the preview worked but the proof runs for more than three hours, stop there with `docker restart proven-test`. That is a finding too.
@@ -72,10 +74,11 @@ Look at the log every few minutes. It ends with `PACKED`. If the preview worked 
 A person wants to see the answer in the browser of the Mac. The service listens only inside the container, so a small relay passes it on to port 8090.
 
 ```sh
-docker exec -d -e PATIENCE=10 proven-test bash -c 'bash kit/run.sh serve > serve.log 2>&1'
-docker exec proven-test tail -n 3 serve.log     # wait for READY
-curl -i http://127.0.0.1:8090/hello              # or open it in the browser
-docker exec proven-test bash kit/run.sh stop
+docker exec -d -u tester -w /home/tester -e PATIENCE=10 proven-test \
+  bash -c 'bash kit/run.sh serve > serve.log 2>&1'
+docker exec proven-test tail -n 3 /home/tester/serve.log   # wait for READY
+curl -i http://127.0.0.1:8090/hello                         # or open it in the browser
+docker exec -u tester -w /home/tester proven-test bash kit/run.sh stop
 ```
 
 Expect `{"message":"Hello, world!"}`.
@@ -88,8 +91,8 @@ Copy the notes, fill them in, put them back and pack once more:
 docker cp proven-test:/home/tester/proven-test/NOTES.md NOTES.md
 # fill in NOTES.md
 docker cp NOTES.md proven-test:/home/tester/proven-test/NOTES.md
-docker exec -u root proven-test chown tester:tester /home/tester/proven-test/NOTES.md
-docker exec proven-test bash kit/run.sh report
+docker exec proven-test chown tester:tester /home/tester/proven-test/NOTES.md
+docker exec -u tester -w /home/tester proven-test bash kit/run.sh report
 docker cp proven-test:/home/tester/proven-test/proven-report.zip ./proven-macos-report.zip
 ```
 
@@ -97,4 +100,4 @@ If no container ever started, fill in `linux/NOTES.template.md` with the output 
 
 ## 7. Clean up
 
-Ask, then remove what you made: `docker rm -f proven-test; docker volume rm proven-test; docker image rm proven-test`. If you started a Colima profile for this, `colima delete proven` removes it with everything in it.
+Ask, then remove what you made: `docker rm -f proven-test; docker volume rm proven-test`. If you started a Colima profile for this, `colima delete proven` removes it with everything in it.

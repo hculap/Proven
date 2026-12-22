@@ -46,7 +46,6 @@ jobs:
           wsl --install Ubuntu-24.04 --name proven-test --no-launch
           wsl --list --verbose
           wsl -d proven-test -u root -- bash linux/setup.sh
-          wsl -d proven-test -u tester -- cp -r linux /home/tester/kit
           wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh check
           exit $LASTEXITCODE
       - name: Run the trial
@@ -107,24 +106,26 @@ jobs:
           unzip -q proven-r*-macos-test.zip
           cd proven-r*-macos-test
           docker run --rm --platform linux/amd64 $CPU ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
-          docker build -q --platform linux/amd64 -t proven-test linux
           docker volume create proven-test
           docker run -d --name proven-test --init --platform linux/amd64 $CPU \
-            -p 127.0.0.1:8090:8090 -v proven-test:/home/tester proven-test
-          docker exec proven-test bash kit/run.sh check
+            -p 127.0.0.1:8090:8090 -v proven-test:/home/tester ubuntu:24.04 sleep infinity
+          docker cp linux proven-test:/kit
+          docker exec proven-test bash /kit/setup.sh container
+          docker exec -u tester -w /home/tester proven-test bash kit/run.sh check
       - name: Run the trial
-        run: docker exec -e PATIENCE proven-test bash kit/run.sh all
+        run: docker exec -u tester -w /home/tester -e PATIENCE proven-test bash kit/run.sh all
       - name: Look at it from the host system
         run: |
           set -euo pipefail
-          docker exec -d -e PATIENCE proven-test bash -c 'bash kit/run.sh serve > serve.log 2>&1'
-          for i in $(seq 1 600); do docker exec proven-test grep -q READY serve.log && break; sleep 2; done
+          tester=(-u tester -w /home/tester -e PATIENCE proven-test)
+          docker exec -d "${tester[@]}" bash -c 'bash kit/run.sh serve > serve.log 2>&1'
+          for i in $(seq 1 600); do docker exec "${tester[@]}" grep -qE 'READY|FAILED' serve.log && break; sleep 2; done
           curl -i --max-time 20 http://127.0.0.1:8090/hello
-          docker exec proven-test bash kit/run.sh stop
+          docker exec "${tester[@]}" bash kit/run.sh stop
       - name: Bring back the report
         if: always()
         run: |
-          docker exec proven-test bash kit/run.sh report
+          docker exec -u tester -w /home/tester proven-test bash kit/run.sh report
           docker cp proven-test:/home/tester/proven-test/proven-report.zip proven-${{ matrix.system }}-report.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

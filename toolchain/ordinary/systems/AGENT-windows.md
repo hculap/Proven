@@ -35,11 +35,10 @@ Run this in the folder of this file. `wsl` starts in the same folder, so `linux/
 ```powershell
 wsl --install Ubuntu-24.04 --name proven-test --no-launch
 wsl -d proven-test -u root -- bash linux/setup.sh
-wsl -d proven-test -u tester -- cp -r linux /home/tester/kit
 wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh check
 ```
 
-The third command matters: on the Windows drive the files are slow and have the wrong permissions. `CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If `--name` is unknown, update WSL. If that is not possible, use the name `Ubuntu-24.04`, but only if no distribution has that name yet.
+The setup copies this folder into Linux, because files on the Windows drive are slow there and have the wrong permissions. `CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If `--name` is unknown, update WSL. If that is not possible, use the name `Ubuntu-24.04`, but only if no distribution has that name yet.
 
 ## 3. Run the trial
 
