@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   roster:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         group: ${{ fromJSON(needs.roster.outputs.groups) }}
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     steps:

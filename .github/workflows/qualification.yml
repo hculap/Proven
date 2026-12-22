@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   admit:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-acceptance'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap' && github.ref == 'refs/heads/ci/proven-acceptance'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:

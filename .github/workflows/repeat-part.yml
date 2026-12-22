@@ -34,7 +34,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.event_name == 'push'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap' && github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 359
     outputs:

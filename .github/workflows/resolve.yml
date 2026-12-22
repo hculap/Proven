@@ -24,7 +24,7 @@ permissions:
   actions: read
 jobs:
   resolve:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 130
     steps:

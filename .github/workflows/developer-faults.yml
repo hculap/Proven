@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   controls:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/ci/proven-developer-faults' && github.run_attempt == 1
+    if: github.repository_id == '1503483368' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/ci/proven-developer-faults' && github.run_attempt == 1
     strategy:
       fail-fast: false
       matrix:

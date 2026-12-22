@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   hello:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.run_attempt == 1
+    if: github.repository_id == '1503483368' && github.actor == 'hculap' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

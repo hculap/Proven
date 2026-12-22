@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   distribution:
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
@@ -99,7 +99,7 @@ jobs:
           if-no-files-found: error
   person:
     needs: distribution
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -145,7 +145,7 @@ jobs:
           if-no-files-found: error
   installed:
     needs: distribution
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     outputs:
@@ -221,7 +221,7 @@ jobs:
           if-no-files-found: error
   timing:
     needs: distribution
-    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     steps:
