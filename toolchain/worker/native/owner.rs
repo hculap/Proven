@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 
 pub(crate) struct Contract {
     pub(crate) pin: String,
+    pub(crate) invocation: Vec<u8>,
     pub(crate) turn: u8,
     pub(crate) providers: Vec<Packet>,
 }
@@ -105,6 +106,7 @@ impl Probe {
         }
         Ok(Contract {
             pin: self.pin.clone(),
+            invocation: self.invocation.clone(),
             turn: self.turn,
             providers,
         })

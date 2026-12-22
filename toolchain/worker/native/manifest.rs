@@ -96,3 +96,58 @@ pub(super) fn packet_len(len: usize, records: usize) -> Result<(), &'static str>
     }
     Ok(())
 }
+
+// Exact kernel-provided argv already authenticated by Probe::begin. The
+// non-Rust musl launcher need not have registered argv with Rust's runtime.
+pub(super) fn bind_command(
+    cmd: &[u8],
+    registered: &[std::ffi::OsString],
+    contracts: &[String],
+    cache: &std::path::Path,
+    checked: &str,
+) -> Result<(), &'static str> {
+    let line = cmd.strip_suffix(&[0]).ok_or("command terminator")?;
+    let args: Vec<_> = std::str::from_utf8(line)
+        .map_err(|_| "command encoding")?
+        .split('\0')
+        .collect();
+    if args.iter().any(|a| a.is_empty())
+        || args.get(1..3) != Some(&["--proven-session-v1", "verdict"][..])
+    {
+        return Err("verdict command");
+    }
+    if !registered.is_empty()
+        && !registered
+            .iter()
+            .map(|i| i.to_str())
+            .eq(args.iter().copied().map(Some))
+    {
+        return Err("different runtime command");
+    }
+    for key in ["--logic", "--output", "--checked-logic"] {
+        if args.last() == Some(&key) {
+            return Err("truncated command");
+        }
+    }
+    let folders = args.windows(2).filter(|x| x[0] == "--logic").map(|x| x[1]);
+    if !folders.eq(contracts.iter().map(String::as_str)) {
+        return Err("logic folder mappings");
+    }
+    if !args
+        .windows(2)
+        .filter(|x| x[0] == "--checked-logic")
+        .map(|x| x[1])
+        .eq([checked])
+    {
+        return Err("checked logic mapping");
+    }
+    let mut output = args.windows(2).filter(|x| x[0] == "--output");
+    let pair = output.next().ok_or("missing output mapping")?;
+    if output.next().is_some() {
+        return Err("duplicate output mapping");
+    }
+    if cache.to_str() != Some(format!("{}.cache", pair[1]).as_str()) {
+        return Err("cache path mapping");
+    }
+    Ok(())
+}

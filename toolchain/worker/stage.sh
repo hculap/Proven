@@ -4,7 +4,7 @@ worker_observer_files() {
     local here=$1 root=$2 controls=$3
     install -m444 "$here/../worker/observe.py" "$root/operator/tools/"
     install -m444 "$here/../worker/records.py" "$root/operator/tools/"
-    if [[ $(<"$controls/experiment.txt") =~ ^phase-(0[789]|(1[0-9]|2[0-3]))$ ]]; then
+    if [[ $(<"$controls/experiment.txt") =~ ^phase-(0[789]|(1[0-9]|2[0-4]))$ ]]; then
         install -m444 "$here/../worker/workerpipes.py" "$root/operator/tools/"
     fi
     if [[ $(<"$controls/experiment.txt") == phase-15 ]]; then
@@ -13,7 +13,7 @@ worker_observer_files() {
     if [[ $(<"$controls/experiment.txt") == phase-12 ]]; then
         install -m444 "$here/../worker/prefix/decoder.py" "$root/operator/tools/"
     fi
-    if [[ $(<"$controls/experiment.txt") =~ ^phase-(1[179]|2[0-3])$ ]]; then
+    if [[ $(<"$controls/experiment.txt") =~ ^phase-(1[179]|2[0-4])$ ]]; then
         install -m444 "$here/../worker/wire/decoder.py" "$root/operator/tools/"
     fi
     if [[ $(<"$controls/experiment.txt") == phase-09 ]]; then

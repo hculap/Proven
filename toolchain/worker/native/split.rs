@@ -35,7 +35,7 @@ fn hashed(value: &impl std::hash::Hash) -> manifest::Hash {
 const CHECKED: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_linux_logic";
 const LINKS: &str = "e289e5b20834b48246640ca287d99a05d3b97beb86d3913302010af065194827";
 
-fn fixed(p: &Project, cache: &Path, stack: StackBudget) -> Result<(), Fail> {
+fn fixed(p: &Project, cache: &Path, stack: StackBudget, cmd: &[u8]) -> Result<(), Fail> {
     require(
         p.normal_final_context()
             && matches!(Leaves::of(p), Leaves::Nothing)
@@ -61,21 +61,15 @@ fn fixed(p: &Project, cache: &Path, stack: StackBudget) -> Result<(), Fail> {
         .iter()
         .map(|(name, path)| format!("{name}={}", path.display()))
         .collect();
-    let command: Vec<_> = std::env::args().collect();
-    let wanted: Vec<_> = command
-        .windows(2)
-        .filter(|args| args[0] == "--logic")
-        .map(|args| args[1].clone())
-        .collect();
-    require(
-        contracts == wanted
-            && command
-                .windows(2)
-                .filter(|args| args[0] == "--output")
-                .map(|pair| PathBuf::from(format!("{}.cache", pair[1])))
-                .eq([cache.to_path_buf()]),
-        "project mappings",
-    )?;
+    let registered: Vec<_> = std::env::args_os().collect();
+    eprintln!(
+        "probe-argv-v2 proc={} rust={} folders={} bytes={}",
+        cmd.iter().filter(|b| **b == 0).count(),
+        registered.len(),
+        contracts.len(),
+        cmd.len()
+    );
+    manifest::bind_command(cmd, &registered, &contracts, cache, CHECKED).map_err(bad)?;
     let mut refused = super::in_place::modules_in_place(&p.libraries);
     refused.extend(super::renamed_constructors(&p.libraries, stack));
     if !refused.is_empty() {
@@ -345,7 +339,7 @@ fn evaluate(
     if let Some((_, why)) = project.find_shadowing_file() {
         return Err(bad(why));
     }
-    fixed(&project, &cache, stack)?;
+    fixed(&project, &cache, stack, &contract.invocation)?;
     let (owner, head) = subject(&project, &contract, threads)?;
     let key = antt_text::hash::Digest(hashed(&owner)).to_hex();
     let steps = antt_text::hash::Digest(hashed(&owner.in_order)).to_hex();

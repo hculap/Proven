@@ -13,9 +13,9 @@ HERE = Path(__file__).resolve().parent
 PINS = "38533a24cc565894b19f0362b1038dd742449863353e3d16780fde57b6472859"
 FAC = "rattle/compiler/antt-facade/src/"
 PARTS = {
-    "manifest.rs": "a7a0dc0dc9370a3b6824af7c5505b828c6981f000b0176763ebcfd0a3de2ad5b",
-    "owner.rs": "1d0edf6699cb329246bef280251a218dd5231bf3bd318256b5e32f4f4bfc4863",
-    "split.rs": "d244a5b75d3c7d0b3e5d9232ef4321e63699e43b6aa371eb3956a11502a6ff84",
+    "manifest.rs": "d5eb96e055018b30bfb9c7c7b8b849e6c249396d4faf25e4ae1fd369d1f51064",
+    "owner.rs": "5cc375c9a3d6c4c19da590ffd391b681b949573ba16fa2c20718e3f14aa1feb0",
+    "split.rs": "044c093ff6381d1510ccbac5cb4ae49d5bc94eb8f034ba0289ffe4e85fa23019",
 }
 
 
@@ -64,6 +64,29 @@ def project():
         interface,
         "is_within.then_some(Stored {",
         "is_within.then_some(Stored {\n            sdk_record: None,",
+    )
+    # Rattle owns process startup. A musl Rust staticlib need not have
+    # std::env::args_os populated. Keep the kernel argv already SHA-checked
+    # by Probe. The independent direct action must have neither opt-in.
+    interface = adjusted(
+        interface,
+        "    pub(crate) struct Probe {",
+        "    pub(crate) struct Probe {\n        invocation: Vec<u8>,",
+    )
+    interface = adjusted(
+        interface,
+        "            Ok(Some(Self {\n                lifetime,",
+        "            Ok(Some(Self {\n                invocation: cmd,\n                lifetime,",
+    )
+    interface = adjusted(
+        interface,
+        "                    return Ok(None);",
+        """                    let raw = fs::read("/proc/self/cmdline")?;
+                    let plain = raw.strip_suffix(&[0]).ok_or(io::ErrorKind::InvalidData)?;
+                    let mut args = plain.split(|b| *b == 0);
+                    require(args.next().is_some_and(|s| !s.is_empty()))?;
+                    require(args.next().is_some_and(|s| !s.is_empty() && s != b"--proven-session-v1"))?;
+                    return Ok(None);""",
     )
     marker = "    enum Life {\n"
     interface = adjusted(interface, marker, parts["owner.rs"] + "\n" + marker)
