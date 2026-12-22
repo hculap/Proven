@@ -1,7 +1,8 @@
 #!/bin/bash
 # Follow https://provenapi.org/start.md on a machine with an ordinary
 # network. This records what a user sees. It grants no release credit.
-# runbook.sh edits|proof|stops|commands, with the trust kit named in attempt.txt.
+# runbook.sh guide|edits|proof|stops|commands, with the trust kit named in
+# attempt.txt. `guide` runs the blocks of the page itself, word for word.
 set -uo pipefail
 umask 077
 part=$1
@@ -11,8 +12,10 @@ site=${site:-https://provenapi.org}
 [[ $name =~ ^proven-trust-r[0-9]+$ && $pin =~ ^[0-9a-f]{64}$ &&
     $site =~ ^https://([0-9a-f]{24}--proven-framework\.netlify\.app|provenapi\.org)$ ]] || exit 2
 out=$PWD/out/ordinary
-mkdir -p "$out" ~/proven-setup ~/.local ~/proven-work
+mkdir -p "$out"
+[[ $part == guide ]] || mkdir -p ~/proven-setup ~/.local ~/proven-work
 { uname -a; ip -brief address; free -m; nproc; } > "$out/machine.txt"
+[[ $part != guide ]] || exec python3 -IBS "$here/guide.py" "$site" "$out"
 step() {
     local label=$1 began rc
     shift

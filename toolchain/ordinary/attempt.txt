@@ -1,1 +1,1 @@
-proven-trust-r7 11e29f5b5622eb720cab5787b033f3cedf893cc7f16f3768fb6be891ea8c8c4a https://provenapi.org
+proven-trust-r10 59983e83e9ef84c2196e27623780bad2224083c44672052a858e119e86665870 https://6b2a78b7cfe9710a2dcb7895--proven-framework.netlify.app
