@@ -1,0 +1,59 @@
+name: Reproduce unsigned native compiler client
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/worker/client/version.txt']
+permissions:
+  contents: read
+jobs:
+  client:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [first, second]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Record exact checkout and fetch pinned Rust
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          mkdir -p out/build/{home,evidence}
+          git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" > out/build/evidence/source.txt
+          cd out/build
+          bash ../../toolchain/worker/client/build.sh fetch
+      - name: Verify the native compiler client and require unauthorized refusal
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          ../../toolchain/guest.sh /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/client/build.sh" build \
+            >evidence/build.log 2>&1 || { tail -40 evidence/build.log; exit 1; }
+          sha256sum --strict -c evidence/client.sha256
+          cd "$GITHUB_WORKSPACE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          sha256sum --strict --quiet -c out/build/evidence/proven.sha256
+      - name: Retain the independent build and input logs
+        if: always()
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          mkdir result
+          cp -R evidence result/
+          if test -f compiler-client; then cp compiler-client result/; fi
+          find result -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum -- > checksums.txt
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --zstd -cf client.tar.zst result checksums.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: client-${{ matrix.copy }}-${{ github.run_attempt }}
+          path: out/build/client.tar.zst
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
