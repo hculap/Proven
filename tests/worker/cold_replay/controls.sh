@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test-only command for the failed 50947738219 archive. No replay or staging entry point.
+# Separate test-only source, resource and original refusal controls. No campaign or staging.
 set -euo pipefail
 umask 077
 export PATH=/usr/bin:/bin
@@ -31,9 +31,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0, "/reader")
 from test_replay import CASE
+import bound
 import origin
 origin.materialize(Path("/stage/operator"), CASE["revision"], CASE["sourcesSha256"])
+tracked = origin.materialize(Path("/stage/current"), bound.REVISION, bound.SOURCES)
+print("Pinned cold tree and tracked files", bound.SOURCES, len(tracked))
 '
+"${isolated[@]}" --ro-bind "$scratch/staging/current" /operator --dir /helper \
+    --ro-bind "$helper/restore.py" /helper/restore.py --ro-bind "$helper/proposal.json" /helper/proposal.json \
+    --dir /test /usr/bin/python3 -IBS /reader/test_replay.py Current -v
 "${isolated[@]}" --ro-bind "$scratch/staging/operator" /operator --dir /helper \
     --ro-bind "$helper/restore.py" /helper/restore.py --ro-bind "$helper/proposal.json" /helper/proposal.json \
-    --ro-bind "$records" /records --bind "$scratch/test" /test /usr/bin/python3 -IBS /reader/test_replay.py -v
+    --ro-bind "$records" /records --bind "$scratch/test" /test /usr/bin/python3 -IBS /reader/test_replay.py Controls -v

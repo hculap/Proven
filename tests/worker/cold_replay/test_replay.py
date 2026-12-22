@@ -67,6 +67,85 @@ def synthetic_metadata():
     return run, jobs, data, lengths
 
 
+class Current(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        origin.frozen(SOURCE, HELPER / "restore.py")
+        cls.tracked = origin.measured(SOURCE, bound.SOURCES)
+        _, cls.observer = replay.imports(SOURCE, HELPER, cls.tracked)
+        replay.checked_imports(SOURCE, HELPER)
+
+    def test_selected_revision(self):
+        self.assertEqual(len(self.tracked), 4457)
+        self.assertEqual(Path(self.observer.__file__), SOURCE / replay.REVIEW)
+        self.assertEqual(raw(SOURCE / bound.ATTEMPT), b"commission-library-04\n")
+        origin.profile(self.tracked)
+        for key in (bound.WF, bound.RESOURCE, bound.ATTEMPT):
+            self.assertRaises(ValueError, origin.profile, {**self.tracked, key: sha(b"changed")})
+        # Deliberately incomplete input. Test only the independent source selector.
+        path = Path("/tmp/shape.json")
+        for revision in (CASE["revision"], bound.REVISION):
+            for source in (CASE["sourcesSha256"], bound.SOURCES):
+                p = {**CASE, "revision": revision, "sourcesSha256": source}
+                data = wire(p)
+                path.write_bytes(data)
+                if revision == bound.REVISION and source == bound.SOURCES:
+                    self.assertEqual(bound.pinned(path, sha(data)), p)
+                else:
+                    self.assertRaisesRegex(ValueError, "unreviewed cold", bound.pinned, path, sha(data))
+
+    def test_retained_wrapper(self):
+        evidence = Path("/tmp/test-data")
+        (evidence / "builder").mkdir(parents=True)
+        (evidence / "builder/proven.sha256").write_bytes(origin.manifest(self.tracked))
+        selected = {k.relative_to(SOURCE).as_posix() for pattern in origin.INPUTS for k in SOURCE.glob(pattern)}
+        roster = {"engineering/" + k: self.tracked[k] for k in selected}
+        self.assertEqual(roster["engineering/" + bound.RESOURCE], bound.RESOURCE_SHA)
+        origin.copies(SOURCE, self.tracked, evidence, roster)
+        for key in (bound.RESOURCE, bound.ATTEMPT, bound.WF):
+            path = "engineering/" + key
+            for bad in ({k: v for k, v in roster.items() if k != path}, {**roster, path: sha(b"changed")}):
+                self.assertRaises(ValueError, origin.copies, SOURCE, self.tracked, evidence, bad)
+        print("Exact engineering roster", len(selected), sha(origin.manifest(roster)))
+
+    def test_resource_transcript(self):
+        # Synthetic counter lines. No script, privileged process or swap is invoked.
+        step = {"started_at": "2026-01-03T02:05:07Z", "completed_at": "2026-01-03T02:05:20Z"}
+        invoke = b"\x1b[36;1mbash toolchain/worker/companion/cold-resources.sh\x1b[0m"
+        command = b"\x1b[36;1msha256sum out/iteration/cold/library.tar.zst\x1b[0m"
+        header = b"Commission memory, SDK bytes=1073741825, temporary swap GiB=4"
+        memory = b"MemTotal:8000000 MemAvailable:2900000 SwapTotal:12582904 SwapFree:2300000 Dirty:10 Shmem:20 KiB"
+        pressure = b"memory pressure full avg10=0.01 avg60=2.00 avg300=0.01 total=120"
+        df = b"  20000000000"
+        sample = [memory, pressure, df]
+        prefix = [b"##[group]Run set -euo pipefail", b"\x1b[36;1mset -euo pipefail\x1b[0m",
+                  invoke, command, b"shell: /usr/bin/bash -e {0}", b"##[endgroup]", header]
+        ending = CASE["cold"]["tarSha256"].encode() + b"  out/iteration/cold/library.tar.zst"
+
+        def run(rows):
+            log = b"".join(b"2026-01-03T02:05:10.0000000Z " + row + b"\n" for row in rows)
+            return bound.measurements(CASE, log, step)
+
+        self.assertEqual(run([*prefix, *sample * 3, ending]), (1073741825, 4, 3))
+        self.assertEqual(run([*prefix, *sample * 4, ending]), (1073741825, 4, 4))
+        for bad in ([], [memory], [memory, df, pressure], [*sample, header], [*sample, invoke],
+                    [*sample, ending], [memory, pressure.replace(b"120", b"119"), df],
+                    [memory.replace(b"12582904", b"12582903"), pressure, df],
+                    [memory.replace(b"2300000", b"14300000"), pressure, df],
+                    [memory.replace(b"8000000", b"9000000"), pressure, df],
+                    [memory.replace(b"Dirty:10", b"Dirty:010"), pressure, df],
+                    [memory, pressure.replace(b"0.01", b"100.01"), df], [memory, pressure, b"0"],
+                    [memory, pressure, b"01234"]):
+            self.assertRaises(ValueError, run, [*prefix, *sample * 2, *bad, ending])
+        for before, after in ((b"1073741825", b"1073741824"), (b"GiB=4", b"GiB=5"),
+                              (b"bash toolchain", b"sh toolchain"),
+                              (b"pipefail", b"errexit"), (b"bash -e", b"bash -n")):
+            test = [s.replace(before, after) for s in prefix]
+            self.assertRaises(ValueError, run, [*test, *sample * 3, ending])
+        step["completed_at"] = "2026-01-03T02:05:09Z"
+        self.assertRaises(ValueError, run, [*prefix, *sample * 3, ending])
+
+
 class Controls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -12,7 +12,13 @@ REPO = "hculap/Proven"
 RID = 1503483368
 WF = ".github/workflows/worker-commission.yml"
 WORKFLOW = "Unsigned worker commissioning"
-WORKFLOW_SHA = "004e3365e0b4a1a55dbd22d6eaeb985df68956e99feec4466122b8910ba52dc8"
+REVISION = "d9de71d114f8af11c0128d127b2857a9c814360f"
+SOURCES = "0d5044407c9f579b67df24988b48a9423af5feb5416c5fab7892dd6d0ab0532c"
+WORKFLOW_SHA = "5f2f87bfc4b7fca5d3c975d597ed5eb3b64aa927e819488d1bb8b5f6ea115229"
+RESOURCE = "toolchain/worker/companion/cold-resources.sh"
+RESOURCE_SHA = "463ca8d35bab780dc00261e960f8dfccd76256512c6e44cbe4adcbdf3a9f2792"
+ATTEMPT = "toolchain/worker/companion/attempt.txt"
+ATTEMPT_SHA = "a8b1bb2b7c9bca915cb8f9dd83a027ea0acec81a835472b2180e2695c24c6f97"
 ORIGINAL_ZIP = "a4bfc440e443ef139fb6a2b6dfba8adc956ee385388229ef51cc15589fb15f6d"
 ROLES = ("kit", "cold", "commission")
 LIMITS = {"commission": 512 * MIB, "kit": 128 * MIB, "cold": 8192 * MIB}
@@ -119,7 +125,9 @@ def subject(p):
 
 
 def pinned(path, expected):
-    return subject(obj(path, digest(expected), MIB))
+    p = subject(obj(path, digest(expected), MIB))
+    fields(p, {"revision": REVISION, "sourcesSha256": SOURCES}, "unreviewed cold source")
+    return p
 
 
 def instant(value):
@@ -204,6 +212,65 @@ def transcript(p, log, lengths):
     need(revisions and set(revisions) == {p["revision"]}, "different checkout output")
 
 
+def measurements(p, log, step):
+    """Match the wrapper invocation and retained system counters within step nine."""
+    rows = [(m[1], m[2]) for m in re.finditer(
+        rb"(?m)^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.\d{7}Z ([^\r\n]*)\r?$", log)]
+    wrapper = b"bash " + RESOURCE.encode()
+    start, = (i for i, (_, body) in enumerate(rows) if wrapper in body)
+    path = b"out/iteration/cold/library.tar.zst"
+    stop, = (i for i, (_, body) in enumerate(rows)
+             if body == p["cold"]["tarSha256"].encode() + b"  " + path)
+    need(2 <= start and start + 5 < stop, "different cold command sequence")
+    script = [b"##[group]Run set -euo pipefail", b"\x1b[36;1mset -euo pipefail\x1b[0m",
+              b"\x1b[36;1m" + wrapper + b"\x1b[0m", b"\x1b[36;1msha256sum " + path + b"\x1b[0m",
+              b"shell: /usr/bin/bash -e {0}", b"##[endgroup]"]
+    need([b for _, b in rows[start-2:start+4]] == script, "different step-nine command")
+    begin, end = instant(step["started_at"]), instant(step["completed_at"])
+    last = begin
+    for stamp, _ in rows[start-2:stop+1]:
+        now = instant(stamp.decode("ascii") + "Z")
+        need(last <= now <= end, "resource record outside cold step")
+        last = now
+
+    header, = (i for i, (_, body) in enumerate(rows) if body.startswith(b"Commission memory"))
+    declared = re.fullmatch(rb"Commission memory, SDK bytes=([1-9]\d{0,10}), temporary swap GiB=([1-9]\d?)",
+                            rows[header][1])
+    need(start + 4 <= header < stop and declared, "missing or misplaced memory record")
+    amount, added = map(int, declared.groups())
+    need(added == (amount + (1 << 30) - 1) // (1 << 30) + 2 and added <= 16,
+         "different temporary swap calculation")
+    memory = pressure = disks = 0
+    totals, previous = set(), 0
+    for i, (_, body) in enumerate(rows):
+        if body.startswith(b"MemTotal:"):
+            m = re.fullmatch(rb"MemTotal:(\d{1,10}) MemAvailable:(\d{1,10}) SwapTotal:(\d{1,10}) "
+                             rb"SwapFree:(\d{1,10}) Dirty:(\d{1,10}) Shmem:(\d{1,10}) KiB", body)
+            need(header < i < stop and m, "wrong memory observation")
+            ram, available, swap, free, dirty, shared = map(int, m.groups())
+            # The earlier toolchain/swap.sh supplies an eight-GiB floor. Each new swap
+            # file can withhold one four-KiB page for its header on the selected x64 guest.
+            need(all(v == str(int(v)).encode() for v in m.groups()) and ram > 0
+                 and max(available, dirty, shared) <= ram and free <= swap
+                 and swap >= ((8 + added) << 20) - 8, "inconsistent memory or temporary swap")
+            totals.add((ram, swap))
+            memory += 1
+        elif body.startswith(b"memory pressure"):
+            m = re.fullmatch(rb"memory pressure full avg10=(\d{1,3}\.\d\d) avg60=(\d{1,3}\.\d\d) "
+                             rb"avg300=(\d{1,3}\.\d\d) total=(\d{1,20})", body)
+            need(header < i < stop and m and pressure < memory
+                 and all(int(v.replace(b".", b"")) <= 10000 for v in m.groups()[:3])
+                 and previous <= int(m[4]) < 2**64, "different pressure observation")
+            previous = int(m[4])
+            pressure += 1
+        elif header < i < stop and re.fullmatch(rb" *\d{1,20}", body):
+            need(disks < pressure and 0 < int(body) < 2**64 and body.strip() == str(int(body)).encode(),
+                 "different free-space observation")
+            disks += 1
+    need(len(totals) == 1 and memory == pressure == disks and memory >= 3, "missing resource sample")
+    return amount, added, memory
+
+
 def hosted(records, p):
     def metadata(k):
         return obj(records / (k + ".json"), p[k + "Sha256"], 2 * MIB)
@@ -211,5 +278,7 @@ def hosted(records, p):
     steps = completed(p, metadata("run"), metadata("jobs"))
     lengths = {k: size(records / f"worker-{k}.zip", LIMITS[k]) for k in ROLES}
     artifact_rows(p, metadata("artifacts"), lengths)
-    transcript(p, raw(records / f"{p['job']}.log", p["jobLogSha256"], 16 * MIB), lengths)
+    log = raw(records / f"{p['job']}.log", p["jobLogSha256"], 16 * MIB)
+    transcript(p, log, lengths)
+    measurements(p, log, steps[8])
     return steps
