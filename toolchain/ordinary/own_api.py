@@ -168,12 +168,22 @@ class Session:
         ]
 
     def stop(self):
+        """Press Ctrl-C. Say what still worked if the end takes long."""
+        pressed = time.monotonic()
         self.process.send_signal(signal.SIGINT)
-        try:
-            code = self.process.wait(60)
-        except subprocess.TimeoutExpired:
-            os.killpg(self.process.pid, signal.SIGKILL)
-            code = None
+        busy = []
+        while self.process.poll() is None:
+            waited = time.monotonic() - pressed
+            if waited > 180:
+                os.killpg(self.process.pid, signal.SIGKILL)
+                self.process.wait()
+                break
+            if waited > len(busy) * 4 + 2:
+                busy.append({"after": round(waited, 1), **working(self.process.pid)})
+                stacks(self.process.pid, self.trial.out / f"{self.name}-stacks.txt")
+            time.sleep(0.05)
+        seconds = round(time.monotonic() - pressed, 2)
+        code = self.process.returncode
         self.reader.join(10)
         self.log.close()
         self.errors.close()
@@ -183,13 +193,67 @@ class Session:
             capture_output=True,
             text=True,
         ).stdout
+        (self.trial.out / f"{self.name}-busy.json").write_text(
+            json.dumps(busy, indent=1) + "\n"
+        )
         self.trial.note(
             f"{self.name}-stop",
-            code == -signal.SIGINT and not left and not listening(),
+            code == -signal.SIGINT and not left and not listening() and seconds < 15,
             exit=code,
+            seconds=seconds,
             left=left,
             events=self.names(),
+            busy=busy[-1:],
         )
+
+
+def working(pid):
+    """The threads of a process that use a processor, its files and tools."""
+    threads, files, tools = [], set(), []
+    for task in Path(f"/proc/{pid}/task").glob("*"):
+        try:
+            name = (task / "comm").read_text().strip()
+            row = (task / "stat").read_text().rsplit(")", 1)[1].split()
+        except OSError:
+            continue
+        threads.append(f"{name} {row[0]} {(int(row[11]) + int(row[12])) / 100:.1f}s")
+    for link in Path(f"/proc/{pid}/fd").glob("*"):
+        try:
+            target = os.readlink(link)
+        except OSError:
+            continue
+        if target.startswith("/") and not target.startswith("/dev"):
+            files.add(target[-90:])
+    for entry in Path("/proc").glob("[0-9]*"):
+        try:
+            row = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+            line = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode()
+        except (OSError, ValueError):
+            continue
+        if row[1] == str(pid):
+            tools.append(f"{row[0]} {line[:120]}")
+    return {"threads": sorted(threads), "files": sorted(files)[:12], "tools": tools}
+
+
+def stacks(pid, out):
+    """Where each thread is, on a machine that has a debugger."""
+    if shutil.which("gdb") and (not out.exists() or out.stat().st_size < 400_000):
+        with out.open("a") as stream:
+            subprocess.run(
+                [
+                    "sudo",
+                    "gdb",
+                    "-batch",
+                    "-p",
+                    str(pid),
+                    "-ex",
+                    "thread apply all bt 30",
+                ],
+                check=False,
+                stdout=stream,
+                stderr=subprocess.DEVNULL,
+                timeout=60,
+            )
 
 
 class Memory(threading.Thread):
@@ -506,6 +570,26 @@ def proof(trial):
             program.wait()
 
 
+def stops(trial):
+    """Press Ctrl-C at different moments of the proof behind a preview."""
+    app, dev = started(trial)
+    original = {name: (app / name).read_text() for name in HEALTH}
+    health(trial, app, dev)
+    mark = len(dev.events)
+    saved = save(app, original)
+    preview(
+        trial, dev, "restored", saved, mark, GREETING, "GET", "/hello", reviewed=True
+    )
+    dev.stop()
+    for moment in (0, 12, 30, 80):
+        dev = Session(trial, f"after-{moment}", app)
+        dev.wait(0, 120, "PREVIEW_UNVERIFIED")
+        time.sleep(moment)
+        dev.stop()
+    storage = trial.work / "home/.cache/proven"
+    trial.note("left-behind", True, trees=[p.name for p in storage.glob("*/*")])
+
+
 def panel(trial):
     """The complete example of the user guide, which no review covers."""
     app = trial.work / "panel"
@@ -576,7 +660,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("sdk", "work", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument("--part", choices=["edits", "proof"], required=True)
+    parser.add_argument("--part", choices=["edits", "proof", "stops"], required=True)
     args = parser.parse_args()
     devices = [
         line.split(":")[0].strip()
@@ -597,6 +681,8 @@ def main():
     try:
         if args.part == "proof":
             proof(trial)
+        elif args.part == "stops":
+            stops(trial)
         else:
             edits(trial)
             panel(trial)

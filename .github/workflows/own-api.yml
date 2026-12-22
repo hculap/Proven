@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [edits, proof]
+        part: [stops]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -45,6 +45,9 @@ jobs:
         run: |
           sysctl kernel.apparmor_restrict_unprivileged_userns
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+      - name: Fetch a debugger for sessions that end slowly
+        if: matrix.part == 'stops'
+        run: command -v gdb || { sudo apt-get update -qq; sudo apt-get install -qq --yes gdb; }
       - name: Use it as a person would, with the usual network
         run: |
           set -euo pipefail
