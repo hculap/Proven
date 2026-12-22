@@ -37,9 +37,18 @@ REGISTRY = "share/projects.json"
 EXPERIMENT = "proven.commission-assembly.v1"
 
 
-def host(restoring):
+def consumer(mode):
+    if mode == "program":
+        from toolchain.worker.companion import program
+        return program
+    require(mode == "restoration", "expected restoration or Program role")
+    from toolchain.worker.companion import restoration
+    return restoration
+
+
+def host(mode):
     worker = hosted()
-    require(worker["job"] == ("restore" if restoring else "commission")
+    require(worker["job"] == {"commission": "commission", "restoration": "restore", "program": "program"}[mode]
             and os.environ["GITHUB_RUN_ATTEMPT"] == "1"
             and os.environ["GITHUB_REF"] == "refs/heads/feat/proven-native"
             and os.environ["GITHUB_REPOSITORY"] == "hculap/Proven"
@@ -47,7 +56,7 @@ def host(restoring):
     return worker
 
 
-def authenticated(restoring):
+def authenticated(mode):
     args = SimpleNamespace(
         assets=ROOT / "input/assets", receipt=ROOT / "input/result.json",
         receipt_sha256=RECEIPT, out=EVIDENCE, work=fresh(ROOT / "work"),
@@ -71,7 +80,7 @@ def authenticated(restoring):
         "unapproved base release",
     )
     write(base_out / "inspect.json", package.inspect(sdk, manifest, base_out / "sdk.lock.json"))
-    write(EVIDENCE / "worker.json", host(restoring))
+    write(EVIDENCE / "worker.json", host(mode))
 
 
 def original():
@@ -141,7 +150,7 @@ def materialize(original_lock, fragment):
     return origin
 
 
-def compare(original_lock, new_lock, pins, revision, restoring=False):
+def compare(original_lock, new_lock, pins, revision, mode="commission"):
     require(new_lock["origin"] == dict(original_lock["origin"], sourceRevision=revision)
             and pins["compilerSha256"] == original_lock["origin"]["compilerSha256"],
             "unapproved source delta")
@@ -165,15 +174,14 @@ def compare(original_lock, new_lock, pins, revision, restoring=False):
         mirror + "rattle/build/rattle": {"kind": "file", "executable": True,
                                          "sha256": client.CLIENT},
     })
-    if restoring:
-        from toolchain.worker.companion import restoration
-        expected.update(restoration.entries(pins))
+    if mode != "commission":
+        expected.update(consumer(mode).entries(pins))
     require(extra == expected and read(build.SDK / CONFIG)["plan"] == read(INPUT, PLAN),
             "unapproved overlay or compiler substitution")
     return len(extra)
 
 
-def assemble(restoring):
+def assemble(mode):
     from toolchain.worker.companion import stage
 
     require(Path.cwd() == build.WORK and os.geteuid() and os.uname().machine == "x86_64"
@@ -196,9 +204,8 @@ def assemble(restoring):
     receipt = stage.stage("mirror", BASE, PARTS, PLAN, fragment)
     write(build.LOGS / "staging.json", receipt)
     origin = materialize(old, fragment)
-    if restoring:
-        from toolchain.worker.companion import restoration
-        enrollment = restoration.stage_cache(identity)
+    if mode != "commission":
+        enrollment = consumer(mode).stage_cache(identity)
     else:
         enrollment = {}
     origin["sourceRevision"] = identity["revision"]
@@ -210,12 +217,12 @@ def assemble(restoring):
     (build.SDK / "sdk.lock.json").chmod(0o444)
     build.measure("verified", build.SDK, pins)
     new = read(build.LOGS / "sdk.lock.json", pins["sdkLockSha256"])
-    additions = compare(old, new, pins, identity["revision"], restoring)
+    additions = compare(old, new, pins, identity["revision"], mode)
     require(new["origin"] == origin and sha(build.MEASURE) == tool, "different seal")
     immutable(build.LOGS / "worker-components.json", (build.SDK / CONFIG).read_bytes())
     write(build.LOGS / "assembly.json", {
         "format": EXPERIMENT,
-        "mode": "restoration" if restoring else "commission",
+        "mode": mode,
         "identity": identity,
         "baseReceiptSha256": RECEIPT,
         "baseRevision": SOURCE,
@@ -230,15 +237,15 @@ def assemble(restoring):
     })
 
 
-def exercise(restoring):
+def exercise(mode):
     from toolchain.iteration.appliance import inventory
     from toolchain.iteration.loopback import prepare
 
-    run = host(restoring)
+    run = host(mode)
     subject = read(build.LOGS / "assembly.json")
     identity = subject["identity"]
     require(
-        subject["format"] == EXPERIMENT and subject["mode"] == ("restoration" if restoring else "commission")
+        subject["format"] == EXPERIMENT and subject["mode"] == mode
         and subject["baseReceiptSha256"] == RECEIPT and subject["planSha256"] == PLAN
         and subject["baseRevision"] == SOURCE and subject["signed"] is False
         and subject["releaseCredit"] is False and identity["revision"] == run["controller"]
@@ -251,7 +258,7 @@ def exercise(restoring):
     require(sha(EVIDENCE / "worker-components.json") == sha(build.SDK / CONFIG)
             == subject["componentsSha256"], "different worker metadata")
     lock = read(EVIDENCE / "sdk.lock.json", subject["sdkLockSha256"])
-    require(compare(original(), lock, subject, run["controller"], restoring) == subject["additionalEntries"],
+    require(compare(original(), lock, subject, run["controller"], mode) == subject["additionalEntries"],
             "different worker subject")
     entries = inventory.expected({
         **subject, "format": "proven.iteration.v1", "revision": identity["revision"],
@@ -267,9 +274,8 @@ def exercise(restoring):
     }
     write(EVIDENCE / "assembly-input.json", descriptor)
     try:
-        if restoring:
-            from toolchain.worker.companion import restoration
-            outcome = restoration.exercise(prepare, subject, descriptor, run)
+        if mode != "commission":
+            outcome = consumer(mode).exercise(prepare, subject, descriptor, run)
         else:
             outcome = prepare.commission(ROOT, build.SDK, subject, descriptor, run["runId"], run["controller"])
         require(type(outcome) is int and outcome == 0, "commissioning refused")
@@ -284,10 +290,11 @@ def main():
     require(not {"GH_TOKEN", "GITHUB_TOKEN", "PROVEN_SDK_DIGEST"} & os.environ.keys(),
             "unclean commissioning environment")
     actions = {"install": authenticated, "assemble": assemble, "exercise": exercise}
-    require(len(sys.argv) >= 2 and sys.argv[1] in actions and sys.argv[2:] in ([], ["--restore"]),
+    roles = {(): "commission", ("--restore",): "restoration", ("--program",): "program"}
+    require(len(sys.argv) >= 2 and sys.argv[1] in actions and tuple(sys.argv[2:]) in roles,
             "invalid mode")
     try:
-        actions[sys.argv[1]](len(sys.argv) == 3)
+        actions[sys.argv[1]](roles[tuple(sys.argv[2:])])
     except Exception:
         directory = build.EVIDENCE if sys.argv[1] == "assemble" else EVIDENCE
         with (directory / (sys.argv[1] + "-failure.log")).open("x") as log:

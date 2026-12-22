@@ -293,8 +293,11 @@ def setup(peer, plan):
     return control, sources, snapshots, private, seen, reverse
 
 
-def experiment(peer, plan, pin, server):
+def experiment(peer, plan, pin, server, *, worker=None):
+    require(("workerProgram" in plan) == (worker is not None), "unbound worker controller")
     control, sources, snapshots, private, seen, reverse = setup(peer, plan)
+    if worker is not None:
+        worker.sample("new", [], [])
     reader = rr.wire_reader(plan)
     history, previous, chronicle = {}, [], {}
     runtime = original = None
@@ -302,10 +305,13 @@ def experiment(peer, plan, pin, server):
         saved = transition(view, control, reverse, original)
         physical, reply = launch(view)
         roles = ["graph", "upstream", "program"] if view == "baseline" else ["graph", "program"]
-        previous, rows = rr.collect(previous, roles, wire=reader is not None)
+        previous, rows = rr.collect(previous, roles, wire=reader is not None, program=worker is not None)
+        if worker is not None:
+            worker.sample(view, previous, rows)
         endpoint = check_rows(peer, server, rows, physical, plan, pin, view)
         run = prove(view, reply, sources[view], snapshots[view], private, seen)
-        runtime, graph = rr.actions(view, rows, runtime, run, reader=reader, origin=previous[0][0])
+        runtime, graph = rr.actions(view, rows, runtime, run, reader=reader, origin=previous[0][0],
+                                    worker=worker)
         if view == "baseline":
             original = direct(APP, PROOF).read_text()
         key = rows[-1]["invocation"]
@@ -323,11 +329,13 @@ def experiment(peer, plan, pin, server):
             "chronicleSha256": chronicle[record.name],
         }
         p.record(p.RESULT / view / "observed.json", history[view])
+    if worker is not None:
+        worker.sample("terminal", previous, rows)
     drain = peer.finish()
     p.record(p.RESULT / "drain.json", drain)
-    rr.collect(previous, [], wire=reader is not None)
+    rr.collect(previous, [], wire=reader is not None, program=worker is not None)
     require(files(rr.CHRONICLE) == chronicle, "changed chronicle during shutdown")
-    rr.shutdown(drain, rows[-1]["server"])
+    rr.shutdown(drain, rows[-1]["server"], program=worker is not None)
     p.record(p.RESULT / "findings.json", {
         "format": PROFILE["format"], "releaseCredit": False, "signed": False,
         "planSha256": pin, "history": history, "requests": previous, "chronicle": chronicle,

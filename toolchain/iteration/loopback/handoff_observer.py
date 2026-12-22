@@ -226,11 +226,11 @@ def native_descriptors(pid):
     }
 
 
-def peer_stdio(pid, native=False):
+def peer_stdio(pid, native=False, extra=()):
     root = PROC / str(pid) / "fd"
     info = PEER_LOG.lstat()
     require(
-        set(os.listdir(root)) == set(map(str, range(8 if native else 3)))
+        set(os.listdir(root)) == set(map(str, range(8 if native else 3))) | set(map(str, extra))
         and os.path.samefile(root / "1", "/dev/null")
         and stat.S_ISREG(info.st_mode)
         and info.st_nlink == 1
@@ -251,7 +251,7 @@ def peer_cmd(pid, native=False):
     )
 
 
-def peer_task(pid, uid, gid, observer, native=False):
+def peer_task(pid, uid, gid, observer, native=False, *, extra=()):
     peer = h.task(pid, uid, gid)
     require(
         peer["ids"] == [pid]
@@ -266,7 +266,7 @@ def peer_task(pid, uid, gid, observer, native=False):
         and observer["stdin"] != peer["stdin"],
         "unrelated peer",
     )
-    peer_stdio(pid, native)
+    peer_stdio(pid, native, extra)
     if native:
         peer["control"] = native_descriptors(pid)
     return peer
@@ -308,7 +308,7 @@ class Peer:
         self.peerfd, self.javafd = os.pidfd_open(pid), None
         self.server = self.reaper = self.status = self.exit_ns = None
         self.complete = False
-        self.ticket_guard = None
+        self.ticket_guard = self.worker_guard = None
         self.admission = self.check()
 
     def __enter__(self):
@@ -331,21 +331,35 @@ class Peer:
             self.status = (pid, -1)
         self.exit_ns = h.timestamp()
 
+    def workers(self):
+        if self.worker_guard is not None:
+            from worker_observer import Fleet
+
+            require(self.native and self.ticket_guard is None and type(self.worker_guard) is Fleet
+                    and self.worker_guard.peer is self and "worker_observer.py" in self.profile["tools"],
+                    "invalid native worker supervision")
+        return self.worker_guard
+
     def verify_identity(self):
         from guard import custody, identity
 
         identity(self.uid, self.gid)
+        guard = self.workers()
+        args = {"extra": guard.snapshot()["descriptors"]} if guard is not None else {}
         require(
             not self.complete
             and not select.select([self.peerfd], [], [], 0)[0]
             and self.profile == h.profile(Path("/"), self.pin)
             and self.custody == custody(Path("/sdk"))
             and self.owner == h.task(1, self.uid, self.gid)
-            and self.peer == peer_task(self.pid, self.uid, self.gid, self.owner, self.native),
+            and self.peer == peer_task(self.pid, self.uid, self.gid, self.owner, self.native, **args),
             "operator, peer, controls or SDK changed",
         )
 
     def idle_workers(self, server_pid):
+        guard = self.workers()
+        if guard is not None:
+            return guard.census(server_pid)
         if self.ticket_guard is None:
             idle_processes(self.pid, server_pid)
             return {}
@@ -390,7 +404,7 @@ class Peer:
                 "invalid JVM request",
             )
         if watch is not None:
-            require(self.native and self.ticket_guard is None and server_pid is not None,
+            require(self.native and self.ticket_guard is None and self.worker_guard is None and server_pid is not None,
                     "unexpected watch peer")
             if self.profile["rustPeer"]["project"] == "admission":
                 from admission_run import AdmissionWatch as Watch
@@ -462,6 +476,7 @@ class Peer:
             "javaExitObservedNs": self.exit_ns,
             "custody": self.custody,
             **({"ticketWorkers": workers} if self.ticket_guard is not None else {}),
+            **({"workerBoundary": workers} if self.worker_guard is not None else {}),
         }
 
     def finish(self):
@@ -480,6 +495,9 @@ class Peer:
             self.socket.settimeout(2 * h.WAIT)
             self.socket.sendall(b"Q")
             require(self.socket.recv(2) == b"D", "missing native shutdown acknowledgement")
+            if self.workers() is not None:
+                self.worker_guard.drained()
+                self.worker_guard = None
         before = self.check()
         self.socket.settimeout(h.WAIT)
         self.socket.shutdown(socket.SHUT_WR)

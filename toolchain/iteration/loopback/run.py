@@ -163,8 +163,13 @@ def main():
         )
         p.record(p.RESULT / "host.json", {**p.host(), **p.capacity()})
         marker = (p.INPUT / "experiment.txt").read_bytes()
-        require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n")),
+        require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n", b"commission-program-01\n")),
                 "unbound graph transport")
+        if "workerProgram" in data or marker == b"commission-program-01\n":
+            import worker_observer
+
+            require(sys.argv[1] == "endpoint", "worker Program outside endpoint suite")
+            return worker_observer.experiment(peer, data, sys.argv[2], server, marker)
         if "workerRestoration" in data or marker == b"commission-restore-01\n":
             import restore_run
 

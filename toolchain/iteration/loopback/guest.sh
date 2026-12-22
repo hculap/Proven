@@ -86,7 +86,10 @@ if (( $# == 10 )); then
     if [[ $marker == commission-restore-01 ]]; then
         install -m444 "$here/restore_run.py" "$here/restore_profile.py" "$root/operator/tools/"
     fi
-    if [[ $marker == rust-peer-03 || $marker == reload-02 ]]; then
+    if [[ $marker == commission-program-01 ]]; then
+        install -m444 "$here/worker_observer.py" "$root/operator/tools/"
+    fi
+    if [[ $marker == rust-peer-03 || $marker == reload-02 || $marker == commission-program-01 ]]; then
         install -m444 "$here/../graph_wire.py" "$root/operator/tools/"
     fi
     if [[ $marker == admission-peer-01 || $marker == admission-reload-01 ]]; then

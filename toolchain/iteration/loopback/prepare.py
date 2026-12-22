@@ -72,22 +72,41 @@ def restore(root, sdk, build, manifest, session, controller, approval):
                      approval=policy.checksum(approval))
 
 
-def _exercise(root, sdk, build, manifest, session, controller, policy, *, approval=None):
+def program(root, sdk, build, manifest, session, controller, approval):
+    from toolchain.iteration.loopback import worker_observer as worker
+
+    selector = (REPO / "toolchain/worker/companion/program-profile.txt").read_bytes()
+    require(selector == worker.MARKER, "unregistered compiler Program selector")
+    return _exercise(root, sdk, build, manifest, session, controller, None,
+                     program_pin=worker.pin(approval))
+
+
+def _exercise(root, sdk, build, manifest, session, controller, policy, *, approval=None,
+              program_pin=None):
     restoring = approval is not None
     marker = policy.MARKER if policy else (HERE.parent / "rehearse.txt").read_bytes()
     if restoring:
         from toolchain.iteration.loopback import restore_profile as restoration
 
         marker = restoration.MARKER
-    native = bool(policy) or selected(marker)
+    program_mode = program_pin is not None
+    if program_mode:
+        from toolchain.iteration.loopback import worker_observer as worker
+        from toolchain.iteration.loopback import worker_review
+
+        require(not policy and not restoring, "mixed compiler profiles")
+        marker = worker.MARKER
+    native = program_mode or bool(policy) or selected(marker)
     domain = marker in admission.MODES
     watch = marker in (b"reload-01\n", b"reload-02\n") or admission.MODES.get(marker) == "dev"
-    wire = marker in WIRE
+    wire = program_mode or marker in WIRE
     action = marker in (b"action-01\n", b"action-02\n", b"action-03\n", b"action-04\n")
     require(action or b"action-" not in marker.lower(), "malformed action selector")
     ticket = marker in (b"ticket-02\n", b"ticket-03\n", b"ticket-04\n")
     require(ticket or b"ticket-" not in marker.lower(), "malformed ticket selector")
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
+    if program_mode:
+        tools = [*tools, HERE / "worker_observer.py"]
     if policy:
         tools = [*tools, HERE / "commission.py", HERE / "commission_profile.py"]
         if restoring:
@@ -117,6 +136,8 @@ def _exercise(root, sdk, build, manifest, session, controller, policy, *, approv
         b"reload-01\n" if watch else b"rust-peer-01\n" if native else b"loopback-02\n"
     )
     extra = {}
+    if program_mode:
+        extra["workerProgram"] = worker_review.settings(out, sdk, build, manifest, program_pin)
     if policy:
         pin = sha(out / "worker-components.json")
         require(sha(sdk / "share/locks/worker.json") == pin == build["componentsSha256"]
@@ -183,6 +204,8 @@ def _exercise(root, sdk, build, manifest, session, controller, policy, *, approv
         else:
             policy.check(inputs, marker, lock, component)
         del lock
+    if program_mode:
+        worker_review.preflight(out, inputs, marker, program_pin)
     pin = write(controls / "plan.json", inputs)
     before = tree(controls)
     write(out / "controls.json", before)
@@ -215,7 +238,7 @@ def _exercise(root, sdk, build, manifest, session, controller, policy, *, approv
             from toolchain.iteration.loopback.rust_review import retain
 
             retained = retain(state, out, inputs["sdkLockSha256"], wire=wire,
-                              commission=bool(policy) and not restoring)
+                              commission=bool(policy) and not restoring, program=program_mode)
         require(tree(controls) == before, "different controls")
     require(job["exit"] == 0, "incomplete loopback observation")
     log = (out / "guest" / "stdout").read_bytes().splitlines()
@@ -227,6 +250,9 @@ def _exercise(root, sdk, build, manifest, session, controller, policy, *, approv
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if program_mode:
+        worker_review.finish(root, program_pin)
+        return 0
     if restoring:
         restore_review.finish(root, approval)
         return 0

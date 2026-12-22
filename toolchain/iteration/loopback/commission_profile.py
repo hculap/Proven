@@ -83,6 +83,10 @@ def _enrolled(plan, marker, lock, components, restoration):
             and probe["tools"].keys() == TOOLS | ({"restore_run.py", "restore_profile.py"} if restoring else set())
             and all(checksum(p) for p in probe["tools"].values()),
             "wrong sealed library commissioning enrollment")
+    components_scope(lock, components, pin)
+
+
+def components_scope(lock, components, pin):
     specs = components["plan"]
     require(sha(encode(specs) + b"\n") == PROPOSAL
             and specs["clientSha256"] == CLIENT and specs["engineSha256"] == ENGINE

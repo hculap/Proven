@@ -1,0 +1,115 @@
+name: Unsigned worker Program action continuity study
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/worker/companion/program-trial.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  program:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 205
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Identify the controller and verify the installed SDK source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          cmp toolchain/worker/companion/program-profile.txt <(echo commission-program-01)
+          mkdir -p out/iteration/evidence/engineering out/build/{home,evidence}
+          git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
+          echo "$GITHUB_REF" >out/build/evidence/ref
+          echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+          gh api repos/hculap/Proven/actions/artifacts/17494081531 >out/iteration/evidence/artifact.json
+          jq -e '.workflow_run.id == 50927983319 and .workflow_run.head_sha == "adc9bb228432da4aafc8f5c5cf3b06b342866744" and
+            .id == 17494081531 and .name == "unsigned-sdk-1" and .expired == false and
+            .digest == "sha256:a4bfc440e443ef139fb6a2b6dfba8adc956ee385388229ef51cc15589fb15f6d"' out/iteration/evidence/artifact.json
+      - name: Verify the two compiler builds and independently reviewed cache handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/worker/companion/client.py fetch
+          python3 -IBS toolchain/worker/companion/program.py fetch
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          run-id: 50927983319
+          github-token: ${{ github.token }}
+          name: unsigned-sdk-1
+          path: out/iteration/input
+      - name: Check the entire original package and prepare an isolated builder
+        run: |
+          set -euo pipefail
+          toolchain/swap.sh
+          python3 -IBS toolchain/worker/companion/test_projection.py -v
+          python3 -IBS toolchain/worker/companion/test_restore.py -v
+          python3 -IBS toolchain/worker/companion/test_program.py -v
+          python3 -IBS toolchain/iteration/loopback/test_worker.py -v
+          python3 -IBS toolchain/worker/companion/test_handoff.py -v
+          python3 -IBS toolchain/iteration/loopback/test_restore.py -v
+          python3 -IBS toolchain/iteration/loopback/test_commission.py -v
+          python3 -IBS toolchain/iteration/loopback/test_rust_peer.py
+          python3 -IBS toolchain/iteration/loopback/test_rust_reload.py
+          python3 -IBS toolchain/iteration/loopback/test_admission_latency.py
+          python3 -IBS toolchain/iteration/loopback/test_handoff.py
+          python3 -IBS toolchain/worker/companion/assembly.py install --program
+          cd out/build
+          env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
+          df -h .
+      - name: Seal a separate offline SDK and compile the exact operator and CLI
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/toolchain/guest.sh" /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/companion/assemble.sh" --program \
+            2>&1 | tee evidence/assembly.log
+          jq -e '.signed == false and .releaseCredit == false and .mode == "program"' evidence/distribution/assembly.json
+          mkdir kit
+          cp distribution/sdk/bin/{proven,proven-prepare} distribution/sdk/sdk.lock.json kit/
+          cp evidence/distribution/{assembly,worker-components}.json kit/
+          ( cd kit && sha256sum -- * > SHA256SUMS )
+          tar --sort=name --zstd -cf kit.tar.zst kit
+          sha256sum kit.tar.zst | tee evidence/kit.sha256
+          df -h .
+      - name: Retain the exact commissioned operator bytes separately
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-program-kit-${{ github.run_attempt }}
+          path: out/build/kit.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+      - name: Check each worker generation through graph, compilation, proof, rejection and publication
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/worker/companion/assembly.py exercise --program
+          jq -e '.format == "proven.worker-program-review.v1" and .status == "OBSERVED" and
+            .workerProgram.signed == false and .workerProgram.releaseCredit == false and
+            (.unobservedImages | length) == 0' out/iteration/evidence/worker-program-review.json
+      - name: Preserve original records, diagnostics and measured inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          cp --parents .github/workflows/worker-program.yml toolchain/worker/companion/{*.py,*.json,*.sh,*.txt} \
+            toolchain/iteration/loopback/{*.py,guest.sh} toolchain/iteration/appliance/*.py \
+            toolchain/iteration/{hostcost,probe,graph_wire}.py toolchain/iteration/seal.sh toolchain/actions.py \
+            toolchain/m0/{experiment,library}.py toolchain/iteration/driver/ticket/operator/*.py \
+            toolchain/{guest.sh,swap.sh,pins.env,artifacts.py,cycle/rust.sh} toolchain/worker/ticket/{*.py,*.sha256} \
+            out/iteration/evidence/engineering/
+          cp -R out/build/evidence out/iteration/evidence/builder
+          bash toolchain/iteration/seal.sh
+          sha256sum --strict --quiet -c out/build/evidence/proven.sha256
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: worker-program-${{ github.run_attempt }}
+          path: out/iteration.tar.zst
+          compression-level: 0
+          if-no-files-found: error

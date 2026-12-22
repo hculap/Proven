@@ -510,6 +510,9 @@ class Broker:
                     "wrong commissioning request")
             if role == "upstream":
                 hashes["dispatch.json"] = logs["upstream/dispatch.json"]
+        if "workerProgram" in self.plan and role == "program":
+            require(self.reader is not None and not commission, "invalid worker Program scope")
+            hashes["dispatch.json"] = logs["program/dispatch.json"]
         actual = {"command.json": digest(line), **hashes}
         members(target, actual)
         exact(tree(target), actual, "different raw command bytes")
@@ -577,7 +580,10 @@ class Broker:
 
     def close(self, watch, drain, last):
         folder = self.folder / "broker/shutdown"
-        members(folder, ("command.json", "stdout", "stderr"))
+        entries = {"command.json", "stdout", "stderr"}
+        if "workerProgram" in self.plan:
+            entries.add("retire.json")
+        members(folder, entries)
         row = read(folder / "command.json")
         current = drain["drained"]
         exact(current, {**self.admission, "atNs": positive(current["atNs"]),
@@ -670,7 +676,9 @@ def refusal(run, state):
 def run_state(run, anchor, plan, bundle, source, reply, physical, used, *, command="dev"):
     project = plan["rustPeer"]["project"]
     h.app_path(project)
-    require(command == "dev" or (project == "admission" and command == "prove"),
+    worker = "workerProgram" in plan
+    require((command == "dev" and not worker)
+            or (command == "prove" and project == ("hello" if worker else "admission")),
             "unsupported command")
     failed = reply["result"] == ("RELOAD_FAILED" if command == "dev" else "REJECTED")
     binary = "bin/" + project
@@ -764,10 +772,10 @@ def failed_decision(failure):
 
 
 def runtime_origin(actions, graph, inputs, session, library, cache, program, products, decision,
-                   *, project="hello"):
+                   *, project="hello", compiler=COMPILER):
     configs = {a["actionKey"]: a["configurationId"] for a in parse(graph)["actions"]
                if a.get("mnemonic", "").startswith("Rattle")}
-    context = typed(["proven.runtime.context.v1", session, COMPILER, library, cache,
+    context = typed(["proven.runtime.context.v1", session, compiler, library, cache,
                      h.CONFIG, project, inputs["runtime"], inputs["app"]["BUILD.bazel"]])
     pins = {}
     for key in h.LIBRARY:
@@ -782,7 +790,7 @@ def runtime_origin(actions, graph, inputs, session, library, cache, program, pro
             "contextSha256": context, "actions": pins, "products": products}
 
 
-def execution(folder, actions, current, runtime, result, failed, *, project="hello"):
+def execution(folder, actions, current, runtime, result, failed, *, project="hello", compiler=COMPILER):
     app = h.app_path(project)
     hole = h.ADMISSION_HOLE if project == "admission" else HOLE
     keyset = {app + suffix for suffix in (".rtb", ".tests.theorem", ".theorem")} if failed else set(current)
@@ -806,7 +814,7 @@ def execution(folder, actions, current, runtime, result, failed, *, project="hel
                 and sorted((e["name"], e["value"]) for e in row["environmentVariables"])
                 == sorted((e["key"], e.get("value", "")) for e in node["env"])
                 and command["startNs"] // 1_000_000 <= start <= stop <= command["stopNs"] // 1_000_000
-                and (key == app or inputs[h.COMPILER] == COMPILER)
+                and (key == app or inputs[h.COMPILER] == compiler)
                 and all(result["sources"][k] == v for k, v in inputs.items()
                         if k.startswith(("app/", "runtime/")))
                 and all(prior[k] == v for k, v in inputs.items() if k.startswith(h.RUNTIME)),
@@ -831,6 +839,15 @@ class Replay:
 
     def check(self, view, run, observed, inputs, state, logs, broker, invocation):
         project = broker.project
+        compiler = COMPILER
+        extra = {}
+        worker = "workerProgram" in broker.plan
+        if worker:
+            from toolchain.iteration.loopback import worker_observer as w
+
+            require(project == "hello" and broker.reader is not None, "unregistered compiler study")
+            compiler = w.CLIENT
+            extra["workerProgram"] = broker.plan["workerProgram"]
         app = h.app_path(project)
         cold, failed = view == "baseline", view == "broken"
         link = run / "build/link"
@@ -851,8 +868,11 @@ class Replay:
         request = read(run / "build/request.json")
         build_pin, app_pin = typed(state["inputs"]), typed(inputs)
         cache = checksum(request["cache"])
-        library = state["inputs"]["toolchain/library.lock.json"]
-        exact(request, {"before": build_pin, "cache": cache, "compiler": COMPILER,
+        # The installed checker commits the pristine toolchain. A separately
+        # granted Program must also bind its worker-specific proof library.
+        library = (state["inputs"]["authority/locks/worker-library.json"] if worker
+                   else state["inputs"]["toolchain/library.lock.json"])
+        exact(request, {"before": build_pin, "cache": cache, "compiler": compiler,
                         "generated": typed(state["generated"]), "root": "/work/module",
                         "link": core.APP + "/out/" + key + "/build/link", "name": project,
                         "project": project, "profile": "general-v1", "runId": key,
@@ -864,7 +884,7 @@ class Replay:
             self.upstream, self.baseline = subset(logs, "upstream/"), inputs["app"]
             restore(link / "upstream/spawns.json")
         exact(subset(logs, "upstream/"), self.upstream, "changed upstream archive")
-        fields(upstream, {"invocation": broker.restore, "compilerSha256": COMPILER,
+        fields(upstream, {"invocation": broker.restore, "compilerSha256": compiler,
                           "cacheArchiveSha256": cache, "libraryLockSha256": library,
                           "executed": 0, "reused": 56, "logs": {
                               "upstream/" + k: v for k, v in self.upstream.items() if k != "receipt.json"
@@ -875,7 +895,7 @@ class Replay:
             "format": "proven.iteration-program.v1", "releaseCredit": False, "runId": key,
             "sessionSha256": session, "inputsSha256": app_pin, "commandSha256": command_pin,
             "libraryCommandSha256": broker.library, "firstCommandSha256": broker.cold,
-            "runtimeOrigin": self.origin,
+            "runtimeOrigin": self.origin, **extra,
         }, "changed history, runtime origin or peer")
         folder = link / "program"
         require(logs["program/launch.log"] == logs["program/stderr"], "unrelated program transcript")
@@ -904,9 +924,12 @@ class Replay:
             result = engine["program"]
             expected = h.registered(project, view)
             require(typed(inputs["app"]) == expected[0], "wrong generation")
-            current, fresh, times = h.check_actions(
-                folder / "spawns.json", actions, expected[1], cold, COMPILER, project=project,
-            )
+            if worker:
+                current, fresh, times = w.application(h, folder / "spawns.json", actions, view)
+            else:
+                current, fresh, times = h.check_actions(
+                    folder / "spawns.json", actions, expected[1], cold, COMPILER, project=project,
+                )
             if cold:
                 self.runtime = fresh
             products = h.join(current, self.runtime, times, cold, project=project)
@@ -922,15 +945,15 @@ class Replay:
             if cold:
                 runtime = {k: v for r in self.runtime.values() for k, v in r["products"].items()}
                 self.origin = runtime_origin(actions, graph, inputs, session, library, cache,
-                                             result, runtime, decision, project=project)
+                                             result, runtime, decision, project=project, compiler=compiler)
         receipts = {k: v for k, v in logs.items() if not k.startswith("upstream/")
                     and k not in ("engine.json", "engine.error.json", "program/diagnostics.json")}
         receipts["upstream/receipt.json"] = logs["upstream/receipt.json"]
-        fields(result, {"target": "//app:" + project, "compilerSha256": COMPILER, "invocation": invocation,
+        fields(result, {"target": "//app:" + project, "compilerSha256": compiler, "invocation": invocation,
                         "logs": receipts, "sources": {name + "/" + k: v for name, items in inputs.items()
                                                      for k, v in items.items() if k != "BUILD.bazel"}},
                "wrong application or engine transcript")
-        execution(folder, actions, current, self.runtime, result, failed, project=project)
+        execution(folder, actions, current, self.runtime, result, failed, project=project, compiler=compiler)
         journal = invocation_id + ".json"
         pin = checksum(observed["chronicleSha256"])
         exact(read(broker.folder / "chronicle" / journal, pin), {

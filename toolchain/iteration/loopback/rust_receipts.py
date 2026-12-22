@@ -127,7 +127,8 @@ def order(rows, previous, roles):
     return chain_ids, [row for row, _ in current]
 
 
-def collect(previous, roles, *, wire=False, commission=False):
+def collect(previous, roles, *, wire=False, commission=False, program=False):
+    require(not program or wire and not commission, "different worker Program schedule")
     if commission:
         require(not previous and roles == ["graph", "upstream"] and not wire,
                 "commissioning cannot extend a program chain")
@@ -144,7 +145,7 @@ def collect(previous, roles, *, wire=False, commission=False):
         )
         output = output_file(row, wire)
         expected = {"stdout", "stderr", "events.jsonl", output}
-        if commission and row["role"] == "upstream":
+        if (commission and row["role"] == "upstream") or (program and row["role"] == "program"):
             expected.add("dispatch.json")
         require(
             {path.name for path in folder.iterdir()} == expected | {"command.json"},
@@ -295,7 +296,7 @@ def events(folder, row, code, *, wire=False, project="hello"):
     return start
 
 
-def actions(view, rows, runtime, result, *, reader=None, origin=None, project="hello"):
+def actions(view, rows, runtime, result, *, reader=None, origin=None, project="hello", worker=None):
     app = h.app_path(project)
     require(reader is None or project == "hello", "unregistered graph transport")
     first, last = rows[0], rows[-1]
@@ -328,6 +329,9 @@ def actions(view, rows, runtime, result, *, reader=None, origin=None, project="h
         "command bound to another application or runtime",
     )
     p.record(p.RESULT / (view + ".inputs.json"), snapshot)
+    if worker is not None:
+        require(project == "hello" and reader is not None, "ineligible worker action")
+        return worker.actions(view, actions, runtime, result, folder, generated), graph
     if view == "broken":
         if project == "admission":
             require(h.digest(generated) == h.ADMISSION[view][0]
@@ -356,7 +360,7 @@ def actions(view, rows, runtime, result, *, reader=None, origin=None, project="h
     return runtime, graph
 
 
-def shutdown(drain, expected):
+def shutdown(drain, expected, *, program=False):
     folder = private(ROOT / "shutdown")
     record = read(direct(folder, "command.json"))
     require(
@@ -365,7 +369,9 @@ def shutdown(drain, expected):
         and not drain["drained"]["serviceListeners"]
         and drain["drained"]["javaExit"] == (record["server"]["pid"], 0)
         and {entry.name for entry in ROOT.iterdir()} == {"shutdown", "requests"}
-        and {entry.name for entry in folder.iterdir()} == {"stdout", "stderr", "command.json"}
+        and {entry.name for entry in folder.iterdir()} == (
+            {"stdout", "stderr", "command.json"} | ({"retire.json"} if program else set())
+        )
         and record["argv"] == [*START, "shutdown"] and record["environment"] == p.ENV
         and record["cwd"] == str(p.MODULE)
         and type(record["code"]) is int and record["code"] == 0

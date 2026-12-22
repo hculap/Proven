@@ -93,7 +93,10 @@ def approval(query, invocation):
     return stamp(approved), rules, actions, info
 
 
-def artifacts(entries, tools=False):
+def artifacts(entries, tools=False, *, program=False):
+    roots = ("external/", PREFIX)
+    if program:
+        roots += ("app/", "runtime/", h.BIN + "app/", h.BIN + "runtime/")
     require(type(entries) is list and 0 < len(entries) <= 40000, "missing or excessive artifact list")
     result = {}
     for entry in entries:
@@ -101,7 +104,7 @@ def artifacts(entries, tools=False):
         size = item["sizeBytes"]
         require(type(name) is str and name not in result and name.isascii() and len(name) <= 1024
                 and all(part not in ("", ".", "..") for part in name.split("/"))
-                and name.startswith(("external/", PREFIX)) and name.isprintable()
+                and name.startswith(roots) and name.isprintable()
                 and " " not in name and "\\" not in name and len(name.split("/")) <= 48
                 and entry.keys() == {"path", "isTool", "digest", "symlinkTargetPath"}
                 and entry["symlinkTargetPath"] == "" and entry["isTool"] is (tools and name == DRIVER)
@@ -251,9 +254,9 @@ def family(item, request, run, seen):
     }, "wrong action ancestry or namespace")
 
 
-def action(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
+def opening(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
     req, grant = row["request"], row["grant"]
-    peer, key = run["peer"], rule["primary"]
+    peer = run["peer"]
     number = fresh(ids, bounded(req["sandbox"], 32))
     fresh(dirs, (bounded(req["device"]), bounded(req["inode"])))
     nonce = fresh(nonces, checksum(req["nonce"]))
@@ -274,6 +277,13 @@ def action(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
         "inputsSha256": result["inputsSha256"], "invocation": run["invocation"],
         "compilerSha256": policy.ENGINE, "generation": None, "entered": None,
     }
+    return request, issued
+
+
+def action(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
+    request, issued = opening(row, rule, run, approval_sha, result, seen, ids, dirs, nonces)
+    key, number = rule["primary"], request["sandbox"]
+    challenge, nonce = issued["challenge"], request["nonce"]
     ready = {"grantSha256": stamp(issued), "requestSha256": stamp(request), "challenge": challenge}
     child = row["completion"]["process"]
     process = {

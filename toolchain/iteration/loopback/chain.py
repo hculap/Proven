@@ -136,7 +136,13 @@ def call(operator, label):
     return folder
 
 
-def refusal(folder, actions, source, runtime, *, project="hello"):
+def refusal(folder, actions, source, runtime, *, project="hello", worker=False):
+    compiler = p.COMPILER
+    if worker:
+        import worker_observer
+
+        require(project == "hello", "unexpected compiler program")
+        compiler = worker_observer.CLIENT
     app = h.app_path(project)
     log = (folder / "stderr").read_bytes()
     out = h.root_of(p) / h.BIN / "app"
@@ -166,7 +172,7 @@ def refusal(folder, actions, source, runtime, *, project="hello"):
             and row["commandArgs"] == node["args"]
             and row["targetLabel"] == node["label"]
             and row["mnemonic"] == node["mnemonic"]
-            and inputs[h.COMPILER] == p.COMPILER
+            and inputs[h.COMPILER] == compiler
             and row["exitCode"] == (0 if body else 1)
             and all(prior[k] == v for k, v in inputs.items() if k.startswith(h.RUNTIME))
             and all(

@@ -28,16 +28,21 @@ def registry_digest(image, revision):
     return policy.sha(json.dumps(data, sort_keys=True).encode() + b"\n")
 
 
-def sources(out, guard, *, approval=None):
+def sources(out, guard, *, approval=None, program=None):
+    require(approval is None or program is None, "conflicting worker exercise")
     controls = out / "controls"
     pin = checksum(guard["planSha256"])
     plan = read(controls / "plan.json", pin)
     lock = read(out / "sdk.lock.json", plan["sdkLockSha256"])
-    component = plan["workerCommission"]["componentsSha256"]
+    component = plan["workerProgram" if program else "workerCommission"]["componentsSha256"]
     settings = read(out / "worker-components.json", component)
     marker = q.raw(controls / "experiment.txt")
     restoring = approval is not None
-    if restoring:
+    if program:
+        from toolchain.iteration.loopback import worker_review
+
+        worker_review.preflight(out, plan, marker, program)
+    elif restoring:
         from toolchain.iteration.loopback import restore_profile as restore
 
         restore.check(plan, marker, lock, settings, q.raw(out / "worker-restore.json"),
@@ -52,15 +57,18 @@ def sources(out, guard, *, approval=None):
     q.exact(tree(controls), {**inputs, "plan.json": pin}, "different launch files")
     q.exact(read(out / "controls.json"), tree(controls), "changed launch roster")
     tools = [*prepare.NATIVE_TOOLS, prepare.HERE / "commission.py", prepare.HERE / "commission_profile.py"]
+    if program:
+        tools = [*prepare.NATIVE_TOOLS, prepare.HERE / "worker_observer.py",
+                 prepare.HERE.parent / "graph_wire.py"]
     if restoring:
         tools.extend([prepare.HERE / "restore_run.py", prepare.HERE / "restore_profile.py"])
     q.exact(plan["loopbackProbe"]["tools"], {p.name: sha(p) for p in tools}, "wrong guest tools")
     q.fields(read(out / "worker.json"), {"controller": plan["revision"], "runId": plan["session"],
-                                         "job": "restore" if restoring else "commission"},
+                                         "job": "program" if program else "restore" if restoring else "commission"},
              "unrelated commissioning job")
     assembly = read(out / "assembly.json")
     q.fields(assembly, {
-        "format": "proven.commission-assembly.v1", "mode": "restoration" if restoring else "commission",
+        "format": "proven.commission-assembly.v1", "mode": "program" if program else "restoration" if restoring else "commission",
         "signed": False, "releaseCredit": False, "baseReceiptSha256": ORIGINAL,
         "baseRevision": SOURCE, "planSha256": policy.PROPOSAL, "componentsSha256": component,
         "cliSha256": plan["cliSha256"], "sdkLockSha256": plan["sdkLockSha256"],
@@ -82,10 +90,12 @@ def sources(out, guard, *, approval=None):
         q.fields(assembly, {"restoreSha256": plan["workerRestoration"]["restoreSha256"],
                             "authorizationSha256": approval}, "different assembly permission")
         extras.update({"lib/worker-cache", "share/locks/worker-cache.json", "share/locks/worker-restore.json"})
+    if program:
+        extras.update({"lib/worker-cache", "share/locks/worker-cache.json", "share/locks/worker-library.json"})
     entries = lock["entries"]
     operator = "bin/proven-prepare"
     before = {k: v for k, v in entries.items() if k not in extras and not k.startswith("lib/worker/upstream/")
-              and not (restoring and k.startswith("lib/worker-cache/"))}
+              and not ((restoring or program) and k.startswith("lib/worker-cache/"))}
     registry = "share/projects.json"
     image = original["identity"]["image"]
     q.exact(initial["entries"][registry], {"kind": "file", "executable": False,

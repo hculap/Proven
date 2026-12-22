@@ -79,8 +79,9 @@ def kind(info):
     )
 
 
-def retain(state, out, lock, *, wire=False, commission=False):
+def retain(state, out, lock, *, wire=False, commission=False, program=False):
     """Keep regular allowlisted files, including incomplete ones, without reencoding."""
+    require(not program or wire and not commission, "conflicting collector mode")
     root = fresh(out / "native")
     base = private(lock)
     records, captured, invalid = [], {}, []
@@ -101,7 +102,9 @@ def retain(state, out, lock, *, wire=False, commission=False):
                 # caches, Bazel work trees, scratch or pending checker state.
                 records.append({"path": name, "type": category})
                 target = permitted(name, base, wire=wire)
-                if commission and re.fullmatch("broker/requests/" + UUID + r"/dispatch\.json", name):
+                if program and name == "broker/shutdown/retire.json":
+                    target = "file"
+                if (commission or program) and re.fullmatch("broker/requests/" + UUID + r"/dispatch\.json", name):
                     target = "file"
                 if target is None:
                     if name.startswith(("broker/", "chronicle/", base + "/records/", base + "/latest/")):
@@ -191,13 +194,16 @@ def lifetime(raw, log, inputs, pin):
     return admission, drain
 
 
-def review(out, pin, inputs, retained, log):
+def review(out, pin, inputs, retained, log, *, program=False):
+    require(("workerProgram" in inputs) is program, "wrong reviewer")
+    require(not program or "warmGraphProto" in inputs, "wrong worker evidence")
     raw, folder = out / "result", out / "native"
     same(read(out / "controls/plan.json", pin), inputs)
     reader = wire_reader(inputs)
     cold_graph = None
     if reader is not None:
-        same((out / "controls/experiment.txt").read_text(), "rust-peer-03\n")
+        same((out / "controls/experiment.txt").read_text(),
+             "commission-program-01\n" if program else "rust-peer-03\n")
     same(read(out / "native-inventory.json"), retained)
     require(not retained["unexpected"] and tree(folder) == retained["files"], "unsafe evidence scope")
     admission, drain = lifetime(raw, log, inputs, pin)
@@ -284,7 +290,8 @@ def review(out, pin, inputs, retained, log):
             proto = reader is not None and role == "graph" and view != "baseline"
             output = ("program.pb" if proto else "program.json") if role == "graph" else "spawns.json"
             require(
-                set(row["files"]) == {"events.jsonl", "stdout", "stderr", output},
+                set(row["files"]) == ({"events.jsonl", "stdout", "stderr", output}
+                    | ({"dispatch.json"} if program and role == "program" else set())),
                 "unexpected request output list",
             )
             same(tree(target), {"command.json": previous, **row["files"]})
@@ -326,6 +333,8 @@ def review(out, pin, inputs, retained, log):
     for name, value in latest.items():
         same(read(root / "latest" / name), value)
     expected = {"chronicle/" + name for name in programs}
+    if program:
+        expected.add("broker/shutdown/retire.json")
     expected |= {"broker/shutdown/" + name for name in ("command.json", "stdout", "stderr")}
     expected |= {
         "broker/requests/" + key + "/" + name
