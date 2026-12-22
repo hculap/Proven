@@ -204,6 +204,7 @@ impl<'env, W: Work> Session<'env, W> {
         let mut live: Running<W> = None;
         // The preview's address, process and digest, while it runs.
         let mut shown = None;
+        // The proof is pending until the reader hears how it ended.
         let (mut building, mut proving, mut pending) = (false, false, true);
         // Whether the source itself did not compile. Repairing it helps.
         let mut rejected = false;
@@ -288,11 +289,11 @@ impl<'env, W: Work> Session<'env, W> {
                     continue;
                 }
                 News::Proof(from, result) if from == number => {
-                    pending = false;
                     let (mut reply, checked) = match result {
                         Ok(Some(Proof::Checked(reply, checked))) => (reply, Some(checked)),
                         Ok(Some(Proof::Rejected(reply))) => (reply, None),
                         Ok(Some(Proof::Unreviewed(mut reply))) => {
+                            pending = false;
                             if let Some(failure) = setback.take() {
                                 return Ok(Some(failure));
                             }
@@ -304,6 +305,7 @@ impl<'env, W: Work> Session<'env, W> {
                             }
                             continue;
                         }
+                        // The proof saw the edit before this loop did.
                         Ok(None) => break,
                         Err(errors) => (Reply::failure(errors), None),
                     };
@@ -318,6 +320,7 @@ impl<'env, W: Work> Session<'env, W> {
                         self.stop.check(self.outer)?;
                         match started {
                             Ok(Some(program)) => {
+                                pending = false;
                                 live = Some(Live::Checked(program));
                                 reply.result = if first { "STARTING" } else { "RELOADED" }.into();
                                 if !self.emit(number, inputs, &mut live, reply)? {
@@ -329,6 +332,7 @@ impl<'env, W: Work> Session<'env, W> {
                             Err(errors) => reply.diagnostics.extend(errors),
                         }
                     }
+                    pending = false;
                     reply.result = "REJECTED".into();
                     failed(reply)
                 }
