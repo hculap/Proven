@@ -574,9 +574,7 @@ class Program:
                                  self.sandboxes, dirs, self.nonces)
             if proof["refusal"]:
                 missing.append(key)
-            low, high = result["spawnWindowMs"]
-            require(run["startNs"] // 10**6 <= low <= high <= run["stopNs"] // 10**6 + 1,
-                    "stale execution timestamp")
+            spawn_interval(run, row, result["spawnWindowMs"])
             checked[key] = {**proof, "bindings": linked, "receiptSha256": a.stamp(row)}
         idle = self.tickets.idle()
         require(raw == a.wire({
@@ -621,6 +619,20 @@ class Program:
                         "sentNs": sent, "receivedNs": received, "checkedNs": checked, "releaseCredit": False},
                 "stale or foreign challenge")
         return digest(data)
+
+
+def spawn_interval(run, row, window):
+    """Correlate a single wrapper's timestamps with its own dispatch.
+
+    The Bazel log quantizes start time and elapsed time independently to
+    milliseconds. Their sum can precede the real end by less than 2 ms.
+    Preserve the stricter nanosecond order checks on the broker records.
+    """
+    low, high = window
+    require(run["startNs"] // 10**6 <= low <= high <= run["stopNs"] // 10**6 + 1,
+            "stale execution timestamp")
+    require(low * 10**6 <= row["acceptedNs"] < row["closedNs"] < (high + 2) * 10**6,
+            "dispatch outside its own spawn")
 
 
 def setup(raw, plan, bundle, starter, baseline, admission):

@@ -337,6 +337,15 @@ def verify(inputs, tickets):
 
 
 class Live(unittest.TestCase):
+    def test_command_window_cannot_replace_the_actual_spawn_window(self):
+        run = dict(startNs=1, stopNs=100_000_000)
+        row = dict(acceptedNs=10_000_000, closedNs=21_999_999)
+        review.spawn_interval(run, row, [10, 20])
+        for delta in (dict(acceptedNs=9_999_999), dict(closedNs=22_000_000),
+                      dict(closedNs=10_000_000)):
+            with self.assertRaisesRegex(ValueError, "outside its own spawn"):
+                review.spawn_interval(run, {**row, **delta}, [10, 20])
+
     def test_active_then_rejected_then_fresh_generation(self):
         tickets = review.Tickets(set())
         prior = None
