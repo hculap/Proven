@@ -226,3 +226,62 @@ memory pressure and lowers the priority of the two unchanged assembly
 and archive commands. It only runs on the enrolled GitHub job. This is
 a test of resource pressure as one possible cause. All upstream roles,
 proof and output checks remain mandatory.
+
+## Two independent observations before Program
+
+The tools at `e46309bd` are offline readers. The first selects
+`d9de71d114f8af11c0128d127b2857a9c814360f` and checks the runner's
+temporary swap calculation, job command, recorded counters and complete
+Git source manifest. The second reconstructs both the cold and restored
+campaigns and compares all inputs before it can emit an unsigned private
+assessment. The [cold](../../../tests/worker/cold_replay/README.md)
+and [restored](../../../tests/worker/restore_replay/README.md) procedures
+specify the independent inputs. Their control runs on the ARM host were
+
+| Command | Result | Private log under `r10/commission/independent` and SHA-256 |
+| --- | --- | --- |
+| `bash tests/worker/cold_replay/controls.sh "$COLD_50947738219" "$GIT_DIRECTORY" "$HELPER" "$NEW_SCRATCH"` | 3 current-source checks and 12 controls using the rejected campaign passed | `independent-controls-2.log` `a8946e6087a1342be0f4e12dabc0b6b6f069700d741acd32333589f144787587` |
+| `bash tests/worker/restore_replay/controls.sh "$GIT_DIRECTORY" "$HELPER" "$NEW_SCRATCH"` | 14 controls passed | `restore-controls-1.log` `7017bb6331384198d6f2c71d764aad729d750e4f378d0850ddfc9d9613151536` |
+
+At `ea397df4` the [Program observer](../../../toolchain/iteration/loopback/worker_review.py)
+is behind a [separate assessment join](../../../toolchain/worker/companion/program.py).
+The proposed selector is the exact hash of the library lock plus LF.
+It must bind the two independent receipts, original projection, artifacts
+and approved tool identities. The [workflow](../../../.github/workflows/worker-program.yml)
+will only respond to that explicit selector. The observer never grants
+release credit. At this revision there was no selector or approval.
+
+The 15 test modules under `toolchain/iteration/loopback` and
+`toolchain/worker/companion` ran with `python3 -IBS` in an offline
+namespace. 112 tests passed and one needed the separate M0 fixture
+(`initial/comp-program-3.log`
+`a265dbf4d5199d114c242c95073b098f6d843e60ed5c0be470016f01d96a09df`).
+With `PROVEN_M0_MEASUREMENT` set to the retained
+`50549998132/original/m0.tar.zst`, all four tests in
+`toolchain/worker/companion/test_projection.py -v` passed
+(`dispatch/commission/reader-program-2.log`
+`3b1b66fd521ac4e62baff570647c87a8925725d5ff2aef6e88556e4fcfb439d6`).
+
+## One decode per independent Upstream audit
+
+At `5b06dba9` each bounded replay checks the original log against
+the authenticated bytes before and after the pass. It applies the
+restored and invocation rules to every decoded row and consumes the
+product map once, within the same borrowed command, graph and authority.
+The oversized path retains the streaming readers. Broker checks and the
+separate pre-Graph and post-Program audits remain mandatory.
+
+The four paired ARM observations of the retained `50930557463`
+ledger produced component medians of 1,133.383 ms for the previous path
+and 408.078 ms for the paired path. The median of paired differences was
+727.516 ms. These cover the compared decoder and original checks only.
+See `latency-fastpath/host-residual/reports/summary.json`
+(`98016f0622e808cfc7fe6becc1ea1290b27268ac12c9e771589b739bec2b337a`).
+No x86 latency decision follows from this measurement.
+
+| Command in `tools/proven` | Result | Log under `r10/rust/reports` and SHA-256 |
+| --- | --- | --- |
+| `cargo test --locked --offline --all-targets` | 233 passed, 48 environment-dependent ignored | `paired1.log` `9f98f0328a8a3ba20d83b1f53800e495c96468c05442f7fc287e658f26566368` |
+| `cargo clippy --locked --offline --all-targets -- -D warnings` | Exit 0 | `paired-clippy1.log` `9d80ae79c8cae47b24adefbaf4a5843d5d8f4fb9ef26a24ce8a37afb81e9c8cc` |
+| `cargo test --locked --offline --lib engine::iteration::tests::hosted -- --ignored --nocapture` | `50890217734` archived replay passed | `paired-full1.log` `1d696e0b1fa04b54d5e8744ff16607cfc0ff54f8d890858931c4717b852db5ba` |
+| `cargo test --locked --offline --lib engine::upstream::tests:: -- --ignored --nocapture` | All 4 passed, including original cold and warm captures | `restore-md3.log` `3831421e98ab4b726ce153e7a29a4c7733ef5996c10945137ba81522e97d659a` |

@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 03:23 UTC
+
+**FAIL.** Latest locally checked code `5b06dba9a3d8f6849f15625e779ef9374d04b3c0` passed [paired ledger replay, tests and Clippy](evidence/iteration-worker/COMMISSION.md#one-decode-per-independent-upstream-audit). The independent cold and restoration readers and the restricted unsigned Program observer are present. No new library lock or timing approval has been issued.
+
+[Cold run 50959062504](https://github.com/hculap/Proven/actions/runs/50959062504) is executing Upstream. Authenticate originals and reproduce the offline assessment twice before a separate restore job. [Phase 23](evidence/iteration-worker/link-failure-23.json) stopped at the first verdict with a project mapping refusal. [Phase 24](https://github.com/hculap/Proven/actions/runs/50961092977) is building with argument checks bound to the measured kernel command. Inspect each mapping, current proof, independent products and failed cases. Keep T13, G7, G8 and T14 frozen until a new qualified baseline satisfies all speed gates.
+
 ### 22 December 2026, 03:02 UTC
 
 **FAIL.** The [fourth cold experiment](evidence/iteration-worker/COMMISSION.md) lost the GitHub runner. Preserved the original failure annotation and its only artifact. `78166b66` remains the latest local Rust test revision. The original independent archive reader is tracked at `33474275`. All 12 historical refusal controls passed. It needs a separately reviewed configuration for the new workflow.
