@@ -79,7 +79,7 @@ def kind(info):
     )
 
 
-def retain(state, out, lock, *, wire=False):
+def retain(state, out, lock, *, wire=False, commission=False):
     """Keep regular allowlisted files, including incomplete ones, without reencoding."""
     root = fresh(out / "native")
     base = private(lock)
@@ -101,6 +101,8 @@ def retain(state, out, lock, *, wire=False):
                 # caches, Bazel work trees, scratch or pending checker state.
                 records.append({"path": name, "type": category})
                 target = permitted(name, base, wire=wire)
+                if commission and re.fullmatch("broker/requests/" + UUID + r"/dispatch\.json", name):
+                    target = "file"
                 if target is None:
                     if name.startswith(("broker/", "chronicle/", base + "/records/", base + "/latest/")):
                         invalid.append(name)

@@ -127,7 +127,10 @@ def order(rows, previous, roles):
     return chain_ids, [row for row, _ in current]
 
 
-def collect(previous, roles, *, wire=False):
+def collect(previous, roles, *, wire=False, commission=False):
+    if commission:
+        require(not previous and roles == ["graph", "upstream"] and not wire,
+                "commissioning cannot extend a program chain")
     private(ROOT)
     rows = []
     for folder in private(REQUESTS).iterdir():
@@ -141,6 +144,8 @@ def collect(previous, roles, *, wire=False):
         )
         output = output_file(row, wire)
         expected = {"stdout", "stderr", "events.jsonl", output}
+        if commission and row["role"] == "upstream":
+            expected.add("dispatch.json")
         require(
             {path.name for path in folder.iterdir()} == expected | {"command.json"},
             "unexpected request member",

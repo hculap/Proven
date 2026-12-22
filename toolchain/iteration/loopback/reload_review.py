@@ -492,7 +492,7 @@ class Broker:
         self.requests, self.sessions, self.seen = [], set(), seen
         self.server = self.bazel = self.cold = self.library = self.restore = None
 
-    def request(self, key, role, code, physical, peer, inputs, before, logs):
+    def request(self, key, role, code, physical, peer, inputs, before, logs, *, commission=False):
         require(re.fullmatch(core.UUID, key) and key not in {k for k, _ in self.requests},
                 "repeated or invalid command")
         target = self.folder / "broker/requests" / key
@@ -504,6 +504,12 @@ class Broker:
         output = ("program.pb" if proto else "program.json") if role == "graph" else "spawns.json"
         base = "/work/broker/requests/" + key + "/"
         hashes = {k: logs[role + "/" + k] for k in ("events.jsonl", "stdout", "stderr", output)}
+        if commission:
+            require("workerCommission" in self.plan and self.reader is None
+                    and (number, role) in ((1, "graph"), (2, "upstream")),
+                    "wrong commissioning request")
+            if role == "upstream":
+                hashes["dispatch.json"] = logs["upstream/dispatch.json"]
         actual = {"command.json": digest(line), **hashes}
         members(target, actual)
         exact(tree(target), actual, "different raw command bytes")

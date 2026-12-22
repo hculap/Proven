@@ -205,11 +205,56 @@ def assemble():
     })
 
 
+def exercise():
+    from toolchain.iteration.appliance import inventory
+    from toolchain.iteration.loopback import prepare
+
+    run = host()
+    subject = read(build.LOGS / "assembly.json")
+    identity = subject["identity"]
+    require(
+        subject["format"] == EXPERIMENT and subject["mode"] == "commission"
+        and subject["baseReceiptSha256"] == RECEIPT and subject["planSha256"] == PLAN
+        and subject["baseRevision"] == SOURCE and subject["signed"] is False
+        and subject["releaseCredit"] is False and identity["revision"] == run["controller"]
+        and identity["runId"] == run["runId"] and identity["attempt"] == 1
+        and identity["sourcesSha256"] == sha(build.EVIDENCE / "proven.sha256"),
+        "wrong build",
+    )
+    for name in ("worker-components.json", "sdk.lock.json", "assembly.json"):
+        immutable(EVIDENCE / name, (build.LOGS / name).read_bytes())
+    require(sha(EVIDENCE / "worker-components.json") == sha(build.SDK / CONFIG)
+            == subject["componentsSha256"], "different worker metadata")
+    lock = read(EVIDENCE / "sdk.lock.json", subject["sdkLockSha256"])
+    require(compare(original(), lock, subject, run["controller"]) == subject["additionalEntries"],
+            "different worker subject")
+    entries = inventory.expected({
+        **subject, "format": "proven.iteration.v1", "revision": identity["revision"],
+    }, lock)
+    before = inventory.inspect(build.SDK, entries)
+    write(EVIDENCE / "before.json", before)
+    # This descriptor binds an engineering assembly to its observer only.
+    descriptor = {
+        "format": EXPERIMENT,
+        "signed": False, "releaseCredit": False,
+        "source": {"revision": identity["revision"]},
+        **{k: subject[k] for k in ("cliSha256", "sdkLockSha256", "operatorSha256")},
+    }
+    write(EVIDENCE / "assembly-input.json", descriptor)
+    try:
+        outcome = prepare.commission(ROOT, build.SDK, subject, descriptor, run["runId"], run["controller"])
+        require(type(outcome) is int and outcome == 0, "commissioning refused")
+    finally:
+        after = inventory.inspect(build.SDK, entries)
+        write(EVIDENCE / "after.json", after)
+        require(after == before, "commissioning SDK changed")
+
+
 def main():
     os.umask(0o022)
     require(not {"GH_TOKEN", "GITHUB_TOKEN", "PROVEN_SDK_DIGEST"} & os.environ.keys(),
             "unclean commissioning environment")
-    actions = {"install": authenticated, "assemble": assemble}
+    actions = {"install": authenticated, "assemble": assemble, "exercise": exercise}
     require(len(sys.argv) == 2 and sys.argv[1] in actions, "invalid mode")
     try:
         actions[sys.argv[1]]()

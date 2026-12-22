@@ -80,6 +80,9 @@ if (( $# == 10 )); then
         "$here/../../../tests/sdk/developer/subjects.py" "$here/../../../tests/sdk/developer/cases.py" \
         "$root/operator/tools/"
     marker=$(<"$controls/experiment.txt")
+    if [[ $marker == commission-library-01 ]]; then
+        install -m444 "$here/commission.py" "$here/commission_profile.py" "$root/operator/tools/"
+    fi
     if [[ $marker == rust-peer-03 || $marker == reload-02 ]]; then
         install -m444 "$here/../graph_wire.py" "$root/operator/tools/"
     fi

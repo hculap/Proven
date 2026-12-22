@@ -165,6 +165,10 @@ def main():
         marker = (p.INPUT / "experiment.txt").read_bytes()
         require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n")),
                 "unbound graph transport")
+        if "workerCommission" in data or marker.startswith(b"commission-"):
+            import commission
+
+            return commission.experiment(peer, data, sys.argv[2], server, marker)
         if "admissionLatency" in data or marker.startswith(b"admission-"):
             import admission_run
 

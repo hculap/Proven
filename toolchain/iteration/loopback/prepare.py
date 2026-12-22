@@ -51,8 +51,20 @@ def selected(marker):
 
 
 def exercise(root, sdk, build, manifest, session, controller):
-    marker = (HERE.parent / "rehearse.txt").read_bytes()
-    native = selected(marker)
+    return _exercise(root, sdk, build, manifest, session, controller, None)
+
+
+def commission(root, sdk, build, manifest, session, controller):
+    from toolchain.iteration.loopback import commission_profile as policy
+
+    marker = (REPO / "toolchain/worker/companion/trial.txt").read_bytes()
+    require(marker == policy.MARKER, "unregistered library commissioning selector")
+    return _exercise(root, sdk, build, manifest, session, controller, policy)
+
+
+def _exercise(root, sdk, build, manifest, session, controller, policy):
+    marker = policy.MARKER if policy else (HERE.parent / "rehearse.txt").read_bytes()
+    native = bool(policy) or selected(marker)
     domain = marker in admission.MODES
     watch = marker in (b"reload-01\n", b"reload-02\n") or admission.MODES.get(marker) == "dev"
     wire = marker in WIRE
@@ -61,6 +73,8 @@ def exercise(root, sdk, build, manifest, session, controller):
     ticket = marker in (b"ticket-02\n", b"ticket-03\n", b"ticket-04\n")
     require(ticket or b"ticket-" not in marker.lower(), "malformed ticket selector")
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
+    if policy:
+        tools = [*tools, HERE / "commission.py", HERE / "commission_profile.py"]
     if domain:
         tools = [*tools, *admission.additions(HERE)]
     if watch:
@@ -82,10 +96,18 @@ def exercise(root, sdk, build, manifest, session, controller):
     else:
         shutil.copyfile(FIXTURE, controls / "edit.json")
     (controls / "experiment.txt").write_bytes(
-        marker if wire or domain else b"ticket-02\n" if ticket else b"action-01\n" if action else
+        marker if policy or wire or domain else b"ticket-02\n" if ticket else b"action-01\n" if action else
         b"reload-01\n" if watch else b"rust-peer-01\n" if native else b"loopback-02\n"
     )
     extra = {}
+    if policy:
+        pin = sha(out / "worker-components.json")
+        require(sha(sdk / "share/locks/worker.json") == pin == build["componentsSha256"]
+                and build["releaseCredit"] is manifest["releaseCredit"] is False
+                and build["cliSha256"] == manifest["cliSha256"]
+                and build["operatorSha256"] == manifest["operatorSha256"],
+                "different commissioning assembly")
+        extra["workerCommission"] = policy.settings(pin)
     if wire:
         extra["warmGraphProto"] = {"format": "proven.warm-graph-proto.v1", "releaseCredit": False}
     if domain:
@@ -126,6 +148,9 @@ def exercise(root, sdk, build, manifest, session, controller):
         and build["sdkLockSha256"] == inputs["sdkLockSha256"],
         "different package",
     )
+    if policy:
+        policy.check(inputs, marker, read(out / "sdk.lock.json", inputs["sdkLockSha256"]),
+                     read(out / "worker-components.json", extra["workerCommission"]["componentsSha256"]))
     pin = write(controls / "plan.json", inputs)
     before = tree(controls)
     write(out / "controls.json", before)
@@ -157,7 +182,7 @@ def exercise(root, sdk, build, manifest, session, controller):
         if native:
             from toolchain.iteration.loopback.rust_review import retain
 
-            retained = retain(state, out, inputs["sdkLockSha256"], wire=wire)
+            retained = retain(state, out, inputs["sdkLockSha256"], wire=wire, commission=bool(policy))
         require(tree(controls) == before, "different controls")
     require(job["exit"] == 0, "incomplete loopback observation")
     log = (out / "guest" / "stdout").read_bytes().splitlines()
@@ -169,6 +194,11 @@ def exercise(root, sdk, build, manifest, session, controller):
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if policy:
+        from toolchain.iteration.loopback import commission_review
+
+        commission_review.finish(root)
+        return 0
     if domain:
         from toolchain.iteration.loopback.admission_replay import review
 

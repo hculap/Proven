@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=all)"
-          cmp toolchain/worker/companion/trial.txt <(echo commission-components-01)
+          cmp toolchain/worker/companion/trial.txt <(echo commission-library-01)
           mkdir -p out/iteration/evidence/engineering out/build/{home,evidence}
           git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
@@ -46,6 +46,12 @@ jobs:
         run: |
           set -euo pipefail
           toolchain/swap.sh
+          python3 -IBS toolchain/worker/companion/test_projection.py -v
+          python3 -IBS toolchain/iteration/loopback/test_commission.py -v
+          python3 -IBS toolchain/iteration/loopback/test_rust_peer.py
+          python3 -IBS toolchain/iteration/loopback/test_rust_reload.py
+          python3 -IBS toolchain/iteration/loopback/test_admission_latency.py
+          python3 -IBS toolchain/iteration/loopback/test_handoff.py
           python3 -IBS toolchain/worker/companion/assembly.py install
           cd out/build
           env -i PATH=/usr/bin:/bin "$GITHUB_WORKSPACE/toolchain/cycle/rust.sh" fetch
@@ -71,11 +77,27 @@ jobs:
           path: out/build/kit.tar.zst
           compression-level: 0
           if-no-files-found: error
+      - name: Execute only the cold upstream rules in a second isolated guest
+        run: |
+          set -euo pipefail
+          python3 -IBS toolchain/worker/companion/assembly.py exercise
+          python3 -IBS toolchain/worker/companion/cache.py cold
+          sha256sum out/iteration/cold/library.tar.zst
+      - name: Keep the unapproved cache separate from the SDK and the audit log
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-cold-${{ github.run_attempt }}
+          path: out/iteration/cold/library.tar.zst
+          compression-level: 0
+          if-no-files-found: error
       - name: Preserve original records, diagnostics and measured inputs
         if: always()
         run: |
           set -euo pipefail
           cp --parents .github/workflows/worker-commission.yml toolchain/worker/companion/{*.py,*.json,*.sh,*.txt} \
+            toolchain/iteration/loopback/{*.py,guest.sh} toolchain/iteration/appliance/*.py \
+            toolchain/iteration/{hostcost,probe}.py toolchain/iteration/seal.sh toolchain/actions.py \
+            toolchain/m0/{experiment,library}.py toolchain/iteration/driver/ticket/operator/*.py \
             toolchain/{guest.sh,swap.sh,pins.env,artifacts.py,cycle/rust.sh} toolchain/worker/ticket/{*.py,*.sha256} \
             out/iteration/evidence/engineering/
           cp -R out/build/evidence out/iteration/evidence/builder
