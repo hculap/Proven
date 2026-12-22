@@ -485,7 +485,13 @@ impl Peer {
             self.idle()? == idle && self.observe()? == self.live,
             "different worker boundary",
         )?;
-        wire.send(b"K", &|| self.exclusive())
+        // PID 1 starts its descriptor census as soon as K is visible.
+        // Release the temporary socket handle before signalling that point.
+        drop(wire);
+        let n = protocol::retry(HANDSHAKE, &|| self.exclusive(), || {
+            (&self.lifetime).write(b"K")
+        })?;
+        require(n == 1, "short observer acknowledgement")
     }
 
     fn finish(&mut self) -> io::Result<()> {
