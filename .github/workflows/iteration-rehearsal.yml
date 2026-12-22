@@ -93,7 +93,7 @@ jobs:
           if [[ $(<toolchain/iteration/rehearse.txt) =~ ^(action-0[1234]|ticket-0[234])$ ]]; then
             cp --parents toolchain/iteration/driver/build.sh toolchain/iteration/driver/action/{Cargo.*,src/*,ticket/*} \
               toolchain/iteration/driver/{operator,ticket/operator}/*.py toolchain/{guest.sh,pins.env,cycle/rust.sh,sdk/rust.sh} \
-              toolchain/worker/ticket/{acquire.py,projected.sha256} toolchain/iteration/driver/ticket/derive.py \
+              toolchain/worker/ticket/{acquire.py,commission.py,provenance.py,projected.sha256} toolchain/iteration/driver/ticket/derive.py \
               out/iteration/evidence/engineering/
             if test -d out/build/evidence; then
               cp -R out/build/evidence out/iteration/evidence/driver

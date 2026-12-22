@@ -5,7 +5,7 @@ from pathlib import Path
 
 from probes import require, sha
 
-IMAGE = "19cf540ab0bdd142737f5bb611b5e2c4ad41b36becc0bf9ee588d8a744fecc7f"
+IMAGE = "c98f560f8c7029dd5d1f641c8505fe7cba04a125c14ee5702c1d6dfc38f44af8"
 ADAPTER = "f86d4161005bc11582ac89e5c98e0206e29aaf72f35970cdaf85b8d1af701a16"
 GRAPH = "d77cc1ff3b97e7aa3d39ac75813b084a77b7204465b991a277dd80ff4f8e1a16"
 PRISTINE = "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0"

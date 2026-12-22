@@ -11,6 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).absolute().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import artifacts as api
+from worker.ticket import commission
 
 ROOT = HERE.parents[2] / "out/build/ticket"
 RUN = 50908240245
@@ -56,30 +57,38 @@ def admission():
     }
 
 
-def acquire():
+def selection(projected):
+    api.require(type(projected) is bool, "invalid ticket selector")
+    return commission.admission() if projected else admission()
+
+
+def acquire(*, projected=False):
+    doc = selection(projected)
+    run = doc["run"]["run"]
     api.require(
-        api.run_info(RUN, REV, "ticket-build") == admission()["run"],
+        api.run_info(run, doc["run"]["commit"], "ticket-build") == doc["run"],
         "wrong worker build",
     )
     ROOT.mkdir(mode=0o700)
-    for pin, kind in ((RECORD, "evidence"), (ENGINE, "worker")):
-        api.require(api.lookup(RUN, pin["name"]) == pin, "unapproved worker archive")
+    for pin, kind in ((doc["record"], "evidence"), (doc["engine"], "worker")):
+        api.require(api.lookup(run, pin["name"]) == pin, "unapproved worker archive")
         directory = ROOT / kind
         api.download(pin, directory)
         api.require(
             [p.name for p in directory.iterdir()] == [kind + ".tar.zst"],
             "unexpected package",
         )
-    (ROOT / "build.json").write_text(json.dumps(admission(), sort_keys=True) + "\n")
+    (ROOT / "build.json").write_text(json.dumps(doc, sort_keys=True) + "\n")
 
 
-def authenticate(root):
+def authenticate(root, *, projected=False):
+    doc = selection(projected)
     api.require(
         (root / "build.json").read_text()
-        == json.dumps(admission(), sort_keys=True) + "\n",
+        == json.dumps(doc, sort_keys=True) + "\n",
         "wrong ticket metadata",
     )
-    for kind, expected in ARCHIVES.items():
+    for kind, expected in doc["archives"].items():
         p = root / kind / (kind + ".tar.zst")
         api.require(
             p.resolve(strict=True) == p
@@ -101,28 +110,30 @@ def authenticate(root):
 
     claims = get("claims.sources")
     api.require(
-        get("identity.sha256") == (WORKER + "  worker\n").encode()
-        and get("worker.sha256") == (ARCHIVES["worker"] + "  worker.tar.zst\n").encode()
-        and get("projected-source.txt") == admission()["sourceId"].encode()
+        get("identity.sha256") == (doc["worker"] + "  worker\n").encode()
+        and get("worker.sha256") == (doc["archives"]["worker"] + "  worker.tar.zst\n").encode()
+        and get("projected-source.txt") == doc["sourceId"].encode()
         and claims == (HERE / "projected.sha256").read_bytes()
         and hashlib.sha256(claims).hexdigest() == PROJECTION,
         "unbound compiler",
     )
+    if projected:
+        commission.verify(get)
     return root / "worker/worker.tar.zst"
 
 
-def stage(root, controls, evidence, *, relay=None):
+def stage(root, controls, evidence, *, relay=None, projected=False):
     api.require(
         "GH_TOKEN" not in os.environ and "GITHUB_TOKEN" not in os.environ,
         "unexpected credentials during staging",
     )
-    archive = authenticate(root)
+    archive = authenticate(root, projected=projected)
     image = controls / "worker"
     with image.open("xb") as f:
         subprocess.run(
             ["tar", "--zstd", "-xOf", archive, "worker"], stdout=f, check=True
         )
-    api.require(api.digest(image) == WORKER, "substituted compiler")
+    api.require(api.digest(image) == selection(projected)["worker"], "substituted compiler")
     image.chmod(0o555)
     if relay is not None:
         data = relay.read_bytes().replace(
@@ -141,5 +152,5 @@ def stage(root, controls, evidence, *, relay=None):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    api.require(len(sys.argv) == 1, "unexpected arguments")
-    acquire()
+    api.require(sys.argv[1:] in ([], ["--commission"]), "unexpected arguments")
+    acquire(projected=sys.argv[1:] == ["--commission"])
