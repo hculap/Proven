@@ -31,16 +31,16 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|(1[0-9]|2[01]))$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|(1[0-9]|2[0-2]))$ ]]; then
   python3 -IBS "$here/session.py"
 fi
 projection=(compiler/cli/rattle/src/{proofs,main}.rt)
-if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[01])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-2])$ ]]; then
   python3 -IBS "$here/claims/project.py" >"$evidence/claims.sources"
   cmp "$here/claims/projected.sha256" "$evidence/claims.sources"
   projection+=(compiler/base/src/{lib,item,item/claims}.rt)
 fi
-if [[ $(<"$here/study.txt") =~ ^phase-(1[12579]|2[01])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[12579]|2[0-2])$ ]]; then
   python3 -IBS "$here/wire/project.py" >"$evidence/decoder.sources"
   cmp "$here/wire/projected.sha256" "$evidence/decoder.sources"
   printf '\n// SDK wire tables %s\n' "$(sha256sum <"$evidence/decoder.sources" | cut -c1-64)" \
@@ -128,6 +128,12 @@ if [[ $(<"$here/study.txt") == phase-21 ]]; then
   printf '\n// SDK membership digest study %s\n' "$(sha256sum <"$evidence/shape.sources" | cut -c1-64)" \
       >>compiler/cli/rattle/src/main.rt
 fi
+if [[ $(<"$here/study.txt") == phase-22 ]]; then
+  python3 -IBS "$here/closure/project.py" >"$evidence/closure.sources"
+  cmp "$here/closure/projected.sha256" "$evidence/closure.sources"
+  printf '\n// Fresh SDK hand projection %s\n' "$(sha256sum <"$evidence/closure.sources" | cut -c1-64)" \
+      >>compiler/cli/rattle/src/main.rt
+fi
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
@@ -137,7 +143,7 @@ for src in "${projection[@]}"; do
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
 dir=build/profiling
-if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[01])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-2])$ ]]; then
   # Changes to base can affect inlined code throughout the toolchain.
   mkdir "$dir"
   optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
