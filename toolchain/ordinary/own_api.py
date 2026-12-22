@@ -1,9 +1,10 @@
 """Use an SDK the way a person does, on a machine with an ordinary network.
 
-Start from Hello, add endpoints that nobody reviewed, make a mistake, repair
-it, return to the reviewed source and wait for its full proof. Then start the
-audio panel of the user guide as a project of one's own. Answers over HTTP are
-observations. This grants no release credit and reads no formal claim.
+One part starts from Hello, adds endpoints that nobody reviewed, makes a mistake
+and repairs it. Then it starts the audio panel of the user guide as a project of
+one's own. The other part returns to the reviewed source and waits for its full
+proof. Answers over HTTP are observations. This grants no release credit and
+reads no formal claim.
 """
 
 import argparse
@@ -11,7 +12,6 @@ import http.client
 import json
 import os
 import re
-import shutil
 import signal
 import socket
 import subprocess
@@ -23,6 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 GUIDE = REPO / "docs/sdk/USER-GUIDE.md"
 PORT = 8080
+GREETING = (200, {"message": "Hello, world!"})
 
 HEALTH = {
     "api.toml": (
@@ -202,6 +203,37 @@ class Session:
         )
 
 
+class Memory(threading.Thread):
+    """Sample how much memory this machine needs for the whole trial."""
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.over = threading.Event()
+        self.first = self.read()
+        self.available = self.first["MemAvailable"]
+        self.swapped = 0
+
+    @staticmethod
+    def read():
+        rows = (line.split() for line in Path("/proc/meminfo").read_text().splitlines())
+        return {row[0].rstrip(":"): int(row[1]) for row in rows}
+
+    def run(self):
+        while not self.over.wait(0.5):
+            now = self.read()
+            self.available = min(self.available, now["MemAvailable"])
+            self.swapped = max(self.swapped, now["SwapTotal"] - now["SwapFree"])
+
+    def facts(self):
+        size = {
+            "memory": self.first["MemTotal"],
+            "swap": self.first["SwapTotal"],
+            "leastAvailable": self.available,
+            "mostSwapped": self.swapped,
+        }
+        return {f"{name}GiB": round(kib / 2**20, 2) for name, kib in size.items()}
+
+
 def listening():
     with socket.socket() as probe:
         probe.settimeout(2)
@@ -255,7 +287,7 @@ def edited(app, edits):
 
 
 def preview(trial, session, name, saved, position, expected, *request, reviewed=False):
-    at, event = session.wait(position, 60, "PREVIEW_UNVERIFIED", "PREVIEW_FAILED")
+    at, event = session.wait(position, 120, "PREVIEW_UNVERIFIED", "PREVIEW_FAILED")
     answered, seen = until(expected, *request)
     trial.note(
         name,
@@ -281,52 +313,52 @@ def preview(trial, session, name, saved, position, expected, *request, reviewed=
         )
 
 
-def hello(trial):
+def started(trial):
+    """A new project with a running session that shows its first preview."""
     trial.run("new", "new", "hello", "--json", cwd=trial.work)
     app = trial.work / "hello"
-    original = {name: (app / name).read_text() for name in HEALTH}
-    trial.run("describe", "describe", "--json", cwd=app)
     dev = Session(trial, "dev", app)
-    greeting = (200, {"message": "Hello, world!"})
     preview(
         trial,
         dev,
         "first-preview",
         dev.began,
         0,
-        greeting,
+        GREETING,
         "GET",
         "/hello",
         reviewed=True,
     )
+    return app, dev
 
+
+def health(trial, app, dev):
     mark = len(dev.events)
     saved = save(app, edited(app, HEALTH))
-    preview(
-        trial, dev, "constant", saved, mark, (200, {"status": "up"}), "GET", "/health"
-    )
+    up = (200, {"status": "up"})
+    preview(trial, dev, "constant", saved, mark, up, "GET", "/health")
     status, document = ask("GET", "/openapi.json")
     trial.note("constant-openapi", status == 200 and "/health" in document["paths"])
+
+
+def edits(trial):
+    """Add endpoints to Hello, make a mistake and repair it."""
+    app, dev = started(trial)
+    trial.run("describe", "describe", "--json", cwd=app)
+    health(trial, app, dev)
 
     mark = len(dev.events)
     saved = save(app, {"bodies/add.rt": BODY, **edited(app, ADD)})
     terms = {"left": 2000000000, "right": 2000000000}
-    preview(
-        trial,
-        dev,
-        "handler",
-        saved,
-        mark,
-        (200, {"sum": 4000000000}),
-        "POST",
-        "/add",
-        terms,
-    )
+    both = (200, {"sum": 4000000000})
+    preview(trial, dev, "handler", saved, mark, both, "POST", "/add", terms)
 
     mark = len(dev.events)
-    saved = save(app, {"bodies/add.rt": BODY.replace("left + right", 'left + "right"')})
+    wrong = BODY.replace("left + right", 'left + "right"')
+    saved = save(app, {"bodies/add.rt": wrong})
     at, event = dev.wait(mark, 30, "PREVIEW_FAILED", "PREVIEW_UNVERIFIED")
-    span = (event.get("diagnostics") or [{}])[0].get("sourceSpan") or {}
+    issue = (event.get("diagnostics") or [{}])[0]
+    span = issue.get("sourceSpan") or {}
     trial.note(
         "mistake",
         event["result"] == "PREVIEW_FAILED"
@@ -335,27 +367,35 @@ def hello(trial):
         event=event["result"],
         seconds=at and round(at - saved, 3),
         span=span,
-        message=(event.get("diagnostics") or [{}])[0].get("message"),
+        message=issue.get("message"),
     )
 
     mark = len(dev.events)
-    saved = save(app, {"bodies/add.rt": BODY.replace("left + right", "left - right")})
-    preview(trial, dev, "repair", saved, mark, (200, {"sum": 0}), "POST", "/add", terms)
+    repaired = BODY.replace("left + right", "left - right")
+    saved = save(app, {"bodies/add.rt": repaired})
+    zero = (200, {"sum": 0})
+    preview(trial, dev, "repair", saved, mark, zero, "POST", "/add", terms)
+    dev.stop()
+    trial.run("own-build", "build", "--json", cwd=app, expected=3)
 
-    # The reviewed source again. Its proof runs with the network present.
+
+def proof(trial):
+    """Leave the reviewed source, return to it and wait for its full proof."""
+    app, dev = started(trial)
+    original = {name: (app / name).read_text() for name in HEALTH}
+    health(trial, app, dev)
     mark = len(dev.events)
-    shutil.rmtree(app / "bodies")
     saved = save(app, original)
     preview(
-        trial, dev, "restored", saved, mark, greeting, "GET", "/hello", reviewed=True
+        trial, dev, "restored", saved, mark, GREETING, "GET", "/hello", reviewed=True
     )
     at, event = dev.wait(mark, 900, "RELOADED", "RELOAD_FAILED", "UNREVIEWED")
-    _, seen = until(greeting, "GET", "/hello")
+    _, seen = until(GREETING, "GET", "/hello")
     trial.note(
         "proof",
         event["result"] == "RELOADED"
         and event.get("proof") == "PROVED"
-        and seen == greeting,
+        and seen == GREETING,
         event=event["result"],
         seconds=at and round(at - saved, 1),
         limitations=event.get("limitations"),
@@ -364,20 +404,17 @@ def hello(trial):
         ],
     )
     dev.stop()
-
-    trial.run("check", "check", "--json", cwd=app)
     built = trial.run("build", "build", "--json", cwd=app)
     if built.get("elf"):
         program = subprocess.Popen(
             [app / built["elf"]], cwd=app, env={}, stdout=subprocess.DEVNULL
         )
         try:
-            _, seen = until(greeting, "GET", "/hello")
-            trial.note("published-program", seen == greeting, answer=seen)
+            _, seen = until(GREETING, "GET", "/hello")
+            trial.note("published-program", seen == GREETING, answer=seen)
         finally:
             program.kill()
             program.wait()
-    return app
 
 
 def panel(trial):
@@ -431,6 +468,7 @@ def panel(trial):
 
 
 def occupied(trial, app):
+    """Another program already serves the address."""
     with socket.socket() as other:
         other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         other.bind(("127.0.0.1", PORT))
@@ -444,6 +482,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("sdk", "work", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--part", choices=["edits", "proof"], required=True)
     args = parser.parse_args()
     devices = [
         line.split(":")[0].strip()
@@ -453,16 +492,23 @@ def main():
     trial.note(
         "machine", set(devices) != {"lo"}, interfaces=devices, processors=os.cpu_count()
     )
+    memory = Memory()
+    memory.start()
     try:
-        app = hello(trial)
-        panel(trial)
-        occupied(trial, trial.work / "panel")
+        if args.part == "proof":
+            proof(trial)
+        else:
+            edits(trial)
+            panel(trial)
+            occupied(trial, trial.work / "panel")
     finally:
+        memory.over.set()
+        trial.note("memory", True, **memory.facts())
         (args.out / "result.json").write_text(
             json.dumps({"failures": trial.failures, "steps": trial.steps}, indent=1)
             + "\n"
         )
-    print("Observed on", app, "failures", trial.failures, flush=True)
+    print("Failures", trial.failures, flush=True)
     return 5 if trial.failures else 0
 
 

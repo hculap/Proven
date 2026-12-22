@@ -10,7 +10,11 @@ jobs:
   pilot:
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [edits, proof]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,10 +46,10 @@ jobs:
           python3 -IBS toolchain/ordinary/assemble.py
           mkdir "$RUNNER_TEMP/person"
           python3 -IBS toolchain/ordinary/own_api.py --sdk out/developer-pilot/unsigned \
-            --work "$RUNNER_TEMP/person" --out out/ordinary
+            --work "$RUNNER_TEMP/person" --out out/ordinary --part ${{ matrix.part }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: own-api-${{ github.run_attempt }}
+          name: own-api-${{ matrix.part }}-${{ github.run_attempt }}
           path: out/ordinary
           if-no-files-found: error
