@@ -97,13 +97,18 @@ the witness dependency with its starter version.
   edit must first show a preview that is labelled as unverified and names no
   run, proof or checked executable. The full proof then has to replace it at
   startup and on reload. A broken proof is reported while its preview stays
-  up. Two edits and the final signal arrive while a proof is running. Each
-  one must stop that proof, and its run must hold no result. An unapproved
-  edit gets neither a preview nor a proof. The old listener must disappear
-  on every edit, and no process may outlive the session. For each program
-  verify the actual child, executable identity and socket ownership, then
-  capture `GET /hello` and `GET /openapi.json`. The latter must match the
-  independent SDK reference. HTTP observations are tests.
+  up. An unapproved edit gets neither a preview nor a proof. The old listener
+  must disappear on every edit. For each program verify the actual child,
+  executable identity and socket ownership, then capture `GET /hello` and
+  `GET /openapi.json`. The latter must match the independent SDK reference.
+  HTTP observations are tests.
+
+  Two edits and the final signal arrive while a proof is running. Each one
+  must stop that proof, and its run must hold no result. The host seals only
+  a run that still matches the project. An edit therefore leaves the command
+  record without a `state.json`, and only the run that the signal stopped is
+  sealed as cancelled. Neither a process nor a working directory may outlive
+  the session.
 
   The clock for a preview runs from the save to the first response of the
   process that the event names. Each preview except the first is held to the

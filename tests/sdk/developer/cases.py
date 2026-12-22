@@ -518,7 +518,12 @@ class Exercise:
         self.abandoned(watch.stopped + 1)
 
     def abandoned(self, count):
-        """Runs that an edit or the final signal stopped hold no result."""
+        """Runs that an edit or the final signal stopped hold no result.
+
+        The host seals only a run that still matches the project. An edit
+        therefore leaves a command record and no state. The signal changes no
+        source, so the last run is sealed as cancelled.
+        """
         subjects = self.tape.subjects
         accepted = {subjects.source_id(view): view for view in ("starter", "restored")}
         left = {p.name for p in local(self.app, "out").iterdir()}
@@ -526,17 +531,42 @@ class Exercise:
         require(len(left) == count, "missing or unexplained stopped run")
         for key in sorted(left):
             run = local(self.app, "out/" + token(key))
-            state = read(direct(run, "state.json"))
+            records = [p.name for p in local(run, "commands").iterdir()]
+            require(len(records) == 1, "missing or repeated stopped command")
+            path = direct(run, "commands/" + records[0])
+            row = read(path)
             require(
-                state["runId"] == key
-                and state["proof"] is None
-                and not (run / "bin").exists(),
-                "a stopped run published a verdict",
+                row["runId"] == key
+                and row["command"] == "dev"
+                and records[0] == token(row["invocation"]) + ".json"
+                and row["source"] in accepted
+                and row["exit"] in (3, 6),
+                "different stopped command",
             )
+            sealed = (run / "state.json").exists()
+            if sealed:
+                state = read(direct(run, "state.json"))
+                require(
+                    state["runId"] == key
+                    and state["sourceId"] == row["source"]
+                    and state["proof"] is None
+                    and row["exit"] == 6
+                    and [d["code"] for d in state["diagnostics"]] == ["CANCELLED"],
+                    "a stopped run is sealed with a result",
+                )
+            require(not (run / "bin").exists(), "a stopped run published a program")
             self.stopped[key] = {
-                "view": accepted[state["sourceId"]],
-                "stateSha256": sha(run / "state.json"),
+                "view": accepted[row["source"]],
+                "invocation": row["invocation"],
+                "exit": row["exit"],
+                "commandSha256": sha(path),
+                "stateSha256": sha(run / "state.json") if sealed else None,
             }
+        require(
+            [row["view"] for row in self.stopped.values() if row["stateSha256"]]
+            == ["restored"],
+            "only the run that the signal stopped can be sealed",
+        )
 
     def refused(self, reply):
         if reply["runId"] is None:

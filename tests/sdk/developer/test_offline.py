@@ -22,7 +22,7 @@ from cache_log import (
     observations,
     terminal,
 )
-from capture import Tape, processes
+from capture import Tape, leftovers, processes
 from cases import Exercise, envelope, no_verdict, over_budget, parity, proof_hole, wire
 from incremental import TARGETS, contracts, native_command, origins, unit_cache
 from jobs import status
@@ -53,14 +53,16 @@ FIXTURE_FILE = HERE.parents[2] / "toolchain/cli/hello-control.json"
 
 class Session:
     """Stands in for the recorder and one dev session. It knows the event
-    order, not the reason for any event, and `change` may falsify one."""
+    order, not the reason for any event. `change` may falsify an event and
+    `damage` the files of a stopped run."""
 
     pid = 7
     exit = -2
 
-    def __init__(self, app, change):
+    def __init__(self, app, change, damage):
         self.app = app
         self.change = change
+        self.damage = damage
         self.view = "starter"
         self.subjects = SimpleNamespace(source_id="source {}".format)
         self.clock = self.runs = 0
@@ -75,14 +77,36 @@ class Session:
         self.clock += amount
         return self.clock
 
-    def out(self, view, proof=None):
+    def out(self):
         self.runs += 1
         key = f"p-{self.runs:032x}"
-        run = self.app / "out" / key
-        run.mkdir(parents=True)
-        state = {"runId": key, "proof": proof, "sourceId": f"source {view}"}
-        write(run / "state.json", {**state, "diagnostics": [], "generated": {}})
+        (self.app / "out" / key / "commands").mkdir(parents=True)
         return key
+
+    def stop(self, status):
+        """An edit leaves the command record. A signal also seals the run."""
+        key = f"p-{self.runs:032x}"
+        run = self.app / "out" / key
+        row = {
+            "runId": key,
+            "command": "dev",
+            "invocation": key,
+            "source": f"source {self.view}",
+            "exit": status,
+        }
+        write(run / "commands" / (key + ".json"), row)
+        if status == 6:
+            self.seal(run)
+        self.damage(self.generation, run)
+
+    def seal(self, run, proof=None):
+        state = {
+            "runId": run.name,
+            "sourceId": f"source {self.view}",
+            "proof": proof,
+            "diagnostics": [{"code": "CANCELLED"}],
+        }
+        write(run / "state.json", state)
 
     def push(self, result, status=0, **fields):
         code = {3: "REVIEW_DRIFT", 4: "OPEN_GOAL"}.get(status)
@@ -125,7 +149,7 @@ class Session:
         self.push(
             "PREVIEW_UNVERIFIED", snapshot=snapshot, data={"preview": shown}, **label
         )
-        key = self.out(self.view)
+        key = self.out()
         if self.view == "broken":
             self.push("RELOAD_FAILED", 4, runId=key, data={"preview": shown})
         else:
@@ -141,6 +165,7 @@ class Session:
         start = self.tick()
         pending, self.queue = self.queue, []
         if pending:
+            self.stop(3)
             self.push("SUPERSEDED")
         self.view = view
         self.generation += 1
@@ -155,7 +180,9 @@ class Session:
     def __enter__(self):
         return self
 
-    def __exit__(self, *_):
+    def __exit__(self, kind, *_):
+        if self.queue and kind is None:
+            self.stop(6)
         return False
 
     def receive(self, label):
@@ -180,9 +207,11 @@ class Session:
 
 
 class Previews(unittest.TestCase):
-    def play(self, change=lambda generation, doc: doc):
+    def play(
+        self, change=lambda generation, doc: doc, damage=lambda generation, run: None
+    ):
         with tempfile.TemporaryDirectory() as root:
-            tape = Session(Path(root), change)
+            tape = Session(Path(root), change, damage)
             exercise = Exercise(tape, tape.app)
 
             def record(name, doc, step, command):
@@ -203,8 +232,11 @@ class Previews(unittest.TestCase):
             [f"generation-{n}" for n in (1, 2, 3, 6)],
         )
         self.assertEqual(
-            [row["view"] for row in exercise.stopped.values()],
-            ["restored", "starter", "restored"],
+            [
+                (row["view"], row["exit"], row["stateSha256"] is not None)
+                for row in exercise.stopped.values()
+            ],
+            [("restored", 3, False), ("starter", 3, False), ("restored", 6, True)],
         )
         # The first preview compiles the library and has no limit here.
         self.assertEqual(
@@ -275,22 +307,67 @@ class Previews(unittest.TestCase):
                 self.play(change)
 
     def test_a_stopped_run_with_a_result_is_refused(self):
-        original = Session.out
+        def command(run):
+            return run / "commands" / (run.name + ".json")
 
-        def out(session, view):
-            return original(session, view, "PROVED" if session.runs == 3 else None)
+        def altered(path, **changes):
+            row = {**read(path), **changes}
+            path.unlink()
+            write(path, row)
 
-        with (
-            patch.object(Session, "out", out),
-            self.assertRaisesRegex(ValueError, "published a verdict"),
+        def early(run):
+            state = {"runId": run.name, "sourceId": read(command(run))["source"]}
+            stop = {"proof": None, "diagnostics": [{"code": "CANCELLED"}]}
+            write(run / "state.json", {**state, **stop})
+
+        for number, damage, reason in (
+            (4, early, "sealed with a result"),
+            (4, lambda run: (run / "bin").mkdir(), "published a program"),
+            (5, lambda run: command(run).unlink(), "repeated stopped command"),
+            (5, lambda run: write(run / "commands/other", {}), "repeated stopped"),
+            (5, lambda run: altered(command(run), exit=0), "different stopped command"),
+            (5, lambda run: altered(command(run), runId=KEY), "different stopped"),
+            (5, lambda run: altered(command(run), source="x"), "different stopped"),
+            (8, lambda run: (run / "state.json").unlink(), "only the run"),
+            (
+                8,
+                lambda run: altered(run / "state.json", proof="PROVED"),
+                "sealed with a result",
+            ),
+            (
+                8,
+                lambda run: altered(run / "state.json", diagnostics=[]),
+                "sealed with a result",
+            ),
         ):
-            self.play()
+            applied = []
+
+            def once_only(generation, run, number=number, damage=damage, done=applied):
+                if generation == number:
+                    done.append(run.name)
+                    damage(run)
+
+            with (
+                self.subTest(generation=number, reason=reason),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                self.play(damage=once_only)
+            self.assertEqual(len(applied), 1)
 
     def test_the_process_list_leaves_out_only_the_recorder(self):
         row = processes()[os.getpid()]
         self.assertEqual(row["parent"], os.getppid())
         self.assertGreaterEqual(row["ticks"], 0)
         self.assertNotIn(1, processes())
+
+    def test_a_working_directory_left_behind_is_noticed(self):
+        with tempfile.TemporaryDirectory() as root:
+            private = Path(root, "f" * 64)
+            for name in (KEY, "checker", "p-short"):
+                (private / name).mkdir(parents=True)
+            self.assertEqual(leftovers(Path(root)), [f"{private.name}/{KEY}"])
+            (private / KEY).rmdir()
+            self.assertEqual(leftovers(Path(root)), [])
 
 
 class Offline(unittest.TestCase):

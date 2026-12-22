@@ -1,6 +1,7 @@
 """Bidirectional frame capture. Replay reads only the nominated archive and launches nothing."""
 
 import os
+import re
 import select
 import signal
 import subprocess
@@ -51,6 +52,15 @@ def processes():
                 "ticks": int(fields[11]) + int(fields[12]),
             }
     return result
+
+
+def leftovers(private):
+    """Working directories that a command of the host has not removed."""
+    return sorted(
+        str(path.relative_to(private))
+        for path in private.glob("*/p-*")
+        if re.fullmatch("p-[0-9a-f]{32}", path.name)
+    )
 
 
 class Tape:
@@ -253,17 +263,19 @@ class Tape:
         require(any(map(busy, obs["processes"])), "the proof tools were idle")
 
     def quiet(self):
-        """Nothing that a session started may outlive it."""
+        """Nothing that a session started or built for itself may outlive it."""
 
         def observe():
             deadline = time.monotonic() + 10
             while left := processes():
                 require(time.monotonic() < deadline, f"left running {left}")
                 time.sleep(0.02)
-            return {"atNs": now(), "processes": {}}
+            kept = leftovers(GUEST / "cache/proven")
+            return {"atNs": now(), "processes": {}, "directories": kept}
 
         obs = self.event({"kind": "quiet"}, observe)
         require(obs["processes"] == {}, "a process outlived its session")
+        require(obs["directories"] == [], "a working directory outlived its session")
 
     def run(self, name, args, grant=None):
         return Process(self, name, args, grant)
