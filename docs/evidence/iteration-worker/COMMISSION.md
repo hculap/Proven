@@ -63,3 +63,40 @@ and identical source and action fingerprints. `projection-7.log`
 matched all 56 original action keys to the base cache with 7,897 objects.
 It rejected a missing action. The small archive round trip is a test
 fixture with no grant. A restored cache cannot establish a fresh execution.
+
+## First cold launch stopped at the project registry
+
+[Run 50944629783](https://github.com/hculap/Proven/actions/runs/50944629783)
+at `e3832e230d8b395312e9020b5b48ec0fee65fccb` failed on `different fresh Hello`
+in the observer. The verified archive root is `r10/commission/50944629783`.
+`worker-commission.zip` has SHA-256 `06d8bee504414efbac6febef43e51ed83f314f388151046fd048a89e29c1ad31`
+and `worker-kit.zip` has `f4e154b2f571eb410d09c116ad341a11ceace637ebcc6019c439a21702f8d67c`.
+The inner files and all 4,418 source pins matched the commit. The resulting
+CLI `6a281819e02b432278af1285bf6ab1c78a38314adffaa0e6612ddb88bcfca418`
+and lock `2a19f826d70fb281201ca3f297581f01d4c66e3917f93ea4178f3d25256ccffd`
+belong only to this failed attempt, under `worker-kit/kit`.
+
+```sh
+cd worker-commission
+sha256sum --strict --quiet -c iteration.sha256
+cd iteration/evidence
+sha256sum result/new/stdout guest/stderr
+jq '{result,exit,runId,snapshot}' result/new/stdout
+jq '.revision,.cliSha256' controls/plan.json
+jq '.identity.revision' original/build.json
+```
+
+The captured starter succeeded without a run, SHA-256 of stdout
+`f9b2739423dcd866c1b541faa8bcc9d40cf3f16dfef3a22891af8d12be3eb07d`.
+Recomputing the project snapshot from the measured template, all share files,
+CLI and original revision `adc9bb22` reproduced `3535d61ad717284f7ca10367fc78c741cfefa526aa08ad7fb966fcca74bbb105`.
+Substituting the current revision alone yielded `89fbd20d2b19f05dd3d4717ab3f5fae10f0b4f1ffc06fc696cf8887e307538f0`.
+The original registry was copied intact while the SDK origin had been updated.
+No Graph, Upstream, Program or cache authority was produced.
+
+Change `9b1d573b` rebinds only the registry revision before sealing and checks
+the entire original document and resulting entry independently in the replay.
+The offline reproduction `r10/dispatch/commission/registry-replay1.log`,
+SHA-256 `edcf4e17e0ebbae41b4981f818aac74266ae5e943b3ec3b5f953ffb156a0f369`,
+matched the original registry, recomputed the expected replacement and refused
+a changed input. The original source and its lock stay read-only.

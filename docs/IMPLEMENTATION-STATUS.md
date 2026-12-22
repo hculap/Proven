@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 01:48 UTC
+
+**FAIL.** The [first cold launch](evidence/iteration-worker/COMMISSION.md) failed its initial identity check, before any compiler launch. The output of `new` matched the pre-existing SDK revision. Corrected the registry in `9b1d573b` and independently replayed the failure. No grant issued. Local restore-only Rust checks passed at `b26d4a82` with 218 tests and four separate original-archive replays. Historical signed R9 and T13 restrictions remain in force.
+
+Running [cold retry](https://github.com/hculap/Proven/actions/runs/50947738219) and [isolated AnTT interface controls](https://github.com/hculap/Proven/actions/runs/50947314110). Authenticate and replay both archives. Check the cold-only action closure before staging a separate restore-only guest. Compare supplied keys with every independent disk hit, then evaluate the complete changed Program and signed developer workflow. No LAT clock, trial or reproduction credit from either engineering job.
+
 ### 22 December 2026, 01:23 UTC
 
 **FAIL.** [Assembly-only experiment](evidence/iteration-worker/COMMISSION.md) at `f5b7af81a7ab0533084a7133f9ce3bca7c7f15d8` passed the worker kit seal, with 4,408 tracked source inputs checked locally against 50941516202. A separate `c9a696c2` change holds sandbox descriptors under a live command to prevent directory ID recycling. On ARM64, 216 Rust tests passed with 48 environment tests skipped, and all-target Clippy passed (dispatch-p14.log, dispatch-clippy-4.log). The phase 22 separate compiler still takes 8.275618640 s per edit, before CLI or HTTP overhead.
