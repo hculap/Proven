@@ -86,6 +86,11 @@ def main(action):
     if not STUDY and doc["experiment"] == "origin-01":
         from toolchain.worker.ticket import acquire
         acquire.stage(acquire.ROOT, inputs, EVIDENCE, relay=HERE / "relay.sh", projected=True)
+    if not STUDY and doc["experiment"] == "admission-origin-01":
+        from toolchain.iteration import admission_sources
+        from toolchain.worker.ticket import acquire
+        acquire.stage(acquire.ROOT, inputs, EVIDENCE, projected=True)
+        admission_sources.stage(inputs, EVIDENCE)
     if STUDY:
         base = REPO / "out/build"
         driver = base / "profile-driver"

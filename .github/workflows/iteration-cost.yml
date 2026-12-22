@@ -30,8 +30,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 -IBS toolchain/iteration/experiment.py fetch
-          if [[ $(<toolchain/iteration/cost.txt) == origin-01 ]]; then
+          if [[ $(<toolchain/iteration/cost.txt) =~ ^(admission-)?origin-01$ ]]; then
             python3 -IBS toolchain/worker/ticket/acquire.py --commission
+          fi
+          if [[ $(<toolchain/iteration/cost.txt) == admission-origin-01 ]]; then
+            python3 -IBS toolchain/iteration/admission_sources.py fetch
           fi
       - name: Verify the offline SDK and sample inside a separate namespace
         run: python3 -IBS toolchain/iteration/experiment.py run
@@ -41,7 +44,7 @@ jobs:
           set -euo pipefail
           mkdir -p out/iteration/evidence/engineering
           cp out/build/evidence/proven.sha256 out/iteration/evidence/engineering/
-          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py,relay.sh,ticket_control.py,witness.py,graph_wire.py,graph_dump.py,loopback/chain.py} \
+          cp --parents .github/workflows/iteration-cost.yml toolchain/iteration/{cost.txt,experiment.py,guest.sh,probe.py,retained.py,hostcost.py,relay.py,relay.sh,ticket_control.py,witness.py,graph_wire.py,graph_dump.py,loopback/chain.py,admission_control.py,admission_sources.py} \
             toolchain/worker/ticket/{acquire.py,commission.py,provenance.py,projected.sha256} \
             tests/sdk/probes.py out/iteration/evidence/engineering/
           tar -C out/iteration/evidence -cf - . | zstd -T2 -o out/iteration.tar.zst

@@ -33,7 +33,10 @@ EXPECTED = {
 ROLES = ("hello", "hello.rtb", "hello.tests.theorem", "hello.theorem", "hello.verdict")
 
 
-def invoke(p, name, query=False, failure=False):
+def invoke(p, name, query=False, failure=False, *, target=None):
+    if target is None:
+        target = p.TARGET
+    require(target in ("//app:hello", "//app:admission"), "unregistered compiler control")
     path = p.RESULT / name
     args = [
         "/sdk/bin/bazel",
@@ -56,13 +59,13 @@ def invoke(p, name, query=False, failure=False):
             "--include_param_files",
             "--output=jsonproto",
             f"--output_file={path}/program.json",
-            f"deps({p.TARGET})",
+            f"deps({target})",
         ]
     else:
         args += [
             "--noexecution_log_sort",
             f"--execution_log_json_file={path}/spawns.json",
-            p.TARGET,
+            target,
         ]
     code = p.run(
         name,
