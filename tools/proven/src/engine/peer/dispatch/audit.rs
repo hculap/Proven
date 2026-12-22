@@ -56,6 +56,56 @@ fn tenant(child: &Identity, peer: &Identity) -> bool {
     child.same_guest(peer) && child.network == peer.network && child.pid > 1 && child.start > 0
 }
 
+// One command holds all its opened directory descriptors. An inode may
+// reappear under a different sandbox number only after the previous
+// driver's acknowledgment and bidirectional shutdown. The journal's key
+// order is independent of the order in which the spawns ran.
+#[derive(Default)]
+struct Directories(Vec<((u64, u64), u64, u64)>);
+
+impl Directories {
+    fn accept(&mut self, device: u64, inode: u64, start: u64, end: u64) -> io::Result<()> {
+        let id = (device, inode);
+        require(
+            device > 0
+                && inode > 0
+                && start > 0
+                && end > start
+                && self
+                    .0
+                    .iter()
+                    .all(|&(key, a, b)| key != id || end < a || b < start),
+            "overlapping or invalid compiler directory lifetime",
+        )?;
+        self.0.push((id, start, end));
+        Ok(())
+    }
+}
+
+#[test]
+fn disjoint_directory_use_in_any_journal_order() -> io::Result<()> {
+    let mut observed = Directories::default();
+    observed.accept(1, 2, 20, 30)?;
+    observed.accept(1, 2, 1, 19)?;
+    observed.accept(1, 2, 31, 40)?;
+    observed.accept(1, 3, 10, 28)?;
+    observed.accept(2, 2, 16, 29)?;
+    for (a, b) in [
+        (0, 1),
+        (12, 21),
+        (3, 36),
+        (20, 30),
+        (40, 41),
+        (42, 42),
+        (55, 53),
+    ] {
+        assert!(observed.accept(1, 2, a, b).is_err());
+    }
+    assert!(observed.accept(0, 2, 1, 3).is_err());
+    assert!(observed.accept(2, 0, 1, 3).is_err());
+    Ok(())
+}
+
 impl Observation {
     fn check(
         &self,
@@ -104,7 +154,9 @@ impl Observation {
                 && self.accepted_ns <= self.issued_ns
                 && self.issued_ns <= self.started_ns
                 && self.started_ns <= self.received_ns
-                && self.received_ns <= run.stop_ns
+                && self
+                    .closed_ns
+                    .is_some_and(|end| self.received_ns <= end && end <= run.stop_ns)
                 && child.stop_ns <= self.received_ns
                 && child.start_ns > 0
                 && child.start_ns <= child.stop_ns
@@ -195,6 +247,7 @@ impl Journal {
         let mut nonces = BTreeSet::new();
         let mut pids = BTreeSet::new();
         let mut sandboxes = BTreeSet::new();
+        let mut directories = Directories::default();
         let mut failures = 0;
         let mut utilities = 0;
         let mut generators = 0;
@@ -266,6 +319,14 @@ impl Journal {
                     && pids.insert(req.pid)
                     && sandboxes.insert(req.sandbox),
                 format!("spawn and compiler receipt disagree at {}", rule.primary),
+            )?;
+            directories.accept(
+                req.device,
+                req.inode,
+                entry.accepted_ns,
+                entry
+                    .closed_ns
+                    .ok_or_else(|| bad("missing compiler shutdown"))?,
             )?;
             failures += usize::from(entry.completion.exit != 0);
         }

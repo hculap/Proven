@@ -6,6 +6,7 @@ import shutil
 
 from common import checksum, digest, direct, fresh, local, read, require, sha, tree, write
 from toolchain.iteration.loopback import commission_audit as audit
+from toolchain.iteration.loopback import commission_aliases
 from toolchain.iteration.loopback import commission_profile as policy
 from toolchain.iteration.loopback import reload_review as q
 from toolchain.iteration.loopback import rust_review as core
@@ -88,7 +89,7 @@ def retain(root, *, restoration=False):
         q.members(state / "actions", ["lanes"])
         q.members(state / "actions/lanes", [])
     products = state / audit.EXEC.removeprefix("/work/") / audit.PREFIX
-    write(out / "commission-products.json", {audit.PREFIX + k: v for k, v in tree(products).items()})
+    commission_aliases.collect(out, products)
     write(out / "commission-cache.json", tree(state / "cache"))
 
 

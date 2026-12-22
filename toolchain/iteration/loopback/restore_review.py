@@ -62,6 +62,7 @@ def inspect(root, approval):
     }, "wrong restore result")
     restored, products = ledger.replay(directories[0] / "program.json", directories[1], row, cold)
     q.exact(read(out / "commission-products.json"), products, "changed library products")
+    evidence.commission_aliases.verify(out, directories[0] / "program.json", products)
     counts = evidence.cache(manifest["files"], products, restored["cacheActions"])
     return {
         "format": "proven.worker-restoration-review.v1", "status": "OBSERVED", "restored": True,

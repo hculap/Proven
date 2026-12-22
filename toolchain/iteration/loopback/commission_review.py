@@ -225,6 +225,7 @@ def requests(out, plan, admission, measurement, drain, observed, physical, serve
     }, "wrong reported observation")
     details, products = audit.replay(directories[0] / "program.json", directories[1], row, seen)
     q.exact(read(out / "commission-products.json"), products, "different physical library files")
+    evidence.commission_aliases.verify(out, directories[0] / "program.json", products)
     counts = evidence.cache(read(out / "commission-cache.json"), products, details["cacheActions"])
     return {**details, "receipts": broker.requests, "events": events, "inventory": counts,
             "elapsedNs": elapsed, "server": server, "shutdown": drain}

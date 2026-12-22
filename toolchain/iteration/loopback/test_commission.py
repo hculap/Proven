@@ -51,7 +51,7 @@ def receipt(run, rule, approval, files, number, observed=True):
     return dict(request=command, grant=grant, ready=ready, result=None, completion=end,
                 acknowledged=dict(completionSha256=a.stamp(end), nonce=command["nonce"]),
                 primary=rule["primary"], family=dict(driver=driver, wrapper=wrapper, daemon=run["server"]),
-                acceptedNs=t + 5, issuedNs=t + 17, startedNs=t + 17, receivedNs=t + 72,
+                acceptedNs=t + 5, issuedNs=t + 17, startedNs=t + 17, receivedNs=t + 72, closedNs=t + 76,
                 inputsSha256=files["inputsSha256"], outputsSha256=files["outputsSha256"], trace=None)
 
 
@@ -151,6 +151,7 @@ class Controls(unittest.TestCase):
             ("family.wrapper.exe", a.DRIVER), ("family.driver.parent", 2),
             ("family.daemon.pid", 10), ("family.driver.mount", "mnt:[9]"),
             ("result", {}), ("trace", {}), ("receivedNs", 4000), ("issuedNs", 19),
+            ("closedNs", 4000), ("closedNs", 4), ("closedNs", None),
             ("outputsSha256", PIN), ("primary", "app"),
         ]:
             with self.subTest(field=path):
@@ -185,6 +186,55 @@ class Controls(unittest.TestCase):
             evidence.cache(index, {KEY: OTHER}, keys)
         with self.assertRaises(ValueError):
             evidence.cache(index, {KEY: PIN}, dict.fromkeys([PIN, *list(keys)[:-1]]))
+
+
+class DirectoryEvidence(unittest.TestCase):
+    def test_exact_lifetime(self):
+        periods = set()
+        request = {"device": 9, "inode": 18}
+        run = {"startNs": 1, "stopNs": 140}
+
+        def add(start, received, closed):
+            a.lifetime(periods, request, dict(acceptedNs=start, receivedNs=received, closedNs=closed), run)
+
+        add(35, 40, 75)
+        add(11, 22, 34)
+        add(76, 80, 90)
+        for numbers in [(1, 3, 11), (20, 35, 45), (75, 76, 79), (50, 51, 52),
+                        (1, 10, 100), (90, 91, 93), (91, 98, 97), (95, 98, 141)]:
+            with self.subTest(interval=numbers), self.assertRaises(ValueError):
+                add(*numbers)
+        request["inode"] = 19
+        add(1, 22, 123)
+
+    def test_development_links_are_separate_from_ready_files(self):
+        alias = evidence.commission_aliases
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            expected = {}
+            for i, (src, dst) in enumerate(alias.LINKS.items()):
+                path = root / dst.removeprefix(a.PREFIX)
+                path.parent.mkdir(parents=True)
+                path.write_bytes(dst.encode())
+                expected[dst] = sha(path)
+                path.with_suffix(".rts").symlink_to(a.EXEC + dst if i % 2 else path.name)
+            products, links = alias.scan(root)
+            self.assertEqual(products, expected)
+            alias.check(links, alias.LINKS, products)
+            key, dest = next(iter(alias.LINKS.items()))
+            for test in ("", dest, a.EXEC + dest + ".old", "../" + dest, "/other/" + dest,
+                         "./" + Path(dest).name, a.EXEC + list(alias.LINKS.values())[1]):
+                with self.subTest(link=test), self.assertRaises(ValueError):
+                    alias.check({**links, key: test}, alias.LINKS, products)
+            for changed in ({}, {**links, "else": dest}):
+                with self.assertRaises(ValueError):
+                    alias.check(changed, alias.LINKS, products)
+            for changed in ({}, {**products, key: products[dest]}, {**products, dest: "wrong"}):
+                with self.assertRaises(ValueError):
+                    alias.check(links, alias.LINKS, changed)
+            (root / "unexpected").hardlink_to(root / dest.removeprefix(a.PREFIX))
+            with self.assertRaisesRegex(ValueError, "hard-linked"):
+                alias.scan(root)
 
 
 if __name__ == "__main__":

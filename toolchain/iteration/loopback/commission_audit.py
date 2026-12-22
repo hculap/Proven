@@ -254,11 +254,22 @@ def family(item, request, run, seen):
     }, "wrong action ancestry or namespace")
 
 
+def lifetime(dirs, req, row, run):
+    # Bazel can move a directory between unique numbered sandboxes.
+    # Include the final peer shutdown, not just receipt of the process exit.
+    identity = (bounded(req["device"]), bounded(req["inode"]))
+    start, received, closed = (bounded(row[k]) for k in ("acceptedNs", "receivedNs", "closedNs"))
+    require(run["startNs"] <= start < received <= closed <= run["stopNs"]
+            and all(key != identity or a > closed or b < start for key, a, b in dirs),
+            "repeated compiler identity or open directory interval")
+    dirs.add((identity, start, closed))
+
+
 def opening(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
     req, grant = row["request"], row["grant"]
     peer = run["peer"]
     number = fresh(ids, bounded(req["sandbox"], 32))
-    fresh(dirs, (bounded(req["device"]), bounded(req["inode"])))
+    lifetime(dirs, req, row, run)
     nonce = fresh(nonces, checksum(req["nonce"]))
     challenge = fresh(nonces, checksum(grant["challenge"]))
     require(req["executable"] in (DRIVER, f"{SANDBOX}{number}/execroot/_main/{DRIVER}"),
@@ -305,7 +316,8 @@ def action(row, rule, run, approval_sha, result, seen, ids, dirs, nonces):
         "request": request, "grant": issued, "ready": ready, "result": None,
         "completion": completion, "acknowledged": {"completionSha256": stamp(completion), "nonce": nonce},
         "primary": key, "family": row["family"], "acceptedNs": accept, "issuedNs": issue,
-        "startedNs": release, "receivedNs": received, "inputsSha256": result["inputsSha256"],
+        "startedNs": release, "receivedNs": received, "closedNs": row["closedNs"],
+        "inputsSha256": result["inputsSha256"],
         "outputsSha256": result["outputsSha256"], "trace": None,
     }
     require(wire(row) == wire(expected), f"broken compiler receipt at {key}")

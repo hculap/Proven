@@ -33,6 +33,7 @@ record!(Observation {
     issued_ns:u64,
     started_ns:u64,
     received_ns:u64,
+    closed_ns:Option<u64>,
     inputs_sha256:String,
     outputs_sha256:String,
     trace:Option<Trace>,
@@ -223,9 +224,9 @@ pub(in crate::engine::peer) struct Service<'a> {
     listener: UnixListener,
     active: BTreeMap<u32, Connection>,
     queued: BTreeSet<String>,
-    // The sandbox runner removes each execroot on exit. Hold one directory
-    // per approved action for the duration of this command so its inode
-    // cannot be recycled for a later handshake in the same journal.
+    // Bazel may move a directory to a new sandbox after the old driver
+    // exits. Hold each opened directory until this command ends so that
+    // deletion and inode recycling cannot imitate that transition.
     retained: Vec<File>,
     observations: BTreeMap<String, Observation>,
     finished: bool,
@@ -430,6 +431,7 @@ impl Service<'_> {
             issued_ns: call.issued,
             started_ns: call.released,
             received_ns,
+            closed_ns: None,
             inputs_sha256: call.input.commitment()?,
             outputs_sha256: outputs.commitment()?,
             trace,
@@ -513,9 +515,15 @@ impl Service<'_> {
                 }
                 self.settle(link, call, receipt)?
             }
-            State::Draining(observation) => {
+            State::Draining(mut observation) => {
                 // The driver waits for both this ack and EOF before it exits.
                 link.socket.shutdown(Shutdown::Write)?;
+                let closed = protocol::now()?;
+                require(
+                    closed >= observation.received_ns
+                        && observation.closed_ns.replace(closed).is_none(),
+                    "invalid compiler connection close",
+                )?;
                 require(
                     self.pool
                         .seen

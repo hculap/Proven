@@ -393,7 +393,7 @@ def ticket(row, rule, run, pin, result, tickets, ids, dirs, nonces, stderr):
     expected = {"request": request, "grant": issued, "ready": ready, "result": frame, "completion": done,
                 "acknowledged": {"completionSha256": a.stamp(done), "nonce": request["nonce"]},
                 "primary": key, "family": row["family"], **{k: row[k] for k in (
-                    "acceptedNs", "issuedNs", "startedNs", "receivedNs")},
+                    "acceptedNs", "issuedNs", "startedNs", "receivedNs", "closedNs")},
                 "inputsSha256": result["inputsSha256"], "outputsSha256": result["outputsSha256"], "trace": trace}
     require(a.wire(expected) == a.wire(row), "different ticket grant, completion or acknowledgment")
     return {**result, "owner": rule["owner"], "mnemonic": rule["mnemonic"], "sandbox": request["sandbox"],
@@ -509,6 +509,7 @@ class Program:
         self.library, self.files, self.broker = library, files, broker
         self.tickets = Tickets(broker.seen)
         self.nonces, self.sandboxes, self.challenges = set(), set(), set()
+        self.directories = set()
         self.graph = self.epoch = self.prior = self.fixed = self.boundary = self.restored = None
         self.paths = set()
 
@@ -555,7 +556,7 @@ class Program:
         require(type(rows) is dict and list(rows) == sorted(expected)
                 and results.keys() == (expected if failed else expected | {h.APP}),
                 "missing or surplus Program command")
-        checked, dirs, missing = {}, set(), []
+        checked, dirs, missing = {}, self.directories, []
         for key, row in rows.items():
             rule, result = rules[key], results[key]
             require(row["request"]["device"] == self.epoch["workDevice"]
