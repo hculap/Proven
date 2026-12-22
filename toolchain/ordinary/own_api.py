@@ -3,7 +3,8 @@
 The part `edits` starts from Hello, adds endpoints that nobody reviewed, makes a
 mistake and repairs it. Then it starts the audio panel of the user guide as a
 project of one's own. `proof` returns to the reviewed source, waits for its full
-proof and builds it. `stops` presses Ctrl-C at different moments of a proof.
+proof and builds it. `stops` ends a session at different moments of a proof,
+with Ctrl-C as a person does and with a plain kill as an agent does.
 `commands` checks, proves, tests and reports one unchanged Hello, as the guide
 does. Answers over HTTP are observations. This grants no release credit and reads
 no formal claim.
@@ -112,17 +113,21 @@ class Trial:
         return doc
 
 
+# A script that starts a command with `&` leaves these two signals ignored in it.
+BEHIND = ["/bin/bash", "-c", 'trap \'\' INT QUIT; exec "$0" "$@"']
+
+
 class Session:
     """One running `proven dev` with the arrival time of every event."""
 
-    def __init__(self, trial, name, app):
+    def __init__(self, trial, name, app, behind=False):
         self.trial = trial
         self.name = name
         self.began = time.monotonic()
         self.errors = (trial.out / f"{name}.stderr").open("xb")
         self.log = (trial.out / f"{name}.jsonl").open("x")
         self.process = subprocess.Popen(
-            [trial.program, "dev", "--json"],
+            [*(BEHIND if behind else []), trial.program, "dev", "--json"],
             cwd=app,
             env=trial.env,
             stdout=subprocess.PIPE,
@@ -169,10 +174,10 @@ class Session:
             for _, e in self.events[since:]
         ]
 
-    def stop(self):
-        """Press Ctrl-C. Say what still worked if the end takes long."""
+    def stop(self, kind=signal.SIGINT):
+        """Press Ctrl-C or kill. Say what still worked if the end takes long."""
         pressed = time.monotonic()
-        self.process.send_signal(signal.SIGINT)
+        self.process.send_signal(kind)
         busy = []
         while self.process.poll() is None:
             waited = time.monotonic() - pressed
@@ -200,7 +205,7 @@ class Session:
         )
         self.trial.note(
             f"{self.name}-stop",
-            code == -signal.SIGINT and not left and not listening() and seconds < 15,
+            code == -kind and not left and not listening() and seconds < 15,
             exit=code,
             seconds=seconds,
             left=left,
@@ -258,15 +263,17 @@ def stacks(pid, out):
             )
 
 
-class Memory(threading.Thread):
-    """Sample how much memory this machine needs for the whole trial."""
+class Usage(threading.Thread):
+    """Sample how much memory and disk this machine needs for the whole trial."""
 
-    def __init__(self):
+    def __init__(self, work):
         super().__init__(daemon=True)
         self.over = threading.Event()
         self.first = self.read()
         self.available = self.first["MemAvailable"]
         self.swapped = 0
+        self.work = work
+        self.empty = self.free = shutil.disk_usage(work).free
 
     @staticmethod
     def read():
@@ -278,8 +285,9 @@ class Memory(threading.Thread):
             now = self.read()
             self.available = min(self.available, now["MemAvailable"])
             self.swapped = max(self.swapped, now["SwapTotal"] - now["SwapFree"])
+            self.free = min(self.free, shutil.disk_usage(self.work).free)
 
-    def facts(self):
+    def memory(self):
         size = {
             "memory": self.first["MemTotal"],
             "swap": self.first["SwapTotal"],
@@ -287,6 +295,17 @@ class Memory(threading.Thread):
             "mostSwapped": self.swapped,
         }
         return {f"{name}GiB": round(kib / 2**20, 2) for name, kib in size.items()}
+
+    def disk(self, sdk):
+        """The installed SDK, and what the trial needed next to it at most."""
+        command = ["du", "-s", "--block-size=1", sdk]
+        du = subprocess.run(command, check=False, capture_output=True, text=True)
+        size = {
+            "sdk": int((du.stdout.split() or [0])[0]),
+            "mostUsed": self.empty - self.free,
+            "leftBehind": self.empty - shutil.disk_usage(self.work).free,
+        }
+        return {f"{name}GB": round(count / 1e9, 2) for name, count in size.items()}
 
 
 def listening():
@@ -573,7 +592,7 @@ def proof(trial):
 
 
 def stops(trial):
-    """Press Ctrl-C at different moments of the proof behind a preview."""
+    """End a session at different moments of the proof behind a preview."""
     app, dev = started(trial)
     original = {name: (app / name).read_text() for name in HEALTH}
     health(trial, app, dev)
@@ -584,10 +603,14 @@ def stops(trial):
     )
     dev.stop()
     for moment in (0, 12, 30, 80):
-        dev = Session(trial, f"after-{moment}", app)
-        dev.wait(0, 120, "PREVIEW_UNVERIFIED")
-        time.sleep(moment)
-        dev.stop()
+        for name, behind, kind in (
+            ("ctrl-c", False, signal.SIGINT),
+            ("kill", True, signal.SIGTERM),
+        ):
+            dev = Session(trial, f"{name}-{moment}", app, behind)
+            dev.wait(0, 120, "PREVIEW_UNVERIFIED")
+            time.sleep(moment)
+            dev.stop(kind)
     storage = trial.work / "home/.cache/proven"
     trial.note("left-behind", True, trees=[p.name for p in storage.glob("*/*")])
 
@@ -706,8 +729,8 @@ def main():
         processors=os.cpu_count(),
         namespacesRestricted=rule.read_text().strip() if rule.exists() else None,
     )
-    memory = Memory()
-    memory.start()
+    usage = Usage(trial.work)
+    usage.start()
     try:
         if args.part == "proof":
             proof(trial)
@@ -720,8 +743,9 @@ def main():
             panel(trial)
             occupied(trial, trial.work / "panel")
     finally:
-        memory.over.set()
-        trial.note("memory", True, **memory.facts())
+        usage.over.set()
+        trial.note("memory", True, **usage.memory())
+        trial.note("disk", True, **usage.disk(args.sdk.resolve()))
         (args.out / "result.json").write_text(
             json.dumps({"failures": trial.failures, "steps": trial.steps}, indent=1)
             + "\n"

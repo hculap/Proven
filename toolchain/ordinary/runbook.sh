@@ -24,6 +24,10 @@ step() {
     head -c 1500 "$out/$label.stderr" >&2
     return "$rc"
 }
+room() { df --output=avail --block-size=1 ~ | tail -n 1; }
+first=$(room)
+while room; do sleep 1; done > "$out/free.txt" &
+sampler=$!
 cd ~/proven-setup || exit 6
 step trust curl -fsSLO "$site/trust/$name.tar" || exit 6
 echo "$pin  $name.tar" | sha256sum --strict -c - || exit 3
@@ -39,6 +43,9 @@ step install "${clean[@]}" "$trust/install.sh" install "$trust/policy.json" "$tr
     "$PWD/download-$tag" "$HOME/.local/proven" || exit 6
 export PATH="$HOME/.local/proven/current/bin:$PATH"
 step help proven --help || exit 6
+kill "$sampler"
+printf 'disk\t%s\t%s\n' $((first - $(sort -n "$out/free.txt" | head -n 1))) $((first - $(room))) |
+    tee -a "$out/steps.tsv" # Bytes at most during the installation, and after it.
 # The installation is a private directory, so its programs run from there.
 exec python3 -IBS "$here/own_api.py" --sdk "$(realpath "$HOME/.local/proven/current")" \
     --work ~/proven-work --out "$out" --part "$part"
