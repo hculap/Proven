@@ -3,6 +3,7 @@
 //! forwarded to children, loaded from dotenv or read from project files.
 //! Only the protected CI process can issue a CI result.
 use super::*;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const LIBRARY: &[u8] = include_bytes!("../../../../toolchain/library.lock.json");
 const CHECKER: &[u8] = include_bytes!("../../../../toolchain/cycle/acceptance.lock.json");
@@ -84,8 +85,9 @@ pub struct Context {
     pub sources: Map,
     pub path_root: PathBuf,
     /// Whether an installed review accepted a machine that has other network
-    /// interfaces than loopback. Replies and runs say so.
-    pub networked: bool,
+    /// interfaces than loopback, at the start or in a later decision. Replies
+    /// and runs say so.
+    pub(super) networked: AtomicBool,
 }
 
 fn refusal(trigger: &str) -> Vec<Diagnostic> {
@@ -601,7 +603,7 @@ impl Context {
             invocation: unique()?,
             start,
             started,
-            networked: control_path.is_none() && networked(),
+            networked: AtomicBool::new(control_path.is_none() && networked()),
             control_path,
             sources,
             path_root,
@@ -612,7 +614,16 @@ impl Context {
     /// The checker receives the answer as its isolation input. An interface
     /// can appear while a command works, so every decision measures again.
     pub(super) fn admit_machine(&self) -> Checks<()> {
-        admissible(unsupported(), self.control_path.is_some(), networked())
+        let (granted, networked) = (self.control_path.is_some(), networked());
+        if networked && !granted {
+            self.networked.store(true, Ordering::Relaxed);
+        }
+        admissible(unsupported(), granted, networked)
+    }
+
+    /// Whether any decision so far accepted a machine with a network.
+    pub(super) fn networked(&self) -> bool {
+        self.networked.load(Ordering::Relaxed)
     }
 
     /// Whether the installed SDK has no review for this exact source. Such

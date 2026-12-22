@@ -216,7 +216,7 @@ impl Run {
             checker_receipts: vec![],
             verified_tests: false,
             verified_mutations: false,
-            networked: ctx.networked,
+            networked: ctx.networked(),
         };
         mkdirs(&ctx.app, "out")?;
         let directory = ctx.path_root.join(&id);
@@ -364,7 +364,7 @@ impl Run {
     pub fn record(&mut self, ctx: &Context, receipt: &ck::Receipt) -> Checks<String> {
         let path = ctx.archive(&self.directory, receipt)?;
         self.state.checker_receipts.push(path.clone());
-        self.state.networked |= ctx.networked;
+        self.state.networked |= ctx.networked();
         Ok(path)
     }
 

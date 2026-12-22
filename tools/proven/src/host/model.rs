@@ -137,7 +137,7 @@ impl Context {
                 assumption.revision = self.plan.image.clone();
             }
         }
-        if self.networked {
+        if self.networked() {
             registry.limitations.push(proven::report::NETWORKED.into());
         }
         let routes = self.routes(&self.baseline)?;

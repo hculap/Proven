@@ -77,7 +77,7 @@ fn review_kinds() -> [ReviewKind; 5] {
 
 /// The checker is told only that the machine satisfies the selected review.
 /// This line keeps the difference visible in replies, runs and reports.
-pub const NETWORKED: &str = "Proven ran on a machine with other network interfaces than loopback, which the review of an installed SDK accepts. The tools are told to download nothing, but a build step may not be cut off from that network. A checked program listens only on 127.0.0.1.";
+pub const NETWORKED: &str = "Proven ran on a machine with other network interfaces than loopback, which the review of an installed SDK accepts. The tools are told to download nothing, but Proven cannot tell whether a build step was cut off from that network. A checked program listens only on 127.0.0.1.";
 
 const LIMITS: &[&str] = &[
     "Local research prototype. It lacks authentication and tenant isolation.",
