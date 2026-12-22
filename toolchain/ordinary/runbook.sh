@@ -1,10 +1,15 @@
 #!/bin/bash
 # Follow https://provenapi.org/start.md on a machine with an ordinary
 # network. This records what a user sees. It grants no release credit.
+# runbook.sh edits|proof|stops, with the trust kit named in attempt.txt.
 set -uo pipefail
 umask 077
-read -r name pin < "$(dirname "$(realpath "$0")")/attempt.txt"
-[[ $name =~ ^proven-trust-r[0-9]+$ && $pin =~ ^[0-9a-f]{64}$ ]] || exit 2
+part=$1
+here=$(dirname "$(realpath "$0")")
+read -r name pin site < "$here/attempt.txt"
+site=${site:-https://provenapi.org}
+[[ $name =~ ^proven-trust-r[0-9]+$ && $pin =~ ^[0-9a-f]{64}$ &&
+    $site =~ ^https://([0-9a-f]{24}--proven-framework\.netlify\.app|provenapi\.org)$ ]] || exit 2
 out=$PWD/out/ordinary
 mkdir -p "$out" ~/proven-setup ~/.local ~/proven-work
 { uname -a; ip -brief address; free -m; nproc; } > "$out/machine.txt"
@@ -20,7 +25,7 @@ step() {
     return "$rc"
 }
 cd ~/proven-setup || exit 6
-step trust curl -fsSLO "https://provenapi.org/trust/$name.tar" || exit 6
+step trust curl -fsSLO "$site/trust/$name.tar" || exit 6
 echo "$pin  $name.tar" | sha256sum --strict -c - || exit 3
 tar -xf "$name.tar"
 trust=$PWD/$name
@@ -33,6 +38,7 @@ step download "${clean[@]}" "$trust/download.sh" "$tag" "$version" "$sequence" "
 step install "${clean[@]}" "$trust/install.sh" install "$trust/policy.json" "$trust/trusted_root.jsonl" \
     "$PWD/download-$tag" "$HOME/.local/proven" || exit 6
 export PATH="$HOME/.local/proven/current/bin:$PATH"
-cd ~/proven-work || exit 6
-step help proven --help
-step new proven new hello-proven --json
+step help proven --help || exit 6
+# The installation is a private directory, so its programs run from there.
+exec python3 -IBS "$here/own_api.py" --sdk "$(realpath "$HOME/.local/proven/current")" \
+    --work ~/proven-work --out "$out" --part "$part"
