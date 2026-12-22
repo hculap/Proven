@@ -43,7 +43,7 @@ VIEW = ROOT / "unsigned"
 DESCRIPTOR = REPO / "docs/evidence/sdk-r8/descriptor.json"
 DESCRIPTOR_PIN = "eaafe72ff54eca6f9be726e9ef308f1774b134fa1ce623493ba1dd6025c60704"
 R8 = "7dde37421827058d57ae24aa291c838d573a4dab"
-R9_VERSION = "0.1.8"
+VERSION = "0.1.9"
 OLD_CARGO = "5647e688a5bfb3c9d0978a560f84b72cbf0e4483b0031968ac40f5b89c7618d7"
 CARGO = "share/locks/Cargo.lock"
 LOCK = "sdk.lock.json"
@@ -67,16 +67,16 @@ def dependencies(manifest, cargo):
     package = tomllib.loads(manifest.decode())["package"]
     roots = [p for p in tomllib.loads(cargo.decode())["package"] if "source" not in p]
     require(
-        package["version"] == R9_VERSION
+        package["version"] == VERSION
         and package["name"] == "proven"
         and len(roots) == 1
-        and roots[0]["version"] == R9_VERSION
+        and roots[0]["version"] == VERSION
         and roots[0]["name"] == "proven"
         and digest(cargo) != OLD_CARGO,
-        "expected the reviewed 0.1.8 Cargo package and its own dependency lock",
+        "expected the current Cargo package and its own dependency lock",
     )
     return {
-        "version": R9_VERSION,
+        "version": VERSION,
         "cargoTomlSha256": digest(manifest),
         "cargoLockSha256": digest(cargo),
     }
@@ -150,7 +150,7 @@ def derive(raw, sdk, cargo_pin):
         and CLI not in rows,
         "different base serialization, cargo, toolchain or version",
     )
-    origin["version"] = R9_VERSION
+    origin["version"] = VERSION
     origin["cargoLockSha256"] = cargo_pin
     rows[CARGO]["sha256"] = cargo_pin
     return rust_bytes(old)
@@ -191,7 +191,7 @@ def install(doc):
         "before": before,
         "sdkLockSha256": digest(raw),
         "cargoLockSha256": doc["cargoLockSha256"],
-        "version": R9_VERSION,
+        "version": VERSION,
     }
     write(EVIDENCE / "derived.json", record)
     print(
@@ -225,7 +225,7 @@ def compile_host(doc):
     )
     compiled = build.host_build("bin", "proven", build.CLI, pin)
     require(compiled == compiler_receipt(doc, pin), "wrong compiled CLI")
-    print("Pilot CLI", compiled, "version", R9_VERSION, "at", doc["source"], flush=True)
+    print("Pilot CLI", compiled, "version", VERSION, "at", doc["source"], flush=True)
 
 
 def compiler_receipt(doc, pin):
@@ -240,12 +240,12 @@ def compiler_receipt(doc, pin):
         and product["sdkLockSha256"] == env["PROVEN_SDK_DIGEST"] == pin
         and env["CARGO_NET_OFFLINE"] == "true"
         and all(product[k] == v for k, v in actual.items())
-        and actual["event"]["package_id"] == f"path+{build.CRATE.as_uri()}#{R9_VERSION}"
+        and actual["event"]["package_id"] == f"path+{build.CRATE.as_uri()}#{VERSION}"
         and actual["event"]["target"]["src_path"]
         == str(build.CRATE / "src/bin/proven.rs")
         and actual["sha256"] != doc["sdk"]["cliSha256"]
         and pin.encode() in direct(build.CLI).read_bytes(),
-        "missing actual 0.1.8 CLI compilation or lock binding",
+        "missing the actual CLI compilation or lock binding",
     )
     return actual["sha256"]
 

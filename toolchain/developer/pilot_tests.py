@@ -39,9 +39,9 @@ class Scope(unittest.TestCase):
         manifest = (p.build.CRATE / "Cargo.toml").read_bytes()
         cargo = (p.build.CRATE / "Cargo.lock").read_bytes()
         inputs = p.dependencies(manifest, cargo)
-        self.assertEqual(inputs["version"], "0.1.8")
+        self.assertEqual(inputs["version"], p.VERSION)
         for invalid in (
-            cargo.replace(b"0.1.8", b"0.1.7"),
+            cargo.replace(p.VERSION.encode(), b"0.1.7"),
             cargo + b'\n[[package]]\nname="other"',
         ):
             with self.assertRaises(ValueError):
@@ -64,7 +64,7 @@ class Scope(unittest.TestCase):
         }
         raw = p.rust_bytes(base)
         sdk = {"sdkLockSha256": p.digest(raw), "compilerSha256": compiler}
-        expected = raw.replace(b"0.1.7", b"0.1.8").replace(
+        expected = raw.replace(b"0.1.7", p.VERSION.encode()).replace(
             p.OLD_CARGO.encode(), fresh.encode()
         )
         self.assertEqual(p.derive(raw, sdk, fresh), expected)

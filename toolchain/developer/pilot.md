@@ -48,7 +48,7 @@ Three files differ in the separate disposable copy.
 
 | File | Derivation |
 |---|---|
-| `bin/proven` | Fresh offline release-profile build of version 0.1.8 at the recorded GitHub commit. The controller checks the embedded `PROVEN_SDK_DIGEST` against the derived inventory. |
+| `bin/proven` | Fresh offline release-profile build of version 0.1.9 at the recorded GitHub commit. The controller checks the embedded `PROVEN_SDK_DIGEST` against the derived inventory. |
 | `share/locks/Cargo.lock` | Exact dependency lock for that host commit. |
 | `sdk.lock.json` | The signed R8 inventory with only the origin version, origin Cargo digest and Cargo entry digest changed. |
 
