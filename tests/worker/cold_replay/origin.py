@@ -19,7 +19,7 @@ HISTORICAL = {
     "9bd4d8c50a644ad5f6c79ba487512b0157de5de6585e4b40407016a939a0c8bd",
 }
 EARLIER = "004e3365e0b4a1a55dbd22d6eaeb985df68956e99feec4466122b8910ba52dc8"
-ENGINEERING = "db04b85904fa82b9db485a72706d02041685d8ba9526554693843429ff146b83"
+ENGINEERING = "1c39675a50e815777e3065c8de9553712472eb78e23deda0efc7b9c077b4fd30"
 
 INPUTS = (
     WF, *(f"toolchain/worker/companion/*.{ext}" for ext in ("py", "json", "sh", "txt")),
@@ -131,7 +131,7 @@ def copies(root, tracked, evidence, roster):
     if RESOURCE in tracked:
         profile(observed)
         subset = {"engineering/" + k: v for k, v in observed.items()}
-        need(len(subset) == 87 and sha(manifest(subset)) == ENGINEERING, "different cold engineering closure")
+        need(len(subset) == 94 and sha(manifest(subset)) == ENGINEERING, "different cold engineering closure")
 
 
 def frozen(*paths):

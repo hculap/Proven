@@ -18,11 +18,87 @@ PROPOSAL = "4a60658ed1d538bec8b206d508a3174ca138ec7e0506d4e9baa18482df2115be"
 REVIEW = "toolchain/iteration/loopback/commission_review.py"
 REQUIRED = {
     "after.json", "artifact.json", "assembly-input.json", "assembly.json", "before.json", "builder",
-    "commission-cache.json", "commission-cold.json", "commission-products.json", "commission-projection",
+    "commission-aliases.json", "commission-cache.json", "commission-cold.json", "commission-products.json",
+    "commission-projection",
     "commission-review.json", "controls", "controls.json", "engineering", "generation", "guest",
     "lease-review.json", "native", "native-inventory.json", "original", "result", "sdk.lock.json",
     "worker-cache.json", "worker-components.json", "worker.json", "workspace",
 }
+
+
+# Collection uses readlink without following guest paths. Recheck the raw
+# records independently of commission_aliases.verify() and the action graph.
+ALIASES = "commission-aliases.json"
+EXECROOT = "/work/guest/home/.cache/bazel/_bazel_tester/ec754d40a506e7809bd8b5ea8888a4f2/execroot/_main/"
+LIBRARY = "bazel-out/k8-fastbuild/bin/external/rattle+/library/"
+LINKS = {f"{LIBRARY}{k}/{k}.rts": f"{LIBRARY}{k}/{k}.rto"
+         for k in ("access", "alloc", "core", "global", "heap", "os", "std")}
+
+
+def links(e, roster, products):
+    data = raw(e / ALIASES, roster[ALIASES], limit=16 << 10)
+    record = decode(data)
+    literal = record["links"]
+    need(type(literal) is dict and literal.keys() == LINKS.keys() and not literal.keys() & products.keys(),
+         "missing, extraneous or executed development link")
+    expected = {"format": "proven.bazel-library-aliases.v1", "releaseCredit": False, "links": literal}
+    need(data == json.dumps(expected, sort_keys=True, indent=2, allow_nan=False, ensure_ascii=False).encode()
+         + b"\n", "different alias record")
+    for name, target in LINKS.items():
+        need(literal[name] in (target.rsplit("/", 1)[1], EXECROOT + target)
+             and target in products and digest(products[target]), "unrelated development link target")
+
+
+def lifetimes(run, commands):
+    """Sort by opening time, independently of the observer's primary-key order."""
+    seen, groups = set(), {}
+
+    def bounded(value, bits=64):
+        need(type(value) is int and 0 < value < 2**bits, "bad directory identity or time")
+        return value
+
+    start, stop = bounded(run["startNs"]), bounded(run["stopNs"])
+    for key, row in commands.items():
+        request = row["request"]
+        folder = (bounded(request["device"]), bounded(request["inode"]))
+        sandbox = bounded(request["sandbox"], 32)
+        a, b, c = (bounded(row[k]) for k in ("acceptedNs", "receivedNs", "closedNs"))
+        need(start <= a < b <= c <= stop and sandbox not in seen and row["primary"] == key,
+             "invalid custody or reused sandbox")
+        seen.add(sandbox)
+        groups.setdefault(folder, []).append((a, b, c, sandbox, key))
+
+    result = []
+    for (device, inode), values in sorted(groups.items()):
+        prior = None
+        for a, b, c, sandbox, key in sorted(values):
+            need(prior is None or prior < a, "touching or overlapping directory lifetime")
+            result.append({"device": device, "inode": inode, "sandbox": sandbox, "primary": key,
+                           "acceptedNs": a, "receivedNs": b, "closedNs": c,
+                           "gapNs": a - prior if prior is not None else None})
+            prior = c
+    return result
+
+
+def chronology(work, e, roster, report):
+    prefix = "native/broker/requests/" + report["receipts"][1][0] + "/"
+    run = obj(e / prefix / "command.json", roster[prefix + "command.json"])
+    journal = obj(e / prefix / "dispatch.json", roster[prefix + "dispatch.json"], limit=16 << 20)
+    rows = journal["commands"]
+    need(len(rows) == 51 and rows.keys() == report["commands"].keys(), "different dispatch set")
+    record = {"releaseCredit": False, "signed": False, "dispatchSha256": roster[prefix + "dispatch.json"],
+              "intervals": lifetimes(run, rows)}
+    with (work / "checked-lifetimes.json").open("xb") as target:
+        target.write(wire(record))
+
+
+def stages(folders, files, base):
+    # The host flock is listed by stage only. Its contents are never a
+    # native receipt or a reason to admit another unmeasured file.
+    lock = base + "/host.lock"
+    need(lock not in files and lock not in folders and not folders & files.keys(), "wrong host lock or stage")
+    return [{"path": k, "type": "directory" if k in folders else "file"}
+            for k in sorted(folders | files.keys() | {lock})]
 
 
 def imports(operator, helper, tracked):
@@ -139,10 +215,8 @@ def application_files(e, roster, report, observer):
                "guest/cache", "guest/cache/proven", base, base + "/checker", base + "/records",
                "guest/home", "guest/my-api", "guest/tmp", "module", "tmp"}
     folders.update("broker/requests/" + k for k, _ in report["receipts"])
-    stages = [{"path": k, "type": "directory" if k in folders else "file"}
-              for k in sorted(folders | files.keys())]
     both(obj(e / "native-inventory.json"), {"releaseCredit": False, "signed": False, "files": files,
-                                          "unexpected": [], "stages": stages},
+                                          "unexpected": [], "stages": stages(folders, files, base)},
          "different final native inventory or live operator socket")
 
 
@@ -161,6 +235,7 @@ def verify_review(work, roster, state, checks, p, observer):
          "different review serialization")
     with (work / "replayed-review.json").open("xb") as target:
         target.write(reconstructed)
+    chronology(work, e, roster, report)
     application_files(e, roster, report, observer)
     state_join(e, roster, state, checks, report, observer)
     return report
@@ -190,6 +265,7 @@ def projection(work, common, roster, restore):
     both(fresh, expected, "different projection membership")
     need(sha(descriptor) == common["cacheManifestSha256"] and ledger["restored"] is False,
          "different cold manifest")
+    links(work / "iteration/evidence", roster, ledger["products"])
     return files, ledger
 
 

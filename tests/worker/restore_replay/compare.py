@@ -67,10 +67,8 @@ def native(e, roster, report, observer):
                "guest/cache", "guest/cache/proven", base, base + "/checker", base + "/records",
                "guest/home", "guest/my-api", "guest/tmp", "module", "tmp"}
     folders.update("broker/requests/" + k for k, _ in report["receipts"])
-    stages = [{"path": k, "type": "directory" if k in folders else "file"}
-              for k in sorted(folders | files.keys())]
     both(obj(e / "native-inventory.json"), {"releaseCredit": False, "signed": False, "files": files,
-                                          "unexpected": [], "stages": stages},
+                                          "unexpected": [], "stages": cold.stages(folders, files, base)},
          "different final native inventory or live operator socket")
 
 
@@ -176,6 +174,7 @@ def review(work, p, auth, roster, state, checks, prior, previous, files, helper,
     fields(report, {k: fresh[k] for k in ("upstreamProjectionSha256", "steps", "librarySha256", "spawnsSha256")},
            "different restore ledger result")
     both(obj(e / "commission-products.json"), fresh["products"], "different physical library files")
+    cold.links(e, roster, fresh["products"])
     comparison = {"format": "proven.restore-comparison.v1", "releaseCredit": False, "signed": False,
                   "authorizationSha256": p["authorizationSha256"], "controller": p["revision"],
                   "session": f"gh-{p['run']}-1", "priorSha256": auth["projectionSha256"],

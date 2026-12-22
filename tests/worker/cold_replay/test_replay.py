@@ -5,6 +5,7 @@ Run under controls.sh. No positive run, historical grant, or production verdict 
 
 import copy
 import io
+import json
 from pathlib import Path
 import sys
 import tarfile
@@ -76,16 +77,17 @@ class Current(unittest.TestCase):
         replay.checked_imports(SOURCE, HELPER)
 
     def test_selected_revision(self):
-        self.assertEqual(len(self.tracked), 4457)
+        self.assertEqual(len(self.tracked), 4484)
         self.assertEqual(Path(self.observer.__file__), SOURCE / replay.REVIEW)
-        self.assertEqual(raw(SOURCE / bound.ATTEMPT), b"commission-library-04\n")
+        self.assertEqual(raw(SOURCE / bound.ATTEMPT), b"commission-library-05\n")
         origin.profile(self.tracked)
         for key in (bound.WF, bound.RESOURCE, bound.ATTEMPT):
             self.assertRaises(ValueError, origin.profile, {**self.tracked, key: sha(b"changed")})
         # Deliberately incomplete input. Test only the independent source selector.
         path = Path("/tmp/shape.json")
-        for revision in (CASE["revision"], bound.REVISION):
-            for source in (CASE["sourcesSha256"], bound.SOURCES):
+        for revision in (CASE["revision"], "d9de71d114f8af11c0128d127b2857a9c814360f", bound.REVISION):
+            for source in (CASE["sourcesSha256"], "0d5044407c9f579b67df24988b48a9423af5feb5416c5fab7892dd6d0ab0532c",
+                           bound.SOURCES):
                 p = {**CASE, "revision": revision, "sourcesSha256": source}
                 data = wire(p)
                 path.write_bytes(data)
@@ -107,6 +109,82 @@ class Current(unittest.TestCase):
             for bad in ({k: v for k, v in roster.items() if k != path}, {**roster, path: sha(b"changed")}):
                 self.assertRaises(ValueError, origin.copies, SOURCE, self.tracked, evidence, bad)
         print("Exact engineering roster", len(selected), sha(origin.manifest(roster)))
+
+    def test_development_links(self):
+        # Only the literal relative sibling or absolute guest target is allowed.
+        folder = Path("/tmp/aliases")
+        folder.mkdir()
+        roots = self.observer.evidence.commission_aliases
+        self.assertEqual(roots.LINKS, replay.LINKS)
+        self.assertEqual(len(replay.LINKS), 7)
+        products = {k: sha(k.encode()) for k in replay.LINKS.values()}
+        links = {k: v.split("/")[-1] for k, v in replay.LINKS.items()}
+        absolute = {k: replay.EXECROOT + v for k, v in replay.LINKS.items()}
+        key = next(iter(links))
+        target = replay.LINKS[key]
+        body = {"format": roots.FORMAT, "releaseCredit": False, "links": links}
+
+        def verify(record, mapping=products, suffix=b""):
+            data = json.dumps(record, sort_keys=True, indent=2).encode() + b"\n" + suffix
+            (folder / replay.ALIASES).write_bytes(data)
+            replay.links(folder, {replay.ALIASES: sha(data)}, mapping)
+
+        for sample in (links, absolute):
+            verify({**body, "links": sample})
+            roots.check(sample, roots.LINKS, products)
+        for k, v in (("releaseCredit", 0), ("format", "other"), ("extra", True)):
+            self.assertRaises(ValueError, verify, {**body, k: v})
+        for dest in ("", "os.rto", "./" + links[key], "../" + links[key], key, target, absolute[key] + "/"):
+            self.assertRaises(ValueError, verify, {**body, "links": {**links, key: dest}})
+        for sample in ({k: v for k, v in links.items() if k != key}, {**links, "other": "access.rto"}):
+            self.assertRaises(ValueError, verify, {**body, "links": sample})
+        for sample in ({**products, key: products[target]}, {**products, target: sha(b"")},
+                       {k: v for k, v in products.items() if k != target}):
+            self.assertRaises(ValueError, verify, body, sample)
+        self.assertRaises(ValueError, verify, body, products, b"\n")
+
+    def test_directory_lifetimes(self):
+        run = {"startNs": 1, "stopNs": 100}
+
+        def row(n, a, b, c, dev=1, ino=3):
+            return {"request": {"device": dev, "inode": ino, "sandbox": n},
+                    "acceptedNs": a, "receivedNs": b, "closedNs": c, "primary": str(n)}
+
+        # Deliberately reverse the journal order. Different devices can overlap.
+        rows = {"2": row(2, 20, 30, 31), "1": row(1, 1, 18, 19), "3": row(3, 5, 100, 100, 2)}
+        values = replay.lifetimes(run, rows)
+        self.assertEqual([x["gapNs"] for x in values], [None, 1, None])
+        self.assertEqual([x["sandbox"] for x in values], [1, 2, 3])
+        observer = self.observer.audit
+
+        def check(data):
+            seen = set()
+            for item in data.values():
+                observer.lifetime(seen, item["request"], item, run)
+
+        check(rows)
+        for key, value in (("closedNs", 20), ("closedNs", 22), ("closedNs", 17), ("closedNs", 101),
+                           ("closedNs", True), ("closedNs", 1 << 64), ("acceptedNs", 0), ("receivedNs", 1)):
+            data = changed(rows, ["1", key], value)
+            self.assertRaises(ValueError, replay.lifetimes, run, data)
+            self.assertRaises(ValueError, check, data)
+        for key, value in (("sandbox", 2), ("sandbox", 1 << 32), ("device", 0), ("inode", -1),
+                           ("inode", False), ("device", 1 << 64)):
+            data = changed(rows, ["1", "request", key], value)
+            self.assertRaises(ValueError, replay.lifetimes, run, data)
+        del rows["1"]["closedNs"]
+        self.assertRaises(KeyError, replay.lifetimes, run, rows)
+        self.assertRaises(KeyError, check, rows)
+
+    def test_host_lock_stage_only(self):
+        base = "guest/cache/proven/" + sha(b"SDK")
+        path = base + "/host.lock"
+        folders = {"actions", base}
+        sample = replay.stages(folders, {}, base)
+        self.assertEqual(sample[-1], {"path": path, "type": "file"})
+        self.assertRaises(ValueError, replay.stages, folders, {path: sha(b"")}, base)
+        self.assertRaises(ValueError, replay.stages, folders | {path}, {}, base)
+        self.assertRaises(ValueError, replay.stages, folders, {"actions": sha(b"")}, base)
 
     def test_resource_transcript(self):
         # Synthetic counter lines. No script, privileged process or swap is invoked.

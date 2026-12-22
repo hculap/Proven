@@ -308,6 +308,40 @@ class Controls(unittest.TestCase):
             self.assertRaises(ValueError, self.observer.profile.source, wire({**source, key: value}),
                               wire(descriptor), auth["workerSha256"], p["authorizationSha256"], "gh-21-1")
 
+    def test_native_lock_without_dispatch(self):
+        e = Path("/tmp/restore-observation")
+        result = e / "result"
+        (result / "generate-baseline").mkdir(parents=True)
+        (result / "generate-baseline/command.json").write_bytes(wire({"elapsedNs": 1000000000}))
+        (result / "generation.log").write_bytes(b"generate-baseline 0 1.0\n")
+        report = {"sdkLockSha256": h("sdk"), "receipts": [["graph", h("query")], ["upstream", h("build")]]}
+        base = self.observer.common.core.private(report["sdkLockSha256"])
+        directories = {"broker", "broker/requests", "broker/shutdown", "broker/requests/graph",
+                       "broker/requests/upstream", "cache", "guest", "guest/cache", "guest/cache/proven",
+                       base, base + "/checker", base + "/records", "guest/home", "guest/my-api", "guest/tmp",
+                       "module", "tmp"}
+        names = {"host.json", "admission.json", "drain.json", "peer.stderr", "generation.log",
+                 "inputs.json", "ready.json", "seeded.json", "cache-final.json", "generate-baseline/files.json",
+                 "commission/observed.json", "commission/transport.json"}
+        for k in ("new", "commission", "generate-baseline"):
+            names.update(k + "/" + f for f in ("command.json", "stdout", "stderr"))
+            if k != "generate-baseline":
+                names.update((k + "/invocation.json", k + "/launch.json"))
+        roster = {"result/" + k: h(k) for k in names}
+        lock = base + "/host.lock"
+
+        def verify(folders, files):
+            stages = [{"path": k, "type": "file" if k == lock else "directory"} for k in sorted(folders)]
+            (e / "native-inventory.json").write_bytes(wire({"signed": False, "releaseCredit": False,
+                                                          "files": files, "unexpected": [], "stages": stages}))
+            compare.native(e, {**roster, **{"native/" + k: v for k, v in files.items()}}, report, self.observer)
+
+        self.assertIn(campaign.cold.ALIASES, compare.REQUIRED)
+        verify(directories | {lock}, {})
+        self.assertRaises(ValueError, verify, directories, {})
+        self.assertRaises(ValueError, verify, directories | {lock, "actions"}, {})
+        self.assertRaises(ValueError, verify, directories | {lock}, {lock: sha(b"")})
+
     def test_broker_order(self):
         ids = ("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222")
         prior_report = {"receipts": [["other", h("old")]]}
