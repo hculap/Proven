@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 00:59 UTC
+
+**FAIL.** New unsigned peer measurements and the failed packaging attempts are recorded in [the ledger](REQUIREMENTS-MATRIX.md). The latest local source checked on ARM64 is `1b921b3f78d07c0dcbc6c8eb1796f3b675e102f6`. The two independent client builds in 50934792607 match. The projected compiler at 50929203742 passed the engineering control at 50935805149. See `r10/ticket/50929203742/source-01/roster` for the newly derived grant proposal, still under independent review. This does not authorize an installed worker or a cached verdict.
+
+The guest now has a restricted Rust path for commissioning the upstream libraries. Next, bind both client builds and that engine to a new offline seal, run its library-only guest, archive the cold spawns, join every compiler receipt, then check a separate restoration before attempting an application or signing. Native predecode experiment 50935217515 is running. The original source and compiler stay pinned. Signed LAT01–04 and a complete qualifying revision are missing. Trials remain on hold.
+
 ### 22 December 2026, 00:18 UTC
 
 **FAIL.** R9 still misses LAT01. R7 historical results, voting and both unopened transfers retain their previous scope. There is no signed successor and no trial authorization for an unsigned installation.

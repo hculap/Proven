@@ -235,3 +235,17 @@ Hello observations. Neither capture exercises the LAT02–04 domain.
   [Original receipt](reload-21.json) SHA-256
   `4162befcf9aecfa365c87153496c16478103f4a166442a4585971f0ac36740a1`.
   Warm graph on the unsigned SDK. Hello valid edit 16.074802527 s, refusal 8.810682325 s, repair 15.935420090 s. All exceed 3 s. The independent replays of both original receipts matched. No release credit.
+* [admission-prove 50933176059](https://github.com/hculap/Proven/actions/runs/50933176059) at
+  `1ea8e78282bd5e0d24c364712ab3346db45d4119`. Artifact `17493733926` ZIP SHA-256
+  `e1c5e583667f755b4f5dd7ba1d4c74d3e7896907327861e0700a891b17ae68ab`, inner tar.zst
+  `aa91655b1a79d085934ab5ec79f4ca2a06fce19b9ddb5cef108dd188ce5622ae`.
+  [Original receipt](admission-prove-22.json) SHA-256
+  `54f9c7f30324fe7a97d24caebf65f49d3020703510407af3b46a6269a92bdca0`.
+  Admission full proof on unsigned SDK adc9bb22. Change 18.409668129 s, rejection 9.865082628 s, repair 17.987368552 s. The two positives exceed LAT03.
+* [admission-dev 50933200472](https://github.com/hculap/Proven/actions/runs/50933200472) at
+  `5e450d2d441c22782881215526c7b80cf1e18d46`. Artifact `17495701799` ZIP SHA-256
+  `dd791df08146ca17903ab086dd4b8208425bd46ddfaecf0fe64b0c875658c285`, inner tar.zst
+  `604b4494857c1bbe35327d6c37add67f0fb2ea8bec0d9bca681a52df46d2f09a`.
+  [Original receipt](admission-dev-23.json) SHA-256
+  `7be7020f2024eb6f3a6b81b696dd6490d9014110cf1ef137dc98a0fec4daae7e`.
+  Admission reload on unsigned SDK adc9bb22. Change 14.699774133 s, rejection 8.145232640 s, repair 15.265835102 s. The two positives exceed LAT02. Both independent Admission replays reproduced exact receipts. No signed speed credit.

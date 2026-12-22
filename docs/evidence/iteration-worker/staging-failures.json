@@ -1,0 +1,50 @@
+[
+  {
+    "artifact": 17492822052,
+    "conclusion": "failure",
+    "guestStderrSha256": "2999de0db582e7f74121fa41fb0fe21b4b6105f17cf877d4069d797e855196e7",
+    "job": 157185287364,
+    "packed": "d9d5c6fd1872d8e658629c95cb56c160e0f86839064d81cc6043b2ddd6a63b19",
+    "phase": 17,
+    "releaseCredit": false,
+    "revision": "5e3e80f50345b3b3e68f8b3d21ab27556b3254d4",
+    "run": 50919772338,
+    "zip": "4d5e74777c1433da4ca2ec6ec9e5bf2013b79a4617f18288356dd9bb03d55bac"
+  },
+  {
+    "artifact": 17492809210,
+    "conclusion": "failure",
+    "guestStderrSha256": "0ac4eb725337779a480416bad6888bdc018cbf6c65d4eb62944ee5cbf483dd95",
+    "job": 157196916907,
+    "packed": "b8a1ba63e6836f83afddc3ca31c8cc9778c70a20575d946a29104b635b3d08cd",
+    "phase": 19,
+    "releaseCredit": false,
+    "revision": "d9f671dcf0d05b4515524ad480f458bc59798218",
+    "run": 50923238889,
+    "zip": "b5e7e29033768e9abef9f2414281a506e3abfb9686bc1dbf7429a21768ba795d"
+  },
+  {
+    "artifact": 17495190189,
+    "conclusion": "failure",
+    "guestStderrSha256": "138f0c693bac6214d5dff611809b5904b24d91879338e515ee3ab378a31b46ed",
+    "job": 157206097078,
+    "packed": "a7e96ee0d866fd831148dac81a614333f698e94023f21a13f7c49332e08b861b",
+    "phase": 20,
+    "releaseCredit": false,
+    "revision": "97932b4063ee0010a6a222d92165200792b04f41",
+    "run": 50925973009,
+    "zip": "26dae49b53d3f24249fb55db6cd725dbf9cd575e6e26fbd0cb578c4b67201bb4"
+  },
+  {
+    "artifact": 17494838505,
+    "conclusion": "failure",
+    "guestStderrSha256": "71dc9c25785fbb1e70d6937f48169f4a12eae200cbd66b17ce4d8657447511f2",
+    "job": 157210138161,
+    "packed": "7bd0eacbe0466bec346be438546e2751b5745b7f8920a7e2058f1b850fb3e19b",
+    "phase": 21,
+    "releaseCredit": false,
+    "revision": "89a720b240cd519d74bae852c3cf89a400d537eb",
+    "run": 50927182786,
+    "zip": "3a6437edcbc5934103bddf07955f0c5f4ef786d3f96f65bd6314f2898d112248"
+  }
+]

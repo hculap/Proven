@@ -1,0 +1,713 @@
+{
+  "ambiguous": [],
+  "brackets": [
+    {
+      "ambiguous": false,
+      "commitNs": 0,
+      "upperNs": 109532688817,
+      "view": "baseline"
+    },
+    {
+      "ambiguous": false,
+      "commitNs": 30526,
+      "upperNs": 14699804659,
+      "view": "edited"
+    },
+    {
+      "ambiguous": false,
+      "commitNs": 30846,
+      "upperNs": 8145263486,
+      "view": "broken"
+    },
+    {
+      "ambiguous": false,
+      "commitNs": 27822,
+      "upperNs": 15265862924,
+      "view": "repair"
+    }
+  ],
+  "checkerRecords": {
+    "count": 11,
+    "recordsSha256": "43f27680ce892d4511ac1bfdfe4a4d8f2e38b4fbce4a48b89fe70193c34e42e9"
+  },
+  "criterion": "LAT02",
+  "elapsedNs": {
+    "baseline": 109532688817,
+    "broken": 8145232640,
+    "edited": 14699774133,
+    "repair": 15265835102
+  },
+  "eventsSha256": "38543ca8b0a054786dce794f8af7e23ebb5cf3250faf44dbaed2829bbf083762",
+  "format": "proven.admission-latency.v1",
+  "inventorySha256": "2263137bfdd3fa6187cecac98d266ffd94760ec39b11ee57614430ba3c901033",
+  "links": {
+    "p-cd81e20d3cc6d07403f3138cc348b677": {
+      "actions": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+          "exitCode": 0,
+          "inputsSha256": "0bb322ff540b2cde9dbbbd2bb9b9fefb47926c060c199f55bd54dbbccf275a86",
+          "mnemonic": "RattlePublish",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+          "exitCode": 0,
+          "inputsSha256": "5397894eba4217c97d12b29d467e2bc62dcccce3a296733a2f5c3862592c1f67",
+          "mnemonic": "RattleBodies",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "actionKey": "95132fc1b572c7b99b68ee998143a439f9201b8893e6e5f5a35fd9e9441570d6",
+          "exitCode": 0,
+          "inputsSha256": "632edb2376839b43684aecb923b437385c668d020646b3541004335dae031a36",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission.tests"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+          "exitCode": 0,
+          "inputsSha256": "632edb2376839b43684aecb923b437385c668d020646b3541004335dae031a36",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+          "exitCode": 0,
+          "inputsSha256": "669ad043324535b67475c3507ad7bfa1200b3a2fd2fecb002886280b64c8acfd",
+          "mnemonic": "RattleVerdict",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        }
+      },
+      "command": {
+        "record": {
+          "command": "dev",
+          "elapsedMs": 14674,
+          "exit": 0,
+          "inputs": "ced56b5830a12401ee705ac4b270aec261a831fa00ae3886b091aab65932a5e3",
+          "invocation": "p-63373268fd1957afdfd73552be537006",
+          "runId": "p-cd81e20d3cc6d07403f3138cc348b677",
+          "source": "af1b3d1e4b8b5366a9c462a4a5c7f1b26a1a35105ae279af4fbaf7e53c03c675"
+        },
+        "sha256": "d454782f8e08e20ff44bef6019916f20d8ecb3fa8a850080887dfa4d8e8dd46c"
+      },
+      "gates": [
+        {
+          "action": {
+            "caller": "ffe364cc4b9975469375e2b06f6f65d6c56a43a5a14f1ba15c1affc5c853b82b",
+            "command": "11877ab4f3edd4b5794f24d7748f620ad9baef9381c46a2587e947ebe8a352f4",
+            "primary": "service"
+          },
+          "record": "8a04fa6acb03021138ccd1e9c5133a9b40d3fdfb57bdae8f39263dec211b3008",
+          "request": 7801127298591060634,
+          "scope": {
+            "inputs": "14ffbabdb1f2cba5e03a44ad2f507c630ffc1d09f2632bd7a8ced02e1ce899da",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-cd81e20d3cc6d07403f3138cc348b677"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "generate",
+          "timeMicros": 1797898941884800
+        },
+        {
+          "action": {
+            "caller": "ffe364cc4b9975469375e2b06f6f65d6c56a43a5a14f1ba15c1affc5c853b82b",
+            "command": "7ba055d8ae2f17e1288315eb94ce38afc3bc5032123e09fc7851e071f7f042e7",
+            "primary": "service"
+          },
+          "record": "69104f6f54f94dc4d9e1d09ae18a029be0c0f326c17abd136fb9468481cba15c",
+          "request": 1585879677260943911,
+          "scope": {
+            "inputs": "ced56b5830a12401ee705ac4b270aec261a831fa00ae3886b091aab65932a5e3",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-cd81e20d3cc6d07403f3138cc348b677"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "build",
+          "timeMicros": 1797898942083719
+        },
+        {
+          "action": {
+            "caller": "ffe364cc4b9975469375e2b06f6f65d6c56a43a5a14f1ba15c1affc5c853b82b",
+            "command": "06d096a499ee9d4d5b19cceec14cbb3bbafefbe5049f19896dfe7ee0c7dd3509",
+            "primary": "service"
+          },
+          "record": "c56a669feda8961d9437cfc5c579c8b5ebd33d0c7acda7abba708cfd95e5710b",
+          "request": 8490401916932493744,
+          "scope": {
+            "inputs": "ced56b5830a12401ee705ac4b270aec261a831fa00ae3886b091aab65932a5e3",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-cd81e20d3cc6d07403f3138cc348b677"
+          },
+          "stage": "prove",
+          "status": "consumed",
+          "step": "publish-checked-program",
+          "timeMicros": 1797898956211789
+        }
+      ],
+      "obligations": {
+        "declaration/admit": "2050af4f460502a0fb88ac45136919e7aeb04d56b5fd4d5055d39ef59ef091fa",
+        "declaration/openapi": "950c9e9a6d19a4eb6d1fce1dc0501744d1c84506ea16fbcd60614bbcd36a89a1",
+        "dispatch/admit/U01": "eb846a307c6816b861378b6cbff8cf4bb27b79abfdb5de235c34d4bc66cb28f1",
+        "dispatch/admit/U02": "bc7f23cac06e08413e42ef81e5ab09448fee864d802ead9bb23eb72dc29ff23a",
+        "dispatch/admit/U03": "c15d387204edb2df96081fcb982d5969abba4424f4cf3053f44f6e664771385b",
+        "dispatch/openapi/U01": "98753fba65fdf0aa36b47804b63da2864270ed5225d47ef03c81c968062d8c21",
+        "dispatch/openapi/U02": "e385f5610b676bf88c1aa15921ac7914a92a539cd67ccfcbd5e2cc922299cb1f",
+        "dispatch/openapi/U03": "e4ce6f60a1cdd16a86b5eed04f11bf6a848a8c224172ca85a55e67a2d3c63def",
+        "property/admit/WithinLimit": "363a96e16773da5eea5018a0ba5ec7052bfaf9839e40532d419ea3f1fb269e9d"
+      },
+      "scope": {
+        "inputs": "ced56b5830a12401ee705ac4b270aec261a831fa00ae3886b091aab65932a5e3",
+        "profile": "general-v1",
+        "project": "admission",
+        "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+        "run": "p-cd81e20d3cc6d07403f3138cc348b677"
+      }
+    },
+    "p-eea889e84e19b8c9a86ccfe7d488c9b1": {
+      "actions": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+          "exitCode": 0,
+          "inputsSha256": "578cd82186bf2aa340a8dafe3b1a54791d16433941a42ece493b42ad1aae67c0",
+          "mnemonic": "RattlePublish",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+          "exitCode": 0,
+          "inputsSha256": "caddb62fc716b9475b74e57f7bd6624740dc81a2839d559ac2ef1833771d74c2",
+          "mnemonic": "RattleBodies",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "actionKey": "95132fc1b572c7b99b68ee998143a439f9201b8893e6e5f5a35fd9e9441570d6",
+          "exitCode": 0,
+          "inputsSha256": "9ed86cb333964652e05b314a5d6a3398b6565f385d55266902bab8f9beb0bb5f",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission.tests"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+          "exitCode": 0,
+          "inputsSha256": "9ed86cb333964652e05b314a5d6a3398b6565f385d55266902bab8f9beb0bb5f",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+          "exitCode": 0,
+          "inputsSha256": "ecda93c564130389fb52017efcfae35e64d8718e9d31dcae0064f854c7f7f3c6",
+          "mnemonic": "RattleVerdict",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        }
+      },
+      "command": {
+        "record": {
+          "command": "dev",
+          "elapsedMs": 14118,
+          "exit": 0,
+          "inputs": "386058616ad4d27a41a516742debcb09017426545988ce45780fb442c236c7cd",
+          "invocation": "p-a659ed98dfaf364f822b63a584029d77",
+          "runId": "p-eea889e84e19b8c9a86ccfe7d488c9b1",
+          "source": "3b32ef560b15f7d5dc6860de7bc6dff349d73120b52c197be3249b3f65acbaf1"
+        },
+        "sha256": "0609d285e8f8df6769db29fa9e966f64ed2036a24954d042680f882915061a4f"
+      },
+      "gates": [
+        {
+          "action": {
+            "caller": "6373e517e59eb90bef7d9e3cf1bb72646d23e1fbb2ac576279ca4885d1619c6e",
+            "command": "79c78a6c94a91e983c6bb178085db0776bc1ef88eeade57e77c42f4c0f8bfdfb",
+            "primary": "service"
+          },
+          "record": "7f4c10a2d2d3086084b8eb0006adc3f91434b72ac82493f2b41a0ff9300500ab",
+          "request": 438642295550606234,
+          "scope": {
+            "inputs": "24190df4e8f9504a3ca6dc5e391a72f1323e8deb936c839c63d7b8b58e2104b7",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-eea889e84e19b8c9a86ccfe7d488c9b1"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "generate",
+          "timeMicros": 1797898917999290
+        },
+        {
+          "action": {
+            "caller": "6373e517e59eb90bef7d9e3cf1bb72646d23e1fbb2ac576279ca4885d1619c6e",
+            "command": "366a7928df6b1616ec9454f88f5028836a3436ab048762bc939dcf89a456ac61",
+            "primary": "service"
+          },
+          "record": "371ce0ec46aa3a203f519de98fc72556d553b9d612c69ee6f2e32b487a5a2fa9",
+          "request": 13241787287909067695,
+          "scope": {
+            "inputs": "386058616ad4d27a41a516742debcb09017426545988ce45780fb442c236c7cd",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-eea889e84e19b8c9a86ccfe7d488c9b1"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "build",
+          "timeMicros": 1797898918212171
+        },
+        {
+          "action": {
+            "caller": "6373e517e59eb90bef7d9e3cf1bb72646d23e1fbb2ac576279ca4885d1619c6e",
+            "command": "740f6f48d8684192bac4f29d50f1a8e1b9b3b5e860512f6a6f7eef479a6d606f",
+            "primary": "service"
+          },
+          "record": "6717ae3eb35101516e294ad30177e68c04765088048be96145769e0f3572a2af",
+          "request": 5536250027271133269,
+          "scope": {
+            "inputs": "386058616ad4d27a41a516742debcb09017426545988ce45780fb442c236c7cd",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-eea889e84e19b8c9a86ccfe7d488c9b1"
+          },
+          "stage": "prove",
+          "status": "consumed",
+          "step": "publish-checked-program",
+          "timeMicros": 1797898931756272
+        }
+      ],
+      "obligations": {
+        "declaration/admit": "3eb33ae0ad9b3192943430fc7e65784837177e32d885901264cdc986beed2668",
+        "declaration/openapi": "65897ebdfc73f024870e6dc20d9bc78f0cc07644d22fa760ca15bb0e53de2861",
+        "dispatch/admit/U01": "4167f2fc231d76cc3af09b715105ae45eff5c0991d69003bc5b9612b60cebff4",
+        "dispatch/admit/U02": "c2a4fa74e110cc06b92324a1d292a295292fc0e96317424aec0bc039f1d40dae",
+        "dispatch/admit/U03": "fa2b2a85f047e2ff9ba2a1e8d97447799e45681e330887ca03cfd535cc690af4",
+        "dispatch/openapi/U01": "3c678c6ecee5fc4ff96b4af837bcca744ff3a10a1fcdaed2713af7e7f1f37d51",
+        "dispatch/openapi/U02": "2960c630750f667dd5e1aacd6bf0fe5b11b4cdbe5b430d77023400384a4eb2cb",
+        "dispatch/openapi/U03": "b32e634be709ceece4d3c8e04dfda4eba329d360ae63de4aa27e8e626dc04a6d",
+        "property/admit/WithinLimit": "d3b036ded50f3c0cca6d8419a65f943d68d9e017b1f0dbd01b420278db102744"
+      },
+      "scope": {
+        "inputs": "386058616ad4d27a41a516742debcb09017426545988ce45780fb442c236c7cd",
+        "profile": "general-v1",
+        "project": "admission",
+        "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+        "run": "p-eea889e84e19b8c9a86ccfe7d488c9b1"
+      }
+    },
+    "p-f8cd331ce1cf6735a30902bb68443edb": {
+      "actions": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "actionKey": "d4e005f2f87b1f533237b8045710b2642f7f6404dca956c41018705bfb0d2a9c",
+          "exitCode": 0,
+          "inputsSha256": "0ddc04368e31d4c453578fe41af44662c40edce8488ae66929be306b133229aa",
+          "mnemonic": "RattlePublish",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+          "exitCode": 0,
+          "inputsSha256": "42e4c17de5ab2c54c3ad44956bb1bae0d808089fbfc788eb7aed4201a72cac88",
+          "mnemonic": "RattleBodies",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "actionKey": "95132fc1b572c7b99b68ee998143a439f9201b8893e6e5f5a35fd9e9441570d6",
+          "exitCode": 0,
+          "inputsSha256": "1873ffc754218a9141177997966a2ac7dea084d1593fb15157c003a15624a126",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission.tests"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+          "exitCode": 0,
+          "inputsSha256": "1873ffc754218a9141177997966a2ac7dea084d1593fb15157c003a15624a126",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "actionKey": "b1237fb907039da6c267f52e21a8b328b5481f61dd92c9f24f663270d2ff9afc",
+          "exitCode": 0,
+          "inputsSha256": "fab31e941e6a318982d85bfb5b4f249d237b1c4ad4e37eabe9ab096753a4e789",
+          "mnemonic": "RattleVerdict",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.contracts": {
+          "actionKey": "5d2abd0f7b436c0f721be9efbf5a0637bacc33d608136ff5af0af4f59aee7c52",
+          "exitCode": 0,
+          "inputsSha256": "25d586a2d825239b5a33e1af88a7813ff3aa898fad8deaa066b64c6e59cd15b6",
+          "mnemonic": "RattleContracts",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.rtb": {
+          "actionKey": "f16a9779c43785a322c960fa618c4d87ecc4b35f5709c58737a3fae73b560d75",
+          "exitCode": 0,
+          "inputsSha256": "8a0ae440c880cad52187d80b43264b970fe501557135eec738d54a3df18c9d73",
+          "mnemonic": "RattleBodies",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.rti": {
+          "actionKey": "99917361739daed650f78b80b565af2c1185cf0041eb02b16680aea39075f5f7",
+          "exitCode": 0,
+          "inputsSha256": "8a0ae440c880cad52187d80b43264b970fe501557135eec738d54a3df18c9d73",
+          "mnemonic": "RattleInterface",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.tests.theorem": {
+          "actionKey": "46380a60fe7958bb116b887278b3eb4090dcd4f7cb371b9b9ecfd0eebc5c6c9e",
+          "exitCode": 0,
+          "inputsSha256": "3e4c381462b2a082caa423eed12d646baf8d923b25d681747275f044780c2f39",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime.tests"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.theorem": {
+          "actionKey": "ae241c0082d6e2da3ec7b370d847747bb60b77c27486d0d8d554ed583683f699",
+          "exitCode": 0,
+          "inputsSha256": "8832f4ea513503283924c282ad55ff7681a419c64a872f9b15a9c81f7a55dbfd",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime"
+        },
+        "bazel-out/k8-fastbuild/bin/runtime/runtime.typing": {
+          "actionKey": "e864b32c32a6b0327ba856dd875f53c4d7f201b2abdc926d12be51d983174efb",
+          "exitCode": 0,
+          "inputsSha256": "9d76d7e87b5d536eb050bce21e93b6567312cb2a29089381279c10ea052a6915",
+          "mnemonic": "RattleTyping",
+          "runner": "processwrapper-sandbox",
+          "target": "//runtime:runtime"
+        }
+      },
+      "command": {
+        "record": {
+          "command": "dev",
+          "elapsedMs": 109083,
+          "exit": 0,
+          "inputs": "52ec40d080f49a4e2f8f9eff0934f83f0defcc22c9fed9610f337336ba1fbc8c",
+          "invocation": "p-b63bb0bbb406698f2f8aef82a1e4f9f6",
+          "runId": "p-f8cd331ce1cf6735a30902bb68443edb",
+          "source": "8ce72495410fac798af45329e09df5228b4d779706bd5aeffb0e27a48134c2bb"
+        },
+        "sha256": "68e740a1ea564c8d8c0fd2ac8cb94d55e91c57305bb802a49fb298230cbd7b46"
+      },
+      "gates": [
+        {
+          "action": {
+            "caller": "36bb2f1c433644066fb860a70de4bca3eae47d7789703b7d41e42783e70383d9",
+            "command": "1e131222e0a9c91ea0b07ea61777abc814ca104ddca33b6fca31d6c73c3f117f",
+            "primary": "service"
+          },
+          "record": "29c2a586f62c4c1f8123a9dc2f4fe0f085bae6376a2fec9e93321a55888842e3",
+          "request": 5036134939046909466,
+          "scope": {
+            "inputs": "ff72ca33f0b94bd78d759049a83d06d7f6682a8c2b334bcc78442d40af7ca4f0",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-f8cd331ce1cf6735a30902bb68443edb"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "generate",
+          "timeMicros": 1797898807072883
+        },
+        {
+          "action": {
+            "caller": "36bb2f1c433644066fb860a70de4bca3eae47d7789703b7d41e42783e70383d9",
+            "command": "13e7dd1760a04e6e79b25c95e70a169891c8bb71883ad2e190997b7508e1763d",
+            "primary": "service"
+          },
+          "record": "575a729ea539bca16a71d3953b1568416cce6331e3d6f4c36b62f7bf4b74cf18",
+          "request": 925092101207313372,
+          "scope": {
+            "inputs": "52ec40d080f49a4e2f8f9eff0934f83f0defcc22c9fed9610f337336ba1fbc8c",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-f8cd331ce1cf6735a30902bb68443edb"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "build",
+          "timeMicros": 1797898807260764
+        },
+        {
+          "action": {
+            "caller": "36bb2f1c433644066fb860a70de4bca3eae47d7789703b7d41e42783e70383d9",
+            "command": "7a49990791194dfa7a49c11e6364b5d193f04f997482e7b15ef3d616fa2234f2",
+            "primary": "service"
+          },
+          "record": "8ac1455e895683603885cd5e4b13efadb89b522ff7d4c3e7855f63769a4216cd",
+          "request": 12771886453752083949,
+          "scope": {
+            "inputs": "52ec40d080f49a4e2f8f9eff0934f83f0defcc22c9fed9610f337336ba1fbc8c",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-f8cd331ce1cf6735a30902bb68443edb"
+          },
+          "stage": "prove",
+          "status": "consumed",
+          "step": "publish-checked-program",
+          "timeMicros": 1797898915808369
+        }
+      ],
+      "obligations": {
+        "declaration/admit": "d6348785d082096cc2d39b4629587a130c423d373c62b92c4fd7da18609d7574",
+        "declaration/openapi": "bd47a1ff7d4487b30433ffe10297fbc8ecd6d1ae46ec89764de31a87ab7e2514",
+        "dispatch/admit/U01": "ce1fcb142d9fccb66ecc67a1b30046fb79f6ba125182e732f222f3983f30f1d5",
+        "dispatch/admit/U02": "c2ca44abda25a6b46b26631e27e21fd4e42935cb1b2fc9226b5e84a332cfa212",
+        "dispatch/admit/U03": "fe3d50ae1fac1d5d213d1189d45cb48d58ef3ce33543344bff552b54cdea25e1",
+        "dispatch/openapi/U01": "39c9d28d489c4186bcd69740f67050f67255fc5d1126512c23b2bb464cbf0672",
+        "dispatch/openapi/U02": "d824e7dcec2c8826a6a2b016f10c4372c41db24f0023c82e03691b2dd2946b8d",
+        "dispatch/openapi/U03": "6114c142e11c61cd429720eda18abdf1f956d80755d89d53e8daec5fe540caf3",
+        "property/admit/WithinLimit": "e18ea196c91e45d2050ff39391f0e9948cc1278ea8a900cc4e38271d97e6f6a4"
+      },
+      "scope": {
+        "inputs": "52ec40d080f49a4e2f8f9eff0934f83f0defcc22c9fed9610f337336ba1fbc8c",
+        "profile": "general-v1",
+        "project": "admission",
+        "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+        "run": "p-f8cd331ce1cf6735a30902bb68443edb"
+      }
+    },
+    "p-ffef4ca9d530bc85e6c3e5e07991ca41": {
+      "actions": {
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "actionKey": "de16bf8e12f4f4719ca2e4de0bcc3d771b721d418953d6fab26e1a9d6dd83295",
+          "exitCode": 0,
+          "inputsSha256": "5397894eba4217c97d12b29d467e2bc62dcccce3a296733a2f5c3862592c1f67",
+          "mnemonic": "RattleBodies",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "actionKey": "95132fc1b572c7b99b68ee998143a439f9201b8893e6e5f5a35fd9e9441570d6",
+          "exitCode": 1,
+          "inputsSha256": "e32befc659fa357e6c1d1da868c84d4e65792de388f94e689b9a4cb67ab5d529",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission.tests"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "actionKey": "c42ac587fd8030f31ddbe9f441f7bf64cbbc46e23841c2833ef2f86d70d164f3",
+          "exitCode": 1,
+          "inputsSha256": "e32befc659fa357e6c1d1da868c84d4e65792de388f94e689b9a4cb67ab5d529",
+          "mnemonic": "RattleTheorem",
+          "runner": "processwrapper-sandbox",
+          "target": "//app:admission"
+        }
+      },
+      "command": {
+        "record": {
+          "command": "dev",
+          "elapsedMs": 7728,
+          "exit": 4,
+          "inputs": "5a7e9dd7ff686f26f4190cd328a4a8ba940cdbbebc00e51658e6d19068d7dda8",
+          "invocation": "p-346455e90fd5ebf8c22667a8b55ffdf8",
+          "runId": "p-ffef4ca9d530bc85e6c3e5e07991ca41",
+          "source": "ccfba10ea0cefc3caefdc231a1dc6bda90dae659bcd5cf20081b8b007c82ddfa"
+        },
+        "sha256": "0ff33e94af839ff9166e20eed04764c3cd09add4bd3cb9dd0c87db234b7a99df"
+      },
+      "gates": [
+        {
+          "action": {
+            "caller": "8ee7e07069b7c0aa8acfcfc1699d2525b393f60cdb6b8e8b9515e75221437e1b",
+            "command": "c6ac79b285881fdd854e38b15d89feca63ebb45b033a296ff458b9acef423eaa",
+            "primary": "service"
+          },
+          "record": "8e98010810761d58d80b3c85e067ad2a82e46f4cefd3d7abab1968e8d09cedcb",
+          "request": 6664444695441409844,
+          "scope": {
+            "inputs": "7ff9fb65a40fe5fb635fd8fe76f6e591ef24b556e0a6a07e1de7008e6480145c",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-ffef4ca9d530bc85e6c3e5e07991ca41"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "generate",
+          "timeMicros": 1797898933502928
+        },
+        {
+          "action": {
+            "caller": "8ee7e07069b7c0aa8acfcfc1699d2525b393f60cdb6b8e8b9515e75221437e1b",
+            "command": "5c5da20256aa152f9ab0d14845e780c8fa061300c93c4fcaadf80fa4a959aaf3",
+            "primary": "service"
+          },
+          "record": "2a56fa90dc54c6010fa2b9400dc9568037df9bae750edc686cce6c36fe7d6942",
+          "request": 2477425082949313196,
+          "scope": {
+            "inputs": "5a7e9dd7ff686f26f4190cd328a4a8ba940cdbbebc00e51658e6d19068d7dda8",
+            "profile": "general-v1",
+            "project": "admission",
+            "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+            "run": "p-ffef4ca9d530bc85e6c3e5e07991ca41"
+          },
+          "stage": "authorize",
+          "status": "consumed",
+          "step": "build",
+          "timeMicros": 1797898933698637
+        }
+      ],
+      "obligations": {},
+      "scope": {
+        "inputs": "5a7e9dd7ff686f26f4190cd328a4a8ba940cdbbebc00e51658e6d19068d7dda8",
+        "profile": "general-v1",
+        "project": "admission",
+        "revision": "adc9bb228432da4aafc8f5c5cf3b06b342866744",
+        "run": "p-ffef4ca9d530bc85e6c3e5e07991ca41"
+      }
+    }
+  },
+  "measuredSha256": "67cb1e70ea81aef7d15a0f8b42a523d60ed640fb9d4654e143e07623b3d94627",
+  "mode": "dev",
+  "overBudget": [
+    "edited",
+    "repair"
+  ],
+  "planSha256": "1cf6a71ee3f52ff1b2e8ffd1ed85313b5dd816358083c429b9d2aa51ab2106b1",
+  "project": "admission",
+  "releaseCredit": false,
+  "requests": [
+    [
+      "37196e8b-f87b-4a34-96b5-4cd8c99f1de9",
+      "15fa1f5b2b5ef5454522e7d8c9774f07e070cc7483e1ce0f7e24c849135d7793"
+    ],
+    [
+      "7594a505-1c61-4ac2-a049-3e8d29ee1d2b",
+      "e964dffe14ca9fa98ae260d969778ba5737bd20bb322ba2f7722c50f81fab59b"
+    ],
+    [
+      "84bad7a9-0aa6-42bb-9ebc-c34d06c150dd",
+      "67eb7dab6e75e11b33115e55a207aa7761bdac751e10d0463d48037c0ec5384d"
+    ],
+    [
+      "04eb8fb7-806f-4612-841f-6d6faeda74bb",
+      "478742cdd5127d9f2a445b7077da610cf27159526149048b6a3bcc079f2629dc"
+    ],
+    [
+      "4bd62f5d-75f7-4e76-a87d-d0d166cb5ded",
+      "e68e7b4f191e3bd96de13e4fb1ae4ad140d34f267c0fc927a602d1758df84052"
+    ],
+    [
+      "aece6280-a282-4ad4-bcb2-0ef62fc72852",
+      "3bdca13607bd2207c86eb3b33c732179e964820bd8078fe9638c8d4db94593c8"
+    ],
+    [
+      "d8c03137-afe2-4f78-a7b1-6b5ab530f23a",
+      "85b3069f911afedb511f29493eceda9f72880a6fa9e7f9b9e36b3f89ff0a6a2d"
+    ],
+    [
+      "abd1a917-4ab3-4c4d-ac24-3f9497e30474",
+      "364b473e13bf24dcef4cb9d2fac0709d666350b81096d156926be0efce6b414c"
+    ],
+    [
+      "1711f438-76d8-4053-a077-300fe7412541",
+      "8635d4dd7cae3750baf45a4076e1dc8ac57ca1f19290d873f90fd1d29277deb6"
+    ]
+  ],
+  "runs": {
+    "baseline": "p-f8cd331ce1cf6735a30902bb68443edb",
+    "broken": "p-ffef4ca9d530bc85e6c3e5e07991ca41",
+    "edited": "p-eea889e84e19b8c9a86ccfe7d488c9b1",
+    "repair": "p-cd81e20d3cc6d07403f3138cc348b677"
+  },
+  "servicePids": {
+    "baseline": 3208,
+    "broken": null,
+    "edited": 4653,
+    "repair": 7267
+  },
+  "signed": false,
+  "windows": [
+    {
+      "ceilingExclusiveNs": null,
+      "criterion": "LAT02",
+      "elapsedNs": 109532688817,
+      "elfSha256": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d",
+      "missed": false,
+      "result": "STARTING",
+      "runId": "p-f8cd331ce1cf6735a30902bb68443edb",
+      "servicePid": 3208,
+      "startNs": 283545856516,
+      "stopNs": 393078545333,
+      "suite": "domain",
+      "view": "baseline",
+      "warm": false
+    },
+    {
+      "ceilingExclusiveNs": 10000000000,
+      "criterion": "LAT02",
+      "elapsedNs": 14699774133,
+      "elfSha256": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0",
+      "missed": true,
+      "result": "RELOADED",
+      "runId": "p-eea889e84e19b8c9a86ccfe7d488c9b1",
+      "servicePid": 4653,
+      "startNs": 394311375311,
+      "stopNs": 409011149444,
+      "suite": "domain",
+      "view": "edited",
+      "warm": true
+    },
+    {
+      "ceilingExclusiveNs": 10000000000,
+      "criterion": "LAT02",
+      "elapsedNs": 8145232640,
+      "elfSha256": null,
+      "missed": false,
+      "result": "RELOAD_FAILED",
+      "runId": "p-ffef4ca9d530bc85e6c3e5e07991ca41",
+      "servicePid": null,
+      "startNs": 409847091852,
+      "stopNs": 417992324492,
+      "suite": "domain",
+      "view": "broken",
+      "warm": true
+    },
+    {
+      "ceilingExclusiveNs": 10000000000,
+      "criterion": "LAT02",
+      "elapsedNs": 15265835102,
+      "elfSha256": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab",
+      "missed": true,
+      "result": "RELOADED",
+      "runId": "p-cd81e20d3cc6d07403f3138cc348b677",
+      "servicePid": 7267,
+      "startNs": 418215521453,
+      "stopNs": 433481356555,
+      "suite": "domain",
+      "view": "repair",
+      "warm": true
+    }
+  ]
+}

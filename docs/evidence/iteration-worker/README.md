@@ -141,3 +141,27 @@ fourteen original ZIPs both produced
 Different hardware, scheduling and work in flight can affect this duration.
 We cannot attribute the difference between jobs solely to the allocator.
 The edited direct compiler path alone was over the LAT01 ceiling.
+
+## Further direct compiler experiments
+
+The [four failed starts](staging-failures.json) have separate run, job, ZIP,
+tar and stderr digests. All ended at `decoder.py` line 12 because the guest
+was missing `hotbridge`. No tested role ran. Corrected staging at
+`a0993eb8` allows the new runs below. In each, [records.json](records.json)
+reports six matched products per positive view across baseline, change,
+detail, repeat and repair. Times come from `cases.*.elapsedNs` and include
+only the direct command window.
+
+| Phase and run | Change (s) | Broken (s) | Repair (s) |
+| --- | ---: | ---: | ---: |
+| [17](https://github.com/hculap/Proven/actions/runs/50929084658) | 8.477368763 | 2.171974934 | 5.558951689 |
+| [19](https://github.com/hculap/Proven/actions/runs/50929089275) | 5.952316083 | 1.637035145 | 4.596631356 |
+| [20](https://github.com/hculap/Proven/actions/runs/50929110900) | 8.172917506 | 2.199917159 | 5.664187645 |
+| [21](https://github.com/hculap/Proven/actions/runs/50929116709) | 6.242617185 | 1.695504465 | 4.635675277 |
+
+Both local rebuilds of the 18-entry archive index, `initial/phases-14.json` and
+`initial/phases-14b.json`, produced SHA-256
+`f08ffe6b2adb4dc93d3f88d13819ce0976a89189d4a4080508a92678868838ea`.
+The wider grouping did not resolve the LAT01 overrun. Startup, the CLI,
+Bazel, service replacement and the first correct response remain outside
+these intervals. These runs cannot qualify a release.
