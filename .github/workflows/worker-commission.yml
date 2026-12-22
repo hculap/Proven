@@ -80,8 +80,7 @@ jobs:
       - name: Execute only the cold upstream rules in a second isolated guest
         run: |
           set -euo pipefail
-          python3 -IBS toolchain/worker/companion/assembly.py exercise
-          python3 -IBS toolchain/worker/companion/cache.py cold
+          bash toolchain/worker/companion/cold-resources.sh
           sha256sum out/iteration/cold/library.tar.zst
       - name: Keep the unapproved cache separate from the SDK and the audit log
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
