@@ -333,3 +333,63 @@ complete dispatch chronology before trusting the library capture.
 | Offline Python observer and companion suites | 114 passed, 1 separate archive fixture | `initial/comp-time2.log` `e7ea1583c8d7321d3fcb1629dc40ae9d29180857e027c061841fff2198c3d21b` |
 | `bash tests/worker/cold_replay/controls.sh` per reader README | 6 current and 12 historical controls passed | `commission/independent/independent-controls-3.log` `12eb75ca6ec02a3791375d60a42fa47918755dd31cb2a4826a668ac84f8c97b7` |
 | `bash tests/worker/restore_replay/controls.sh` per reader README | 15 passed | `commission/independent/restore-controls-2.log` `b93ce5a795c4337f1f91eea7248dd1255de4ed7e8e8e44f2e84acd308eb37a3d` |
+
+## Producer freshness for the first application exercise
+
+At `20fe554e`, the broker compares the held writable producers with
+their immutable copies before the active binding and again after the
+second input walk, including EOF on both sides. A timestamp collision
+cannot authorize different content. Restore the original literal links
+and verify their held identities before acknowledging the client.
+Compare the same linked descriptors, credentials, parent permissions,
+current session and sandbox root throughout. Effective group write
+permissions are excluded. This does not certify identity of dormant
+POSIX ACL entries. The raw archived application control covers the
+existing replay path. The new path requires a Program guest.
+
+The independent preparation package at
+`r10/latency-fastpath/frozen-freshness/REVIEW.sha256` has SHA-256
+`b1ac421f1f4a41f195f0422e64c78b9bf2ae31688ec6095579ad4fddb8acc3d6`.
+See `reports/producer.md` and `reports/directories.md` for equal-stamp
+producer edits and the moved-directory fixture.
+
+| Recheck | ARM result | Log under `r10/` and SHA-256 |
+| --- | --- | --- |
+| `cargo test --locked --offline --all-targets` | 244 passed, 48 ignored | `rust/reports/fresh-producer1.log` `11d6b7732277c1db73faab18a318853640e7729e94edf74fbe16c95d4b1b8b11` |
+| `cargo clippy --locked --offline --all-targets -- -D warnings` | Exit 0 | `rust/reports/fresh-producer-clippy1.log` `54832bd5a89cc97d71329d57db53844a99bdc1487ce7216475dc7da1e6175ab5` |
+| `cargo test --locked --offline --lib engine::iteration::tests::hosted -- --ignored --nocapture` | Archived `50890217734` passed | `rust/reports/fresh-producer-full1.log` `9c6059ddbdfc9e7acc0e9f2b3f7df4c681d7db0b16e4caaa6ac731167e19cf06` |
+| `python3 -IBS` on the 15 companion and observer modules at `39c7d68f` | 115 passed, 1 separate M0 fixture | `initial/comp-time4.log` `7a8613d2f6b046296d7ae977a32170c8313cbaf27d379cbcc63fdc8be1578aa5` |
+
+At `39c7d68f`, Program audit also compares every live broker interval
+with its own Bazel spawn. Start and duration are quantized independently
+to milliseconds. When comparing only these two wall clocks, the strict
+upper bound is the logged sum plus two milliseconds. The independent
+nanosecond order and disjointness rules are unchanged. The retained
+cold exercise `50965199490` matched 51 pairs with maximum observed
+closing offset +1,260,123 ns against the summed timestamps
+(`dispatch/commission/raw-precheck6a.log`, SHA-256
+`7324cc5ede55fad9507c2316c80f7cf1b7880ebe291950aed08a1853799c211b`).
+
+## Matched library input for a separate restore-only guest
+
+[Hosted cold step](https://github.com/hculap/Proven/actions/runs/50965199490/job/157337031814)
+at `f4141c99d6da3134025b87488465a64ce53b9727` recorded 56 fresh actions.
+The source manifest covered 4,484 Git blobs, SHA-256
+`0709082675d645a7bb5330932a42ba9756fb3f0f81802cc04cb9cdf0a54804bf`.
+These are the [assessment](handoff/32f6d21a0e9ab477979880ca9fa58547d35bb0fa2c644540daca9b23f6ec6a60.json)
+and the [restore-only authorization](handoff/5da9dd0a578b1af13e21447ebaf629179d8bcf8e52dd0478250a3372e2204111.json).
+Each filename is the SHA-256 of the entire record including its newline.
+Neither record authorizes a Program invocation or a signed SDK.
+
+The two isolated readers used Git objects from the recorded revision
+and the external pins file `r10/commission/50965199490/attested/pins.json`
+with SHA-256 `e63c29267fbfc4ef62c8472751372ee59b7c48ff0ec6ea94bae97196cfb56df5`. Run `tests/worker/cold_replay/verify.sh`
+as in the [reader instructions](../../../tests/worker/cold_replay/README.md).
+The two draft pairs, reproduced operator review and sorted directory
+intervals matched byte for byte. The latter hash is
+`18744bf830c613b406be058a34379fbaa7ba4240127743415baf7c626e671d4a`.
+See `r10/commission/independent/50965199490-replay-A.log`, SHA-256
+`e328a7e49e25c671f77eb26bc833c2a1f6a6f4b43cef6b5726dd6358f9129467`.
+The 7,959 measured cache files hold 7,227,589,638 bytes. All 51
+compiler images were seen. The 38 repeat directory uses were disjoint
+through closure. All seven literal link records were present.
