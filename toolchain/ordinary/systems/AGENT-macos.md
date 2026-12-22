@@ -2,11 +2,11 @@
 
 You are a coding agent on a Mac, and your user gave you this folder. Find out whether a person with a Mac can use Proven inside an x86-64 Linux container, and bring back a report. Talk to your user in their language.
 
-Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. On a hosted Intel Mac the SDK installed, but the virtual disk was so slow (25 minutes for the installation alone) that we stopped before the first preview. Nobody has tried it on a person's Mac yet. "It does not work, because …" is as useful as "it works".
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. In a container on a hosted Intel Mac the installation took about 25 minutes, and `proven new` had not finished 19 minutes later when we stopped the trial. Nobody has tried it on a person's Mac yet. "It does not work, because …" is as useful as "it works".
 
 ## Rules
 
-1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (about half an hour on an Intel Mac, a few minutes or several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
+1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (unknown on an Intel Mac, where our hosted trial was unfinished after an hour, and a few minutes or several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
 2. **A refusal or a crash of Proven is a result.** Write it down. Don't change the scripts, the SDK or its checks to get past it. You may change how Linux runs, as step 2 describes.
 3. **Send nothing.** The outcome is one ZIP file for your user.
 4. **No private data in the report.** The scripts record nothing about the Mac itself. Check what you write in the notes: no user name, no host name, no path of the user.
@@ -18,7 +18,7 @@ sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h 
 docker version; docker context ls; docker info --format '{{.OperatingSystem}} {{.NCPU}} {{.MemTotal}}'
 ```
 
-`arm64` means Apple Silicon, `x86_64` an Intel Mac. The Linux side needs at least 8 GB of memory, 4 processors and 30 GB of free disk. If the user has Docker Desktop, OrbStack or Colima, use it. If there is nothing, suggest Docker Desktop or Colima. Colima is free and needs no window. On an Intel Mac Homebrew has no ready packages for it any more and compiles them, which takes 15 minutes or more:
+`arm64` means Apple Silicon, `x86_64` an Intel Mac. The Linux side needs at least 8 GB of memory, 4 processors and 30 GB of free disk. If the user has Docker Desktop, OrbStack or Colima, use it. If there is nothing, suggest Docker Desktop or Colima. Colima is free and needs no window. On an Intel Mac Homebrew compiles Go, Lima and the Docker client, which took about 9 minutes on a hosted Mac:
 
 ```sh
 brew install colima docker
@@ -40,7 +40,7 @@ docker run --rm --platform linux/amd64 ubuntu:24.04 bash -c '
 
 You want to see `x86-64-v3 (supported, searched)` and no `missing` line.
 
-**An Intel Mac** should pass at once, and Proven should run at almost full speed. Go on with step 3.
+**An Intel Mac** should pass at once, as the hosted one did. How fast Proven runs there is open: on the hosted Mac the installation took 25 minutes instead of about one. Go on with step 3.
 
 **Apple Silicon** has to emulate the processor, and we expect trouble. Write down what each variant prints:
 
