@@ -24,19 +24,16 @@ def request_roster(root, calls):
     return {"count": len(records), "recordsSha256": identity(records)}
 
 
+def private_requests(app, subjects, granted):
+    path = private_path(subjects, granted) / "checker/requests"
+    return local(app.parents[1], path.relative_to("/work").as_posix())
+
+
 def private_calls(measured, app, raw, subjects, policy, links, seen):
     """Account for copy-starter and every describe before matching the ledger."""
     granted = measured["suite"] == "checks"
     modes = (False, True) if granted else (False,)
-    roots = {
-        mode: local(
-            app.parents[1],
-            (private_path(subjects, mode) / "checker/requests")
-            .relative_to("/work")
-            .as_posix(),
-        )
-        for mode in modes
-    }
+    roots = {mode: private_requests(app, subjects, mode) for mode in modes}
     calls = {mode: [] for mode in modes}
     for link in links.values():
         calls[granted].extend(link["gates"])

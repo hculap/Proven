@@ -172,7 +172,8 @@ def stopped_source(run, state, final, review):
 
 def audit_runs(measured, app, raw, subjects, seen):
     from incremental import trials
-    from private_jobs import check_jobs, private_calls
+    from interrupted import previews, stopped
+    from private_jobs import check_jobs, private_calls, private_requests
 
     reviews = {}
 
@@ -315,6 +316,7 @@ def audit_runs(measured, app, raw, subjects, seen):
             "sourceBasis": source_basis,
             "stateSha256": sha(direct(run, "state.json")),
         }
+    links.update(stopped(measured, app, raw, subjects, policy, seen))
     if measured["jobs"]:
         check_jobs(measured, app, raw, subjects, policy, links, seen)
     coverage = private_calls(measured, app, raw, subjects, policy, links, seen)
@@ -329,7 +331,8 @@ def audit_runs(measured, app, raw, subjects, seen):
                 "native actions exceed the observed interval",
             )
         links[key]["incremental"] = info
-    return links, coverage
+    shown = previews(measured, app, raw, private_requests(app, subjects, False))
+    return links, coverage, shown
 
 
 def audit_one(ns, suite, suffix, release, seen):
@@ -390,13 +393,16 @@ def audit_one(ns, suite, suffix, release, seen):
         and bool(measured["overBudget"]) == (session["status"] == "OVER_BUDGET"),
         "unreconciled live and replay observations",
     )
-    links, coverage = audit_runs(measured, app, raw, subjects, seen)
+    links, coverage, shown = audit_runs(measured, app, raw, subjects, seen)
     return {
         "sessionSha256": sha(session_file),
         "measuredSha256": session["measuredSha256"],
         "eventsSha256": session["eventsSha256"],
         "status": session["status"],
         "intervalsNs": measured["intervalsNs"],
+        "previewsNs": measured["previewsNs"],
+        "previewBudgetNs": measured["previewBudgetNs"],
+        "previewsSha256": shown,
         "overBudget": measured["overBudget"],
         "checkerRecords": coverage,
         "runs": links,

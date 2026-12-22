@@ -167,6 +167,20 @@ On the guest the audit also checks the empty ledger lock and the exact
 head pointer to the replacement job. The sealed archive omits both.
 Neither pointer nor lock contributes to a proof or to the replay bytes.
 
+A development proof that an edit stopped has no sealed state. Replay
+therefore rebuilds its input map from the reviewed source and the generated
+tree of the run and compares it with the digest in the command record. It
+requires the granted generator and build steps, no publication step and no
+program, verdict or engine receipt. Every such run must belong to exactly
+one generation by its source and its time, and every stopped generation must
+have a run. The run that the final signal stopped is sealed, and its state
+must equal the rebuilt one.
+
+A preview has no run. Replay takes the digest of each preview program from
+its event and requires that no file under `out/` and no checker request
+holds that program or names its digest. The result lists these digests and
+the preview times apart from the proofs.
+
 On the edit and repair the reader compares the emitted proof with the
 one changed answer in `proofs/Lib.antt`. It requires invalidation of the
 authored proof and the generated theorem, a distinct earlier hit with the

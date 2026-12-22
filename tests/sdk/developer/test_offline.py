@@ -25,6 +25,7 @@ from cache_log import (
 from capture import Tape, leftovers, processes
 from cases import Exercise, envelope, no_verdict, over_budget, parity, proof_hole, wire
 from incremental import TARGETS, contracts, native_command, origins, unit_cache
+from interrupted import generations, previews, stopped
 from jobs import status
 from private_jobs import publication, request_roster, terminal_roster
 from probes import parse, sha
@@ -257,6 +258,19 @@ class Previews(unittest.TestCase):
             [201, 202, 103, 104, 105, 206, None, None, 108],
         )
 
+    def test_replay_finds_the_stopped_generations_by_their_event_names(self):
+        tape, _ = self.play()
+        frames = [
+            {"file": f"watch/{row['file']}.output", "receivedUtcNs": row["receivedNs"]}
+            for row in tape.steps
+        ]
+        with patch("interrupted.reply", lambda raw, frame: {"snapshot": frame["file"]}):
+            found = generations({"frames": frames}, None)
+        self.assertEqual(
+            {n: (row["snapshot"], row["before"] is None) for n, row in found.items()},
+            {n: (f"watch/preview-{n}.output", n == 8) for n in (4, 5, 8)},
+        )
+
     def test_falsified_events(self):
         def on(result, generation, **changes):
             def change(number, doc):
@@ -368,6 +382,245 @@ class Previews(unittest.TestCase):
             self.assertEqual(leftovers(Path(root)), [f"{private.name}/{KEY}"])
             (private / KEY).rmdir()
             self.assertEqual(leftovers(Path(root)), [])
+
+
+class Stopped(unittest.TestCase):
+    """Replay of proofs that an edit or the signal stopped. The transcripts
+    of the checker have their own controls. Here only their order counts."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name).resolve()
+        self.raw, self.app, self.requests = (root / n for n in ("raw", "app", "asked"))
+        for path in (self.raw / "watch", self.app / "out", self.requests):
+            path.mkdir(parents=True)
+        self.release = {
+            "source": {"revision": "a" * 40},
+            "cliSha256": ONE,
+            "sdkLockSha256": TWO,
+        }
+        self.bundle = {"rules.json": ONE}
+        self.measured = {"stopped": {}, "frames": []}
+        self.clock = 0
+        self.runs = [self.stop(4, "starter"), self.stop(8, "restored", sealed=True)]
+
+    def source_id(self, view):
+        source = {"main.rt": digest(view.encode())}
+        revision = self.release["source"]["revision"]
+        parts = ["hello", "general-v1", source, self.bundle, revision, ONE]
+        return identity(parts)
+
+    def review(self, view):
+        source = {"main.rt": digest(view.encode())}
+        locks = {
+            f"toolchain/{name}.lock.json": sha(HERE.parents[2] / "toolchain" / path)
+            for name, path in (
+                ("library", "library.lock.json"),
+                ("acceptance", "cycle/acceptance.lock.json"),
+            )
+        }
+        before = {
+            "project/main.rt": source["main.rt"],
+            "authority/rules.json": ONE,
+            "scope/generated-absent": digest(b"source only"),
+            "toolchain/cli": ONE,
+            "toolchain/sdk.lock.json": TWO,
+            "toolchain/settings": ONE,
+            **locks,
+        }
+        return SimpleNamespace(source=source, before=before, revision="a" * 40)
+
+    def tick(self):
+        self.clock += 1_000_000
+        return self.clock
+
+    def frame(self, name, doc):
+        file = f"watch/{name}.output"
+        write(self.raw / file, doc)
+        pin = sha(self.raw / file)
+        row = {"file": file, "sha256": pin, "receivedUtcNs": self.tick()}
+        self.measured["frames"].append(row)
+
+    def stop(self, number, view, sealed=False):
+        key = f"p-{number:032x}"
+        run = self.app / "out" / key
+        self.frame(f"reload-{number}", {"result": "RELOADING"})
+        shown = {"sha256": digest(b"preview %d" % number)}
+        doc = {"result": "PREVIEW_UNVERIFIED", "data": {"preview": shown}}
+        self.frame(f"preview-{number}", {**doc, "snapshot": self.source_id(view)})
+        for path in ("source", "generated", "commands", "build/link/products"):
+            (run / path).mkdir(parents=True)
+        (run / "source/main.rt").write_text(view)
+        (run / "generated/hello.rt").write_text("generated from " + view)
+        names = []
+        # The directory order says nothing about the order of the requests.
+        for request in (90 + number, number):
+            folder = run / "acceptance" / str(request)
+            folder.mkdir(parents=True)
+            write(folder / "session.json", {"operatorUnixMicros": self.tick() // 1000})
+            names.append(f"acceptance/{request}/receipt.json")
+        generated = {"hello.rt": sha(run / "generated/hello.rt")}
+        inputs = {
+            **self.review(view).before,
+            "generated/hello.rt": generated["hello.rt"],
+        }
+        del inputs["scope/generated-absent"]
+        row = {
+            "command": "dev",
+            "invocation": f"p-{1000 + number:032x}",
+            "runId": key,
+            "source": self.source_id(view),
+            "inputs": identity(inputs),
+            "exit": 6 if sealed else 3,
+            "elapsedMs": 7,
+        }
+        state = {
+            "schemaVersion": 1,
+            "runId": key,
+            "project": "hello",
+            "profile": "general-v1",
+            "revision": "a" * 40,
+            "sourceId": row["source"],
+            "inputs": inputs,
+            "after": inputs,
+            "generated": generated,
+            "checkerReceipts": names,
+            "proof": None,
+        }
+        if sealed:
+            write(run / "state.json", state)
+        else:
+            self.frame(f"superseded-{number}", {"result": "SUPERSEDED"})
+        write(run / "commands" / (row["invocation"] + ".json"), row)
+        self.measured["stopped"][key] = {"view": view, "exit": row["exit"]}
+        self.measured["stopped"][key]["invocation"] = row["invocation"]
+        self.pin(run)
+        return run
+
+    def pin(self, run):
+        """Record the files as they are now, as the recorder would."""
+        item = self.measured["stopped"][run.name]
+        command = run / "commands" / (item["invocation"] + ".json")
+        state = run / "state.json"
+        item["commandSha256"] = sha(command)
+        item["stateSha256"] = sha(state) if state.exists() else None
+
+    def alter(self, path, **changes):
+        doc = {**read(path), **changes}
+        path.unlink()
+        write(path, doc)
+
+    def replay(self):
+        def gates(run, review, scope, state, operation, seen):
+            self.assertIs(operation["stopped"], True)
+            return [
+                {
+                    "step": step,
+                    "timeMicros": read(run / Path(name).parent / "session.json")[
+                        "operatorUnixMicros"
+                    ],
+                }
+                for step, name in zip(("generate", "build"), state["checkerReceipts"])
+            ]
+
+        subjects = SimpleNamespace(
+            source_id=self.source_id, release=self.release, bundle=self.bundle
+        )
+        with patch("interrupted.stages", gates):
+            return stopped(
+                self.measured, self.app, self.raw, subjects, self.review, set()
+            )
+
+    def test_each_stopped_proof_belongs_to_one_generation(self):
+        edited, signalled = (self.replay()[run.name] for run in self.runs)
+        for link, number, outcome in (
+            (edited, 4, "SUPERSEDED"),
+            (signalled, 8, "CANCELLED"),
+        ):
+            self.assertEqual((link["generation"], link["outcome"]), (number, outcome))
+            self.assertEqual(link["command"]["record"]["elapsedMs"], 7)
+            self.assertLess(*(gate["timeMicros"] for gate in link["gates"]))
+        self.assertIsNone(edited["stateSha256"])
+        self.assertIsNotNone(signalled["stateSha256"])
+
+    def test_a_stopped_proof_cannot_hide_a_result_or_another_source(self):
+        def text(path):
+            return lambda run: (run / path).write_text("x")
+
+        def command(**changes):
+            def change(run):
+                (path,) = (run / "commands").iterdir()
+                self.alter(path, **changes)
+
+            return change
+
+        def state(**changes):
+            return lambda run: self.alter(run / "state.json", **changes)
+
+        def last(run):
+            """The checker granted the generator and nothing after it."""
+            for path in sorted((run / "acceptance").iterdir())[:1]:
+                (path / "session.json").unlink()
+                path.rmdir()
+
+        def late(run):
+            for path in (run / "acceptance").iterdir():
+                self.alter(path / "session.json", operatorUnixMicros=self.clock)
+
+        def other(run):
+            self.measured["stopped"][run.name]["view"] = "restored"
+
+        def unknown(run):
+            del self.measured["stopped"][run.name]
+
+        for index, change, reason in (
+            (0, lambda run: (run / "bin").mkdir(), "left a program or a verdict"),
+            (0, text("build/link/products/hello"), "left a program or a verdict"),
+            (0, text("build/link/engine.json"), "left a program or a verdict"),
+            (0, text("source/main.rt"), "different source"),
+            (0, text("source/extra"), "different source"),
+            (0, text("generated/hello.rt"), "different command or inputs"),
+            (0, text("state.json"), "edited run was sealed"),
+            (0, command(exit=0), "different command or inputs"),
+            (0, command(command="prove"), "different command or inputs"),
+            (0, command(elapsedMs=-1), "different command or inputs"),
+            (0, command(proof="PROVED"), "different command or inputs"),
+            (0, last, "was not authorized"),
+            (0, late, "matches no single generation"),
+            (0, other, "different source"),
+            (0, unknown, "has no run"),
+            (1, unknown, "has no run"),
+            (1, state(proof={"status": "PROVED"}), "sealed state differs"),
+            (1, state(checkerReceipts=[]), "sealed state differs"),
+            (1, text("generated/hello.rt"), "sealed state differs"),
+        ):
+            with self.subTest(index=index, reason=reason):
+                self.setUp()
+                run = self.runs[index]
+                before = self.measured["stopped"][run.name]["stateSha256"]
+                change(run)
+                if run.name in self.measured["stopped"]:
+                    self.pin(run)
+                    # The recorder reports an unsealed run as such.
+                    if before is None:
+                        self.measured["stopped"][run.name]["stateSha256"] = None
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.replay()
+
+    def test_no_record_of_a_proof_holds_or_names_a_preview(self):
+        def check():
+            return previews(self.measured, self.app, self.raw, self.requests)
+
+        shown = {f"preview-{n}": digest(b"preview %d" % n) for n in (4, 8)}
+        self.assertEqual(check(), shown)
+        for folder in (self.runs[0] / "build", self.requests):
+            for content in (b"preview 4", b"see " + shown["preview-8"].encode()):
+                (folder / "note").write_bytes(content)
+                with self.assertRaisesRegex(ValueError, "entered the records"):
+                    check()
+                (folder / "note").unlink()
+        self.assertEqual(check(), shown)
 
 
 class Offline(unittest.TestCase):
