@@ -28,28 +28,39 @@ def registry_digest(image, revision):
     return policy.sha(json.dumps(data, sort_keys=True).encode() + b"\n")
 
 
-def sources(out, guard):
+def sources(out, guard, *, approval=None):
     controls = out / "controls"
     pin = checksum(guard["planSha256"])
     plan = read(controls / "plan.json", pin)
     lock = read(out / "sdk.lock.json", plan["sdkLockSha256"])
     component = plan["workerCommission"]["componentsSha256"]
     settings = read(out / "worker-components.json", component)
-    policy.check(plan, q.raw(controls / "experiment.txt"), lock, settings)
+    marker = q.raw(controls / "experiment.txt")
+    restoring = approval is not None
+    if restoring:
+        from toolchain.iteration.loopback import restore_profile as restore
+
+        restore.check(plan, marker, lock, settings, q.raw(out / "worker-restore.json"),
+                      q.raw(out / "worker-cache.json"), approval)
+    else:
+        policy.check(plan, marker, lock, settings)
     base = prepare.REPO
     inputs = {k: sha(base / k) for k in policy.CONFIG}
     inputs["edit.json"] = sha(prepare.FIXTURE)
-    inputs["experiment.txt"] = policy.sha(policy.MARKER)
+    inputs["experiment.txt"] = policy.sha(marker)
     q.exact(plan["inputs"], inputs, "wrong controller inputs")
     q.exact(tree(controls), {**inputs, "plan.json": pin}, "different launch files")
     q.exact(read(out / "controls.json"), tree(controls), "changed launch roster")
     tools = [*prepare.NATIVE_TOOLS, prepare.HERE / "commission.py", prepare.HERE / "commission_profile.py"]
+    if restoring:
+        tools.extend([prepare.HERE / "restore_run.py", prepare.HERE / "restore_profile.py"])
     q.exact(plan["loopbackProbe"]["tools"], {p.name: sha(p) for p in tools}, "wrong guest tools")
     q.fields(read(out / "worker.json"), {"controller": plan["revision"], "runId": plan["session"],
-                                         "job": "commission"}, "unrelated commissioning job")
+                                         "job": "restore" if restoring else "commission"},
+             "unrelated commissioning job")
     assembly = read(out / "assembly.json")
     q.fields(assembly, {
-        "format": "proven.commission-assembly.v1", "mode": "commission",
+        "format": "proven.commission-assembly.v1", "mode": "restoration" if restoring else "commission",
         "signed": False, "releaseCredit": False, "baseReceiptSha256": ORIGINAL,
         "baseRevision": SOURCE, "planSha256": policy.PROPOSAL, "componentsSha256": component,
         "cliSha256": plan["cliSha256"], "sdkLockSha256": plan["sdkLockSha256"],
@@ -67,9 +78,14 @@ def sources(out, guard):
     q.fields(lock["origin"], {"compilerSha256": q.COMPILER, "bazelSha256": q.h.BAZEL},
              "different bootstrap")
     extras = {"lib/worker", "lib/worker/upstream", "lib/worker/engine", "share/locks/worker.json"}
+    if restoring:
+        q.fields(assembly, {"restoreSha256": plan["workerRestoration"]["restoreSha256"],
+                            "authorizationSha256": approval}, "different assembly permission")
+        extras.update({"lib/worker-cache", "share/locks/worker-cache.json", "share/locks/worker-restore.json"})
     entries = lock["entries"]
     operator = "bin/proven-prepare"
-    before = {k: v for k, v in entries.items() if k not in extras and not k.startswith("lib/worker/upstream/")}
+    before = {k: v for k, v in entries.items() if k not in extras and not k.startswith("lib/worker/upstream/")
+              and not (restoring and k.startswith("lib/worker-cache/"))}
     registry = "share/projects.json"
     image = original["identity"]["image"]
     q.exact(initial["entries"][registry], {"kind": "file", "executable": False,
@@ -159,7 +175,8 @@ def launch(result, admission, drain, pin, initial, generated):
     return observed, physical, server, seen
 
 
-def requests(out, plan, admission, measurement, drain, observed, physical, server, seen, inputs, record):
+def transport(out, plan, admission, measurement, drain, observed, physical, server, seen, inputs, record,
+              *, restoration=False):
     native = out / "native"
     inventory_row = read(out / "native-inventory.json")
     q.fields(inventory_row, {"signed": False, "releaseCredit": False, "unexpected": [],
@@ -173,7 +190,8 @@ def requests(out, plan, admission, measurement, drain, observed, physical, serve
         require(re.fullmatch(core.UUID, key), "invalid invocation")
         path = native / "broker/requests" / key
         logs = {role + "/" + k: v for k, v in tree(path).items()}
-        row, event = broker.request(key, role, 0, physical, server, inputs, before, logs, commission=True)
+        row, event = broker.request(key, role, 0, physical, server, inputs, before, logs,
+                                    commission=not restoration)
         require(broker.requests[-1] == [key, checksum_value], "changed commissioning receipt")
         before = row["stopNs"]
         elapsed += row["elapsedNs"]
@@ -182,6 +200,12 @@ def requests(out, plan, admission, measurement, drain, observed, physical, serve
     require(elapsed <= physical["elapsedNs"], "overlapping broker clock")
     q.members(native / "broker/requests", [k for k, _ in broker.requests])
     broker.close(physical, drain, physical["stopNs"])
+    return broker, events, directories, row, elapsed
+
+
+def requests(out, plan, admission, measurement, drain, observed, physical, server, seen, inputs, record):
+    broker, events, directories, row, elapsed = transport(
+        out, plan, admission, measurement, drain, observed, physical, server, seen, inputs, record)
     graph, upstream = broker.requests
     [line] = q.lines(out / "result/commission/stdout", 1)
     q.exact(parse(line), {

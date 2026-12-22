@@ -49,27 +49,39 @@ def settings(pin):
 
 
 def check(plan, marker, lock, components):
+    _enrolled(plan, marker, lock, components, None)
+
+
+def _enrolled(plan, marker, lock, components, restoration):
     probe = plan["loopbackProbe"]
     pin = sha(encode(components) + b"\n")
-    require(marker == MARKER and plan["inputs"]["experiment.txt"] == sha(marker)
+    restoring = restoration is not None
+    expected = settings(pin)
+    if restoring:
+        expected["mode"] = "restore"
+        require(encode(plan["workerRestoration"]) == encode(restoration), "different restoration grant")
+    require(marker == (b"commission-restore-01\n" if restoring else MARKER)
+            and plan["inputs"]["experiment.txt"] == sha(marker)
             and plan["inputs"].keys() == {*CONFIG, "edit.json", "experiment.txt"}
             and all(checksum(h) for h in plan["inputs"].values())
             and plan.keys() == {"format", "session", "controller", "revision", "sdkLockSha256",
                                 "cliSha256", "inputs", "sealedSdk", "loopbackProbe", "rustPeer",
                                 "workerCommission", "signed", "releaseCredit"}
+                            | ({"workerRestoration"} if restoring else set())
             and plan["signed"] is plan["releaseCredit"] is False
             and plan["format"] == "proven.iteration.v1"
             and plan["revision"] == plan["controller"] == lock["origin"]["sourceRevision"]
             and re.fullmatch("[0-9a-f]{40}", plan["revision"])
             and re.fullmatch(r"gh-[1-9][0-9]*-1", plan["session"])
             and checksum(plan["cliSha256"]) and checksum(plan["sdkLockSha256"])
-            and encode(plan["workerCommission"]) == encode(settings(pin))
+            and encode(plan["workerCommission"]) == encode(expected)
             and encode(plan["sealedSdk"]) == encode({"format": "proven.sealed-sdk.v1", "releaseCredit": False})
             and encode(plan["rustPeer"]) == encode({"format": "proven.rust-peer.v1", "releaseCredit": False,
                                                     "project": "hello"})
             and probe.keys() == {"format", "releaseCredit", "tools"}
             and probe["format"] == "proven.loopback-probe.v1" and probe["releaseCredit"] is False
-            and probe["tools"].keys() == TOOLS and all(checksum(p) for p in probe["tools"].values()),
+            and probe["tools"].keys() == TOOLS | ({"restore_run.py", "restore_profile.py"} if restoring else set())
+            and all(checksum(p) for p in probe["tools"].values()),
             "wrong sealed library commissioning enrollment")
     specs = components["plan"]
     require(sha(encode(specs) + b"\n") == PROPOSAL

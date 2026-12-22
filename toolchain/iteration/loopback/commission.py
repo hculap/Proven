@@ -34,6 +34,10 @@ def setup(peer, plan, marker):
     components = read(SDK / "share/locks/worker.json", plan["workerCommission"]["componentsSha256"])
     lock = read(SDK / "sdk.lock.json", plan["sdkLockSha256"])
     policy.check(plan, marker, lock, components)
+    return generate(peer, plan, lock)
+
+
+def generate(peer, plan, lock):
     require(peer.native and native(Path(policy.MIRROR) / "build/rattle") == policy.CLIENT
             and native(Path(policy.WORKER)) == policy.ENGINE, "different commissioning images")
     control = read(p.INPUT / "edit.json")

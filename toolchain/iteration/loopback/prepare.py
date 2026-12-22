@@ -62,8 +62,23 @@ def commission(root, sdk, build, manifest, session, controller):
     return _exercise(root, sdk, build, manifest, session, controller, policy)
 
 
-def _exercise(root, sdk, build, manifest, session, controller, policy):
+def restore(root, sdk, build, manifest, session, controller, approval):
+    from toolchain.iteration.loopback import commission_profile as policy
+    from toolchain.iteration.loopback import restore_profile as restoration
+
+    selector = (REPO / "toolchain/worker/companion/restore-profile.txt").read_bytes()
+    require(selector == restoration.MARKER, "unregistered library restoration selector")
+    return _exercise(root, sdk, build, manifest, session, controller, policy,
+                     approval=policy.checksum(approval))
+
+
+def _exercise(root, sdk, build, manifest, session, controller, policy, *, approval=None):
+    restoring = approval is not None
     marker = policy.MARKER if policy else (HERE.parent / "rehearse.txt").read_bytes()
+    if restoring:
+        from toolchain.iteration.loopback import restore_profile as restoration
+
+        marker = restoration.MARKER
     native = bool(policy) or selected(marker)
     domain = marker in admission.MODES
     watch = marker in (b"reload-01\n", b"reload-02\n") or admission.MODES.get(marker) == "dev"
@@ -75,6 +90,8 @@ def _exercise(root, sdk, build, manifest, session, controller, policy):
     tools = TICKET_TOOLS if ticket else ACTION_TOOLS if action else NATIVE_TOOLS if native else TOOLS
     if policy:
         tools = [*tools, HERE / "commission.py", HERE / "commission_profile.py"]
+        if restoring:
+            tools.extend([HERE / "restore_run.py", HERE / "restore_profile.py"])
     if domain:
         tools = [*tools, *admission.additions(HERE)]
     if watch:
@@ -108,6 +125,14 @@ def _exercise(root, sdk, build, manifest, session, controller, policy):
                 and build["operatorSha256"] == manifest["operatorSha256"],
                 "different commissioning assembly")
         extra["workerCommission"] = policy.settings(pin)
+        if restoring:
+            record = sha(out / "worker-restore.json")
+            require(build["mode"] == "restoration" and approval == build["authorizationSha256"]
+                    and record == build["restoreSha256"] == sha(sdk / "share/locks/worker-restore.json")
+                    and sha(out / "worker-cache.json") == sha(sdk / "share/locks/worker-cache.json"),
+                    "different restoration inputs")
+            extra["workerCommission"]["mode"] = "restore"
+            extra["workerRestoration"] = restoration.settings(record, approval)
     if wire:
         extra["warmGraphProto"] = {"format": "proven.warm-graph-proto.v1", "releaseCredit": False}
     if domain:
@@ -149,8 +174,15 @@ def _exercise(root, sdk, build, manifest, session, controller, policy):
         "different package",
     )
     if policy:
-        policy.check(inputs, marker, read(out / "sdk.lock.json", inputs["sdkLockSha256"]),
-                     read(out / "worker-components.json", extra["workerCommission"]["componentsSha256"]))
+        lock = read(out / "sdk.lock.json", inputs["sdkLockSha256"])
+        component = read(out / "worker-components.json", extra["workerCommission"]["componentsSha256"])
+        if restoring:
+            from toolchain.iteration.loopback import restore_review
+
+            restore_review.preflight(out, inputs, marker, lock, component, approval)
+        else:
+            policy.check(inputs, marker, lock, component)
+        del lock
     pin = write(controls / "plan.json", inputs)
     before = tree(controls)
     write(out / "controls.json", before)
@@ -182,7 +214,8 @@ def _exercise(root, sdk, build, manifest, session, controller, policy):
         if native:
             from toolchain.iteration.loopback.rust_review import retain
 
-            retained = retain(state, out, inputs["sdkLockSha256"], wire=wire, commission=bool(policy))
+            retained = retain(state, out, inputs["sdkLockSha256"], wire=wire,
+                              commission=bool(policy) and not restoring)
         require(tree(controls) == before, "different controls")
     require(job["exit"] == 0, "incomplete loopback observation")
     log = (out / "guest" / "stdout").read_bytes().splitlines()
@@ -194,6 +227,9 @@ def _exercise(root, sdk, build, manifest, session, controller, policy):
         lease_sha=sha(HERE.parent / "appliance/lease.py"),
     )
     write(out / "lease-review.json", measurement)
+    if restoring:
+        restore_review.finish(root, approval)
+        return 0
     if policy:
         from toolchain.iteration.loopback import commission_review
 

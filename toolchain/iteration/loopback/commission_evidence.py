@@ -55,7 +55,7 @@ def generation_names(source, inputs, request, checks):
     return names
 
 
-def retain(root):
+def retain(root, *, restoration=False):
     state, out = root / "state", root / "evidence"
     plan = read(out / "controls/plan.json")
     lock = read(out / "sdk.lock.json", plan["sdkLockSha256"])
@@ -82,8 +82,11 @@ def retain(root):
             "unrelated or missing generation file")
     q.exact(tree(run), files, "unrelated files in generation")
     copy(run, fresh(out / "generation"), files)
-    q.members(state / "actions", ["lanes"])
-    q.members(state / "actions/lanes", [])
+    if restoration:
+        require(not os.path.lexists(state / "actions"), "unexpected compiler dispatch")
+    else:
+        q.members(state / "actions", ["lanes"])
+        q.members(state / "actions/lanes", [])
     products = state / audit.EXEC.removeprefix("/work/") / audit.PREFIX
     write(out / "commission-products.json", {audit.PREFIX + k: v for k, v in tree(products).items()})
     write(out / "commission-cache.json", tree(state / "cache"))

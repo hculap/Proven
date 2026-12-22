@@ -17,4 +17,4 @@ echo "$RUSTUP_SHA256  rustup-init" | sha256sum --strict -c
 export RUSTUP_TOOLCHAIN=$RUST CARGO_TARGET_DIR="$work/distribution/rust-build"
 export CARGO_BUILD_JOBS=3 CARGO_INCREMENTAL=0
 python3 -IBS "$repo/toolchain/image.py"
-exec python3 -IBS "$here/assembly.py" assemble
+exec python3 -IBS "$here/assembly.py" assemble "$@"

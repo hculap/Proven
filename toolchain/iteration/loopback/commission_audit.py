@@ -155,11 +155,17 @@ def action_key(row):
 
 
 def executions(stream, rules, actions):
+    return _upstream(stream, rules, actions, restoration=None)
+
+
+def _upstream(stream, rules, actions, *, restoration):
+    restoring = restoration is not None
+    runner = "disk cache hit" if restoring else "processwrapper-sandbox"
     pending, helpers, results, products, external, consumed = {}, {}, {}, {}, {}, {}
     labels = {(rule["mnemonic"], rule["owner"]): key for key, rule in rules.items()}
     keys = {}
     for n, row in enumerate(stream, 1):
-        require(n <= 56 and row["runner"] == "processwrapper-sandbox" and row["cacheHit"] is False
+        require(n <= 56 and row["runner"] == runner and row["cacheHit"] is restoring
                 and type(row["exitCode"]) is int and row["exitCode"] == 0 and row["status"] == ""
                 and row["targetLabel"].startswith("@@rattle+//"),
                 "unregistered or reused execution")
@@ -170,6 +176,8 @@ def executions(stream, rules, actions):
         outputs = artifacts(row["actualOutputs"])
         require(not products.keys() & outputs.keys() and all(k.startswith(PREFIX) for k in outputs),
                 "multiple or unrelated producers")
+        if restoring:
+            restoration.add(row, inputs, outputs)
         products.update(outputs)
         for k, v in inputs.items():
             items = external if k.startswith("external/") else consumed
@@ -189,7 +197,7 @@ def executions(stream, rules, actions):
                 ], "graph and actual execution disagree")
         layout(inputs, rule["inputs"], key)
         layout(outputs, rule["outputs"], key)
-        window = h.window(row)
+        window = None if restoring else h.window(row)
         pending[key] = {k: v for k, v in inputs.items() if not k.startswith("external/")}
         results[key] = {"inputsSha256": typed(inputs), "outputsSha256": typed(outputs),
                         "spawnWindowMs": window, "outputs": len(outputs), "actionCacheKey": cache}

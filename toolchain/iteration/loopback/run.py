@@ -165,6 +165,10 @@ def main():
         marker = (p.INPUT / "experiment.txt").read_bytes()
         require(("warmGraphProto" in data) == (marker in (b"rust-peer-03\n", b"reload-02\n")),
                 "unbound graph transport")
+        if "workerRestoration" in data or marker == b"commission-restore-01\n":
+            import restore_run
+
+            return restore_run.experiment(peer, data, sys.argv[2], server, marker)
         if "workerCommission" in data or marker.startswith(b"commission-"):
             import commission
 
