@@ -12,6 +12,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -42,30 +43,18 @@ HEALTH = {
         ),
     ),
 }
-ADD = {
-    "api.toml": (
-        "[route.hello]",
-        (
-            '[model.Terms]\nleft = "i32"\nright = "i32"\n\n[model.Sum]\nsum = "i64"\n\n'
-            '[route.add]\npost = "/add"\nbody = "Terms"\nok = "Sum"\naccess = "none"\n\n[route.hello]'
-        ),
-    ),
-    "policy/catalogue.json": ('"hello": [', '"add": ["ExactSum"], "hello": ['),
-    "policy/bindings.json": (
-        '"hello": {',
-        (
-            '"add": {"kind": "handler", "decision": "Addition", "success": "Added", '
-            '"clauses": [{"id": "sum", "predicate": "AddsBoth", "args": ["a", "result"], '
-            '"properties": ["ExactSum"]}], "tests": ["response"], "assumptions": ["A01"]},\n    "hello": {'
-        ),
-    ),
-}
-BODY = """{
-    let left = a.r.left as i64;
-    let right = a.r.right as i64;
-    Addition::Added(Sum { sum: left + right })
-}
-"""
+PROOFS = ["proofs", "specs", "tests", "policy/unit.json"]
+
+
+def blocks(label):
+    """The files that the user guide shows under one label."""
+    found = re.findall(
+        rf"^\*\*{label}\*\* · `([^`]+)`\n\n```\w*\n(.*?)^```$",
+        GUIDE.read_text(),
+        re.MULTILINE | re.DOTALL,
+    )
+    assert found, label
+    return dict(found)
 
 
 class Trial:
@@ -342,20 +331,24 @@ def health(trial, app, dev):
 
 
 def edits(trial):
-    """Add endpoints to Hello, make a mistake and repair it."""
+    """Follow the guide, make a mistake, repair it and return to Hello."""
     app, dev = started(trial)
+    original = {name: (app / name).read_text() for name in HEALTH}
     trial.run("describe", "describe", "--json", cwd=app)
     health(trial, app, dev)
 
+    guide = blocks("Your file")
     mark = len(dev.events)
-    saved = save(app, {"bodies/add.rt": BODY, **edited(app, ADD)})
-    terms = {"left": 2000000000, "right": 2000000000}
-    both = (200, {"sum": 4000000000})
-    preview(trial, dev, "handler", saved, mark, both, "POST", "/add", terms)
+    saved = save(app, guide)
+    answer = (200, {"sum": 42})
+    terms = {"left": 2, "right": 40}
+    preview(trial, dev, "guide", saved, mark, answer, "POST", "/add", terms)
+    up = ask("GET", "/health")
+    trial.note("guide-health", up == (200, {"status": "up"}), answer=up)
 
+    body = guide["bodies/add.rt"]
     mark = len(dev.events)
-    wrong = BODY.replace("left + right", 'left + "right"')
-    saved = save(app, {"bodies/add.rt": wrong})
+    saved = save(app, {"bodies/add.rt": body.replace("left + right", 'left + "right"')})
     at, event = dev.wait(mark, 30, "PREVIEW_FAILED", "PREVIEW_UNVERIFIED")
     issue = (event.get("diagnostics") or [{}])[0]
     span = issue.get("sourceSpan") or {}
@@ -371,12 +364,21 @@ def edits(trial):
     )
 
     mark = len(dev.events)
-    repaired = BODY.replace("left + right", "left - right")
-    saved = save(app, {"bodies/add.rt": repaired})
-    zero = (200, {"sum": 0})
-    preview(trial, dev, "repair", saved, mark, zero, "POST", "/add", terms)
+    saved = save(app, {"bodies/add.rt": body.replace("left + right", "left - right")})
+    answer = (200, {"sum": -38})
+    preview(trial, dev, "repair", saved, mark, answer, "POST", "/add", terms)
+
+    # The empty directory of the deleted body stays behind.
+    mark = len(dev.events)
+    (app / "bodies/add.rt").unlink()
+    saved = save(app, original)
+    preview(
+        trial, dev, "restored", saved, mark, GREETING, "GET", "/hello", reviewed=True
+    )
     dev.stop()
+    save(app, edited(app, HEALTH))
     trial.run("own-build", "build", "--json", cwd=app, expected=3)
+    trial.run("own-check", "check", "--json", cwd=app, expected=3)
 
 
 def proof(trial):
@@ -421,13 +423,9 @@ def panel(trial):
     """The complete example of the user guide, which no review covers."""
     app = trial.work / "panel"
     app.mkdir()
-    blocks = re.findall(
-        r"^\*\*Project source\*\* · `([^`]+)`\n\n```\w*\n(.*?)^```$",
-        GUIDE.read_text(),
-        re.MULTILINE | re.DOTALL,
-    )
-    trial.note("guide", len(blocks) == 13, files=[name for name, _ in blocks])
-    save(app, dict(blocks))
+    files = blocks("Project source")
+    trial.note("panel-files", len(files) == 13, files=list(files))
+    save(app, files)
     dev = Session(trial, "panel", app)
     preview(
         trial,
@@ -463,8 +461,17 @@ def panel(trial):
         "/sound",
         {"quiet": True},
     )
+
+    # A preview needs none of the files that only a proof or a test reads.
+    mark = len(dev.events)
+    began = time.monotonic()
+    for name in PROOFS:
+        path = app / name
+        path.unlink() if path.is_file() else shutil.rmtree(path)
+    lamp = (200, {"lamp": False})
+    quiet = {"quiet": True}
+    preview(trial, dev, "panel-bare", began, mark, lamp, "POST", "/sound", quiet)
     dev.stop()
-    trial.run("panel-build", "build", "--json", cwd=app, expected=3)
 
 
 def occupied(trial, app):
