@@ -413,6 +413,9 @@ impl Service<'_> {
             (None, None) => Vec::new(),
             _ => return Err(bad("lost immutable library enrollment")),
         };
+        // The driver must still own the socket and sandbox after restoring
+        // the original links and immediately before the acknowledgment.
+        call.held.check(&link.socket, &call.request, &p.peer)?;
         let acknowledged = Acknowledged {
             completion_sha256: hash(&completion)?,
             nonce: call.request.nonce.clone(),

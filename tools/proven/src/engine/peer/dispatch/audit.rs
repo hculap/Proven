@@ -151,6 +151,7 @@ impl Observation {
         )?;
         require(
             run.start_ns <= self.accepted_ns
+                && self.accepted_ns < self.received_ns
                 && self.accepted_ns <= self.issued_ns
                 && self.issued_ns <= self.started_ns
                 && self.started_ns <= self.received_ns
@@ -187,6 +188,10 @@ impl Observation {
                 frame.validate(req, grant)?;
                 require(
                     &trace.offer == offer
+                        && self.received_ns <= trace.finished.wall_ns
+                        && self
+                            .closed_ns
+                            .is_some_and(|end| trace.finished.wall_ns <= end)
                         && trace.nonce == req.nonce
                         && trace.sandbox == req.sandbox
                         && trace.inode == req.inode

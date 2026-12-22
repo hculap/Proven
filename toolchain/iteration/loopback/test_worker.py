@@ -327,7 +327,7 @@ def turn(number, *, role="hello.theorem", previous=None, exit_code=0):
     end = dict(grantSha256=a.stamp(grant), readySha256=a.stamp(ready), resultSha256=a.stamp(reply),
                process=proc, exit=exit_code)
     row.update(result=reply, completion=end, acknowledged=dict(completionSha256=a.stamp(end), nonce=nonce),
-               trace=trace, startedNs=t+19)
+               trace=trace, startedNs=t+19, closedNs=t+81)
     return row, rule, program, result, message
 
 
@@ -366,6 +366,7 @@ class Live(unittest.TestCase):
             lambda row: row["completion"].update(resultSha256=pin("stale")),
             lambda row: row["acknowledged"].update(nonce=pin("other")),
             lambda row: row.update(issuedNs=1009),
+            lambda row: row.update(closedNs=row["receivedNs"] + 4),
             lambda row: row["trace"]["returnedAt"].update(elapsedNs=1),
         ):
             changed = copy.deepcopy(valid)

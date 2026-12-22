@@ -235,7 +235,7 @@ fn private_links_only_and_two_observations() -> io::Result<()> {
     let rows = call.complete(&s.epoch)?;
     assert_eq!(rows.len(), 7);
     for row in rows {
-        assert_eq!(fs::read_link(s.root.join(&row.member))?, row.target);
+        assert_eq!(fs::read_link(s.root.join(&row.member))?, row.original);
         assert!(row.original.symlink_metadata()?.is_file());
         assert_eq!(file_digest(&row.original)?, row.sha256);
         assert_eq!(file_digest(&row.target)?, row.sha256);
@@ -621,5 +621,247 @@ fn epoch_is_bound_to_absolute_identity_full_maps_and_precise_run() -> io::Result
             "case {case}"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn same_metadata_does_not_authorize_an_unequal_producer() -> io::Result<()> {
+    let mut s = Sample::new()?;
+    // Use the last selected member to ensure all originals are checked
+    // before even the first link can be activated.
+    let key = names()
+        .filter(|n| n.ends_with(".contracts"))
+        .last()
+        .unwrap();
+    let row = Arc::get_mut(s.epoch.files.get_mut(&key).unwrap()).unwrap();
+    mode(&row.original, 0o644)?;
+    let writer = File::options().write(true).open(&row.original)?;
+    writer.write_all_at(key.as_bytes(), 0)?;
+    let mut enrolled = Node::from(&row.producer.metadata()?);
+    writer.write_all_at(b"X", 0)?;
+    let current = Node::from(&row.producer.metadata()?);
+    // Model a coarse filesystem clock deterministically, even on a host
+    // where ctime and mtime happen to advance between consecutive writes.
+    enrolled.changed = current.changed;
+    enrolled.modified = current.modified;
+    assert_eq!(enrolled, current);
+    row.member.producer = enrolled;
+    s.epoch
+        .enrollment
+        .members
+        .insert(key.clone(), row.member.clone());
+    s.epoch.pin = hash(&s.epoch.enrollment)?;
+    row.check()?;
+    assert_ne!(file_digest(&row.original)?, row.member.sha256);
+    assert_eq!(file_digest(&row.target)?, row.member.sha256);
+    assert!(row.verify().is_err());
+    assert!(s.call().is_err());
+    for name in names().filter(|n| n.ends_with(".contracts")) {
+        assert_eq!(
+            fs::read_link(s.root.join(&name))?,
+            s.epoch.files[&name].original
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn producer_is_checked_again_after_both_walks() -> io::Result<()> {
+    let mut s = Sample::new()?;
+    let key = names().next().unwrap();
+    let row = Arc::get_mut(s.epoch.files.get_mut(&key).unwrap()).unwrap();
+    mode(&row.original, 0o644)?;
+    let writer = File::options().write(true).open(&row.original)?;
+    row.member.producer = Node::from(&row.producer.metadata()?);
+    s.epoch
+        .enrollment
+        .members
+        .insert(key.clone(), row.member.clone());
+    s.epoch.pin = hash(&s.epoch.enrollment)?;
+    let call = s.call()?;
+    assert_eq!(s.seen(&call)?, s.seen(&call)?);
+    writer.write_all_at(b"X", 0)?;
+    assert_eq!(
+        file_digest(&s.root.join(&key).canonicalize()?)?,
+        s.epoch.files[&key].member.sha256
+    );
+    assert!(call.complete(&s.epoch).is_err());
+    Ok(())
+}
+
+#[test]
+fn positional_comparison_requires_both_eofs_and_all_bytes() -> io::Result<()> {
+    use std::io::{Seek, SeekFrom};
+    let temp = Temp(std::env::temp_dir().join(broker::nonce()?));
+    fs::create_dir(&temp.0)?;
+    let data: Vec<_> = (0..98_317).map(|i| (i % 251) as u8).collect();
+    let length = data.len() as u64;
+    let open = |name| -> io::Result<File> {
+        let path = temp.0.join(name);
+        fs::write(&path, &data)?;
+        File::options().read(true).write(true).open(path)
+    };
+    let (mut original, mut installed) = (open("original")?, open("installed")?);
+    original.seek(SeekFrom::Start(123))?;
+    installed.seek(SeekFrom::Start(456))?;
+    identical(&original, &installed, length)?;
+    for size in [0, length - 1, length + 1, (1 << 30) + 1] {
+        assert!(identical(&original, &installed, size).is_err());
+    }
+    for file in [&original, &installed] {
+        for pos in [0, 32_767, 32_768, 65_536, data.len() - 1] {
+            file.write_all_at(&[data[pos] ^ 1], pos as u64)?;
+            assert!(identical(&original, &installed, length).is_err());
+            file.write_all_at(&data[pos..=pos], pos as u64)?;
+        }
+        file.write_all_at(b"+", length)?;
+        assert!(identical(&original, &installed, length).is_err());
+        file.set_len(length - 1)?;
+        assert!(identical(&original, &installed, length).is_err());
+        file.write_all_at(&data[data.len() - 1..], length - 1)?;
+        identical(&original, &installed, length)?;
+    }
+    assert_eq!(original.stream_position()?, 123);
+    assert_eq!(installed.stream_position()?, 456);
+    Ok(())
+}
+
+fn numbered_view(s: &mut Sample, number: u32) -> io::Result<()> {
+    let dir = s
+        ._temp
+        .0
+        .join("processwrapper-sandbox")
+        .join(number.to_string());
+    fs::create_dir_all(&dir)?;
+    let next = dir.join("execroot");
+    if s.root.ends_with("_main") {
+        fs::rename(s.root.parent().unwrap(), &next)?;
+    } else {
+        fs::create_dir(&next)?;
+        fs::rename(&s.root, next.join("_main"))?;
+    }
+    s.root = next.join("_main");
+    s.cwd = File::open(&s.root)?;
+    s.req.sandbox = number;
+    s.req.pid += number;
+    s.req.start += u64::from(number);
+    s.req.nonce = digest(number.to_string().as_bytes());
+    Ok(())
+}
+
+#[test]
+fn restored_directory_can_move_to_another_action() -> io::Result<()> {
+    let mut s = Sample::new()?;
+    numbered_view(&mut s, 9)?;
+    // The broker retains the first cwd for the whole command, even when
+    // Bazel reuses it under a different numeric path after the ACK.
+    let retained = s.cwd.try_clone()?;
+    let first = s.call()?;
+    assert_eq!(s.seen(&first)?, s.seen(&first)?);
+    let initial = first.complete(&s.epoch)?;
+    assert_eq!(initial.len(), 7);
+    let mut restored = BTreeMap::new();
+    for row in &initial {
+        let path = s.root.join(&row.member);
+        assert_eq!(fs::read_link(&path)?, row.original);
+        let link = Node::from(&path.symlink_metadata()?);
+        assert_ne!(link.key(), row.before.link.key());
+        assert_ne!(link.key(), row.active.link.key());
+        restored.insert(row.member.clone(), link);
+        assert_eq!(row.active, row.after);
+    }
+    (s.req, s.rule) = command(
+        s.epoch.enrollment(),
+        s.req.inode,
+        false,
+        ".tests.theorem",
+        "theorem",
+        ".contracts",
+    )?;
+    s.rule.action_sha256 = digest(b"second action");
+    numbered_view(&mut s, 16)?;
+    assert_eq!(
+        current(&s.root, &retained)?.key(),
+        (s.req.device, s.req.inode)
+    );
+    let second = s.call()?;
+    assert_eq!(s.seen(&second)?, s.seen(&second)?);
+    for row in second.complete(&s.epoch)? {
+        let path = s.root.join(&row.member);
+        assert_eq!(row.before.link, restored[&row.member]);
+        assert_eq!(fs::read_link(&path)?, row.original);
+        assert_eq!(row.active, row.after);
+        assert_ne!(row.request_sha256, initial[0].request_sha256);
+        assert_ne!(row.action_sha256, initial[0].action_sha256);
+        assert_eq!(fs::read_dir(path.parent().unwrap())?.count(), 1);
+    }
+    Ok(())
+}
+
+#[test]
+fn stale_or_changed_view_refuses_before_restoring_any_member() -> io::Result<()> {
+    for case in 0..8 {
+        let s = Sample::new()?;
+        let call = s.call()?;
+        s.seen(&call)?;
+        s.seen(&call)?;
+        let first = call.rows.first_key_value().unwrap().1;
+        let sentinel = first.slot.anchored()?;
+        let target = first.slot.source.target.clone();
+        let last = call.rows.last_key_value().unwrap().1;
+        let path = &last.slot.path;
+        let dir = path.parent().unwrap();
+        let ancestor = s.root.join("bazel-out");
+        match case {
+            0 | 1 => {
+                fs::remove_file(path)?;
+                let dest = if case == 0 {
+                    &last.slot.source.target
+                } else {
+                    &last.slot.source.original
+                };
+                symlink(dest, path)?;
+            }
+            2 => mode(dir, 0o770)?,
+            3 => mode(&ancestor, 0o770)?,
+            4 => mode(&s.root, 0o770)?,
+            5 => {
+                let access = ancestor.metadata()?.mode() & 0o777;
+                mode(&ancestor, if access == 0o700 { 0o750 } else { 0o700 })?;
+            }
+            6 => fs::hard_link(path, s._temp.0.join("alias"))?,
+            _ => {
+                let replacement = s._temp.0.join("relocated");
+                fs::rename(dir, &replacement)?;
+                symlink(replacement, dir)?;
+            }
+        }
+        let held = first.slot.parent.try_clone()?;
+        let leaf = sentinel.file_name().unwrap().to_os_string();
+        assert!(call.complete(&s.epoch).is_err(), "case {case}");
+        assert_eq!(fs::read_link(fd_path(&held).join(leaf))?, target);
+    }
+    Ok(())
+}
+
+#[test]
+fn retired_status_rejects_replaced_links_and_stale_reuse() -> io::Result<()> {
+    let mut s = Sample::new()?;
+    numbered_view(&mut s, 9)?;
+    {
+        let call = s.call()?;
+        s.seen(&call)?;
+        s.seen(&call)?;
+        let row = call.rows.first_key_value().unwrap().1;
+        let (view, link) = row.slot.switch(&row.active, false)?;
+        row.restored(&view, &link)?;
+        fs::remove_file(&row.slot.path)?;
+        symlink(&row.slot.source.original, &row.slot.path)?;
+        assert!(row.restored(&view, &link).is_err());
+    }
+    // A previous failed or incomplete transition is never a grant to
+    // accept a stale SDK link in the next numbered sandbox.
+    numbered_view(&mut s, 16)?;
+    assert!(s.call().is_err());
     Ok(())
 }

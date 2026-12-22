@@ -11,7 +11,7 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, Metadata};
 use std::os::fd::AsRawFd;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt, symlink};
+use std::os::unix::fs::{FileExt, MetadataExt, OpenOptionsExt, symlink};
 use std::sync::Arc;
 
 const SDK: &str = "/sdk";
@@ -76,6 +76,15 @@ impl Node {
 
     fn directory(&self, user: (u32, u32), device: u64) -> bool {
         self.owned(user, device) && self.mode & !0o055 == 0o040700
+    }
+
+    // Intentional symlink switches change directory timestamps. They
+    // never change its identity, link count, ownership or access mode.
+    fn same_directory(&self, prior: &Self) -> bool {
+        self.key() == prior.key()
+            && self.mode == prior.mode
+            && self.links == prior.links
+            && self.directory((prior.uid, prior.gid), prior.device)
     }
 
     fn regular(&self, user: (u32, u32), device: u64) -> bool {
@@ -398,6 +407,38 @@ fn current(path: &Path, file: &File) -> io::Result<Node> {
     Ok(seen)
 }
 
+// The compiler consumes the installed object. The original producer is
+// writable by its owner, so even unchanged ctime and inode do not establish
+// equality. Compare the held files in full without changing either offset.
+fn identical(producer: &File, installed: &File, length: u64) -> io::Result<()> {
+    require(
+        (1..=1 << 30).contains(&length),
+        "wrong restored member size",
+    )?;
+    let mut left = [0; 32768];
+    let mut right = [0; 32768];
+    let mut at = 0;
+    while at < length {
+        let n = (length - at).min(left.len() as u64) as usize;
+        producer.read_exact_at(&mut left[..n], at)?;
+        installed.read_exact_at(&mut right[..n], at)?;
+        require(left[..n] == right[..n], "different restored producer bytes")?;
+        at += n as u64;
+    }
+    for file in [producer, installed] {
+        loop {
+            match file.read_at(&mut [0], length) {
+                Err(err) if err.kind() == io::ErrorKind::Interrupted => continue,
+                result => {
+                    require(result? == 0, "extended restored member")?;
+                    break;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 struct Source {
     original: PathBuf,
     target: PathBuf,
@@ -442,6 +483,12 @@ impl Source {
         )?;
         row.check()?;
         Ok(row)
+    }
+
+    fn verify(&self) -> io::Result<()> {
+        self.check()?;
+        identical(&self.producer, &self.installed, self.member.producer.bytes)?;
+        self.check()
     }
 
     fn check(&self) -> io::Result<()> {
@@ -547,7 +594,7 @@ impl Epoch {
     pub(in crate::engine::peer) fn verify(&self, session: &Session) -> io::Result<()> {
         self.live(session)?;
         for source in self.files.values() {
-            source.check()?;
+            source.verify()?;
         }
         Ok(())
     }
@@ -569,7 +616,13 @@ impl Epoch {
 // No ancestor below the authenticated sandbox may itself be a Bazel
 // symlink. Resolve each parent under a held descriptor on the work mount.
 // Only this private directory descriptor is subsequently used for writes.
-fn private_parent(root: &Path, cwd: &File, relative: &Path, e: &Enrollment) -> io::Result<File> {
+fn private_parent(
+    root: &Path,
+    cwd: &File,
+    relative: &Path,
+    e: &Enrollment,
+) -> io::Result<(File, Vec<Node>)> {
+    let mut lineage = Vec::new();
     let mut path = root.to_path_buf();
     let mut parent = cwd.try_clone()?;
     for part in relative.components() {
@@ -582,13 +635,14 @@ fn private_parent(root: &Path, cwd: &File, relative: &Path, e: &Enrollment) -> i
             format!("indirect input parent {}", path.display()),
         )?;
         parent = File::open(fd_path(&parent).join(word))?;
+        let dir = current(&path, &parent)?;
         require(
-            current(&path, &parent)?.directory(e.user(), e.work_device)
-                && mount(&parent)? == e.work_mount,
+            dir.directory(e.user(), e.work_device) && mount(&parent)? == e.work_mount,
             format!("non-private input parent {}", path.display()),
         )?;
+        lineage.push(dir);
     }
-    Ok(parent)
+    Ok((parent, lineage))
 }
 
 // Hold the symlink inode itself through completion, including after the
@@ -616,6 +670,7 @@ fn hold_link(path: &Path, expected: &Node) -> io::Result<File> {
 struct Slot {
     path: PathBuf,
     parent: File,
+    lineage: Vec<Node>,
     source: Arc<Source>,
 }
 
@@ -659,43 +714,71 @@ impl Slot {
         })
     }
 
-    fn activate(&self, before: &View) -> io::Result<View> {
+    // Rewalk the direct parent chain from this call's held root. A
+    // different owner, POSIX ACL write mask, mode or ancestry is fatal.
+    fn recheck(&self, root: &Path, cwd: &File, epoch: &Enrollment) -> io::Result<()> {
+        let path = self
+            .path
+            .parent()
+            .and_then(|d| d.strip_prefix(root).ok())
+            .ok_or_else(|| bad("foreign library directory"))?;
+        let (parent, lineage) = private_parent(root, cwd, path, epoch)?;
+        let (now, above) = lineage
+            .split_last()
+            .ok_or_else(|| bad("missing input parent"))?;
+        let (was, prior) = self
+            .lineage
+            .split_last()
+            .ok_or_else(|| bad("empty input lineage"))?;
         require(
-            &self.observe(false)? == before,
-            "changed original library link",
+            above == prior
+                && now.same_directory(was)
+                && Node::from(&parent.metadata()?) == *now
+                && Node::from(&self.parent.metadata()?) == *now,
+            "changed private input directory",
+        )
+    }
+
+    // Only the two exact destinations are possible. Hold the new link from
+    // staging through its final check, including across the atomic rename.
+    fn switch(&self, before: &View, install: bool) -> io::Result<(View, File)> {
+        let (from, to) = if install {
+            (&self.source.original, &self.source.target)
+        } else {
+            (&self.source.target, &self.source.original)
+        };
+        require(
+            &self.observe(!install)? == before,
+            "changed current library link",
         )?;
         let temp = fd_path(&self.parent).join(format!(".proven-{}", broker::nonce()?));
         let leaf = self.anchored()?;
-        symlink(&self.source.target, &temp)?;
-        // The authorized and replacement links coexist here, so neither
-        // directory nor link inode can be recycled during this transition.
+        symlink(to, &temp)?;
         let staged = Node::from(&temp.symlink_metadata()?);
+        let held = hold_link(&temp, &staged)?;
+        let dir = self.path.parent().ok_or_else(|| bad("no private parent"))?;
         require(
             staged.link(
                 (before.parent.uid, before.parent.gid),
                 before.parent.device,
-                &self.source.target,
-            ) && fs::read_link(&temp)?.as_os_str() == self.source.target.as_os_str()
+                to,
+            ) && fs::read_link(&temp)?.as_os_str() == to.as_os_str()
                 && Node::from(&leaf.symlink_metadata()?) == before.link
-                && fs::read_link(&leaf)?.as_os_str() == self.source.original.as_os_str()
-                && current(
-                    self.path.parent().ok_or_else(|| bad("no private parent"))?,
-                    &self.parent,
-                )?
-                .key()
-                    == before.parent.key(),
+                && fs::read_link(&leaf)?.as_os_str() == from.as_os_str()
+                && current(dir, &self.parent)?.same_directory(&before.parent)
+                && Node::from(&temp.symlink_metadata()?) == staged,
             "library transition changed",
         )?;
         fs::rename(&temp, &leaf)?;
-        let active = self.observe(true)?;
+        let next = self.observe(install)?;
         require(
-            active.link.key() == staged.key()
-                && active.link.key() != before.link.key()
-                && active.parent.key() == before.parent.key()
-                && active.parent.mode == before.parent.mode,
+            next.link.key() == staged.key()
+                && next.link.key() != before.link.key()
+                && Node::from(&held.metadata()?) == next.link
+                && next.parent.same_directory(&before.parent),
             "non-atomic library replacement",
         )?;
-        Ok(active)
+        Ok((next, held))
     }
 }
 
@@ -708,6 +791,24 @@ struct Held {
 }
 
 impl Held {
+    fn restored(&self, view: &View, link: &File) -> io::Result<()> {
+        let first = self.retired.metadata()?;
+        let second = self.live.metadata()?;
+        require(
+            first.nlink() == 0
+                && (first.dev(), first.ino()) == self.before.link.key()
+                && second.nlink() == 0
+                && (second.dev(), second.ino()) == self.active.link.key()
+                && view.link.key() != self.before.link.key()
+                && view.link.key() != self.active.link.key()
+                && Node::from(&link.metadata()?) == view.link
+                && view.parent.same_directory(&self.before.parent)
+                && view.file == self.before.file
+                && self.slot.observe(false)? == *view,
+            "changed restored library view",
+        )
+    }
+
     fn verify(&self) -> io::Result<View> {
         let old = self.retired.metadata()?;
         let view = self.slot.observe(true)?;
@@ -725,7 +826,7 @@ impl Held {
 pub(super) struct Call {
     root: PathBuf,
     cwd: File,
-    key: (u64, u64),
+    directory: Node,
     epoch: String,
     request: String,
     action: String,
@@ -761,20 +862,23 @@ impl Epoch {
             let relative = Path::new(name)
                 .parent()
                 .ok_or_else(|| bad("no library parent"))?;
-            let parent = private_parent(&root, cwd, relative, e)?;
+            let (parent, lineage) = private_parent(&root, cwd, relative, e)?;
             let slot = Slot {
                 path: root.join(name),
                 parent,
+                lineage,
                 source: Arc::clone(source),
             };
+            // Check every original before switching any private leaf.
+            slot.source.verify()?;
             let before = slot.observe(false)?;
             let retired = hold_link(&slot.anchored()?, &before.link)?;
             pending.push((name, slot, before, retired));
         }
         let mut rows = BTreeMap::new();
         for (name, slot, before, retired) in pending {
-            let active = slot.activate(&before)?;
-            let live = hold_link(&slot.anchored()?, &active.link)?;
+            slot.recheck(&root, cwd, e)?;
+            let (active, live) = slot.switch(&before, true)?;
             let held = Held {
                 slot,
                 before,
@@ -788,7 +892,7 @@ impl Epoch {
         Ok(Call {
             root,
             cwd: cwd.try_clone()?,
-            key,
+            directory: dir,
             rows,
             epoch: self.pin.clone(),
             request: hash(req)?,
@@ -803,7 +907,7 @@ impl Call {
     pub(super) fn check(&self, root: &Path, rule: &Rule, driver: &str) -> io::Result<()> {
         require(
             root.as_os_str() == self.root.as_os_str()
-                && current(root, &self.cwd)?.key() == self.key
+                && current(root, &self.cwd)?.same_directory(&self.directory)
                 && hash(rule)? == self.roster
                 && driver == commission::DRIVER
                 && self.walks.get() < 2,
@@ -831,25 +935,63 @@ impl Call {
 
     pub(super) fn finish(self, epoch: &Epoch, session: &Session) -> io::Result<Vec<Binding>> {
         epoch.live(session)?;
-        self.complete(epoch)
+        let bindings = self.complete(epoch)?;
+        epoch.live(session)?;
+        Ok(bindings)
+    }
+
+    fn root(&self, epoch: &Enrollment) -> io::Result<()> {
+        require(
+            current(&self.root, &self.cwd)?.same_directory(&self.directory)
+                && mount(&self.cwd)? == epoch.work_mount,
+            "changed sandbox at library retirement",
+        )
+    }
+
+    // Preserve the active post-observation in the binding. Bazel may reuse
+    // this directory by renaming it after the driver receives its ACK. Put
+    // all original targets back first, without accepting a preexisting CAS
+    // link on the next call or trying to recover from a partial transition.
+    fn restore(&self, epoch: &Enrollment) -> io::Result<()> {
+        self.root(epoch)?;
+        for row in self.rows.values() {
+            row.slot.recheck(&self.root, &self.cwd, epoch)?;
+            row.verify()?;
+        }
+        let mut restored = Vec::new();
+        for row in self.rows.values() {
+            self.root(epoch)?;
+            row.slot.recheck(&self.root, &self.cwd, epoch)?;
+            let (view, link) = row.slot.switch(&row.active, false)?;
+            row.restored(&view, &link)?;
+            restored.push((row, view, link));
+        }
+        for (row, view, link) in &restored {
+            row.slot.recheck(&self.root, &self.cwd, epoch)?;
+            row.restored(view, link)?;
+        }
+        self.root(epoch)
     }
 
     fn complete(self, epoch: &Epoch) -> io::Result<Vec<Binding>> {
         require(
             self.walks.get() == 2
                 && self.epoch == epoch.pin
-                && current(&self.root, &self.cwd)?.key() == self.key,
+                && current(&self.root, &self.cwd)?.same_directory(&self.directory),
             "incomplete immutable library observations",
         )?;
         let mut result = Vec::new();
-        for (member, row) in self.rows {
+        for (member, row) in &self.rows {
             let source = &row.slot.source;
+            // Revalidate the mutable producer after the second input walk
+            // and before disclosing a completed binding to the broker.
+            source.verify()?;
             let after = row.verify()?;
             require(
                 after == row.active
                     && epoch
                         .files
-                        .get(&member)
+                        .get(member)
                         .is_some_and(|s| Arc::ptr_eq(s, source)),
                 "changed immutable library view",
             )?;
@@ -857,15 +999,16 @@ impl Call {
                 epoch_sha256: self.epoch.clone(),
                 request_sha256: self.request.clone(),
                 action_sha256: self.action.clone(),
-                member,
+                member: member.clone(),
                 sha256: source.member.sha256.clone(),
                 original: source.original.clone(),
                 target: source.target.clone(),
-                before: row.before,
-                active: row.active,
+                before: row.before.clone(),
+                active: row.active.clone(),
                 after,
             });
         }
+        self.restore(&epoch.enrollment)?;
         Ok(result)
     }
 }

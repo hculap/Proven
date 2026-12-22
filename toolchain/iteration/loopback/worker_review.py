@@ -319,7 +319,8 @@ class Tickets:
             "acceptedNs", "issuedNs", "startedNs", "receivedNs"))
         require(run["startNs"] <= accept <= times["activated"]["wallNs"]
                 <= times["enteredAt"]["wallNs"] <= issue <= release <= process["startNs"]
-                <= process["stopNs"] <= received <= times["finished"]["wallNs"] <= run["stopNs"]
+                <= process["stopNs"] <= received <= times["finished"]["wallNs"]
+                <= a.bounded(row["closedNs"]) <= run["stopNs"]
                 and process["elapsedNs"] <= run["elapsedNs"], "ticket outside Program or grant")
         nonce = request["nonce"]
         suffix = f"02{ticket:02x}{nonce}"
