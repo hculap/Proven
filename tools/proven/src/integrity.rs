@@ -423,27 +423,16 @@ fn verify_entries(signed: &Inventory, actual: &Inventory) -> io::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    #[test]
-    fn parsed_diagnostic_lock_never_authorizes_a_changed_installation() {
-        let root = std::env::temp_dir().join(format!(
-            "proven-lock-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        fs::create_dir(&root).unwrap();
+    /// Write a synthetic installation of five files. Return its manifest pin.
+    pub(crate) fn installation(root: &Path) -> String {
+        fs::create_dir(root).unwrap();
         let mut header = [0; 20];
         header[..7].copy_from_slice(b"\x7fELF\x02\x01\x01");
         header[16..].copy_from_slice(&[2, 0, 62, 0]);
-        let lockfile = "share/locks/Cargo.lock";
-        let bootstrap = "share/locks/compiler.lock.json";
-        let checker = "share/checker/program";
-        for path in [RATTLE, BAZEL, lockfile, bootstrap, checker] {
+        for path in [RATTLE, BAZEL, LOCKFILE, BOOTSTRAP, CHECKER] {
             let file = root.join(path);
             fs::create_dir_all(file.parent().unwrap()).unwrap();
             fs::write(&file, header).unwrap();
@@ -459,12 +448,29 @@ mod tests {
             bazel_sha256: digest(&header),
             cargo_lock_sha256: digest(&header),
         };
-        let raw = Manifest::from_staging(&root, origin)
+        let raw = Manifest::from_staging(root, origin)
             .unwrap()
             .bytes()
             .unwrap();
-        let pin = digest(&raw);
         fs::write(root.join(MANIFEST), &raw).unwrap();
+        digest(&raw)
+    }
+
+    const LOCKFILE: &str = "share/locks/Cargo.lock";
+    const BOOTSTRAP: &str = "share/locks/compiler.lock.json";
+    const CHECKER: &str = "share/checker/program";
+
+    #[test]
+    fn parsed_diagnostic_lock_never_authorizes_a_changed_installation() {
+        let root = std::env::temp_dir().join(format!(
+            "proven-lock-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let pin = installation(&root);
         Manifest::verify(&root, &pin).unwrap();
         // An interrupted read ends before the next file and verifies nothing.
         for allowed in 0..5 {
@@ -479,7 +485,7 @@ mod tests {
             assert_eq!(result.unwrap_err().kind(), io::ErrorKind::Interrupted);
             assert_eq!(asked.get(), allowed + 1);
         }
-        for path in [RATTLE, BAZEL, checker, lockfile, bootstrap, MANIFEST] {
+        for path in [RATTLE, BAZEL, CHECKER, LOCKFILE, BOOTSTRAP, MANIFEST] {
             Manifest::verify_development(&root, &pin).unwrap();
             let input = root.join(path);
             let mut changed = fs::read(&input).unwrap();

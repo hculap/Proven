@@ -43,11 +43,7 @@ pub type Suites = BTreeMap<String, BTreeSet<String>>;
 pub type Poll<'a> = &'a dyn Fn() -> io::Result<()>;
 
 fn check_control(stage: Stage, poll: Poll<'_>) -> Result<(), BuildError> {
-    poll().map_err(|error| {
-        let mut failure = stage.error(&error);
-        failure.timeout = error.kind() == io::ErrorKind::TimedOut;
-        failure
-    })
+    poll().map_err(|error| stage.stopped(&error))
 }
 
 /// Installed releases have an externally approved manifest. In the operator
@@ -160,6 +156,15 @@ impl Stage {
             log: None,
             message: err.to_string(),
             rejection: None,
+        }
+    }
+
+    /// As [Self::error], for work that runs the caller's callback. Its deadline
+    /// stays a deadline. A mismatch found after it stays a mismatch.
+    fn stopped(self, err: &io::Error) -> BuildError {
+        BuildError {
+            timeout: err.kind() == io::ErrorKind::TimedOut,
+            ..self.error(err)
         }
     }
 }
@@ -486,13 +491,13 @@ pub fn compile_controlled(
 ) -> Result<Run, BuildError> {
     check_control(Stage::Preflight, poll)?;
     let (base, profile) =
-        prepare(build, request, poll).map_err(|err| Stage::Preflight.error(err))?;
+        prepare(build, request, poll).map_err(|err| Stage::Preflight.stopped(&err))?;
     let result = drive(build, request, &base, &profile, poll).and_then(|run| {
         check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build, poll))
-            .map_err(|err| Stage::Audit.error(err))?;
+            .map_err(|err| Stage::Audit.stopped(&err))?;
         check_control(Stage::Audit, poll)?;
         write_json(&build.evidence.join("engine.json"), &run)
             .map_err(|err| Stage::Audit.error(err))?;

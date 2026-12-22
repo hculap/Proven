@@ -189,6 +189,57 @@ fn controlled_preflight_observes_cancellation_before_workspace_or_tools() {
 }
 
 #[test]
+fn a_deadline_while_the_sdk_is_read_stays_a_deadline() {
+    let c = Case::new();
+    let sdk = c.tmp.0.join("sdk");
+    let pin = crate::integrity::tests::installation(&sdk);
+    let mut b = c.setup();
+    b.tools = Tools::Installed {
+        sdk: &sdk,
+        manifest_sha256: &pin,
+    };
+    fs::write(b.workspace.join(".bazelrc"), bazelrc(&b).unwrap()).unwrap();
+    fs::write(
+        b.workspace.join("MODULE.bazel"),
+        include_str!("../../../../MODULE.bazel")
+            .replace("upstream/rattle", "../sdk/lib/upstream/rattle"),
+    )
+    .unwrap();
+    // One question before the first file, then one before each of them.
+    let stopped = |kind: io::ErrorKind, allowed: usize| {
+        let asked = std::cell::Cell::new(0);
+        let poll = || {
+            asked.set(asked.get() + 1);
+            if asked.get() > allowed {
+                return Err(kind.into());
+            }
+            Ok(())
+        };
+        let strict = compile_controlled(&b, Request::Program, &poll).unwrap_err();
+        asked.set(0);
+        let trial = develop_controlled(&b, Some("prefix"), &poll).unwrap_err();
+        assert!(!b.home.exists() && !b.evidence.exists());
+        for failure in [&strict, &trial] {
+            assert_eq!(failure.stage, Stage::Preflight);
+            assert_eq!(failure.exit_code, None);
+        }
+        assert_eq!(strict.timeout, trial.timeout);
+        assert_eq!(strict.message, trial.message);
+        strict
+    };
+    for allowed in 1..=5 {
+        let deadline = stopped(io::ErrorKind::TimedOut, allowed);
+        assert!(deadline.timeout, "{deadline}");
+        assert!(!stopped(io::ErrorKind::Interrupted, allowed).timeout);
+    }
+    // A changed file that is found before the next question stays the reason.
+    fs::write(sdk.join("share/unexpected"), b"extra").unwrap();
+    let mismatch = stopped(io::ErrorKind::TimedOut, 7);
+    assert!(!mismatch.timeout, "{mismatch}");
+    assert_eq!(mismatch.message, "SDK input changed at share/unexpected");
+}
+
+#[test]
 fn offline_configuration_and_tool_substitution_precede_execution() {
     let c = Case::new();
     let mut b = c.setup();

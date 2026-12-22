@@ -135,12 +135,13 @@ on timeout. Retain the surrounding guest timeout and resource limits.
 `ErrorKind::Interrupted` for cancellation or `ErrorKind::TimedOut` for
 a deadline. Keep the error message free of sensitive data. Use a fast,
 non-panicking callback that continues reporting a stop after cancellation.
-The driver checks before preflight, before each command, at the child
-sampling interval (200 ms), and before writing a successful receipt.
+The driver checks before preflight, before each file of an installed SDK
+that it measures, before each command, at the child sampling interval
+(200 ms), and before writing a successful receipt.
 During a running command it terminates that process group and records
 status 125 for cancellation or 124 for timeout. These statuses cannot
 establish a verdict. Before a launch, there is no process status.
-The outer controller remains responsible for long file checks, the final
+The outer controller remains responsible for other long file checks, the final
 cancellation decision and cleanup of the private guest.
 
 `products/NAME` and `products/NAME.verdict` are non-executable evidence

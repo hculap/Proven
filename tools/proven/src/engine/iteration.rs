@@ -214,7 +214,7 @@ impl Workspace {
             build.recheck(&profile)?;
             Ok(profile)
         }
-        let profile = preflight(build, poll).map_err(|e| Stage::Preflight.error(e))?;
+        let profile = preflight(build, poll).map_err(|e| Stage::Preflight.stopped(&e))?;
         let mut chain = replay::Chain::new(&self.history);
         chain
             .recover(build, &self.history, false, poll)
@@ -257,7 +257,7 @@ impl Workspace {
         build
             .recheck(&profile)
             .and_then(|()| tools::verify_tools(build, poll))
-            .map_err(|e| Stage::Audit.error(e))?;
+            .map_err(|e| Stage::Audit.stopped(&e))?;
         match result {
             Decision::Built(program) => Ok(Run::Built {
                 program,
@@ -266,7 +266,7 @@ impl Workspace {
             }),
             Decision::Failed(observed) => {
                 let record = dev::rejection::attribute(build, &profile, *observed, &upstream, poll)
-                    .map_err(|e| Stage::Audit.error(e))?;
+                    .map_err(|e| Stage::Audit.stopped(&e))?;
                 Err(BuildError {
                     stage: Stage::Program,
                     exit_code: Some(1),
