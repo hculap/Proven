@@ -273,9 +273,10 @@ impl Builder {
     ) -> Checks<Image> {
         ctx.admit_machine()?;
         self.serial += 1;
-        // Generate from a private copy, as the strict path does.
+        // Generate from a private copy, as the strict path does. A project is
+        // small, so this copy always runs to its end.
         let source = self.scratch.0.join(format!("source-{}", self.serial));
-        stage_cache(&ctx.source_root, &source, &ctx.sources)?;
+        stage_cache(&ctx.source_root, &source, &ctx.sources, &Control::new(None))?;
         let subject = subject(ctx, &source);
         fs::remove_dir_all(&source).map_err(tool)?;
         let (tree, name) = subject?;

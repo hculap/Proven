@@ -255,7 +255,17 @@ pub fn project_files(root: &Path) -> Checks<Map> {
 }
 
 pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
-    inventory_with(root, ignore, |path, _, _| file_digest(path).map_err(tool))
+    measured(root, ignore, &|| Ok(()))
+}
+
+/// Asked before every file of a long copy or measurement. An error ends it.
+type Proceed<'a> = &'a dyn Fn() -> Checks<()>;
+
+fn measured(root: &Path, ignore: &[&str], proceed: Proceed<'_>) -> Checks<Map> {
+    inventory_with(root, ignore, |path, _, _| {
+        proceed()?;
+        file_digest(path).map_err(tool)
+    })
 }
 
 pub(super) fn inventory_with<T>(
@@ -270,19 +280,27 @@ pub(super) fn inventory_with<T>(
 }
 
 pub fn copy(root: &Path, out: &Path, files: &Map) -> Checks<()> {
-    duplicate(root, out, files, true)
+    duplicate(root, out, files, true, &|| Ok(()))
 }
 
 // Each Bazel invocation has a new disposable upstream cache. A crash
 // invalidates that workspace. We still check the source, each file during
 // copying, and all destination bytes before handing them to the verifier.
-pub fn stage_cache(root: &Path, out: &Path, files: &Map) -> Checks<()> {
-    duplicate(root, out, files, false)
+// This takes many seconds, so a cancelled invocation stops between files.
+pub fn stage_cache(root: &Path, out: &Path, files: &Map, control: &Control) -> Checks<()> {
+    duplicate(root, out, files, false, &|| control.check())
 }
 
-fn duplicate(root: &Path, out: &Path, files: &Map, durable: bool) -> Checks<()> {
+fn duplicate(
+    root: &Path,
+    out: &Path,
+    files: &Map,
+    durable: bool,
+    proceed: Proceed<'_>,
+) -> Checks<()> {
     fresh(out)?;
     for (rel, hash) in files {
+        proceed()?;
         let src = checked_file(root, rel)?;
         let data = fs::read(&src).map_err(tool)?;
         require(
@@ -304,20 +322,28 @@ fn duplicate(root: &Path, out: &Path, files: &Map, durable: bool) -> Checks<()> 
         }
     }
     require(
-        inventory(out, &[])? == *files,
+        measured(out, &[], proceed)? == *files,
         "COPY_DRIFT",
         "Snapshot mismatch",
     )
 }
 
 pub fn snapshot(root: &Path, ignore: &[&str]) -> Checks<Map> {
-    let result = inventory(root, ignore)?;
+    nonempty(root, inventory(root, ignore)?)
+}
+
+/// As [snapshot], for a tree that takes seconds to read.
+pub fn snapshot_controlled(root: &Path, ignore: &[&str], control: &Control) -> Checks<Map> {
+    nonempty(root, measured(root, ignore, &|| control.check())?)
+}
+
+fn nonempty(root: &Path, files: Map) -> Checks<Map> {
     require(
-        !result.is_empty(),
+        !files.is_empty(),
         "EMPTY_SNAPSHOT",
         format!("No files under {}", root.display()),
     )?;
-    Ok(result)
+    Ok(files)
 }
 
 pub fn prefix(result: &mut Map, name: &str, items: &Map) -> Checks<()> {
@@ -371,6 +397,38 @@ mod tests {
         assert_eq!(inventory(&root, &[]).unwrap_err()[0].code, "INDIRECT_INPUT");
         fs::remove_file(root.join("bodies/.#add.rt")).unwrap();
         assert_eq!(inventory(&root, &[]).unwrap().len(), 12);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_cancelled_copy_stops_before_the_next_file() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        fresh(&root.join("from")).unwrap();
+        for name in ["a", "b/c", "d"] {
+            write(&root.join("from"), name, name.as_bytes()).unwrap();
+        }
+        let files = snapshot(&root.join("from"), &[]).unwrap();
+        // Three files to copy and the same three to read back.
+        for allowed in 0..=6 {
+            let out = root.join(format!("to-{allowed}"));
+            let asked = std::cell::Cell::new(0);
+            let result = duplicate(&root.join("from"), &out, &files, false, &|| {
+                asked.set(asked.get() + 1);
+                require(asked.get() <= allowed, "CANCELLED", "Stop")
+            });
+            if allowed == 6 {
+                result.unwrap();
+            } else {
+                assert_eq!(result.unwrap_err()[0].code, "CANCELLED");
+                assert_eq!(asked.get(), allowed + 1);
+                assert_eq!(inventory(&out, &[]).unwrap().len(), allowed.min(3));
+            }
+        }
+        let control = Control::new(None);
+        control.cancel();
+        let stopped = snapshot_controlled(&root.join("from"), &[], &control);
+        assert_eq!(stopped.unwrap_err()[0].code, "CANCELLED");
         fs::remove_dir_all(&root).unwrap();
     }
 

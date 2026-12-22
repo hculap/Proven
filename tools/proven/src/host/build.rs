@@ -302,7 +302,11 @@ impl Context {
         }
     }
 
-    fn cache(&self, auth: Authorized<'_>) -> Checks<Option<(PathBuf, Map, String)>> {
+    fn cache(
+        &self,
+        auth: Authorized<'_>,
+        control: &Control,
+    ) -> Checks<Option<(PathBuf, Map, String)>> {
         let expected = library(auth)?["cacheSha256"]
             .as_str()
             .ok_or_else(|| tool("library cache identity"))?
@@ -311,7 +315,7 @@ impl Context {
             if let Some(path) = &prepared.cache {
                 require(
                     prepared.archive_sha256.as_ref() == Some(&expected)
-                        && snapshot(path, &[])? == prepared.cache_inputs,
+                        && snapshot_controlled(path, &[], control)? == prepared.cache_inputs,
                     "CACHE_DRIFT",
                     "Prepared cache differs from authenticated capsule",
                 )?;
@@ -330,7 +334,7 @@ impl Context {
             let (path, manifest) = cache_source(sdk, auth);
             if path.is_dir() {
                 let record: Value = data(sdk, manifest)?;
-                let inputs = snapshot(&path, &[])?;
+                let inputs = snapshot_controlled(&path, &[], control)?;
                 require(
                     record["archiveSha256"] == expected && record["files"] == json!(inputs),
                     "CACHE_DRIFT",
@@ -556,14 +560,14 @@ impl Driver<'_> {
         } else if peer.as_ref().is_some_and(|p| p.warm()) {
             Some(ctx.index(auth)?)
         } else {
-            ctx.cache(auth)?
+            ctx.cache(auth, self.control)?
         };
         if let Some((from, files, _)) = &cache {
             let target = peer
                 .as_ref()
                 .map(|w| w.destination().to_owned())
                 .unwrap_or_else(|| staging.0.join("upstream-cache"));
-            files::stage_cache(from, &target, files)?;
+            files::stage_cache(from, &target, files, self.control)?;
             for name in files.keys() {
                 let file = target.join(name);
                 let access = file.metadata().map_err(tool)?.permissions().mode();
