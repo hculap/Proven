@@ -207,6 +207,10 @@ impl Restored {
             r.files.get("spawns.json") == Some(&file_digest(&r.output)?),
             "changed library execution",
         )?;
+        Self::from_products(auth, r, products)
+    }
+
+    fn from_products(auth: &Authority, r: &Receipt, products: Digests) -> io::Result<Self> {
         let bytes = fs::read(CACHE_MAP)?;
         require(
             digest(&bytes) == auth.enrollment.cache_manifest_sha256,
@@ -264,14 +268,19 @@ impl Chain {
         auth: &Authority,
         program: &LinkedPlan,
         r: &Receipt,
+        products: Option<upstream::VerifiedProducts<'_>>,
     ) -> io::Result<()> {
         if let Some(prior) = &self.library {
+            require(products.is_none(), "repeated worker product handoff")?;
             return require(
                 prior.receipt.stamp_hash()? == r.stamp_hash()?,
                 "different restored library",
             );
         }
-        self.library = Some(Restored::read(auth, program, r)?);
+        self.library = Some(match products {
+            Some(verified) => Restored::from_products(auth, r, verified.take(auth, program, r)?)?,
+            None => Restored::read(auth, program, r)?,
+        });
         Ok(())
     }
     pub(in crate::engine) fn audit(

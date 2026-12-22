@@ -54,18 +54,19 @@ impl Chain {
         let root = build.evidence;
         let logs = command(root, r, view.mode, Some(&mut self.restore))?;
         let folder = root.join("upstream");
-        if let Some(auth) = super::program(build)? {
-            self.compiler.restore(&auth, self.audit.plan()?, r)?;
-        }
+        let authority = super::program(build)?;
+        let mut products = None;
         if self.upstream.is_none() {
             let invocation = self.audit.advance(r, &folder, profile)?;
-            let receipt = upstream::reconcile(
+            let (receipt, verified) = upstream::reconcile_peer(
                 build,
                 self.audit.plan()?,
                 invocation,
                 logs,
-                Some(&self.restore),
+                &mut self.restore,
+                authority.as_ref().map(|auth| (auth, r)),
             )?;
+            products = verified;
             require(
                 receipt.reused == 56 && receipt.executed == 0,
                 "unexpected dedicated upstream execution",
@@ -73,6 +74,10 @@ impl Chain {
             self.upstream = Some(receipt);
         } else {
             require(self.library_ref()?.logs == logs, "different library input")?;
+        }
+        if let Some(auth) = &authority {
+            self.compiler
+                .restore(auth, self.audit.plan()?, r, products)?;
         }
         record(&folder.join("receipt.json"), self.library_ref()?, view.mode)?;
         Ok(())

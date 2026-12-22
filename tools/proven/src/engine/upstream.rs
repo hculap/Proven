@@ -10,6 +10,10 @@ use super::{
     BTreeMap, Build, Digests, Path, Serialize, bad, digest, file_digest, fs, invoke::CommandResult,
     io, require,
 };
+use super::{
+    iteration::Snapshot,
+    peer::{ProgramAuthority, Receipt, Role},
+};
 use crate::action::{Invocation, LinkedPlan, Metrics};
 use crate::integrity::is_digest;
 use serde::Deserialize;
@@ -108,6 +112,49 @@ struct Ledger {
 }
 
 impl Ledger {
+    // Shared with the streaming broker and commissioning readers. The
+    // supplementary CLI path must meet these obligations as well as add().
+    fn require_restored(&self, item: &Row) -> io::Result<()> {
+        require(
+            item.cache_hit
+                && item.runner == "disk cache hit"
+                && item.target_label.starts_with("@@rattle+//")
+                && item.exit_code == 0
+                && item.status.is_empty()
+                && self.records.len() < 56,
+            "expected exclusively restored upstream rows",
+        )?;
+        events::stamp(&item.metrics.start_time)?;
+        Ok(())
+    }
+
+    fn restored_projection(&self, compiler: &str, expected: &str) -> io::Result<String> {
+        let observed = self.projection()?;
+        require(
+            self.records.len() == 56
+                && observed == expected
+                && observed != PIN
+                && self.products.get(COMPILER).is_some_and(|s| s == compiler),
+            "different cold and restored library projections",
+        )?;
+        Ok(observed)
+    }
+
+    fn paired(
+        bytes: &[u8],
+        plan: &LinkedPlan,
+        compiler: &str,
+        invocation: &Invocation,
+    ) -> io::Result<Self> {
+        let mut ledger = Ledger::default();
+        for row in serde_json::Deserializer::from_slice(bytes).into_iter::<Row>() {
+            let item = row?;
+            ledger.require_restored(&item)?;
+            ledger.add(item, plan, compiler, true, invocation)?;
+        }
+        Ok(ledger)
+    }
+
     fn add(
         &mut self,
         row: Row,
@@ -292,26 +339,10 @@ pub(super) fn restored_products(
     let mut ledger = Ledger::default();
     for row in rows {
         let item = row?;
-        require(
-            item.cache_hit
-                && item.runner == "disk cache hit"
-                && item.target_label.starts_with("@@rattle+//")
-                && item.exit_code == 0
-                && item.status.is_empty()
-                && ledger.records.len() < 56,
-            "expected exclusively restored upstream rows",
-        )?;
-        events::stamp(&item.metrics.start_time)?;
+        ledger.require_restored(&item)?;
         ledger.add_verified(item, plan, compiler)?;
     }
-    let observed = ledger.projection()?;
-    require(
-        ledger.records.len() == 56
-            && observed == expected
-            && observed != PIN
-            && ledger.products.get(COMPILER).is_some_and(|s| s == compiler),
-        "different cold and restored library projections",
-    )?;
+    let observed = ledger.restored_projection(compiler, expected)?;
     Ok((observed, ledger.products))
 }
 
@@ -374,6 +405,15 @@ pub(super) fn reconcile(
             &invocation,
         )?;
     }
+    finalize(build, invocation, logs, &mut ledger)
+}
+
+fn finalize(
+    build: &Build<'_>,
+    invocation: Invocation,
+    logs: Digests,
+    ledger: &mut Ledger,
+) -> io::Result<Upstream> {
     let projection_sha256 = if let Some(auth) = super::iteration::program(build)? {
         require(
             ledger.records.len() == 56 && ledger.records.values().all(|r| r.cache_hit),
@@ -392,7 +432,80 @@ pub(super) fn reconcile(
         projection_sha256,
         executed: ledger.records.len() - reused,
         reused,
-        actions: ledger.records,
+        actions: std::mem::take(&mut ledger.records),
         logs,
     })
+}
+
+/// A single-use borrow ties the products to the very same immutable
+/// objects in this synchronous audit, including the complete graph.
+/// Neither another replay nor an equal serialized receipt can supply it.
+pub(super) struct VerifiedProducts<'a> {
+    authority: &'a ProgramAuthority,
+    command: &'a Receipt,
+    plan: &'a LinkedPlan,
+    files: Digests,
+}
+
+impl VerifiedProducts<'_> {
+    pub(super) fn take(
+        self,
+        authority: &ProgramAuthority,
+        plan: &LinkedPlan,
+        command: &Receipt,
+    ) -> io::Result<Digests> {
+        require(
+            std::ptr::eq(self.authority, authority)
+                && std::ptr::eq(self.command, command)
+                && std::ptr::eq(self.plan, plan),
+            "changed worker restore scope",
+        )?;
+        Ok(self.files)
+    }
+}
+
+/// A new independent pass for each Chain. Only the exact enrolled worker
+/// path with a bounded authenticated archive can use one shared decoder.
+/// Oversized captures retain the two streaming readers and broker hash.
+pub(super) fn reconcile_peer<'a>(
+    build: &Build<'_>,
+    plan: &'a LinkedPlan,
+    invocation: Invocation,
+    logs: Digests,
+    restore: &mut Snapshot,
+    worker: Option<(&'a ProgramAuthority, &'a Receipt)>,
+) -> io::Result<(Upstream, Option<VerifiedProducts<'a>>)> {
+    let pin = logs
+        .get("upstream/spawns.json")
+        .ok_or_else(|| bad("missing upstream spawn digest"))?;
+    if let Some((auth, command)) = worker
+        && restore.bytes(Role::Upstream, pin)?.is_some()
+    {
+        require(
+            build.compiler_sha256 == auth.client()
+                && build.library_lock == auth.bytes()
+                && build.cache_archive_sha256 == Some(auth.archive())
+                && command.files.get("spawns.json") == Some(pin)
+                && command.invocation == invocation.invocation_id,
+            "different worker restore source",
+        )?;
+        return restore.paired(command, |bytes| {
+            let mut ledger = Ledger::paired(bytes, plan, build.compiler_sha256, &invocation)?;
+            let projection = ledger.restored_projection(auth.client(), auth.projection())?;
+            let report = finalize(build, invocation, logs, &mut ledger)?;
+            require(
+                report.projection_sha256 == projection,
+                "inconsistent restore audits",
+            )?;
+            let products = VerifiedProducts {
+                authority: auth,
+                command,
+                plan,
+                files: ledger.products,
+            };
+            Ok((report, Some(products)))
+        });
+    }
+    let report = reconcile(build, plan, invocation, logs, Some(restore))?;
+    Ok((report, None))
 }

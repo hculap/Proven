@@ -80,6 +80,57 @@ impl Snapshot {
         Ok(())
     }
 
+    /// Tie one bounded Upstream archive to the committed, direct broker log.
+    /// No snapshot can be acquired through this operation. Compare every byte
+    /// on both sides of the fused audit and reject any observed replacement.
+    pub(in crate::engine) fn paired<T>(
+        &mut self,
+        receipt: &Receipt,
+        check: impl FnOnce(&[u8]) -> io::Result<T>,
+    ) -> io::Result<T> {
+        require(
+            receipt.role == Role::Upstream
+                && receipt.sequence == 2
+                && receipt.code == 0
+                && receipt.files.keys().map(String::as_str).eq([
+                    "events.jsonl",
+                    "spawns.json",
+                    "stderr",
+                    "stdout",
+                ])
+                && receipt.output.as_os_str() == receipt.directory.join("spawns.json").as_os_str()
+                && receipt.output.canonicalize()?.as_os_str() == receipt.output.as_os_str(),
+            "unexpected paired Upstream command",
+        )?;
+        let path = &receipt.output;
+        let pin = receipt
+            .files
+            .get("spawns.json")
+            .ok_or_else(|| bad("missing paired Upstream digest"))?;
+        require(
+            self.bytes(Role::Upstream, pin)?.is_some(),
+            "unmeasured Upstream archive",
+        )?;
+        let before = direct(path)?;
+        self.verify(path, pin, Role::Upstream)?;
+        let result = check(
+            self.bytes(Role::Upstream, pin)?
+                .ok_or_else(|| bad("lost Upstream archive"))?,
+        )?;
+        self.verify(path, pin, Role::Upstream)?;
+        let after = direct(path)?;
+        require(
+            before.dev() == after.dev()
+                && before.ino() == after.ino()
+                && before.len() == after.len()
+                && before.modified()? == after.modified()?
+                && before.ctime() == after.ctime()
+                && before.ctime_nsec() == after.ctime_nsec(),
+            "Upstream original replaced during audit",
+        )?;
+        Ok(result)
+    }
+
     pub(crate) fn bytes(&self, role: Role, expected: &str) -> io::Result<Option<&[u8]>> {
         let Some((kind, hash, bytes)) = &self.0 else {
             return Ok(None);
