@@ -35,7 +35,7 @@ const USAGE: &[Usage] = &[
         name: "dev",
         syntax: "",
         options: &[],
-        summary: "Run the matching checked ELF on loopback. The installed SDK watches for edits. It first runs the source as a preview that no proof covers, labelled PREVIEW_UNVERIFIED. The full proof follows, and only its checked ELF replaces the preview. Failed reloads are reported. Stop with Ctrl-C.",
+        summary: "Run the matching checked ELF on loopback. The installed SDK watches for edits. It first runs the source as a preview that no proof covers, labelled PREVIEW_UNVERIFIED. The full proof follows, and only its checked ELF replaces the preview. A source without a review in the SDK runs only as a preview, labelled UNREVIEWED. Failed reloads are reported. Stop with Ctrl-C.",
     },
     Usage {
         name: "build",

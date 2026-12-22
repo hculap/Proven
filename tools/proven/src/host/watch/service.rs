@@ -25,7 +25,10 @@ impl Process {
         let began = Instant::now();
         loop {
             control.check()?;
-            process.alive()?;
+            if let Err(errors) = process.alive() {
+                // It cannot have opened the port. Another program may own it.
+                return Err(if taken()? { occupied() } else { errors });
+            }
             if listening(process.id())? {
                 return Ok(process);
             }
@@ -188,6 +191,36 @@ fn listening(pid: u32) -> Checks<bool> {
     )
 }
 
+/// Whether a program in this network accepts connections where ours would.
+fn taken() -> Checks<bool> {
+    let tables = ["tcp", "tcp6"].map(|name| fs::read_to_string(format!("/proc/net/{name}")));
+    Ok(tables.iter().flatten().any(|table| accepts(table)))
+}
+
+fn accepts(table: &str) -> bool {
+    let wanted = format!("{PORT:04X}");
+    table.lines().skip(1).any(|row| {
+        let fields: Vec<_> = row.split_ascii_whitespace().collect();
+        let Some((address, port)) = fields.get(1).and_then(|local| local.split_once(':')) else {
+            return false;
+        };
+        let everywhere = address.bytes().all(|digit| digit == b'0');
+        fields.get(3) == Some(&"0A")
+            && port == wanted
+            && (everywhere || address.ends_with("0100007F"))
+    })
+}
+
+fn occupied() -> Vec<Diagnostic> {
+    vec![Diagnostic::error(
+        6,
+        "host",
+        "PORT_IN_USE",
+        format!("Another program already listens on port {PORT}"),
+        format!("Stop the program that uses 127.0.0.1:{PORT}, then run proven dev again."),
+    )]
+}
+
 /// A proved run whose complete evidence has just been confirmed. Holding it
 /// keeps the operator lock until its program runs or a newer edit wins.
 pub(super) struct Checked {
@@ -318,6 +351,28 @@ mod tests {
     use super::super::tests::Scratch;
     use super::*;
     use std::os::unix::{fs::PermissionsExt, process::ExitStatusExt};
+
+    #[test]
+    fn a_port_is_taken_only_by_a_listener_that_would_answer_in_our_place() {
+        let row = |local: &str, state: &str| {
+            format!("header\n 0: {local} 00000000:0000 {state} 0:0 00:0 0 1000 0 244 1\n")
+        };
+        for (local, state, expected) in [
+            ("0100007F:1F90", "0A", true),
+            ("00000000:1F90", "0A", true),
+            ("00000000000000000000000000000000:1F90", "0A", true),
+            ("0000000000000000FFFF00000100007F:1F90", "0A", true),
+            ("0100007F:1F91", "0A", false),
+            ("0100007F:1F90", "01", false),
+            ("0100007F:1F90", "06", false),
+            ("0200A8C0:1F90", "0A", false),
+            ("00000000000000000000000001000000:1F90", "0A", false),
+        ] {
+            assert_eq!(accepts(&row(local, state)), expected, "{local} {state}");
+        }
+        assert!(!accepts("header\n"));
+        assert_eq!(occupied()[0].exit, 6);
+    }
 
     #[test]
     fn only_a_matching_socket_inode_on_the_exclusive_address_is_ready() {

@@ -8,15 +8,17 @@ mod service;
 
 use super::*;
 use preview::{Builder, Preview};
+use rounds::Proof;
 use service::{Checked, Image, Service};
 use signal_hook::consts::{SIGHUP, SIGINT, SIGQUIT, SIGTERM};
 use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::thread;
 
 const POLL: Duration = Duration::from_millis(100);
 const SETTLE: Duration = Duration::from_millis(250);
+const UNREVIEWED: &str = "This SDK has no review for this source, so there is no proof to run. The unverified preview still follows every save. The commands build, prove and test refuse this source.";
 
 type Events<'a> = &'a mut dyn FnMut(&Reply) -> io::Result<()>;
 
@@ -135,15 +137,43 @@ fn acquire(ctx: &Context, control: &Control) -> Checks<fs::File> {
     }
 }
 
-/// A session stays with one project, SDK and policy. Reviewed edits can
-/// still select another revision of the policy of the same project.
-fn session_scope(ctx: &Context, request: &Request, project: &str) -> Checks<()> {
+/// A session stays with one SDK and one reviewed project. Reviewed edits
+/// can still select another revision of the policy of the same project.
+/// The first reviewed source fixes the project. Others belong to none.
+fn session_scope(ctx: &Context, request: &Request, project: &OnceLock<String>) -> Checks<()> {
     workflow::review_scope(ctx, &request.command)?;
+    let id = ctx.private_id()?;
     require(
-        ctx.sdk.is_some() && ctx.plan.prepared.is_none() && ctx.private_id()? == project,
+        ctx.sdk.is_some()
+            && ctx.plan.prepared.is_none()
+            && (ctx.unreviewed() || *project.get_or_init(|| id.clone()) == id),
         "DEV_SCOPE",
         "The project or its trusted inputs changed. Start a new development session.",
     )
+}
+
+/// No review covers this source, so the proof would be refused. Say so once
+/// instead, with the files that differ from the closest reviewed project.
+fn unreviewed(ctx: &Context) -> Reply {
+    let mut reply = Reply::new("UNREVIEWED");
+    reply.complete = Some(false);
+    reply.snapshot = ctx.source_id().ok();
+    reply.limitations = vec![UNREVIEWED.into()];
+    let differs = ctx
+        .sources
+        .keys()
+        .chain(ctx.plan.reviewed.keys())
+        .filter(|path| ctx.sources.get(*path) != ctx.plan.reviewed.get(*path))
+        .collect::<BTreeSet<_>>();
+    reply.data.insert(
+        "unreviewed".into(),
+        json!({
+            "comparedWith": ctx.rules.project,
+            "files": differs.len(),
+            "first": differs.into_iter().take(8).collect::<Vec<_>>(),
+        }),
+    );
+    reply
 }
 
 /// Startup can consume an existing checked run only through the usual
@@ -153,11 +183,11 @@ fn session_scope(ctx: &Context, request: &Request, project: &str) -> Checks<()> 
 fn attempt(
     ctx: Context,
     request: &Request,
-    project: &str,
+    project: &OnceLock<String>,
     inputs: &Map,
     first: bool,
     control: &Control,
-) -> Checks<(Reply, Option<Checked>)> {
+) -> Checks<Proof<Checked>> {
     session_scope(&ctx, request, project)?;
     let bounded = control.bounded(Duration::from_secs(ctx.plan.timeout_seconds));
     let control = &bounded;
@@ -188,15 +218,15 @@ fn attempt(
         .data
         .insert("inputSha256".into(), json!(sha(&run.state.inputs)?));
     if reply.exit_code() != 0 {
-        return Ok((reply, None));
+        return Ok(Proof::Rejected(reply));
     }
     control.check()?;
     match Checked::admit(ctx, run, lock, control, &reply) {
-        Ok(checked) => Ok((reply, Some(checked))),
+        Ok(checked) => Ok(Proof::Checked(reply, checked)),
         Err(errors) => {
             reply.diagnostics.extend(errors);
             reply.result = "REJECTED".into();
-            Ok((reply, None))
+            Ok(Proof::Rejected(reply))
         }
     }
 }
@@ -339,7 +369,7 @@ fn session(
     let builder = Builder::new(&initial)?;
     let sources = initial.sources.clone();
     let installed = Installed {
-        project: initial.private_id()?,
+        project: OnceLock::new(),
         opening: Mutex::new(Some(initial)),
         request,
         custody,
@@ -352,9 +382,20 @@ fn session(
 /// project and its review policy again.
 struct Installed {
     request: Request,
-    project: String,
+    project: OnceLock<String>,
     custody: Option<Arc<integrity::resident::Session>>,
     opening: Mutex<Option<Context>>,
+}
+
+impl Installed {
+    /// Measure only what a preview needs. This takes a moment, while a full
+    /// opening reads the whole SDK.
+    fn glance(&self) -> Checks<Context> {
+        let custody = self.custody.clone().filter(|session| session.is_sealed());
+        let ctx = Context::open_preview(&self.request.app, custody)?;
+        session_scope(&ctx, &self.request, &self.project)?;
+        Ok(ctx)
+    }
 }
 
 impl rounds::Work for Installed {
@@ -371,9 +412,7 @@ impl rounds::Work for Installed {
         poll: engine::Poll<'_>,
     ) -> (Reply, Option<Image>) {
         let open = || {
-            let custody = self.custody.clone().filter(|session| session.is_sealed());
-            let ctx = Context::open_preview(&self.request.app, custody)?;
-            session_scope(&ctx, &self.request, &self.project)?;
+            let ctx = self.glance()?;
             require(
                 &ctx.sources == inputs,
                 "INPUT_DRIFT",
@@ -391,12 +430,7 @@ impl rounds::Work for Installed {
         Preview::start(image, &self.request.app, control, reply)
     }
 
-    fn prove(
-        &self,
-        inputs: &Map,
-        first: bool,
-        control: &Control,
-    ) -> Checks<(Reply, Option<Checked>)> {
+    fn prove(&self, inputs: &Map, first: bool, control: &Control) -> Checks<Proof<Checked>> {
         // Only the first attempt can use the context that opened the
         // session, even if an edit superseded it before this point.
         let opening = self
@@ -405,10 +439,18 @@ impl rounds::Work for Installed {
             .map_err(|_| tool("The opening context was lost"))?
             .take()
             .filter(|_| first);
+        let open = || Context::open_watched(&self.request.app, self.custody.clone());
         let ctx = match opening {
             Some(ctx) => ctx,
-            None => Context::open_watched(&self.request.app, self.custody.clone())?,
+            None => {
+                let ctx = self.glance()?;
+                if ctx.unreviewed() { ctx } else { open()? }
+            }
         };
+        if ctx.unreviewed() {
+            ctx.admit_machine()?;
+            return Ok(Proof::Unreviewed(unreviewed(&ctx)));
+        }
         attempt(ctx, &self.request, &self.project, inputs, first, control)
     }
 

@@ -229,7 +229,7 @@ impl Context {
             live: reviewed_scope.clone(),
             reviewed: Some(reviewed_scope),
             active: self.plan.active,
-            isolated: policy::isolated(),
+            isolated: self.admit_machine().is_ok(),
             rights,
         };
         Ok((authority, proposal))
@@ -239,11 +239,7 @@ impl Context {
         control.check()?;
         let (authority, proposal) = self.views(&step)?;
         if step.stage != Stage::Display {
-            require(
-                authority.isolated,
-                "ISOLATION",
-                "Use an isolated x86-64-v3 Linux guest with only the loopback interface",
-            )?;
+            self.admit_machine()?;
         }
         let pending = self
             .checker

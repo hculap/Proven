@@ -9,6 +9,7 @@ use engine::preview::{Answer, Compiler, Layout, problems};
 use proven::diagnostic::Span;
 
 const LABEL: &str = "Unverified preview. No proof covers it, and the full proof that follows can still reject the same source.";
+const ALONE: &str = "Unverified preview. No proof covers it, and none will follow, because this SDK has no review for this source.";
 
 pub(super) fn failure(errors: Vec<Diagnostic>) -> Reply {
     let mut reply = Reply::failure(errors);
@@ -18,15 +19,46 @@ pub(super) fn failure(errors: Vec<Diagnostic>) -> Reply {
     reply
 }
 
-/// The source that a preview may compile and run is exactly what the
-/// installed review accepts, on the same host as the checked service.
-fn admissible(ctx: &Context) -> Checks<()> {
-    ctx.validate_review()?;
-    require(
-        policy::isolated(),
-        "ISOLATION",
-        "Use an isolated x86-64-v3 Linux guest with only the loopback interface",
-    )
+/// The program that a preview compiles and the name of its crate.
+type Subject = (Tree, String);
+
+/// A reviewed source takes its declarations from the review, as the strict
+/// path does. Any other source of an installed SDK is its own authority.
+/// That is enough to show it. The proof never reads this tree.
+fn subject(ctx: &Context, source: &Path) -> Checks<Subject> {
+    if !ctx.unreviewed() {
+        ctx.validate_review()?;
+        return Ok((
+            ctx.sources_tree(source, Variant::Production)?,
+            ctx.program_name()?,
+        ));
+    }
+    own(source)
+}
+
+fn own(source: &Path) -> Checks<Subject> {
+    let declare = || {
+        let project = Project::load(source, source)?;
+        let name = project.catalogue.crate_name.clone();
+        require(
+            proven::manifest::identifier(&name),
+            "PROGRAM_NAME",
+            "The crateName in policy/catalogue.json is no valid identifier",
+        )?;
+        Ok((project.extending(Variant::Production, &[])?, name))
+    };
+    declare().map_err(|errors: Vec<_>| errors.into_iter().map(correctable).collect())
+}
+
+/// Nothing is refused here. Without a review, a declaration that does not
+/// fit the project is a mistake in the source, like a type error.
+fn correctable(mut error: Diagnostic) -> Diagnostic {
+    if error.exit == 3 {
+        error.exit = 2;
+        error.phase = "declaration".into();
+        error.suggested_action = "Correct the project files and save them again.".into();
+    }
+    error
 }
 
 /// The files that the running compiler sees. Only changed ones are
@@ -157,7 +189,8 @@ impl Stages {
 
 pub(super) struct Builder {
     // Dropped in this order. The compiler works inside the scratch space.
-    compiler: Option<Compiler>,
+    // It serves one crate name.
+    compiler: Option<(String, Compiler)>,
     workspace: Workspace,
     scratch: Scratch,
     serial: u64,
@@ -192,7 +225,11 @@ impl Builder {
             }
             Err(errors) => (failure(errors), None),
         };
-        reply.project_id = Some(ctx.rules.project.clone());
+        if ctx.unreviewed() {
+            reply.limitations = vec![ALONE.into()];
+        } else {
+            reply.project_id = Some(ctx.rules.project.clone());
+        }
         reply.snapshot = ctx.source_id().ok();
         reply.data.insert("previewMs".into(), json!(stages.1));
         (reply, image)
@@ -204,17 +241,18 @@ impl Builder {
         poll: engine::Poll<'_>,
         stages: &mut Stages,
     ) -> Checks<Image> {
-        admissible(ctx)?;
+        ctx.admit_machine()?;
         self.serial += 1;
         // Generate from a private copy, as the strict path does.
         let source = self.scratch.0.join(format!("source-{}", self.serial));
         stage_cache(&ctx.source_root, &source, &ctx.sources)?;
-        let tree = ctx.sources_tree(&source, Variant::Production)?;
+        let subject = subject(ctx, &source);
         fs::remove_dir_all(&source).map_err(tool)?;
+        let (tree, name) = subject?;
         self.workspace
             .update(&ctx.plan.bundle, &ctx.plan.bundle_files, &tree)?;
         stages.done("generate");
-        let answer = self.answer(ctx, poll)?;
+        let answer = self.answer(ctx, name, poll)?;
         stages.done("compile");
         match answer {
             Answer::Rejected(report) => {
@@ -230,9 +268,9 @@ impl Builder {
 
     /// Ask the running compiler, or start one. After an error the process
     /// is gone and the next build starts another.
-    fn answer(&mut self, ctx: &Context, poll: engine::Poll<'_>) -> Checks<Answer> {
-        let mut compiler = match self.compiler.take() {
-            Some(mut compiler) => {
+    fn answer(&mut self, ctx: &Context, name: String, poll: engine::Poll<'_>) -> Checks<Answer> {
+        let mut compiler = match self.compiler.take().filter(|(served, _)| *served == name) {
+            Some((_, mut compiler)) => {
                 compiler.rebuild().map_err(tool)?;
                 compiler
             }
@@ -248,13 +286,13 @@ impl Builder {
                     library: &sdk.join("lib/upstream/rattle/library"),
                     workspace: &self.workspace.root,
                     output: &output,
-                    name: &ctx.program_name()?,
+                    name: &name,
                 })
                 .map_err(tool)?
             }
         };
         let answer = compiler.answer(poll).map_err(tool)?;
-        self.compiler = Some(compiler);
+        self.compiler = Some((name, compiler));
         Ok(answer)
     }
 
@@ -391,6 +429,60 @@ mod tests {
         // The first content again. A stale record would skip it.
         space.update(&bundle, &Map::new(), &source("one")).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"one");
+    }
+
+    // Hello with another endpoint, written as a user would write it.
+    #[test]
+    fn a_project_without_a_review_declares_its_own_endpoints() {
+        let hello = Path::new("../../examples/hello");
+        let root = Scratch::new();
+        let app = root.0.join("app");
+        copy(
+            &hello.canonicalize().unwrap(),
+            &app,
+            &snapshot(&hello.canonicalize().unwrap(), &[]).unwrap(),
+        )
+        .unwrap();
+        let edit = |name: &str, from: &str, to: &str| {
+            let text = fs::read_to_string(app.join(name)).unwrap();
+            assert_eq!(text.matches(from).count(), 1, "{name}: {from}");
+            replace(&app, name, text.replace(from, to).as_bytes()).unwrap();
+        };
+        let (original, name) = own(&app).unwrap();
+        assert_eq!(name, "hello");
+        let reviewed = Project::load(hello, hello).unwrap();
+        let same = reviewed.extending(Variant::Production, &[]).unwrap();
+        assert!(original.files == same.files);
+
+        edit(
+            "api.toml",
+            "[route.hello]",
+            "[model.Health]\nstatus = \"string\"\n\n[route.health]\nget = \"/health\"\nok = \"Health\"\naccess = \"none\"\n\n[route.hello]",
+        );
+        let error = own(&app).err().unwrap();
+        assert_eq!(exit_code(&error), 2, "{error:?}");
+        edit(
+            "policy/catalogue.json",
+            "\"hello\": [",
+            "\"health\": [\"ExactResponse\"], \"hello\": [",
+        );
+        let error = own(&app).err().unwrap();
+        assert_eq!((exit_code(&error), &*error[0].code), (2, "BINDING"));
+        assert_eq!(error[0].phase, "declaration");
+        assert!(error[0].suggested_action.starts_with("Correct"));
+        edit(
+            "policy/bindings.json",
+            "\"hello\": {",
+            "\"health\": {\"kind\":\"constant\",\"value\":{\"status\":\"up\"},\"tests\":[\"response\"],\"assumptions\":[\"A02\"]}, \"hello\": {",
+        );
+        let (tree, _) = own(&app).unwrap();
+        let text = |path: &str| String::from_utf8(tree.files[Path::new(path)].clone()).unwrap();
+        assert!(text("app/src/main.rt").contains("health"));
+        assert!(text("openapi.json").contains("/health"));
+        // The reviewed declarations still refuse the same source.
+        assert!(Project::load(&app, hello).is_err());
+        fs::remove_file(app.join("policy/bindings.json")).unwrap();
+        assert_eq!(exit_code(&own(&app).err().unwrap()), 2);
     }
 
     // A real generated program and a report in the compiler's own layout.

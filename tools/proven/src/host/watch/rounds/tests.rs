@@ -13,7 +13,11 @@ const ENDLESS: &str = "endless proof";
 const ENDLESS_TOO: &str = "another endless proof";
 const CRASH: &str = "crashing preview";
 const COLD: &str = "preview after the service";
-const POLICY: &str = "unreviewed";
+const POLICY: &str = "unsupported machine";
+const OWN: &str = "no review";
+const OWN_TOO: &str = "another without a review";
+const OWN_ERROR: &str = "type error without a review";
+const OWN_BROKEN: &str = "broken tools without a review";
 const BROKEN: &str = "broken tools";
 const LATE: &str = "broken tools, proof first";
 const PANIC: &str = "worker panic";
@@ -76,6 +80,10 @@ fn source(inputs: &Map) -> &'static str {
         CRASH,
         COLD,
         POLICY,
+        OWN,
+        OWN_TOO,
+        OWN_ERROR,
+        OWN_BROKEN,
         BROKEN,
         LATE,
         PANIC,
@@ -112,9 +120,9 @@ impl<'a> Work for Fake<'a> {
     ) -> (Reply, Option<&'static str>) {
         let source = source(inputs);
         let result = match source {
-            TYPE_ERROR => Err(error(2)),
+            TYPE_ERROR | OWN_ERROR => Err(error(2)),
             POLICY => Err(error(3)),
-            BROKEN => Err(error(6)),
+            BROKEN | OWN_BROKEN => Err(error(6)),
             LATE => wait(&self.0.proved, poll).and(Err(error(6))),
             COLD => wait(&self.0.served, poll),
             PANIC => panic!("stand-in"),
@@ -143,12 +151,10 @@ impl<'a> Work for Fake<'a> {
         })
     }
 
-    fn prove(
-        &self,
-        inputs: &Map,
-        _: bool,
-        control: &Control,
-    ) -> Checks<(Reply, Option<Self::Checked>)> {
+    fn prove(&self, inputs: &Map, _: bool, control: &Control) -> Checks<Proof<Self::Checked>> {
+        if [OWN, OWN_TOO, OWN_ERROR, OWN_BROKEN].contains(&source(inputs)) {
+            return Ok(Proof::Unreviewed(Reply::new("UNREVIEWED")));
+        }
         let lock = loop {
             if let Some(lock) = Hold::take(&self.0.lock) {
                 break lock;
@@ -176,10 +182,10 @@ impl<'a> Work for Fake<'a> {
         reply.run_id = Some(source.into());
         reply.proof = Some("PROVED".into());
         if exit == 0 {
-            Ok((reply, Some((source, lock))))
+            Ok(Proof::Checked(reply, (source, lock)))
         } else {
             reply.diagnostics = error(exit);
-            Ok((reply, None))
+            Ok(Proof::Rejected(reply))
         }
     }
 
@@ -478,6 +484,81 @@ fn a_first_refusal_or_tool_failure_ends_the_command() {
         assert!(reply.proof.is_none() && reply.address.is_none());
         assert!(!reply.data.contains_key("generation"));
     }
+}
+
+#[test]
+fn a_source_without_a_review_is_shown_after_every_save_and_never_proved() {
+    let seen = play(OWN, |event, flags| {
+        let done = |n| is(event, "UNREVIEWED", n);
+        if is(event, "PREVIEW_UNVERIFIED", 1) {
+            Then::Later(OWN_TOO)
+        } else if done(2) {
+            assert!(flags.port.load(Ordering::Acquire), "no preview is running");
+            assert_eq!(event["data"]["preview"]["of"], OWN_TOO);
+            Then::Later(OWN_ERROR)
+        } else if done(3) {
+            assert!(!flags.port.load(Ordering::Acquire));
+            assert!(event["data"].get("preview").is_none());
+            Then::Later(GOOD)
+        } else if is(event, "RELOADED", 4) {
+            assert_eq!(event["proof"], "PROVED");
+            Then::Later(OWN)
+        } else if done(5) {
+            Then::End
+        } else {
+            Then::Nothing
+        }
+    })
+    .ended();
+    // The first preview and the look at the reviews run side by side.
+    let mut names = seen.names();
+    names[..2].sort();
+    assert_eq!(
+        names,
+        [
+            "PREVIEW_UNVERIFIED 1",
+            "UNREVIEWED 1",
+            "RELOADING 2",
+            "PREVIEW_UNVERIFIED 2",
+            "UNREVIEWED 2",
+            "RELOADING 3",
+            "PREVIEW_FAILED 3",
+            "UNREVIEWED 3",
+            "RELOADING 4",
+            "PREVIEW_UNVERIFIED 4",
+            "RELOADED 4",
+            "RELOADING 5",
+            "PREVIEW_UNVERIFIED 5",
+            "UNREVIEWED 5",
+        ]
+    );
+    for event in seen.events.iter().filter(|e| e["result"] == "UNREVIEWED") {
+        assert_eq!(event["exit"], 0);
+        assert!(event["proof"].is_null() && event["address"].is_null());
+    }
+}
+
+#[test]
+fn a_first_error_without_a_review_waits_for_a_repair() {
+    let seen = play(OWN_ERROR, |event, _| {
+        if is(event, "PREVIEW_FAILED", 1) {
+            Then::Later(OWN)
+        } else if is(event, "UNREVIEWED", 2) {
+            Then::End
+        } else {
+            Then::Nothing
+        }
+    })
+    .ended();
+    let mut names = seen.names();
+    names[..2].sort();
+    assert_eq!(names[..2], ["PREVIEW_FAILED 1", "UNREVIEWED 1"]);
+    assert_eq!(names[3], "PREVIEW_UNVERIFIED 2");
+    // Broken tools cannot be repaired by an edit, in either order.
+    let seen = play(OWN_BROKEN, |_, _| Then::Nothing);
+    let reply = seen.result.as_ref().unwrap();
+    assert_eq!((reply.exit_code(), &*reply.result), (6, "PREVIEW_FAILED"));
+    assert_eq!(seen.names().len(), 1);
 }
 
 #[test]

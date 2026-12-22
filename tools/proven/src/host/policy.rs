@@ -84,6 +84,8 @@ pub struct Context {
     pub control_path: Option<PathBuf>,
     pub sources: Map,
     pub path_root: PathBuf,
+    /// Whether this machine has other network interfaces than loopback.
+    pub networked: bool,
 }
 
 fn refusal(trigger: &str) -> Vec<Diagnostic> {
@@ -104,30 +106,66 @@ fn dir(path: &Path) -> Checks<()> {
     direct(path)
 }
 
-pub fn isolated() -> bool {
-    std::env::consts::ARCH == "x86_64"
-        && std::env::consts::OS == "linux"
-        && fs::read_to_string("/proc/net/dev").is_ok_and(|s| {
-            s.lines()
-                .skip(2)
-                .filter_map(|line| line.split_once(':'))
-                .map(|(name, _)| name.trim())
-                .eq(["lo"])
-        })
-        && fs::read_to_string("/proc/cpuinfo").is_ok_and(|s| {
-            let flags = s
-                .lines()
-                .find(|line| line.starts_with("flags"))
-                .unwrap_or("")
-                .split_ascii_whitespace()
-                .collect::<BTreeSet<_>>();
-            [
-                "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "movbe", "abm", "sse4_2", "popcnt",
-                "cx16", "lahf_lm",
-            ]
-            .iter()
-            .all(|feature| flags.contains(feature))
-        })
+/// The x86-64-v3 processor features that the SDK's programs use.
+const FEATURES: [&str; 12] = [
+    "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "movbe", "abm", "sse4_2", "popcnt", "cx16",
+    "lahf_lm",
+];
+
+/// Why this machine cannot run the SDK's programs, if it cannot.
+fn unsupported() -> Option<String> {
+    let (system, processor) = (std::env::consts::OS, std::env::consts::ARCH);
+    if (system, processor) != ("linux", "x86_64") {
+        return Some(format!("this is {system} on {processor}"));
+    }
+    match fs::read_to_string("/proc/cpuinfo") {
+        Ok(info) => lacking(&info),
+        Err(error) => Some(format!("/proc/cpuinfo is unreadable ({error})")),
+    }
+}
+
+fn lacking(info: &str) -> Option<String> {
+    let flags = info
+        .lines()
+        .find(|line| line.starts_with("flags"))
+        .unwrap_or("")
+        .split_ascii_whitespace()
+        .collect::<BTreeSet<_>>();
+    let missing = FEATURES
+        .into_iter()
+        .filter(|feature| !flags.contains(feature))
+        .collect::<Vec<_>>();
+    (!missing.is_empty()).then(|| format!("this processor lacks {}", missing.join(", ")))
+}
+
+/// Whether loopback is the only network interface.
+fn secluded(devices: &str) -> bool {
+    devices
+        .lines()
+        .skip(2)
+        .filter_map(|line| line.split_once(':'))
+        .map(|(name, _)| name.trim())
+        .eq(["lo"])
+}
+
+/// The policy of an installed SDK accepts an ordinary machine. Its tools
+/// cannot download anything and every program that it starts listens only
+/// on 127.0.0.1. An operator's grant needs a guest without other networks.
+fn admissible(unsupported: Option<String>, granted: bool, networked: bool) -> Checks<()> {
+    if let Some(reason) = unsupported {
+        return Err(vec![Diagnostic::error(
+            3,
+            "policy",
+            "UNSUPPORTED_MACHINE",
+            format!("Proven needs x86-64-v3 Linux with AVX2, but {reason}"),
+            "Use an x86-64 Linux machine with AVX2, for example a cloud server.",
+        )]);
+    }
+    require(
+        !granted || !networked,
+        "ISOLATION",
+        "An external grant needs an isolated Linux guest with only the loopback interface",
+    )
 }
 
 type HostPlan = (Plan, String, Option<PathBuf>, Option<(PathBuf, String)>);
@@ -556,7 +594,21 @@ impl Context {
             control_path,
             sources,
             path_root,
+            networked: !fs::read_to_string("/proc/net/dev").is_ok_and(|s| secluded(&s)),
         })
+    }
+
+    /// Whether this machine may execute anything under the selected policy.
+    /// The checker receives the answer as its isolation input.
+    pub(super) fn admit_machine(&self) -> Checks<()> {
+        admissible(unsupported(), self.control_path.is_some(), self.networked)
+    }
+
+    /// Whether the installed SDK has no review for this exact source. Such
+    /// a source can be shown. It can never be proved or published.
+    /// An external grant names its own source and has no such exception.
+    pub(super) fn unreviewed(&self) -> bool {
+        self.control_path.is_none() && self.sources != self.plan.reviewed
     }
 
     pub fn access(&self) -> Checks<interface::Access> {
@@ -635,6 +687,37 @@ impl Context {
 mod bundle_tests {
     use super::*;
     use std::os::unix::fs::symlink;
+
+    #[test]
+    fn only_an_operators_grant_needs_a_machine_without_a_network() {
+        let code = |unsupported: Option<&str>, granted, networked| {
+            admissible(unsupported.map(String::from), granted, networked)
+                .err()
+                .map(|errors| (errors[0].code.clone(), errors[0].exit))
+        };
+        assert_eq!(code(None, false, false), None);
+        assert_eq!(code(None, false, true), None);
+        assert_eq!(code(None, true, false), None);
+        assert_eq!(code(None, true, true), Some(("ISOLATION".into(), 3)));
+        for (granted, networked) in [(false, false), (false, true), (true, false), (true, true)] {
+            assert_eq!(
+                code(Some("this is linux on aarch64"), granted, networked),
+                Some(("UNSUPPORTED_MACHINE".into(), 3))
+            );
+        }
+        let header = "Inter-| Receive\n face |bytes\n";
+        assert!(secluded(&format!("{header}    lo: 1 2 3\n")));
+        assert!(!secluded(&format!("{header}    lo: 1 2\n  eth0: 0 0\n")));
+        assert!(!secluded(&format!("{header}  eth0: 0 0\n")));
+        assert!(!secluded(header));
+        let every = format!("processor : 0\nflags : fpu {}\n", FEATURES.join(" "));
+        assert_eq!(lacking(&every), None);
+        assert_eq!(
+            lacking(&every.replace(" avx2", "").replace(" bmi2", "")).unwrap(),
+            "this processor lacks avx2, bmi2"
+        );
+        assert!(lacking("Features : asimd").unwrap().contains("avx"));
+    }
 
     #[test]
     fn unsealed_notice_names_never_authorize_cached_bytes() {

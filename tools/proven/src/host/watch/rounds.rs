@@ -16,6 +16,15 @@ pub(super) trait Program: Send {
     fn stop(self) -> Checks<()>;
 }
 
+/// How the proof stage of one source ended.
+pub(super) enum Proof<C> {
+    /// Proved, with its evidence confirmed. Not started yet.
+    Checked(Reply, C),
+    Rejected(Reply),
+    /// No review covers the source. Nothing was tried, so nothing failed.
+    Unreviewed(Reply),
+}
+
 /// The slow stages of a session. The installed SDK is one implementation.
 /// The tests supply another, so this order can be checked without it.
 pub(super) trait Work: Sync {
@@ -39,12 +48,7 @@ pub(super) trait Work: Sync {
         reply: &mut Reply,
     ) -> Checks<Self::Preview>;
     /// Prove the full program and confirm its evidence. Do not start it.
-    fn prove(
-        &self,
-        inputs: &Map,
-        first: bool,
-        control: &Control,
-    ) -> Checks<(Reply, Option<Self::Checked>)>;
+    fn prove(&self, inputs: &Map, first: bool, control: &Control) -> Checks<Proof<Self::Checked>>;
     fn serve(
         &self,
         checked: Self::Checked,
@@ -69,7 +73,7 @@ impl<P: Program, S: Program> Live<P, S> {
 
 enum News<W: Work> {
     Preview(u64, Reply, Option<W::Image>),
-    Proof(u64, Checks<Option<(Reply, Option<W::Checked>)>>),
+    Proof(u64, Checks<Option<Proof<W::Checked>>>),
     Lost,
 }
 
@@ -203,6 +207,8 @@ impl<'env, W: Work> Session<'env, W> {
         let (mut building, mut proving, mut pending) = (false, false, true);
         // Whether the source itself did not compile. Repairing it helps.
         let mut rejected = false;
+        // Why no preview can run at all, if the source is not the reason.
+        let mut setback = None;
         match inputs {
             Ok(map) => {
                 self.jobs
@@ -269,8 +275,11 @@ impl<'env, W: Work> Session<'env, W> {
                         }
                     }
                     rejected = reply.exit_code() == 2;
-                    if first && !pending && live.is_none() && !rejected {
-                        return Ok(Some(reply));
+                    if first && live.is_none() && !rejected {
+                        if !pending {
+                            return Ok(Some(reply));
+                        }
+                        setback = Some(reply.clone());
                     }
                     shown = reply.data.get("preview").cloned();
                     if !self.emit(number, inputs, &mut live, reply)? {
@@ -281,7 +290,20 @@ impl<'env, W: Work> Session<'env, W> {
                 News::Proof(from, result) if from == number => {
                     pending = false;
                     let (mut reply, checked) = match result {
-                        Ok(Some(pair)) => pair,
+                        Ok(Some(Proof::Checked(reply, checked))) => (reply, Some(checked)),
+                        Ok(Some(Proof::Rejected(reply))) => (reply, None),
+                        Ok(Some(Proof::Unreviewed(mut reply))) => {
+                            if let Some(failure) = setback.take() {
+                                return Ok(Some(failure));
+                            }
+                            if let Some(preview) = &shown {
+                                reply.data.insert("preview".into(), preview.clone());
+                            }
+                            if !self.emit(number, inputs, &mut live, reply)? {
+                                break;
+                            }
+                            continue;
+                        }
                         Ok(None) => break,
                         Err(errors) => (Reply::failure(errors), None),
                     };
