@@ -220,6 +220,7 @@ fn blocked_event_reader_does_not_hold_a_stale_service() {
         &Shutdown::default(),
         |_| Ok(false),
         move |service| closed.send(service).map_err(tool),
+        || true,
         || {
             // The producer cannot return until the guard has actually
             // stopped the superseded service on the other thread.

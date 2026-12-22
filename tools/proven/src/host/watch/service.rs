@@ -1,25 +1,53 @@
-//! A single verified Rattle process owns the listener. Keep the executable
-//! open across spawn, then observe the kernel's live image and TCP ownership
-//! before publishing either the digest or the address to the CLI.
+//! A single Rattle process owns the listener. Keep the executable open
+//! across spawn, then observe the kernel's live image and TCP ownership
+//! before publishing either the digest or the address to the CLI. Only a
+//! Checked program can become the latest publication. The unverified
+//! preview shares the launch and nothing else.
 use super::*;
 use sha2::{Digest, Sha256};
 use std::os::fd::AsRawFd;
 use std::os::unix::{fs::MetadataExt, process::CommandExt};
 use std::process::{Child, Stdio};
 
-const PORT: u16 = 8080;
+pub(super) const PORT: u16 = 8080;
 
-struct Process(Child);
+pub(super) struct Process(Child, &'static str);
 
 impl Process {
-    fn alive(&mut self) -> Checks<()> {
+    /// Start the image and wait until this process alone owns the port.
+    pub(super) fn launch(
+        image: &Image,
+        app: &Path,
+        name: &'static str,
+        control: &Control,
+    ) -> Checks<Self> {
+        let mut process = Self(image.command(app)?.spawn().map_err(tool)?, name);
+        let began = Instant::now();
+        loop {
+            control.check()?;
+            process.alive()?;
+            if listening(process.id())? {
+                return Ok(process);
+            }
+            if began.elapsed() >= Duration::from_secs(8) {
+                return Err(tool(format!("{name} did not open 127.0.0.1:{PORT}")));
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    pub(super) fn id(&self) -> u32 {
+        self.0.id()
+    }
+
+    pub(super) fn alive(&mut self) -> Checks<()> {
         if let Some(status) = self.0.try_wait().map_err(tool)? {
-            return Err(tool(format!("Checked service stopped ({status})")));
+            return Err(tool(format!("{} stopped ({status})", self.1)));
         }
         Ok(())
     }
 
-    fn reap(&mut self) -> Checks<()> {
+    pub(super) fn reap(&mut self) -> Checks<()> {
         if self.0.try_wait().map_err(tool)?.is_none()
             && let Err(error) = self.0.kill()
             && self.0.try_wait().map_err(tool)?.is_none()
@@ -50,14 +78,14 @@ fn proc_digest(path: &Path) -> Checks<String> {
     Ok(format!("{:x}", hash.finalize()))
 }
 
-struct Image {
+pub(super) struct Image {
     path: PathBuf,
     file: fs::File,
-    sha256: String,
+    pub(super) sha256: String,
 }
 
 impl Image {
-    fn open(root: &Path, binary: &str, digest: &str) -> Checks<Self> {
+    pub(super) fn open(root: &Path, binary: &str, digest: &str) -> Checks<Self> {
         let path = checked_file(root, binary)?;
         let file = fs::File::open(&path).map_err(tool)?;
         let image = Self {
@@ -79,7 +107,7 @@ impl Image {
                 && same_file(&file, &self.path.symlink_metadata().map_err(tool)?)
                 && proc_digest(Path::new(&self.descriptor()))? == self.sha256,
             "ELF_MISMATCH",
-            "The reviewed executable is missing, replaced, writable or changed",
+            "The selected executable is missing, replaced, writable or changed",
         )
     }
 
@@ -101,7 +129,7 @@ impl Image {
         Ok(command)
     }
 
-    fn observe(&self, pid: u32) -> Checks<()> {
+    pub(super) fn observe(&self, pid: u32) -> Checks<()> {
         let live = PathBuf::from(format!("/proc/{pid}/exe"));
         require(
             fs::read_link(&live).map_err(tool)? == self.path
@@ -111,7 +139,7 @@ impl Image {
                 )
                 && proc_digest(&live)? == self.sha256,
             "LIVE_IMAGE",
-            "The listening process differs from the checked executable",
+            "The listening process differs from the selected executable",
         )
     }
 }
@@ -130,7 +158,7 @@ fn owns_listener(table: &str, sockets: &BTreeSet<String>) -> Checks<bool> {
             require(
                 !found && fields[1] == format!("0100007F:{PORT:04X}"),
                 "DEV_ADDRESS",
-                "Expected one checked listener on 127.0.0.1:8080",
+                "Expected one listener on 127.0.0.1:8080",
             )?;
             found = true;
         }
@@ -160,21 +188,24 @@ fn listening(pid: u32) -> Checks<bool> {
     )
 }
 
-pub(super) struct Service {
-    process: Process,
+/// A proved run whose complete evidence has just been confirmed. Holding it
+/// keeps the operator lock until its program runs or a newer edit wins.
+pub(super) struct Checked {
     image: Image,
     context: Context,
-    directory: PathBuf,
+    run: Run,
     links: Vec<interface::Artifact>,
-    observed: Instant,
+    _lock: fs::File,
 }
 
-impl Service {
-    pub(super) fn start(
+impl Checked {
+    /// Do the slow checks here, while a preview may still own the port.
+    pub(super) fn admit(
         ctx: Context,
         run: Run,
+        lock: fs::File,
         control: &Control,
-        reply: &mut Reply,
+        reply: &Reply,
     ) -> Checks<Self> {
         let proof = run
             .state
@@ -209,40 +240,50 @@ impl Service {
         control.check()?;
         Run::open(&ctx, run.id())?;
         control.check()?;
-        let mut process = Process(image.command(&ctx.app)?.spawn().map_err(tool)?);
-        let pid = process.0.id();
-        let began = Instant::now();
-        loop {
-            control.check()?;
-            process.alive()?;
-            if listening(pid)? {
-                break;
-            }
-            if began.elapsed() >= Duration::from_secs(8) {
-                return Err(tool("Checked service did not open 127.0.0.1:8080"));
-            }
-            thread::sleep(Duration::from_millis(20));
-        }
-        run.remeasure(&ctx)?;
-        image.validate()?;
-        image.observe(pid)?;
-        process.alive()?;
-        control.check()?;
-        ctx.mark_latest(&run)?;
-        reply.port = Some(PORT);
-        reply.address = Some(format!("127.0.0.1:{PORT}"));
-        reply.data.insert("servicePid".into(), json!(pid));
         Ok(Self {
-            process,
             image,
             context: ctx,
-            directory: run.directory,
+            run,
             links,
-            observed: Instant::now(),
+            _lock: lock,
         })
     }
 
-    pub(super) fn poll(&mut self) -> Checks<bool> {
+    pub(super) fn start(self, control: &Control, reply: &mut Reply) -> Checks<Service> {
+        let mut process =
+            Process::launch(&self.image, &self.context.app, "Checked service", control)?;
+        let pid = process.id();
+        self.run.remeasure(&self.context)?;
+        self.image.validate()?;
+        self.image.observe(pid)?;
+        process.alive()?;
+        control.check()?;
+        self.context.mark_latest(&self.run)?;
+        reply.port = Some(PORT);
+        reply.address = Some(format!("127.0.0.1:{PORT}"));
+        reply.data.insert("servicePid".into(), json!(pid));
+        Ok(Service {
+            process,
+            image: self.image,
+            context: self.context,
+            directory: self.run.directory,
+            links: self.links,
+            observed: Instant::now(),
+        })
+    }
+}
+
+pub(super) struct Service {
+    process: Process,
+    image: Image,
+    context: Context,
+    directory: PathBuf,
+    links: Vec<interface::Artifact>,
+    observed: Instant,
+}
+
+impl rounds::Program for Service {
+    fn poll(&mut self) -> Checks<bool> {
         self.process.alive()?;
         if self.observed.elapsed() >= Duration::from_secs(1) {
             match self.context.measure_sources() {
@@ -254,7 +295,7 @@ impl Service {
                 Err(errors) => return Err(errors),
             }
             self.image.validate()?;
-            self.image.observe(self.process.0.id())?;
+            self.image.observe(self.process.id())?;
             for record in &self.links {
                 require(
                     one(&self.directory, &record.path)? == record.sha256,
@@ -267,7 +308,7 @@ impl Service {
         Ok(true)
     }
 
-    pub(super) fn stop(mut self) -> Checks<()> {
+    fn stop(mut self) -> Checks<()> {
         self.process.reap()
     }
 }
@@ -343,9 +384,10 @@ mod tests {
                             .env(MODE, "idle")
                             .spawn()
                             .unwrap(),
+                        "Stand-in",
                     );
                     process.alive().unwrap();
-                    let pid = process.0.id();
+                    let pid = process.id();
                     image.observe(pid).unwrap();
                     println!("service-pid={pid}");
                     signal_hook::low_level::raise(signal).unwrap();

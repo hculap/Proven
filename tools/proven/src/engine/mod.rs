@@ -8,6 +8,7 @@ mod dev;
 mod invoke;
 pub mod iteration;
 pub mod peer;
+pub mod preview;
 #[cfg(test)]
 mod tests;
 mod tools;

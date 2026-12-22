@@ -391,6 +391,14 @@ impl Context {
     pub fn diagnostic(path: &Path) -> Checks<Self> {
         Self::resolve(path, false, true, None)
     }
+    /// The diagnostic scope for an unverified preview. The compiler, tools
+    /// and policy are measured again, the rest of the SDK is not.
+    pub(super) fn open_preview(
+        path: &Path,
+        custody: Option<std::sync::Arc<integrity::resident::Session>>,
+    ) -> Checks<Self> {
+        Self::resolve(path, false, true, custody)
+    }
     pub fn create(path: &Path) -> Checks<Self> {
         Self::resolve(path, true, false, None)
     }

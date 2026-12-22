@@ -20,7 +20,7 @@ proven check --json
 proven dev
 ```
 
-`new` copies the reviewed starter. The directory can be called `sound-lab` while the Rattle crate remains `hello`. `dev` verifies or reuses the matching published executable, checks its identity and starts it in the foreground. Give the service time to bind. In another terminal, try these requests.
+`new` copies the reviewed starter. The directory can be called `sound-lab` while the Rattle crate remains `hello`. `dev` verifies or reuses the matching published executable, checks its identity and starts it in the foreground. After R9 it first runs the same source as an [unverified preview](DEVELOPMENT.md#run-and-reload), which no proof covers. Wait for the `STARTING` event. In another terminal, try these requests.
 
 ```sh
 curl --noproxy '*' -i http://127.0.0.1:8080/hello

@@ -135,12 +135,25 @@ fn exclusive(root: &Path, rel: &str, bytes: &[u8]) -> Checks<fs::File> {
 }
 
 pub fn put(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
+    stage(root, rel, bytes, true)
+}
+
+/// As [put] without waiting for the disk. Only for scratch data that a
+/// crash invalidates anyway.
+pub fn replace(root: &Path, rel: &str, bytes: &[u8]) -> Checks<()> {
+    stage(root, rel, bytes, false)
+}
+
+fn stage(root: &Path, rel: &str, bytes: &[u8], durable: bool) -> Checks<()> {
     let path = root.join(rel);
     if path.try_exists().map_err(tool)? {
         checked_file(root, rel)?;
     }
     let scratch = format!(".stage-{}", unique()?);
-    write(root, &scratch, bytes)?;
+    let file = exclusive(root, &scratch, bytes)?;
+    if durable {
+        file.sync_all().map_err(tool)?;
+    }
     relative(rel)?;
     if let Some((parent, _)) = rel.rsplit_once('/') {
         mkdirs(root, parent)?;

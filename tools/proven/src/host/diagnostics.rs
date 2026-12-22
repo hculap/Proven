@@ -5,7 +5,7 @@ use super::*;
 use engine::DevKind;
 use proven::diagnostic::Span;
 
-fn map_source(generated: &Span, rows: &[Value]) -> Option<Span> {
+pub(super) fn map_source(generated: &Span, rows: &[Value]) -> Option<Span> {
     let start = (generated.line, generated.column);
     let end = (generated.end_line, generated.end_column);
     if end < start {

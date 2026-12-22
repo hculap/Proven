@@ -1,14 +1,18 @@
 //! The installed CLI owns the listener lifetime. A change retires the
-//! previous service *before* settling a new input map. Every reload opens
-//! the SDK policy again and takes the ordinary full-program path.
+//! previous program *before* settling a new input map. An unverified
+//! preview can run first. Every reload then opens the SDK policy again and
+//! takes the ordinary full-program path.
+mod preview;
+mod rounds;
 mod service;
 
 use super::*;
-use service::Service;
+use preview::{Builder, Preview};
+use service::{Checked, Image, Service};
 use signal_hook::consts::{SIGHUP, SIGINT, SIGQUIT, SIGTERM};
 use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 
 const POLL: Duration = Duration::from_millis(100);
@@ -75,7 +79,7 @@ fn sample(app: &Path) -> Checks<Map> {
 
 /// Poll through slow toolchain operations too. Once an edit is observed, this
 /// attempt can never activate, even if the editor restores the old bytes.
-/// The main thread retains the actual build and the Rattle child. The
+/// The calling thread retains the actual build or the Rattle child. The
 /// scoped monitor can cancel only this attempt, never a later repair.
 fn supervised<T>(
     app: &Path,
@@ -131,9 +135,21 @@ fn acquire(ctx: &Context, control: &Control) -> Checks<fs::File> {
     }
 }
 
+/// A session stays with one project, SDK and policy. Reviewed edits can
+/// still select another revision of the policy of the same project.
+fn session_scope(ctx: &Context, request: &Request, project: &str) -> Checks<()> {
+    workflow::review_scope(ctx, &request.command)?;
+    require(
+        ctx.sdk.is_some() && ctx.plan.prepared.is_none() && ctx.private_id()? == project,
+        "DEV_SCOPE",
+        "The project or its trusted inputs changed. Start a new development session.",
+    )
+}
+
 /// Startup can consume an existing checked run only through the usual
 /// replay, checker and publication audit. Reloads always start fresh, even
 /// on an exact repair. Never rebuild to mask a contested prior publication.
+/// The result is ready to start, but a preview may still own the port.
 fn attempt(
     ctx: Context,
     request: &Request,
@@ -141,16 +157,11 @@ fn attempt(
     inputs: &Map,
     first: bool,
     control: &Control,
-) -> Checks<(Reply, Option<Service>)> {
-    workflow::review_scope(&ctx, &request.command)?;
-    require(
-        ctx.sdk.is_some() && ctx.plan.prepared.is_none() && ctx.private_id()? == project,
-        "DEV_SCOPE",
-        "The project or its trusted inputs changed. Start a new development session.",
-    )?;
+) -> Checks<(Reply, Option<Checked>)> {
+    session_scope(&ctx, request, project)?;
     let bounded = control.bounded(Duration::from_secs(ctx.plan.timeout_seconds));
     let control = &bounded;
-    let _lock = acquire(&ctx, control)?;
+    let lock = acquire(&ctx, control)?;
     require(
         &ctx.sources == inputs && &ctx.fresh()? == inputs,
         "INPUT_DRIFT",
@@ -180,8 +191,8 @@ fn attempt(
         return Ok((reply, None));
     }
     control.check()?;
-    match Service::start(ctx, run, control, &mut reply) {
-        Ok(service) => Ok((reply, Some(service))),
+    match Checked::admit(ctx, run, lock, control, &reply) {
+        Ok(checked) => Ok((reply, Some(checked))),
         Err(errors) => {
             reply.diagnostics.extend(errors);
             reply.result = "REJECTED".into();
@@ -244,11 +255,13 @@ fn settle(app: &Path, outer: &Control, stop: &Shutdown) -> Checks<Checks<Map>> {
 /// A slow reader of stdout must not keep an old service alive after an
 /// edit. The event writer stays on its original thread. Its guard owns the
 /// child until delivery finishes, so an error in the guard also reaps it.
+/// A signal ends the process from here once other workers have cleaned up.
 fn deliver<T: Send>(
     active: Option<T>,
     stop: &Shutdown,
     mut current: impl FnMut(&mut T) -> Checks<bool> + Send,
     retire: impl FnOnce(T) -> Checks<()> + Send,
+    idle: impl Fn() -> bool + Send,
     emit: impl FnOnce() -> io::Result<()>,
 ) -> Checks<Option<T>> {
     thread::scope(|scope| {
@@ -265,7 +278,9 @@ fn deliver<T: Send>(
                     {
                         reap(service)?;
                     }
-                    stop.finish()?;
+                    if idle() {
+                        stop.finish()?;
+                    }
                 }
                 Ok(live)
             })
@@ -321,83 +336,84 @@ fn session(
     workflow::review_scope(&initial, &request.command)?;
     let mut request = request.clone();
     request.app = initial.app.clone();
-    let project = initial.private_id()?;
-    let mut inputs = Ok(initial.sources.clone());
-    let mut opening = Some(initial);
-    let mut number = 1u64;
-    loop {
-        let first = number == 1;
-        // Consume this even when the first sample is already superseded
-        // before the build closure runs.
-        let opened = opening.take();
-        let attempt = supervised(&request.app, &inputs, outer, stop, |control| {
-            let current = inputs.as_ref().map_err(Clone::clone)?;
-            let ctx = match opened {
-                Some(ctx) => ctx,
-                None => Context::open_watched(&request.app, custody.clone())?,
-            };
-            attempt(ctx, &request, &project, current, first, control)
-        });
-        stop.check(outer)?;
-        let superseded = matches!(attempt, Ok(None));
-        let (mut reply, mut service) = match attempt {
-            Ok(Some(pair)) => pair,
-            Ok(None) => (Reply::new("SUPERSEDED"), None),
-            Err(errors) => (Reply::failure(errors), None),
+    let builder = Builder::new(&initial)?;
+    let sources = initial.sources.clone();
+    let installed = Installed {
+        project: initial.private_id()?,
+        opening: Mutex::new(Some(initial)),
+        request,
+        custody,
+    };
+    let app = &installed.request.app;
+    rounds::run(&installed, builder, app, sources, (outer, stop), events)
+}
+
+/// The stages of a session with the installed SDK. Each one opens the
+/// project and its review policy again.
+struct Installed {
+    request: Request,
+    project: String,
+    custody: Option<Arc<integrity::resident::Session>>,
+    opening: Mutex<Option<Context>>,
+}
+
+impl rounds::Work for Installed {
+    type Builder = Builder;
+    type Image = Image;
+    type Preview = Preview;
+    type Checked = Checked;
+    type Service = Service;
+
+    fn build(
+        &self,
+        builder: &mut Builder,
+        inputs: &Map,
+        poll: engine::Poll<'_>,
+    ) -> (Reply, Option<Image>) {
+        let open = || {
+            let custody = self.custody.clone().filter(|session| session.is_sealed());
+            let ctx = Context::open_preview(&self.request.app, custody)?;
+            session_scope(&ctx, &self.request, &self.project)?;
+            require(
+                &ctx.sources == inputs,
+                "INPUT_DRIFT",
+                "Project changed while opening the preview",
+            )?;
+            Ok(ctx)
         };
-        if service.is_some() {
-            reply.result = if first { "STARTING" } else { "RELOADED" }.into();
-        } else if !superseded {
-            reply = failed(reply);
-            if first {
-                return Ok(reply);
-            }
-            reply.result = "RELOAD_FAILED".into();
+        match open() {
+            Ok(ctx) => builder.build(&ctx, poll),
+            Err(errors) => (preview::failure(errors), None),
         }
-        generation(&mut reply, number);
-        let had_service = service.is_some();
-        service = deliver(
-            service,
-            stop,
-            |active| {
-                stop.check(outer)?;
-                Ok(sample(&request.app) == inputs && active.poll()?)
-            },
-            Service::stop,
-            || events(&reply),
-        )?;
-        if !superseded && (!had_service || service.is_some()) {
-            loop {
-                stop.check(outer)?;
-                let scan = Instant::now();
-                if sample(&request.app) != inputs {
-                    break;
-                }
-                if let Some(service) = &mut service
-                    && !service.poll()?
-                {
-                    break;
-                }
-                thread::sleep(idle_pause(scan.elapsed()));
-            }
-        }
-        if let Some(service) = service {
-            service.stop()?;
-        }
-        stop.check(outer)?;
-        number = number
-            .checked_add(1)
-            .ok_or_else(|| tool("Too many reloads"))?;
-        let mut changing = Reply::new("RELOADING");
-        generation(&mut changing, number);
-        deliver(
-            None::<()>,
-            stop,
-            |_| Ok(true),
-            |_| Ok(()),
-            || events(&changing),
-        )?;
-        inputs = settle(&request.app, outer, stop)?;
+    }
+
+    fn show(&self, image: Image, control: &Control, reply: &mut Reply) -> Checks<Preview> {
+        Preview::start(image, &self.request.app, control, reply)
+    }
+
+    fn prove(
+        &self,
+        inputs: &Map,
+        first: bool,
+        control: &Control,
+    ) -> Checks<(Reply, Option<Checked>)> {
+        // Only the first attempt can use the context that opened the
+        // session, even if an edit superseded it before this point.
+        let opening = self
+            .opening
+            .lock()
+            .map_err(|_| tool("The opening context was lost"))?
+            .take()
+            .filter(|_| first);
+        let ctx = match opening {
+            Some(ctx) => ctx,
+            None => Context::open_watched(&self.request.app, self.custody.clone())?,
+        };
+        attempt(ctx, &self.request, &self.project, inputs, first, control)
+    }
+
+    fn serve(&self, checked: Checked, control: &Control, reply: &mut Reply) -> Checks<Service> {
+        checked.start(control, reply)
     }
 }
 

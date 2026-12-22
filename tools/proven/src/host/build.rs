@@ -10,9 +10,9 @@ const MODULE: &str = include_str!("../../../../MODULE.bazel");
 const LOCK: &[u8] = include_bytes!("../../../../MODULE.bazel.lock");
 const VERSION: &str = include_str!("../../../../.bazelversion");
 
-struct Scratch(PathBuf);
+pub(super) struct Scratch(pub(super) PathBuf);
 impl Scratch {
-    fn new(ctx: &Context) -> Checks<Self> {
+    pub(super) fn new(ctx: &Context) -> Checks<Self> {
         let dir = ctx.plan.private.join(unique()?);
         fresh(&dir)?;
         Ok(Self(dir))

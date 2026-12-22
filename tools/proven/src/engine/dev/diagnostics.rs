@@ -1,5 +1,5 @@
 use super::{Build, DevAttempt, DevDiagnostic, DevGoal, DevKind, DevSpan, fs, io, valid_prefix};
-use crate::engine::{bad, require};
+use crate::engine::{Digests, bad, require};
 use std::path::Path;
 
 // Pinned compiler/limits/src/lib.rt and cli/src/render.rt. More than
@@ -11,23 +11,25 @@ fn count(s: &str) -> Option<usize> {
     (n > 0 && n.to_string() == s).then_some(n)
 }
 
-fn summary(line: &str) -> Option<usize> {
+pub(in crate::engine) fn summary(line: &str) -> Option<usize> {
     let (n, noun) = line.strip_prefix("found ")?.split_once(' ')?;
     let total = count(n)?;
     (noun == if total == 1 { "error" } else { "errors" }).then_some(total)
 }
 
-fn excerpt(build: &Build<'_>, text: &str) -> Option<DevSpan> {
+/// Accept a location only if its quoted line and marks match the file in
+/// the workspace at `root`. `app` lists the application files there.
+pub(in crate::engine) fn excerpt(root: &Path, app: &Digests, text: &str) -> Option<DevSpan> {
     let mut lines = text.lines();
     let location = lines.next()?.trim_start().strip_prefix("--> ")?;
     let (file, pos) = location.split_once(':')?;
     let (line, column) = pos.split_once(':')?;
     let (line, column) = (count(line)?, count(column)?);
     let rel = file.strip_prefix("app/")?;
-    if !build.inputs.get("app")?.contains_key(rel) {
+    if !app.contains_key(rel) {
         return None;
     }
-    let source = fs::read_to_string(build.workspace.join(file)).ok()?;
+    let source = fs::read_to_string(root.join(file)).ok()?;
     let snippet = source.lines().nth(line - 1)?;
     let snippet: String = snippet
         .chars()
@@ -207,7 +209,10 @@ pub(super) fn type_mismatch(header: &str) -> bool {
 
 fn block(build: &Build<'_>, only: Option<&str>, log: &Path, body: &str) -> DevDiagnostic {
     let (header, rest) = body.split_once('\n').unwrap_or((body, ""));
-    let site = excerpt(build, rest);
+    let site = build
+        .inputs
+        .get("app")
+        .and_then(|app| excerpt(build.workspace, app, rest));
     let location = site.as_ref().map_or("", |s| s.path.as_str());
     let mut kind = DevKind::Unrecognized;
     let mut name = None;

@@ -2,7 +2,7 @@
 //! mutation result or executable. The caller owns authorization, operation
 //! bindings and source maps, including the distinction between generated
 //! and user source. Preserve raw tool text as data, never as instructions.
-mod diagnostics;
+pub(super) mod diagnostics;
 pub(super) mod rejection;
 #[cfg(test)]
 mod tests;
