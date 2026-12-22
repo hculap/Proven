@@ -165,3 +165,19 @@ Both local rebuilds of the 18-entry archive index, `initial/phases-14.json` and
 The wider grouping did not resolve the LAT01 overrun. Startup, the CLI,
 Bazel, service replacement and the first correct response remain outside
 these intervals. These runs cannot qualify a release.
+
+## SDK template overlap
+
+[Phase 22](https://github.com/hculap/Proven/actions/runs/50935217515/job/157237337198)
+at `b1667ccd0c4a6c47f899dc60e58cfc0327870ef9` tested an SDK-only declaration prelude. The original
+ZIP and tar digests are in [the phase index](records.json), entry `22`.
+The direct command windows were 8.275618640 s for change, 2.370495062 s
+for refusal and 5.625155632 s for repair. All 30 primary comparisons
+matched. The separate replay in `antt-hot/independent-prefix/act2/closure.json`
+(SHA-256 `3f3ac51d49c01dad1e5ef51979e88cb6f42a2dede6c3da892b9f721b45462b5e`)
+confirmed these pairs. The changed verdict's `sdk-draft-v1` event retained
+zero of the 4,484 proposed templates inside its admissible dependency closure.
+No broader reuse was granted. `initial/phases-15.json` and `initial/phases-15b.json`
+both reproduced the nineteen-entry index SHA-256
+`d4150c1bd98e95228e505223fe7669a0caa1a201efe7133b0b47e5bb82b5743e`.
+The result exceeds LAT01 before CLI or service overhead.

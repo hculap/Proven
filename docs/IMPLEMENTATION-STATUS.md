@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 01:23 UTC
+
+**FAIL.** [Assembly-only experiment](evidence/iteration-worker/COMMISSION.md) at `f5b7af81a7ab0533084a7133f9ce3bca7c7f15d8` passed the worker kit seal, with 4,408 tracked source inputs checked locally against 50941516202. A separate `c9a696c2` change holds sandbox descriptors under a live command to prevent directory ID recycling. On ARM64, 216 Rust tests passed with 48 environment tests skipped, and all-target Clippy passed (dispatch-p14.log, dispatch-clippy-4.log). The phase 22 separate compiler still takes 8.275618640 s per edit, before CLI or HTTP overhead.
+
+Next run the isolated observer with marker `commission-library-01`. It must independently join all 56 upstream spawns to actual products, including the 51 client commands. Archive only a successful cold cache. Restore in another guest before issuing any new upstream lock. The compiler optimization and independent observer are under separate review. No trial or release job is authorized by this assembly.
+
 ### 22 December 2026, 00:59 UTC
 
 **FAIL.** New unsigned peer measurements and the failed packaging attempts are recorded in [the ledger](REQUIREMENTS-MATRIX.md). The latest local source checked on ARM64 is `1b921b3f78d07c0dcbc6c8eb1796f3b675e102f6`. The two independent client builds in 50934792607 match. The projected compiler at 50929203742 passed the engineering control at 50935805149. See `r10/ticket/50929203742/source-01/roster` for the newly derived grant proposal, still under independent review. This does not authorize an installed worker or a cached verdict.
