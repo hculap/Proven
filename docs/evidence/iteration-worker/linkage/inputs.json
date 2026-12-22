@@ -1,0 +1,21 @@
+{
+  "archiveMembers": 32,
+  "bytes": 463756214,
+  "localMatches": 1892,
+  "localSymlinks": 638,
+  "pristineFiles": 23446,
+  "rejections": {
+    "body": 1,
+    "head": 1,
+    "original-record": 1,
+    "remove-memory-change": 1,
+    "remove-repair": 1,
+    "remove-stored-mixed-owner": 1,
+    "remove-whole-old-target": 1,
+    "swap-first": 1,
+    "swap-sdk-B": 1,
+    "tail": 1
+  },
+  "tree": "9493ee9075eac51400db09d3dbdb5c37357a0a0f",
+  "treeMembers": 59151
+}

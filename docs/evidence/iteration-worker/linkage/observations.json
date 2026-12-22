@@ -1,0 +1,561 @@
+{
+  "cases": {
+    "again": {
+      "bytes": 6575,
+      "cache": "again",
+      "errors": 0,
+      "export": true,
+      "messages": [],
+      "ns": 165132732,
+      "ok": true,
+      "records": 395
+    },
+    "broken": {
+      "bytes": 0,
+      "cache": "broken",
+      "errors": 1,
+      "export": true,
+      "messages": [
+        "in `Rattle.lower.crate.link`: expected type `Lower.Same Lower.n Lower.n`, but this has type `Prim.Native.Nat.\u2115`"
+      ],
+      "ns": 168839477,
+      "ok": false,
+      "records": 0
+    },
+    "first": {
+      "bytes": 6575,
+      "cache": "first",
+      "errors": 0,
+      "export": true,
+      "messages": [],
+      "ns": 164300989,
+      "ok": true,
+      "records": 395
+    },
+    "memory-baseline": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 166504621,
+      "ok": true,
+      "records": 0
+    },
+    "memory-change": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 164373465,
+      "ok": true,
+      "records": 0
+    },
+    "memory-lost-record": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "the records that were given do not show one build: no step wrote /interface 1"
+      ],
+      "ns": 1472949,
+      "ok": false,
+      "records": 0
+    },
+    "memory-missing-owner": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Quoted.example`: module `Lower`: not found: `Lower` is no child of the module that writes it and no module that a `use` line of it brings, and it is neither this library's name nor that of a library that it declares as a dependency"
+      ],
+      "ns": 331385367,
+      "ok": false,
+      "records": 0
+    },
+    "memory-mixed-owner": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "the records that were given do not show one build: there are two records for Lower"
+      ],
+      "ns": 1059140,
+      "ok": false,
+      "records": 0
+    },
+    "memory-old-subject": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.two`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 329392984,
+      "ok": false,
+      "records": 0
+    },
+    "memory-old-target": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.one`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 329097155,
+      "ok": false,
+      "records": 0
+    },
+    "memory-repair": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 172034008,
+      "ok": true,
+      "records": 0
+    },
+    "memory-repaired-owner": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 161319791,
+      "ok": true,
+      "records": 0
+    },
+    "memory-repeat": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 155855740,
+      "ok": true,
+      "records": 0
+    },
+    "memory-restored-owner": {
+      "bytes": 0,
+      "cache": "memory",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 166375272,
+      "ok": true,
+      "records": 0
+    },
+    "new": {
+      "bytes": 6575,
+      "cache": "new",
+      "errors": 0,
+      "export": true,
+      "messages": [],
+      "ns": 164590045,
+      "ok": true,
+      "records": 395
+    },
+    "sdk-A": {
+      "bytes": 7269,
+      "cache": "sdk-A",
+      "errors": 0,
+      "export": true,
+      "messages": [],
+      "ns": 166657132,
+      "ok": true,
+      "records": 133
+    },
+    "sdk-B": {
+      "bytes": 7269,
+      "cache": "sdk-B",
+      "errors": 0,
+      "export": true,
+      "messages": [],
+      "ns": 164708410,
+      "ok": true,
+      "records": 133
+    },
+    "stored-baseline": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 162660396,
+      "ok": true,
+      "records": 0
+    },
+    "stored-change": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 164829569,
+      "ok": true,
+      "records": 0
+    },
+    "stored-lost-record": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "the records that were given do not show one build: no step wrote /interface 1"
+      ],
+      "ns": 1348634,
+      "ok": false,
+      "records": 0
+    },
+    "stored-missing-owner": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Quoted.example`: module `Lower`: not found: `Lower` is no child of the module that writes it and no module that a `use` line of it brings, and it is neither this library's name nor that of a library that it declares as a dependency"
+      ],
+      "ns": 324326992,
+      "ok": false,
+      "records": 0
+    },
+    "stored-mixed-owner": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "the records that were given do not show one build: there are two records for Lower"
+      ],
+      "ns": 2592286,
+      "ok": false,
+      "records": 0
+    },
+    "stored-old-subject": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.two`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 329892365,
+      "ok": false,
+      "records": 0
+    },
+    "stored-old-target": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.one`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 330886669,
+      "ok": false,
+      "records": 0
+    },
+    "stored-repair": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 169765381,
+      "ok": true,
+      "records": 0
+    },
+    "stored-repaired-owner": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 171343583,
+      "ok": true,
+      "records": 0
+    },
+    "stored-repeat": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 157902051,
+      "ok": true,
+      "records": 0
+    },
+    "stored-restored-owner": {
+      "bytes": 0,
+      "cache": "stored",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 162413333,
+      "ok": true,
+      "records": 0
+    },
+    "whole-baseline": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 166168555,
+      "ok": true,
+      "records": 0
+    },
+    "whole-change": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 168299561,
+      "ok": true,
+      "records": 0
+    },
+    "whole-old-subject": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.two`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 326842903,
+      "ok": false,
+      "records": 0
+    },
+    "whole-old-target": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 1,
+      "export": false,
+      "messages": [
+        "in `Program`: expected type `Lower.Same Quoted.example.subject Lower.one`, but this has type `Lower.Same Quoted.example.subject Quoted.example.subject`"
+      ],
+      "ns": 334063384,
+      "ok": false,
+      "records": 0
+    },
+    "whole-repair": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 169387826,
+      "ok": true,
+      "records": 0
+    },
+    "whole-repeat": {
+      "bytes": 0,
+      "cache": "whole",
+      "errors": 0,
+      "export": false,
+      "messages": [],
+      "ns": 155691597,
+      "ok": true,
+      "records": 0
+    }
+  },
+  "images": {
+    "again": {
+      "headers": {
+        "Lower": {
+          "checked": [
+            "Lower"
+          ],
+          "lines": {},
+          "read": [],
+          "root": "Lower",
+          "wrote": "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+        },
+        "Rattle.lower.crate.link": {
+          "checked": [
+            "Rattle-lower-crate-link",
+            "Rattle-lower-crate-slice"
+          ],
+          "lines": {},
+          "read": [
+            "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+          ],
+          "root": "Rattle.lower.crate.link",
+          "wrote": "588a462a9a396f3a731648595e5348bbab89b5bfe0f0c437a2e7962f09d3e285"
+        }
+      },
+      "modules": {
+        "Rattle-lower-crate-link": 2999,
+        "Rattle-lower-crate-slice": 3013
+      },
+      "owner": "Rattle.lower.crate.link",
+      "records": 395,
+      "sha256": "4972b4f1f908774f8aabc72c5c2a3e36cd1beed472a05e0312adc31a17ce8553",
+      "size": 6575,
+      "wrote": "588a462a9a396f3a731648595e5348bbab89b5bfe0f0c437a2e7962f09d3e285"
+    },
+    "first": {
+      "headers": {
+        "Lower": {
+          "checked": [
+            "Lower"
+          ],
+          "lines": {},
+          "read": [],
+          "root": "Lower",
+          "wrote": "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+        },
+        "Rattle.lower.crate.link": {
+          "checked": [
+            "Rattle-lower-crate-link",
+            "Rattle-lower-crate-slice"
+          ],
+          "lines": {},
+          "read": [
+            "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+          ],
+          "root": "Rattle.lower.crate.link",
+          "wrote": "588a462a9a396f3a731648595e5348bbab89b5bfe0f0c437a2e7962f09d3e285"
+        }
+      },
+      "modules": {
+        "Rattle-lower-crate-link": 2999,
+        "Rattle-lower-crate-slice": 3013
+      },
+      "owner": "Rattle.lower.crate.link",
+      "records": 395,
+      "sha256": "4972b4f1f908774f8aabc72c5c2a3e36cd1beed472a05e0312adc31a17ce8553",
+      "size": 6575,
+      "wrote": "588a462a9a396f3a731648595e5348bbab89b5bfe0f0c437a2e7962f09d3e285"
+    },
+    "new": {
+      "headers": {
+        "Lower": {
+          "checked": [
+            "Lower"
+          ],
+          "lines": {},
+          "read": [],
+          "root": "Lower",
+          "wrote": "d6a6221ad32e134194711ebd315757466915ce2eaa33c5c16c2231a4fa267fc2"
+        },
+        "Rattle.lower.crate.link": {
+          "checked": [
+            "Rattle-lower-crate-link",
+            "Rattle-lower-crate-slice"
+          ],
+          "lines": {},
+          "read": [
+            "d6a6221ad32e134194711ebd315757466915ce2eaa33c5c16c2231a4fa267fc2"
+          ],
+          "root": "Rattle.lower.crate.link",
+          "wrote": "8ec9836dec6e057cf2f5e0d99b0de60785861ed380de973152fa724c3c18ddd9"
+        }
+      },
+      "modules": {
+        "Rattle-lower-crate-link": 2999,
+        "Rattle-lower-crate-slice": 3013
+      },
+      "owner": "Rattle.lower.crate.link",
+      "records": 395,
+      "sha256": "262550c61f5e9dcb98edb4867bfa6d3f4779aa09d3bda3e7b8018fabda1313b9",
+      "size": 6575,
+      "wrote": "8ec9836dec6e057cf2f5e0d99b0de60785861ed380de973152fa724c3c18ddd9"
+    },
+    "sdk-A": {
+      "headers": {
+        "Lower": {
+          "checked": [
+            "Lower"
+          ],
+          "lines": {},
+          "read": [],
+          "root": "Lower",
+          "wrote": "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+        }
+      },
+      "modules": {
+        "Lower": 7026
+      },
+      "owner": "Lower",
+      "records": 133,
+      "sha256": "a71aed3bf93de342d95e1a099dc60625611e3c5e61a7ba7dd983917d28af036f",
+      "size": 7269,
+      "wrote": "dccb24a29cf368060a58aecc33d1a98f9e4669fdd13b368dce8b06f95c4b049b"
+    },
+    "sdk-B": {
+      "headers": {
+        "Lower": {
+          "checked": [
+            "Lower"
+          ],
+          "lines": {},
+          "read": [],
+          "root": "Lower",
+          "wrote": "d6a6221ad32e134194711ebd315757466915ce2eaa33c5c16c2231a4fa267fc2"
+        }
+      },
+      "modules": {
+        "Lower": 7026
+      },
+      "owner": "Lower",
+      "records": 133,
+      "sha256": "b8b7f4c45391d9c50a364ff975613b354ce51ef595fd01d28c209adf5d42e318",
+      "size": 7269,
+      "wrote": "d6a6221ad32e134194711ebd315757466915ce2eaa33c5c16c2231a4fa267fc2"
+    }
+  },
+  "members": {
+    ".github/workflows/worker-link.yml": "5273e59761379e134286fbf85b12d11111c1e472754bec245c89d5c0d078dfc1",
+    "Cargo.lock": "f1c2682ae46386952fd0be5120ea784175a7103a78b39f86190bf4869525ed6a",
+    "Cargo.toml": "24363f5a0399139ea7655d3c74709bbdd8db2dd8d8078deec3926dc88e307da1",
+    "controller": "5ec3c374f467a4b07b4f1d03907b3e5bc2d2e381298f8fe15a61d239688f335e",
+    "controls.log": "bc9915dd7afae91ff94d1d3e975af4f6e2eb304a4e58ce533b9caad2d961f926",
+    "cost.log": "1a3c57c458c8ace77efc8d96e9edfeaa0b9ba3ef3d72cb083a53a0363f50eabc",
+    "guest.log": "9e37deef3e49492360c1005babf181cb5997daed59300d7b80058826b660dd0c",
+    "interfaces/case-again.interface": "4972b4f1f908774f8aabc72c5c2a3e36cd1beed472a05e0312adc31a17ce8553",
+    "interfaces/case-first.interface": "4972b4f1f908774f8aabc72c5c2a3e36cd1beed472a05e0312adc31a17ce8553",
+    "interfaces/case-new.interface": "262550c61f5e9dcb98edb4867bfa6d3f4779aa09d3bda3e7b8018fabda1313b9",
+    "interfaces/case-sdk-A.interface": "a71aed3bf93de342d95e1a099dc60625611e3c5e61a7ba7dd983917d28af036f",
+    "interfaces/case-sdk-B.interface": "b8b7f4c45391d9c50a364ff975613b354ce51ef595fd01d28c209adf5d42e318",
+    "machine.txt": "bfab52a57e55bd7c57a8ee3f237cc34b140bc07cf744d898285717aea2d55098",
+    "musl-crates.sha256": "c19540296b3ea8a0d328033ada1a76f5ea017eee7e17a2126ea2ba6fbec5720d",
+    "musl-fetch.log": "67e6f44c36126a2dc18c59d5d5b16c345d901f01f6c82eec6ba2a9e9fd477f53",
+    "musl-rust.sha256": "4618185efbbce6cf2ce2639a73d0b6b5cfc438aa18565ef7451f035c0ae0866b",
+    "musl-toolchain.sha256": "1c551080e236ef216c4798cf47a2e76531ed782a8dabe0e61520182f2ea32fb8",
+    "observed": "d86de0835d1736245ffe3e2eaad0ede4da5b0dcc25a2cd9ad78fbbda04934c60",
+    "original.log": "eb23f72fa8ed363eb87ee1c1e9542dc0b4098c3c0faf69ae082c90d70e65cb3e",
+    "pristine.sha256": "39e76db7ad24cc4d03702b607ec899fcb0131192de404baff4a770b4cbab1acb",
+    "proven.sha256": "ea0f1d36a6ee3c3844f3bf2e17ba8e798c24b698809606deb0be23a7527525b3",
+    "toolchain/guest.sh": "a14057f34f7b36c79cc05d5a239d8faf8272a63de4d592d950542c687707c869",
+    "toolchain/host.sh": "0f773229aa2fef8188fbcf4e0dc9b65284e33995128dba256d3a5382b69daa2e",
+    "toolchain/pins.env": "d13480fe809dae0e03feaf6a62094ca11f2d8b3dc257d8d51821641c3bce91b7",
+    "toolchain/upstream.sha256": "ca632b10ca3197c5902487e4e21a9928f2e792cbdb81f819252369a9971e6df6",
+    "toolchain/worker/link/guest.sh": "33297d9306fe61548b90b9484037510cdc418f7b34c0ac2be9cb9a8d1ebd0f47",
+    "toolchain/worker/link/prefix.rs": "02a0097107e4c175a02f5052e4b06176b1392135bf5574db3d35ccfb4b2ee172",
+    "toolchain/worker/link/study.txt": "e98b7a47ad3c31158ba6a2a4bd5910999b52c1cfb67d23d58b1c2351f3f2dcda",
+    "toolchain/worker/musl-fetch.sh": "e0e1c67221207a9e91014d959823926c32c68715b9ac503b09307dca52160f94",
+    "toolchain/worker/sources.sh": "f06c63f638ee179e8ebbdb63e9879173d8d88a6ead60fa133b27f1665e4e6e09",
+    "tree.txt": "96de88ade055e52270f97a18c09f7b1f94e0d68273897fb5e738188582ca481e",
+    "upstream.txt": "de123b9ce7c3c39b2269a054012d83382a5ab6877ed1346df986805bb50fa3fb"
+  },
+  "releaseCredit": false,
+  "run": {
+    "artifact": 17499929782,
+    "job": 157277876974,
+    "manifest": "3029a21e15a839a83a0ebaa64f25160584b735e68fc4042580fdc995d13c7594",
+    "revision": "409c932a6c18b636e10af9ad89b2b121daedb7c6",
+    "run": 50947314110,
+    "status": "success",
+    "tar": "34dc8813865f0b13061db95d0ff6a4d863acfd66c5eb9ef0f9619ab170b15eea",
+    "zip": "51608c44f2318770930cbb77fa09c591a69e81ed38abf188769d1c5c548408ab"
+  }
+}
