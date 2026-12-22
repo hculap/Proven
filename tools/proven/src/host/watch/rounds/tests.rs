@@ -25,8 +25,13 @@ const PANIC: &str = "worker panic";
 #[derive(Default)]
 struct Flags {
     port: AtomicBool,
+    /// The source of the program that has the port or is about to take it.
+    running: Mutex<&'static str>,
     lock: AtomicBool,
-    built: AtomicBool,
+    /// The reader has seen an event about a preview.
+    previewed: AtomicBool,
+    /// The reader has seen that a proof failed.
+    refused: AtomicBool,
     proved: AtomicBool,
     served: AtomicBool,
     crashed: AtomicBool,
@@ -123,18 +128,20 @@ impl<'a> Work for Fake<'a> {
             TYPE_ERROR | OWN_ERROR => Err(error(2)),
             POLICY => Err(error(3)),
             BROKEN | OWN_BROKEN => Err(error(6)),
-            LATE => wait(&self.0.proved, poll).and(Err(error(6))),
+            LATE => wait(&self.0.refused, poll).and(Err(error(6))),
             COLD => wait(&self.0.served, poll),
             PANIC => panic!("stand-in"),
             _ => {
+                // The first proof can win against a build that starts late.
+                // Then the program at the port comes from the same source.
                 assert!(
-                    !self.0.port.load(Ordering::Acquire),
+                    !self.0.port.load(Ordering::Acquire)
+                        || *self.0.running.lock().unwrap() == source,
                     "a build began before the old program was gone"
                 );
                 Ok(())
             }
         };
-        self.0.built.store(true, Ordering::Release);
         match result {
             Ok(()) => (Reply::new("PREVIEW_UNVERIFIED"), Some(source)),
             Err(errors) => (preview::failure(errors), None),
@@ -145,6 +152,7 @@ impl<'a> Work for Fake<'a> {
         reply
             .data
             .insert("preview".into(), json!({"verified": false, "of": image}));
+        *self.0.running.lock().unwrap() = image;
         Ok(Running {
             _port: Hold::take(&self.0.port).expect("two programs at once"),
             crashed: (image == CRASH).then_some(&self.0.crashed),
@@ -167,9 +175,9 @@ impl<'a> Work for Fake<'a> {
         let (flag, exit) = match source {
             ENDLESS | ENDLESS_TOO => (&never, 0),
             CRASH => (&self.0.crashed, 0),
-            OPEN_GOAL => (&self.0.built, 4),
-            POLICY => (&self.0.built, 3),
-            TYPE_ERROR | BROKEN => (&self.0.built, 6),
+            OPEN_GOAL => (&self.0.previewed, 4),
+            POLICY => (&self.0.previewed, 3),
+            TYPE_ERROR | BROKEN => (&self.0.previewed, 6),
             LATE => (&now, 6),
             _ => (&now, 0),
         };
@@ -196,6 +204,7 @@ impl<'a> Work for Fake<'a> {
         reply: &mut Reply,
     ) -> Checks<Running<'a>> {
         assert_eq!(reply.run_id.as_deref(), Some(source));
+        *self.0.running.lock().unwrap() = source;
         let port = Hold::take(&self.0.port).expect("two programs at once");
         drop(lock);
         self.0.served.store(true, Ordering::Release);
@@ -266,6 +275,14 @@ fn play(first: &str, mut react: impl FnMut(&Value, &Flags) -> Then) -> Outcome {
             &mut |reply| {
                 let doc = reply.document("dev", Duration::ZERO);
                 let then = react(&doc, &flags);
+                let seen = match doc["result"].as_str().unwrap() {
+                    "PREVIEW_UNVERIFIED" | "PREVIEW_FAILED" => Some(&flags.previewed),
+                    "RELOAD_FAILED" => Some(&flags.refused),
+                    _ => None,
+                };
+                if let Some(flag) = seen {
+                    flag.store(true, Ordering::Release);
+                }
                 events.push(doc);
                 match then {
                     Then::Nothing => (),
