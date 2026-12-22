@@ -221,3 +221,17 @@ Hello observations. Neither capture exercises the LAT02–04 domain.
   [Original receipt](reload-19.json) SHA-256
   `39dbdc950c94da5dad94d682c69cf1488721ae42ed8f4b5224981917a29848e1`.
   Elapsed 109.209033902, 16.966922077, 9.264861212, 17.414299407. Every warm interval exceeds LAT01.
+* [strict 50930550406](https://github.com/hculap/Proven/actions/runs/50930550406) at
+  `e29db9ae0f57b92a39fc7c7f6747983026307caf`. Artifact `17493519642` ZIP SHA-256
+  `2a366c376eabcbdba9acd996085cae97742a1e322825b8e7826cd21d71d14584`, inner tar.zst
+  `63950c32f02836c1707d6b5becbe3a02de08842a332bd1b1ce56e020d227fc48`.
+  [Original receipt](strict-20.json) SHA-256
+  `808d366c048aee3624b51cfb40bf75b60eb650e1b85af7d889a33cc80ca8206e`.
+  Warm graph on the unsigned SDK. Valid edit 11.635782949 s, refusal 6.474930223 s and repair 11.798200297 s. Both positive windows exceed 10 s. This Hello control does not measure the required signed domain runs.
+* [reload 50930557463](https://github.com/hculap/Proven/actions/runs/50930557463) at
+  `bc900d5a3121c2fc52194ce31c9e8e2b0bf1f005`. Artifact `17492389193` ZIP SHA-256
+  `ee40ce16104a8ee231e9a574fa377b77d61f40ef0ddaebac44b36fb9f09c0e29`, inner tar.zst
+  `fa14a25f526943b5f1ad6038da472266b5a6ee80ac541c5bde4bc33886f9e7af`.
+  [Original receipt](reload-21.json) SHA-256
+  `4162befcf9aecfa365c87153496c16478103f4a166442a4585971f0ac36740a1`.
+  Warm graph on the unsigned SDK. Hello valid edit 16.074802527 s, refusal 8.810682325 s, repair 15.935420090 s. All exceed 3 s. The independent replays of both original receipts matched. No release credit.

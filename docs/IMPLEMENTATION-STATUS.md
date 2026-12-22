@@ -1,10 +1,18 @@
 # Proven PoC 0.1 implementation status
 
-## 21 December 2026 · R7 failed acceptance and R9 misses the mandatory reload budget
+## 22 December 2026 · R7 failed acceptance and R9 misses the mandatory reload budget
 
 The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance criteria and check results. PRD 1.0 at `b2197f319872420d25a995afd0b5db1ecdd0af6f` remains authoritative. See [original hashes](review-inputs.sha256) and [approved additions](addendum-inputs.sha256).
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
+
+### 22 December 2026, 00:18 UTC
+
+**FAIL.** R9 still misses LAT01. R7 historical results, voting and both unopened transfers retain their previous scope. There is no signed successor and no trial authorization for an unsigned installation.
+
+Last read-back was SDK adc9bb22 on 50930550406 and 50930557463. Both original receipts matched the independent read. [Exact windows and archive hashes](evidence/iteration-loopback/DRIVER.md) include all misses. The 10i installed result requires purpose review at check/432. Admission observation on that newer 10j SDK is running on 50933176059 and 50933200472, with separate strict and dev clients. Client dffb2c36 passed 204 ordinary Rust tests and clippy. The peer-side fleet adds six passing unit checks in the working tree. These actions have no release credit.
+
+Continue by collecting the separate projected worker build 50929203742, verifying both images, running fresh projected controls and joining current graph actions, process identity, actual spawns, typed inputs and publication. Inspect all four isolated decoder runs 50929084658, 50929089275, 50929110900 and 50929116709. Retain the initial missing hotbridge failures separately. Verify 10j purpose data and identify client cost outside compiler spawns. A new approved SDK must still meet all original gates, both developer budgets and LAT01–04 on the signed installation before either measured transfer.
 
 ### 21 December 2026, 23:48 UTC
 
