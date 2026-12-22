@@ -222,8 +222,10 @@ fn list<T>(
             format!("Symbolic link at {rel}"),
         )?;
         if prefix.is_empty() && ignore.contains(&name.as_str()) {
+            // In a linked Git worktree this name is a file that points to the
+            // repository. It is no part of the project either way.
             require(
-                m.is_dir(),
+                m.is_dir() || name == ".git" && m.is_file(),
                 "EXCLUDED_FILE",
                 format!("Reserved directory {rel} is a file"),
             )?;
@@ -398,6 +400,22 @@ mod tests {
         fs::remove_file(root.join("bodies/.#add.rt")).unwrap();
         assert_eq!(inventory(&root, &[]).unwrap().len(), 12);
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_project_can_live_in_a_linked_git_worktree() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        write(&root, "api.toml", b"source").unwrap();
+        let files = project_files(&root).unwrap();
+        write(&root, ".git", b"gitdir: /elsewhere/.git/worktrees/one\n").unwrap();
+        assert_eq!(project_files(&root).unwrap(), files);
+        // The name is reserved at the top only, and results need a directory.
+        write(&root, "bodies/.git", b"source").unwrap();
+        assert_eq!(project_files(&root).unwrap().len(), 2);
+        write(&root, "out", b"").unwrap();
+        assert!(project_files(&root).is_err());
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
