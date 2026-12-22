@@ -1,6 +1,6 @@
 # Mandatory developer workflow
 
-**Release blocked.** The [mandatory edit-to-reload and full proof limits](POC-ITERATION-SCOPE.md) apply immediately. R9 fails LAT01. LAT02–04 require separate end-to-end evidence. The earlier speed decision is insufficient for the amended PoC.
+**Release blocked.** The [mandatory limits](POC-ITERATION-SCOPE.md) apply with the [owner's change of 22 December 2026](POC-PREVIEW-SCOPE.md). After each save `proven dev` has to show an unverified preview within the preview limit and finish the full proof behind it within 30 seconds. R9 has no preview, and its 163 to 172 second reloads exceed the proof limit. LAT01–04 need new end-to-end evidence from a signed SDK. The earlier speed decision is insufficient for the amended PoC.
 
 ## Original R9 qualification
 

@@ -43,7 +43,7 @@ G6 G9 SI05 F10 F13 N05 SDK03 SDK04	tools/proven/src/host/watch.rs tools/proven/s
 G6 G9 SI05	toolchain/developer/eligibility.py toolchain/developer/qualification.py toolchain/adjudication/development.py toolchain/adjudication/publication.py tests/sdk/developer tests/sdk/warm_latency.py docs/POC-DEVELOPER-SCOPE.md docs/DEVELOPER-ACCEPTANCE.md docs/evidence/developer-r9
 G8 G9 AG05 AIV03 AIV05	toolchain/developer/faults tests/decision/development .github/workflows/developer-faults.yml
 T13 T14 B17 G7 G8 AG06	toolchain/developer/permit.py toolchain/developer/transfer.json toolchain/trials/enrollment.py toolchain/trials/admit_extension.py toolchain/trials/registration.py toolchain/trials/TRANSFER.md tests/trials/test_enrollment.py tests/trials/test_registration.py
-LAT01 LAT02 LAT03 LAT04 G6 G9	docs/POC-ITERATION-SCOPE.md docs/reviews/iteration-decision.md docs/iteration-inputs.sha256 toolchain/iteration/experiment.py toolchain/iteration/probe.py .github/workflows/iteration-cost.yml tools/proven/src/host/build.rs tools/proven/src/engine
+LAT01 LAT02 LAT03 LAT04 G6 G9	docs/POC-PREVIEW-SCOPE.md docs/reviews/preview-decision.md docs/preview-inputs.sha256 docs/POC-ITERATION-SCOPE.md docs/reviews/iteration-decision.md docs/iteration-inputs.sha256 toolchain/iteration/experiment.py toolchain/iteration/probe.py .github/workflows/iteration-cost.yml tools/proven/src/host/build.rs tools/proven/src/engine
 LAT01 LAT02	tools/proven/src/host/watch.rs tools/proven/src/host/watch/service.rs docs/evidence/developer-r9/dev/replay.json
 LAT04	tools/proven/src/host/background.rs tools/proven/src/host/background/worker.rs
 LAT01 LAT02 LAT03 LAT04 SDK01	toolchain/worker toolchain/iteration/retained.py toolchain/iteration/hostcost.py .github/workflows/worker-study.yml

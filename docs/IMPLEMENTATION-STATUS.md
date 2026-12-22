@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 07:55 UTC
+
+**FAIL.** The owner [changed the iteration limits](reviews/preview-decision.md). Daily edits get an [unverified preview](POC-PREVIEW-SCOPE.md) in `proven dev`, and the full proof runs behind it with a 30-second limit. The release conditions stay. The remaining work passed from Codex to Claude in the same message. No requirement changed its status and no signed evidence exists for the new measurements.
+
+Next build the preview in the installed CLI, exercise it in a hosted x86 guest with an unsigned CLI, then move the registered limits, the assignment and both report views to the new scope. The worker study aimed at proofs below 10 seconds is not continued before that. Its records stay as they are.
+
 ### 22 December 2026, 04:18 UTC
 
 **FAIL.** Newest engineering checks at `5661b71e`. Last replayed Rust sources `20fe554e`. The [matched library](evidence/iteration-worker/COMMISSION.md) at `f4141c99` has a separate restore-only authorization. [Restoration](https://github.com/hculap/Proven/actions/runs/50969437473) at `d5f51e9bc51adf47f07a13aa826abc12ce75e829` is running. Check the original ZIPs, immutable source list, physical products, every one of the 56 restored spawns and the absence of compiler invocations. Two separate readers must agree before the unsigned Program study can be selected. No signed release is authorized by this evidence.
