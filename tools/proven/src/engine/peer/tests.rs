@@ -377,6 +377,7 @@ fn command_receipt_requires_the_live_identities_recipe_and_paths() {
         user_namespace: "user:[8]".into(),
     };
     let ctx = Context {
+        commission: None,
         plan: "b".repeat(64),
         warm_graph: GraphFormat::Json,
         name: "Example".into(),

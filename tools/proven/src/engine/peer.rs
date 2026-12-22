@@ -4,9 +4,11 @@
 //! The operator must independently enforce the enrolled source and cache
 //! policy, exclusive namespaces, application listeners and final drain.
 
+mod commission;
 pub mod dispatch;
 mod identity;
 mod journal;
+mod lanes;
 mod network;
 mod protocol;
 mod serve;
@@ -267,7 +269,7 @@ pub fn request_in(
     require(
         receipt.inputs_sha256 == sources
             && journal::inputs()? == sources
-            && receipt.files == journal::logs(&frame)?,
+            && receipt.files == journal::logs(&frame, &ctx)?,
         "request inputs or original output hashes changed",
     )?;
     ctx.check(session)?;
@@ -284,6 +286,15 @@ pub fn request_in(
 /// Private dispatch before the ordinary CLI parser. A recognized request
 /// never falls back to another command, even in an unavailable profile.
 pub fn operator_request() -> Option<u8> {
+    if std::env::args_os().nth(1).as_deref() == Some(OsStr::new(commission::OPTION)) {
+        return Some(match commission::run() {
+            Ok(()) => 0,
+            Err(e) => {
+                eprintln!("library commissioning refused: {e}");
+                3
+            }
+        });
+    }
     if std::env::args_os().nth(1).as_deref() != Some(OsStr::new(OPTION)) {
         return None;
     }

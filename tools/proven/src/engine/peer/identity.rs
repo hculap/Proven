@@ -14,6 +14,7 @@ const JAVA_PIN: &str = "89686531da3a4b84b66ced22d0642c930bc113a8ba70453bdffa452f
 
 #[derive(PartialEq, Eq)]
 pub(super) struct Context {
+    pub commission: Option<commission::Profile>,
     pub plan: String,
     pub warm_graph: GraphFormat,
     pub name: String,
@@ -203,6 +204,7 @@ impl Context {
             "CLI outside enrolled namespaces",
         )?;
         Ok(Self {
+            commission: commission::Profile::read(&data)?,
             plan: digest(&measured.raw),
             warm_graph,
             name,
@@ -232,7 +234,16 @@ impl Context {
             custody: session,
         };
         // Reuse the engine's exact rc, module override and lock checks.
-        tools::verify_layout(Path::new(WORKSPACE), Path::new(HOME), sdk)
+        if self.commission.is_some() {
+            tools::verify_layout_for(
+                Path::new(WORKSPACE),
+                Path::new(HOME),
+                sdk,
+                Path::new(commission::MIRROR),
+            )
+        } else {
+            tools::verify_layout(Path::new(WORKSPACE), Path::new(HOME), sdk)
+        }
     }
 
     pub fn user(&self) -> (u32, u32) {

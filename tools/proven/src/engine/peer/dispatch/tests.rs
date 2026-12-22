@@ -204,3 +204,105 @@ fn refusal_is_not_an_infrastructure_error_or_a_second_success() {
         assert!(altered.validate(&req, &grant).is_err(), "{change}");
     }
 }
+
+#[test]
+#[ignore = "set PROVEN_RETAINED_CAPTURE to verified sealed loopback evidence/result"]
+fn graph_bound_commands_on_actual_programs() -> io::Result<()> {
+    use crate::action::LinkedProfile;
+    let base = PathBuf::from(std::env::var_os("PROVEN_RETAINED_CAPTURE").unwrap());
+    let library = include_bytes!("../../../../../../toolchain/library.lock.json");
+    let compiler = "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0";
+    let cache = "73224be9ac00616921adaba4f16662fdeb6af268c43043a68acbc4e3df792ef8";
+    for view in ["baseline", "edited", "broken", "repair"] {
+        let data = std::fs::read(base.join(format!("{view}.inputs.json")))?;
+        let profile = LinkedProfile::pinned(
+            "hello",
+            compiler,
+            library,
+            Some(cache),
+            serde_json::from_slice(&data)?,
+        )?;
+        let raw = std::fs::read(base.join(format!("{view}-graph/program.json")))?;
+        let plan = profile.plan(&raw, false)?;
+        let cold = view == "baseline";
+        if cold {
+            let library = Approval::library(&plan, SESSION, &digest(&raw), &digest(&data))?;
+            assert!(
+                library
+                    .check("hello", SESSION, &digest(&raw), &digest(&data), true)
+                    .is_err()
+            );
+            eprintln!(
+                "library {} rules in {} bytes",
+                library.rules.len(),
+                serde_json::to_vec(&library)?.len()
+            );
+            let mut observed = std::collections::BTreeSet::new();
+            let rows = std::fs::read(base.join("upstream/spawns.json"))?;
+            for value in
+                serde_json::Deserializer::from_slice(&rows).into_iter::<serde_json::Value>()
+            {
+                let item = value?;
+                let role = item["mnemonic"].as_str().unwrap();
+                if matches!(role, "Action" | "Genrule") {
+                    continue;
+                }
+                let mut args: Vec<String> = serde_json::from_value(item["commandArgs"].clone())?;
+                if role == "RattleLogic" {
+                    args.drain(..3);
+                    args[0] = DRIVER.into();
+                }
+                let action = library.select(&args)?;
+                assert_eq!(action.mnemonic, role);
+                assert!(observed.insert(&action.primary));
+            }
+            assert_eq!(observed.len(), 51);
+        }
+        let auth =
+            Approval::from_graph(&plan, "hello", ACTION, &digest(&raw), &digest(&data), cold)?;
+        let buf = encode(&auth)?;
+        eprintln!("{view} {} rules in {} bytes", auth.rules.len(), buf.len());
+        assert_eq!(parse::<Approval>(&buf)?, auth);
+        assert!(
+            auth.check("hello", SESSION, &digest(&raw), &digest(&data), cold)
+                .is_err()
+        );
+        assert!(
+            auth.check("other", ACTION, &digest(&raw), &digest(&data), cold)
+                .is_err()
+        );
+        assert!(
+            auth.check("hello", ACTION, &digest(&data), &digest(&data), cold)
+                .is_err()
+        );
+        assert!(
+            auth.check("hello", ACTION, &digest(&raw), &digest(&data), !cold)
+                .is_err()
+        );
+        let rows = std::fs::read(base.join(format!("{view}/spawns.json")))?;
+        let mut count = 0;
+        for value in serde_json::Deserializer::from_slice(&rows).into_iter::<serde_json::Value>() {
+            let item = value?;
+            let mut args: Vec<String> = serde_json::from_value(item["commandArgs"].clone())?;
+            if args[0] != DRIVER {
+                continue;
+            }
+            let rule = auth.select(&args)?;
+            assert_eq!(rule.mnemonic, item["mnemonic"]);
+            args.swap(1, 2);
+            assert!(auth.select(&args).is_err());
+            count += 1;
+        }
+        assert_eq!(
+            count,
+            if cold {
+                10
+            } else if view == "broken" {
+                3
+            } else {
+                4
+            }
+        );
+    }
+    Ok(())
+}

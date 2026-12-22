@@ -73,6 +73,7 @@ fn execute(
     ctx: &Context,
     frame: Option<&Frame>,
     server: Option<u32>,
+    mut service: Option<&mut dispatch::Service<'_>>,
     poll: Poll<'_>,
 ) -> io::Result<Completed> {
     let (dir, argv, timeout) = match frame {
@@ -115,6 +116,12 @@ fn execute(
         });
     let mut next = Duration::ZERO;
     let exit = protocol::retry(timeout, poll, || {
+        if let Some(active) = service.as_deref_mut() {
+            // Only a pending Bazel client may return WouldBlock here.
+            active
+                .tick()
+                .map_err(|e| bad(format!("compiler broker: {e}")))?;
+        }
         if let Some(stats) = &mut memory
             && start.elapsed() >= next
         {
@@ -158,6 +165,7 @@ struct Peer {
     schedule: Schedule,
     last: Option<String>,
     live: Option<network::Live>,
+    query: Option<Receipt>,
 }
 
 impl Peer {
@@ -217,11 +225,51 @@ impl Peer {
         )?;
         caller.check(&self.ctx, &wire.socket, false)?;
         let server = self.live.as_ref().map(|live| live.server.pid);
-        let result = execute(&self.ctx, Some(&frame), server, &|| {
+        let mut pool = None;
+        let mut approval = None;
+        if let Some(profile) = &self.ctx.commission {
+            match frame.role {
+                Role::Graph => require(
+                    self.query.is_none() && fs::read_dir(CACHE)?.next().is_none(),
+                    "commissioning query on existing cache",
+                )?,
+                Role::Upstream => {
+                    let query = self.query.as_ref().ok_or_else(|| bad("no library query"))?;
+                    require(
+                        self.last == Some(query.stamp_hash()?)
+                            && query.client == caller.identity
+                            && query.inputs_sha256 == inputs_sha256,
+                        "wrong library caller",
+                    )?;
+                    approval = Some(profile.authorize(query, &frame.invocation)?);
+                    pool = Some(profile.open(&self.ctx)?);
+                }
+                Role::Program => return Err(bad("application request during cache commissioning")),
+            }
+        }
+        let mut service = match (&mut pool, &approval, &self.live) {
+            (Some(p), Some(query), Some(daemon)) => Some(p.open(query, &daemon.server)?),
+            (None, None, _) => None,
+            _ => return Err(bad("missing compiler authority")),
+        };
+        let result = execute(&self.ctx, Some(&frame), server, service.as_mut(), &|| {
             self.keep()?;
             caller.alive()?;
             protocol::quiet(&wire.socket)
         })?;
+        if let Some(service) = service.take() {
+            let journal = service.finish(result.code)?;
+            require(
+                journal.idle.is_empty(),
+                "library build created persistent workers",
+            )?;
+            create(&frame.directory().join(commission::LOG))?
+                .write_all(&serde_json::to_vec(&journal)?)?;
+        }
+        drop(service);
+        if let Some(pool) = &mut pool {
+            require(pool.retire()?.is_empty(), "unretired commissioning workers")?;
+        }
         let live = self.observe()?.ok_or_else(|| bad("missing daemon"))?;
         self.stable()?;
         caller.check(&self.ctx, &wire.socket, false)?;
@@ -234,7 +282,7 @@ impl Peer {
             memory: result.memory,
             sequence: self.schedule.seen.len() as u64,
             previous_sha256: self.last.clone(),
-            files: journal::logs(&frame)?,
+            files: journal::logs(&frame, &self.ctx)?,
             inputs_sha256,
             role: frame.role,
             invocation: frame.invocation.clone(),
@@ -281,6 +329,9 @@ impl Peer {
         )?;
         self.live = Some(live);
         self.last = Some(digest(&raw));
+        if self.ctx.commission.is_some() && frame.role == Role::Graph {
+            self.query = Some(receipt.clone());
+        }
         wire.send(b"K", &|| self.keep())?;
         require(
             receipt.code == 0 || (frame.role == Role::Program && receipt.code == 1),
@@ -318,12 +369,17 @@ impl Peer {
 
     fn finish(&mut self) -> io::Result<()> {
         require(
-            self.schedule.done() && self.live.is_some(),
+            self.live.is_some()
+                && if self.ctx.commission.is_some() {
+                    self.schedule.last == Some(Role::Upstream) && self.schedule.seen.len() == 2
+                } else {
+                    self.schedule.done()
+                },
             "incomplete request schedule",
         )?;
         self.stable()?;
         self.observe()?;
-        let result = execute(&self.ctx, None, None, &|| self.keep())?;
+        let result = execute(&self.ctx, None, None, None, &|| self.keep())?;
         require(result.code == 0, "Bazel shutdown failed")?;
         let raw = serde_json::json!({
             "argv":result.argv, "cwd":WORKSPACE, "environment":protocol::environment(),
@@ -408,6 +464,7 @@ pub(super) fn run() -> io::Result<()> {
         schedule: Schedule::default(),
         last: None,
         live: None,
+        query: None,
     }
     .dispatch()
 }

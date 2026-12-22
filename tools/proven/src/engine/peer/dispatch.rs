@@ -8,10 +8,10 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 mod client;
+#[cfg(test)]
+use super::lanes as records;
+use super::lanes::{Entered, Offer, Process, Returned};
 pub use client::invoke;
-#[path = "lanes/records.rs"]
-pub mod records;
-use records::{Entered, Offer, Process, Returned};
 #[cfg(test)]
 mod tests;
 
@@ -206,6 +206,15 @@ record!(Acknowledged {
     completion_sha256: String,
     nonce: String,
 });
+
+mod audit;
+mod broker;
+pub(super) use broker::{Journal, Pool, Principal, Service};
+mod custody;
+mod files;
+mod link;
+mod scope;
+pub(in crate::engine) use scope::Approval;
 
 impl Request {
     pub fn check(&self) -> io::Result<()> {

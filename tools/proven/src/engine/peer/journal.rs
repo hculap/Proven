@@ -9,9 +9,17 @@ fn names(frame: &Frame) -> [&'static str; 4] {
     ["events.jsonl", "stdout", "stderr", frame.filename()]
 }
 
-pub(super) fn logs(frame: &Frame) -> io::Result<Digests> {
+fn expected(frame: &Frame, ctx: &Context) -> BTreeSet<&'static str> {
+    let mut keys = BTreeSet::from(names(frame));
+    if ctx.commission.is_some() && frame.role == Role::Upstream {
+        keys.insert(commission::LOG);
+    }
+    keys
+}
+
+pub(super) fn logs(frame: &Frame, ctx: &Context) -> io::Result<Digests> {
     let dir = frame.directory();
-    names(frame)
+    expected(frame, ctx)
         .into_iter()
         .map(|name| {
             let p = dir.join(name);
@@ -53,7 +61,7 @@ fn package(root: &Path, current: &Path, out: &mut Digests, depth: u32) -> io::Re
     Ok(())
 }
 
-pub(super) fn inputs() -> io::Result<String> {
+pub(super) fn packages() -> io::Result<Inputs> {
     let mut inputs = Inputs::new();
     for area in ["app", "runtime"] {
         let dir = Path::new(WORKSPACE).join(area);
@@ -65,7 +73,11 @@ pub(super) fn inputs() -> io::Result<String> {
         )?;
         inputs.insert(area.into(), files);
     }
-    Ok(digest(&serde_json::to_vec(&inputs)?))
+    Ok(inputs)
+}
+
+pub(super) fn inputs() -> io::Result<String> {
+    Ok(digest(&serde_json::to_vec(&packages()?)?))
 }
 
 impl Receipt {
@@ -86,7 +98,14 @@ impl Receipt {
                     Some(h) => self.sequence > 1 && is_digest(h),
                 }
                 && is_digest(&self.inputs_sha256)
-                && self.files.len() == 4
+                && self.files.len()
+                    == 4 + usize::from(
+                        frame.role == Role::Upstream
+                            && self
+                                .files
+                                .get(commission::LOG)
+                                .is_some_and(|s| is_digest(s)),
+                    )
                 && names(frame)
                     .iter()
                     .all(|k| self.files.get(*k).is_some_and(|v| is_digest(v)))
@@ -188,7 +207,7 @@ impl History {
                 "command outside enrollment",
             )?;
             ctx.outputs(&r, &raw)?;
-            let mut keys = BTreeSet::from(names(&frame).map(OsStr::new));
+            let mut keys: BTreeSet<_> = expected(&frame, ctx).into_iter().map(OsStr::new).collect();
             keys.insert(OsStr::new("command.json"));
             for f in fs::read_dir(&path)? {
                 require(
@@ -198,7 +217,7 @@ impl History {
             }
             require(
                 keys.is_empty()
-                    && logs(&frame)? == r.files
+                    && logs(&frame, ctx)? == r.files
                     && order.insert(r.sequence, r).is_none(),
                 "partial or changed request",
             )?;

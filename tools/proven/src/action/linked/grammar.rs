@@ -120,7 +120,7 @@ impl<'a> Unit<'a> {
         }
     }
 
-    fn modules(&self, profile: &LinkedProfile) -> Modules {
+    fn modules(&self, inputs: &BTreeMap<String, super::Digests>) -> Modules {
         let mut modules = Modules::default();
         if let Some(io) = self.harness {
             modules
@@ -138,7 +138,7 @@ impl<'a> Unit<'a> {
         } else {
             "app"
         };
-        for file in profile.inputs[package].keys() {
+        for file in inputs[package].keys() {
             let path = format!("{}/{file}", self.package);
             if let Some(spec) = file.strip_prefix("specs/") {
                 modules.specs.push(format!("{spec}={path}"));
@@ -530,7 +530,43 @@ impl Graph {
         tests: bool,
         app: &str,
     ) -> io::Result<Self> {
-        let packages = [("runtime", "runtime"), (app, profile.name.as_str())];
+        let runners = profile.test_targets();
+        Self::configured(
+            bytes,
+            &profile.name,
+            &profile.inputs,
+            app,
+            if tests { &runners } else { &[] },
+        )
+    }
+
+    /// Validate the complete action grammar before a cold library receipt
+    /// exists. This has no compiler, library, execution or cache authority.
+    pub(crate) fn program_query(
+        bytes: &[u8],
+        name: &str,
+        inputs: &BTreeMap<String, super::Digests>,
+    ) -> io::Result<Self> {
+        check(
+            inputs.len() == 2
+                && inputs.contains_key("runtime")
+                && inputs.contains_key("app")
+                && crate::manifest::identifier(name)
+                && name != "runtime",
+            "invalid query authority",
+        )?;
+        Self::configured(bytes, name, inputs, "app", &[])
+    }
+
+    fn configured(
+        bytes: &[u8],
+        name: &str,
+        inputs: &BTreeMap<String, super::Digests>,
+        app: &str,
+        runners: &[String],
+    ) -> io::Result<Self> {
+        let tests = !runners.is_empty();
+        let packages = [("runtime", "runtime"), (app, name)];
         let mut owners = BTreeSet::new();
         let mut units = Vec::new();
         for (package, name) in packages {
@@ -568,11 +604,10 @@ impl Graph {
             checksum == "060db1ce816a256d28a878df4c169a62aeaa4d8240ab5c5cf71e6a2c349378f2",
             "unexpected linked Rattle configuration",
         )?;
-        let runners = profile.test_targets();
-        local_producers(&actions, &owners, if tests { &runners } else { &[] })?;
+        local_producers(&actions, &owners, runners)?;
         let mut required = BTreeSet::new();
         for (unit, steps, fresh) in units {
-            let modules = unit.modules(profile);
+            let modules = unit.modules(inputs);
             if unit.tests {
                 test_runner(&actions, &unit)?;
             }
@@ -591,7 +626,7 @@ impl Graph {
             actions,
             checksum,
             required,
-            binary: format!("{BIN}{app}/{}", profile.name),
+            binary: format!("{BIN}{app}/{name}"),
         })
     }
 }

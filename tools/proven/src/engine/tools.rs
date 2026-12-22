@@ -89,6 +89,15 @@ pub(super) fn verify_workspace(build: &Build<'_>) -> io::Result<()> {
 }
 
 pub(super) fn verify_layout(cwd: &Path, home: &Path, tools: Tools<'_>) -> io::Result<()> {
+    verify_layout_for(cwd, home, tools, &tools.upstream())
+}
+
+pub(super) fn verify_layout_for(
+    cwd: &Path,
+    home: &Path,
+    tools: Tools<'_>,
+    upstream: &Path,
+) -> io::Result<()> {
     direct(cwd)?;
     for (name, expected) in [
         (".bazelrc", digest(layout_rc(home, tools)?.as_bytes())),
@@ -115,8 +124,7 @@ pub(super) fn verify_layout(cwd: &Path, home: &Path, tools: Tools<'_>) -> io::Re
         .and_then(|s| s.strip_suffix(end))
         .ok_or_else(|| bad("unexpected module declaration"))?;
     require(
-        !target.contains(['"', '\\', '\n', '\r'])
-            && cwd.join(target).canonicalize()? == tools.upstream(),
+        !target.contains(['"', '\\', '\n', '\r']) && cwd.join(target).canonicalize()? == upstream,
         "module override differs from authenticated Rattle source",
     )
 }
