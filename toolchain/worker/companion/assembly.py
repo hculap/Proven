@@ -5,6 +5,8 @@ whole disposable assembly and compile the current CLI with its new digest. Do
 not use this experiment to create a release or to authorize any cache.
 """
 
+import hashlib
+import json
 import os
 import shutil
 import sys
@@ -31,6 +33,7 @@ INPUT = HERE / "proposal.json"
 PARTS = build.WORK / "components"
 CONFIG = "share/locks/worker.json"
 OPERATOR = "bin/proven-prepare"
+REGISTRY = "share/projects.json"
 EXPERIMENT = "proven.commission-assembly.v1"
 
 
@@ -106,6 +109,13 @@ def components(inputs, clients, engine):
     )
 
 
+def registry(original_lock, revision):
+    """Keep the original policy, image and templates. Bind the CLI's actual revision."""
+    data = read(BASE / REGISTRY, original_lock["entries"][REGISTRY]["sha256"])
+    require(data["revision"] == SOURCE, "unexpected registry origin")
+    return json.dumps(dict(data, revision=revision), sort_keys=True).encode() + b"\n"
+
+
 def materialize(original_lock, fragment):
     def skip(directory, names):
         key = Path(directory)
@@ -113,6 +123,8 @@ def materialize(original_lock, fragment):
             return {"sdk.lock.json"}
         if key == BASE / "bin":
             return {"proven", "proven-prepare"}
+        if key == BASE / "share":
+            return {"projects.json"}
         return set()
 
     # Each input came from a full mode, link and byte comparison on a read-only mount.
@@ -133,7 +145,9 @@ def compare(original_lock, new_lock, pins, revision):
             and pins["compilerSha256"] == original_lock["origin"]["compilerSha256"],
             "unapproved source delta")
     old, new = original_lock["entries"], new_lock["entries"]
-    require(all(new.get(k) == v for k, v in old.items() if k != OPERATOR),
+    expected_registry = dict(old[REGISTRY], sha256=hashlib.sha256(registry(original_lock, revision)).hexdigest())
+    require(new.get(REGISTRY) == expected_registry
+            and all(new.get(k) == v for k, v in old.items() if k not in (OPERATOR, REGISTRY)),
             "altered or missing base SDK file")
     require(new[OPERATOR] == {"kind": "file", "executable": True,
                              "sha256": pins["operatorSha256"]}, "operator not bound")
@@ -179,6 +193,7 @@ def assemble():
     write(build.LOGS / "staging.json", receipt)
     origin = materialize(old, fragment)
     origin["sourceRevision"] = identity["revision"]
+    immutable(build.SDK / REGISTRY, registry(old, identity["revision"]))
     write(build.TOOLS / "origin.json", origin)
     tool = build.host_build("example", "measure", build.MEASURE)
     pins = build.seal(identity)

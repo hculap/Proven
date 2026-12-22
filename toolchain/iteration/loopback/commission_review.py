@@ -4,6 +4,7 @@ The trusted controller authenticates the archive externally. Nothing here
 executes a guest program or authorizes use of the resulting cache.
 """
 
+import json
 import re
 
 from common import checksum, parse, read, require, sha, tree, write
@@ -17,6 +18,14 @@ from toolchain.iteration.loopback import rust_review as core
 
 ORIGINAL = "a1cbcf72a08ede02ea61c5d8c448b4286be343e1d1e29cf276623265ecc567a9"
 SOURCE = "adc9bb228432da4aafc8f5c5cf3b06b342866744"
+
+
+def registry_digest(image, revision):
+    data = {"image": image, "revision": revision, "starter": "examples/hello", "policies": [
+        "reviews/hello.json", "reviews/hello-edited.json", "reviews/iteration-baseline.json",
+        "reviews/iteration-edited.json", "reviews/iteration-repair.json",
+    ]}
+    return policy.sha(json.dumps(data, sort_keys=True).encode() + b"\n")
 
 
 def sources(out, guard):
@@ -61,7 +70,12 @@ def sources(out, guard):
     entries = lock["entries"]
     operator = "bin/proven-prepare"
     before = {k: v for k, v in entries.items() if k not in extras and not k.startswith("lib/worker/upstream/")}
-    q.exact(before, {**initial["entries"], operator: {
+    registry = "share/projects.json"
+    image = original["identity"]["image"]
+    q.exact(initial["entries"][registry], {"kind": "file", "executable": False,
+            "sha256": registry_digest(image, SOURCE)}, "different base registry")
+    revised = {"kind": "file", "executable": False, "sha256": registry_digest(image, plan["revision"])}
+    q.exact(before, {**initial["entries"], registry: revised, operator: {
         "kind": "file", "executable": True, "sha256": checksum(assembly["operatorSha256"]),
     }}, "changed base entries")
     measured = inventory.expected(plan, lock)

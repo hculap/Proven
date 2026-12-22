@@ -2,7 +2,7 @@ name: Unsigned worker commissioning
 on:
   push:
     branches: [feat/proven-native]
-    paths: ['toolchain/worker/companion/trial.txt']
+    paths: ['toolchain/worker/companion/trial.txt', 'toolchain/worker/companion/attempt.txt']
 permissions:
   contents: read
   actions: read
