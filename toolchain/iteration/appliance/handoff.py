@@ -264,7 +264,12 @@ def launch(uid, gid, suite, pin, drop, *, leased=False, native=False):
         "observer failed exclusive startup",
     )
     if leased:
-        lease.enroll(uid, gid, suite, pin, init)
+        # A separately restored SDK also contains all cold library bytes.
+        # This is pre-enrollment only, before a peer or an editor exists.
+        restored = native and (
+            plan.get("workerCommission", {}).get("mode") == "restore" or "workerProgram" in plan
+        )
+        lease.enroll(uid, gid, suite, pin, init, restored=restored)
     parent, gate = pair()
     child = os.fork()
     if not child:

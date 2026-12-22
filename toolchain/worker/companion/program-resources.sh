@@ -4,13 +4,18 @@
 set -euo pipefail
 umask 077
 [[ $GITHUB_ACTIONS == true && $RUNNER_ENVIRONMENT == github-hosted && $RUNNER_ARCH == X64
-   && $GITHUB_REPOSITORY == hculap/Proven && $GITHUB_JOB == program
+   && $GITHUB_REPOSITORY == hculap/Proven
    && $GITHUB_RUN_ATTEMPT == 1 && $GITHUB_REF == refs/heads/feat/proven-native
-   && $GITHUB_ACTOR == hculap && $GITHUB_TRIGGERING_ACTOR == hculap && $EUID -ne 0 && $# == 0 ]]
+   && $GITHUB_ACTOR == hculap && $GITHUB_TRIGGERING_ACTOR == hculap && $EUID -ne 0 ]]
+case "$GITHUB_JOB:$#:${1-}" in
+  restore:1:--restore) lock=worker-restore.json ;;
+  program:0:) lock=worker-library.json ;;
+  *) exit 2 ;;
+esac
 [[ -z ${GH_TOKEN-} && -z ${GITHUB_TOKEN-} && -z ${PROVEN_SDK_DIGEST-} ]]
 [[ "$RUNNER_TEMP" == "$(realpath -e -- "$RUNNER_TEMP")" && -d "$RUNNER_TEMP" && -w "$RUNNER_TEMP" ]]
 sdk=out/build/distribution/sdk
-[[ -d $sdk/lib/worker-cache && -f $sdk/share/locks/worker-library.json ]]
+[[ -d $sdk/lib/worker-cache && -f $sdk/share/locks/$lock ]]
 bytes=$(du -sB1 --apparent-size -- "$sdk/lib/worker-cache" | cut -f1)
 gib=$((1024*1024*1024))
 add=$(( (bytes+gib-1)/gib+1 ))
@@ -36,5 +41,5 @@ snapshot
 ) &
 monitor=$!
 trap 'kill "$monitor" 2>/dev/null || true; wait "$monitor" 2>/dev/null || true' EXIT
-python3 -IBS toolchain/worker/companion/assembly.py exercise --program
+python3 -IBS toolchain/worker/companion/assembly.py exercise "--$GITHUB_JOB"
 snapshot

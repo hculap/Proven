@@ -2,7 +2,7 @@ name: Independently observed worker library restoration
 on:
   push:
     branches: [feat/proven-native]
-    paths: ['toolchain/worker/companion/restore-trial.txt']
+    paths: ['toolchain/worker/companion/restore-attempt.txt']
 permissions:
   contents: read
   actions: read
@@ -23,6 +23,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=all)"
           cmp toolchain/worker/companion/restore-profile.txt <(echo commission-restore-01)
+          cmp toolchain/worker/companion/restore-attempt.txt <(echo commission-restore-02)
           mkdir -p out/iteration/evidence/engineering out/build/{home,evidence}
           git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
@@ -86,7 +87,7 @@ jobs:
       - name: Restore only the separately authorized upstream actions
         run: |
           set -euo pipefail
-          python3 -IBS toolchain/worker/companion/assembly.py exercise --restore
+          bash toolchain/worker/companion/program-resources.sh --restore
           jq -e '.releaseCredit == false and .executed == 0 and .restored == 56' out/iteration/evidence/restoration.json
       - name: Preserve original records, diagnostics and measured inputs
         if: always()

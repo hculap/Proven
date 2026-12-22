@@ -543,11 +543,13 @@ def accept():
     identity(uid, gid)
     platform()
     custody(Path("/sdk"))
-    h.profile(Path("/"), pin)
+    profile = h.profile(Path("/"), pin)
     require(not domain(1), "preexisting listener")
     stream = h.channel(0)
     stream.sendall(b"G")
-    pid = h.receive(stream, b"B", uid, gid)
+    # The native peer cannot start until the launcher finishes measuring
+    # the complete SDK. All later transitions retain their original bounds.
+    pid = h.receive(stream, b"B", uid, gid, 720 if "rustPeer" in profile else h.WAIT)
     require(pid > 1, "unexpected sibling")
     idle_processes(pid, None)
     stream.sendall(b"S")

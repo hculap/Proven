@@ -169,6 +169,13 @@ class Enrollment(unittest.TestCase):
         )
         self.args = 1001, 1002, "endpoint", PIN, 111
 
+    def test_restored_initial_scan_only(self):
+        l.enroll(*self.args, restored=True)
+        child = self.spawn.run.call_args_list[0]
+        self.assertEqual(child.args[0][-2:], l.COLD)
+        self.assertEqual(child.kwargs["timeout"], 600)
+        self.assertTrue(child.kwargs["check"])
+
     def test_fixed_child_and_seal(self):
         l.enroll(*self.args)
         self.assertEqual(self.spawn.run.call_count, 4)

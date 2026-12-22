@@ -213,7 +213,7 @@ def snapshot():
     return row, h.controlled(RECORD)
 
 
-def enroll(uid, gid, suite, pin, init):
+def enroll(uid, gid, suite, pin, init, *, restored=False):
     from enter import drop
     from inventory import digest
 
@@ -235,7 +235,7 @@ def enroll(uid, gid, suite, pin, init):
         env=h.ENV,
         stdin=subprocess.DEVNULL,
         capture_output=True,
-        timeout=90,
+        timeout=600 if restored else 90,
         close_fds=True,
         check=True,
     )
