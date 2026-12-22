@@ -1,7 +1,7 @@
 #!/bin/bash
 # Follow https://provenapi.org/start.md on a machine with an ordinary
 # network. This records what a user sees. It grants no release credit.
-# runbook.sh edits|proof|stops, with the trust kit named in attempt.txt.
+# runbook.sh edits|proof|stops|commands, with the trust kit named in attempt.txt.
 set -uo pipefail
 umask 077
 part=$1

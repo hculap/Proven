@@ -1,10 +1,12 @@
 """Use an SDK the way a person does, on a machine with an ordinary network.
 
-One part starts from Hello, adds endpoints that nobody reviewed, makes a mistake
-and repairs it. Then it starts the audio panel of the user guide as a project of
-one's own. The other part returns to the reviewed source and waits for its full
-proof. Answers over HTTP are observations. This grants no release credit and
-reads no formal claim.
+The part `edits` starts from Hello, adds endpoints that nobody reviewed, makes a
+mistake and repairs it. Then it starts the audio panel of the user guide as a
+project of one's own. `proof` returns to the reviewed source, waits for its full
+proof and builds it. `stops` presses Ctrl-C at different moments of a proof.
+`commands` checks, proves, tests and reports one unchanged Hello, as the guide
+does. Answers over HTTP are observations. This grants no release credit and reads
+no formal claim.
 """
 
 import argparse
@@ -590,6 +592,33 @@ def stops(trial):
     trial.note("left-behind", True, trees=[p.name for p in storage.glob("*/*")])
 
 
+def commands(trial):
+    """Check, prove, test and report one unchanged revision."""
+    trial.run("new", "new", "hello", "--json", cwd=trial.work)
+    app = trial.work / "hello"
+    trial.run("check", "check", "--json", cwd=app)
+    trial.run("openapi", "openapi", "--check", "--json", cwd=app)
+    proved = trial.run("prove", "prove", "--strict", "--json", cwd=app)
+    run = ("--run-id", str(proved.get("runId")), "--json")
+    trial.run("test", "test", *run, cwd=app)
+    answer = trial.run("mutate", "mutate", *run, cwd=app)
+    rows = (answer.get("data") or {}).get("mutations") or {}
+    trial.note(
+        "mutations",
+        rows and all(row["passed"] for row in rows.values()),
+        statuses={name: row["detail"].get("status") for name, row in rows.items()},
+    )
+    answer = trial.run("report", "report", "--strict", *run, cwd=app)
+    report = (answer.get("data") or {}).get("report") or {}
+    limits = report.get("checks", {}).get("limitations", [])
+    trial.note(
+        "report-names-the-network",
+        report.get("run", {}).get("status") == "PASS"
+        and any("other network interfaces" in line for line in limits),
+        limitations=limits,
+    )
+
+
 def panel(trial):
     """The complete example of the user guide, which no review covers."""
     app = trial.work / "panel"
@@ -660,7 +689,8 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("sdk", "work", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    parser.add_argument("--part", choices=["edits", "proof", "stops"], required=True)
+    parts = ["edits", "proof", "stops", "commands"]
+    parser.add_argument("--part", choices=parts, required=True)
     args = parser.parse_args()
     devices = [
         line.split(":")[0].strip()
@@ -683,6 +713,8 @@ def main():
             proof(trial)
         elif args.part == "stops":
             stops(trial)
+        elif args.part == "commands":
+            commands(trial)
         else:
             edits(trial)
             panel(trial)

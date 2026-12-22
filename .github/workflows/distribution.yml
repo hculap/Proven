@@ -105,7 +105,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [edits, proof]
+        part: [edits, proof, commands]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -129,7 +129,7 @@ jobs:
           rm -r assets
           echo "SDK=$sdk" >> "$GITHUB_ENV"
       - name: Restrict namespaces as an unchanged Ubuntu 24.04 does
-        if: matrix.part == 'proof'
+        if: matrix.part != 'edits'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
       - name: Use it as a person would, with the usual network
         run: |
