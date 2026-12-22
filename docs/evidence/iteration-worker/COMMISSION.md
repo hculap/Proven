@@ -100,3 +100,55 @@ The offline reproduction `r10/dispatch/commission/registry-replay1.log`,
 SHA-256 `edcf4e17e0ebbae41b4981f818aac74266ae5e943b3ec3b5f953ffb156a0f369`,
 matched the original registry, recomputed the expected replacement and refused
 a changed input. The original source and its lock stay read-only.
+
+## Second cold launch reached Upstream
+
+[50947738219](https://github.com/hculap/Proven/actions/runs/50947738219)
+at `9b1d573b31533c01e65c2e11461d0e7968464f0e` reproduced the revised
+registry, 4,424 source hashes, and the complete generated application.
+`worker-commission.zip` SHA-256 `3dd1b62bacf59f162b0ba4b56538e6942b7cfba556be5a330606ecbc84abc9e4`
+and `worker-kit.zip` SHA-256 `bae6953866378e5e12482c777be859961bb5b182b1177ec9954a0b2a24c09bf2`
+are under `r10/commission/50947738219` with the same replay procedure as above.
+The CLI was `3a9eb117d1ff51ca741b02c6f72c774ffa688f7eeea6414e96f85c9c3335930a`,
+lock `ec2f31b8151d3ae5e9db221a9c0cb63c8743f9d168ed12c58521827080830f84`.
+
+The graph `3fdade149357e464d908db93d754a25876151be60fac1fb5a38a91bf6ac406e7`
+completed. The compiler broker refused a sandbox link during Upstream
+(`iteration/evidence/result/peer.stderr`, SHA-256
+`5105c1abed976d5d9b5cbfbb11fde70cf9521ce59567fa4e35a09e3db390a0ac`).
+The last progress line in `native/broker/requests/a27c565a-cb29-41b3-8b64-b41e0b9c57da/stderr`
+reported checked Linux logic. The original error did not include the path.
+No final library receipt exists.
+
+`e0f536e9` checks both a direct link to the authoritative tree and
+Bazel's expanded directory structure with exact per-file links. It compares
+the complete producer and sandbox member sets and checks both sets of
+directory identities across execution. The local Rust dispatch tests
+(`r10/rust/reports/comp-trees-1.log`) passed seven cases and skipped the
+environment-specific graph test. That test passed separately using
+captured inputs in `comp-trees-2.log`. The independent inert fixture in
+`r10/latency-fastpath/commission-review2/extended/shapes.txt`,
+SHA-256 `4675f79edc889bd55d75eca1442884fc4aba3ccaaf47c310d5577a54b6f15ad8`,
+checks the two full file-name sets from the historical logic trees.
+
+## Separate restoration and generation checks
+
+`56636639` contains the two-stage [restoration workflow](../../../.github/workflows/worker-restore.yml).
+It requires a separate authorized pair of records for a successful cold run,
+pins both original archives, checks the complete action cache and object
+map and admits only disk hits under an independent controller. A missing
+record halts staging. `r10/initial/comp-restore-3.log`,
+SHA-256 `f4e27c5eab64be745cbf007ecb3430a38cddd82087b95f4d5da0f5bf0e91e50f`,
+contains 88 passes and one environment-specific skip. The actual failed
+50944629783 archive was refused as incomplete in
+`r10/dispatch/commission/honest-incomplete1.log`. No cold result was synthesized.
+
+`df4568c4` also verifies process generations and ticket ancestry through
+refusal, repair, bounded retirement and shutdown. A new process must still
+link to the last rejected trace. ARM tests from `tools/proven` used
+`cargo test --locked --offline --all-targets`
+(222 passed and 48 environment tests skipped, `r10/rust/reports/cont-all-1.log`,
+SHA-256 `75c85350f4d46b00500817bd69ca1525f99ffee898cb8ae11e05c63cf4a8c817`)
+and `cargo clippy --locked --offline --all-targets -- -D warnings`
+(`cont-clippy-1.log`, SHA-256 `5e24207c9e5dd0e7ba62f28f88cd4ef05f4bf212eb6b696ee6dd6a08a8355b8b`).
+A process transcript still requires the separate Bazel, AnTT and ELF checks.

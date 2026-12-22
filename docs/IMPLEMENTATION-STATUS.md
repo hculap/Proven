@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 02:10 UTC
+
+**FAIL.** [Commissioning](evidence/iteration-worker/COMMISSION.md) at `9b1d573b` resolved the project registry mismatch. Its authenticated Graph completed and Upstream failed a sandbox path check. Expanded tree and generation controls now pass locally. The [native interface controls](evidence/iteration-worker/linkage/README.md) at `409c932a` passed five upstream tests and a synthetic suite, independently reviewed. All LAT and trial restrictions remain.
+
+[New cold attempt](https://github.com/hculap/Proven/actions/runs/50950108387) at `e0f536e9` and [native SDK projection](https://github.com/hculap/Proven/actions/runs/50951350532) at `c9b563fb` are running. Preserve and compare both raw archives, reproduce any refusal and qualify an actual restore before enrolling the new Program path. Check worker custody and exact publication across a failed edit and repair, then repeat signed developer timings and coherent qualification before releasing any trial.
+
 ### 22 December 2026, 01:48 UTC
 
 **FAIL.** The [first cold launch](evidence/iteration-worker/COMMISSION.md) failed its initial identity check, before any compiler launch. The output of `new` matched the pre-existing SDK revision. Corrected the registry in `9b1d573b` and independently replayed the failure. No grant issued. Local restore-only Rust checks passed at `b26d4a82` with 218 tests and four separate original-archive replays. Historical signed R9 and T13 restrictions remain in force.
