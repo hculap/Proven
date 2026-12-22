@@ -152,3 +152,48 @@ SHA-256 `75c85350f4d46b00500817bd69ca1525f99ffee898cb8ae11e05c63cf4a8c817`)
 and `cargo clippy --locked --offline --all-targets -- -D warnings`
 (`cont-clippy-1.log`, SHA-256 `5e24207c9e5dd0e7ba62f28f88cd4ef05f4bf212eb6b696ee6dd6a08a8355b8b`).
 A process transcript still requires the separate Bazel, AnTT and ELF checks.
+## A separate Program consumer
+
+The engineering-only path at `11698cb6` keeps the original Rattle pin and
+library in place. A second library must have a reviewed cold execution
+and a distinct, cold-equivalent disk-only restore. The measured plan,
+client, engine, library, action index, restored products, compilation
+graph and effective application inputs bind each Program. See
+`tools/proven/src/engine/peer/companion/{graph,tests}.rs`,
+`dispatch/frozen.rs` and `engine/iteration/replay.rs`. Ordinary
+`LinkedProfile::pinned` still requires the pristine library.
+
+Each eligible processwrapper sandbox starts with a symlink to its
+measured producer. Only the contract and theorem inputs from the seven
+reviewed upstream libraries can switch to the exact same bytes on the
+read-only SDK mount. The server holds both producer and immutable
+descriptors across invocations. It checks the original and active links
+through held parents, records the transition and rechecks every mutable
+input. No live Bazel output is replaced. No verdict is reusable. The
+session chain joins each worker command to the actual Bazel execution log,
+including the exact refusal and the next request's process generation.
+The reviewer must also independently verify the live run.
+
+The caller and the peer check the process roster at quiescent boundaries.
+The inherited operator challenge uses a new UUID and includes the roster,
+command count and linked receipt tip. A second review found a race between
+the acknowledgement and the lifetime socket duplicate closing. At
+`78166b66` the peer drops that handle before PID 1 can start the census.
+
+All local checks below use the locked offline toolchain on Linux ARM64.
+Paths below `r10` refer to the private measurement volume. The original
+protocol fixture is independent of the actual compiler.
+
+| Source and invocation | Observed result and raw log digest |
+| --- | --- |
+| `78166b66`, `cargo test --locked --offline --all-targets` | 233 passed, 48 environment-dependent ignored, zero failed. `rust/reports/companion-live2.log` `ba416c3172a1fd1a8166e4790b32f8336649514b3e1824556367c631c7855d2a` |
+| `78166b66`, `cargo clippy --locked --offline --all-targets -- -D warnings` | Exit 0. `rust/reports/companion-clippy2.log` `47ecb7dd12478e12757cebde87c73c402fe9e724940ab395c7bed0f1b6dcbb5e` |
+| `11698cb6`, retained `50890217734`, `cargo test --locked --offline --lib engine::iteration::tests::hosted -- --ignored --nocapture` | Passed. `rust/reports/companion-full1.log` `5499f02eb0cf857b411ff1c8edcd6d8f566fc415c1fd22aeb759fc393f534193` |
+| Same snapshot, `cargo test --locked --offline --lib graph_bound_commands_on_actual_programs -- --ignored --nocapture` | Passed. `rust/reports/companion-graph1.log` `48865d1368ad82777c9f4debe36ba09059bce237619fa0749d900742d8349d45` |
+| `c76227d4` [debug and release process lab](../../../tests/worker/lanes/README.md) | Each passed nine lifecycle controls, 41 negative controls and ten live witnesses each with 11 altered records. `dispatch/witness/public-1.log` `14fd6b3ee1b043b9080beb33fc3940bd62e12608ee7c719c9b0b0d6b175792b1` and `public-2.log` `50f31b3615fd500053f0ff3b3cccb65ff8af89e212bc82e0301862f0caf4f9da` |
+
+The preliminary witness test refused the host's additional groups with
+`unsafe task authority`. The successful tests ran with exactly the user's
+primary group, as required by the real guest. No task authority check
+changed. The retained replay predates the new scheduler. Only a fresh
+hosted run can exercise those two together. No LAT or release credit.

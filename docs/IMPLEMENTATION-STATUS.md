@@ -6,6 +6,12 @@ The [requirements ledger](REQUIREMENTS-MATRIX.md) carries detailed acceptance cr
 
 **Native transport selected.** First independently replayed HTTP milestone [gh-50563656222-1](https://github.com/hculap/Proven/actions/runs/50563656222) at `96f33515e2b3b62a873e96b6969ed42939cac7ce`. Gate results and open work are tracked separately in the ledger.
 
+### 22 December 2026, 02:51 UTC
+
+**FAIL.** The [unsigned Program consumer](evidence/iteration-worker/COMMISSION.md) at `78166b66` passed the local unit and lint runs. Process identity controls passed in both profiles. The current CLI can require a second, separately approved cold and restored library before admitting any worker action. No such authority has been granted. No measured trial was issued.
+
+[Cold library](https://github.com/hculap/Proven/actions/runs/50950108387) is still executing Upstream. The [native link study](https://github.com/hculap/Proven/actions/runs/50951350532) has built its isolated timing image and is running. Independently validate each archive. Proceed to restore only after an exact cold replay. Then require an independently reviewed restore and launch a third, separate application run. Keep all signed timings and trial gates closed.
+
 ### 22 December 2026, 02:10 UTC
 
 **FAIL.** [Commissioning](evidence/iteration-worker/COMMISSION.md) at `9b1d573b` resolved the project registry mismatch. Its authenticated Graph completed and Upstream failed a sandbox path check. Expanded tree and generation controls now pass locally. The [native interface controls](evidence/iteration-worker/linkage/README.md) at `409c932a` passed five upstream tests and a synthetic suite, independently reviewed. All LAT and trial restrictions remain.
