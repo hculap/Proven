@@ -1,0 +1,100 @@
+# Does Proven R10 work on this Mac?
+
+You are a coding agent on a Mac, and your user gave you this folder. Find out whether a person with a Mac can use Proven inside an x86-64 Linux container, and bring back a report. Talk to your user in their language.
+
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). Nobody has tried it on a Mac yet. "It does not work, because …" is as useful as "it works".
+
+## Rules
+
+1. **Ask first.** One question at the start is enough. Name the download (about 2.5 GB), the disk (up to 30 GB), the time (half an hour on an Intel Mac, perhaps several hours on Apple Silicon) and anything you have to install. Everything stays in one container and one volume, which you offer to remove at the end.
+2. **A refusal or a crash of Proven is a result.** Write it down. Don't change the scripts, the SDK or its checks to get past it. You may change how Linux runs, as step 2 describes.
+3. **Send nothing.** The outcome is one ZIP file for your user.
+4. **No private data in the report.** The scripts replace the user name. You check what you write yourself.
+
+## 1. Look at the Mac
+
+```sh
+sw_vers; uname -m; sysctl -n machdep.cpu.brand_string hw.memsize hw.ncpu; df -h /
+docker version; docker context ls; docker info --format '{{.OperatingSystem}} {{.NCPU}} {{.MemTotal}}'
+```
+
+`arm64` means Apple Silicon, `x86_64` an Intel Mac. The Linux side needs at least 8 GB of memory, 4 processors and 30 GB of free disk. If the user has Docker Desktop, OrbStack or Colima, use it. If there is nothing, suggest Colima, which is free and needs no window:
+
+```sh
+brew install colima docker
+colima start proven --vm-type vz --cpu 4 --memory 8 --disk 60                 # Intel
+colima start proven --vm-type vz --vz-rosetta --cpu 4 --memory 8 --disk 60    # Apple Silicon
+```
+
+## 2. Find a variant with AVX2
+
+On an Intel Mac there is only one variant, and it should run at almost full speed. On Apple Silicon the processor is emulated, so try these in order. Stop at the first one that prints `x86-64-v3 (supported, searched)`:
+
+```sh
+docker run --rm --platform linux/amd64 ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+docker run --rm --platform linux/amd64 -e QEMU_CPU=max ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+```
+
+- **A. Rosetta.** Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. AVX2 probably needs macOS 15 or later.
+- **B. QEMU for programs.** Turn Rosetta off in the same setting, or start Colima without `--vz-rosetta`. Then use the second command. Add `-e QEMU_CPU=max` to `docker run` in step 3 too. Slow.
+- **C. QEMU for a whole machine.** `colima start proven-x86 --arch x86_64 --vm-type qemu --cpu-type max --cpu 4 --memory 8 --disk 60`. Very slow.
+
+Note the output of every variant that you try. If none has AVX2, that is the answer: skip to step 6 and say so.
+
+## 3. Start the container
+
+Run this in the folder of this file. The names are used below.
+
+```sh
+docker build --platform linux/amd64 -t proven-test linux
+docker volume create proven-test
+docker run -d --name proven-test --init --platform linux/amd64 \
+  -p 127.0.0.1:8090:8090 -v proven-test:/home/tester proven-test
+docker exec proven-test bash kit/run.sh check
+```
+
+`CHECK OK` means the machine meets the requirements. Otherwise each `MISSING:` line names what is wrong. If the variant is at fault, remove the container and the volume, and try the next variant.
+
+## 4. Run the trial
+
+It downloads and installs the signed SDK, previews APIs that nobody reviewed, makes a mistake and repairs it, waits for a full proof, and builds the program. On Apple Silicon keep `PATIENCE=10`, which makes the trial wait longer. On an Intel Mac use `PATIENCE=2`.
+
+```sh
+caffeinate -i -t 21600 &          # keeps the Mac awake for up to six hours
+docker exec -d -e PATIENCE=10 proven-test bash -c 'bash kit/run.sh all > all.log 2>&1'
+docker exec proven-test tail -n 5 all.log
+```
+
+Look at the log every few minutes. It ends with `PACKED`. If the preview worked but the proof runs for more than three hours, stop there with `docker restart proven-test`. That is a finding too.
+
+## 5. Look at it from the Mac
+
+A person wants to see the answer in the browser of the Mac. The service listens only inside the container, so a small relay passes it on to port 8090.
+
+```sh
+docker exec -d -e PATIENCE=10 proven-test bash -c 'bash kit/run.sh serve > serve.log 2>&1'
+docker exec proven-test tail -n 3 serve.log     # wait for READY
+curl -i http://127.0.0.1:8090/hello              # or open it in the browser
+docker exec proven-test bash kit/run.sh stop
+```
+
+Expect `{"message":"Hello, world!"}`.
+
+## 6. Bring back the report
+
+Copy the notes, fill them in, put them back and pack once more:
+
+```sh
+docker cp proven-test:/home/tester/proven-test/NOTES.md NOTES.md
+# fill in NOTES.md
+docker cp NOTES.md proven-test:/home/tester/proven-test/NOTES.md
+docker exec -u root proven-test chown tester:tester /home/tester/proven-test/NOTES.md
+docker exec proven-test bash kit/run.sh report
+docker cp proven-test:/home/tester/proven-test/proven-report.zip ./proven-macos-report.zip
+```
+
+If no container ever started, fill in `linux/NOTES.template.md` with the output of steps 1 and 2 and hand over that file. Then tell your user in three or four sentences whether it works, how fast it was, what they had to do first, and where the file is. They pass it on to the maintainer.
+
+## 7. Clean up
+
+Ask, then remove what you made: `docker rm -f proven-test; docker volume rm proven-test; docker image rm proven-test`. If you started a Colima profile for this, `colima delete proven` removes it with everything in it.

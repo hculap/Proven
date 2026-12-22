@@ -27,6 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 GUIDE = REPO / "docs/sdk/USER-GUIDE.md"
 PORT = 8080
+PATIENCE = 1  # How much longer than a native machine to wait, for emulators.
 GREETING = (200, {"message": "Hello, world!"})
 
 HEALTH = {
@@ -90,7 +91,7 @@ class Trial:
             cwd=cwd,
             env=self.env,
             capture_output=True,
-            timeout=limit,
+            timeout=limit * PATIENCE,
         )
         (self.out / f"{name}.stdout").write_bytes(done.stdout)
         (self.out / f"{name}.stderr").write_bytes(done.stderr)
@@ -155,7 +156,7 @@ class Session:
 
     def wait(self, since, limit, *names):
         """The next event with one of these names after position `since`."""
-        end = time.monotonic() + limit
+        end = time.monotonic() + limit * PATIENCE
         with self.changed:
             while True:
                 for at, event in self.events[since:]:
@@ -332,7 +333,7 @@ def ask(method, path, body=None):
 
 def until(expected, *request, limit=10):
     """Poll as a waiting client does. Report the first correct answer."""
-    end = time.monotonic() + limit
+    end = time.monotonic() + limit * PATIENCE
     while True:
         seen = ask(*request)
         if seen == expected or time.monotonic() > end:
@@ -507,7 +508,7 @@ def interrupted(trial, app):
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
-    end = time.monotonic() + 180
+    end = time.monotonic() + 180 * PATIENCE
     tools = []
     while process.poll() is None and time.monotonic() < end:
         # An action, not only the command itself or Bazel.
@@ -714,7 +715,9 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     parts = ["edits", "proof", "stops", "commands"]
     parser.add_argument("--part", choices=parts, required=True)
+    parser.add_argument("--patience", type=int, default=1)
     args = parser.parse_args()
+    globals()["PATIENCE"] = args.patience
     devices = [
         line.split(":")[0].strip()
         for line in Path("/proc/net/dev").read_text().splitlines()[2:]

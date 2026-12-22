@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -55,6 +56,49 @@ def note(name, ok, **facts):
 def events():
     lines = (work / "dev.jsonl").read_text().splitlines()
     return [json.loads(line)["result"] for line in lines if line.startswith("{")]
+
+
+def tools(app):
+    """Ask the MCP server of one project for its tools and for its description."""
+    meta = {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+    }
+    calls = [
+        ("tools/list", {}),
+        ("tools/call", {"name": "proven_describe", "arguments": {}}),
+    ]
+    began, replies = time.monotonic(), {}
+    with (out / "mcp.txt").open("wb") as errors:
+        server = subprocess.Popen(
+            ["bash", "-c", f'{path}\nexec proven mcp --app "{app}"'],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=errors,
+        )
+        killer = threading.Timer(120, server.kill)
+        killer.start()
+        for number, (method, extra) in enumerate(calls, 1):
+            params = {"_meta": meta, **extra}
+            line = {"jsonrpc": "2.0", "id": number, "method": method, "params": params}
+            server.stdin.write(json.dumps(line).encode() + b"\n")
+            server.stdin.flush()
+            replies[method] = json.loads(server.stdout.readline() or b"{}").get(
+                "result", {}
+            )
+        server.stdin.close()
+        code = server.wait()
+        killer.cancel()
+    names = [tool["name"] for tool in replies["tools/list"].get("tools", [])]
+    told = replies["tools/call"].get("structuredContent", {})
+    note(
+        "mcp",
+        "proven_describe" in names and told.get("projectId") == "hello",
+        exit=code,
+        tools=names,
+        project=told.get("projectId"),
+        seconds=round(time.monotonic() - began, 2),
+    )
 
 
 def alive(pid):
@@ -117,6 +161,7 @@ if all(step["ok"] for step in steps):
         f'{path}\ncd "{work}" && proven new second && cd second && proven build --json',
         ['"result":"PROVED"', '"exit":0', '"elf":"out/'],
     )
+    tools(work / "second")
 failures = [step["step"] for step in steps if not step["ok"]]
 (out.parent / "result.json").write_text(
     json.dumps({"steps": steps, "failures": failures, "user": os.getuid()}, indent=1)

@@ -1,0 +1,134 @@
+name: Proven on other systems (no release credit)
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/ordinary/systems/attempt.txt']
+permissions:
+  contents: read
+jobs:
+  pack:
+    if: github.repository_id == '1503483368' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pack what a user gives to an agent
+        run: |
+          set -euo pipefail
+          read -r name pin site < toolchain/ordinary/attempt.txt
+          curl -fsSLO "$site/trust/$name.tar"
+          echo "$pin  $name.tar" | sha256sum --strict -c -
+          python3 -IB toolchain/ordinary/systems/pack.py "$name.tar" out/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: packages
+          path: out/packages
+          if-no-files-found: error
+
+  windows:
+    needs: pack
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packages
+      - name: Make a separate Ubuntu in WSL 2
+        run: |
+          Expand-Archive proven-r*-windows-test.zip .
+          Set-Location (Resolve-Path proven-r*-windows-test)
+          wsl --version
+          wsl --install Ubuntu-24.04 --name proven-test --no-launch
+          wsl --list --verbose
+          wsl -d proven-test -u root -- bash linux/setup.sh
+          wsl -d proven-test -u tester -- cp -r linux /home/tester/kit
+          wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh check
+          exit $LASTEXITCODE
+      - name: Run the trial
+        run: |
+          wsl -d proven-test -u tester --cd /home/tester -- env PATIENCE=2 bash kit/run.sh all
+          exit $LASTEXITCODE
+      - name: Look at it from Windows
+        run: |
+          $words = '-d proven-test -u tester --cd /home/tester -- bash kit/run.sh'
+          $serve = Start-Process wsl "$words serve" -PassThru -NoNewWindow -RedirectStandardOutput serve.log
+          foreach ($i in 1..120) { if (Select-String -Quiet READY serve.log) { break }; Start-Sleep 2 }
+          curl.exe -i --max-time 10 http://127.0.0.1:8080/hello
+          $first = $LASTEXITCODE
+          curl.exe -i --max-time 10 http://localhost:8080/hello
+          $second = $LASTEXITCODE
+          Start-Process wsl "$words stop" -Wait -NoNewWindow
+          $serve.WaitForExit()
+          Get-Content serve.log
+          "127.0.0.1 gave $first, localhost gave $second"
+          exit ($first + $second)
+      - name: Bring back the report
+        if: always()
+        run: |
+          wsl -d proven-test -u tester --cd /home/tester -- bash kit/run.sh report
+          wsl -d proven-test -u tester -- cp /home/tester/proven-test/proven-report.zip proven-windows-report.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: report-windows
+          path: proven-windows-report.zip
+          if-no-files-found: error
+
+  container:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The container that a Mac with an Intel processor runs.
+          - {system: x86-64, runner: ubuntu-24.04, cpu: '', patience: 2}
+          # A Mac with Apple Silicon and without Rosetta emulates the processor like this.
+          - {system: arm64-qemu, runner: ubuntu-24.04-arm, cpu: '-e QEMU_CPU=max', patience: 10}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      CPU: ${{ matrix.cpu }}
+      PATIENCE: ${{ matrix.patience }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packages
+      - name: Emulate x86-64 programs
+        if: matrix.system == 'arm64-qemu'
+        run: docker run --privileged --rm tonistiigi/binfmt --install amd64
+      - name: Start the container
+        run: |
+          set -euo pipefail
+          unzip -q proven-r*-macos-test.zip
+          cd proven-r*-macos-test
+          docker run --rm --platform linux/amd64 $CPU ubuntu:24.04 /lib64/ld-linux-x86-64.so.2 --help | grep x86-64-v
+          docker build -q --platform linux/amd64 -t proven-test linux
+          docker volume create proven-test
+          docker run -d --name proven-test --init --platform linux/amd64 $CPU \
+            -p 127.0.0.1:8090:8090 -v proven-test:/home/tester proven-test
+          docker exec proven-test bash kit/run.sh check
+      - name: Run the trial
+        run: docker exec -e PATIENCE proven-test bash kit/run.sh all
+      - name: Look at it from the host system
+        run: |
+          set -euo pipefail
+          docker exec -d -e PATIENCE proven-test bash -c 'bash kit/run.sh serve > serve.log 2>&1'
+          for i in $(seq 1 600); do docker exec proven-test grep -q READY serve.log && break; sleep 2; done
+          curl -i --max-time 20 http://127.0.0.1:8090/hello
+          docker exec proven-test bash kit/run.sh stop
+      - name: Bring back the report
+        if: always()
+        run: |
+          docker exec proven-test bash kit/run.sh report
+          docker cp proven-test:/home/tester/proven-test/proven-report.zip proven-${{ matrix.system }}-report.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: report-${{ matrix.system }}
+          path: proven-${{ matrix.system }}-report.zip
+          if-no-files-found: error
