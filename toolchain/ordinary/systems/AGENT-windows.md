@@ -2,7 +2,7 @@
 
 You are a coding agent on a Windows PC, and your user gave you this folder. Find out whether a person with Windows can use Proven in WSL 2, and bring back a report. Talk to your user in their language.
 
-Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). It should run in WSL 2, but nobody has confirmed that on a real PC yet. "It does not work, because …" is as useful as "it works".
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in WSL 2 on a hosted Windows Server 2025 in about 30 minutes. Nobody has tried it on a person's PC yet, so find out what a person meets there. "It does not work, because …" is as useful as "it works".
 
 ## Rules
 
@@ -48,7 +48,7 @@ It downloads and installs the signed SDK, previews APIs that nobody reviewed, ma
 wsl -d proven-test -u tester --cd /home/tester -- env PATIENCE=2 bash kit/run.sh all
 ```
 
-It takes 15 to 45 minutes. Run it with your tool's own background option and keep that `wsl` command alive. WSL stops a distribution when its last command ends, even if a program still runs inside. The output ends with `PACKED`.
+It takes 15 to 45 minutes. Run it with your tool's own background option and keep that `wsl` command alive. WSL can stop a distribution when no `wsl` command runs, even if a program still works inside it. The output ends with `PACKED`.
 
 ## 4. Look at it from Windows
 
