@@ -45,6 +45,16 @@ pub fn file_digest(path: &Path) -> io::Result<String> {
         )));
     }
     let mut f = File::open(path)?;
+    digest_open_file(path, &before, &mut f)
+}
+
+/// Read a newly opened handle at offset zero. The caller must establish
+/// the direct name and retain its metadata through the complete read.
+pub(crate) fn digest_open_file(
+    path: &Path,
+    before: &fs::Metadata,
+    f: &mut File,
+) -> io::Result<String> {
     let mut hasher = Sha256::new();
     let mut buf = [0; 32768];
     let mut size = 0;

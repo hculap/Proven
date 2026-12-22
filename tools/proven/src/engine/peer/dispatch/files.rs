@@ -11,6 +11,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::os::unix::fs::MetadataExt;
 
+mod leaf;
+
 const LOGIC: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_logic";
 const LINUX: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/bazel/checked_linux_logic";
 const MAX_FILES: usize = 40_000;
@@ -157,6 +159,14 @@ impl Snapshot {
     ) -> io::Result<()> {
         self.count()?;
         let visible = root.join(relative);
+        if is_input && !tree && leaf::eligible(relative) {
+            let (stamp, pin) = leaf::measure(path, &visible)?;
+            return require(
+                self.files.insert(relative.to_owned(), pin).is_none()
+                    && self.stamps.insert(relative.to_owned(), stamp).is_none(),
+                "repeated compiler input",
+            );
+        }
         let expanded = is_input && tree && relative.starts_with(BIN);
         let local = if is_input {
             input(&visible, path, expanded, relative)?
