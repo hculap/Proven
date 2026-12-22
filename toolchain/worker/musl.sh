@@ -107,7 +107,7 @@ musl_build() (
     grep -Fxq 'target_feature="avx2"' "$note/target.cfg"
   fi
   printf '%s\n' "$RUSTFLAGS" >"$note/rustflags"
-  if [[ $role == profile && $(<"$here/study.txt") =~ ^phase-(18|25)$ ]]; then
+  if [[ $role == profile && $(<"$here/study.txt") =~ ^phase-(18|25|27)$ ]]; then
     source "$here/pool.sh"
     pool_build
   else

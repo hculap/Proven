@@ -8,7 +8,7 @@ project_pool() {
   local adjusted=2f3ed2e551e41e75c4e35eef5b2ec1503cc4d3fe47104dc4a257b49b5eca40a6
   local tests=a8b7cba0301b6f7eeccd853d6bf031d6fe060e2935707418806d7ecf53a0916d
   [[ $role == profile && $workspace == build/cargo/image && $PWD == "$work/copy/rattle" ]]
-  [[ $(<"$here/study.txt") =~ ^phase-(18|25)$ && -f ../.disposable-observer ]]
+  [[ $(<"$here/study.txt") =~ ^phase-(18|25|27)$ && -f ../.disposable-observer ]]
   require_plain_files "$src" "$dst" bootstrap/image/allocator/tests.rs
   [[ ! "$src" -ef "$dst" && $(stat -c %h "$dst") == 1 ]]
   echo "$original  $src" | sha256sum --strict -c -

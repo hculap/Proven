@@ -31,11 +31,11 @@ source "$here/musl.sh"
 musl_pristine
 musl_pack
 python3 -IBS "$here/interior.py"
-if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|(1[0-9]|2[0-5]))$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(0[789]|(1[0-9]|2[0-5]|27))$ ]]; then
   python3 -IBS "$here/session.py"
 fi
 projection=(compiler/cli/rattle/src/{proofs,main}.rt)
-if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-5])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-5]|27)$ ]]; then
   python3 -IBS "$here/claims/project.py" >"$evidence/claims.sources"
   cmp "$here/claims/projected.sha256" "$evidence/claims.sources"
   projection+=(compiler/base/src/{lib,item,item/claims}.rt)
@@ -81,7 +81,7 @@ if [[ $(<"$here/study.txt") == phase-06 ]]; then
 compile_error!("the selected timing image needs the v3 target");
 RUST
 fi
-if [[ $(<"$here/study.txt") =~ ^phase-(1[3468]|25)$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[3468]|25|27)$ ]]; then
   python3 -IBS "$here/meter/project.py" >"$evidence/meter.sources"
   cmp "$here/meter/projected.sha256" "$evidence/meter.sources"
   printf '\n// SDK call timers %s\n' "$(sha256sum <"$evidence/meter.sources" | cut -c1-64)" \
@@ -106,7 +106,7 @@ if [[ $(<"$here/study.txt") == phase-17 ]]; then
   python3 -IBS "$here/scout/project.py" >"$evidence/scout.sources"
   cmp "$here/scout/projected.sha256" "$evidence/scout.sources"
 fi
-if [[ $(<"$here/study.txt") =~ ^phase-(18|25)$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(18|25|27)$ ]]; then
   printf '\n// Free span profile %s\n' "$(sha256sum <"$here/pool.sh" | cut -c1-64)" \
       >>compiler/cli/rattle/src/main.rt
 fi
@@ -140,6 +140,12 @@ if [[ $(<"$here/study.txt") == phase-24 ]]; then
   printf '\n// Native SDK link study %s\n' "$(sha256sum <"$evidence/native.sources" | cut -c1-64)" \
       >>compiler/cli/rattle/src/main.rt
 fi
+if [[ $(<"$here/study.txt") == phase-27 ]]; then
+  python3 -IBS "$here/providers/project.py" >"$evidence/providers.sources"
+  cmp "$here/providers/projected.sha256" "$evidence/providers.sources"
+  printf '\n// Native SDK providers study %s\n' "$(sha256sum <"$evidence/providers.sources" | cut -c1-64)" \
+      >>compiler/cli/rattle/src/main.rt
+fi
 hash_compiler >"$evidence/projected-source.txt"
 test "$(<"$evidence/projected-source.txt")" != 178810e5606b0129
 cmp "$work/upstream/rattle/compiler/cli/src/header.rt" compiler/cli/src/header.rt
@@ -149,7 +155,7 @@ for src in "${projection[@]}"; do
   diff -u "$work/upstream/rattle/$src" "$src" >>"$evidence/source.patch" || [[ $? == 1 ]]
 done
 dir=build/profiling
-if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-5])$ ]]; then
+if [[ $(<"$here/study.txt") =~ ^phase-(1[0-9]|2[0-5]|27)$ ]]; then
   # Changes to base can affect inlined code throughout the toolchain.
   mkdir "$dir"
   optimize "$compiler" "$dir" -O3 --profile compiler/cli/rattle/profile.txt
@@ -164,6 +170,9 @@ else
   done
 fi
 musl_profile
+if [[ $(<"$here/study.txt") == phase-27 ]]; then
+  echo "0e6cf6ae7d05840791859a90b49f602bb5d188be606bdc3bd46ce642f542dbdb  $evidence/musl-profile/source.patch" | sha256sum --strict -c -
+fi
 link "$compiler" "$dir" rattle --image "$musl_profile_image"
 test "$(hash_compiler)" = "$(<"$evidence/projected-source.txt")"
 test -x "$dir/rattle"
