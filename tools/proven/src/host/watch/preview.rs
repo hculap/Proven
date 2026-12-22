@@ -536,23 +536,40 @@ mod tests {
         assert_eq!(exit_code(&own(&app).err().unwrap()), 2);
     }
 
-    // The complete example of the public guide, as a reader would copy it.
-    #[test]
-    fn the_own_project_of_the_user_guide_can_be_previewed() {
+    /// Write the files that the public guide shows under one label.
+    fn copy_guide(label: &str, app: &Path) -> BTreeSet<String> {
         let guide = fs::read_to_string("../../docs/sdk/USER-GUIDE.md").unwrap();
-        let root = Scratch::new();
         let mut names = BTreeSet::new();
-        for block in guide.split("\n**Project source** · `").skip(1) {
+        for block in guide.split(&format!("\n**{label}** · `")).skip(1) {
             let (name, rest) = block.split_once('`').unwrap();
             let (_, text) = rest.split_once("```").unwrap().1.split_once('\n').unwrap();
             let (text, _) = text.split_once("```\n").unwrap();
-            replace(&root.0, name, text.as_bytes()).unwrap();
-            names.insert(name);
+            replace(app, name, text.as_bytes()).unwrap();
+            names.insert(name.to_owned());
         }
-        assert!(names.contains("api.toml") && names.contains("bodies/tune.rt"));
-        let (tree, name) = own(&root.0).unwrap();
-        println!("{} files, crate {name}", names.len());
-        let main = String::from_utf8(tree.files[Path::new("app/src/main.rt")].clone()).unwrap();
+        names
+    }
+
+    // Both own projects of the guide, as a reader would copy them.
+    #[test]
+    fn the_projects_of_the_user_guide_can_be_previewed() {
+        let hello = Path::new("../../examples/hello").canonicalize().unwrap();
+        let root = Scratch::new();
+        let (app, panel) = (root.0.join("app"), root.0.join("panel"));
+        copy(&hello, &app, &snapshot(&hello, &[]).unwrap()).unwrap();
+        fs::create_dir(&panel).unwrap();
+        let program = |app: &Path| {
+            let (tree, name) = own(app).unwrap();
+            let main = tree.files[Path::new("app/src/main.rt")].clone();
+            (name, String::from_utf8(main).unwrap())
+        };
+        assert_eq!(copy_guide("Your file", &app).len(), 4);
+        let (name, main) = program(&app);
+        assert_eq!(name, "hello");
+        assert!(main.contains("Addition::Added(Sum { sum: left + right })"));
+        assert_eq!(copy_guide("Project source", &panel).len(), 13);
+        let (name, main) = program(&panel);
+        assert_eq!(name, "panel");
         assert!(main.contains("Setting::Applied(Indicator { lamp: b })"));
     }
 

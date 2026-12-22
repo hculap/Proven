@@ -1,6 +1,6 @@
 # Editing an installed Proven project
 
-Use the [installation and project guide](USER-GUIDE.md) with a verified 0.1.8 SDK or a later compatible version. The development loop needs a private writable home, the reviewed project and an isolated x86-64-v3 Linux host. Keep the network limited to loopback. The [acceptance log](../DEVELOPER-ACCEPTANCE.md) distinguishes engineering timings from the signed results.
+Use the [installation and project guide](USER-GUIDE.md) with a verified 0.1.9 SDK or a later compatible version. The development loop needs a private writable home and any x86-64-v3 Linux machine with AVX2. The services listen only on `127.0.0.1`. The [acceptance log](../DEVELOPER-ACCEPTANCE.md) distinguishes engineering timings from the signed results.
 
 ## Run and reload
 
@@ -12,7 +12,7 @@ cd my-api
 proven dev --json
 ~~~
 
-Leave this command open. Each event is a complete JSON line. The first one is normally `PREVIEW_UNVERIFIED`. Your source has compiled and already answers at `data.preview.address`. **No proof covers this program.** The full proof of the same source runs behind it. Wait for `STARTING` with the checked executable, its SHA-256, process ID and address before you rely on the service. From another terminal in the same isolated environment, run
+Leave this command open. Each event is a complete JSON line. The first one is normally `PREVIEW_UNVERIFIED`. Your source has compiled and already answers at `data.preview.address`. **No proof covers this program.** The full proof of the same source runs behind it. Wait for `STARTING` with the checked executable, its SHA-256, process ID and address before you rely on the service. From another terminal on the same machine, run
 
 ~~~sh
 curl --noproxy '*' --fail --silent --show-error http://127.0.0.1:8080/hello
@@ -22,12 +22,13 @@ Hello initially returns `{"message":"Hello, world!"}`. On an edit, the superviso
 
 | Event | Program at the address |
 |---|---|
-| `SUPERSEDED` | None. The edit stopped the previous proof before it finished. |
+| `SUPERSEDED` | None. The edit came before the previous source had a proof result. |
 | `RELOADING` | None. The supervisor is reading the new source. |
 | `PREVIEW_UNVERIFIED` | The new source, compiled without a proof. `data.preview` names its address, process ID and digest. |
 | `PREVIEW_FAILED` | None. The diagnostics give the reason, such as a compile error with its location. |
 | `STARTING`, `RELOADED` | The checked executable of a finished full proof. It has replaced the preview. |
 | `RELOAD_FAILED` | The full proof failed or was refused. The event describes no checked program. If `data.preview` is present, that unverified preview is still running. |
+| `UNREVIEWED` | The preview, if it compiled. This SDK has no review for the source, so no proof runs. `data.unreviewed` counts the files that differ from the reviewed starter and names the first ones. |
 
 Use a preview to try out an edit. It can behave in ways that the proof then rejects, and upstream [makes no guarantees](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md) for a build without a proof. Tests, reports and publication accept only a checked executable. The first preview of a session also compiles the standard library, so later ones arrive sooner. The digest of a preview can differ between two builds of the same source.
 
@@ -35,9 +36,15 @@ Compare `data.generation`, the run ID, the input digest, the executable digest a
 
 Correct the source and save it again after a failed event. Keep the supervisor alive through the repair. Use Ctrl-C to stop the session. If the enclosing machine or supervisor is killed abruptly, terminate the whole isolated process group before restarting.
 
-The preview needs a release later than R9. Up to R9 the first event is `STARTING`, and an edit goes from `RELOADING` straight to `RELOADED` or `RELOAD_FAILED`.
+The preview needs version 0.1.9. Up to 0.1.8 the first event is `STARTING`, and an edit goes from `RELOADING` straight to `RELOADED` or `RELOAD_FAILED`.
 
-The installed starter authorizes a bounded set of changes. Follow the [edit rules](USER-GUIDE.md#before-editing). A change to a protected declaration, witness, dependency, grant or project identity can require a new review or a new session. An old binary cannot satisfy the new source. A change that the review refuses gets neither a preview nor a proof.
+## Work on your own API
+
+A preview accepts any source. [Add an endpoint](USER-GUIDE.md#add-your-own-endpoint) to Hello, or start `proven dev` in a project of your own. The installed starter's review covers only a bounded set of changes to Hello. For everything else the event `UNREVIEWED` follows the preview. It is no failure. It means that nothing beyond compilation was checked, and that `build`, `prove`, `test` and `check` refuse the same source with exit 3. Under an operator's grant a preview accepts only what the grant accepts, and the machine must have no network interface except loopback.
+
+An own project needs `api.toml`, `policy/catalogue.json`, `policy/bindings.json`, `policy/documentation.json`, the state type in `state/` and one body per handler in `bodies/`. Add the files under `specs/`, `proofs/` and `tests/` when you prepare the proof. Follow the [edit rules](USER-GUIDE.md#before-editing) for a source that has a review. A change to a protected declaration, witness, dependency, grant or project identity can require a new review or a new session. An old binary cannot satisfy the new source.
+
+Only one program can listen on port 8080. If another one already does, the session ends with `PORT_IN_USE`.
 
 ## Get feedback on a proof
 

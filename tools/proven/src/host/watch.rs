@@ -153,7 +153,7 @@ fn session_scope(ctx: &Context, request: &Request, project: &OnceLock<String>) -
 }
 
 /// No review covers this source, so the proof would be refused. Say so once
-/// instead, with the files that differ from the closest reviewed project.
+/// instead, with the files that differ from the reviewed starter.
 fn unreviewed(ctx: &Context) -> Reply {
     let mut reply = Reply::new("UNREVIEWED");
     reply.complete = Some(false);

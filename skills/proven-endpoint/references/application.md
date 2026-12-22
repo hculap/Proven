@@ -1,6 +1,6 @@
 # Application files
 
-Start with the checked Hello project created by `proven new`. It demonstrates a complete constant operation including its unit test, invariant and checked example. A new application has its own intent, review and registry. The operator issues an exact, bounded execution grant for a reviewed snapshot. Writing a policy in the project alone never authorizes execution.
+Start with the checked Hello project created by `proven new`. It demonstrates a complete constant operation including its unit test, invariant and checked example. A new application has its own intent, review and registry. The operator issues an exact, bounded execution grant for a reviewed snapshot. Writing a policy in the project alone is enough for an unverified preview in `proven dev`. It never authorizes a proof, tests or a publication.
 
 ## Declaration
 

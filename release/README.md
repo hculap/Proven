@@ -29,8 +29,8 @@ roots or previous installation is in doubt.
 In these examples `TRUST` is the absolute physical directory holding the
 trusted files for the intended version. Use a user-controlled work directory,
 an existing private parent and new absolute destination paths. The download
-uses public HTTPS without credentials. Run installation with networking
-disabled. Keep other writers out of the parent, download and trust directories.
+uses public HTTPS without credentials. The installation itself needs no
+network. Keep other writers out of the parent, download and trust directories.
 
 ```bash
 set -euo pipefail

@@ -2,11 +2,11 @@
 
 Use the `general-v1` profile to describe HTTP operations, implement typed functions in Rattle, and prove their contracts in AnTT. The SDK generates the server, dispatch and OpenAPI document from the same declaration. The contract still needs a human decision about what the application should do.
 
-This guide starts with the installed Hello service. It then builds a separate audio panel example with a successful state change, a business refusal and a malformed request. The **project source** blocks in that example form one complete source set. Keep this guide outside the application tree.
+This guide starts with the installed Hello service and adds two endpoints to it. It then builds a separate audio panel example with a successful state change, a business refusal and a malformed request. The **project source** blocks in that example form one complete source set. Keep this guide outside the application tree.
 
 ## Run Hello
 
-Use a verified SDK installation with `proven` on your path. Work offline as an unprivileged user in an isolated Linux x86-64-v3 environment with AVX2, a private writable home and only loopback networking. Use synthetic data. Leave the SDK, checker, compiler and trusted cache unchanged. No model connection or developer toolchain is required.
+Use a verified SDK installation with `proven` on your path. Any Linux machine with an x86-64-v3 processor and AVX2 will do. Work as an unprivileged user with a private writable home. The commands need no network, and every service listens only on `127.0.0.1`. Other users and programs of the same machine can still reach that address, so use synthetic data. Leave the SDK, checker, compiler and trusted cache unchanged. No model connection or developer toolchain is required.
 
 In a writable parent directory, choose a name that does not exist.
 
@@ -20,7 +20,7 @@ proven check --json
 proven dev
 ```
 
-`new` copies the reviewed starter. The directory can be called `sound-lab` while the Rattle crate remains `hello`. `dev` verifies or reuses the matching published executable, checks its identity and starts it in the foreground. After R9 it first runs the same source as an [unverified preview](DEVELOPMENT.md#run-and-reload), which no proof covers. Wait for the `STARTING` event. In another terminal, try these requests.
+`new` copies the reviewed starter. The directory can be called `sound-lab` while the Rattle crate remains `hello`. `dev` first compiles the source and runs it as an [unverified preview](DEVELOPMENT.md#run-and-reload), which no proof covers. Behind it the full proof runs, or the SDK confirms the matching published executable. The checked executable then takes over the same address, and the `STARTING` event names it. In another terminal, try these requests.
 
 ```sh
 curl --noproxy '*' -i http://127.0.0.1:8080/hello
@@ -44,12 +44,129 @@ printf '%s  %s\n' "$digest" "$executable" | sha256sum --check - && "$executable"
 
 The standalone ELF also serves loopback. Restarting starts a new process with the declared initial state. Stop it before running HTTP tests. The examples below assume the application is your current directory. Alternatively use `--app PATH` on a project command. For `new`, this flag selects the parent directory.
 
+## Add your own endpoint
+
+`proven dev` runs any API that you declare, as an unverified preview. Keep it running in the Hello project and replace these files. The example adds `GET /health` with a fixed answer and `POST /add` with code of its own.
+
+**Your file** · `api.toml`
+
+```toml
+format = 2
+title = "Hello World"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+
+[model]
+Greeting = { message = "string" }
+Health = { status = "string" }
+Terms = { left = "i32", right = "i32" }
+Sum = { sum = "i64" }
+
+[route.hello]
+get = "/hello"
+ok = "Greeting"
+access = "none"
+
+[route.health]
+get = "/health"
+ok = "Health"
+access = "none"
+
+[route.add]
+post = "/add"
+body = "Terms"
+ok = "Sum"
+access = "none"
+```
+
+**Your file** · `policy/catalogue.json`
+
+```json
+{
+  "format": 2,
+  "wire": "general-v1",
+  "profile": "general-v1",
+  "crateName": "hello",
+  "contracts": {},
+  "properties": {
+    "hello": ["ExactResponse"],
+    "health": ["ExactResponse"],
+    "add": ["ExactSum"],
+    "openapi": []
+  },
+  "reserved": ["main","initial","dispatch","validate","render","prepare","serve"]
+}
+```
+
+**Your file** · `policy/bindings.json`
+
+```json
+{
+  "invariant": "ValidState",
+  "operations": {
+    "hello": {
+      "kind":"constant",
+      "value":{"message":"Hello, world!"},
+      "tests":["response","quickstart"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    },
+    "health": {
+      "kind":"constant",
+      "value":{"status":"up"},
+      "tests":["response"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    },
+    "add": {
+      "kind":"handler",
+      "decision":"Addition",
+      "success":"Added",
+      "clauses":[
+        {"id":"sum","predicate":"AddsBoth","args":["a","result"],"properties":["ExactSum"]}
+      ],
+      "tests":["response"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    },
+    "openapi": {
+      "kind":"schema",
+      "tests":["quickstart"],
+      "assumptions":["A02","A03","A04","A05","A06"]
+    }
+  },
+  "evidenceOrder":[]
+}
+```
+
+**Your file** · `bodies/add.rt`
+
+```rattle
+{
+    let left = a.r.left as i64;
+    let right = a.r.right as i64;
+    Addition::Added(Sum { sum: left + right })
+}
+```
+
+Every save shows the project as it is at that moment. While the files do not fit together yet, the event is `PREVIEW_FAILED` with the reason and the place. Once they do, the new endpoints answer.
+
+```sh
+curl --noproxy '*' http://127.0.0.1:8080/health
+curl --noproxy '*' -H 'Content-Type: application/json' \
+  --data '{"left":2,"right":40}' http://127.0.0.1:8080/add
+```
+
+Expect `{"status":"up"}` and `{"sum":42}`. The new routes are in `/openapi.json` too.
+
+**No proof covers your endpoints yet.** The installed SDK carries a review for Hello only, so the preview is followed by the event `UNREVIEWED` and no proof runs. `build`, `prove`, `test` and `check` refuse this source with exit 3. They need a reviewed contract and an operator's grant for your project, as described in [preparing a project grant](../operator/README.md). The clause `AddsBoth` and the property `ExactSum` name what you intend to prove. A preview needs only their names. It also works before the files under `specs/`, `proofs/` and `tests/` exist.
+
+Delete `bodies/add.rt`, put the three original files back, and `dev` proves Hello again.
+
 ## Before editing
 
 Run `proven describe --json` to see the reviewed paths, operations, writable scope and available capabilities. Use `proven contracts --json` to inspect the registered formulas, dependencies and assumptions. A path listed as writable still has to satisfy the active review and the checks on its contents.
 
 - **Existing application.** Work only inside the granted scope. This can include handler bodies, ordinary proofs and permitted extra tests. Keep the approved models, specifications, imports, initial state, bindings, clauses, test expectations and build machinery fixed. Never edit generated output.
-- **New declaration or changed semantics.** Prepare a separate proposal. Write down the admissible inputs, initial facts, success and refusal conditions, state effects, unchanged fields and concrete boundary cases. Obtain the applicable domain and verification reviews. A trusted operator binds a permitted snapshot or edit policy to the SDK and independent reference checks. Local policy files describe the project. They cannot authorize execution.
+- **New declaration or changed semantics.** Prepare a separate proposal. Write down the admissible inputs, initial facts, success and refusal conditions, state effects, unchanged fields and concrete boundary cases. Obtain the applicable domain and verification reviews. A trusted operator binds a permitted snapshot or edit policy to the SDK and independent reference checks. Local policy files describe the project. They are enough for an unverified preview in `proven dev`. They cannot authorize a proof, a publication or a strict result.
 - **Diagnostic access.** An operator can grant a reviewed draft access to `describe`, `contracts`, `check`, `openapi` without `--check`, `goals` and `explain`. Publication, execution and acceptance require their own authorization. If a valid proposal is refused for lack of authority, retain the refusal for the operator. Do not copy permissions or edit the installed starter.
 
 When a requirement conflicts with an example or needs an extra premise, record the exact obligation, a minimal conflicting input and state, and the impact. Stop that change for separate domain-owner and verification review. Never restrict the admitted inputs, relax a guarantee, add an axiom or change a protected expectation to close a goal.
@@ -195,7 +312,7 @@ The generated document records these details under `x-proven-wire-profile`, incl
 
 ## Worked example — an audio panel
 
-Prepare this as an independent **new project proposal**. Keep the previous Hello directory intact. Use a clean project directory with the following source files and any unchanged guidance required by your operator. This example replaces the starter application as a whole. It needs its own review, checks and grant before execution.
+Prepare this as an independent **new project proposal**. Keep the previous Hello directory intact. Use a clean project directory with the following source files and any unchanged guidance required by your operator. This example replaces the starter application as a whole. `proven dev` runs it as an unverified preview right away. A proof, a published executable and the checks need its own review and grant.
 
 The panel has a quiet-mode switch and an indicator lamp. Both start off and must agree. Changing the switch sets the lamp to the same value and returns the new lamp value. Asking for the current setting returns a business refusal and leaves both bits unchanged. The valid input domain includes both booleans in either valid state.
 
