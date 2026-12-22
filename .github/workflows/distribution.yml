@@ -97,6 +97,52 @@ jobs:
           path: out/build/distribution.tar.zst
           compression-level: 0
           if-no-files-found: error
+  person:
+    needs: distribution
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [edits, proof]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-sdk-${{ github.run_attempt }}
+          path: out/person/input
+      - name: Unpack the assembled SDK where an installation keeps it
+        env:
+          RECEIPT: ${{ needs.distribution.outputs.receipt }}
+        run: |
+          set -euo pipefail
+          cd out/person/input
+          echo "$RECEIPT  result.json" | sha256sum --strict -c
+          file=$(jq -er .assets.archive.file result.json)
+          echo "$(jq -er .assets.archive.sha256 result.json)  assets/$file" | sha256sum --strict -c
+          sdk="$HOME/.local/proven/releases/${file%.tar.zst}/sdk"
+          mkdir -p "$sdk"
+          tar --zstd --extract --file "assets/$file" --directory "$sdk" --no-same-owner --same-permissions
+          rm -r assets
+          echo "SDK=$sdk" >> "$GITHUB_ENV"
+      - name: Restrict namespaces as an unchanged Ubuntu 24.04 does
+        if: matrix.part == 'proof'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+      - name: Use it as a person would, with the usual network
+        run: |
+          set -euo pipefail
+          mkdir -p out/ordinary "$RUNNER_TEMP/person"
+          python3 -IBS toolchain/ordinary/own_api.py --sdk "$SDK" \
+            --work "$RUNNER_TEMP/person" --out out/ordinary --part ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: person-${{ matrix.part }}-${{ github.run_attempt }}
+          path: out/ordinary
+          if-no-files-found: error
   installed:
     needs: distribution
     if: github.repository == 'hculap/Proven' && github.actor == 'hculap'
