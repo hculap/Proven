@@ -26,7 +26,7 @@ const REQUEST: &str = "--operator-measure-sealed-sdk";
 const OPT_IN: &str = "PROVEN_SEALED_SDK";
 const RECORD: &str = "/operator/lease/measurement.json";
 const DIRECTORY: &str = "/operator/lease";
-const PYTHON: &str = "/operator/python/bin/python3.12";
+pub(super) const PYTHON: &str = "/operator/python/bin/python3.12";
 const PLAN: &str = "/operator/controls/plan.json";
 const PROFILE: &str = "proven.sealed-sdk.v1";
 const ZERO: &str = "0000000000000000";
@@ -376,7 +376,14 @@ fn inspect(custody: &Custody, pin: &str, entries: usize, context: Context) -> io
         },
         user_namespace: pair("user")?,
         observer_start,
-        python_sha256: file_digest(Path::new(PYTHON))?,
+        // Only a sealed command or a sealed development session retains
+        // this process-local reference. The cold measurement, the peer and
+        // ordinary full-inventory watchers still hash the file directly.
+        python_sha256: if context == Context::Sealed {
+            custody.observer.digest()?
+        } else {
+            file_digest(Path::new(PYTHON))?
+        },
     };
     Ok(Observed {
         bytes: encoded(&record)?,

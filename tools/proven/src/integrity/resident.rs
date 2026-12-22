@@ -15,6 +15,7 @@
 
 mod development;
 mod immutable;
+mod observer;
 mod sealed;
 pub use sealed::measurement_request;
 pub(crate) use sealed::{peer_namespace, peer_status};
@@ -205,6 +206,7 @@ struct Custody {
     executable: File,
     mount: Mount,
     images: Option<immutable::Images>,
+    observer: observer::Interpreter,
 }
 
 impl Custody {
@@ -225,6 +227,7 @@ impl Custody {
             executable: File::open(format!("{TASK}/exe"))?,
             mount: Mount::open(root)?,
             images: None,
+            observer: Default::default(),
         };
         custody.check(root)?;
         Ok((root.to_owned(), custody))

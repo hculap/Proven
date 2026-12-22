@@ -76,6 +76,7 @@ impl Fixture {
                 record: String::new(),
             },
             images: None,
+            observer: Default::default(),
         }
     }
 }

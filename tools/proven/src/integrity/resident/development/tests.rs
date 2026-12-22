@@ -98,6 +98,7 @@ impl Fixture {
                     executable: File::open(self.root.join(CLI)).unwrap(),
                     mount,
                     images: None,
+                    observer: Default::default(),
                 }),
                 witness: None,
             }),
