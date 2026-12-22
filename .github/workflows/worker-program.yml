@@ -52,6 +52,7 @@ jobs:
           python3 -IBS toolchain/worker/companion/test_projection.py -v
           python3 -IBS toolchain/worker/companion/test_restore.py -v
           python3 -IBS toolchain/worker/companion/test_program.py -v
+          python3 -IBS toolchain/worker/companion/test_candidate.py -v
           python3 -IBS toolchain/iteration/loopback/test_worker.py -v
           python3 -IBS toolchain/worker/companion/test_handoff.py -v
           python3 -IBS toolchain/iteration/loopback/test_restore.py -v
@@ -88,7 +89,7 @@ jobs:
       - name: Check each worker generation through graph, compilation, proof, rejection and publication
         run: |
           set -euo pipefail
-          python3 -IBS toolchain/worker/companion/assembly.py exercise --program
+          bash toolchain/worker/companion/program-resources.sh
           jq -e '.format == "proven.worker-program-review.v1" and .status == "OBSERVED" and
             .workerProgram.signed == false and .workerProgram.releaseCredit == false and
             (.unobservedImages | length) == 0' out/iteration/evidence/worker-program-review.json
