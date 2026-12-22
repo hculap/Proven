@@ -113,7 +113,13 @@ impl Identity {
             && self.user_namespace == other.user_namespace
     }
 
-    fn task(pid: u32, user: (u32, u32), exe: &str, pin: &str, sibling: bool) -> io::Result<Self> {
+    pub(super) fn task(
+        pid: u32,
+        user: (u32, u32),
+        exe: &str,
+        pin: &str,
+        sibling: bool,
+    ) -> io::Result<Self> {
         let base = proc(pid);
         let held = File::open(&base)?;
         let sample = || stat(&fs::read_to_string(base.join("stat"))?, pid);

@@ -4,6 +4,7 @@
 //! The operator must independently enforce the enrolled source and cache
 //! policy, exclusive namespaces, application listeners and final drain.
 
+pub mod dispatch;
 mod identity;
 mod journal;
 mod network;
