@@ -1,0 +1,560 @@
+{
+  "artifacts": {
+    "baseline": {
+      "artifact": 17462870624,
+      "job": 156967290874,
+      "payloadSha256": "add03823408b5f57e5b8f4ad3350a1553c59f6594ad30e6ddfceb249f3834d89",
+      "run": 50856660266,
+      "zipSha256": "bd64fa014a9d22d1947610d2ac9efd628d88986aeba1acf4aec5888268aedbe2"
+    },
+    "control": {
+      "artifact": 17509693122,
+      "job": 157345518828,
+      "payloadSha256": "1c6547521713a1b1df102a55d5be378136b7bd54a3bf021f2a0b51e7bae04dfd",
+      "run": 50967785862,
+      "zipSha256": "d246d1842753743543e631e67b266d1067e370c28dc9a281a7d73f8bd1a8a7fe"
+    },
+    "edited": {
+      "artifact": 17462910569,
+      "job": 156967290733,
+      "payloadSha256": "f9cb7a7dbf3c21ef170e5a362e3e0f6b79bbb451bda36577c562dc382a2b6e26",
+      "run": 50856660266,
+      "zipSha256": "edacfb268ec9630f04b7ca3713363a3d8111f0100a991e127ef96e6a781c8633"
+    },
+    "native": {
+      "artifact": 17493733926,
+      "job": 157230427534,
+      "payloadSha256": "aa91655b1a79d085934ab5ec79f4ca2a06fce19b9ddb5cef108dd188ce5622ae",
+      "run": 50933176059,
+      "zipSha256": "e1c5e583667f755b4f5dd7ba1d4c74d3e7896907327861e0700a891b17ae68ab"
+    },
+    "repair": {
+      "artifact": 17461934017,
+      "job": 156967290117,
+      "payloadSha256": "6e06c2b699abc2c30c3e4afc3134770d1681138be8a563aefb640fc903d4e93e",
+      "run": 50856660266,
+      "zipSha256": "ae05354dd1688978738d07605a2b38ddc07dc2d57f0f03016cb033b1ab82c338"
+    }
+  },
+  "commandCount": 26,
+  "controlElapsedNs": {
+    "broken": 4583059649,
+    "broken-graph": 466306393,
+    "cold": 513249198330,
+    "cold-graph": 21010780864,
+    "edited": 8639049723,
+    "edited-graph": 668621258,
+    "repair": 8530190010,
+    "repair-graph": 565752622
+  },
+  "controller": "7bc62a01b1b08e1fb3c0bacc7dedac2c9d8c3068",
+  "dependencies": {
+    "excludedProducts": [
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/access/access.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/alloc/alloc.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/core/core.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/global/global.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/heap/heap.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/os/os.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/library/std/std.rto",
+      "bazel-out/k8-fastbuild/bin/external/rattle+/rattle"
+    ],
+    "externalSources": 4425,
+    "normalizedMethodsSha256": "bf7f838e03047247ee9fb66dc719a546987aa7d9d4fd848a267f55e5863f2fed",
+    "projectionSha256": "e71a5ef7d3f5da2cb6ab7b86ab58e22af1502fded5eb555ffc74d4d6f7423be7",
+    "runtimeSources": 11,
+    "sharedMethods": 54,
+    "sourceInputsSha256": "a807b71ea49672f82b1d38b93e1ab523a286f3bf619fef5941f244adc5d91af6",
+    "upstreamMatched": 10976,
+    "workerUpstreamSha256": "92dfc96f03090c02f2b10b8400db21c20fcce0e3c20f381edb409fe8b78f7858"
+  },
+  "format": "independent-admission-study.v1",
+  "graphs": {
+    "control": [
+      750,
+      "96d77daaddcb50b5274068636efda6020145aea0b563b8ea8591302f528f9c25"
+    ],
+    "domain": [
+      747,
+      "dc6842bd5ee6bfc5ca78d33980f2a85952063766e90c33136432d7350d2d90c6"
+    ],
+    "native": [
+      749,
+      "5ccc449278ec4909278444ee5181dcfd3a45913ae62a29962bc349879fea190e"
+    ]
+  },
+  "normalizedAppGraphSha256": "4a89f18376bc9e3d320835bb24594113814fdaf48e69cf6f0ba974323087ee9a",
+  "originalSha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "refusals": [
+    "compiler",
+    "argument",
+    "environment",
+    "cache-hit",
+    "consumed-digest",
+    "duplicate-input",
+    "failed-theorem-output",
+    "false-success",
+    "different-source",
+    "missing-proof",
+    "stale-publication",
+    "other-error",
+    "mismatched-BEP",
+    "wrong-launch"
+  ],
+  "releaseCredit": false,
+  "views": {
+    "baseline": {
+      "allControlSha256": "a39d7569441157344f927ef4a5947994f411d5b0c06e15ebeb1f14995399bfc8",
+      "allNativeSha256": "86da559fece7c1b291280adceb9050181603574c7ab120612479c19013a307c5",
+      "control": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "807cd6cbcb06606f11325768c15d289442ae74e718bfb943f9db12aaa895d1b5",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "2583a5e053ccc2fad9b0ee6e0eb44eaa957c536d181e4dd4b9ef7dd7ed9fa431"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "d5d485880e3acc3e081e051ce9c8711aefb6b0a029b8674a07495c4c229f8daf",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "86d335e22f47df13e734dc05f1092a0ae80abb3c5ce6e9565c46de65b54c7f26",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "881e704615dc8fc93ef9a69aaca007717b39844a05c105ba13829a98dd68a500"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "3aaebe8645a4dd4b084f1a15064f35346c9d694c8786591b5b3335ae8f250f5c",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "ce3c8476504437397060342c1431ff9aa90d967de237f1441867d09cc18c926a",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "83cffbcaa3975c64cb9f108378f30be951cb04688c29e4dcc03ce28872ff0678"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "10142039bdfa9194e86640f222cd2844b4f22ffa7a42e6c2bf6ecd8d89483f0e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "ce3c8476504437397060342c1431ff9aa90d967de237f1441867d09cc18c926a",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "eac19ee0771a6440f1cfb6a97c34f9b746e479696edc811e587712b9fcdf055d"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "39b9264b88db99479ff7d3da1fb412d17f8b71fcc8611dcf7fd68ca9d6265cc7",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "456643f9510ff469456f035da6545b2e7ba7b76a4c1a6146183873e2a4cdcb9c",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "ec1e08edb9fb58b700b9206cf3ffbda6e1ae964eabaad38fc27ca8d2b7277a25"
+        }
+      },
+      "controlCacheSha256": "d0082eb9ba0261da5f65beb28adbc5f81e6907bed7d589cd9a4ed034e103152a",
+      "domain": true,
+      "inputsSha256": "9815d67a509e05f17832ac7294af8de0839285b65aaf29bbba70ad820c4c0cd8",
+      "native": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "807cd6cbcb06606f11325768c15d289442ae74e718bfb943f9db12aaa895d1b5",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "2583a5e053ccc2fad9b0ee6e0eb44eaa957c536d181e4dd4b9ef7dd7ed9fa431"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "ab8640a7192dc72f00edf23175a8897e764e9747ae6a2d70716c25e27db0abfe",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "4bd2eb0b6930ee32aeefff920c65f57a00a3a4649f78533519bc8dff042df186",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "3a6926b6dbf9659f22fd859308f2403ca72352fb2f34d361a7edc24f9853dae4"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "d65c4ff4e3b2265812d15ece21a98a10d300f9282da9e876e2e4cede66ce903e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "af29ac0c01e8b20fb2f246318fe3cd3502fc7f19cd7aee73f3988c8e19383031",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "ac88e48a2829b17fca03e07eda4f9156cae30bba170b76b986730c5b34428d77"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "bb392afab82020f2229993b886ad87d3e22a1b8fa98f218cd9f38f14b0ca0d16",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "af29ac0c01e8b20fb2f246318fe3cd3502fc7f19cd7aee73f3988c8e19383031",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "b7a6c46616aede0ec34ceefe70b2b6067bf4b98ddc13c28999579d6216afbada"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "0bce91b900cb50d139d8d57d0bc11a354082ccd1a9b05c97d13095f245673049",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "fa5ec484b6c48fa5d86bb91ea21433a995894bea68812f79db75f39e05e4d61a",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "ea7ebfb53c81980727dbb1bb0d334024829147140dc22598faf70a4910ac1aa6"
+        }
+      },
+      "nativeCacheSha256": "40edb48598dd23920460c00be45266f666aabe45886db439b9df0094b8c58e18",
+      "nativeProducts": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "2c17230d253f72f3092bdf4f7a0775a18ef51875650aa0c7be4566fb4b1be01f",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "660c30bec6c4f6aae443b8249758275526ee2e31d2cdce93ca31422e2516190d",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "ca7971e5e2deb745ab942ff2dc5eba823a2aa014e83e12bec3c5f16c9a271690",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "e40b25c0083693b1f5975b846300eb9209213400f33878eab045579507b2e389",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+      },
+      "nativeProductsSha256": "2da59baeac231ae3e799b004f255c6dcae6840240fba8de34486c8f062c8ce0c",
+      "normalizedMethodsSha256": "a628f6730d83d8ecf4d38adefe11023743a8091a6e5f1f463f83a27a026b2945",
+      "outputsWithDifferentDigest": 478,
+      "products": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "9def98a25cf8554673d7153e05244e43c2cbebf24b7fd4c26b81d113ff2b9162",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "3391d3594333c906d38c947e3f34cf04af3a675112901013f45aebe7579ef62c",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "3175caa5200daf3101023813d4f37201fd469d6ca81490113789228bf50bbe4e",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "875a6c9994b11f3fb96dd1f268b1bb77d82ef5a405e486f59ea2ed48c8eb0e28",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "ca87d68fbadd74ae8dc2527604debfaacf57698392df62f4b726cfe6a807291d"
+      },
+      "productsSha256": "4c06fbde77b77849bbd00db752e87be4d8c17cc3a3ffa5d1bf8b9f1030c80d82",
+      "publishedBytes": 316848,
+      "treeFiles": 474
+    },
+    "broken": {
+      "allControlSha256": "f9d19b2f830349988e0a836f1dc317ef4f1cb231137f527a13018210d195b708",
+      "allNativeSha256": "4b49746e1243eea5a3aff61c3bc542d84bd38579896209f18929ed0713841459",
+      "control": {
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "d5d485880e3acc3e081e051ce9c8711aefb6b0a029b8674a07495c4c229f8daf",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "90237ade33ce0ba83fab70751fdae029d20af111e6e5f713f2e481d56bbbedb8",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "9dfdda417dd4718f0f4a9cd375e5266d4691a6e3f98de2a783f7d2c7880012c0"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "3aaebe8645a4dd4b084f1a15064f35346c9d694c8786591b5b3335ae8f250f5c",
+          "exit": 1,
+          "inputCount": 4892,
+          "inputsSha256": "ed724f598e1f358daf8370bf8ac3f5c06e53f2eb58f1e5cf2557fc6272329b89",
+          "method": "RattleTheorem",
+          "outputCount": 142,
+          "outputsSha256": "2b724e6d3bad4ee18158ca8635042f5767885b64ff310f2c25ccb69b2c6a6dca"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "10142039bdfa9194e86640f222cd2844b4f22ffa7a42e6c2bf6ecd8d89483f0e",
+          "exit": 1,
+          "inputCount": 4892,
+          "inputsSha256": "ed724f598e1f358daf8370bf8ac3f5c06e53f2eb58f1e5cf2557fc6272329b89",
+          "method": "RattleTheorem",
+          "outputCount": 167,
+          "outputsSha256": "9bda897a293e9d18183e98edcf343e28ab2f78cba6572417ab41eb83a9e8a187"
+        }
+      },
+      "controlCacheSha256": "6ede2fc9611ad6ee4753e29d7fa85b88c1c98b565b675f26674c40ea9b4fd8b3",
+      "domain": false,
+      "inputsSha256": "ba76edfd45f3f84791aa629bcc20b1356020eeb6593fc8bb2f3f3bb5410c3b18",
+      "native": {
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "ab8640a7192dc72f00edf23175a8897e764e9747ae6a2d70716c25e27db0abfe",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "48adcbae78e1f3a6e66b3ba5263d6e78b0269e26bb71e4b7cb54f005f3f5be0a",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "d666e042be56c41230047fec0a167f3aa32c0fb632d0a8c7c6cea69049f43ae9"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "d65c4ff4e3b2265812d15ece21a98a10d300f9282da9e876e2e4cede66ce903e",
+          "exit": 1,
+          "inputCount": 4892,
+          "inputsSha256": "fc9b38f34fe0eb92bc9c5743cfeabba6a69ef96aae01f71624734a971278116b",
+          "method": "RattleTheorem",
+          "outputCount": 142,
+          "outputsSha256": "9b1fe208956d5a257d4321cc0a6171d3416f8bdf8c71442bac41f6a2b212aca8"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "bb392afab82020f2229993b886ad87d3e22a1b8fa98f218cd9f38f14b0ca0d16",
+          "exit": 1,
+          "inputCount": 4892,
+          "inputsSha256": "fc9b38f34fe0eb92bc9c5743cfeabba6a69ef96aae01f71624734a971278116b",
+          "method": "RattleTheorem",
+          "outputCount": 167,
+          "outputsSha256": "8edd5a8257e727f975340b897c65c3a3d60281d9462285763ed6afc16fc8b0d3"
+        }
+      },
+      "nativeCacheSha256": "098c1e6b8dad3bff5509d49b08fe15fbf2d22f0491b39538e18e887c3050358f",
+      "nativeProducts": {
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "a95d6c9b34ccc7c1988fc6788d8b40f3e8444f1cee71b374587a9d314decfadc",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "660c30bec6c4f6aae443b8249758275526ee2e31d2cdce93ca31422e2516190d"
+      },
+      "nativeProductsSha256": "b032c45f9ab8ad0c61b56e6da5f2411f355967fedf04936bb90ba70dcf96a616",
+      "normalizedMethodsSha256": "7ae8ba6a5b7bd3c112989d321143b12267e104161b3bfb88f76344d747decfbb",
+      "outputsWithDifferentDigest": 311,
+      "products": {
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "bf0157a98b49ac83ec5882c883ce65edabe8289ab8170ba27b2bdd57bf48488c",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "3391d3594333c906d38c947e3f34cf04af3a675112901013f45aebe7579ef62c"
+      },
+      "productsSha256": "de312b0f39d20375ea0773499e1ac27adb280e756826f17067c4e9965f265278",
+      "publishedBytes": null,
+      "treeFiles": 309
+    },
+    "edited": {
+      "allControlSha256": "608ab0166bbbf7ba1e8b3f4be78af12d08160e42e0ea622a89bdee102eadee2b",
+      "allNativeSha256": "5f04f10461eb968766141c2e751453404b749497c6461dd762a4ca6cfeecfa8a",
+      "control": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "7ced14b57db9bd5b540b486f2f0ee5a7e9878855bcf19e72a120c06299910ae4",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "f5501e198150df71872d422a581de49ea0c186fb342c348325f2a48ad105de18"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "d5d485880e3acc3e081e051ce9c8711aefb6b0a029b8674a07495c4c229f8daf",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "99f9535387fda5e23becdb3bd2a8f4bee33e8f3b53aa206825fb6519afa2cf5d",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "9a3114aa7e2e65e1962080389cfd0e7e8a18490269a0e329c35fd9c60a7e7569"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "3aaebe8645a4dd4b084f1a15064f35346c9d694c8786591b5b3335ae8f250f5c",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "ceadf889030d74cae63cc48338509c66a0d67fc28a295104738c3c1d1c99f7d0",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "a04838342f8caadb43d78d52d09ac1fdd8a18811063330bfcdb205250c5bd232"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "10142039bdfa9194e86640f222cd2844b4f22ffa7a42e6c2bf6ecd8d89483f0e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "ceadf889030d74cae63cc48338509c66a0d67fc28a295104738c3c1d1c99f7d0",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "450e02a3421ef28d4cae832f8a48a874b5d0aca4d0585605cc92f1cc25727d75"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "39b9264b88db99479ff7d3da1fb412d17f8b71fcc8611dcf7fd68ca9d6265cc7",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "ff6f8b1418ce5cb49a61d0caa09b16766b217504f5f7ad94794ea68495fb9450",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "a7dfcc499386b6aaffe9042e4309f8de1dfded614ef568f567998abb8ee3a8ab"
+        }
+      },
+      "controlCacheSha256": "eead8e9661409bc453b4e0867c963f83ed18213ddba2fad26e99c0f9d00171f6",
+      "domain": true,
+      "inputsSha256": "2857be119534e40002cf41ce191d15d4fbf996bd7bdb12a4cf401d4f64be0111",
+      "native": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "7ced14b57db9bd5b540b486f2f0ee5a7e9878855bcf19e72a120c06299910ae4",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "f5501e198150df71872d422a581de49ea0c186fb342c348325f2a48ad105de18"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "ab8640a7192dc72f00edf23175a8897e764e9747ae6a2d70716c25e27db0abfe",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "e7260afc7b903160b47df15c4f25c308308d0456a49f53d93058f2986f45090d",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "beae5404955588a4139d76db082e34238dcf0b5bef2b50812b77dcb8c0185e48"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "d65c4ff4e3b2265812d15ece21a98a10d300f9282da9e876e2e4cede66ce903e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "a0701396ca4e02edf43d6328c4adf2ad2f17c656cf77ddfd0a92423bbfa42f35",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "371bec820a5095259d30dbe6268624ad09266002a34588fae93961aa35d6e2e7"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "bb392afab82020f2229993b886ad87d3e22a1b8fa98f218cd9f38f14b0ca0d16",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "a0701396ca4e02edf43d6328c4adf2ad2f17c656cf77ddfd0a92423bbfa42f35",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "c7c0f0d1d7e89a6baa22099d97a653caf67a8c5fb05076a2558654a2994c5db4"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "0bce91b900cb50d139d8d57d0bc11a354082ccd1a9b05c97d13095f245673049",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "e90ec4158712ae829e27e5ff0ac8a1fa3cda159d106c44e3f25adbdc4076a993",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "251205b2ed1ec44a8fc00520ca2ef5198e5154e9a8e3be926f3eb0740375eb9d"
+        }
+      },
+      "nativeCacheSha256": "97b08b6af6b96bae5df8fcb8665fff70442c1915c45b64bdb2ccfd6f4d402eee",
+      "nativeProducts": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "493fcfbde02ab3cf0edd52f3360ea979ea7d8e0ae907bfdb379c9c2b08b73586",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "660c30bec6c4f6aae443b8249758275526ee2e31d2cdce93ca31422e2516190d",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "bf0268c1ed060237cffb5c812436417f426be28b739709ba454831ed50588047",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "b3e75556fc39fdc7cd20619f089550740193ce3a767efe385237fee09b920276",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+      },
+      "nativeProductsSha256": "00ece4a9d0b2aec2fe9896d4f6a38e66ba3fdf8d88d228efb3b680e540e01392",
+      "normalizedMethodsSha256": "a628f6730d83d8ecf4d38adefe11023743a8091a6e5f1f463f83a27a026b2945",
+      "outputsWithDifferentDigest": 478,
+      "products": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "23ab1832463f6f7c75a4bb22e36a6de90b495592be0ac00b5cc4884e82552a8e",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "3391d3594333c906d38c947e3f34cf04af3a675112901013f45aebe7579ef62c",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "fc7c71fe7c72135923bdad57cef96cbcd702fb7839c502b62bb9e9390905afda",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "c293d02a129b7d3344791d63145a242e83821c8901aa8ed4ff086c4032aeb159",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "da97fe7e048d9c15a301d7e7025b2be9254bc8a53110307ab2d7efbc6809e3f0"
+      },
+      "productsSha256": "140cb1bc5eb4cdcad1b0d1058c09651ca5772bdf18d7fbcb8eda0d91c5d0d978",
+      "publishedBytes": 316848,
+      "treeFiles": 474
+    },
+    "repair": {
+      "allControlSha256": "6dff610f577f9c2621cb5dd51666e92baad0973eee16b672f8a8a8ac07516f1c",
+      "allNativeSha256": "48469300e17295f8882f4a5a724d79aa22b2f5f6c15dbf836a17c8927a6fb83d",
+      "control": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "fa1e6036f188774158ea71e5f38994114d9d8b51674269e8748e8384af85cd14",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "8eaaa7e0f8d40e3bd29e3d8841246f928d5def569b951172a6e289e30e84f390"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "d5d485880e3acc3e081e051ce9c8711aefb6b0a029b8674a07495c4c229f8daf",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "90237ade33ce0ba83fab70751fdae029d20af111e6e5f713f2e481d56bbbedb8",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "9dfdda417dd4718f0f4a9cd375e5266d4691a6e3f98de2a783f7d2c7880012c0"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "3aaebe8645a4dd4b084f1a15064f35346c9d694c8786591b5b3335ae8f250f5c",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "525997c6cebba65ede58d38eb6522bf4be02207085cfe49eca0410d3741e3649",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "0691684aad45c51bca4357fadaa0ddabb391db4e18980182ea132f7b4801fc32"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "10142039bdfa9194e86640f222cd2844b4f22ffa7a42e6c2bf6ecd8d89483f0e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "525997c6cebba65ede58d38eb6522bf4be02207085cfe49eca0410d3741e3649",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "9833bf42f9bad9655be10ed0dd234256cc942d3d1cba5d43c13ea2268ffd1e37"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "39b9264b88db99479ff7d3da1fb412d17f8b71fcc8611dcf7fd68ca9d6265cc7",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "ebadda724a0789d8ecc8bb5ab61be0aec2378eed773c2a1b74335b2cb7416c4f",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "e3785916d914e917739bcd12b0f4e8cffb00fcb4b05ee5c0ede8b5df6b78b82c"
+        }
+      },
+      "controlCacheSha256": "ea6f728425b697ad19c29a9ce84b1bdf2affa1db1910ec59fad5a8a7031880f3",
+      "domain": true,
+      "inputsSha256": "c94b0db545c3789ff831b6e96d74a82b13fc6d34b258f8cc02aac820c177e40e",
+      "native": {
+        "bazel-out/k8-fastbuild/bin/app/admission": {
+          "argvSha256": "d1720f0d22ee173538a73fed98ccce7aba2417b202b61c3b6298031d2c0a63c5",
+          "exit": 0,
+          "inputCount": 1,
+          "inputsSha256": "fa1e6036f188774158ea71e5f38994114d9d8b51674269e8748e8384af85cd14",
+          "method": "RattlePublish",
+          "outputCount": 1,
+          "outputsSha256": "8eaaa7e0f8d40e3bd29e3d8841246f928d5def569b951172a6e289e30e84f390"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": {
+          "argvSha256": "ab8640a7192dc72f00edf23175a8897e764e9747ae6a2d70716c25e27db0abfe",
+          "exit": 0,
+          "inputCount": 10,
+          "inputsSha256": "48adcbae78e1f3a6e66b3ba5263d6e78b0269e26bb71e4b7cb54f005f3f5be0a",
+          "method": "RattleBodies",
+          "outputCount": 2,
+          "outputsSha256": "d666e042be56c41230047fec0a167f3aa32c0fb632d0a8c7c6cea69049f43ae9"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": {
+          "argvSha256": "d65c4ff4e3b2265812d15ece21a98a10d300f9282da9e876e2e4cede66ce903e",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "56509c2e0af62a0bb0cf4aaba8ca3c10678133189700fe035dba70b9c05dcb04",
+          "method": "RattleTheorem",
+          "outputCount": 143,
+          "outputsSha256": "8764600b8a571ca5c7e8aa5355b3ed4350a3305694721bd20d009338602a56de"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": {
+          "argvSha256": "bb392afab82020f2229993b886ad87d3e22a1b8fa98f218cd9f38f14b0ca0d16",
+          "exit": 0,
+          "inputCount": 4892,
+          "inputsSha256": "56509c2e0af62a0bb0cf4aaba8ca3c10678133189700fe035dba70b9c05dcb04",
+          "method": "RattleTheorem",
+          "outputCount": 168,
+          "outputsSha256": "ee9359083632ac6345d28c47d52c380daf9dab5683bb5ee9316661ffa9443b19"
+        },
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": {
+          "argvSha256": "0bce91b900cb50d139d8d57d0bc11a354082ccd1a9b05c97d13095f245673049",
+          "exit": 0,
+          "inputCount": 4913,
+          "inputsSha256": "0b155756ee2a8171430b82e0348b2739d94f301ad001b4db1a10daf44130977e",
+          "method": "RattleVerdict",
+          "outputCount": 166,
+          "outputsSha256": "addde28cb1cfd78b4d0b558164bb665600199853bb41ce77c6405ec200268553"
+        }
+      },
+      "nativeCacheSha256": "44f8fd8ceabb2a7ae0e4be608f096a114c3ba76574189bb6890fee02b54b46a5",
+      "nativeProducts": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "a95d6c9b34ccc7c1988fc6788d8b40f3e8444f1cee71b374587a9d314decfadc",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "660c30bec6c4f6aae443b8249758275526ee2e31d2cdce93ca31422e2516190d",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "2f5d903004136c8a167fdce57fe66a15c745eff5be266846361cde9dadab4252",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "d65e8a509d75124094be6cb18363c338f2a23f34631431a8800b0bc2c642e43b",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+      },
+      "nativeProductsSha256": "a33fdcdee84483fb64d48410dae986a190253c0c5de2dbc0d465ecb0274345ef",
+      "normalizedMethodsSha256": "a628f6730d83d8ecf4d38adefe11023743a8091a6e5f1f463f83a27a026b2945",
+      "outputsWithDifferentDigest": 478,
+      "products": {
+        "bazel-out/k8-fastbuild/bin/app/admission": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtb": "bf0157a98b49ac83ec5882c883ce65edabe8289ab8170ba27b2bdd57bf48488c",
+        "bazel-out/k8-fastbuild/bin/app/admission.rtg": "3391d3594333c906d38c947e3f34cf04af3a675112901013f45aebe7579ef62c",
+        "bazel-out/k8-fastbuild/bin/app/admission.tests.theorem": "5a1647be8811e7073bd72c218e2d1b484a69f8bbe971cef7b6dab53e35ed1088",
+        "bazel-out/k8-fastbuild/bin/app/admission.theorem": "2ea04ab0ed891ca63c3b8506a9bf14717a51bf9911fadd4e3a2e8dff6ee46752",
+        "bazel-out/k8-fastbuild/bin/app/admission.verdict": "b68ceda38aa4ef7bafb7b8b54746c0a54278c0a5235c74c657b8cbdf7727fbab"
+      },
+      "productsSha256": "d2f5791c8178d96ca289512aec699b8b4baaab539a87b7e254f4d806534b7956",
+      "publishedBytes": 316848,
+      "treeFiles": 474
+    }
+  },
+  "workerSha256": "c98f560f8c7029dd5d1f641c8505fe7cba04a125c14ee5702c1d6dfc38f44af8"
+}
