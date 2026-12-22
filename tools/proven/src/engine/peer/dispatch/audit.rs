@@ -249,6 +249,11 @@ impl Journal {
                     && input.get(DRIVER).is_some_and(|h| h == driver)
                     && hash(&input)? == entry.inputs_sha256
                     && hash(&output)? == entry.outputs_sha256
+                    && entry.trace.as_ref().is_none_or(|t| {
+                        t.empty_test
+                            == (rule.primary.ends_with(".tests.theorem")
+                                && output.get(&rule.primary) == Some(&digest(&[])))
+                    })
                     && grant.graph_sha256 == plan.graph_sha256
                     && seen.insert(&rule.primary)
                     && nonces.insert(&req.nonce)

@@ -6,6 +6,7 @@ use super::super::{
     protocol,
 };
 use super::*;
+use continuity::Continuity;
 use custody::{Family, Held};
 use files::Snapshot;
 use link::Link;
@@ -68,6 +69,7 @@ pub(in crate::engine::peer) struct Principal {
 pub(in crate::engine::peer) struct Pool {
     principal: Principal,
     fleet: Fleet,
+    history: Continuity,
     root: File,
     seen: Seen,
 }
@@ -90,6 +92,7 @@ impl Pool {
         Ok(Self {
             principal,
             fleet,
+            history: Continuity::default(),
             root,
             seen: Seen::default(),
         })
@@ -106,7 +109,7 @@ impl Pool {
         )
     }
 
-    pub fn idle(&mut self) -> io::Result<BTreeMap<String, Idle>> {
+    fn observed_idle(&mut self) -> io::Result<BTreeMap<String, Idle>> {
         self.root()?;
         let idle = self.fleet.idle()?;
         require(
@@ -116,9 +119,16 @@ impl Pool {
         Ok(idle)
     }
 
+    pub fn idle(&mut self) -> io::Result<BTreeMap<String, Idle>> {
+        let current = self.observed_idle()?;
+        self.history.roster(&current)?;
+        Ok(current)
+    }
+
     pub fn retire(&mut self) -> io::Result<Vec<Stopped>> {
-        self.root()?;
+        self.idle()?;
         let records = self.fleet.retire()?;
+        self.history.retire(&records)?;
         require(self.idle()?.is_empty(), "surviving worker")?;
         Ok(records)
     }
@@ -546,14 +556,22 @@ impl Service<'_> {
             "action outcome does not explain Bazel result",
         )?;
         fs::remove_file(SOCKET)?;
-        let idle = self.pool.idle()?;
-        self.finished = true;
-        Ok(Journal {
+        let idle = self.pool.observed_idle()?;
+        let journal = Journal {
             format: "proven.compiler-actions.v1".into(),
             approval_sha256: self.pin.clone(),
             invocation: self.approval.invocation.clone(),
             commands: std::mem::take(&mut self.observations),
             idle,
-        })
+        };
+        let principal = &self.pool.principal;
+        self.pool.history.append(
+            &journal,
+            &self.approval.project,
+            principal.peer.pid,
+            &principal.engine,
+        )?;
+        self.finished = true;
+        Ok(journal)
     }
 }

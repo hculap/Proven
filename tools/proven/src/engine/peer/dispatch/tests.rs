@@ -5,7 +5,7 @@ const ACTION: &str = "78beae5a-1625-4bdd-915b-e3c117855a4a";
 fn digest_of(n: &str) -> String {
     digest(n.as_bytes())
 }
-fn sample() -> (Request, Grant) {
+pub(super) fn sample() -> (Request, Grant) {
     let compiler = digest_of("native");
     let argv: Vec<_> = [
         DRIVER,

@@ -210,6 +210,7 @@ record!(Acknowledged {
 
 mod audit;
 mod broker;
+mod continuity;
 pub(super) use broker::{Journal, Pool, Principal, Service};
 mod custody;
 mod files;
