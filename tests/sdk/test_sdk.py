@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -81,6 +82,13 @@ class OfflineChecks(unittest.TestCase):
         for shown in (session, session.replace(": ", ":"), f"  preview  {json.dumps(row)}\n"):
             self.assertEqual(p.previewed(shown + line), {"b" * 64})
         self.assertEqual(p.previewed(line), set())
+
+    def test_a_program_without_arguments_is_no_session(self):
+        result = {"mode": "standalone", "binarySha256": "a" * 64}
+        with mock.patch.multiple(p, host=dict, native=lambda _: "a" * 64):
+            driver = q.Rehearsal(Path("/usr/bin/true"), self.root / "work", self.root, result, 10)
+            event, stdout, payload = driver.run("standalone", [], root=True)
+        self.assertEqual((event["status"], stdout, payload), (0, "", None))
 
     def test_http_and_oas(self):
         body = b'{"message":"Hello, world!"}'

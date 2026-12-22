@@ -206,7 +206,7 @@ class Rehearsal:
         p.require(event["afterInputsSha256"] == event["inputsSha256"], f"source changed during {name}")
         stdout = (folder / "stdout").read_text()
         # A session can show a preview before it refuses or serves.
-        payload = json_output(argv, stdout, args[0] == "dev" and "--help" not in args)
+        payload = json_output(argv, stdout, args[:1] == ["dev"] and "--help" not in args)
         if "--help" in argv:
             p.require(re.search(rf"\b{args[0]}\b", stdout), "help omitted command")
         if event["status"] and message is None:
