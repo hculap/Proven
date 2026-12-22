@@ -285,3 +285,51 @@ No x86 latency decision follows from this measurement.
 | `cargo clippy --locked --offline --all-targets -- -D warnings` | Exit 0 | `paired-clippy1.log` `9d80ae79c8cae47b24adefbaf4a5843d5d8f4fb9ef26a24ce8a37afb81e9c8cc` |
 | `cargo test --locked --offline --lib engine::iteration::tests::hosted -- --ignored --nocapture` | `50890217734` archived replay passed | `paired-full1.log` `1d696e0b1fa04b54d5e8744ff16607cfc0ff54f8d890858931c4717b852db5ba` |
 | `cargo test --locked --offline --lib engine::upstream::tests:: -- --ignored --nocapture` | All 4 passed, including original cold and warm captures | `restore-md3.log` `3831421e98ab4b726ce153e7a29a4c7733ef5996c10945137ba81522e97d659a` |
+
+## Executed library, rejected custody
+
+[Run 50959062504](https://github.com/hculap/Proven/actions/runs/50959062504/job/157316804342)
+at `d9de71d114f8af11c0128d127b2857a9c814360f` exited the guest successfully.
+Step 9 then rejected `library/os/os.rts` as a symlink during product collection.
+Step 10 was skipped. No library archive, authorization or release credit exists.
+
+| Original | SHA-256 of GitHub ZIP | SHA-256 of inner tar.zst |
+| --- | --- | --- |
+| `worker-kit-1` 17505986826 | `e014f3d69ccca323eb2c836fd7b5e9b562ad48556c89ee681e7bcaf2f1eac96e` | `1f5b6daafb65a8a1984f7b0953b8857250238def7a2963bf459b237a9d04260f` |
+| `worker-commission-1` 17507423256 | `8b0829f4a9b80305bcc732c88c6b1beb6a493faf2298fd7aac909fa3cc19cbe5` | `7f195ca9e8be02a855c8d1812f34cf679eb9f64490437213f4f2d0c0e7edcfa7` |
+
+The authenticated `iteration.sha256` has SHA-256
+`ee566bb5702edbea3145164435be275926b00c48112ca469541c2decb000be1f`.
+The native inventory hashes to
+`31d628036a4e4310d1daeac83886f6684cb2032a5f26ed0804310bb78d6afb39`.
+Graph `e178f2b4-1bcf-4c7c-bb63-b19caacad974` precedes Upstream
+`c0f11e7b-79f5-486b-ad31-ef3e0d1fc17c`.
+The latter records 56 sandboxed spawns, including 51 compiler calls.
+The original dispatch log hashes to
+`59595d9738b4ffee3c297ee09ccc77fc296519757d8d957bf4b75ebfd77cc315`.
+
+Replay with the original `commission_review.review` from the pinned
+Git revision also rejected repeated directory identities. Across 51
+different sandbox numbers, the journal contains 11 directory identities.
+The prior request had returned a result on each of the 40 reassignments.
+The old log cannot establish whether the acknowledgment and connection
+shutdown had finished. See the separate diagnostic review
+`r10/general-ticket/cold-review/refusal-50959062504/REVIEW.md`,
+SHA-256 `0a1b5772333b74cc9fac15056123e7dcdba7a62e1536c54c1a851f4eb53ed1a5`.
+The original output inventory omits the physical link targets.
+
+At `f4141c99` the collector records the seven development links dictated by
+`rattle/bazel/rules.bzl` lines 119–126 using `readlink`.
+It checks each literal against the graph, owning configuration and
+measured regular target. Broker handles stay live through shutdown.
+Only disjoint use with distinct sandbox numbers is permitted.
+The independent readers at `a2fda6c1` require physical links and a
+complete dispatch chronology before trusting the library capture.
+
+| Recheck | Result | Log under `r10/` and SHA-256 |
+| --- | --- | --- |
+| `cargo test --locked --offline --all-targets` | 238 passed, 48 environment-dependent ignored | `rust/reports/directories1.log` `bc708103769e2c43bde993dca563c907275576f8388cc11e305b55686e338735` |
+| `cargo clippy --locked --offline --all-targets -- -D warnings` | Exit 0 | `rust/reports/directories-clippy1.log` `52b66728512075a9e8b903865def94330e8824f508495db6a0f4649370a9ace3` |
+| Offline Python observer and companion suites | 114 passed, 1 separate archive fixture | `initial/comp-time2.log` `e7ea1583c8d7321d3fcb1629dc40ae9d29180857e027c061841fff2198c3d21b` |
+| `bash tests/worker/cold_replay/controls.sh` per reader README | 6 current and 12 historical controls passed | `commission/independent/independent-controls-3.log` `12eb75ca6ec02a3791375d60a42fa47918755dd31cb2a4826a668ac84f8c97b7` |
+| `bash tests/worker/restore_replay/controls.sh` per reader README | 15 passed | `commission/independent/restore-controls-2.log` `b93ce5a795c4337f1f91eea7248dd1255de4ed7e8e8e44f2e84acd308eb37a3d` |
