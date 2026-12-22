@@ -234,6 +234,8 @@ class Subjects:
             return {PROOF: self.fixture["broken"][PROOF]["text"].encode()}
         if (before, after) == ("broken", "restored"):
             return {PROOF: None}
+        if (before, after) == ("restored", "starter"):
+            return dict.fromkeys(self.fixture["edit"])
         require({before, after} == {"stale", "restored"}, "unexpected edit")
         # Undo from the pinned starter bytes in the guest, independently verify both sides.
         return {

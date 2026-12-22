@@ -19,13 +19,14 @@ from subjects import (
 )
 
 BUDGET_NS = 5_000_000_000
+PREVIEW_NS = 3_000_000_000
 
 
-def over_budget(warm):
+def over_budget(warm, limit=BUDGET_NS):
     require(
         all(type(v) is int and v > 0 for v in warm.values()), "invalid warm latency"
     )
-    return sorted(k for k, v in warm.items() if v > BUDGET_NS)
+    return sorted(k for k, v in warm.items() if v > limit)
 
 
 def envelope(reply, command, status):
@@ -209,6 +210,154 @@ def wire(folder, port, subjects, view):
             )
 
 
+def unverified(reply, status):
+    """No reader may take a preview event for a result about a proof."""
+    envelope(reply, "dev", status)
+    no_verdict(reply)
+    require(
+        reply["result"] == ("PREVIEW_FAILED" if status else "PREVIEW_UNVERIFIED")
+        and reply["complete"] is False
+        and reply["runId"] is reply["invocationId"] is None
+        and reply["freshness"] == "UNKNOWN"
+        and reply["artifacts"] == []
+        and len(reply["limitations"]) == 1
+        and reply["limitations"][0].startswith("Unverified preview."),
+        "unlabelled preview",
+    )
+    row = reply["data"].get("preview")
+    if status:
+        require(row is None, "a failed preview names a program")
+    else:
+        require(
+            row.keys() == {"verified", "address", "port", "pid", "sha256"}
+            and row["verified"] is False
+            and row["address"] == "127.0.0.1:8080"
+            and row["port"] == 8080
+            and checksum(row["sha256"]),
+            "wrong preview identity or loopback address",
+        )
+    return row
+
+
+class Watch:
+    """One development session. The scenario calls these steps in order."""
+
+    def __init__(self, exercise, proc):
+        self.exercise = exercise
+        self.tape = exercise.tape
+        self.proc = proc
+        self.generation = 1
+        self.start = proc.start
+        self.pending = True
+        self.pid = self.shown = None
+        self.stopped = 0
+        self.preview()
+
+    def receive(self, label):
+        doc = self.proc.receive(label)
+        require(doc["data"]["generation"] == self.generation, "wrong dev generation")
+        return doc
+
+    def boundary(self, label, result):
+        doc = self.receive(f"{label}-{self.generation}")
+        envelope(doc, "dev", 0)
+        no_verdict(doc)
+        require(
+            doc["result"] == result
+            and doc["data"] == {"generation": self.generation}
+            and doc["runId"] is None,
+            "missing or reordered reload boundary",
+        )
+
+    def edit(self, view):
+        self.start = self.tape.edit(view)
+        if self.pending:
+            self.boundary("superseded", "SUPERSEDED")
+            self.stopped += 1
+        self.generation += 1
+        self.boundary("reload", "RELOADING")
+        self.tape.stopped(self.pid)
+        self.pid = self.shown = None
+        self.pending = True
+
+    def preview(self):
+        label = f"preview-{self.generation}"
+        doc = self.receive(label)
+        self.shown = unverified(doc, 0)
+        require(
+            doc["snapshot"] == self.tape.subjects.source_id(self.tape.view),
+            "preview of another source",
+        )
+        self.pid = self.shown["pid"]
+        folder, answered = self.tape.live_preview(self.proc, self.shown, label)
+        wire(folder, self.shown["port"], self.tape.subjects, self.tape.view)
+        self.exercise.intervals[label] = answered - self.start
+        # The first preview of a session also compiles the standard library.
+        if self.generation > 1:
+            self.exercise.previews[label] = answered - self.start
+
+    def save(self, view):
+        self.edit(view)
+        self.preview()
+
+    def terminal(self):
+        label = f"generation-{self.generation}"
+        doc = self.receive(label)
+        step = self.proc.steps[-1]
+        self.exercise.intervals[label] = step["receivedNs"] - self.start
+        self.exercise.record(label, doc, step, "dev")
+        self.pending = False
+        return label, doc
+
+    def proved(self):
+        label, doc = self.terminal()
+        require(
+            doc["result"] == ("STARTING" if self.generation == 1 else "RELOADED")
+            and doc["address"] == "127.0.0.1:8080"
+            and doc["port"] == 8080
+            and "preview" not in doc["data"]
+            and doc["data"]["servicePid"] != self.pid,
+            "wrong live event or loopback address",
+        )
+        folder = self.tape.live_elf(self.proc, doc, label)
+        wire(folder, doc["port"], self.tape.subjects, self.tape.view)
+        self.pid = doc["data"]["servicePid"]
+        self.shown = None
+
+    def disproved(self):
+        """The rejected program stays up as the same labelled preview."""
+        _, doc = self.terminal()
+        require(
+            doc["result"] == "RELOAD_FAILED" and doc["data"]["preview"] == self.shown,
+            "broken edit not clearly identified",
+        )
+        folder, _ = self.tape.live_preview(
+            self.proc, self.shown, f"kept-{self.generation}"
+        )
+        wire(folder, self.shown["port"], self.tape.subjects, self.tape.view)
+
+    def refused(self, view):
+        """The review refuses both the preview and the proof of this edit."""
+        self.edit(view)
+        docs = {}
+        for index in (1, 2):
+            doc = self.receive(f"refusal-{self.generation}-{index}")
+            require(
+                doc["exit"] == 3
+                and all(d["code"] == "REVIEW_DRIFT" for d in doc["diagnostics"]),
+                "not refused by the review",
+            )
+            docs[doc["result"]] = doc
+        require(docs.keys() == {"PREVIEW_FAILED", "RELOAD_FAILED"}, "missing refusal")
+        unverified(docs["PREVIEW_FAILED"], 3)
+        envelope(docs["RELOAD_FAILED"], "dev", 3)
+        no_verdict(docs["RELOAD_FAILED"])
+        require("preview" not in docs["RELOAD_FAILED"]["data"], "refused program runs")
+        self.exercise.refused(docs["RELOAD_FAILED"])
+        self.tape.stopped()
+        self.pending = False
+
+
 class Exercise:
     def __init__(self, tape, app):
         self.tape = tape
@@ -217,7 +366,9 @@ class Exercise:
         self.intervals = {}
         self.jobs = {}
         self.warm = {}
+        self.previews = {}
         self.refusals = {}
+        self.stopped = {}
 
     def record(self, name, doc, step, command, *, only=False, background=None):
         view = self.tape.view
@@ -345,48 +496,66 @@ class Exercise:
 
     def dev(self):
         tape = self.tape
-        prior = None
         with tape.run("watch", ["dev", "--json"]) as proc:
-            for index, view in enumerate(
-                ("starter", "restored", "broken", "restored"), 1
-            ):
-                label = "generation-" + str(index)
-                if index == 1:
-                    start = proc.start
-                else:
-                    start = tape.edit(view)
-                    changing = proc.receive("reload-" + str(index))
-                    require(
-                        changing["result"] == "RELOADING"
-                        and changing["data"]["generation"] == index,
-                        "missing or reordered reload boundary",
-                    )
-                    no_verdict(changing)
-                    tape.stopped(prior)
-                doc = proc.receive(label)
-                step = proc.steps[-1]
-                self.intervals[label] = step["receivedNs"] - start
-                require(doc["data"]["generation"] == index, "wrong dev generation")
-                self.record(label, doc, step, "dev")
-                if view == "broken":
-                    require(
-                        doc["result"] == "RELOAD_FAILED",
-                        "broken edit not clearly identified",
-                    )
-                    prior = None
-                    tape.stopped()
-                    continue
-                require(
-                    doc["result"] == ("STARTING" if index == 1 else "RELOADED")
-                    and doc["address"] == "127.0.0.1:8080"
-                    and doc["port"] == 8080,
-                    "wrong live event or loopback address",
-                )
-                folder = tape.live_elf(proc, doc, label)
-                wire(folder, doc["port"], tape.subjects, view)
-                prior = doc["data"]["servicePid"]
+            watch = Watch(self, proc)
+            watch.proved()
+            watch.save("restored")
+            watch.proved()
+            watch.save("broken")
+            watch.disproved()
+            watch.save("restored")
+            # Daily edits usually arrive while the previous proof still runs.
+            for view in ("starter", "restored"):
+                tape.proving(proc)
+                watch.save(view)
+            watch.proved()
+            watch.refused("stale")
+            watch.save("restored")
+            tape.proving(proc)
         require(proc.exit in (0, 130, -2), "unexpected watcher shutdown")
-        tape.stopped(prior)
+        tape.stopped(watch.pid)
+        tape.quiet()
+        self.abandoned(watch.stopped + 1)
+
+    def abandoned(self, count):
+        """Runs that an edit or the final signal stopped hold no result."""
+        subjects = self.tape.subjects
+        accepted = {subjects.source_id(view): view for view in ("starter", "restored")}
+        left = {p.name for p in local(self.app, "out").iterdir()}
+        left -= self.runs.keys() | self.refusals.keys()
+        require(len(left) == count, "missing or unexplained stopped run")
+        for key in sorted(left):
+            run = local(self.app, "out/" + token(key))
+            state = read(direct(run, "state.json"))
+            require(
+                state["runId"] == key
+                and state["proof"] is None
+                and not (run / "bin").exists(),
+                "a stopped run published a verdict",
+            )
+            self.stopped[key] = {
+                "view": accepted[state["sourceId"]],
+                "stateSha256": sha(run / "state.json"),
+            }
+
+    def refused(self, reply):
+        if reply["runId"] is None:
+            return
+        key = token(reply["runId"])
+        run = local(self.app, "out/" + key)
+        state = read(direct(run, "state.json"))
+        require(
+            key not in self.runs
+            and state["runId"] == key
+            and state["diagnostics"] == reply["diagnostics"]
+            and state["proof"] is None
+            and not state["generated"]
+            and not any(
+                (run / d).exists() for d in ("bin", "build", "check", "generated")
+            ),
+            "rejected snapshot launched work",
+        )
+        self.refusals[key] = sha(run / "state.json")
 
     def strict(self):
         self.tape.edit("restored")
@@ -413,22 +582,7 @@ class Exercise:
             any(row["code"] == "REVIEW_DRIFT" for row in refusal["diagnostics"]),
             "unreviewed dependency was not rejected by policy",
         )
-        if refusal["runId"] is not None:
-            key = token(refusal["runId"])
-            run = local(self.app, "out/" + key)
-            state = read(direct(run, "state.json"))
-            require(
-                key not in self.runs
-                and state["runId"] == key
-                and state["diagnostics"] == refusal["diagnostics"]
-                and state["proof"] is None
-                and not state["generated"]
-                and not any(
-                    (run / d).exists() for d in ("bin", "build", "check", "generated")
-                ),
-                "rejected snapshot launched work",
-            )
-            self.refusals[key] = sha(run / "state.json")
+        self.refused(refusal)
         self.tape.edit("restored")
 
     def exercise(self, suite):
@@ -454,7 +608,7 @@ class Exercise:
             files(self.app, True) == tape.subjects.sources["restored"],
             "final project not restored",
         )
-        observed = set(self.runs) | set(self.jobs) | set(self.refusals)
+        observed = {*self.runs, *self.jobs, *self.refusals, *self.stopped}
         require(
             {p.name for p in local(self.app, "out").iterdir()} == observed,
             "unrelated or missing output from the isolated exercise",
@@ -467,6 +621,10 @@ class Exercise:
             "jobs": self.jobs,
             "intervalsNs": self.intervals,
             "budgetNs": BUDGET_NS,
-            "overBudget": over_budget(self.warm),
+            "previewsNs": self.previews,
+            "previewBudgetNs": PREVIEW_NS,
+            "overBudget": over_budget(self.warm)
+            + over_budget(self.previews, PREVIEW_NS - 1),
             "refusals": self.refusals,
+            "stopped": self.stopped,
         }

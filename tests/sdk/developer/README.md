@@ -93,12 +93,21 @@ the witness dependency with its starter version.
   separately against the provisional 5 s budget. Preserve over-budget
   samples. Discovery, frames and full process durations remain separately
   attributable. These data supplement the original SI05 timing report.
-* **dev** launches one `dev --json` with default watching. It requires
-  a checked startup, automatic reload, explicit proof failure and recovery.
-  The old listener must disappear. At each successful generation verify the
-  actual child, executable identity and socket ownership, then capture
-  `GET /hello` and `GET /openapi.json`. The latter must match the
+* **dev** launches one `dev --json` with default watching. Every accepted
+  edit must first show a preview that is labelled as unverified and names no
+  run, proof or checked executable. The full proof then has to replace it at
+  startup and on reload. A broken proof is reported while its preview stays
+  up. Two edits and the final signal arrive while a proof is running. Each
+  one must stop that proof, and its run must hold no result. An unapproved
+  edit gets neither a preview nor a proof. The old listener must disappear
+  on every edit, and no process may outlive the session. For each program
+  verify the actual child, executable identity and socket ownership, then
+  capture `GET /hello` and `GET /openapi.json`. The latter must match the
   independent SDK reference. HTTP observations are tests.
+
+  The clock for a preview runs from the save to the first response of the
+  process that the event names. Each preview except the first is held to the
+  3 s limit of the [preview scope](../../../docs/POC-PREVIEW-SCOPE.md).
 * **background** uses `prove --background --json`,
   `prove --status JOB --json` and `prove --cancel JOB --json`.
   It observes the worker, a full initial success, a real broken trial,

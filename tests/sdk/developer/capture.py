@@ -23,6 +23,7 @@ from subjects import (
 
 now = time.monotonic_ns
 MAX_REPLY = 16 * 1024 * 1024
+CLOCK = 100
 
 
 def save(path, data):
@@ -32,6 +33,24 @@ def save(path, data):
 
 def current():
     return files(APP, True) if APP.exists() else {}
+
+
+def processes():
+    """Everything else that runs in this guest, where the recorder is PID 1."""
+    result = {}
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            name, rest = (proc / "stat").read_text().split("(", 1)[1].rsplit(") ", 1)
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        fields = rest.split()
+        if proc.name != "1" and fields[0] != "Z":
+            result[int(proc.name)] = {
+                "name": name,
+                "parent": int(fields[1]),
+                "ticks": int(fields[11]) + int(fields[12]),
+            }
+    return result
 
 
 class Tape:
@@ -132,9 +151,8 @@ class Tape:
             obs["listeners"] == [] and obs["exited"] is True, "service remained active"
         )
 
-    def live_elf(self, proc, doc, label):
-        pid = doc["data"]["servicePid"]
-        port = doc["port"]
+    def _serving(self, kind, proc, label, pid, port):
+        """Ask the named process first, then identify it while it still runs."""
         require(
             type(pid) is int and pid > 1 and pid != proc.pid, "missing separate service"
         )
@@ -146,6 +164,9 @@ class Tape:
             require(
                 sockets == [(pid, port)] and len(listeners()) == 1, "listener ownership"
             )
+            folder.mkdir()
+            exchange(folder, port, "hello")
+            answered = now()
             exe = live / "exe"
             require(
                 live.joinpath("stat").read_text().split(") ", 1)[1].split()[1]
@@ -155,23 +176,23 @@ class Tape:
             checksum = native(exe)
             path = os.readlink(exe)
             tracer(live)
-            folder.mkdir()
-            for target in ("hello", "openapi.json"):
-                exchange(folder, port, target)
+            exchange(folder, port, "openapi.json")
             require(
                 native(exe) == checksum and sockets == list(owners(proc.pid)),
                 "changed live ELF",
             )
             return {
                 "atNs": now(),
+                "answeredNs": answered,
                 "path": path,
                 "sha256": checksum,
                 "wire": files(folder),
             }
 
+        mark = self.last
         item = self.event(
             {
-                "kind": "service",
+                "kind": kind,
                 "label": label,
                 "pid": pid,
                 "port": port,
@@ -180,13 +201,69 @@ class Tape:
             observe,
         )
         require(
-            item["path"] == str(APP / doc["elf"])
-            and item["sha256"] == doc["sha256"]
+            mark <= item["answeredNs"] <= item["atNs"]
             and files(folder) == item["wire"]
             and len(item["wire"]) == 4,
-            "server differs from published executable or wire capture",
+            "different wire capture or response time",
+        )
+        return folder, item
+
+    def live_elf(self, proc, doc, label):
+        folder, item = self._serving(
+            "service", proc, label, doc["data"]["servicePid"], doc["port"]
+        )
+        require(
+            item["path"] == str(APP / doc["elf"]) and item["sha256"] == doc["sha256"],
+            "server differs from published executable",
         )
         return folder
+
+    def live_preview(self, proc, row, label):
+        """An unverified program has its own file, outside of every run."""
+        folder, item = self._serving("preview", proc, label, row["pid"], row["port"])
+        require(
+            item["path"].startswith(str(GUEST / "cache/proven") + "/")
+            and item["sha256"] == row["sha256"],
+            "preview differs from its event or runs outside private storage",
+        )
+        return folder, item["answeredNs"]
+
+    def proving(self, proc):
+        """Wait until the proof tools themselves are busy. Only they are
+        started by something other than the CLI."""
+
+        def busy(row):
+            return row["parent"] != proc.pid and row["ticks"] >= CLOCK / 2
+
+        def observe():
+            deadline = time.monotonic() + 600
+            while True:
+                before = processes()
+                time.sleep(1)
+                rows = [
+                    {**row, "ticks": row["ticks"] - before[pid]["ticks"]}
+                    for pid, row in processes().items()
+                    if pid in before and pid != proc.pid
+                ]
+                if any(map(busy, rows)):
+                    return {"atNs": now(), "load": os.getloadavg(), "processes": rows}
+                require(time.monotonic() < deadline, "no proof is running")
+
+        obs = self.event({"kind": "proving", "pid": proc.pid}, observe)
+        require(any(map(busy, obs["processes"])), "the proof tools were idle")
+
+    def quiet(self):
+        """Nothing that a session started may outlive it."""
+
+        def observe():
+            deadline = time.monotonic() + 10
+            while left := processes():
+                require(time.monotonic() < deadline, f"left running {left}")
+                time.sleep(0.02)
+            return {"atNs": now(), "processes": {}}
+
+        obs = self.event({"kind": "quiet"}, observe)
+        require(obs["processes"] == {}, "a process outlived its session")
 
     def run(self, name, args, grant=None):
         return Process(self, name, args, grant)

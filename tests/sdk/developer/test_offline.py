@@ -22,8 +22,8 @@ from cache_log import (
     observations,
     terminal,
 )
-from capture import Tape
-from cases import envelope, no_verdict, over_budget, parity, proof_hole, wire
+from capture import Tape, processes
+from cases import Exercise, envelope, no_verdict, over_budget, parity, proof_hole, wire
 from incremental import TARGETS, contracts, native_command, origins, unit_cache
 from jobs import status
 from private_jobs import publication, request_roster, terminal_roster
@@ -49,6 +49,248 @@ ONE = "1" * 64
 TWO = "2" * 64
 PLACEHOLDER = dict.fromkeys(("proof", "sha256", "elf", "address", "port", "decision"))
 FIXTURE_FILE = HERE.parents[2] / "toolchain/cli/hello-control.json"
+
+
+class Session:
+    """Stands in for the recorder and one dev session. It knows the event
+    order, not the reason for any event, and `change` may falsify one."""
+
+    pid = 7
+    exit = -2
+
+    def __init__(self, app, change):
+        self.app = app
+        self.change = change
+        self.view = "starter"
+        self.subjects = SimpleNamespace(source_id="source {}".format)
+        self.clock = self.runs = 0
+        self.start = self.tick()
+        self.steps = []
+        self.queue = []
+        self.generation = 1
+        self.calls = []
+        self.follow()
+
+    def tick(self, amount=1_000_000):
+        self.clock += amount
+        return self.clock
+
+    def out(self, view, proof=None):
+        self.runs += 1
+        key = f"p-{self.runs:032x}"
+        run = self.app / "out" / key
+        run.mkdir(parents=True)
+        state = {"runId": key, "proof": proof, "sourceId": f"source {view}"}
+        write(run / "state.json", {**state, "diagnostics": [], "generated": {}})
+        return key
+
+    def push(self, result, status=0, **fields):
+        code = {3: "REVIEW_DRIFT", 4: "OPEN_GOAL"}.get(status)
+        data = {"generation": self.generation, **fields.pop("data", {})}
+        doc = {
+            **PLACEHOLDER,
+            **dict.fromkeys(("runId", "invocationId", "complete", "snapshot")),
+            "schemaVersion": 1,
+            "command": "dev",
+            "exit": status,
+            "freshness": "UNKNOWN",
+            "artifacts": [],
+            "limitations": [],
+            "diagnostics": [{"code": code, "exit": status}] if status else [],
+            "result": result,
+            "data": data,
+            **fields,
+        }
+        doc = self.change(self.generation, doc)
+        if doc is not None:
+            self.queue.append(doc)
+
+    def follow(self):
+        label = {
+            "complete": False,
+            "limitations": ["Unverified preview. No proof covers it."],
+        }
+        if self.view == "stale":
+            self.push("PREVIEW_FAILED", 3, **label)
+            self.push("RELOAD_FAILED", 3)
+            return
+        shown = {
+            "verified": False,
+            "address": "127.0.0.1:8080",
+            "port": 8080,
+            "pid": 100 + self.generation,
+            "sha256": ONE,
+        }
+        snapshot = f"source {self.view}"
+        self.push(
+            "PREVIEW_UNVERIFIED", snapshot=snapshot, data={"preview": shown}, **label
+        )
+        key = self.out(self.view)
+        if self.view == "broken":
+            self.push("RELOAD_FAILED", 4, runId=key, data={"preview": shown})
+        else:
+            self.push(
+                "STARTING" if self.generation == 1 else "RELOADED",
+                runId=key,
+                address="127.0.0.1:8080",
+                port=8080,
+                data={"servicePid": 200 + self.generation},
+            )
+
+    def edit(self, view):
+        start = self.tick()
+        pending, self.queue = self.queue, []
+        if pending:
+            self.push("SUPERSEDED")
+        self.view = view
+        self.generation += 1
+        self.push("RELOADING")
+        self.follow()
+        return start
+
+    def run(self, name, args):
+        self.calls.append((name, args))
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def receive(self, label):
+        self.steps.append({"receivedNs": self.tick(), "file": label})
+        return self.queue.pop(0)
+
+    def live_preview(self, proc, row, label):
+        self.calls.append((label, row["pid"]))
+        return None, self.tick()
+
+    def live_elf(self, proc, doc, label):
+        self.calls.append((label, doc["data"]["servicePid"]))
+
+    def proving(self, proc):
+        self.calls.append(("proving", self.generation))
+
+    def stopped(self, pid=None):
+        self.calls.append(("stopped", pid))
+
+    def quiet(self):
+        self.calls.append(("quiet",))
+
+
+class Previews(unittest.TestCase):
+    def play(self, change=lambda generation, doc: doc):
+        with tempfile.TemporaryDirectory() as root:
+            tape = Session(Path(root), change)
+            exercise = Exercise(tape, tape.app)
+
+            def record(name, doc, step, command):
+                envelope(doc, command, 4 if tape.view == "broken" else 0)
+                exercise.runs[token(doc["runId"])] = name
+
+            with (
+                patch.object(exercise, "record", record),
+                patch("cases.wire", lambda *_: None),
+            ):
+                exercise.dev()
+            return tape, exercise
+
+    def test_every_edit_shows_a_preview_and_every_proof_is_accounted_for(self):
+        tape, exercise = self.play()
+        self.assertEqual(
+            sorted(exercise.runs.values()),
+            [f"generation-{n}" for n in (1, 2, 3, 6)],
+        )
+        self.assertEqual(
+            [row["view"] for row in exercise.stopped.values()],
+            ["restored", "starter", "restored"],
+        )
+        # The first preview compiles the library and has no limit here.
+        self.assertEqual(
+            sorted(exercise.previews), [f"preview-{n}" for n in (2, 3, 4, 5, 6, 8)]
+        )
+        self.assertIn("preview-1", exercise.intervals)
+        self.assertEqual(
+            [row for row in tape.calls if row[0] in ("proving", "kept-3", "quiet")],
+            [("kept-3", 103), *(("proving", n) for n in (4, 5, 8)), ("quiet",)],
+        )
+        # Each edit retires the program that ran before it.
+        self.assertEqual(
+            [
+                pid
+                for name, pid, *_ in filter(lambda c: c[1:], tape.calls)
+                if name == "stopped"
+            ],
+            [201, 202, 103, 104, 105, 206, None, None, 108],
+        )
+
+    def test_falsified_events(self):
+        def on(result, generation, **changes):
+            def change(number, doc):
+                if (doc["result"], number) == (result, generation):
+                    doc = {**doc, **changes}
+                    doc["data"] = {**doc["data"], **changes.get("extra", {})}
+                return doc
+
+            return change
+
+        def dropped(result):
+            return lambda _, doc: None if doc["result"] == result else doc
+
+        preview = "PREVIEW_UNVERIFIED"
+        shown = {
+            "verified": False,
+            "address": "127.0.0.1:8080",
+            "port": 8080,
+            "pid": 102,
+            "sha256": ONE,
+        }
+        for change, reason in (
+            (on(preview, 2, runId=KEY), "unlabelled"),
+            (on(preview, 2, complete=None), "unlabelled"),
+            (on(preview, 2, limitations=[]), "unlabelled"),
+            (on(preview, 2, freshness="CURRENT"), "unlabelled"),
+            (on(preview, 2, address="127.0.0.1:8080"), "references a proof"),
+            (on(preview, 2, proof="PROVED"), "references a proof"),
+            (on(preview, 2, snapshot="source starter"), "another source"),
+            (
+                on(preview, 2, extra={"preview": {**shown, "verified": True}}),
+                "wrong preview",
+            ),
+            (
+                on(preview, 2, extra={"preview": {**shown, "address": "0.0.0.0:8080"}}),
+                "wrong preview",
+            ),
+            (on("RELOADED", 2, extra={"preview": shown}), "wrong live event"),
+            (on("RELOADED", 2, extra={"servicePid": 102}), "wrong live event"),
+            (on("RELOAD_FAILED", 3, extra={"preview": shown}), "clearly identified"),
+            (on("RELOAD_FAILED", 7, extra={"preview": shown}), "refused program"),
+            (on("PREVIEW_FAILED", 7, extra={"preview": shown}), "names a program"),
+            (dropped("SUPERSEDED"), "wrong dev generation"),
+            (dropped("RELOADING"), "missing or reordered"),
+            (dropped("PREVIEW_FAILED"), "missing refusal|pop from empty"),
+        ):
+            with self.assertRaisesRegex((ValueError, IndexError), reason):
+                self.play(change)
+
+    def test_a_stopped_run_with_a_result_is_refused(self):
+        original = Session.out
+
+        def out(session, view):
+            return original(session, view, "PROVED" if session.runs == 3 else None)
+
+        with (
+            patch.object(Session, "out", out),
+            self.assertRaisesRegex(ValueError, "published a verdict"),
+        ):
+            self.play()
+
+    def test_the_process_list_leaves_out_only_the_recorder(self):
+        row = processes()[os.getpid()]
+        self.assertEqual(row["parent"], os.getppid())
+        self.assertGreaterEqual(row["ticks"], 0)
+        self.assertNotIn(1, processes())
 
 
 class Offline(unittest.TestCase):
