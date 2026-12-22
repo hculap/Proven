@@ -362,8 +362,9 @@ producer edits and the moved-directory fixture.
 
 At `39c7d68f`, Program audit also compares every live broker interval
 with its own Bazel spawn. Start and duration are quantized independently
-to milliseconds. When comparing only these two wall clocks, the strict
-upper bound is the logged sum plus two milliseconds. The independent
+to milliseconds. Each discards at most 999,999 ns. When comparing
+these wall clocks the upper bound is the logged sum plus 1,999,998 ns.
+The independent
 nanosecond order and disjointness rules are unchanged. The retained
 cold exercise `50965199490` matched 51 pairs with maximum observed
 closing offset +1,260,123 ns against the summed timestamps

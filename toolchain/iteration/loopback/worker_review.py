@@ -631,7 +631,8 @@ def spawn_interval(run, row, window):
     low, high = window
     require(run["startNs"] // 10**6 <= low <= high <= run["stopNs"] // 10**6 + 1,
             "stale execution timestamp")
-    require(low * 10**6 <= row["acceptedNs"] < row["closedNs"] < (high + 2) * 10**6,
+    # Each integer truncation can discard at most 999,999 ns.
+    require(low * 10**6 <= row["acceptedNs"] < row["closedNs"] <= high * 10**6 + 2 * 999_999,
             "dispatch outside its own spawn")
 
 
