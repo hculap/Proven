@@ -5,6 +5,7 @@ use capture::{Mode, command, record};
 
 #[derive(Default)]
 pub(super) struct Chain {
+    compiler: peer::CompilerChain,
     audit: Audit,
     upstream: Option<Upstream>,
     restore: Snapshot,
@@ -53,6 +54,9 @@ impl Chain {
         let root = build.evidence;
         let logs = command(root, r, view.mode, Some(&mut self.restore))?;
         let folder = root.join("upstream");
+        if let Some(auth) = super::program(build)? {
+            self.compiler.restore(&auth, self.audit.plan()?, r)?;
+        }
         if self.upstream.is_none() {
             let invocation = self.audit.advance(r, &folder, profile)?;
             let receipt = upstream::reconcile(
@@ -91,6 +95,21 @@ impl Chain {
             "incomplete command history",
         )?;
         let root = build.evidence;
+        let grant = super::program(build)?;
+        if let Some(auth) = &grant {
+            let at = if history.len() == 3 {
+                0
+            } else {
+                history.len() - 2
+            };
+            self.compiler
+                .audit(auth, self.audit.plan()?, &history[at], row)?;
+        } else {
+            require(
+                row.files.len() == 4 && history[1].files.len() == 4,
+                "compiler receipt outside authorized enrollment",
+            )?;
+        }
         let selector = capture::origin(
             root,
             row,
@@ -98,6 +117,7 @@ impl Chain {
             &history[2],
             &history[1],
             view.mode,
+            grant.as_ref(),
         )?;
         let mut logs = view.logs;
         let mut program = Snapshot::default();

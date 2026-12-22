@@ -147,10 +147,10 @@ pub fn lane(project: &str, argv: &[String]) -> io::Result<Option<String>> {
 }
 
 macro_rules! record {
-    ($name:ident { $($key:ident: $ty:ty,)+ }) => {
+    ($name:ident { $($(#[$attr:meta])* $key:ident: $ty:ty,)+ }) => {
         #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
         #[serde(deny_unknown_fields, rename_all = "camelCase")]
-        pub struct $name { $(pub $key: $ty,)+ }
+        pub struct $name { $($(#[$attr])* pub $key: $ty,)+ }
     };
 }
 
@@ -211,9 +211,12 @@ record!(Acknowledged {
 mod audit;
 mod broker;
 mod continuity;
-pub(super) use broker::{Journal, Pool, Principal, Service};
+pub(super) use broker::Journal;
+pub(super) use broker::{Pool, Principal, Service};
+pub(super) use continuity::Continuity;
 mod custody;
 mod files;
+pub(in crate::engine) mod frozen;
 mod link;
 mod scope;
 pub(in crate::engine) use scope::Approval;

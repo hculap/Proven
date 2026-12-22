@@ -6,6 +6,7 @@ use super::super::{
     protocol,
 };
 use super::*;
+use crate::integrity::resident::Session;
 use continuity::Continuity;
 use custody::{Family, Held};
 use files::Snapshot;
@@ -35,6 +36,8 @@ record!(Observation {
     inputs_sha256:String,
     outputs_sha256:String,
     trace:Option<Trace>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")]
+    bindings:Vec<frozen::Binding>,
 });
 
 record!(Journal {
@@ -43,6 +46,8 @@ record!(Journal {
     invocation:String,
     commands:BTreeMap<String,Observation>,
     idle:BTreeMap<String,Idle>,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    enrollment:Option<frozen::Enrollment>,
 });
 
 pub(super) fn nonce() -> io::Result<String> {
@@ -67,6 +72,7 @@ pub(in crate::engine::peer) struct Principal {
 }
 
 pub(in crate::engine::peer) struct Pool {
+    epoch: Option<frozen::Epoch>,
     principal: Principal,
     fleet: Fleet,
     history: Continuity,
@@ -90,12 +96,19 @@ impl Pool {
         let root = File::open(ACTIONS)?;
         let fleet = Fleet::new(name, &principal.engine, (id.uid, id.gid))?;
         Ok(Self {
+            epoch: None,
             principal,
             fleet,
             history: Continuity::default(),
             root,
             seen: Seen::default(),
         })
+    }
+
+    pub fn for_program(principal: Principal, name: &str, epoch: frozen::Epoch) -> io::Result<Self> {
+        let mut pool = Self::new(principal, name)?;
+        pool.epoch = Some(epoch);
+        Ok(pool)
     }
 
     fn root(&self) -> io::Result<()> {
@@ -125,7 +138,10 @@ impl Pool {
         Ok(current)
     }
 
-    pub fn retire(&mut self) -> io::Result<Vec<Stopped>> {
+    pub fn retire(&mut self, session: &Session) -> io::Result<Vec<Stopped>> {
+        if let Some(epoch) = &self.epoch {
+            epoch.verify(session)?;
+        }
         self.idle()?;
         let records = self.fleet.retire()?;
         self.history.retire(&records)?;
@@ -137,8 +153,16 @@ impl Pool {
         &'a mut self,
         approval: &'a Approval,
         daemon: &'a Identity,
+        session: &'a Session,
     ) -> io::Result<Service<'a>> {
         self.idle()?;
+        require(
+            approval.publication_sha256.is_some() == self.epoch.is_some(),
+            "mismatched Program enrollment",
+        )?;
+        if let Some(epoch) = &self.epoch {
+            epoch.verify(session)?;
+        }
         let pin = approval.commitment()?;
         let listener = UnixListener::bind(SOCKET)?;
         fs::set_permissions(SOCKET, fs::Permissions::from_mode(0o600))?;
@@ -147,6 +171,7 @@ impl Pool {
         let stamp = (meta.dev(), meta.ino());
         Ok(Service {
             pool: self,
+            session,
             daemon,
             approval,
             stamp,
@@ -162,6 +187,7 @@ impl Pool {
 }
 
 struct Pending {
+    bindings: Option<frozen::Call>,
     held: Held,
     input: Snapshot,
     primary: String,
@@ -189,6 +215,7 @@ struct Connection {
 
 pub(in crate::engine::peer) struct Service<'a> {
     pool: &'a mut Pool,
+    session: &'a Session,
     daemon: &'a Identity,
     approval: &'a Approval,
     stamp: (u64, u64),
@@ -255,7 +282,16 @@ impl Service<'_> {
         )?;
         self.retained.push(held.cwd.try_clone()?);
         let cwd = sandbox(request.sandbox)?;
-        let input = files::inputs(&cwd, rule, &p.driver)?;
+        let bindings = self
+            .pool
+            .epoch
+            .as_ref()
+            .map(|epoch| epoch.begin(self.session, &request, rule, &held.cwd))
+            .transpose()?;
+        let input = match &bindings {
+            None => files::inputs(&cwd, rule, &p.driver)?,
+            Some(call) => files::inputs_with(&cwd, rule, &p.driver, Some(call))?,
+        };
         files::initial(&cwd, rule, &input)?;
         link.quiet()?;
         let role = lane(&self.approval.project, &request.argv)?;
@@ -284,6 +320,7 @@ impl Service<'_> {
         };
         Ok(State::Entering(Box::new(Pending {
             held,
+            bindings,
             input,
             primary: rule.primary.clone(),
             accepted,
@@ -329,7 +366,10 @@ impl Service<'_> {
         let cwd = sandbox(call.request.sandbox)?;
         let rule = self.approval.select(&call.request.argv)?;
         let outputs = files::outputs(&cwd, rule, completion.exit)?;
-        let current = files::inputs(&cwd, rule, &p.driver)?;
+        let current = match &call.bindings {
+            None => files::inputs(&cwd, rule, &p.driver)?,
+            Some(view) => files::inputs_with(&cwd, rule, &p.driver, Some(view))?,
+        };
         require(current == call.input, "command changed inputs")?;
         let trace = match (&call.grant.generation, &call.result) {
             (Some(offer), Some(result)) => {
@@ -367,6 +407,11 @@ impl Service<'_> {
             _ => return Err(bad("ambiguous completion")),
         };
         call.held.check(&link.socket, &call.request, &p.peer)?;
+        let bindings = match (call.bindings, &self.pool.epoch) {
+            (Some(view), Some(epoch)) => view.finish(epoch, self.session)?,
+            (None, None) => Vec::new(),
+            _ => return Err(bad("lost immutable library enrollment")),
+        };
         let acknowledged = Acknowledged {
             completion_sha256: hash(&completion)?,
             nonce: call.request.nonce.clone(),
@@ -388,6 +433,7 @@ impl Service<'_> {
             inputs_sha256: call.input.commitment()?,
             outputs_sha256: outputs.commitment()?,
             trace,
+            bindings,
         })))
     }
 
@@ -558,6 +604,7 @@ impl Service<'_> {
         fs::remove_file(SOCKET)?;
         let idle = self.pool.observed_idle()?;
         let journal = Journal {
+            enrollment: self.pool.epoch.as_ref().map(|e| e.enrollment().clone()),
             format: "proven.compiler-actions.v1".into(),
             approval_sha256: self.pin.clone(),
             invocation: self.approval.invocation.clone(),

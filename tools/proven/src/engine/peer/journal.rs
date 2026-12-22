@@ -11,11 +11,12 @@ fn names(frame: &Frame) -> [&'static str; 4] {
 
 fn expected(frame: &Frame, ctx: &Context) -> BTreeSet<&'static str> {
     let mut keys = BTreeSet::from(names(frame));
-    if ctx
+    if (ctx
         .commission
         .as_ref()
         .is_some_and(commission::Profile::is_cold)
-        && frame.role == Role::Upstream
+        && frame.role == Role::Upstream)
+        || (frame.role == Role::Program && ctx.program.is_some())
     {
         keys.insert(commission::LOG);
     }
@@ -91,6 +92,27 @@ pub(super) fn inputs() -> io::Result<String> {
 }
 
 impl Receipt {
+    pub(super) fn dispatch(&self) -> io::Result<dispatch::Journal> {
+        let expected = self
+            .files
+            .get(commission::LOG)
+            .ok_or_else(|| bad("no authenticated action record"))?;
+        let path = self.directory.join(commission::LOG);
+        let meta = path.symlink_metadata()?;
+        require(
+            meta.is_file() && meta.nlink() == 1 && meta.len() <= 16 << 20,
+            "invalid compiler journal",
+        )?;
+        let raw = fs::read(path)?;
+        require(digest(&raw) == *expected, "changed compiler journal")?;
+        let journal: dispatch::Journal = serde_json::from_slice(&raw)?;
+        require(
+            journal.invocation == self.invocation && serde_json::to_vec(&journal)? == raw,
+            "different compiler journal encoding or action",
+        )?;
+        Ok(journal)
+    }
+
     pub(super) fn schema(&self, frame: &Frame) -> io::Result<()> {
         require(
             match &self.memory {
@@ -110,7 +132,7 @@ impl Receipt {
                 && is_digest(&self.inputs_sha256)
                 && self.files.len()
                     == 4 + usize::from(
-                        frame.role == Role::Upstream
+                        matches!(frame.role, Role::Upstream | Role::Program)
                             && self
                                 .files
                                 .get(commission::LOG)
@@ -156,6 +178,15 @@ pub(in crate::engine) struct History {
     pub(in crate::engine) warm_graph: GraphFormat,
 }
 impl History {
+    pub(super) fn idle(&self, ctx: &Context) -> io::Result<Roster> {
+        if ctx.program.is_some()
+            && let Some(program) = self.rows.iter().rev().find(|r| r.role == Role::Program)
+        {
+            return Ok(program.dispatch()?.idle);
+        }
+        Ok(Roster::new())
+    }
+
     pub(in crate::engine) fn rows(&self) -> &[Receipt] {
         &self.rows
     }
@@ -258,19 +289,38 @@ impl History {
         let mut wire = Wire::open(UnixStream::connect(CONTROL)?)?;
         let peer = Guard::remote(&ctx, &wire.socket, true)?;
         network::control(&peer.identity)?;
-        let before = network::observe(&ctx, &peer.identity)?;
+        let initial = if ctx.program.is_none() {
+            network::observe(&ctx, &peer.identity)?
+        } else {
+            None
+        };
         let nonce = invoke::uuid()?;
         let mut packet = Frame::new(Role::Graph, &nonce)?.encode();
         packet[0] = b'H';
         wire.send(&packet, poll)?;
         let raw = wire.receive(poll)?;
-        let (answer, count, tip): (String, usize, Option<String>) = serde_json::from_slice(&raw)?;
+        let (answer, count, tip, idle): (String, usize, Option<String>, Roster) =
+            if ctx.program.is_some() {
+                serde_json::from_slice(&raw)?
+            } else {
+                let (n, c, t) = serde_json::from_slice(&raw)?;
+                (n, c, t, Roster::new())
+            };
         require(answer == nonce, "wrong peer acknowledgement")?;
+        let before = if ctx.program.is_some() {
+            network::observe_idle(&ctx, &peer.identity, &idle)?
+        } else {
+            initial
+        };
         // Do not block the remote acknowledgement on local disk IO.
         peer.check(&ctx, &wire.socket, true)?;
         wire.send(b"A", poll)?;
         wire.confirm(poll)?;
         let history = Self::checked(&ctx, count, tip)?;
+        require(
+            history.idle(&ctx)? == idle,
+            "different committed compiler roster",
+        )?;
         match (&before, history.rows.last()) {
             (Some(live), Some(r)) => require(
                 r.peer == peer.identity
@@ -286,7 +336,8 @@ impl History {
         peer.alive()?;
         network::control(&peer.identity)?;
         require(
-            ctx.socket()? == control && network::observe(&ctx, &peer.identity)? == before,
+            ctx.socket()? == control
+                && network::observe_idle(&ctx, &peer.identity, &idle)? == before,
             "lost execution authority while reading history",
         )?;
         poll()?;

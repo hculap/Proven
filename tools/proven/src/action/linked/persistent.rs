@@ -14,6 +14,7 @@ use crate::engine::{
 use crate::integrity::digest;
 
 mod targeted;
+pub(crate) use targeted::Reference;
 
 pub(crate) enum Decision {
     Built(Box<LinkedProgram>),

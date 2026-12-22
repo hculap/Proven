@@ -98,8 +98,22 @@ impl Drop for Scratch {
         }
     }
 }
-fn library() -> Checks<Value> {
-    serde_json::from_slice(policy::LIBRARY).map_err(tool)
+type Authorized<'a> = Option<&'a engine::peer::ProgramAuthority>;
+fn library_bytes(auth: Authorized<'_>) -> &[u8] {
+    auth.map_or(policy::LIBRARY, engine::peer::ProgramAuthority::bytes)
+}
+fn library(auth: Authorized<'_>) -> Checks<Value> {
+    serde_json::from_slice(library_bytes(auth)).map_err(tool)
+}
+fn cache_source(sdk: &Path, auth: Authorized<'_>) -> (PathBuf, &'static str) {
+    if let Some(grant) = auth {
+        (
+            grant.installed_cache().to_owned(),
+            "share/locks/worker-cache.json",
+        )
+    } else {
+        (sdk.join("lib/upstream-cache"), "share/locks/cache.json")
+    }
 }
 fn variant(mode: Variant) -> binding::Variant {
     match mode {
@@ -288,8 +302,8 @@ impl Context {
         }
     }
 
-    fn cache(&self) -> Checks<Option<(PathBuf, Map, String)>> {
-        let expected = library()?["cacheSha256"]
+    fn cache(&self, auth: Authorized<'_>) -> Checks<Option<(PathBuf, Map, String)>> {
+        let expected = library(auth)?["cacheSha256"]
             .as_str()
             .ok_or_else(|| tool("library cache identity"))?
             .to_owned();
@@ -313,9 +327,9 @@ impl Context {
                 "Missing upstream cache",
             )?;
         } else if let Some((sdk, _)) = &self.sdk {
-            let path = sdk.join("lib/upstream-cache");
+            let (path, manifest) = cache_source(sdk, auth);
             if path.is_dir() {
-                let record: Value = data(sdk, "share/locks/cache.json")?;
+                let record: Value = data(sdk, manifest)?;
                 let inputs = snapshot(&path, &[])?;
                 require(
                     record["archiveSha256"] == expected && record["files"] == json!(inputs),
@@ -328,14 +342,15 @@ impl Context {
         Ok(None)
     }
 
-    fn index(&self) -> Checks<(PathBuf, Map, String)> {
+    fn index(&self, auth: Authorized<'_>) -> Checks<(PathBuf, Map, String)> {
         let (sdk, _) = self.sdk.as_ref().ok_or_else(|| tool("SDK required"))?;
-        let trusted: Value = data(sdk, "share/locks/cache.json")?;
-        let expected = library()?["cacheSha256"]
+        let (root, manifest) = cache_source(sdk, auth);
+        let trusted: Value = data(sdk, manifest)?;
+        let expected = library(auth)?["cacheSha256"]
             .as_str()
             .ok_or_else(|| tool("missing cache identity"))?
             .to_owned();
-        let from = sdk.join("lib/upstream-cache/ac");
+        let from = root.join("ac");
         let files = snapshot(&from, &[])?;
         let map: Map = serde_json::from_value(trusted["files"].clone()).map_err(tool)?;
         let selected: Map = map
@@ -378,7 +393,12 @@ impl Context {
         Ok(m.crate_name)
     }
 
-    fn workspace(&self, generated: &Path, root: &Path) -> Checks<engine::Inputs> {
+    fn workspace(
+        &self,
+        generated: &Path,
+        root: &Path,
+        auth: Authorized<'_>,
+    ) -> Checks<engine::Inputs> {
         fresh(root)?;
         let mut inputs = engine::Inputs::new();
         for (area, path) in [
@@ -390,6 +410,7 @@ impl Context {
             inputs.insert(area.to_owned(), files);
         }
         let (_, upstream) = self.tools()?;
+        let upstream = auth.map_or(upstream, |a| a.upstream().to_owned());
         let location = upstream
             .to_str()
             .ok_or_else(|| deny("SDK_LOCATION", "Unsupported path"))?;
@@ -502,7 +523,6 @@ impl Driver<'_> {
         let directory = mkdirs(&run.directory, rel)?;
         let staging = Scratch::new(ctx)?;
         let staged = staging.0.join("module");
-        let inputs = ctx.workspace(source, &staged)?;
         let name = ctx.program_name()?;
         let (tools, _) = ctx.tools()?;
         let mut peer = if matches!(job, Activity::Program) && rel == "build" {
@@ -511,6 +531,14 @@ impl Driver<'_> {
         } else {
             None
         };
+        let authority = peer
+            .as_ref()
+            .map(|_| engine::iteration::authority(tools, &name))
+            .transpose()
+            .map_err(tool)?
+            .flatten();
+        let auth = authority.as_ref();
+        let inputs = ctx.workspace(source, &staged, auth)?;
         let root = peer
             .as_ref()
             .map(|w| w.module().to_owned())
@@ -526,9 +554,9 @@ impl Driver<'_> {
         let cache = if direct.is_some() {
             None
         } else if peer.as_ref().is_some_and(|p| p.warm()) {
-            Some(ctx.index()?)
+            Some(ctx.index(auth)?)
         } else {
-            ctx.cache()?
+            ctx.cache(auth)?
         };
         if let Some((from, files, _)) = &cache {
             let target = peer
@@ -543,7 +571,7 @@ impl Driver<'_> {
                     .map_err(tool)?;
             }
         }
-        let lock = library()?;
+        let lock = library(auth)?;
         let home = peer
             .as_ref()
             .map(|w| w.home().to_owned())
@@ -564,7 +592,7 @@ impl Driver<'_> {
             tools,
             name: &name,
             compiler_sha256: compiler,
-            library_lock: policy::LIBRARY,
+            library_lock: library_bytes(auth),
             cache_archive_sha256: if direct.is_some() {
                 lock["cacheSha256"].as_str()
             } else {
@@ -767,7 +795,17 @@ impl Context {
             "Program origin differs from the selected project, input, revision or run",
         )?;
         let scratch = Scratch::new(self)?;
-        let independent = self.workspace(generated, &scratch.0.join("module"))?;
+        let (tools, _) = self.tools()?;
+        let enrolled = rel == "build"
+            && variant == Variant::Production
+            && engine::iteration::enrolled(tools, &name).map_err(tool)?;
+        let authority = if enrolled {
+            engine::iteration::authority(tools, &name).map_err(tool)?
+        } else {
+            None
+        };
+        let auth = authority.as_ref();
+        let independent = self.workspace(generated, &scratch.0.join("module"), auth)?;
         let files = snapshot(generated, &[])?;
         require(
             meta["generated"] == sha(&files)?,
@@ -790,7 +828,7 @@ impl Context {
         }
         let receipt = self.verify_binding(generated, &files, variant)?;
         let source = sha(&independent)?;
-        let lock = library()?;
+        let lock = library(auth)?;
         let cache = meta["cache"].as_str();
         require(
             meta["source"] == source
@@ -800,15 +838,19 @@ impl Context {
             "PROGRAM_INPUT",
             "Recorded source or compiler mismatch",
         )?;
-        let profile = action::LinkedProfile::pinned(
-            &name,
-            lock["compilerSha256"]
-                .as_str()
-                .ok_or_else(|| tool("compiler"))?,
-            policy::LIBRARY,
-            cache,
-            independent.clone(),
-        )
+        let profile = if let Some(a) = auth {
+            a.profile_for(&name, independent.clone())
+        } else {
+            action::LinkedProfile::pinned(
+                &name,
+                lock["compilerSha256"]
+                    .as_str()
+                    .ok_or_else(|| tool("compiler"))?,
+                policy::LIBRARY,
+                cache,
+                independent.clone(),
+            )
+        }
         .map_err(|e| deny("PROGRAM_PROFILE", e.to_string()))?;
         let worker = Path::new(
             meta["root"]
@@ -820,10 +862,6 @@ impl Context {
                 .as_str()
                 .ok_or_else(|| deny("WORKER_PATH", "Missing original link path"))?,
         );
-        let (tools, _) = self.tools()?;
-        let enrolled = rel == "build"
-            && variant == Variant::Production
-            && engine::iteration::enrolled(tools, &name).map_err(tool)?;
         require(
             (if enrolled {
                 worker == Path::new("/work/module")
@@ -847,7 +885,7 @@ impl Context {
                 compiler_sha256: lock["compilerSha256"]
                     .as_str()
                     .ok_or_else(|| tool("compiler"))?,
-                library_lock: policy::LIBRARY,
+                library_lock: library_bytes(auth),
                 cache_archive_sha256: cache,
                 inputs: &independent,
             };

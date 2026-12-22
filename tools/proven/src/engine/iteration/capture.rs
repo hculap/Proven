@@ -240,12 +240,16 @@ pub(super) fn origin(
     cold: &Receipt,
     upstream: &Receipt,
     mode: Mode,
+    grant: Option<&peer::ProgramAuthority>,
 ) -> io::Result<String> {
-    let data = serde_json::json!({"format":"proven.iteration-program.v1","releaseCredit":false,
+    let mut data = serde_json::json!({"format":"proven.iteration-program.v1","releaseCredit":false,
         "runId":scope(link)?.1,"sessionSha256":r.session()?,
         "inputsSha256":r.inputs_sha256,"commandSha256":r.stamp_hash()?,
         "libraryCommandSha256":upstream.stamp_hash()?,"firstCommandSha256":cold.stamp_hash()?,
         "runtimeOrigin":runtime});
+    if let Some(auth) = grant {
+        data["workerProgram"] = auth.profile()?;
+    }
     record(&link.join("iteration.json"), &data, mode)
 }
 

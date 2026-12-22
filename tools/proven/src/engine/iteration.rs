@@ -40,6 +40,28 @@ fn custody<'a>(tools: Tools<'a>) -> io::Result<&'a Session> {
         _ => Err(bad("operator custody required")),
     }
 }
+pub fn authority(tools: Tools<'_>, name: &str) -> io::Result<Option<peer::ProgramAuthority>> {
+    peer::ProgramAuthority::lookup(custody(tools)?, name)
+}
+
+pub(super) fn program(build: &Build<'_>) -> io::Result<Option<peer::ProgramAuthority>> {
+    if build.library_lock == include_bytes!("../../../../toolchain/library.lock.json") {
+        return Ok(None);
+    }
+    require(
+        build.workspace == Path::new(MODULE) && build.home == Path::new(HOME),
+        "non-pristine lock outside peer workspace",
+    )?;
+    let auth =
+        authority(build.tools, build.name)?.ok_or_else(|| bad("no supplemental library grant"))?;
+    require(
+        build.library_lock == auth.bytes()
+            && build.compiler_sha256 == auth.client()
+            && build.cache_archive_sha256 == Some(auth.archive()),
+        "wrong compiler authority",
+    )?;
+    Ok(Some(auth))
+}
 fn absent(p: &Path) -> io::Result<()> {
     require(
         matches!(p.symlink_metadata(),Err(e) if e.kind()==io::ErrorKind::NotFound),
@@ -162,12 +184,13 @@ impl Workspace {
     ) -> io::Result<()> {
         require(self.ready, "inactive peer workspace")?;
         build.recheck(profile)?;
-        let receipt = peer::request_in(
+        let receipt = peer::request_authorized(
             custody(build.tools)?,
             role,
             &invoke::uuid()?,
             build.name,
             poll,
+            Some(&self.history),
         )?;
         require(
             receipt.inputs_sha256 == digest(&serde_json::to_vec(build.inputs)?),

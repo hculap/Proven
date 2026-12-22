@@ -15,6 +15,7 @@ const JAVA_PIN: &str = "89686531da3a4b84b66ced22d0642c930bc113a8ba70453bdffa452f
 #[derive(PartialEq, Eq)]
 pub(super) struct Context {
     pub commission: Option<commission::Profile>,
+    pub program: Option<ProgramAuthority>,
     pub plan: String,
     pub warm_graph: GraphFormat,
     pub name: String,
@@ -185,7 +186,12 @@ impl Context {
         require(pin == measured.bazel, "different enrolled Bazel")?;
         let warm_graph = graph_format(&data)?;
         let extra = (warm_graph == GraphFormat::Proto).then_some("graph_wire.py");
-        for entry in ["run.py", "handoff_observer.py"].into_iter().chain(extra) {
+        let worker = data.get("workerProgram").map(|_| "worker_observer.py");
+        for entry in ["run.py", "handoff_observer.py"]
+            .into_iter()
+            .chain(extra)
+            .chain(worker)
+        {
             let path = Path::new(TOOLS).join(entry);
             let meta = path.symlink_metadata()?;
             require(
@@ -205,6 +211,7 @@ impl Context {
         )?;
         Ok(Self {
             commission: commission::Profile::read(&data)?,
+            program: ProgramAuthority::read(&data)?,
             plan: digest(&measured.raw),
             warm_graph,
             name,
@@ -234,7 +241,7 @@ impl Context {
             custody: session,
         };
         // Reuse the engine's exact rc, module override and lock checks.
-        if self.commission.is_some() {
+        if self.commission.is_some() || self.program.is_some() {
             tools::verify_layout_for(
                 Path::new(WORKSPACE),
                 Path::new(HOME),

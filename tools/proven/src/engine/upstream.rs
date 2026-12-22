@@ -18,7 +18,7 @@ use std::io::BufReader;
 // Independently retained cold library and logic-hash executions from
 // 50549998132, compared to the isolated 50554661517 disk restore. The
 // ignored replay tests recompute this value from both archives.
-const PIN: &str = "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa";
+pub(super) const PIN: &str = "f408e5de5430c898e86f0a3a9bddf01bd1a41598228252a38edf58126ae1b8aa";
 const COMPILER: &str = "bazel-out/k8-fastbuild/bin/external/rattle+/rattle";
 
 #[derive(Clone, Debug, Serialize)]
@@ -228,6 +228,9 @@ impl Ledger {
     }
 
     fn verify(&self, lock: &[u8], compiler: &str) -> io::Result<String> {
+        self.verify_pinned(lock, compiler, PIN)
+    }
+    fn verify_pinned(&self, lock: &[u8], compiler: &str, expected: &str) -> io::Result<String> {
         #[derive(Deserialize)]
         struct Lock {
             library: Library,
@@ -251,7 +254,7 @@ impl Ledger {
         )?;
         let observed = self.projection()?;
         require(
-            observed == PIN,
+            observed == expected,
             format!("unrecognized upstream projection {observed}"),
         )?;
         Ok(observed)
@@ -275,6 +278,15 @@ pub(super) fn restore_only(
     compiler: &str,
     expected: &str,
 ) -> io::Result<String> {
+    Ok(restored_products(path, plan, compiler, expected)?.0)
+}
+
+pub(super) fn restored_products(
+    path: &Path,
+    plan: &LinkedPlan,
+    compiler: &str,
+    expected: &str,
+) -> io::Result<(String, Digests)> {
     let rows = serde_json::Deserializer::from_reader(BufReader::new(fs::File::open(path)?))
         .into_iter::<Row>();
     let mut ledger = Ledger::default();
@@ -300,7 +312,7 @@ pub(super) fn restore_only(
             && ledger.products.get(COMPILER).is_some_and(|s| s == compiler),
         "different cold and restored library projections",
     )?;
-    Ok(observed)
+    Ok((observed, ledger.products))
 }
 
 pub(super) fn audit(
@@ -362,7 +374,15 @@ pub(super) fn reconcile(
             &invocation,
         )?;
     }
-    let projection_sha256 = ledger.verify(build.library_lock, build.compiler_sha256)?;
+    let projection_sha256 = if let Some(auth) = super::iteration::program(build)? {
+        require(
+            ledger.records.len() == 56 && ledger.records.values().all(|r| r.cache_hit),
+            "supplemental library was not restored",
+        )?;
+        ledger.verify_pinned(auth.bytes(), auth.client(), auth.projection())?
+    } else {
+        ledger.verify(build.library_lock, build.compiler_sha256)?
+    };
     let reused = ledger.records.values().filter(|row| row.cache_hit).count();
     Ok(Upstream {
         invocation,

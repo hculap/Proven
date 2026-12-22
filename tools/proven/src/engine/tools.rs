@@ -85,6 +85,9 @@ fn layout_rc(home: &Path, tools: Tools<'_>) -> io::Result<String> {
 }
 
 pub(super) fn verify_workspace(build: &Build<'_>) -> io::Result<()> {
+    if let Some(auth) = super::iteration::program(build)? {
+        return verify_layout_for(build.workspace, build.home, build.tools, auth.upstream());
+    }
     verify_layout(build.workspace, build.home, build.tools)
 }
 
@@ -130,6 +133,10 @@ pub(super) fn verify_layout_for(
 }
 
 pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
+    let auth = super::iteration::program(build)?;
+    let original = auth
+        .as_ref()
+        .map_or(build.compiler_sha256, |a| a.original());
     let pin = include_str!("../../../../toolchain/pins.env")
         .lines()
         .find_map(|s| s.strip_prefix("BAZEL_SHA256="))
@@ -157,7 +164,7 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
     };
     if let Some(origin) = origin {
         require(
-            origin.bazel_sha256 == pin && origin.compiler_sha256 == build.compiler_sha256,
+            origin.bazel_sha256 == pin && origin.compiler_sha256 == original,
             "SDK and build tool pins disagree",
         )?;
     }
@@ -173,7 +180,7 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
     )?;
     for (program, wanted) in [
         (build.tools.bazel(), pin),
-        (upstream.join("build/rattle"), build.compiler_sha256),
+        (upstream.join("build/rattle"), original),
     ] {
         path(&program)?;
         check_elf(&program)?;
@@ -195,10 +202,26 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
             )?;
         }
     }
+    if let Some(grant) = auth {
+        for (path, pin) in [
+            (grant.upstream().join("build/rattle"), grant.client()),
+            (PathBuf::from(super::peer::dispatch::WORKER), grant.worker()),
+        ] {
+            check_elf(&path)?;
+            require(
+                path.canonicalize()? == path && file_digest(&path)? == pin,
+                "wrong supplemental tool identity",
+            )?;
+        }
+    }
     Ok(())
 }
 
 pub(super) fn preflight(build: &Build<'_>) -> io::Result<()> {
+    require(
+        super::iteration::program(build)?.is_none(),
+        "worker outside peer invocation",
+    )?;
     verify_workspace(build)?;
     verify_tools(build)?;
     let cache = build.cache()?;

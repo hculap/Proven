@@ -166,6 +166,7 @@ struct Peer {
     last: Option<String>,
     live: Option<network::Live>,
     query: Option<Receipt>,
+    active: Option<companion::Active>,
 }
 
 impl Peer {
@@ -192,8 +193,17 @@ impl Peer {
         network::control(&self.ctx.here)
     }
 
-    fn observe(&self) -> io::Result<Option<network::Live>> {
-        let live = network::observe(&self.ctx, &self.ctx.here)?;
+    fn idle(&mut self) -> io::Result<Roster> {
+        self.active
+            .as_mut()
+            .map(|a| a.pool.idle())
+            .transpose()
+            .map(Option::unwrap_or_default)
+    }
+
+    fn observe(&mut self) -> io::Result<Option<network::Live>> {
+        let idle = self.idle()?;
+        let live = network::observe_idle(&self.ctx, &self.ctx.here, &idle)?;
         require(
             self.live
                 .as_ref()
@@ -252,8 +262,39 @@ impl Peer {
                 Role::Program => return Err(bad("application request during cache commissioning")),
             }
         }
-        let mut service = match (&mut pool, &approval, &self.live) {
-            (Some(p), Some(query), Some(daemon)) => Some(p.open(query, &daemon.server)?),
+        // Move the active fleet out for this one command. A failed
+        // transaction drops its processes and terminates the whole peer.
+        let mut active = self.active.take();
+        let selected = if frame.role == Role::Program && self.ctx.program.is_some() {
+            let query = self
+                .query
+                .as_ref()
+                .ok_or_else(|| bad("no current program graph"))?;
+            require(
+                query.client == caller.identity && query.inputs_sha256 == inputs_sha256,
+                "changed application before Program",
+            )?;
+            let a = active
+                .as_mut()
+                .ok_or_else(|| bad("missing restored compiler cohort"))?;
+            approval = Some(
+                a.authorize(
+                    &self.ctx,
+                    query,
+                    &frame.invocation,
+                    self.last
+                        .as_deref()
+                        .ok_or_else(|| bad("missing command origin"))?,
+                )?,
+            );
+            Some(&mut a.pool)
+        } else {
+            pool.as_mut()
+        };
+        let mut service = match (selected, &approval, &self.live) {
+            (Some(p), Some(query), Some(daemon)) => {
+                Some(p.open(query, &daemon.server, &self.session)?)
+            }
             (None, None, _) => None,
             _ => return Err(bad("missing compiler authority")),
         };
@@ -265,15 +306,19 @@ impl Peer {
         if let Some(service) = service.take() {
             let journal = service.finish(result.code)?;
             require(
-                journal.idle.is_empty(),
+                frame.role == Role::Program || journal.idle.is_empty(),
                 "library build created persistent workers",
             )?;
             create(&frame.directory().join(commission::LOG))?
                 .write_all(&serde_json::to_vec(&journal)?)?;
         }
         drop(service);
+        self.active = active;
         if let Some(pool) = &mut pool {
-            require(pool.retire()?.is_empty(), "unretired commissioning workers")?;
+            require(
+                pool.retire(&self.session)?.is_empty(),
+                "unretired commissioning workers",
+            )?
         }
         let live = self.observe()?.ok_or_else(|| bad("missing daemon"))?;
         self.stable()?;
@@ -315,6 +360,34 @@ impl Peer {
             server: live.server.clone(),
             listener: live.listener.clone(),
         };
+        if self.ctx.program.is_some() {
+            match frame.role {
+                Role::Graph => (),
+                Role::Upstream => {
+                    require(self.active.is_none(), "repeated worker enrollment")?;
+                    let query = self
+                        .query
+                        .as_ref()
+                        .ok_or_else(|| bad("missing first graph"))?;
+                    self.active = Some(companion::Active::open(
+                        &self.ctx,
+                        &self.session,
+                        query,
+                        &receipt,
+                    )?);
+                }
+                Role::Program => {
+                    self.active
+                        .as_ref()
+                        .ok_or_else(|| bad("no compiler cohort"))?
+                        .audit(
+                            &self.ctx,
+                            approval.as_ref().ok_or_else(|| bad("no Program scope"))?,
+                            &receipt,
+                        )?;
+                }
+            }
+        }
         let raw = receipt.encode()?;
         create(&receipt.metadata)?.write_all(&raw)?;
         self.ctx.outputs(&receipt, &raw)?;
@@ -334,7 +407,9 @@ impl Peer {
         )?;
         self.live = Some(live);
         self.last = Some(digest(&raw));
-        if self.ctx.commission.is_some() && frame.role == Role::Graph {
+        if (self.ctx.commission.is_some() || self.ctx.program.is_some())
+            && frame.role == Role::Graph
+        {
             self.query = Some(receipt.clone());
         }
         wire.send(b"K", &|| self.keep())?;
@@ -346,7 +421,7 @@ impl Peer {
 
     // This opcode can only read the committed tip. It never advances
     // the build schedule or starts a process, and echoes a fresh nonce.
-    fn head(&self, mut packet: [u8; 37], mut wire: Wire, caller: Guard) -> io::Result<()> {
+    fn head(&mut self, mut packet: [u8; 37], mut wire: Wire, caller: Guard) -> io::Result<()> {
         packet[0] = b'G';
         let nonce = Frame::parse(&packet)?.invocation;
         self.ctx.check(&self.session)?;
@@ -358,7 +433,12 @@ impl Peer {
             "unexpected server at inspection",
         )?;
         protocol::quiet(&wire.socket)?;
-        let mut record = serde_json::to_vec(&(nonce, self.schedule.seen.len(), &self.last))?;
+        let idle = self.idle()?;
+        let mut record = if self.ctx.program.is_some() {
+            serde_json::to_vec(&(nonce, self.schedule.seen.len(), &self.last, &idle))?
+        } else {
+            serde_json::to_vec(&(nonce, self.schedule.seen.len(), &self.last))?
+        };
         record.push(b'\n');
         wire.send(&record, &|| self.keep())?;
         require(
@@ -367,9 +447,45 @@ impl Peer {
                 == *b"A",
             "tip not acknowledged",
         )?;
+        require(
+            self.idle()? == idle,
+            "changed compiler roster during inspection",
+        )?;
         caller.check(&self.ctx, &wire.socket, false)?;
         protocol::quiet(&wire.socket)?;
         wire.send(b"K", &|| self.keep())
+    }
+
+    /// PID 1 uses the private lifetime socket to challenge the fleet.
+    /// This read-only operation has no schedule transition and runs only
+    /// at a quiescent application boundary.
+    fn inspect(&mut self) -> io::Result<()> {
+        require(
+            self.ctx.program.is_some() && (self.schedule.seen.is_empty() || self.schedule.done()),
+            "inspection outside a worker boundary",
+        )?;
+        let mut wire = Wire::open(self.lifetime.try_clone()?)?;
+        let id = wire.fixed::<36>(&|| self.exclusive())?;
+        let nonce = std::str::from_utf8(&id).map_err(|_| bad("invalid observer nonce"))?;
+        Frame::new(Role::Graph, nonce)?;
+        self.ctx.check(&self.session)?;
+        self.keep()?;
+        let idle = self.idle()?;
+        require(self.observe()? == self.live, "uncommitted server")?;
+        let mut raw = serde_json::to_vec(&(nonce, self.schedule.seen.len(), &self.last, &idle))?;
+        raw.push(b'\n');
+        require(raw.len() <= protocol::LIMIT, "oversize inspection")?;
+        wire.send(&raw, &|| self.exclusive())?;
+        require(
+            wire.fixed::<1>(&|| self.exclusive())? == *b"A",
+            "missing inspection acknowledgement",
+        )?;
+        self.keep()?;
+        require(
+            self.idle()? == idle && self.observe()? == self.live,
+            "different worker boundary",
+        )?;
+        wire.send(b"K", &|| self.exclusive())
     }
 
     fn finish(&mut self) -> io::Result<()> {
@@ -384,8 +500,21 @@ impl Peer {
         )?;
         self.stable()?;
         self.observe()?;
+        let mut stopped = None;
+        if self.ctx.program.is_some() {
+            let mut active = self
+                .active
+                .take()
+                .ok_or_else(|| bad("missing worker fleet at shutdown"))?;
+            stopped = Some(active.pool.retire(&self.session)?);
+        }
         let result = execute(&self.ctx, None, None, None, &|| self.keep())?;
         require(result.code == 0, "Bazel shutdown failed")?;
+        if let Some(records) = stopped {
+            let mut f = create(&Path::new(ROOT).join("shutdown/retire.json"))?;
+            serde_json::to_writer(&mut f, &records)?;
+            f.write_all(b"\n")?;
+        }
         let raw = serde_json::json!({
             "argv":result.argv, "cwd":WORKSPACE, "environment":protocol::environment(),
             "command":result.command, "code":result.code, "startNs":result.start_ns,
@@ -415,6 +544,10 @@ impl Peer {
         loop {
             let mut byte = [0];
             match self.lifetime.read(&mut byte) {
+                Ok(1) if byte == *b"I" => {
+                    self.inspect()?;
+                    continue;
+                }
                 Ok(1) if byte == *b"Q" => return self.finish(),
                 Ok(_) => return Err(bad("lost or invalid observer channel")),
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {}
@@ -470,6 +603,7 @@ pub(super) fn run() -> io::Result<()> {
         last: None,
         live: None,
         query: None,
+        active: None,
     }
     .dispatch()
 }

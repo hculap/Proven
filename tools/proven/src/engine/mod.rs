@@ -192,6 +192,9 @@ fn write_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
 
 impl Build<'_> {
     fn profile(&self, inputs: &Inputs) -> io::Result<LinkedProfile> {
+        if let Some(auth) = iteration::program(self)? {
+            return LinkedProfile::companion(self.name, &auth, inputs.clone());
+        }
         LinkedProfile::pinned(
             self.name,
             self.compiler_sha256,

@@ -474,3 +474,113 @@ impl Guard {
         })
     }
 }
+
+/// A caller has no local Lane handles. Cross-check the live process and its
+/// links to the authenticated peer, including the peer's held descriptors.
+/// The peer independently checks its private pidfd, process, pipes and cwd.
+pub(in crate::engine::peer) fn witness(
+    peer: u32,
+    user: (u32, u32),
+    project: &str,
+    role: &str,
+    state: &Idle,
+    engine: &str,
+) -> io::Result<()> {
+    let identity = &state.identity;
+    let (pid, thread) = (identity.pid, identity.thread);
+    require(
+        pid > 1
+            && thread > 1
+            && pid != thread
+            && identity.owner_pid == peer
+            && pid != peer
+            && thread != peer
+            && state.generation != 0
+            && (1..=7).contains(&state.number)
+            && identity.compiler_sha256 == engine,
+        "wrong worker principal",
+    )?;
+    let parent = Path::new("/proc").join(peer.to_string());
+    let path = Path::new("/proc").join(pid.to_string());
+    let exe = path.join("exe");
+    let sdk = fs::metadata(ENGINE)?;
+    let ns = namespaces(&parent)?;
+    let ids = BTreeSet::from([pid, thread]);
+    let owner = |fd: u32| parent.join(format!("fd/{fd}"));
+    let live = || -> io::Result<()> {
+        let start = stat(&file_text(&path.join("stat"))?, pid, peer, pid)?;
+        let info = file_text(&parent.join(format!("fdinfo/{}", identity.pid_fd)))?;
+        require(
+            start == identity.start
+                && names(&path.join("task"))? == ids
+                && fs::read_link(&exe)? == Path::new(ENGINE)
+                && pair(&exe.metadata()?) == pair(&sdk)
+                && pair(&sdk) == (identity.device, identity.inode)
+                && namespaces(&path)? == ns
+                && fs::read_link(owner(identity.pid_fd))? == Path::new("anon_inode:[pidfd]")
+                && field(&info, "Pid")? == pid.to_string()
+                && field(&info, "NSpid")? == pid.to_string()
+                && fs::read_link(owner(identity.proc_fd))? == path
+                && pair(&owner(identity.proc_fd).metadata()?) == pair(&path.metadata()?),
+            "different resident worker at boundary",
+        )
+    };
+    live()?;
+    let command_line = fs::read(path.join("cmdline"))?;
+    let words = std::str::from_utf8(&command_line)
+        .map_err(|_| bad("command encoding"))?
+        .strip_suffix('\0')
+        .ok_or_else(|| bad("unterminated worker argv"))?
+        .split('\0')
+        .map(String::from)
+        .collect::<Vec<_>>();
+    require(
+        words.len() >= 3
+            && words[0] == ENGINE
+            && words[1] == SESSION
+            && fingerprint(&words)? == identity.argv_sha256,
+        "unbound worker argv",
+    )?;
+    let original = std::iter::once(DRIVER.to_owned())
+        .chain(words[2..].iter().cloned())
+        .collect::<Vec<_>>();
+    require(
+        command(project, role, &original)? == words,
+        "different worker role",
+    )?;
+    let home = Path::new(ROOT).join(role);
+    let home_file = File::open(&home)?;
+    empty(&home_file, &home, user)?;
+    same(&home_file, &owner(identity.idle_fd))?;
+    exact_bytes(
+        &path.join("environ"),
+        format!("GLIBC_TUNABLES={TUNING}\0").as_bytes(),
+    )?;
+    for (i, fd) in identity.owner_fds.into_iter().enumerate() {
+        pipes::direction(&parent, fd, identity.pipes[i], i == 0, true)?;
+    }
+    for tid in ids.iter().copied() {
+        let task = path.join(format!("task/{tid}"));
+        status(
+            &file_text(&task.join("status"))?,
+            tid,
+            pid,
+            peer,
+            user,
+            &user.1.to_string(),
+        )?;
+        let _ = stat(&file_text(&task.join("stat"))?, tid, peer, pid)?;
+        require(
+            namespaces(&task)? == ns
+                && file_text(&task.join("children"))?.trim().is_empty()
+                && fs::read_link(task.join("cwd"))? == home
+                && names(&task.join("fd"))? == BTreeSet::from([0, 1, 2]),
+            "unaccounted worker activity",
+        )?;
+        same(&home_file, &task.join("cwd"))?;
+        for (i, ino) in identity.pipes.into_iter().enumerate() {
+            pipes::direction(&task, i as u32, ino, i != 0, false)?;
+        }
+    }
+    live()
+}

@@ -12,7 +12,8 @@ pub(super) const LOG: &str = "dispatch.json";
 const COMPONENTS: &str = "/sdk/share/locks/worker.json";
 pub(super) const DRIVER: &str = "c5ab771a1c61393e8863e073ed43a2fd4f80b252519f911fd3db9b9ff4845fee";
 pub(super) const ENGINE: &str = "c98f560f8c7029dd5d1f641c8505fe7cba04a125c14ee5702c1d6dfc38f44af8";
-const PRISTINE: &str = "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0";
+pub(super) const PRISTINE: &str =
+    "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0";
 const PROJECTION: &str = "f6b4fbc4cb010665270cb27bc597c95a0d165d8936d8ea0e8f9b94d2aa661eef";
 const SOURCE: &str = "2f46b677e431d02d";
 const GENERATED: &str = "ba60999043a9f63f81756dd04872c157bb5663548e99c6c255111fa77cc47188";

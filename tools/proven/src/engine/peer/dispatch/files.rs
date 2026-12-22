@@ -260,17 +260,50 @@ fn visit(
 }
 
 pub(super) fn inputs(root: &Path, rule: &Rule, driver: &str) -> io::Result<Snapshot> {
+    inputs_with(root, rule, driver, None)
+}
+
+pub(super) fn inputs_with(
+    root: &Path,
+    rule: &Rule,
+    driver: &str,
+    call: Option<&super::frozen::Call>,
+) -> io::Result<Snapshot> {
+    if let Some(call) = call {
+        call.check(root, rule, driver)?;
+    }
     let mut found = BTreeSet::new();
     visit(root, root, rule, &mut found, &mut 0)?;
     require(found.len() == rule.inputs.len(), "incomplete sandbox")?;
     let mut snapshot = Snapshot::default();
     for (name, tree) in &rule.inputs {
-        snapshot.measure(root, name, true, *tree)?;
+        if let Some(call) = call
+            && let Some((pin, meta)) = call.input(name)?
+        {
+            snapshot.count()?;
+            require(
+                !tree
+                    && snapshot
+                        .files
+                        .insert(name.clone(), pin.to_owned())
+                        .is_none()
+                    && snapshot
+                        .stamps
+                        .insert(name.clone(), Stamp::from(&meta))
+                        .is_none(),
+                "invalid immutable action file",
+            )?;
+        } else {
+            snapshot.measure(root, name, true, *tree)?;
+        }
     }
     require(
         snapshot.files.get(DRIVER).is_some_and(|sha| sha == driver),
         "unbound compiler input",
     )?;
+    if let Some(call) = call {
+        call.walked();
+    }
     Ok(snapshot)
 }
 

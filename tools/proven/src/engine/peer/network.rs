@@ -199,7 +199,31 @@ fn metadata(ctx: &Context) -> io::Result<Option<(u32, String)>> {
     Ok(endpoint)
 }
 
-fn roster(ctx: &Context, peer: &Identity, expected: Option<(u32, &Listener)>) -> io::Result<()> {
+fn roster(
+    ctx: &Context,
+    peer: &Identity,
+    expected: Option<(u32, &Listener)>,
+    idle: &Roster,
+) -> io::Result<()> {
+    let mut allowed = BTreeSet::from([peer.pid]);
+    if let Some((pid, _)) = expected {
+        require(allowed.insert(pid), "peer equals JVM")?;
+    }
+    let mut pipes = BTreeSet::new();
+    for (role, row) in idle {
+        let pin = ctx
+            .program
+            .as_ref()
+            .ok_or_else(|| bad("unexpected worker"))?
+            .worker();
+        require(
+            expected.is_some()
+                && allowed.insert(row.identity.pid)
+                && row.identity.pipes.into_iter().all(|i| pipes.insert(i)),
+            "unexpected worker roster",
+        )?;
+        lanes::witness(peer.pid, (peer.uid, peer.gid), &ctx.name, role, row, pin)?;
+    }
     let mut build = BTreeSet::new();
     let mut holders = Vec::new();
     for task in fs::read_dir("/proc")? {
@@ -220,8 +244,8 @@ fn roster(ctx: &Context, peer: &Identity, expected: Option<(u32, &Listener)>) ->
     }
     require(
         match expected {
-            Some((pid, _)) => build == BTreeSet::from([peer.pid, pid]) && holders == [pid],
-            None => build == BTreeSet::from([peer.pid]) && holders.is_empty(),
+            Some((pid, _)) => build == allowed && holders == [pid],
+            None => build == allowed && holders.is_empty(),
         },
         "unexpected build process or listener owner",
     )
@@ -232,14 +256,21 @@ pub(super) fn empty(ctx: &Context) -> io::Result<()> {
         listeners(&ctx.here)?.is_empty(),
         "unexpected build listener",
     )?;
-    roster(ctx, &ctx.here, None)
+    roster(ctx, &ctx.here, None, &Roster::new())
 }
 
 pub(super) fn observe(ctx: &Context, peer: &Identity) -> io::Result<Option<Live>> {
+    observe_idle(ctx, peer, &Roster::new())
+}
+pub(super) fn observe_idle(
+    ctx: &Context,
+    peer: &Identity,
+    idle: &Roster,
+) -> io::Result<Option<Live>> {
     let first = listeners(peer)?;
     let Some((pid, address)) = metadata(ctx)? else {
         require(first.is_empty(), "listener without metadata")?;
-        roster(ctx, peer, None)?;
+        roster(ctx, peer, None, idle)?;
         return Ok(None);
     };
     let [listener] = first.as_slice() else {
@@ -250,7 +281,7 @@ pub(super) fn observe(ctx: &Context, peer: &Identity) -> io::Result<Option<Live>
         "server and TCP endpoint disagree",
     )?;
     let server = ctx.java(peer, pid)?;
-    roster(ctx, peer, Some((pid, listener)))?;
+    roster(ctx, peer, Some((pid, listener)), idle)?;
     require(
         first == listeners(peer)?
             && metadata(ctx)? == Some((pid, address))

@@ -9,6 +9,7 @@ mod records;
 mod tests;
 
 use boundary::Guard;
+pub(super) use boundary::witness;
 use lane::Lane;
 pub use records::*;
 use sha2::{Digest, Sha256};

@@ -51,16 +51,49 @@ impl LinkedProfile {
         inputs: BTreeMap<String, Digests>,
     ) -> io::Result<Self> {
         check(
+            digest(library_lock_bytes)
+                == digest(include_bytes!("../../../../../toolchain/library.lock.json")),
+            "unapproved cold library receipt",
+        )?;
+        Self::measured(
+            name,
+            compiler_sha256,
+            library_lock_bytes,
+            cache_archive_sha256,
+            inputs,
+        )
+    }
+
+    /// Only the non-deserializable, measured supplemental compiler authority
+    /// may enter this path. Keep the public pristine profile independent.
+    pub(crate) fn companion(
+        name: &str,
+        auth: &crate::engine::peer::ProgramAuthority,
+        inputs: BTreeMap<String, Digests>,
+    ) -> io::Result<Self> {
+        Self::measured(
+            name,
+            auth.client(),
+            auth.bytes(),
+            Some(auth.archive()),
+            inputs,
+        )
+    }
+
+    fn measured(
+        name: &str,
+        compiler_sha256: &str,
+        library_lock_bytes: &[u8],
+        cache_archive_sha256: Option<&str>,
+        inputs: BTreeMap<String, Digests>,
+    ) -> io::Result<Self> {
+        check(
             !name.is_empty()
                 && name != "runtime"
                 && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_'),
             "invalid application crate name",
         )?;
         let lock = digest(library_lock_bytes);
-        check(
-            lock == digest(include_bytes!("../../../../../toolchain/library.lock.json")),
-            "unapproved cold library receipt",
-        )?;
         let receipt: Receipt = serde_json::from_slice(library_lock_bytes)?;
         check(
             is_digest(compiler_sha256) && compiler_sha256 == receipt.compiler_sha256,

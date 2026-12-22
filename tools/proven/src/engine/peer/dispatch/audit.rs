@@ -162,6 +162,10 @@ impl Journal {
         worker: &str,
     ) -> io::Result<()> {
         let library = plan.publication_sha256.is_none();
+        require(
+            library == self.enrollment.is_none(),
+            "mismatched compiler action enrollment",
+        )?;
         let official = run
             .files
             .get("spawns.json")
@@ -240,6 +244,7 @@ impl Journal {
             entry.check(rule, self, run, driver, worker)?;
             item.listed_outputs.sort();
             let input = files(item.inputs)?;
+            frozen::audit_bindings(self.enrollment.as_ref(), rule, req, &input, &entry.bindings)?;
             let output = files(item.actual_outputs)?;
             require(
                 item.target_label == rule.owner

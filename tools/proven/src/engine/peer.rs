@@ -5,6 +5,9 @@
 //! policy, exclusive namespaces, application listeners and final drain.
 
 mod commission;
+mod companion;
+pub use companion::Authority as ProgramAuthority;
+pub(in crate::engine) use companion::Chain as CompilerChain;
 pub mod dispatch;
 mod identity;
 mod journal;
@@ -19,6 +22,7 @@ use super::{Poll, bad, create, directory, file_digest, fs, invoke, io, require, 
 use crate::integrity::{digest, resident::Session};
 use identity::{Context, Guard};
 pub(super) use journal::History;
+type Roster = BTreeMap<String, lanes::Idle>;
 use protocol::{Frame, Wire};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -104,6 +108,7 @@ pub(super) fn selected(session: &Session, name: &str) -> io::Result<bool> {
     }
     let data: serde_json::Value = serde_json::from_slice(&session.peer_plan(false)?.raw)?;
     if data.get("rustPeer").is_none()
+        && data.get("workerProgram").is_none()
         && data.get("warmGraphProto").is_none()
         && std::env::var_os("PROVEN_RESIDENT_BAZEL").is_none()
     {
@@ -209,6 +214,17 @@ pub fn request_in(
     name: &str,
     poll: Poll<'_>,
 ) -> io::Result<Receipt> {
+    request_authorized(session, role, invocation, name, poll, None)
+}
+
+pub(super) fn request_authorized(
+    session: &Session,
+    role: Role,
+    invocation: &str,
+    name: &str,
+    poll: Poll<'_>,
+    history: Option<&History>,
+) -> io::Result<Receipt> {
     poll()?;
     let frame = Frame::new(role, invocation)?;
     let ctx = Context::open(session, false)?;
@@ -220,7 +236,15 @@ pub fn request_in(
     let peer = Guard::remote(&ctx, &wire.socket, true)?;
     require(ctx.socket()? == control, "peer control socket replaced")?;
     network::control(&peer.identity)?;
-    let before = network::observe(&ctx, &peer.identity)?;
+    require(
+        ctx.program.is_none() || history.is_some(),
+        "missing worker history",
+    )?;
+    let idle = history
+        .map(|h| h.idle(&ctx))
+        .transpose()?
+        .unwrap_or_default();
+    let before = network::observe_idle(&ctx, &peer.identity, &idle)?;
     require(
         before.is_some() || role == Role::Graph,
         "missing warm daemon",
@@ -238,8 +262,20 @@ pub fn request_in(
     let raw = wire.receive(poll)?;
     let latest = protocol::now()?;
     let receipt: Receipt = serde_json::from_slice(&raw)?;
-    let after =
-        network::observe(&ctx, &peer.identity)?.ok_or_else(|| bad("Bazel did not remain live"))?;
+    let idle = if role == Role::Program && ctx.program.is_some() {
+        require(
+            receipt.directory == directory
+                && receipt.role == role
+                && receipt.invocation == invocation
+                && receipt.plan_sha256 == ctx.plan,
+            "unbound dispatch authority",
+        )?;
+        receipt.dispatch()?.idle
+    } else {
+        idle
+    };
+    let after = network::observe_idle(&ctx, &peer.identity, &idle)?
+        .ok_or_else(|| bad("Bazel did not remain live"))?;
     if let Some(stats) = &receipt.memory {
         require(
             stats.server_pgid == serve::server_group(after.server.pid)?,

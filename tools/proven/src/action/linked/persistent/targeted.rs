@@ -28,16 +28,16 @@ fn require(valid: bool, message: &'static str) -> Result<()> {
     if valid { Ok(()) } else { Err(bad(message)) }
 }
 
-pub(super) struct Reference(Graph);
+pub(crate) struct Reference(Graph);
 
 impl Reference {
-    pub(super) fn cold(data: &[u8]) -> Result<Self> {
+    pub(crate) fn cold(data: &[u8]) -> Result<Self> {
         require(digest(data) == COLD, "unapproved cold Hello graph")?;
         let mut graph = wire::json(data)?;
         sort(&mut graph);
         Ok(Self(graph))
     }
-    pub(super) fn verify(&self, data: &[u8]) -> Result<()> {
+    pub(crate) fn verify(&self, data: &[u8]) -> Result<()> {
         self.compare(wire::binary(data)?)
     }
     fn compare(&self, mut current: Graph) -> Result<()> {
