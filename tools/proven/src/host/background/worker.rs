@@ -40,7 +40,7 @@ fn watch(ctx: &Context, ledger: &Ledger, control: &Control, id: &str, stop: mpsc
         }
         // Latch transient source drift even if the files are restored
         // before the next expensive build or checker boundary.
-        if !inventory(&ctx.source_root, policy::APP_EXCLUDES).is_ok_and(|map| map == ctx.sources) {
+        if !project_files(&ctx.source_root).is_ok_and(|map| map == ctx.sources) {
             control.cancel();
             if let Ok(lock) = ledger.lock()
                 && let Ok(mut job) = ledger.active(id)

@@ -181,6 +181,7 @@ impl Access {
 #[derive(Clone, Debug)]
 pub struct Control {
     cancelled: Arc<AtomicBool>,
+    noticed: Arc<AtomicBool>,
     start: Instant,
     timeout: Option<Duration>,
 }
@@ -191,6 +192,7 @@ impl Control {
     pub fn bounded(&self, limit: Duration) -> Self {
         Self {
             cancelled: self.cancelled.clone(),
+            noticed: self.noticed.clone(),
             start: self.start,
             timeout: Some(self.timeout.map_or(limit, |t| t.min(limit))),
         }
@@ -199,6 +201,7 @@ impl Control {
     pub fn new(timeout: Option<Duration>) -> Self {
         Self {
             cancelled: Arc::new(AtomicBool::new(false)),
+            noticed: Arc::new(AtomicBool::new(false)),
             start: Instant::now(),
             timeout,
         }
@@ -206,6 +209,12 @@ impl Control {
 
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::Release);
+    }
+
+    /// Whether the work has seen the cancellation. Whoever waits for a tool
+    /// polls all the time, sees it at once and stops that tool.
+    pub fn noticed(&self) -> bool {
+        self.noticed.load(Ordering::Acquire)
     }
 
     /// The CLI relies on the engine's own per-process time limits.
@@ -220,6 +229,7 @@ impl Control {
             return Err(io::ErrorKind::TimedOut.into());
         }
         if self.cancelled.load(Ordering::Acquire) {
+            self.noticed.store(true, Ordering::Release);
             return Err(io::ErrorKind::Interrupted.into());
         }
         Ok(())

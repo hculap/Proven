@@ -489,7 +489,13 @@ fn property_status(claim: &model::Claim, bound: bool, issues: &[Diagnostic]) -> 
 
 fn claims(ctx: &Context, run: &Run, r: &mut Report) -> Checks<()> {
     let catalogue = ctx.catalogue()?;
-    r.checks.limitations.extend(catalogue.limitations);
+    // The machines of the run count here, not the one that renders it.
+    let mut limitations = catalogue.limitations;
+    limitations.retain(|line| line != rep::NETWORKED);
+    if run.state.networked {
+        limitations.push(rep::NETWORKED.into());
+    }
+    r.checks.limitations.extend(limitations);
     for a in catalogue.assumptions {
         r.checks.assumptions.push(rep::Assumption {
             id: a.id,

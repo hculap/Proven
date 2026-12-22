@@ -8,14 +8,27 @@ use build::Scratch;
 use engine::preview::{Answer, Compiler, Layout, problems};
 use proven::diagnostic::Span;
 
-const LABEL: &str = "Unverified preview. No proof covers it, and the full proof that follows can still reject the same source.";
-const ALONE: &str = "Unverified preview. No proof covers it, and none will follow, because this SDK has no review for this source.";
+const LABEL: &str = "Unverified preview. No proof covers it.";
+const FIRST: &str = "Unverified preview. No proof covers it, and the full proof that follows can still reject the same source.";
+const ALONE: &str = "Unverified preview. No proof covers it, and none will follow, because this SDK has no review for this source. Like any program that you compile yourself, it runs with all your rights and without a sandbox.";
 
 pub(super) fn failure(errors: Vec<Diagnostic>) -> Reply {
     let mut reply = Reply::failure(errors);
     reply.result = "PREVIEW_FAILED".into();
     reply.complete = Some(false);
     reply.limitations = vec![LABEL.into()];
+    reply
+}
+
+/// This preview compiled, but its program did not start or stopped again.
+/// What the reader was told about the source still holds.
+pub(super) fn stopped(built: Reply, errors: Vec<Diagnostic>) -> Reply {
+    let mut reply = failure(errors);
+    reply.limitations = built.limitations;
+    reply.project_id = built.project_id;
+    reply.snapshot = built.snapshot;
+    reply.data = built.data;
+    reply.data.remove("preview");
     reply
 }
 
@@ -70,7 +83,7 @@ fn own(source: &Path) -> Checks<Subject> {
 /// Nothing is refused here. Without a review, a declaration that does not
 /// fit the project is a mistake in the source, like a type error.
 fn correctable(mut error: Diagnostic) -> Diagnostic {
-    if error.exit == 3 {
+    if error.exit == 3 || error.code == "GEN_INPUT" {
         error.exit = 2;
         error.phase = "declaration".into();
         error.suggested_action = "Correct the project files and save them again.".into();
@@ -237,7 +250,6 @@ impl Builder {
             Ok(image) => {
                 let mut reply = Reply::new("PREVIEW_UNVERIFIED");
                 reply.complete = Some(false);
-                reply.limitations = vec![LABEL.into()];
                 (reply, Some(image))
             }
             Err(errors) => (failure(errors), None),
@@ -245,6 +257,7 @@ impl Builder {
         if ctx.unreviewed() {
             reply.limitations = vec![ALONE.into()];
         } else {
+            reply.limitations = vec![FIRST.into()];
             reply.project_id = Some(ctx.rules.project.clone());
         }
         reply.snapshot = ctx.source_id().ok();
@@ -273,7 +286,12 @@ impl Builder {
         stages.done("compile");
         match answer {
             Answer::Rejected(report) => {
-                Err(self.workspace.explain(&tree, &ctx.rules.writable, &report))
+                // A review limits the edits. Without one, any file may change.
+                let mut writable = ctx.rules.writable.clone();
+                if ctx.unreviewed() {
+                    writable.clear();
+                }
+                Err(self.workspace.explain(&tree, &writable, &report))
             }
             Answer::Built(program) => {
                 let image = self.keep(&program)?;
@@ -284,13 +302,16 @@ impl Builder {
     }
 
     /// Ask the running compiler, or start one. After an error the process
-    /// is gone and the next build starts another.
+    /// is gone and the next build starts another. So does this one if the
+    /// process was lost since its last answer.
     fn answer(&mut self, ctx: &Context, name: String, poll: engine::Poll<'_>) -> Checks<Answer> {
-        let mut compiler = match self.compiler.take().filter(|(served, _)| *served == name) {
-            Some((_, mut compiler)) => {
-                compiler.rebuild().map_err(tool)?;
-                compiler
-            }
+        let running = self
+            .compiler
+            .take()
+            .filter(|(served, _)| *served == name)
+            .and_then(|(_, mut compiler)| compiler.rebuild().is_ok().then_some(compiler));
+        let mut compiler = match running {
+            Some(compiler) => compiler,
             None => {
                 let (sdk, _) = ctx
                     .sdk
@@ -532,6 +553,11 @@ mod tests {
         assert!(compiled(&bare) == compiled(&tree));
         // The reviewed declarations still refuse the same source.
         assert!(Project::load(&app, hello).is_err());
+        // Bytes that are no text can be repaired like any other mistake.
+        fs::write(app.join("bodies/add.rt"), [0xff, 0xfe]).unwrap();
+        let error = own(&app).err().unwrap();
+        assert_eq!((exit_code(&error), &*error[0].code), (2, "GEN_INPUT"));
+        assert!(error[0].message.contains("bodies/add.rt"), "{error:?}");
         fs::remove_file(app.join("policy/bindings.json")).unwrap();
         assert_eq!(exit_code(&own(&app).err().unwrap()), 2);
     }
@@ -634,6 +660,22 @@ mod tests {
         assert_eq!(doc["exit"], 2);
         assert_eq!(doc["complete"], false);
         assert_eq!(doc["limitations"][0], LABEL);
+        // A program that does not start keeps the label of its build.
+        let mut built = Reply::new("PREVIEW_UNVERIFIED");
+        built.limitations = vec![ALONE.into()];
+        built.snapshot = Some("source".into());
+        built.data.insert("previewMs".into(), json!({}));
+        built.data.insert("preview".into(), json!({}));
+        let later = stopped(built, tool("x")).document("dev", Duration::ZERO);
+        assert_eq!(
+            (&later["result"], &later["exit"]),
+            (&json!("PREVIEW_FAILED"), &json!(6))
+        );
+        assert_eq!(
+            (&later["limitations"][0], &later["snapshot"]),
+            (&json!(ALONE), &json!("source"))
+        );
+        assert!(later["data"]["previewMs"].is_object() && later["data"]["preview"].is_null());
         for name in [
             "runId", "proof", "decision", "elf", "sha256", "address", "port",
         ] {

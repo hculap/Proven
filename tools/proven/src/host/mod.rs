@@ -63,6 +63,25 @@ fn now() -> Checks<u64> {
     .map_err(tool)
 }
 
+/// Tell a person at a terminal why nothing happens yet. Most of the time
+/// goes into reading the SDK. A pipe or a file gets no such line.
+fn announce(command: &Command) {
+    use std::io::{IsTerminal, Write};
+    let text = match command {
+        Command::New { .. } => "Checking the SDK. This can take a minute.",
+        Command::Dev => "Checking the SDK and compiling the first preview. This can take a minute.",
+        Command::Check { .. } => "Checking. The first check can take several minutes.",
+        Command::Prove | Command::Build => {
+            "Proving the whole program. This can take several minutes."
+        }
+        _ => return,
+    };
+    let mut terminal = std::io::stderr();
+    if terminal.is_terminal() {
+        let _ = writeln!(terminal, "{text}");
+    }
+}
+
 pub struct Host;
 impl Engine for Host {
     fn invoke(
@@ -71,7 +90,25 @@ impl Engine for Host {
         control: &Control,
         events: &mut dyn FnMut(&Reply) -> std::io::Result<()>,
     ) -> Reply {
-        match workflow::invoke(r, control, events) {
+        let person = matches!(r.client, interface::Client::Cli);
+        if person {
+            announce(&r.command);
+        }
+        let builds = matches!(
+            r.command,
+            Command::Check { .. }
+                | Command::Prove
+                | Command::Build
+                | Command::Test { .. }
+                | Command::Mutate { .. }
+        );
+        let outcome = if builds && person {
+            watch::interruptible(control, || workflow::invoke(r, control, events))
+                .and_then(|result| result)
+        } else {
+            workflow::invoke(r, control, events)
+        };
+        match outcome {
             Ok(reply) => reply,
             Err(errors) if matches!(r.command, Command::Report { .. }) => {
                 presentation::rejected(&r.app, r.command.run_id(), errors)

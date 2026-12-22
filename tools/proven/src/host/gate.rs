@@ -88,7 +88,7 @@ impl Context {
             sealed,
             "Protected operator inputs changed",
         )?;
-        inventory(&self.source_root, policy::APP_EXCLUDES)
+        project_files(&self.source_root)
     }
     pub fn fresh(&self) -> Checks<Map> {
         let current = self.measure_sources()?;

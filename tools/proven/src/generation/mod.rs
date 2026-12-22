@@ -108,7 +108,7 @@ pub fn text(root: &Path, path: &str) -> Checks<String> {
     if !entry.is_file() {
         return Err(bad(format!("Required project input missing {path}")));
     }
-    fs::read_to_string(entry).map_err(input_issue)
+    fs::read_to_string(entry).map_err(|error| input_issue(format!("{path} - {error}")))
 }
 
 fn json_input<T: serde::de::DeserializeOwned>(root: &Path, path: &str) -> Checks<T> {

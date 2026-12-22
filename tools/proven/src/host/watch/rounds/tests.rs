@@ -462,6 +462,7 @@ fn a_preview_that_stops_is_reported_and_the_proof_goes_on() {
         ["PREVIEW_UNVERIFIED 1", "PREVIEW_FAILED 1", "STARTING 1"]
     );
     assert_eq!(seen.events[1]["exit"], 6);
+    assert!(seen.events[1]["data"].get("preview").is_none());
 }
 
 #[test]

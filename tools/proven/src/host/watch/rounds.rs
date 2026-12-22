@@ -120,6 +120,13 @@ impl Drop for Cancel {
     }
 }
 
+/// Name the preview that keeps running beside this outcome of the proof.
+fn beside(reply: &mut Reply, shown: &Option<Reply>) {
+    if let Some(preview) = shown.as_ref().and_then(|built| built.data.get("preview")) {
+        reply.data.insert("preview".into(), preview.clone());
+    }
+}
+
 struct Session<'env, W: Work> {
     work: &'env W,
     app: &'env Path,
@@ -202,8 +209,8 @@ impl<'env, W: Work> Session<'env, W> {
         let began = Instant::now();
         let proof = Cancel(Control::new(self.outer.remaining()));
         let mut live: Running<W> = None;
-        // The preview's address, process and digest, while it runs.
-        let mut shown = None;
+        // What the reader knows about the preview, while it runs.
+        let mut shown: Option<Reply> = None;
         // The proof is pending until the reader hears how it ended.
         let (mut building, mut proving, mut pending) = (false, false, true);
         // Whether the source itself did not compile. Repairing it helps.
@@ -246,8 +253,12 @@ impl<'env, W: Work> Session<'env, W> {
                 }
                 Some(Live::Preview(program)) => {
                     if let Err(errors) = program.poll() {
-                        (live, shown) = (None, None);
-                        self.emit(number, inputs, &mut live, preview::failure(errors))?;
+                        live = None;
+                        let reply = match shown.take() {
+                            Some(built) => preview::stopped(built, errors),
+                            None => preview::failure(errors),
+                        };
+                        self.emit(number, inputs, &mut live, reply)?;
                     }
                 }
                 None => (),
@@ -257,12 +268,18 @@ impl<'env, W: Work> Session<'env, W> {
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
                 Err(mpsc::RecvTimeoutError::Disconnected) => News::Lost,
             };
+            // A signal also stops the tools. Their failure is no news.
+            self.stop.check(self.outer)?;
             let mut reply = match news {
                 News::Lost => return Err(tool("A development worker stopped unexpectedly")),
                 News::Preview(from, mut reply, image) if from == number => {
                     building = false;
                     if matches!(live, Some(Live::Checked(_))) {
                         continue;
+                    }
+                    if image.is_none() && &sample(self.app) != inputs {
+                        // The edit can be the reason of the failure.
+                        break;
                     }
                     if let Some(image) = image {
                         let started = supervised(self.app, inputs, self.outer, self.stop, |c| {
@@ -272,7 +289,7 @@ impl<'env, W: Work> Session<'env, W> {
                         match started {
                             Ok(Some(program)) => live = Some(Live::Preview(program)),
                             Ok(None) => break,
-                            Err(errors) => reply = preview::failure(errors),
+                            Err(errors) => reply = preview::stopped(reply, errors),
                         }
                     }
                     rejected = reply.exit_code() == 2;
@@ -282,7 +299,7 @@ impl<'env, W: Work> Session<'env, W> {
                         }
                         setback = Some(reply.clone());
                     }
-                    shown = reply.data.get("preview").cloned();
+                    shown = reply.data.contains_key("preview").then(|| reply.clone());
                     if !self.emit(number, inputs, &mut live, reply)? {
                         break;
                     }
@@ -297,9 +314,7 @@ impl<'env, W: Work> Session<'env, W> {
                             if let Some(failure) = setback.take() {
                                 return Ok(Some(failure));
                             }
-                            if let Some(preview) = &shown {
-                                reply.data.insert("preview".into(), preview.clone());
-                            }
+                            beside(&mut reply, &shown);
                             if !self.emit(number, inputs, &mut live, reply)? {
                                 break;
                             }
@@ -347,9 +362,7 @@ impl<'env, W: Work> Session<'env, W> {
                 return Ok(Some(reply));
             }
             reply.result = "RELOAD_FAILED".into();
-            if let Some(preview) = &shown {
-                reply.data.insert("preview".into(), preview.clone());
-            }
+            beside(&mut reply, &shown);
             if !self.emit(number, inputs, &mut live, reply)? {
                 break;
             }

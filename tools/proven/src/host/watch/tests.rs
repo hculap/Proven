@@ -17,6 +17,71 @@ impl Drop for Scratch {
     }
 }
 
+// Run this test again in a child of the test binary. The child receives the
+// signal, and its exit shows what a terminal would see.
+#[test]
+fn an_interrupted_command_stops_its_tools_and_ends_by_the_signal() {
+    const MODE: &str = "PROVEN_UNIT_TEST_INTERRUPT_MODE";
+    const THIS: &str =
+        "host::watch::tests::an_interrupted_command_stops_its_tools_and_ends_by_the_signal";
+    let Ok(mode) = std::env::var(MODE) else {
+        for (mode, signal, says) in [
+            ("tool", Some(SIGINT), "tool-stopped"),
+            ("reading", Some(SIGINT), "reading"),
+            ("undisturbed", None, "finished"),
+            ("deaf", None, "finished"),
+        ] {
+            let begin = Instant::now();
+            let deaf = if mode == "deaf" { "trap '' INT; " } else { "" };
+            let result = std::process::Command::new("/bin/sh")
+                .args(["-c", &format!("{deaf}exec \"$0\" \"$@\"")])
+                .arg(std::env::current_exe().unwrap())
+                .args(["--exact", THIS, "--nocapture"])
+                .env_clear()
+                .env(MODE, mode)
+                .output()
+                .unwrap();
+            use std::os::unix::process::ExitStatusExt;
+            assert_eq!(result.status.signal(), signal, "{mode} {result:?}");
+            assert_eq!(result.status.success(), signal.is_none(), "{mode}");
+            let output = String::from_utf8(result.stdout).unwrap();
+            assert!(output.contains(says), "{mode} {output}");
+            assert!(begin.elapsed() < Duration::from_secs(10), "{mode}");
+        }
+        return;
+    };
+    let control = Control::new(None);
+    let value = interruptible(&control, || {
+        if mode != "undisturbed" {
+            signal_hook::low_level::raise(SIGINT).unwrap();
+        }
+        let begin = Instant::now();
+        match &mode[..] {
+            // Like a build. It polls while its tool runs, then cleans up
+            // for longer than a command without a tool may take.
+            "tool" => {
+                while control.poll().is_ok() {
+                    assert!(begin.elapsed() < Duration::from_secs(5));
+                    thread::sleep(Duration::from_millis(5));
+                }
+                thread::sleep(NOTICE * 2);
+                println!("tool-stopped");
+            }
+            // Like reading the SDK. Nothing polls for a long time.
+            "reading" => {
+                println!("reading");
+                thread::sleep(Duration::from_secs(30));
+            }
+            _ => (),
+        }
+        7
+    });
+    assert_eq!(value.unwrap(), 7);
+    // Only a caller that ignores the signal keeps the command alive.
+    assert!(["undisturbed", "deaf"].contains(&&*mode), "{mode}");
+    println!("finished");
+}
+
 #[test]
 fn watch_the_source_map_including_same_size_edits_and_path_changes() {
     let app = Scratch::new();

@@ -185,6 +185,16 @@ pub fn executable(file: &Path) -> Checks<()> {
     integrity::check_elf(file).map_err(tool)
 }
 
+/// Whether an editor keeps this file beside an open one. These are the swap
+/// files of Vim and Kate, the lock and autosave files of Emacs and backups.
+fn beside(name: &str) -> bool {
+    let swap = |end| ["swp", "swo", "swn", "swx", "kate-swp"].contains(&end);
+    let hidden = name.strip_prefix('.');
+    hidden.is_some_and(|rest| rest.starts_with('#') || rest.rsplit('.').next().is_some_and(swap))
+        || name.ends_with('~')
+        || name.len() > 2 && name.starts_with('#') && name.ends_with('#')
+}
+
 fn list<T>(
     path: &Path,
     prefix: &str,
@@ -200,6 +210,11 @@ fn list<T>(
             .map_err(|_| deny("INPUT_NAME", "Non-UTF-8 input name"))?;
         let rel = format!("{prefix}{name}");
         relative(&rel)?;
+        // Only a project has names to ignore. Skip these before a look at
+        // the file, because it can vanish at any time.
+        if !ignore.is_empty() && beside(&name) {
+            continue;
+        }
         let m = item.path().symlink_metadata().map_err(tool)?;
         require(
             !m.is_symlink(),
@@ -231,6 +246,12 @@ fn list<T>(
         }
     }
     Ok(())
+}
+
+/// The files of a project. Version control, results and what an editor keeps
+/// beside an open file are no part of it. No stage copies or reads those.
+pub fn project_files(root: &Path) -> Checks<Map> {
+    inventory(root, &[".git", "out"])
 }
 
 pub fn inventory(root: &Path, ignore: &[&str]) -> Checks<Map> {
@@ -315,6 +336,44 @@ pub fn prefix(result: &mut Map, name: &str, items: &Map) -> Checks<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_project_ignores_what_an_editor_keeps_beside_an_open_file() {
+        let root = std::env::temp_dir().join(unique().unwrap());
+        fresh(&root).unwrap();
+        for name in [
+            "api.toml",
+            "bodies/add.rt",
+            ".gitignore",
+            "#",
+            "bodies/a.swp",
+        ] {
+            write(&root, name, b"source").unwrap();
+        }
+        let files = project_files(&root).unwrap();
+        assert_eq!(files.len(), 5);
+        for name in [
+            ".api.toml.swp",
+            "bodies/.add.rt.swo",
+            "bodies/.add.rt.swx",
+            ".api.toml.kate-swp",
+            ".swp",
+            "bodies/#add.rt#",
+            "api.toml~",
+        ] {
+            write(&root, name, b"unsaved").unwrap();
+            assert_eq!(project_files(&root).unwrap(), files, "{name}");
+        }
+        // Emacs locks a file with a link that points nowhere.
+        std::os::unix::fs::symlink("me@here.1:2", root.join("bodies/.#add.rt")).unwrap();
+        assert_eq!(project_files(&root).unwrap(), files);
+        // An SDK, a run or a snapshot has no such exception.
+        assert_eq!(inventory(&root, &[]).unwrap_err()[0].code, "INDIRECT_INPUT");
+        fs::remove_file(root.join("bodies/.#add.rt")).unwrap();
+        assert_eq!(inventory(&root, &[]).unwrap().len(), 12);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
     #[test]
     fn verify_bytes_before_enabling_publication() {
         let root = std::env::temp_dir().join(unique().unwrap());

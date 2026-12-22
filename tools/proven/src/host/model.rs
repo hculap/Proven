@@ -5,8 +5,6 @@ use super::*;
 use action::binding::{self, Route};
 use ck::{Access, Digest, Label, Node, Role, World};
 
-const NETWORKED: &str = "This machine has other network interfaces than loopback, which the policy of an installed SDK accepts. Every program that Proven starts listens only on 127.0.0.1.";
-
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Claim {
@@ -140,7 +138,7 @@ impl Context {
             }
         }
         if self.networked {
-            registry.limitations.push(NETWORKED.into());
+            registry.limitations.push(proven::report::NETWORKED.into());
         }
         let routes = self.routes(&self.baseline)?;
         let claims: BTreeSet<_> = routes

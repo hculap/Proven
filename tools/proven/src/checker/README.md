@@ -58,7 +58,7 @@ invoking this module.
 | `Authority.baseline` | Frozen project and approved overlay, complete dependency closure, protected insertion records, access classes and project-specific check keys |
 | `Authority.grant` | Current policy and trust roots for the grant, including `controller.checker_identity()` |
 | `Authority.action`, `rights`, `stage` | Exact approved caller, canonical command including parameters, primary object, ordered effects and phase |
-| `live`, `reviewed`, `active`, `isolated` | Current snapshot, independently reviewed snapshot, external revocation check and established isolation |
+| `live`, `reviewed`, `active`, `isolated` | Current snapshot, independently reviewed snapshot, external revocation check and whether the machine satisfies the selected review |
 | `Proposal` | Operator measurement of the actual request, all effective accesses and changes, resulting private snapshot and current protected world |
 | `TrustedEvidence` | Independently authenticated parent seal and proof references, plus approved subject bindings, complete test roles and production transcript as applicable |
 | `Observations` | Actual independently extracted build and test receipts for this run |
@@ -154,7 +154,9 @@ interning order. The private evidence directory is
 an empty private working directory, no arguments and private standard
 channels. It executes through its measured file descriptor. The operator
 closes other inherited descriptors and provides external filesystem,
-network, process and resource isolation. The pinned program has no
+network, process and resource isolation. Only an external grant demands
+all of it. The review of an installed SDK also accepts a machine with a
+network and then sends the same `isolated` value. The pinned program has no
 descendants. The operator must trust the kernel, compiler,
 digest identity, filesystem, adapter measurements, external review, CI
 and evidence authentication as described in G8.

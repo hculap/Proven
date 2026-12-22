@@ -48,6 +48,10 @@ pub struct State {
     pub checker_receipts: Vec<String>,
     pub verified_tests: bool,
     pub verified_mutations: bool,
+    /// Whether a decision of this run was made on a machine with a network.
+    /// Absent if none was. The checker receives no such fact.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub networked: bool,
 }
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -212,6 +216,7 @@ impl Run {
             checker_receipts: vec![],
             verified_tests: false,
             verified_mutations: false,
+            networked: ctx.networked,
         };
         mkdirs(&ctx.app, "out")?;
         let directory = ctx.path_root.join(&id);
@@ -359,6 +364,7 @@ impl Run {
     pub fn record(&mut self, ctx: &Context, receipt: &ck::Receipt) -> Checks<String> {
         let path = ctx.archive(&self.directory, receipt)?;
         self.state.checker_receipts.push(path.clone());
+        self.state.networked |= ctx.networked;
         Ok(path)
     }
 

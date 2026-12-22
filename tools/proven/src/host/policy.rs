@@ -4,7 +4,6 @@
 //! Only the protected CI process can issue a CI result.
 use super::*;
 
-pub const APP_EXCLUDES: &[&str] = &[".git", "out"];
 pub const LIBRARY: &[u8] = include_bytes!("../../../../toolchain/library.lock.json");
 const CHECKER: &[u8] = include_bytes!("../../../../toolchain/cycle/acceptance.lock.json");
 
@@ -84,7 +83,8 @@ pub struct Context {
     pub control_path: Option<PathBuf>,
     pub sources: Map,
     pub path_root: PathBuf,
-    /// Whether this machine has other network interfaces than loopback.
+    /// Whether an installed review accepted a machine that has other network
+    /// interfaces than loopback. Replies and runs say so.
     pub networked: bool,
 }
 
@@ -138,6 +138,11 @@ fn lacking(info: &str) -> Option<String> {
     (!missing.is_empty()).then(|| format!("this processor lacks {}", missing.join(", ")))
 }
 
+/// Whether this machine has other network interfaces than loopback now.
+fn networked() -> bool {
+    !fs::read_to_string("/proc/net/dev").is_ok_and(|devices| secluded(&devices))
+}
+
 /// Whether loopback is the only network interface.
 fn secluded(devices: &str) -> bool {
     devices
@@ -148,9 +153,9 @@ fn secluded(devices: &str) -> bool {
         .eq(["lo"])
 }
 
-/// The policy of an installed SDK accepts an ordinary machine. Its tools
-/// cannot download anything and every program that it starts listens only
-/// on 127.0.0.1. An operator's grant needs a guest without other networks.
+/// The policy of an installed SDK accepts an ordinary machine. Its tools are
+/// told to download nothing, and a checked program listens only on 127.0.0.1.
+/// An operator's grant needs a guest without other networks.
 fn admissible(unsupported: Option<String>, granted: bool, networked: bool) -> Checks<()> {
     if let Some(reason) = unsupported {
         return Err(vec![Diagnostic::error(
@@ -345,7 +350,7 @@ fn installed(
     let state = base.join(key);
     files::private(&state)?;
     let actual = if app.is_dir() {
-        inventory(app, APP_EXCLUDES)?
+        project_files(app)?
     } else {
         Map::new()
     };
@@ -570,7 +575,7 @@ impl Context {
         } else {
             app.clone()
         };
-        let sources = inventory(&source_root, APP_EXCLUDES)?;
+        let sources = project_files(&source_root)?;
         let path_root = app.join("out");
         if path_root.try_exists().map_err(tool)? {
             dir(&path_root)?;
@@ -591,17 +596,18 @@ impl Context {
             invocation: unique()?,
             start,
             started,
+            networked: control_path.is_none() && networked(),
             control_path,
             sources,
             path_root,
-            networked: !fs::read_to_string("/proc/net/dev").is_ok_and(|s| secluded(&s)),
         })
     }
 
     /// Whether this machine may execute anything under the selected policy.
-    /// The checker receives the answer as its isolation input.
+    /// The checker receives the answer as its isolation input. An interface
+    /// can appear while a command works, so every decision measures again.
     pub(super) fn admit_machine(&self) -> Checks<()> {
-        admissible(unsupported(), self.control_path.is_some(), self.networked)
+        admissible(unsupported(), self.control_path.is_some(), networked())
     }
 
     /// Whether the installed SDK has no review for this exact source. Such

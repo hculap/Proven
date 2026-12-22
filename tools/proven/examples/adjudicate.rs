@@ -71,6 +71,15 @@ fn audit(root: &Path, report_pin: &str, record_pin: &str) -> Result<Audited> {
             && report.diagnostics.is_empty(),
         "expected a full strict pass for this profile",
     )?;
+    // The checker input no longer shows this difference.
+    ensure(
+        !report
+            .checks
+            .limitations
+            .iter()
+            .any(|line| line == rep::NETWORKED),
+        "the run comes from a machine with a network",
+    )?;
     report
         .verify_links(root)
         .map_err(|why| format!("Missing report links: {why:?}"))?;

@@ -34,8 +34,13 @@ struct Shutdown {
 
 impl Shutdown {
     fn install() -> Checks<Self> {
+        Self::heed(|_| true)
+    }
+
+    fn heed(wanted: impl Fn(i32) -> bool) -> Checks<Self> {
         let mut stop = Self::default();
-        for signal in [SIGHUP, SIGINT, SIGQUIT, SIGTERM] {
+        let signals = [SIGHUP, SIGINT, SIGQUIT, SIGTERM];
+        for signal in signals.into_iter().filter(|signal| wanted(*signal)) {
             let id = signal_hook::flag::register_usize(
                 signal,
                 Arc::clone(&stop.caught),
@@ -75,8 +80,58 @@ impl Drop for Shutdown {
     }
 }
 
+/// Whether the caller told this process to ignore the signal. That is how
+/// nohup keeps a command alive after its terminal is gone.
+fn ignored(signal: i32) -> bool {
+    fs::read_to_string("/proc/self/status").is_ok_and(|status| {
+        status
+            .lines()
+            .find_map(|line| line.strip_prefix("SigIgn:"))
+            .and_then(|mask| u64::from_str_radix(mask.trim(), 16).ok())
+            .is_some_and(|mask| mask >> (signal - 1) & 1 == 1)
+    })
+}
+
+/// How long the work may take to see that it was cancelled.
+const NOTICE: Duration = Duration::from_millis(500);
+
+/// Bazel runs in a process group of its own, so Ctrl-C in a terminal does not
+/// reach it. Let a one-shot command stop its tools, then end the way the
+/// signal asks. A command that waits for no tool still ends at once.
+pub(super) fn interruptible<T>(control: &Control, action: impl FnOnce() -> T) -> Checks<T> {
+    let stop = Shutdown::heed(|signal| !ignored(signal))?;
+    let result = thread::scope(|scope| -> Checks<T> {
+        let (done, receive) = mpsc::channel::<()>();
+        let watch = &stop;
+        thread::Builder::new()
+            .name("proven-signals".into())
+            .spawn_scoped(scope, move || {
+                let pause =
+                    |time| receive.recv_timeout(time) == Err(mpsc::RecvTimeoutError::Timeout);
+                while pause(POLL) {
+                    if watch.signal() == 0 {
+                        continue;
+                    }
+                    control.cancel();
+                    let begin = Instant::now();
+                    while !control.noticed() && pause(Duration::from_millis(10)) {
+                        if begin.elapsed() > NOTICE {
+                            let _ = watch.finish();
+                        }
+                    }
+                }
+            })
+            .map_err(tool)?;
+        let result = action();
+        drop(done);
+        Ok(result)
+    })?;
+    stop.finish()?;
+    Ok(result)
+}
+
 fn sample(app: &Path) -> Checks<Map> {
-    inventory(app, policy::APP_EXCLUDES)
+    project_files(app)
 }
 
 /// Poll through slow toolchain operations too. Once an edit is observed, this

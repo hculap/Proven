@@ -218,11 +218,14 @@ pub struct Authority {
     pub live: Scope,
     pub reviewed: Option<Scope>,
     pub active: bool,
+    /// Whether the machine satisfies the selected review. A grant demands
+    /// loopback only. The review of an installed SDK accepts a network, so
+    /// this value alone does not show that there was none.
     pub isolated: bool,
     pub rights: Vec<Effect>,
 }
 
-/// Measured under isolation. No permission, active bit or approval field.
+/// Measured on that machine. No permission, active bit or approval field.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Proposal {
     pub stage: Stage,

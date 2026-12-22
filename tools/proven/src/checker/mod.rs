@@ -118,8 +118,8 @@ impl Controller {
         self.pin.identity()
     }
 
-    /// The caller must enforce trust review, revocation and isolation before
-    /// any candidate execution. Checking a proposal starts only the pinned
+    /// The caller must enforce trust review, revocation and the machine policy
+    /// of that review before any candidate execution. Checking a proposal starts only the pinned
     /// checker. A returned Pending must still be consumed on a fresh snapshot.
     pub fn check(&self, input: &Invocation<'_>) -> Result<Pending<'_>, Failure> {
         let mut archive = Archive::begin(&self.root)?;
