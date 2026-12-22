@@ -1,0 +1,57 @@
+name: Native AnTT linked library controls (engineering only)
+on:
+  push:
+    branches: [feat/proven-native]
+    paths: ['toolchain/worker/link/study.txt']
+permissions:
+  contents: read
+jobs:
+  controls:
+    if: github.repository == 'hculap/Proven' && github.actor == 'hculap' && github.triggering_actor == 'hculap' && github.ref == 'refs/heads/feat/proven-native' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Identify the engineering revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          mkdir -p out/build/evidence
+          git ls-files -z | xargs -0 sha256sum -- > out/build/evidence/proven.sha256
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >out/build/evidence/controller
+      - name: Pin upstream and the original Rust inputs
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          for script in sources musl-fetch; do
+            env -i PATH=/usr/bin:/usr/sbin:/bin:/sbin /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/$script.sh"
+          done
+      - name: Check synthetic linked libraries in a fresh offline guest
+        working-directory: out/build
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v -o evidence/cost.log -- "$GITHUB_WORKSPACE/toolchain/guest.sh" \
+            /bin/bash "$GITHUB_WORKSPACE/toolchain/worker/link/guest.sh" 2>&1 | tee evidence/guest.log
+          grep -Fxq 'synthetic-only releaseCredit=false' evidence/observed
+      - name: Preserve the original diagnostics
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p out/build/evidence
+          cp --parents .github/workflows/worker-link.yml toolchain/{guest.sh,host.sh,pins.env,upstream.sha256} \
+            toolchain/worker/{sources.sh,musl-fetch.sh,link/study.txt,link/guest.sh,link/prefix.rs} out/build/evidence/
+          (cd out/build/evidence && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum --) > out/build/files.sha256
+          tar -C out/build -cf - files.sha256 evidence | zstd -T2 -o out/worker-link.tar.zst
+          sha256sum out/worker-link.tar.zst
+          sha256sum --strict --quiet -c out/build/evidence/proven.sha256
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: worker-link-1
+          path: out/worker-link.tar.zst
+          if-no-files-found: error
+          compression-level: 0
