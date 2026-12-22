@@ -17,4 +17,14 @@ The [preview scope](../POC-PREVIEW-SCOPE.md) with its [input digest](../preview-
 
 Two readings are the coordinator's and not the owner's. The table names no separate limit for business logic, so LAT02 keeps its 10 seconds. The proof limit is applied to `proven prove --strict`, `proven build --strict`, `proven prove --background` and to the proof that `proven dev` runs behind the preview.
 
-The question which edits a preview may run was sent to the owner on 22 December 2026 and is open. An independent verification review of the changed scope is pending. This record approves no signed release, trial, proof rule, compiler change or exception.
+## A preview of any API
+
+The question which edits a preview may run went to the owner the same day. A later message put it as one of the options for the next release, "R10 z podglądem dla dowolnego API", with this description. An own endpoint runs right away without a proof. The proof and the build still need an approval.
+
+At 10:01 UTC the owner answered "zlo R10 z podem z dowolnefo api, zloz SDK potme msumy przj na main i na orfgizacj eprovenapi potem zkatulaizow storne glownya". In English, build R10 with a preview of any API, assemble the SDK, then move to `main` and to the `proven-api` organisation, then update the homepage. The same message says that the product has to be there for people.
+
+PV05 and PV06 of the scope apply this answer. An installed SDK previews any source. The approval that a proof, a published executable, tests and reports need is unchanged.
+
+## Open
+
+At 10:06 UTC the owner was asked whether an installed SDK may run on an ordinary Linux machine with a network. An independent verification review of the changed scope is pending. This record approves no signed release, trial, proof rule, compiler change or exception.

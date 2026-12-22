@@ -8,6 +8,8 @@ The operator authenticates the SDK, both executables, the reviewers, their origi
 
 Use a dedicated offline Linux x86-64-v3 guest with loopback only. Run as an unprivileged user. Mount the SDK and reviewed inputs read-only. Present the project through a frozen direct snapshot. No agent process can write to or inspect the operator's state. Use an operator-owned parent with mode 0700 for issuances. Keep application output separate from submitted source and refuse aliases, links, special files, executable sources and unreviewed changes. Never source project environment files. The operator owns the process environment and determines which commands reach the CLI. This remains necessary even when MCP has no execution capabilities.
 
+The checker allows a stage other than display only with `isolated` equal to 1. The controller sends 1 when the machine satisfies the selected review. Under an external grant that means a supported processor and loopback only, as described here. The review of an installed SDK also accepts a supported machine with other network interfaces. The commands download nothing, and the service listens only on `127.0.0.1`. Every result from such a machine says so under its limitations. The value alone is therefore no evidence that a machine had no network. Read the limitations too, or inspect the interfaces of the guest.
+
 A practical layout follows.
 
 ```text

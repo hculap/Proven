@@ -3,8 +3,9 @@
 **P0 · Owner decision of 22 December 2026.** Daily edits run without a
 proof, the way Rattle itself iterates. The full proof follows in the
 background. It remains the only way to a checked executable, a publication
-or a release. The [decision record](reviews/preview-decision.md) keeps the
-question, the table and the answer.
+or a release. A preview may run any API, with or without a review. The
+[decision record](reviews/preview-decision.md) keeps the questions, the
+table and the answers.
 
 ## What this replaces
 
@@ -53,9 +54,10 @@ stay, with these additions.
 |---|---|
 | PV01 | **Label.** Every preview event says that the program is unverified, in text and in JSON. It names no run, proof, decision or checked executable. |
 | PV02 | **No authority.** Nothing produced for a preview can become a proof input, receipt, cache entry, publication, `latest` run, test, mutation or report result. A preview cannot shorten or skip the proof. |
-| PV03 | **Fixed tool and place.** Only the pinned SDK compiler builds a preview, with arguments chosen by the CLI. It runs in the isolated host that the checked service requires, on the same loopback address, in private operator storage. |
+| PV03 | **Fixed tool and place.** Only the pinned SDK compiler builds a preview, with arguments chosen by the CLI. It runs on the machine that the checked service requires, on the same loopback address, in private operator storage. |
 | PV04 | **Freshness.** An edit retires the running program before a new build starts. A failed build leaves no listener. A preview is never attributed to other source. |
-| PV05 | **Proof follows.** Each preview is followed by the ordinary full proof of the same source. On success the checked executable replaces the preview at the same address. On failure the proof diagnostics are reported and the preview stays labelled as unverified. |
+| PV05 | **Proof follows a reviewed source.** The preview of a source that the selected review covers is followed by the ordinary full proof of the same source. On success the checked executable replaces the preview at the same address. On failure the proof diagnostics are reported and the preview stays labelled as unverified. |
+| PV06 | **No review, no proof.** An installed SDK previews any other source too. The event `UNREVIEWED` then ends its proof stage and names files that differ from the review. The project's own policy files serve to generate that preview. They authorize nothing else, and every strict command refuses the source. Under an operator's external grant a preview accepts only what the grant accepts. |
 
 The label matters because upstream makes no promise here. The
 [Rattle README](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md)
@@ -64,11 +66,11 @@ can corrupt memory. A preview can also show code that the proof then rejects.
 
 ## Open points
 
-* **Which edits a preview may run.** The installed review gate accepts only
-  edits that were approved in the package. The owner has been asked whether
-  a preview may run any change in the project. Until the answer is recorded,
-  a preview accepts exactly what the gate accepts.
-* **Independent review.** This text changes the meaning of two release
+* **Machines with a network.** The approved texts describe an isolated host
+  that has only loopback. The owner has been asked whether an installed SDK
+  may also run on an ordinary Linux machine. No release does so before the
+  answer is recorded.
+* **Independent review.** This text changes the meaning of release
   conditions. A reviewer other than its author still has to confirm it.
 * **The proof limits are not met yet.** The signed R9 took 163 to 172 seconds
   for each reload in the [Hello exercise](DEVELOPER-ACCEPTANCE.md). Shorter

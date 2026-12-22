@@ -75,6 +75,10 @@ and [Linux claim][linux] apply. In particular assume the following.
   allocation, first stack, descriptor, signal and restart conditions in
   the cited model. The justification for the exact L20 condition includes
   a step outside the machine checks.
+* The review of an installed SDK also accepts a machine with other network
+  interfaces, users and programs. Assume that none of them changes the SDK,
+  the private home, the project or the running process. A result from such a
+  machine names this limitation.
 * The host permits the required system calls, including restarts and
   runtime calls. File descriptors 0 through 2 start open. SIGPIPE starts
   unblocked and the runtime ignores it. No unexpected pending signal,
