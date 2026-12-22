@@ -1,5 +1,7 @@
 //! Replay authenticated cold and restored runs, independently of any
 //! successful product execution. No external program is invoked here.
+mod paired;
+
 use super::*;
 use crate::action::LinkedProfile;
 use crate::engine::{Stage, tests::Scratch};

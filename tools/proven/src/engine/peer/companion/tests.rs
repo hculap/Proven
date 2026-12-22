@@ -169,3 +169,10 @@ fn program_never_enrolls_implicitly_or_alongside_commission() {
         assert_eq!(error.to_string(), "incompatible worker enrollment");
     }
 }
+
+impl Authority {
+    pub(in crate::engine) fn paired_test_authority() -> Self {
+        let (grant, raw) = control();
+        Self::validate(grant, canonical(&raw)).unwrap()
+    }
+}
