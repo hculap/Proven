@@ -6,7 +6,7 @@ here=$(dirname "$(realpath "$0")")
 source "$here/stage.sh"
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-for n in 05 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24; do
+for n in 05 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do
     trial=$scratch/$n
     mkdir -p "$trial/operator/tools"
     echo "phase-$n" >"$trial/experiment.txt"

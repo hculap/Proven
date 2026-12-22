@@ -36,7 +36,8 @@ def execution(p, phase):
     return {**app, "tests": tests}
 
 
-def prepare(p, driver, root, rows, label, previous=None, *, fixed=False):
+def prepare(p, driver, root, rows, label, previous=None, *, fixed=False, fresh=False):
+    p.require(not fresh or previous is None, "fresh check received a prior proof directory")
     out = Path("/work/roles") / ("active" if fixed else label)
     out.mkdir(parents=True)
     from_before = {}
@@ -57,14 +58,22 @@ def prepare(p, driver, root, rows, label, previous=None, *, fixed=False):
             p.require(p.sha(root / raw[0]) == p.sha(driver), "driver substitution")
             path = raw[raw.index("--output") + 1]
             if kind in PROOFS:
-                env["PROVEN_DECLS"] = "1"
+                if fresh:
+                    p.require(
+                        not any(k.startswith(("PROVEN_", "ANTT_")) for k in env)
+                        and raw.count("--threads") == 1
+                        and raw[raw.index("--threads") + 1] == "12",
+                        "wrong original proof configuration",
+                    )
+                else:
+                    env["PROVEN_DECLS"] = "1"
+                    raw[raw.index("--threads") + 1] = {
+                        "single": "1",
+                        "pair": "2",
+                        "official": "12",
+                    }.get(label, "4")
                 if label == "detail":
                     env.update(PROVEN_PHASES="1", ANTT_CACHE_DEBUG="1")
-                raw[raw.index("--threads") + 1] = {
-                    "single": "1",
-                    "pair": "2",
-                    "official": "12",
-                }.get(label, "4")
         outputs[kind] = path
         for item in row["listedOutputs"]:
             intended = out / Path(item).name
@@ -90,6 +99,8 @@ def prepare(p, driver, root, rows, label, previous=None, *, fixed=False):
                 from_before[kind] = prior
             else:
                 target.mkdir()
+                p.require(not any(target.iterdir()) and not target.is_symlink(),
+                          "nonempty proof cache")
         args = [roles.get(a, a) for a in raw]
         p.require(not Path(roles[path]).exists(), "old output")
         jobs[kind] = (args, env)
@@ -118,9 +129,10 @@ def scope(
     lower=None,
     reader=None,
     sessions=None,
+    fresh=False,
 ):
     out, outputs, jobs = prepare(
-        p, driver, root, rows, name, prior, fixed=sessions is not None
+        p, driver, root, rows, name, prior, fixed=sessions is not None, fresh=fresh
     )
     if sessions is not None:
         p.require(lower is None and reader is None, "unreviewed role process")
@@ -277,8 +289,10 @@ def explore(
     use_v3=False,
     resident=False,
     decode=False,
+    fresh=False,
 ):
     p.require(not decode or resident, "decoder outside fixed role process")
+    p.require(not fresh or (resident and not decode), "wrong fresh lane")
     p.generate("starter")
     build()
     root = (p.MODULE / "bazel-out").resolve(strict=True).parent
@@ -295,7 +309,7 @@ def explore(
                 import decoder
 
                 fleet.decoder = decoder.Decoder(p, driver, root, rows)
-            return workload(p, driver, build, root, rows, sessions=fleet)
+            return workload(p, driver, build, root, rows, sessions=fleet, fresh=fresh)
     return workload(
         p,
         driver,
@@ -319,6 +333,7 @@ def workload(
     use_reader=False,
     use_v3=False,
     sessions=None,
+    fresh=False,
 ):
     reader = None
     if use_reader:
@@ -331,6 +346,7 @@ def workload(
         root,
         rows,
         "baseline",
+        fresh=fresh,
         lower="seed" if use_lower else None,
         reader=reader,
         sessions=sessions,
@@ -352,7 +368,8 @@ def workload(
             root,
             rows,
             name,
-            previous,
+            None if fresh else previous,
+            fresh=fresh,
             overlap=overlap,
             broken=broken,
             lower=lower,
@@ -388,11 +405,11 @@ def workload(
         reader.close()
     build("independent")
     p.require(current == p.files(root / "app"), "changed source")
-    fresh = execution(p, "independent")
+    fresh_rows = execution(p, "independent")
     failures = []
     for folder in (changed, *controls, detail, further, repair):
         failures.extend(
-            (folder.name, product) for product in compare(p, root, fresh, folder)
+            (folder.name, product) for product in compare(p, root, fresh_rows, folder)
         )
     p.record(p.RESULT / "findings.json", {"failed": failures, "releaseCredit": False})
     p.require(not failures, "different products from independent control " + str(failures))
