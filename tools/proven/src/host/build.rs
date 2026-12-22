@@ -702,12 +702,17 @@ impl Driver<'_> {
             }
             Err(e) => {
                 json(&directory, "rejection.json", &e)?;
-                if matches!(job, Activity::Program | Activity::Tests)
-                    && let Some(original) = engine::program_diagnostics(&build, &e)
-                {
-                    let issues = diagnostics::project(ctx, run, rel, &original)?;
-                    if !issues.is_empty() {
+                if matches!(job, Activity::Program | Activity::Tests) {
+                    let original = engine::program_diagnostics(&build, &e, &poll);
+                    // An interrupted check attributes nothing.
+                    if let Err(issues) = self.control.check() {
                         return Err(staging.rejected(issues));
+                    }
+                    if let Some(original) = original {
+                        let issues = diagnostics::project(ctx, run, rel, &original)?;
+                        if !issues.is_empty() {
+                            return Err(staging.rejected(issues));
+                        }
                     }
                 }
                 let log = e

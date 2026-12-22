@@ -287,7 +287,11 @@ fn mutation(build: &Build<'_>, request: Request<'_>) -> io::Result<()> {
     )
 }
 
-fn prepare(build: &Build<'_>, request: Request<'_>) -> io::Result<(LinkedProfile, LinkedProfile)> {
+fn prepare(
+    build: &Build<'_>,
+    request: Request<'_>,
+    poll: Poll<'_>,
+) -> io::Result<(LinkedProfile, LinkedProfile)> {
     let baseline = build.profile(build.inputs)?;
     let inputs = match request {
         Request::Mutation { inputs, .. } => inputs,
@@ -309,7 +313,7 @@ fn prepare(build: &Build<'_>, request: Request<'_>) -> io::Result<(LinkedProfile
         Request::Program => build.inputs,
     };
     let profile = build.profile(inputs)?;
-    tools::preflight(build)?;
+    tools::preflight(build, poll)?;
     directory(build.evidence)?;
     directory(build.home)?;
     write_json(&build.evidence.join("inputs.json"), inputs)?;
@@ -428,7 +432,7 @@ fn drive(
     if command.code == 1 && !command.timeout {
         check_control(Stage::Program, poll)?;
         let mut failure = command.error("Bazel process exited with status 1");
-        match dev::rejection::record(build, profile, &command, &upstream) {
+        match dev::rejection::record(build, profile, &command, &upstream, poll) {
             Ok(record) => failure.rejection = Some(Box::new(record)),
             Err(e) => failure.message = format!("Unattributed program failure ({e})"),
         }
@@ -481,12 +485,13 @@ pub fn compile_controlled(
     poll: Poll<'_>,
 ) -> Result<Run, BuildError> {
     check_control(Stage::Preflight, poll)?;
-    let (base, profile) = prepare(build, request).map_err(|err| Stage::Preflight.error(err))?;
+    let (base, profile) =
+        prepare(build, request, poll).map_err(|err| Stage::Preflight.error(err))?;
     let result = drive(build, request, &base, &profile, poll).and_then(|run| {
         check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
-            .and_then(|()| tools::verify_tools(build))
+            .and_then(|()| tools::verify_tools(build, poll))
             .map_err(|err| Stage::Audit.error(err))?;
         check_control(Stage::Audit, poll)?;
         write_json(&build.evidence.join("engine.json"), &run)

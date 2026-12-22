@@ -132,7 +132,7 @@ pub(super) fn verify_layout_for(
     )
 }
 
-pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
+pub(super) fn verify_tools(build: &Build<'_>, poll: super::Poll<'_>) -> io::Result<()> {
     let auth = super::iteration::program(build)?;
     let original = auth
         .as_ref()
@@ -147,7 +147,7 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
             manifest_sha256,
         } => {
             direct(sdk)?;
-            Some(Manifest::verify(sdk, manifest_sha256)?.origin)
+            Some(Manifest::verify_controlled(sdk, manifest_sha256, poll)?.origin)
         }
         Tools::Resident {
             sdk,
@@ -217,13 +217,13 @@ pub(super) fn verify_tools(build: &Build<'_>) -> io::Result<()> {
     Ok(())
 }
 
-pub(super) fn preflight(build: &Build<'_>) -> io::Result<()> {
+pub(super) fn preflight(build: &Build<'_>, poll: super::Poll<'_>) -> io::Result<()> {
     require(
         super::iteration::program(build)?.is_none(),
         "worker outside peer invocation",
     )?;
     verify_workspace(build)?;
-    verify_tools(build)?;
+    verify_tools(build, poll)?;
     let cache = build.cache()?;
     if let Some(dir) = &cache {
         direct(dir)?;

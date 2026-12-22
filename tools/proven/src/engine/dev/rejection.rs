@@ -5,7 +5,7 @@ use super::{
     BTreeSet, Build, BuildError, DevDiagnostic, DevKind, LinkedProfile, Stage, diagnostics, fs,
     invoke::CommandResult, io, tools, write_json,
 };
-use crate::engine::{Digests, Upstream, bad, digest, file_digest, require};
+use crate::engine::{Digests, Poll, Upstream, bad, digest, file_digest, require};
 use std::path::{Path, PathBuf};
 
 const DELIVERY: &str = "program/diagnostics.json";
@@ -68,9 +68,10 @@ fn verify(
     profile: &LinkedProfile,
     files: &Digests,
     private_sibling: Option<&str>,
+    poll: Poll<'_>,
 ) -> io::Result<()> {
     build.recheck(profile)?;
-    tools::verify_tools(build)?;
+    tools::verify_tools(build, poll)?;
     tools::failed_outputs(build, private_sibling)?;
     require(
         build.home.symlink_metadata()?.is_dir() && build.home.canonicalize()? == build.home,
@@ -294,6 +295,7 @@ pub(in crate::engine) fn record(
     profile: &LinkedProfile,
     cmd: &CommandResult,
     upstream: &Upstream,
+    poll: Poll<'_>,
 ) -> io::Result<Record> {
     let mut observed = profile.failed_program(build.workspace, build.evidence)?;
     observed.check_invocation(&upstream.invocation, &cmd.invocation, &cmd.start, &cmd.end)?;
@@ -306,7 +308,7 @@ pub(in crate::engine) fn record(
             .logs
             .insert(file.into(), file_digest(&build.evidence.join(file))?);
     }
-    attribute(build, profile, observed, upstream)
+    attribute(build, profile, observed, upstream, poll)
 }
 
 pub(in crate::engine) fn attribute(
@@ -314,6 +316,7 @@ pub(in crate::engine) fn attribute(
     profile: &LinkedProfile,
     observed: crate::action::ProgramFailure,
     upstream: &Upstream,
+    poll: Poll<'_>,
 ) -> io::Result<Record> {
     let mut entries = parse(
         build,
@@ -334,7 +337,7 @@ pub(in crate::engine) fn attribute(
     files.extend(observed.logs.clone());
     files.insert("upstream/receipt.json".into(), json_digest(upstream)?);
     let private_sibling = observed.sibling_digest(build.name)?.map(str::to_owned);
-    verify(build, profile, &files, private_sibling.as_deref())?;
+    verify(build, profile, &files, private_sibling.as_deref(), poll)?;
     let report = serde_json::json!({
         "failure":observed, "diagnostics":entries,
         "upstreamReceiptSha256":files["upstream/receipt.json"],
@@ -352,7 +355,7 @@ pub(in crate::engine) fn attribute(
     })
 }
 
-fn checked(build: &Build<'_>, err: &BuildError) -> io::Result<Vec<DevDiagnostic>> {
+fn checked(build: &Build<'_>, err: &BuildError, poll: Poll<'_>) -> io::Result<Vec<DevDiagnostic>> {
     let record = err
         .rejection
         .as_ref()
@@ -375,6 +378,7 @@ fn checked(build: &Build<'_>, err: &BuildError) -> io::Result<Vec<DevDiagnostic>
         &profile,
         &record.files,
         record.private_sibling.as_deref(),
+        poll,
     )?;
     Ok(record.entries.clone())
 }
@@ -383,6 +387,11 @@ fn checked(build: &Build<'_>, err: &BuildError) -> io::Result<Vec<DevDiagnostic>
 /// its authorized workspace, home and evidence are intact. None means no
 /// reliable attribution. Treat that and any unrecovered Incomplete entry
 /// as infrastructure errors. This API never supplies mutation evidence.
-pub fn program_diagnostics(build: &Build<'_>, err: &BuildError) -> Option<Vec<DevDiagnostic>> {
-    checked(build, err).ok()
+/// A caller whose callback stopped the check decides on its own error.
+pub fn program_diagnostics(
+    build: &Build<'_>,
+    err: &BuildError,
+    poll: Poll<'_>,
+) -> Option<Vec<DevDiagnostic>> {
+    checked(build, err, poll).ok()
 }

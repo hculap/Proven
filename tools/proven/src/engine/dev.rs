@@ -423,7 +423,8 @@ pub fn develop_controlled(
             0,
         ));
     }
-    let (_, profile) = prepare(build, Request::Program).map_err(|e| Stage::Preflight.error(e))?;
+    let (_, profile) =
+        prepare(build, Request::Program, poll).map_err(|e| Stage::Preflight.error(e))?;
     let result = drive(
         build,
         Trial {
@@ -437,7 +438,7 @@ pub fn develop_controlled(
         check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
-            .and_then(|()| tools::verify_tools(build))
+            .and_then(|()| tools::verify_tools(build, poll))
             .map_err(|e| Stage::Audit.error(e))?;
         check_control(Stage::Audit, poll)?;
         write_json(&build.evidence.join("development.json"), &trial)

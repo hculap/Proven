@@ -204,9 +204,9 @@ impl Workspace {
 
 impl Workspace {
     fn run(&mut self, build: &Build<'_>, poll: Poll<'_>) -> Result<Run, BuildError> {
-        fn preflight(build: &Build<'_>) -> io::Result<LinkedProfile> {
+        fn preflight(build: &Build<'_>, poll: Poll<'_>) -> io::Result<LinkedProfile> {
             let profile = build.profile(build.inputs)?;
-            tools::verify_tools(build)?;
+            tools::verify_tools(build, poll)?;
             tools::direct(build.home)?;
             tools::direct(build.evidence.parent().ok_or_else(|| bad("invalid link"))?)?;
             directory(build.evidence)?;
@@ -214,7 +214,7 @@ impl Workspace {
             build.recheck(&profile)?;
             Ok(profile)
         }
-        let profile = preflight(build).map_err(|e| Stage::Preflight.error(e))?;
+        let profile = preflight(build, poll).map_err(|e| Stage::Preflight.error(e))?;
         let mut chain = replay::Chain::new(&self.history);
         chain
             .recover(build, &self.history, false, poll)
@@ -256,7 +256,7 @@ impl Workspace {
         check_control(Stage::Audit, poll)?;
         build
             .recheck(&profile)
-            .and_then(|()| tools::verify_tools(build))
+            .and_then(|()| tools::verify_tools(build, poll))
             .map_err(|e| Stage::Audit.error(e))?;
         match result {
             Decision::Built(program) => Ok(Run::Built {
@@ -265,7 +265,7 @@ impl Workspace {
                 upstream,
             }),
             Decision::Failed(observed) => {
-                let record = dev::rejection::attribute(build, &profile, *observed, &upstream)
+                let record = dev::rejection::attribute(build, &profile, *observed, &upstream, poll)
                     .map_err(|e| Stage::Audit.error(e))?;
                 Err(BuildError {
                     stage: Stage::Program,
@@ -300,7 +300,7 @@ pub fn replay(build: &Build<'_>, current: &Path) -> io::Result<LinkedProgram> {
     let state = Workspace::inspect(build.tools, build.name, &poll)?;
     let profile = build.profile(build.inputs)?;
     profile.verify_inputs(current, build.evidence)?;
-    tools::verify_tools(build)?;
+    tools::verify_tools(build, &poll)?;
     let result = replay::Chain::new(&state.history)
         .recover(build, &state.history, true, &poll)?
         .ok_or_else(|| bad("no current run"))?;

@@ -417,7 +417,13 @@ fn session(
     } else {
         None
     };
-    let initial = Context::open_watched(&request.app, custody.clone())?;
+    let poll = || {
+        if stop.signal() != 0 {
+            return Err(io::ErrorKind::Interrupted.into());
+        }
+        outer.poll()
+    };
+    let initial = Context::open_watched(&request.app, custody.clone(), &poll)?;
     workflow::review_scope(&initial, &request.command)?;
     let mut request = request.clone();
     request.app = initial.app.clone();
@@ -494,7 +500,8 @@ impl rounds::Work for Installed {
             .map_err(|_| tool("The opening context was lost"))?
             .take()
             .filter(|_| first);
-        let open = || Context::open_watched(&self.request.app, self.custody.clone());
+        let poll = || control.poll();
+        let open = || Context::open_watched(&self.request.app, self.custody.clone(), &poll);
         let ctx = match opening {
             Some(ctx) => ctx,
             None => {

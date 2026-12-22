@@ -163,7 +163,7 @@ fn ordinary_failure_requires_the_actual_failed_command() {
     failure.log = Some("program/launch.log".into());
     fs::create_dir(b.evidence).unwrap();
     write_json(&b.evidence.join("engine.error.json"), &failure).unwrap();
-    assert!(program_diagnostics(&b, &failure).is_none());
+    assert!(program_diagnostics(&b, &failure, &|| Ok(())).is_none());
 }
 
 #[test]
@@ -229,7 +229,7 @@ fn offline_configuration_and_tool_substitution_precede_execution() {
         "common --repository_cache={}/lib/repos",
         c.tmp.0.display()
     )));
-    assert!(tools::verify_tools(&b).is_err());
+    assert!(tools::verify_tools(&b, &|| Ok(())).is_err());
     b.home = Path::new("/private/dir\ncommon --unsafe");
     assert!(bazelrc(&b).is_err());
 }
@@ -446,7 +446,7 @@ fn guest_run(action: GuestAction) {
     );
     if action == GuestAction::ProgramFailure {
         let mut err = compile(&build, Request::Program).expect_err("unexpected full verdict");
-        let Some(items) = program_diagnostics(&build, &err) else {
+        let Some(items) = program_diagnostics(&build, &err, &|| Ok(())) else {
             panic!("unauthenticated failure: {err}")
         };
         assert!(!items.is_empty());
@@ -456,7 +456,7 @@ fn guest_run(action: GuestAction) {
         // controller checks the precise diagnostic against its own case.
         write_json(&guest.evidence.join("observed.json"), &items).unwrap();
         err.message.push_str(" [tampered]");
-        assert!(program_diagnostics(&build, &err).is_none());
+        assert!(program_diagnostics(&build, &err, &|| Ok(())).is_none());
         println!("authenticated {} ordinary errors", items.len());
         return;
     }

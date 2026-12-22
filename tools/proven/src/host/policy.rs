@@ -179,6 +179,7 @@ fn host_plan(
     exe: &Path,
     diagnostic: bool,
     custody: Option<&integrity::resident::Session>,
+    poll: engine::Poll<'_>,
 ) -> Checks<HostPlan> {
     let hash = std::env::var("PROVEN_AUTHORITY_SHA256");
     let path = std::env::var_os("PROVEN_AUTHORITY").map(PathBuf::from);
@@ -211,7 +212,7 @@ fn host_plan(
         } else if diagnostic {
             integrity::Manifest::verify_development(root, lock)
         } else {
-            integrity::Manifest::verify(root, lock).map(drop)
+            integrity::Manifest::verify_controlled(root, lock, poll).map(drop)
         }
         .map_err(|e| deny("SDK_PIN", e.to_string()))?;
         Some((root.to_owned(), lock.to_owned()))
@@ -423,16 +424,19 @@ impl Context {
     }
 
     pub fn open(path: &Path) -> Checks<Self> {
-        Self::resolve(path, false, false, None)
+        Self::resolve(path, false, false, None, &|| Ok(()))
     }
+    /// The full opening of a development session. An edit or a signal ends
+    /// it early through the callback, because it reads the whole SDK.
     pub(super) fn open_watched(
         path: &Path,
         custody: Option<std::sync::Arc<integrity::resident::Session>>,
+        poll: engine::Poll<'_>,
     ) -> Checks<Self> {
-        Self::resolve(path, false, false, custody)
+        Self::resolve(path, false, false, custody, poll)
     }
     pub fn diagnostic(path: &Path) -> Checks<Self> {
-        Self::resolve(path, false, true, None)
+        Self::resolve(path, false, true, None, &|| Ok(()))
     }
     /// The diagnostic scope for an unverified preview. The compiler, tools
     /// and policy are measured again, the rest of the SDK is not.
@@ -440,16 +444,17 @@ impl Context {
         path: &Path,
         custody: Option<std::sync::Arc<integrity::resident::Session>>,
     ) -> Checks<Self> {
-        Self::resolve(path, false, true, custody)
+        Self::resolve(path, false, true, custody, &|| Ok(()))
     }
     pub fn create(path: &Path) -> Checks<Self> {
-        Self::resolve(path, true, false, None)
+        Self::resolve(path, true, false, None, &|| Ok(()))
     }
     fn resolve(
         path: &Path,
         creation: bool,
         diagnostic: bool,
         custody: Option<std::sync::Arc<integrity::resident::Session>>,
+        poll: engine::Poll<'_>,
     ) -> Checks<Self> {
         let start = Instant::now();
         let custody = match custody {
@@ -482,7 +487,7 @@ impl Context {
         let exe = std::env::current_exe().map_err(tool)?;
         direct(&exe)?;
         let (plan, authority, control_path, sdk) =
-            host_plan(&app, &exe, diagnostic, custody.as_deref())?;
+            host_plan(&app, &exe, diagnostic, custody.as_deref(), poll)?;
         require(
             plan.schema_version == 1
                 && plan.application == app

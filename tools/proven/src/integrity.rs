@@ -151,12 +151,19 @@ fn walk(
 }
 
 pub fn measure(root: &Path) -> io::Result<Inventory> {
+    measure_with(root, &file_digest)
+}
+
+fn measure_with(
+    root: &Path,
+    measure: &impl Fn(&Path) -> io::Result<String>,
+) -> io::Result<Inventory> {
     if !root.symlink_metadata()?.is_dir() {
         return Err(bad("expected a direct SDK root directory"));
     }
     let root = root.canonicalize()?;
     let mut inventory = Inventory::new();
-    walk(&root, &root, &mut inventory, &file_digest)?;
+    walk(&root, &root, &mut inventory, measure)?;
     Ok(inventory)
 }
 
@@ -380,11 +387,24 @@ impl Manifest {
     }
 
     pub fn verify(root: &Path, trusted_sha256: &str) -> io::Result<Self> {
+        Self::verify_controlled(root, trusted_sha256, &|| Ok(()))
+    }
+
+    /// As [Self::verify]. Reading a whole installation takes many seconds, so
+    /// the callback runs before every file. Its error ends the verification.
+    pub fn verify_controlled(
+        root: &Path,
+        trusted_sha256: &str,
+        poll: &dyn Fn() -> io::Result<()>,
+    ) -> io::Result<Self> {
         let result = Self::authenticated(root, trusted_sha256)?;
         if digest(&result.bytes()?) != trusted_sha256 {
             return Err(bad("noncanonical SDK manifest"));
         }
-        let actual = measure(root)?;
+        let actual = measure_with(root, &|path| {
+            poll()?;
+            file_digest(path)
+        })?;
         verify_entries(&result.entries, &actual)?;
         Ok(result)
     }
@@ -446,6 +466,19 @@ mod tests {
         let pin = digest(&raw);
         fs::write(root.join(MANIFEST), &raw).unwrap();
         Manifest::verify(&root, &pin).unwrap();
+        // An interrupted read ends before the next file and verifies nothing.
+        for allowed in 0..5 {
+            let asked = std::cell::Cell::new(0);
+            let result = Manifest::verify_controlled(&root, &pin, &|| {
+                asked.set(asked.get() + 1);
+                if asked.get() > allowed {
+                    return Err(io::ErrorKind::Interrupted.into());
+                }
+                Ok(())
+            });
+            assert_eq!(result.unwrap_err().kind(), io::ErrorKind::Interrupted);
+            assert_eq!(asked.get(), allowed + 1);
+        }
         for path in [RATTLE, BAZEL, checker, lockfile, bootstrap, MANIFEST] {
             Manifest::verify_development(&root, &pin).unwrap();
             let input = root.join(path);
