@@ -146,6 +146,7 @@ impl Pool {
             finished: false,
             active: BTreeMap::new(),
             queued: BTreeSet::new(),
+            retained: Vec::new(),
             observations: BTreeMap::new(),
         })
     }
@@ -186,6 +187,10 @@ pub(in crate::engine::peer) struct Service<'a> {
     listener: UnixListener,
     active: BTreeMap<u32, Connection>,
     queued: BTreeSet<String>,
+    // The sandbox runner removes each execroot on exit. Hold one directory
+    // per approved action for the duration of this command so its inode
+    // cannot be recycled for a later handshake in the same journal.
+    retained: Vec<File>,
     observations: BTreeMap<String, Observation>,
     finished: bool,
 }
@@ -239,6 +244,7 @@ impl Service<'_> {
                 && seen.dirs.insert((request.device, request.inode)),
             "reused action or sandbox",
         )?;
+        self.retained.push(held.cwd.try_clone()?);
         let cwd = sandbox(request.sandbox)?;
         let input = files::inputs(&cwd, rule, &p.driver)?;
         files::initial(&cwd, rule, &input)?;
