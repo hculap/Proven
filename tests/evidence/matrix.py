@@ -13,7 +13,7 @@ LOCATIONS = ROOT / "docs/implementation-paths.tsv"
 STATUS = {"PENDING", "IMPLEMENTED_UNVERIFIED", "VERIFIED", "BLOCKED"}
 DETAIL = {"G7 interface", "G7 profile", "G7 binding", "G7 trial"}
 CODES = {"F": 15, "N": 7, "V": 11, "T": 14, "B": 18, "A": 6}
-EXTRA = {"SDK": 6, "U": 4, "AG": 6, "AIV": 6, "AI": 10, "SI": 5, "LAT": 4}
+EXTRA = {"SDK": 6, "U": 4, "AG": 6, "AIV": 6, "AI": 10, "SI": 5, "LAT": 4, "PV": 5}
 
 
 def ensure(ok, text):
@@ -33,9 +33,10 @@ def inputs():
     files = ("Proven-PRD.md", "Proven-Backlog.yaml", "docs/POC-SDK-SCOPE.md",
              "docs/POC-AGENT-SCOPE.md", "docs/POC-TRUST-SCOPE.md",
              "docs/POC-DEVELOPER-SCOPE.md", "tests/sdk/warm_latency.py",
-             "docs/POC-ITERATION-SCOPE.md")
+             "docs/POC-ITERATION-SCOPE.md", "docs/POC-PREVIEW-SCOPE.md")
     found = {}
-    for index in ("review-inputs", "addendum-inputs", "developer-inputs", "iteration-inputs"):
+    for index in ("review-inputs", "addendum-inputs", "developer-inputs", "iteration-inputs",
+                  "preview-inputs"):
         for line in (ROOT / f"docs/{index}.sha256").read_text().splitlines():
             pin, path = line.split("  ", 1)
             if path in files:

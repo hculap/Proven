@@ -16,7 +16,7 @@
 
 ## Following one requirement
 
-[Implementation paths](implementation-paths.tsv) join the IDs to the source, trust inputs, tests and operator entry points. The [offline lookup](../tests/evidence/matrix.py) checks the pinned PRD, backlog, three addenda and both [developer inputs](developer-inputs.sha256) plus the [iteration amendment](iteration-inputs.sha256), completeness of both rosters, source locations and table structure. The [developer condition](DEVELOPER-ACCEPTANCE.md) remains a separate release decision linked from G6 and G9. For example, run
+[Implementation paths](implementation-paths.tsv) join the IDs to the source, trust inputs, tests and operator entry points. The [offline lookup](../tests/evidence/matrix.py) checks the pinned PRD, backlog, three addenda and both [developer inputs](developer-inputs.sha256) plus the [iteration amendment](iteration-inputs.sha256) and its [preview scope](preview-inputs.sha256), completeness of both rosters, source locations and table structure. The [developer condition](DEVELOPER-ACCEPTANCE.md) remains a separate release decision linked from G6 and G9. For example, run
 
 ~~~sh
 python3 -IBS tests/evidence/matrix.py --id V03 --id T10
@@ -792,3 +792,15 @@ descriptive. Preserve neutral or negative results.
 | LAT04 | Save through `proven build --strict` and independently `proven prove --background` | Separate baselines. Every window of both commands strictly below 30 s, including scheduling, queueing and polling through terminal PROVED with verified publication or terminal actionable rejection without publication. | BLOCKED |
 
 All four rows require independent review, clean supported guests with the exact installed signed SDK, separate copies or sessions, distinct setup and cold records, one warm-up on unchanged input and no precomputation of edited results. Start one external monotonic clock at save completion. Include all triggered work up to the required observation. Preserve every window, queueing, failures, start, end, duration and outcome. Bind every source and dependency, executed action, verdict, publication, run ID and ELF. Previous service, stale result, queued work and diagnostics cannot confer credit. A preview confers credit for LAT01 and LAT02 only and never for a proof, publication or report. The release controller and both report views must enforce all four rows. Missing evidence, missed limits or missing enforcement block release.
+
+### Rules for the preview · [PV01–PV05](POC-PREVIEW-SCOPE.md#rules-for-the-preview)
+
+| ID | Rule | Acceptance and retained evidence | Status |
+| --- | --- | --- | --- |
+| PV01 | Label | Every preview event calls the program unverified in text and in JSON. It names no run, invocation, proof, decision or checked executable. A later proof event shows a running preview only inside its own labelled block. The independent reader refuses events that break this. | IMPLEMENTED_UNVERIFIED |
+| PV02 | No authority | No preview file, path or digest in a proof input, receipt, cache entry, publication, `latest` run, test, mutation or report. The proof takes the same steps with and without a preview. Strict commands still reject `--unproved`. | IMPLEMENTED_UNVERIFIED |
+| PV03 | Fixed tool and place | Only the pinned SDK compiler builds a preview, with arguments chosen by the CLI. It runs in the isolated host that the checked service requires, on the same loopback address and from private operator storage. | IMPLEMENTED_UNVERIFIED |
+| PV04 | Freshness | An edit retires the running program before a new build starts. A failed build leaves no listener. Match every response to the process and source of its own preview event. | IMPLEMENTED_UNVERIFIED |
+| PV05 | Proof follows | The full proof of the same source follows each preview. Success replaces the preview with the checked executable at the same address. Failure reports the proof diagnostics and keeps the preview labelled. An edit during a proof ends that proof without a verdict or publication. | IMPLEMENTED_UNVERIFIED |
+
+These rows need an independent review of the changed scope and a run on an installed signed SDK. Unit tests and unsigned hosted sessions cannot close them.
