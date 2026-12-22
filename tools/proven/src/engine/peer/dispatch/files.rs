@@ -63,8 +63,7 @@ fn component(path: &Path, root: &Path) -> io::Result<String> {
         .ok_or_else(|| bad("invalid sandbox member"))
 }
 
-fn destination(root: &Path, relative: &str) -> io::Result<PathBuf> {
-    let target = root.join(relative).canonicalize()?;
+fn producer(relative: &str) -> io::Result<PathBuf> {
     let approved = if relative.starts_with("runtime/") || relative.starts_with("app/") {
         Path::new(super::super::WORKSPACE).join(relative)
     } else if relative.starts_with(BIN) {
@@ -81,14 +80,50 @@ fn destination(root: &Path, relative: &str) -> io::Result<PathBuf> {
     } else {
         return Err(bad("unrecognized sandbox destination"));
     };
-    require(target == approved, "wrong sandbox link")?;
-    Ok(target)
+    Ok(approved)
+}
+
+fn members(dir: &Path) -> io::Result<BTreeSet<std::ffi::OsString>> {
+    let mut names = BTreeSet::new();
+    for member in fs::read_dir(dir)? {
+        require(
+            names.len() < MAX_FILES && names.insert(member?.file_name()),
+            "oversized tree",
+        )?;
+    }
+    Ok(names)
+}
+
+// Bazel may expand a TreeArtifact into real sandbox directories full of
+// symlinked leaves. The local directory is only a container. Enumerate the
+// authoritative producer and require a bijection before reading any leaf.
+fn input(
+    path: &Path,
+    approved: &Path,
+    expanded: bool,
+    relative: &str,
+) -> io::Result<Option<Stamp>> {
+    let actual = path.canonicalize()?;
+    if actual == approved {
+        return Ok(None);
+    }
+    require(
+        expanded && actual == path && direct(approved)?.is_dir(),
+        format!("wrong sandbox link at {relative}"),
+    )?;
+    let container = direct(path)?;
+    require(
+        container.is_dir() && members(path)? == members(approved)?,
+        format!("different expanded input tree at {relative}"),
+    )?;
+    Ok(Some(Stamp::from(&container)))
 }
 
 #[derive(Eq, PartialEq, Default)]
 pub(super) struct Snapshot {
     files: Digests,
     stamps: BTreeMap<String, Stamp>,
+    containers: BTreeMap<String, Stamp>,
     nodes: usize,
 }
 impl Snapshot {
@@ -104,37 +139,72 @@ impl Snapshot {
         is_input: bool,
         tree: bool,
     ) -> io::Result<()> {
-        self.count()?;
         let path = if is_input {
-            destination(root, relative)?
+            producer(relative)?
         } else {
             root.join(relative)
         };
-        let before = direct(&path)?;
+        self.walk(root, relative, &path, is_input, tree)
+    }
+
+    fn walk(
+        &mut self,
+        root: &Path,
+        relative: &str,
+        path: &Path,
+        is_input: bool,
+        tree: bool,
+    ) -> io::Result<()> {
+        self.count()?;
+        let visible = root.join(relative);
+        let expanded = is_input && tree && relative.starts_with(BIN);
+        let local = if is_input {
+            input(&visible, path, expanded, relative)?
+        } else {
+            None
+        };
+        let before = direct(path)?;
         let stamp = Stamp::from(&before);
         if tree {
             require(before.is_dir(), "compiler tree changed kind")?;
-            for item in fs::read_dir(&path)? {
-                let sub = Path::new(relative).join(item?.file_name());
+            for entry in fs::read_dir(path)? {
+                let item = entry?;
+                let sub = Path::new(relative).join(item.file_name());
                 let name = sub
                     .to_str()
                     .filter(|s| legal(s))
                     .ok_or_else(|| bad("bad subtree path"))?;
-                self.measure(root, name, is_input, root.join(name).is_dir())?;
+                self.walk(
+                    root,
+                    name,
+                    &item.path(),
+                    is_input,
+                    item.file_type()?.is_dir(),
+                )?;
             }
         } else {
             require(
                 before.is_file() && before.nlink() == 1 && before.len() <= 1 << 30,
                 "invalid compiler file",
             )?;
-            let pin = file_digest(&path)?;
+            let pin = file_digest(path)?;
             require(
                 self.files.insert(relative.to_string(), pin).is_none(),
                 "repeated action file",
             )?;
         }
+        if let Some(record) = local {
+            require(
+                record == Stamp::from(&direct(&visible)?)
+                    && self
+                        .containers
+                        .insert(relative.to_owned(), record)
+                        .is_none(),
+                "changed expanded tree container",
+            )?;
+        }
         require(
-            stamp == Stamp::from(&direct(&path)?)
+            stamp == Stamp::from(&direct(path)?)
                 && self.stamps.insert(relative.to_owned(), stamp).is_none(),
             "changed action artifact",
         )
@@ -182,7 +252,7 @@ fn visit(
             format!("unexpected sandbox member {name}"),
         )?;
         if child.is_symlink() {
-            destination(root, &name)?;
+            input(&child, &producer(&name)?, false, &name)?;
         }
         visit(root, &child, rule, found, n)?;
     }
@@ -252,4 +322,74 @@ pub(super) fn outputs(root: &Path, rule: &Rule, exit: u8) -> io::Result<Snapshot
         }
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    struct Temporary(PathBuf);
+    impl Drop for Temporary {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn tree_inputs_are_exact_producer_views() -> io::Result<()> {
+        let home = std::env::temp_dir().join(super::super::broker::nonce()?);
+        fs::create_dir(&home)?;
+        let _owned = Temporary(home.clone());
+        let approved = home.join("execroot").join(LOGIC);
+        let sandbox = home.join("action");
+        let view = sandbox.join(LOGIC);
+        let file = "module/logic.oantt";
+        let target = approved.join(file);
+        let leaf = view.join(file);
+        fs::create_dir_all(approved.join("module"))?;
+        fs::create_dir_all(view.join("module"))?;
+        fs::write(&target, b"current input")?;
+        symlink(&target, &leaf)?;
+        let capture = || -> io::Result<Snapshot> {
+            let mut s = Snapshot::default();
+            s.walk(&sandbox, LOGIC, &approved, true, true)?;
+            Ok(s)
+        };
+        let expanded = capture()?;
+        assert_eq!(
+            expanded.files,
+            BTreeMap::from([(format!("{LOGIC}/{file}"), digest(b"current input"))])
+        );
+        assert_eq!(expanded.containers.len(), 2);
+        assert!(expanded == capture()?);
+        let extra = view.join("unlisted");
+        fs::create_dir(&extra)?;
+        assert!(capture().is_err());
+        fs::remove_dir(&extra)?;
+        fs::remove_file(&leaf)?;
+        assert!(capture().is_err());
+        fs::write(&leaf, b"current input")?;
+        assert!(capture().is_err());
+        fs::remove_file(&leaf)?;
+        let foreign = home.join("foreign");
+        fs::create_dir(&foreign)?;
+        fs::write(foreign.join("logic.oantt"), b"current input")?;
+        symlink(foreign.join("logic.oantt"), &leaf)?;
+        assert!(capture().is_err());
+        fs::remove_file(&leaf)?;
+        fs::remove_dir(view.join("module"))?;
+        symlink(&foreign, view.join("module"))?;
+        assert!(capture().is_err());
+        fs::remove_file(view.join("module"))?;
+        fs::remove_dir(&view)?;
+        symlink(&approved, &view)?;
+        let linked = capture()?;
+        assert_eq!(linked.files, expanded.files);
+        assert!(linked.containers.is_empty());
+        assert!(linked != expanded);
+        fs::write(&target, b"changed")?;
+        assert!(capture()? != linked);
+        Ok(())
+    }
 }
