@@ -205,3 +205,51 @@ The first failure did not identify which mapping differed.
 The disposable local rehearsal reproduced the eight wire and four native
 projection pins and passed the staging test (`dispatch/commission/native-phase-24a.log`,
 SHA-256 `2a8a3bcd1268f3460711e06422a71e4882f622f830cf2b3d705f13d70be5d5a3`).
+
+### Completed native split and independent refusal
+
+[Phase 24](https://github.com/hculap/Proven/actions/runs/50961092977/job/157323445997)
+matched 30 primary product pairs using the native SDK split. Its **auxiliary
+equivalence check failed**. The lower 28 entries matched their direct
+counterparts. The change, repeat and repair upper trees each had ten
+different hashes relative to the direct detail control, including seven
+typing entries, the Program object, its declarations and the judged file.
+[The index](records.json) preserves both sets as `splitMismatch`.
+The supplementary comparison in
+`r10/antt-hot/independent-prefix/native/audit24/discrepancy.json`
+has SHA-256 `6bdde3a18f79f24519c332ea8cccd4f341f6444563fe403b1b48b553174cddfb`.
+The earlier reader failed to parse a prefixed digest. The corrected
+preimage reader still refused equivalence (log SHA-256
+`6039b5d97c37abc20574b8a9db27fee59aecbdbf88fcb50de490e39797f88dc5`).
+The profile also transferred previous application files. Do not use
+the split in the installed SDK.
+
+### Fresh unsplit control
+
+[Phase 25](https://github.com/hculap/Proven/actions/runs/50963257650/job/157330602496)
+at `094bf35b588da8d6134d862d460ab79a0c21792a` used the original
+12-thread proof arguments, the phase 18 allocator setting and no seeded
+cache on any turn. Independent fresh builds produced six primary and
+382 auxiliary files per positive case. Every digest matched in five
+views. The negative control stopped in the theorem role at the specified
+proof hole. A separate raw reader recorded 28 denials in
+`r10/antt-hot/independent-prefix/native/audit25/tamper.json`,
+SHA-256 `4a0ce372f911db1f409f746b578247b6da7c11fce271c890d4b843a2337be298`.
+Its `result.json` has SHA-256
+`8bbac1062c89e18731176dd8d8673c0b26458c6466281f2e40cc4f500dea7de0`.
+
+| Raw role interval in seconds from `result/*.outputs.json` | Edit | Refusal | Repair |
+| --- | ---: | ---: | ---: |
+| 50961092977 split | 8.435292131 | 1.828642794 | 7.063618792 |
+| 50963257650 fresh | 7.355287108 | 2.500665969 | 7.553859474 |
+
+The phase 18 counter roster initially refused the unseeded verdict.
+It emitted `walks.walk` in place of three cache-related counters.
+The phase 25 reader requires the exact unseeded roster, all session
+numbers and replies, original proof vectors after path translation, empty
+input cache maps and matching output sets. Two complete reads under
+`r10/initial/phases-25{a,b}.json` preserved all 19 earlier entries and
+produced 21 entries, SHA-256
+`a72e89cda37cd047e62c482fb9aca0ee86107a6e1fe1ba85459b497acf368c38`.
+Raw profiles include waits, nested operations and concurrent work.
+Both experiments exclude CLI, service and SDK release credit.

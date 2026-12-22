@@ -16,6 +16,8 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 RUNS = {
+    "25": (50963257650, "094bf35b588da8d6134d862d460ab79a0c21792a"),
+    "24": (50961092977, "d18e1ee727edd8f811a60c1bddbb21ebd0efb198"),
     "22": (50935217515, "b1667ccd0c4a6c47f899dc60e58cfc0327870ef9"),
     "20": (50929110900, "277cf4afd2e23d57e7fe23cbd3e5404bd4191cdb"),
     "17": (50929084658, "a0993eb8a9a8e1bee4c69d661dfa7b5e0343b6d2"),
@@ -37,6 +39,8 @@ RUNS = {
     "8": (50878379683, "eea3107da7e46e54f1ff65a4f2e0481be75c5569"),
 }
 ZIP = {
+    "25": "2f0789123b986e11bebec760305f20b28f61d40cf4ca4e7c91eceb9464744d87",
+    "24": "b3b58ba326efac847a3281a0afd2da2dee71cb2a004c778135e768f62aa5902c",
     "22": "b839251d1d37ce8aa5aded14079b7fdb9b0845fdfffda56225720a2686dc7bb8",
     "20": "c37d006f6e6a079a37362f09c3bf5144de5f7b2cb9919560b4d2d3314b0b384a",
     "17": "7338e79f09c1fcffb45f1656404a4633e957bdfe65e3db05d23214e59fcc24be",
@@ -210,6 +214,78 @@ def control(files, role, driver):
     }
 
 
+def fresh_actions(files, label, reference, plan, driver, got):
+    """Compare every fresh product and the exact fixed proof vectors (phase 25)."""
+    require(plan["caches"] == {}, "fresh compiler received prior inputs")
+    baseline = f"result/{reference}/spawns.json"
+    products, seen = {}, set()
+    for row in spawns(files[baseline]):
+        for output in row["actualOutputs"]:
+            key = output["path"].removeprefix(PROVENANCE + "app/")
+            value = output["digest"]["hash"]
+            require(valid(value) and key not in products, "missing or repeated control product")
+            products[key] = value
+        kind = row["mnemonic"]
+        if kind not in ("RattleTheorem", "RattleVerdict"):
+            continue
+        direct = row["commandArgs"]
+        role = "verdict" if kind == "RattleVerdict" else "tests" if "--tests" in direct else "theorem"
+        if label == "broken" and role != "theorem":
+            continue
+        base = f"result/{label}-{role}/"
+        if label == "detail":
+            call = parse(files[base + "command.json"])
+            require(call["exit"] == 0 and call["environment"].keys()
+                    == {"PROVEN_PHASES", "ANTT_CACHE_DEBUG", "GLIBC_TUNABLES"},
+                    "unexpected detail invocation")
+            args = call["argv"]
+        else:
+            report = parse(files[base + "session.json"])
+            number = {"baseline": 1, "change": 2, "repeat": 3, "broken": 4, "repair": 1}[label]
+            index = {"theorem": 1, "tests": 2, "verdict": 3}[role] + (3 if label == "repair" else 0)
+            job = f"{index}-{role}"
+            call = parse(files[f"result/sessions/{job}/inputs.json"])
+            refused = label == "broken"
+            require(report["job"] == job and report["request"] == f"{number:02x}"
+                    and report["answer"] == ("" if refused else f"505601{number:02x}")
+                    and report["exit"] == (1 if refused else None)
+                    and call["kind"] == role and call["sha256"] == driver
+                    and call["environment"].keys() == {"GLIBC_TUNABLES"}
+                    and call["argv"][1] == "--proven-session-v1", "different session inputs or reply")
+            args = call["argv"][:1] + call["argv"][2:]
+        root = "/work/roles/" + ("detail" if label == "detail" else "active") + "/"
+        require(
+            all(a.startswith(PROVENANCE + "app/") and b == root + Path(a).name
+                for a, b in plan["mappings"].items())
+            and args == [plan["mappings"].get(v, v) for v in direct]
+            and args.count("--threads") == 1 and args[args.index("--threads") + 1] == "12"
+            and role not in seen, "different full proof vector",
+        )
+        seen.add(role)
+    require(len(products) == 388, "unexpected fresh control roster")
+    if label == "broken":
+        require(seen == {"theorem"} and all(k.startswith("hello.theorem.cache/") for k in got)
+                and len(got) == 121, "unexpected rejected result")
+    else:
+        require(seen == {"theorem", "tests", "verdict"} and products == got,
+                "fresh primary or ancillary mismatch")
+
+
+def split_differences(files, got):
+    """Preserve the rejected split result without granting ancillary equivalence."""
+    reference = parse(files["result/detail.outputs.json"])["files"]
+    mismatch = sorted(k for k in got.keys() & reference.keys() if got[k] != reference[k])
+    missing = sorted(reference.keys() - got.keys())
+    prefix = "hello.verdict.cache/"
+    changed = {"Program.oantt", "judged", "records/Program.decls.oantt",
+               "Rattle-std-crate-typing.piece'122452.oantt",
+               *(f"Rattle-{k}-crate-typing.oantt" for k in ("access", "alloc", "core", "global", "heap", "os"))}
+    require(not got.keys() - reference.keys() and len(missing) == 28
+            and set(mismatch) == {prefix + k for k in changed}, "unexplained native split differences")
+    return {"reference": "detail", "different": mismatch, "absentInUpper": missing,
+            "equivalent": False}
+
+
 def meter(files, phase):
     # Exact measured labels, sorted as ASCII with one newline per name.
     # This rejects a deleted counter replaced with an unrelated one.
@@ -218,6 +294,10 @@ def meter(files, phase):
                (61, "65ebb9068b8c8c85291870072898bbaf9b789524aff61a1190d7f3152a467a5c")),
         "16": ((100, "4773d14b7af6f5a7a91d3162da5313ed0cc634378fc540c30405f2f1f05c5821"),
                (104, "eda0836e860c72062e3835600e8b568171813916d483f263bb1c7b4238c42cef")),
+        # The unseeded verdict walks the fresh graph. It emits walks.walk
+        # instead of artifact.open_by_need, standing.mark_now and standing.stands_below.
+        "25": ((57, "f5e166571ce1eafc7fbeedaf23ccac87962a95ad0a91a6b813db2391aa52dbe9"),
+               (59, "33acc9e543715dbfc5675a2628d28f1b6272be669e7fd10ff45927787f11fd8d")),
     }["14" if phase == "18" else phase]
     results = {}
     for role in ("theorem", "tests", "verdict"):
@@ -320,6 +400,11 @@ def replay(base, phase):
             "compared": len(selected),
         }
         decoder = prefix + ".decoder.json"
+        if phase == "25":
+            fresh_actions(files, label, "production" if label == "baseline" else "independent",
+                          plan, compiler, hashes)
+        if phase == "24" and label in ("change", "repeat", "repair"):
+            cases[label]["splitMismatch"] = split_differences(files, hashes)
         if decoder in files:
             cases[label]["decoderSha256"] = sha(files[decoder])
     require(
@@ -353,7 +438,7 @@ def replay(base, phase):
         "projectionSha256": sha(files[evidence + "projection.sha256"]),
         "guestStderrSha256": sha(files["guest/stderr"]), "negativeSha256": sha(text),
         "controls": retained, "cases": cases, "mismatchedProducts": mismatch,
-        **({"profile": meter(files, phase)} if phase in ("14", "16", "18") else {}),
+        **({"profile": meter(files, phase)} if phase in ("14", "16", "18", "25") else {}),
     }
 
 
