@@ -169,6 +169,53 @@ mod tests {
         assert!(stats.samples > 0);
     }
 
+    /// Bazel gives each action a session of its own, so it never belongs to
+    /// the group that the CLI signals. Only its parent can stop it.
+    #[test]
+    fn stopping_a_launcher_also_stops_work_outside_its_group() {
+        let scratch = Scratch::new();
+        let note = scratch.0.join("action");
+        for (trap, limit) in [
+            ("trap 'kill $work; exit 8' INT; ", GRACE),
+            // Without a handler the whole group still ends at once.
+            ("", Duration::from_secs(4)),
+        ] {
+            let _ = fs::remove_file(&note);
+            let script = format!(
+                "{trap}/usr/bin/setsid /usr/bin/sleep 30 & work=$!; echo $work > {}; wait",
+                note.display()
+            );
+            let mut child = Command::new("/bin/bash")
+                .args(["-c", &script])
+                .process_group(0)
+                .env_clear()
+                .spawn()
+                .unwrap();
+            let begin = Instant::now();
+            let work = loop {
+                if let Ok(text) = fs::read_to_string(&note)
+                    && let Ok(pid) = text.trim().parse::<u32>()
+                {
+                    break pid;
+                }
+                assert!(begin.elapsed() < Duration::from_secs(4));
+                std::thread::sleep(Duration::from_millis(5));
+            };
+            let begin = Instant::now();
+            terminate(&mut child).unwrap();
+            assert!(begin.elapsed() < limit);
+            assert!(child.try_wait().unwrap().is_some());
+            if trap.is_empty() {
+                // This stand-in left its work behind. Remove it here.
+                let _ = Command::new("/usr/bin/kill")
+                    .args(["-KILL", &work.to_string()])
+                    .status();
+            } else {
+                assert!(ended(work), "the action outlived its launcher");
+            }
+        }
+    }
+
     #[test]
     fn cancellation_and_deadline_stop_the_running_group_and_preserve_logs() {
         use std::{cell::Cell, io::ErrorKind};
@@ -288,19 +335,46 @@ pub(super) fn sample(group: u32) -> io::Result<(u64, usize)> {
     Ok((kib, members))
 }
 
-fn terminate(child: &mut Child) -> io::Result<()> {
-    let killed = Command::new("/usr/bin/kill")
+/// How long an interrupted launcher may take to stop its own work.
+const GRACE: Duration = Duration::from_secs(10);
+
+fn signal(group: u32, name: &str) -> io::Result<bool> {
+    Ok(Command::new("/usr/bin/kill")
         .env_clear()
-        .args(["-KILL", "--", &format!("-{}", child.id())])
+        .args([name, "--", &format!("-{group}")])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .status();
-    if !killed.as_ref().is_ok_and(|s| s.success()) {
+        .status()?
+        .success())
+}
+
+/// True once the process has ended, even if it is not reaped yet. Its
+/// number and process group cannot be reused before that.
+fn ended(pid: u32) -> bool {
+    fs::read_to_string(format!("/proc/{pid}/stat")).map_or(true, |line| {
+        line.rsplit_once(')')
+            .is_none_or(|(_, row)| matches!(row.split_whitespace().next(), Some("Z" | "X")))
+    })
+}
+
+/// Bazel starts every action in a process group of its own. Killing only
+/// this group would leave a compiler running without a parent. Interrupt
+/// first, so that Bazel stops its actions and completes its event file.
+fn terminate(child: &mut Child) -> io::Result<()> {
+    let group = child.id();
+    let begin = Instant::now();
+    if signal(group, "-INT").unwrap_or(false) {
+        while !ended(group) && begin.elapsed() < GRACE {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+    let killed = signal(group, "-KILL");
+    if !killed.as_ref().is_ok_and(|sent| *sent) {
         let _ = child.kill();
     }
     child.wait()?;
-    if killed?.success() {
+    if killed? {
         Ok(())
     } else {
         Err(bad("could not terminate Bazel process group"))
