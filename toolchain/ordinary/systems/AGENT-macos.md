@@ -2,7 +2,7 @@
 
 You are a coding agent on a Mac, and your user gave you this folder. Find out whether a person with a Mac can use Proven inside an x86-64 Linux container, and bring back a report. Talk to your user in their language.
 
-Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. In a container on a hosted Intel Mac the installation took about 25 minutes, and `proven new` had not finished 19 minutes later when we stopped the trial. Nobody has tried it on a person's Mac yet. "It does not work, because …" is as useful as "it works".
+Proven is an experimental API framework for coding agents. Its SDK is a program for Linux x86-64 with AVX2 ([public guide](https://provenapi.org/start.md)). The whole trial below passed in such a container on a hosted x86-64 Linux machine in about 10 minutes. In a container on a hosted Intel Mac the installation took about 25 minutes, and `proven new` had not finished 19 minutes later when we stopped the trial. On Apple Silicon no full proof has finished so far, and step 2 has the results. "It does not work, because …" is as useful as "it works".
 
 ## Rules
 
@@ -44,8 +44,8 @@ You want to see `x86-64-v3 (supported, searched)` and no `missing` line.
 
 **Apple Silicon** has to emulate the processor, and we expect trouble. Write down what each variant prints:
 
-- **A. Rosetta**, a quick look. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. A published copy of what Rosetta reports has no `abm`, so we expect at least `missing abm`. If nothing is missing, go on with step 3.
-- **B. A whole emulated machine**. On a hosted M1 Mac with 3 processors and 5 GB of memory for Linux it had every feature, and the trial of the preview passed. The installation and that trial took 47 minutes. The full proof and the build ended with `TIMEOUT` after 25 to 27 minutes each, before the proof itself began. A faster Mac may get further. Try it only if your user agrees to about two and a half hours, or more if it does:
+- **A. Rosetta**, a quick look. Docker Desktop: Settings, General, "Use Rosetta for x86_64/amd64 emulation on Apple Silicon". OrbStack uses it by default. Colima needs `--vz-rosetta`. A published copy of what Rosetta reports has no `abm`, so we expect at least `missing abm`. On an M1 Pro with Docker Desktop, AVX and AVX2 were missing as well. With `ROSETTA_ADVERTISE_AVX=1` only `abm` was missing. If nothing is missing, go on with step 3.
+- **B. A whole emulated machine**. On a hosted M1 Mac with 3 processors and 5 GB of memory for Linux it had every feature, and the trial of the preview passed. The installation and that trial took 47 minutes. The full proof and the build ended with `TIMEOUT` after 25 to 27 minutes each, before the proof itself began. On an M1 Pro the preview worked too, with an answer 3 to 4 seconds after a save, but the full proof and the build crashed in each of its two runs with Bazel status 134. The agent there suspects a fault in QEMU and proposes a single-threaded QEMU as the next attempt, which the commands below do not set up. Try variant B only if your user agrees to about two and a half hours, or more if the proof gets further:
 
   ```sh
   brew install colima docker qemu lima-additional-guestagents
