@@ -23,7 +23,7 @@ The [community board](https://github.com/orgs/proven-api/projects/1) holds all o
 | Verification | A pull request is open. The maintainer reviews it and re-runs its evidence |
 | Done | Merged or closed |
 
-New here? Start with a [`good first issue`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Issues labelled [`agent-ready`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) are scoped tightly enough for a coding agent to finish without questions. Issues labelled `needs SDK host` need a Linux x86-64-v3 machine with AVX2 and the SDK ([setup runbook](https://provenapi.org/start.md)). Everything else works on any machine. The [documentation](https://docs.provenapi.org) explains the terms you will meet.
+New here? Start with a [`good first issue`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Issues labelled [`agent-ready`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3Aagent-ready) are scoped tightly enough for a coding agent to finish without questions. Issues labelled `needs SDK host` need a Linux x86-64-v3 machine with AVX2 and the SDK ([setup runbook](https://provenapi.org/start.md)). Most of the rest works on any machine. Tasks that change Rust code need Linux, a virtual machine included. The [documentation](https://docs.provenapi.org) explains the terms you will meet.
 
 ## Take a task
 
@@ -36,7 +36,7 @@ New here? Start with a [`good first issue`](https://github.com/proven-api/Proven
    ```
 
 3. Comment that you're taking it, with a plan of a few lines. Say whether an AI agent is doing the work.
-4. A maintainer assigns you and moves the card to **In progress**. Hold one task at a time until your first pull request is merged.
+4. A maintainer assigns you and moves the card to **In progress**. Some issues say "no claim needed": there you just post your result. Hold one task at a time until your first pull request is merged.
 5. A claim lapses after 14 days without an update, and the task goes back to **Ready to take**. If you need longer, post a short update.
 
 ## Pitch an idea
@@ -58,7 +58,7 @@ Ideas start in **Triage**. An accepted idea moves to **Design**, where the appro
 
 ## Run the tests
 
-The CLI and the code generator are Rust code in `tools/proven`. Their tests run on Linux, ARM64 included, without the SDK. On a Mac use a Linux virtual machine. Work on an isolated machine, as [AGENTS.md](AGENTS.md) asks.
+The CLI and the code generator are Rust code in `tools/proven`. Their tests run on Linux, ARM64 included, without the SDK. The crate does not compile on macOS, so use a Linux virtual machine there. Run the tests as a normal user, because one of them fails as root. Cargo needs a C compiler to link. Work on an isolated machine, as [AGENTS.md](AGENTS.md) asks.
 
 ```sh
 rustup toolchain install nightly-2026-08-15
