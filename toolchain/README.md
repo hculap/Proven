@@ -104,10 +104,16 @@ identity if needed.
 GitHub deletes the files of a run after a while. The release
 [build-inputs-1](https://github.com/proven-api/Proven/releases/tag/build-inputs-1)
 keeps the compiler and the library cache that the two locks pin, as the same
-ZIP files. `fetch` reads them there, and the size and digest in the lock
-decide whether it accepts them. `pin` and `capture` always read the run. Give a
-new pin a kept copy as well, and name it in `COPIES` in
-[artifacts.py](artifacts.py), before GitHub deletes the original.
+ZIP files. `fetch` reads them there. `COPIES` in [artifacts.py](artifacts.py)
+holds what GitHub listed for them in their runs. A lock must agree with that
+record, and the bytes must agree with the lock. `pin` and `capture` always read
+the run.
+
+Before GitHub deletes the files behind a new pin, put them in a new release,
+change `KEPT` and add their records to `COPIES`. Never replace a file in an old
+release, because older commits still read it. The import also asks GitHub for the
+three runs themselves. Their records can disappear 90 days after the run, for the
+first ones from 19 March 2027 on.
 
 The repository was `hculap/Proven` until 22 December 2026. The locks keep that
 name, because other records contain their digests. `artifacts.py` recognises

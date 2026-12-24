@@ -31,6 +31,8 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageOS" "$ImageVersion" >out/build/evidence/runner.txt
           printf '%s\n' "$GITHUB_REF" >out/build/evidence/ref
           echo "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >out/build/evidence/run-id
+      - name: Check the import code before it runs
+        run: python3 -IBS toolchain/test_artifacts.py
       - name: Import only pinned upstream outputs from the original hosted runs
         env:
           GH_TOKEN: ${{ github.token }}

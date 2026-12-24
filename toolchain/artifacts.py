@@ -25,10 +25,24 @@ REPO_ID = 1503483368
 MOVED = "2026-12-22T15:15:00Z"
 
 # GitHub deletes the files of a run after a while. A release keeps the same ZIP
-# files of these two. This table only says where to read them. The lock that the
-# caller supplies still decides which bytes are accepted.
+# files of these two. The table holds what GitHub listed for them in their runs,
+# read on 24 December 2026. A lock must agree with it, as it must agree with the
+# live list for every other file.
 KEPT = "build-inputs-1"
-COPIES = {17334178672: "handoff-finish.zip", 17336206909: "library-1.zip"}
+COPIES = {
+    (50527820481, "handoff-finish"): {
+        "name": "handoff-finish",
+        "id": 17334178672,
+        "digest": "sha256:49d6db53fb178114b4724d704883e54ddbf6cdb36fe94df20110381fed7a0a6e",
+        "size_in_bytes": 111872136,
+    },
+    (50549998132, "library-1"): {
+        "name": "library-1",
+        "id": 17336206909,
+        "digest": "sha256:12958947fd24383c101b62d475f12cbf9cfcf259501c7f75bf952f8513ded997",
+        "size_in_bytes": 1563233383,
+    },
+}
 
 UPSTREAM = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 
@@ -106,13 +120,14 @@ def download(artifact, directory):
 
 def acquire(number, name, pinned, directory):
     """Fetch what a lock pins, from the kept copy or, without one, from the run."""
-    if pinned["id"] not in COPIES:
-        require(lookup(number, name) == pinned, "artifact substitution of " + name)
+    kept = COPIES.get((number, name))
+    listed = kept or lookup(number, name)
+    require(listed == pinned, "artifact substitution of " + name)
+    if not kept:
         return download(pinned, directory)
-    require(pinned["name"] == name, "artifact substitution of " + name)
     command = ["gh", "release", "download", KEPT, "--repo", ADDRESS]
     receive(
-        command + ["--pattern", COPIES[pinned["id"]], "--output", "-"],
+        command + ["--pattern", name + ".zip", "--output", "-"],
         pinned,
         directory,
     )
