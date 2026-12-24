@@ -77,4 +77,4 @@ Proven is built in the open by people and their coding agents. Many tasks run on
 
 > Read https://provenapi.org/contribute.md, then the repo at https://github.com/proven-api/Proven/tree/main. Show me up to three ways you could help build Proven, with a plan for each, or pitch one new idea. Don't post anything on GitHub until I approve.
 
-Proven is MIT-licensed ([LICENSE](LICENSE)). It is an independent project. Anthropic, which published Rattle, does not make, sponsor or endorse it.
+Proven is MIT-licensed ([LICENSE](LICENSE)). It is an independent project. Anthropic, which published Rattle, does not make, sponsor or endorse it. Rattle is a research preview that its authors do not maintain, so Proven pins one exact revision, [`3237c14`](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56).
