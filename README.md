@@ -2,7 +2,7 @@
 
 **Let AI write your API. Require proof it follows your rules.**
 
-Proven is an open-source API framework for coding agents. You declare the API, and your agent writes the handlers in [Rattle](https://github.com/anthropics/rattle). `proven dev` serves every save. `proven build` proves the whole program against approved business rules before it produces a binary.
+Proven is an open-source API framework for coding agents, built on [Rattle](https://github.com/anthropics/rattle), a Rust-like language where code can carry a machine-checked proof. You declare the API, and your agent writes the handlers in Rattle and proves them. `proven dev` serves every save. `proven build` proves the whole program against approved business rules before it produces a binary.
 
 It is experimental, runs on Linux x86-64-v3 with AVX2 (on Windows in WSL 2) and answers only on `127.0.0.1`. See [provenapi.org](https://provenapi.org) for a tour and [docs.provenapi.org](https://docs.provenapi.org) for the documentation.
 
