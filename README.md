@@ -8,6 +8,11 @@ It is experimental, runs on Linux x86-64-v3 with AVX2 (on Windows in WSL 2) and 
 
 It is also early, and there is room for you: [take a task, pitch an idea or tell us what broke](#build-proven-with-us).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/who-holds-what-dark.png">
+  <img src="docs/assets/who-holds-what-light.png" width="800" alt="You approve the rules. Your agent writes the code and the proofs. Proven checks the program against the rules. If they are proved, proven build makes a binary. If not, the agent gets the rule, the line and a suggested action. For your own API, someone else reviews the rules and an operator proves each version on an offline Linux machine.">
+</picture>
+
 ## Try it
 
 Give this prompt to your coding agent on such a machine. On a Mac there is [no confirmed way yet](https://docs.provenapi.org/start/platforms), but many [tasks](#build-proven-with-us) need no SDK.
@@ -36,7 +41,7 @@ Keep `proven dev` open and [add your own endpoint](docs/sdk/USER-GUIDE.md#add-yo
 | `proven check` | The open proof goals of an approved project, each with its file and line. |
 | `proven build` | A proof of the whole program, then the binary. It refuses a source that nobody approved. |
 
-The installed SDK has approved rules for the Hello starter only. Your own API runs as a preview right away. To prove it, someone other than you reviews its rules, and [an operator](docs/operator/README.md) approves and proves each version on an offline Linux machine.
+The installed SDK has approved rules only for the Hello starter and one fixed variant of it. Your own API runs as a preview right away. To prove it, someone other than you reviews its rules, and [an operator](docs/operator/README.md) approves and proves each version on an offline Linux machine.
 
 ## Can a customer reserve the entire stock?
 
