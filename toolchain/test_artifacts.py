@@ -348,6 +348,10 @@ class Library(unittest.TestCase):
     def test_fetch_refuses_another_file_or_cache(self):
         other = self.pinned | {"id": 7}
         for change, reason in (
+            ({"attempt": 2}, "different M0 workflow"),
+            ({"provenInputs": {}}, "stale library lock"),
+            ({"compilerSha256": "0" * 64}, "unrelated compiler"),
+            ({"librarySha256": "0" * 64}, "different proof products"),
             ({"artifact": other}, "substitution"),
             ({"cacheSha256": "0" * 64}, "archive differs"),
         ):
