@@ -4,13 +4,15 @@
 
 Proven is an open-source API framework for coding agents. You declare the API, and your agent writes the handlers in [Rattle](https://github.com/anthropics/rattle). `proven dev` serves every save. `proven build` proves the whole program against approved business rules before it produces a binary.
 
-It is experimental, runs on Linux x86-64-v3 with AVX2 (on Windows in WSL 2) and answers only on `127.0.0.1`. See [provenapi.org](https://provenapi.org) for a tour.
+It is experimental, runs on Linux x86-64-v3 with AVX2 (on Windows in WSL 2) and answers only on `127.0.0.1`. See [provenapi.org](https://provenapi.org) for a tour and [docs.provenapi.org](https://docs.provenapi.org) for the documentation.
+
+It is also early, and there is room for you: [take a task, pitch an idea or tell us what broke](#build-proven-with-us).
 
 ## Try it
 
-Give this prompt to your coding agent on such a machine.
+Give this prompt to your coding agent on such a machine. On a Mac there is [no confirmed way yet](https://docs.provenapi.org/start/platforms), but many [tasks](#build-proven-with-us) need no SDK.
 
-> Read https://provenapi.org/start.md. Check this machine against the documented prerequisites and ask me before downloading or installing anything. If I approve and the machine is supported, follow the setup guide, run the Hello example and show me its response. Then ask me what endpoint I want, add it and show me its answer.
+> Read https://provenapi.org/start.md. Check this machine against the documented prerequisites and ask me before downloading or installing anything. If I approve and the machine is supported, follow the setup guide, run the Hello example and show me its response. Then ask me what endpoint I want, add it and show me its answer. If the machine is unsupported, explain the Inventory example instead.
 
 The same [runbook](https://provenapi.org/start.md) has every command if you prefer to do it yourself. With the SDK installed, start here.
 
@@ -57,7 +59,7 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 
 | You want to | Read |
 | --- | --- |
-| Build an API | [User guide](docs/sdk/USER-GUIDE.md) and [daily development](docs/sdk/DEVELOPMENT.md) |
+| Build an API | [Documentation](https://docs.provenapi.org), [user guide](docs/sdk/USER-GUIDE.md) and [daily development](docs/sdk/DEVELOPMENT.md) |
 | See complete projects | [Hello](examples/hello), [Echo](examples/echo) and [Inventory](docs/INVENTORY.md) |
 | Connect an agent | [Agent skills](APPLICATION.md) and [MCP tools](docs/mcp/README.md) |
 | Prove your own rules | [Operator's guide](docs/operator/README.md) |
@@ -65,6 +67,14 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 
 ## Build Proven with us
 
-Proven is built in the open by people and their coding agents. Pick a task from the [community board](https://github.com/orgs/proven-api/projects/1) or start with a [`good first issue`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Comment on an issue to claim it. To propose something new, [pitch an idea](https://github.com/proven-api/Proven/issues/new/choose). [CONTRIBUTING.md](CONTRIBUTING.md) covers the flow and the rules. Agents can start from the [contributor runbook](https://provenapi.org/contribute.md).
+Proven is built in the open by people and their coding agents. Many tasks run on any machine, a Mac included, and need no SDK.
 
-Proven is MIT-licensed ([LICENSE](LICENSE)).
+- **Take a task.** Pick a [`good first issue`](https://github.com/proven-api/Proven/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or anything in *Ready to take* on the [community board](https://github.com/orgs/proven-api/projects/1). Comment with a short plan to claim it.
+- **Pitch an idea.** [Open an issue](https://github.com/proven-api/Proven/issues/new/choose). The design is settled there before anyone builds.
+- **Try it and tell us.** [Report](https://github.com/proven-api/Proven/issues/new/choose) what failed or got in your way, with the full output.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the flow and the rules. To let your agent find something that fits you, give it this prompt.
+
+> Read https://provenapi.org/contribute.md, then the repo at https://github.com/proven-api/Proven/tree/main. Show me up to three ways you could help build Proven, with a plan for each, or pitch one new idea. Don't post anything on GitHub until I approve.
+
+Proven is MIT-licensed ([LICENSE](LICENSE)). It is an independent project. Anthropic, which published Rattle, does not make, sponsor or endorse it.
