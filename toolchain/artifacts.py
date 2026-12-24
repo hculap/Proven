@@ -17,7 +17,19 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+# The locks and other records made before the move name the repository this way.
 REPO = "hculap/Proven"
+# Its address since the move. GitHub kept the number, so the number identifies it.
+ADDRESS = "proven-api/Proven"
+REPO_ID = 1503483368
+MOVED = "2026-12-22T15:15:00Z"
+
+# GitHub deletes the files of a run after a while. A release keeps the same ZIP
+# files of these two. This table only says where to read them. The lock that the
+# caller supplies still decides which bytes are accepted.
+KEPT = "build-inputs-1"
+COPIES = {17334178672: "handoff-finish.zip", 17336206909: "library-1.zip"}
+
 UPSTREAM = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 
 
@@ -33,7 +45,7 @@ def digest(path):
 
 def api(endpoint):
     return json.loads(
-        subprocess.check_output(["gh", "api", f"repos/{REPO}/actions/{endpoint}"])
+        subprocess.check_output(["gh", "api", f"repos/{ADDRESS}/actions/{endpoint}"])
     )
 
 
@@ -45,7 +57,7 @@ def run_info(number, commit, workflow):
     job = api(f"runs/{number}")
     require(job["id"] == number and job["head_sha"] == commit, "wrong revision")
     require(
-        job["head_repository"]["full_name"] == job["repository"]["full_name"] == REPO,
+        job["head_repository"]["id"] == job["repository"]["id"] == REPO_ID,
         "foreign source",
     )
     require(
@@ -60,7 +72,7 @@ def run_info(number, commit, workflow):
         "run": number,
         "attempt": job["run_attempt"],
         "commit": commit,
-        "repository": REPO,
+        "repository": REPO if job["created_at"] < MOVED else ADDRESS,
         "branch": job["head_branch"],
         "workflow": job["path"],
     }
@@ -83,17 +95,36 @@ def lookup(number, name):
 
 
 def download(artifact, directory):
-    directory.mkdir(exist_ok=False, parents=True)
     artifact_id = artifact["id"]
     require(type(artifact_id) is int and artifact_id > 0, "invalid artifact id")
+    receive(
+        ["gh", "api", f"repos/{ADDRESS}/actions/artifacts/{artifact_id}/zip"],
+        artifact,
+        directory,
+    )
+
+
+def acquire(number, name, pinned, directory):
+    """Fetch what a lock pins, from the kept copy or, without one, from the run."""
+    if pinned["id"] not in COPIES:
+        require(lookup(number, name) == pinned, "artifact substitution of " + name)
+        return download(pinned, directory)
+    require(pinned["name"] == name, "artifact substitution of " + name)
+    command = ["gh", "release", "download", KEPT, "--repo", ADDRESS]
+    receive(
+        command + ["--pattern", COPIES[pinned["id"]], "--output", "-"],
+        pinned,
+        directory,
+    )
+
+
+def receive(command, artifact, directory):
+    """Unpack what the command sends, once its size and digest match the record."""
+    directory.mkdir(exist_ok=False, parents=True)
     with tempfile.TemporaryDirectory(dir=directory.parent) as temp:
         path = Path(temp) / "bundle.zip"
         with path.open("xb") as file:
-            subprocess.run(
-                ["gh", "api", f"repos/{REPO}/actions/artifacts/{artifact_id}/zip"],
-                stdout=file,
-                check=True,
-            )
+            subprocess.run(command, stdout=file, check=True)
         require(path.stat().st_size == artifact["size_in_bytes"], "wrong archive size")
         require("sha256:" + digest(path) == artifact["digest"], "wrong archive digest")
         with zipfile.ZipFile(path) as archive:
@@ -318,9 +349,7 @@ def fetch(lock, destination):
         all(item[key] == value for key, value in info.items()),
         "changed bootstrap identity",
     )
-    product = lookup(info["run"], "handoff-finish")
-    require(product == item["product"], "product artifact substitution")
-    download(product, destination)
+    acquire(info["run"], "handoff-finish", item["product"], destination)
     archive = destination / "handoff.tar"
     require(digest(archive) == item["handoffs"]["finish"], "product tampered")
     binary = destination / "rattle"

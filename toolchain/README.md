@@ -101,6 +101,18 @@ subsequent phases to the original tools receipt. Artifact expiration does
 not authorize a replacement compiler. Rebuild from source and record a new
 identity if needed.
 
+GitHub deletes the files of a run after a while. The release
+[build-inputs-1](https://github.com/proven-api/Proven/releases/tag/build-inputs-1)
+keeps the compiler and the library cache that the two locks pin, as the same
+ZIP files. `fetch` reads them there, and the size and digest in the lock
+decide whether it accepts them. `pin` and `capture` always read the run. Give a
+new pin a kept copy as well, and name it in `COPIES` in
+[artifacts.py](artifacts.py), before GitHub deletes the original.
+
+The repository was `hculap/Proven` until 22 December 2026. The locks keep that
+name, because other records contain their digests. `artifacts.py` recognises
+the repository by its GitHub ID, which did not change.
+
 ## Reading the evidence
 
 * The upstream [checked rule](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/checked.bzl)

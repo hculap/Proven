@@ -267,9 +267,8 @@ def fetch(args):
         canonical_digest(item["library"]) == item["librarySha256"],
         "different proof products",
     )
-    artifact = artifacts.lookup(item["run"], "library-" + str(info["attempt"]))
-    require(artifact == item["artifact"], "different cache artifact")
-    artifacts.download(artifact, args.directory)
+    name = "library-" + str(info["attempt"])
+    artifacts.acquire(item["run"], name, item["artifact"], args.directory)
     archive = args.directory / "library.tar.zst"
     require(sha(archive) == item["cacheSha256"], "archive differs from M0 measurement")
     unpack(archive, args.directory / "ready", ("library-cache",))
