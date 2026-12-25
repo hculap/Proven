@@ -14,11 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: runtime, target: "//runtime:runtime" }
-          - { name: inventory, target: "//toolchain/m1/app:inventory" }
-          - { name: voting, target: "//interop/voting:voting" }
+          - { name: planted-bug, target: "//interop/voting:voting", source: e948e69cbf3cd5186ce1b26699ec79550a59d295 }
+          - { name: voting, target: "//interop/voting:voting", source: eeae9040297ff05cd919083f952b68e11f361fb2 }
     env:
-      SOURCE: b9ad0098c1a1d3df90f4c44b47c02b0f2bf60713
+      SOURCE: ${{ matrix.source }}
       FOUNDATION: c0db15ae93c452e3e0ac47df0b83efbc2f5876d6
       PACKAGE: rattle-x86_64-linux.tar.xz
       PACKAGE_SHA256: 66f6d9ab1eab50afab4fb327db193996cc01487e0e582042742ddf9201189d79
