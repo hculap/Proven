@@ -163,7 +163,7 @@ pub fn vote(s: Polls, a: &Args_vote) -> VoteStep
             return VoteStep { decision: VoteReply::MissingVote, next: s };
         }
         if a.r.option == 1 {
-            if s.first1 >= 100 {
+            if s.first1 >= 99 {
                 return VoteStep { decision: VoteReply::Full, next: s };
             }
             let incremented = s.first1 + 1;
