@@ -1,0 +1,1642 @@
+pub mod Generality
+pub mod G7Declaration
+from Rattle.voting.types use ProvenKey, NoBinding, At_create_poll, At_get_poll, At_openapi, At_results, At_vote
+from std.Bool use cond as g7-cond, ◌&&◌, ◌||◌
+from std.Option use Option as G7Option, some as g7-some, none as g7-none
+use Rattle.voting.specs.Generality as G
+use Rattle.voting.specs.G7Declaration as D
+from Rattle.voting.types use ProvenInput, Invalid, ProvenReply, MissingRoute, Mismatch, InvalidInput, ProvenStep, Endpoint, ResultOf, Schema_openapi, SchemaResult_openapi
+from std.List use map as g7-map
+from Prim.Native.Nat use ◌/◌, ◌%◌
+from native.Bool use eqb as g7-eq, leb as g7-le
+from std.Bool use not as g7-not
+from std.Option use some-injective as g7-inj, none-ne-some as g7-absent
+from std.Path use subst⁻¹ as g7-back, ap as g7-ap, ◌∙◌
+from std.Bool use and-eq-true_iff as g7-and, false≢true as g7-impossible
+from native.Bool use eqb, leb
+from std.Bool use cond
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from std.Logic use inl, inr, ◌⊎◌, ◌≢◌
+from std.Path use ◌≡◌, subst, sym, refl
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from Rattle.voting.types use Args_create_poll, Args_get_poll, Args_results, Args_vote, Ballot, Call_create_poll, Call_get_poll, Call_results, Call_vote, Command, Counted, Created, CreationReply, CreationStep, Effect, Exists, Found, Full, LookupReply, MissingPoll, MissingResults, MissingVote, NoCall, Poll, Polls, Ran_create_poll, Ran_get_poll, Ran_results, Ran_vote, Receipt, Recorded, ResultsReply, Totals, Transition, VoteReply, VoteStep
+
+
+abbrev pub g7-outcome : D.Key → Type 0
+g7-outcome D.key_create_poll = CreationReply
+g7-outcome D.key_get_poll = LookupReply
+g7-outcome D.key_openapi = Unit
+g7-outcome D.key_results = ResultsReply
+g7-outcome D.key_vote = VoteReply
+
+abbrev pub g7-app : G.Application
+g7-app = record {
+  Key = D.Key; catalogue = D.catalogue; Candidate = ProvenInput;
+  State = Polls; Outcome = g7-outcome;
+}
+
+-- Structural lifting preserves every field, including the distinction
+-- between an absent field and a present empty collection.
+abbrev pub g7-map-option : {A B : Type 0} → (A → B) → G7Option A → G7Option B
+g7-map-option f g7-none = g7-none
+g7-map-option f (g7-some x) = g7-some (f x)
+
+mod _ {A B : Type 0} (f : A → B) (g : B → A) (restored : (x : A) → g (f x) ≡ x) where
+  pub g7-option-roundtrip : (x : G7Option A)
+      → g7-map-option g (g7-map-option f x) ≡ x
+  g7-option-roundtrip g7-none = refl
+  g7-option-roundtrip (g7-some x) = g7-ap g7-some (restored x)
+
+  pub g7-list-roundtrip : (xs : List A) → g7-map g (g7-map f xs) ≡ xs
+  g7-list-roundtrip [] = refl
+  g7-list-roundtrip (x ∷ xs) = λ i. restored x i ∷ g7-list-roundtrip xs i
+
+mod _ {A : Type 0} (shape : G.Shape) (encode : A → G.Value shape) where
+  pub g7-present-image : (check : A → Bool)
+      → ((x : A) → check x ≡ G.value-test shape (encode x))
+      → (xs : List A) → G.all-ok check xs ≡ G.all-ok (G.value-test shape) (g7-map encode xs)
+  g7-present-image check h [] = refl
+  g7-present-image check h (x ∷ xs) = λ i. h x i && g7-present-image check h xs i
+
+abbrev pub g7-encode-0 : ℕ → G.Value (G.named [ 67, 104, 111, 105, 99, 101 ] D.ty-Choice)
+g7-encode-0 = λ x. x
+
+abbrev pub g7-decode-0 : G.Value (G.named [ 67, 104, 111, 105, 99, 101 ] D.ty-Choice) → ℕ
+g7-decode-0 = λ x. x
+
+pub g7-exact-value-0 : (x : ℕ) → g7-decode-0 (g7-encode-0 x) ≡ x
+g7-exact-value-0 = λ x. refl
+
+abbrev pub g7-pack-model-Ballot : Ballot → G.Value D.ty-Ballot
+g7-pack-model-Ballot x = (g7-encode-0 x.option, tt)
+
+abbrev pub g7-unpack-model-Ballot : G.Value D.ty-Ballot → Ballot
+g7-unpack-model-Ballot y = record { option = g7-decode-0 y.0; }
+
+pub g7-restored-model-Ballot : (x : Ballot) → g7-unpack-model-Ballot (g7-pack-model-Ballot x) ≡ x
+g7-restored-model-Ballot x = λ j. record { option = g7-exact-value-0 x.option j; }
+
+abbrev pub g7-encode-1 : ℕ → G.Value (G.named [ 80, 111, 108, 108, 73, 100 ] D.ty-PollId)
+g7-encode-1 = λ x. x
+
+abbrev pub g7-decode-1 : G.Value (G.named [ 80, 111, 108, 108, 73, 100 ] D.ty-PollId) → ℕ
+g7-decode-1 = λ x. x
+
+pub g7-exact-value-1 : (x : ℕ) → g7-decode-1 (g7-encode-1 x) ≡ x
+g7-exact-value-1 = λ x. refl
+
+abbrev pub g7-pack-model-Poll : Poll → G.Value D.ty-Poll
+g7-pack-model-Poll x = (g7-encode-1 x.id, tt)
+
+abbrev pub g7-unpack-model-Poll : G.Value D.ty-Poll → Poll
+g7-unpack-model-Poll y = record { id = g7-decode-1 y.0; }
+
+pub g7-restored-model-Poll : (x : Poll) → g7-unpack-model-Poll (g7-pack-model-Poll x) ≡ x
+g7-restored-model-Poll x = λ j. record { id = g7-exact-value-1 x.id j; }
+
+abbrev pub g7-encode-2 : ℕ → G.Value (G.named [ 84, 97, 108, 108, 121 ] D.ty-Tally)
+g7-encode-2 = λ x. x
+
+abbrev pub g7-decode-2 : G.Value (G.named [ 84, 97, 108, 108, 121 ] D.ty-Tally) → ℕ
+g7-decode-2 = λ x. x
+
+pub g7-exact-value-2 : (x : ℕ) → g7-decode-2 (g7-encode-2 x) ≡ x
+g7-exact-value-2 = λ x. refl
+
+abbrev pub g7-pack-model-Receipt : Receipt → G.Value D.ty-Receipt
+g7-pack-model-Receipt x = (g7-encode-2 x.count, (g7-encode-1 x.id, (g7-encode-0 x.option, tt)))
+
+abbrev pub g7-unpack-model-Receipt : G.Value D.ty-Receipt → Receipt
+g7-unpack-model-Receipt y = record { count = g7-decode-2 y.0; id = g7-decode-1 y.1.0; option = g7-decode-0 y.1.1.0; }
+
+pub g7-restored-model-Receipt : (x : Receipt) → g7-unpack-model-Receipt (g7-pack-model-Receipt x) ≡ x
+g7-restored-model-Receipt x = λ j. record { count = g7-exact-value-2 x.count j; id = g7-exact-value-1 x.id j; option = g7-exact-value-0 x.option j; }
+
+abbrev pub g7-pack-model-Totals : Totals → G.Value D.ty-Totals
+g7-pack-model-Totals x = (g7-encode-2 x.first, (g7-encode-1 x.id, (g7-encode-2 x.second, tt)))
+
+abbrev pub g7-unpack-model-Totals : G.Value D.ty-Totals → Totals
+g7-unpack-model-Totals y = record { first = g7-decode-2 y.0; id = g7-decode-1 y.1.0; second = g7-decode-2 y.1.1.0; }
+
+pub g7-restored-model-Totals : (x : Totals) → g7-unpack-model-Totals (g7-pack-model-Totals x) ≡ x
+g7-restored-model-Totals x = λ j. record { first = g7-exact-value-2 x.first j; id = g7-exact-value-1 x.id j; second = g7-exact-value-2 x.second j; }
+
+abbrev pub g7-pack-create_poll : Args_create_poll → G.Request g7-app D.key_create_poll
+g7-pack-create_poll a = record { path = tt; query = tt; body = g7-pack-model-Poll a.r }
+
+abbrev pub g7-unpack-create_poll : G.Request g7-app D.key_create_poll → Args_create_poll
+g7-unpack-create_poll q = record { r = g7-unpack-model-Poll q.body; }
+
+pub g7-restored-create_poll : (a : Args_create_poll) → g7-unpack-create_poll (g7-pack-create_poll a) ≡ a
+g7-restored-create_poll a = λ j. record { r = g7-restored-model-Poll a.r j; }
+
+abbrev pub ValidArgs_create_poll : Args_create_poll → Type 0
+ValidArgs_create_poll a = G.Typed g7-app D.key_create_poll (g7-pack-create_poll a)
+
+abbrev pub g7-pack-get_poll : Args_get_poll → G.Request g7-app D.key_get_poll
+g7-pack-get_poll a = record { path = (g7-encode-1 a.id, tt); query = tt; body = tt }
+
+abbrev pub g7-unpack-get_poll : G.Request g7-app D.key_get_poll → Args_get_poll
+g7-unpack-get_poll q = record { id = g7-decode-1 q.path.0; }
+
+pub g7-restored-get_poll : (a : Args_get_poll) → g7-unpack-get_poll (g7-pack-get_poll a) ≡ a
+g7-restored-get_poll a = λ j. record { id = g7-exact-value-1 a.id j; }
+
+abbrev pub ValidArgs_get_poll : Args_get_poll → Type 0
+ValidArgs_get_poll a = G.Typed g7-app D.key_get_poll (g7-pack-get_poll a)
+
+abbrev pub g7-pack-results : Args_results → G.Request g7-app D.key_results
+g7-pack-results a = record { path = (g7-encode-1 a.id, tt); query = tt; body = tt }
+
+abbrev pub g7-unpack-results : G.Request g7-app D.key_results → Args_results
+g7-unpack-results q = record { id = g7-decode-1 q.path.0; }
+
+pub g7-restored-results : (a : Args_results) → g7-unpack-results (g7-pack-results a) ≡ a
+g7-restored-results a = λ j. record { id = g7-exact-value-1 a.id j; }
+
+abbrev pub ValidArgs_results : Args_results → Type 0
+ValidArgs_results a = G.Typed g7-app D.key_results (g7-pack-results a)
+
+abbrev pub g7-pack-vote : Args_vote → G.Request g7-app D.key_vote
+g7-pack-vote a = record { path = (g7-encode-1 a.id, tt); query = tt; body = g7-pack-model-Ballot a.r }
+
+abbrev pub g7-unpack-vote : G.Request g7-app D.key_vote → Args_vote
+g7-unpack-vote q = record { id = g7-decode-1 q.path.0; r = g7-unpack-model-Ballot q.body; }
+
+pub g7-restored-vote : (a : Args_vote) → g7-unpack-vote (g7-pack-vote a) ≡ a
+g7-restored-vote a = λ j. record { id = g7-exact-value-1 a.id j; r = g7-restored-model-Ballot a.r j; }
+
+abbrev pub ValidArgs_vote : Args_vote → Type 0
+ValidArgs_vote a = G.Typed g7-app D.key_vote (g7-pack-vote a)
+
+abbrev pub g7-valid-0 : ℕ → Bool
+g7-valid-0 x = G.value-test (G.named [ 67, 104, 111, 105, 99, 101 ] D.ty-Choice) (g7-encode-0 x)
+
+abbrev pub g7-valid-1 : ℕ → Bool
+g7-valid-1 x = G.value-test (G.named [ 80, 111, 108, 108, 73, 100 ] D.ty-PollId) (g7-encode-1 x)
+
+abbrev pub g7-valid-2 : ℕ → Bool
+g7-valid-2 x = G.value-test (G.named [ 84, 97, 108, 108, 121 ] D.ty-Tally) (g7-encode-2 x)
+
+abbrev pub g7-model-test-Ballot : Ballot → Bool
+g7-model-test-Ballot v = G.value-test D.ty-Ballot (g7-pack-model-Ballot v)
+
+abbrev pub g7-model-test-Poll : Poll → Bool
+g7-model-test-Poll v = G.value-test D.ty-Poll (g7-pack-model-Poll v)
+
+abbrev pub g7-model-test-Receipt : Receipt → Bool
+g7-model-test-Receipt v = G.value-test D.ty-Receipt (g7-pack-model-Receipt v)
+
+abbrev pub g7-model-test-Totals : Totals → Bool
+g7-model-test-Totals v = G.value-test D.ty-Totals (g7-pack-model-Totals v)
+
+abbrev pub g7-argument-test-create_poll : Args_create_poll → Bool
+g7-argument-test-create_poll a = G.request-test g7-app D.key_create_poll (g7-pack-create_poll a)
+
+abbrev pub g7-classify-create_poll : Args_create_poll → Bool → Type 0
+g7-classify-create_poll a true = ValidArgs_create_poll a
+g7-classify-create_poll a false = ValidArgs_create_poll a → ⊥
+
+pub g7-argument-law-create_poll : (a : Args_create_poll) (b : Bool)
+    → b ≡ g7-argument-test-create_poll a → g7-classify-create_poll a b
+g7-argument-law-create_poll a true h =
+    (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll a)).0 (sym h)
+g7-argument-law-create_poll a false h =
+    λ valid. g7-impossible (h ∙ (G.request-exact g7-app D.key_create_poll (g7-pack-create_poll a)).1 valid)
+
+abbrev pub g7-argument-test-get_poll : Args_get_poll → Bool
+g7-argument-test-get_poll a = G.request-test g7-app D.key_get_poll (g7-pack-get_poll a)
+
+abbrev pub g7-classify-get_poll : Args_get_poll → Bool → Type 0
+g7-classify-get_poll a true = ValidArgs_get_poll a
+g7-classify-get_poll a false = ValidArgs_get_poll a → ⊥
+
+pub g7-argument-law-get_poll : (a : Args_get_poll) (b : Bool)
+    → b ≡ g7-argument-test-get_poll a → g7-classify-get_poll a b
+g7-argument-law-get_poll a true h =
+    (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll a)).0 (sym h)
+g7-argument-law-get_poll a false h =
+    λ valid. g7-impossible (h ∙ (G.request-exact g7-app D.key_get_poll (g7-pack-get_poll a)).1 valid)
+
+abbrev pub g7-argument-test-results : Args_results → Bool
+g7-argument-test-results a = G.request-test g7-app D.key_results (g7-pack-results a)
+
+abbrev pub g7-classify-results : Args_results → Bool → Type 0
+g7-classify-results a true = ValidArgs_results a
+g7-classify-results a false = ValidArgs_results a → ⊥
+
+pub g7-argument-law-results : (a : Args_results) (b : Bool)
+    → b ≡ g7-argument-test-results a → g7-classify-results a b
+g7-argument-law-results a true h =
+    (G.request-exact g7-app D.key_results (g7-pack-results a)).0 (sym h)
+g7-argument-law-results a false h =
+    λ valid. g7-impossible (h ∙ (G.request-exact g7-app D.key_results (g7-pack-results a)).1 valid)
+
+abbrev pub g7-argument-test-vote : Args_vote → Bool
+g7-argument-test-vote a = G.request-test g7-app D.key_vote (g7-pack-vote a)
+
+abbrev pub g7-classify-vote : Args_vote → Bool → Type 0
+g7-classify-vote a true = ValidArgs_vote a
+g7-classify-vote a false = ValidArgs_vote a → ⊥
+
+pub g7-argument-law-vote : (a : Args_vote) (b : Bool)
+    → b ≡ g7-argument-test-vote a → g7-classify-vote a b
+g7-argument-law-vote a true h =
+    (G.request-exact g7-app D.key_vote (g7-pack-vote a)).0 (sym h)
+g7-argument-law-vote a false h =
+    λ valid. g7-impossible (h ∙ (G.request-exact g7-app D.key_vote (g7-pack-vote a)).1 valid)
+-- All four counters are naturals, including the private slots of absent polls.
+abbrev pub board : Bool → Bool → ℕ → ℕ → ℕ → ℕ → Polls
+board p q x y u v = record {
+    one = p; two = q; first1 = x; second1 = y; first2 = u; second2 = v
+}
+
+abbrev pub Seed : Polls
+Seed = board false false 0 0 0 0
+
+abbrev pub ValidState : Polls → Type 0
+ValidState s = (s.first1 ≤ 100) × (s.second1 ≤ 100)
+    × (s.first2 ≤ 100) × (s.second2 ≤ 100)
+
+-- The generated ValidArgs predicates restrict each id and option to [1,2].
+-- Every result equality below includes the entire payload and proposed state.
+abbrev pub create : Polls → ℕ → CreationStep
+create s i =
+    let duplicate : CreationStep = record { decision = Exists; next = s } in
+    let fresh = Created record { id = i } in
+    cond (eqb i 1)
+        (cond s.one duplicate record {
+            decision = fresh; next = board true s.two 0 0 s.first2 s.second2 })
+        (cond s.two duplicate record {
+            decision = fresh; next = board s.one true s.first1 s.second1 0 0 })
+
+abbrev pub Creates : Polls → Args_create_poll → CreationStep → Type 0
+Creates s a o = o ≡ create s a.r.id
+
+abbrev pub lookup : Polls → ℕ → LookupReply
+lookup s i = cond (cond (eqb i 1) s.one s.two) (Found record { id = i }) MissingPoll
+
+abbrev pub LooksUp : Polls → Args_get_poll → LookupReply → Type 0
+LooksUp s a d = d ≡ lookup s a.id
+
+abbrev pub report : Polls → ℕ → ResultsReply
+report s i = cond (eqb i 1)
+    (cond s.one (Counted record { id = i; first = s.first1; second = s.second1 }) MissingResults)
+    (cond s.two (Counted record { id = i; first = s.first2; second = s.second2 }) MissingResults)
+
+abbrev pub Reports : Polls → Args_results → ResultsReply → Type 0
+Reports s a d = d ≡ report s a.id
+
+abbrev pub attempt : Polls → ℕ → ℕ → ℕ → Polls → VoteStep
+attempt s i k n updated = cond (leb 100 n)
+    record { decision = Full; next = s }
+    record { decision = Recorded record { id = i; option = k; count = n + 1 }; next = updated }
+
+abbrev pub ballot : Polls → ℕ → ℕ → VoteStep
+ballot s i k =
+    let missing : VoteStep = record { decision = MissingVote; next = s } in
+    let x = s.first1 in let y = s.second1 in
+    let u = s.first2 in let v = s.second2 in
+    let counts = board s.one s.two in
+    cond (eqb i 1)
+        (cond s.one (cond (eqb k 1)
+            (attempt s i k x (counts (x + 1) y u v))
+            (attempt s i k y (counts x (y + 1) u v))) missing)
+        (cond s.two (cond (eqb k 1)
+            (attempt s i k u (counts x y (u + 1) v))
+            (attempt s i k v (counts x y u (v + 1)))) missing)
+
+abbrev pub Casts : Polls → Args_vote → VoteStep → Type 0
+Casts s a o = o ≡ ballot s a.id a.r.option
+
+abbrev pub Rule_create_poll : Polls → Args_create_poll → CreationStep → Type 0
+Rule_create_poll s a result = Creates s a result
+
+abbrev pub Commit_create_poll : CreationReply → Bool → Type 0
+Commit_create_poll (Created _) w = w ≡ true
+Commit_create_poll Exists w = w ≡ false
+abbrev pub Edge_create_poll : Polls → Args_create_poll → Effect → Polls → Bool → Type 0
+Edge_create_poll s c NoCall t w = (ValidArgs_create_poll c → ⊥) × (t ≡ s) × (w ≡ false)
+Edge_create_poll s c (Ran_create_poll a result) t w = ((a ≡ c) × ValidArgs_create_poll a) × Rule_create_poll s a result × (t ≡ result.next) × Commit_create_poll result.decision w
+Edge_create_poll s c (Ran_get_poll _ _) t w = ⊥
+Edge_create_poll s c (Ran_results _ _) t w = ⊥
+Edge_create_poll s c (Ran_vote _ _) t w = ⊥
+
+abbrev pub Rule_get_poll : Polls → Args_get_poll → LookupReply → Type 0
+Rule_get_poll s a result = LooksUp s a result
+
+abbrev pub Edge_get_poll : Polls → Args_get_poll → Effect → Polls → Bool → Type 0
+Edge_get_poll s c NoCall t w = (ValidArgs_get_poll c → ⊥) × (t ≡ s) × (w ≡ false)
+Edge_get_poll s c (Ran_get_poll a result) t w = ((a ≡ c) × ValidArgs_get_poll a) × Rule_get_poll s a result × (t ≡ s) × (w ≡ false)
+Edge_get_poll s c (Ran_create_poll _ _) t w = ⊥
+Edge_get_poll s c (Ran_results _ _) t w = ⊥
+Edge_get_poll s c (Ran_vote _ _) t w = ⊥
+
+abbrev pub Rule_results : Polls → Args_results → ResultsReply → Type 0
+Rule_results s a result = Reports s a result
+
+abbrev pub Edge_results : Polls → Args_results → Effect → Polls → Bool → Type 0
+Edge_results s c NoCall t w = (ValidArgs_results c → ⊥) × (t ≡ s) × (w ≡ false)
+Edge_results s c (Ran_results a result) t w = ((a ≡ c) × ValidArgs_results a) × Rule_results s a result × (t ≡ s) × (w ≡ false)
+Edge_results s c (Ran_create_poll _ _) t w = ⊥
+Edge_results s c (Ran_get_poll _ _) t w = ⊥
+Edge_results s c (Ran_vote _ _) t w = ⊥
+
+abbrev pub Rule_vote : Polls → Args_vote → VoteStep → Type 0
+Rule_vote s a result = Casts s a result
+
+abbrev pub Commit_vote : VoteReply → Bool → Type 0
+Commit_vote (Recorded _) w = w ≡ true
+Commit_vote Full w = w ≡ false
+Commit_vote MissingVote w = w ≡ false
+abbrev pub Edge_vote : Polls → Args_vote → Effect → Polls → Bool → Type 0
+Edge_vote s c NoCall t w = (ValidArgs_vote c → ⊥) × (t ≡ s) × (w ≡ false)
+Edge_vote s c (Ran_vote a result) t w = ((a ≡ c) × ValidArgs_vote a) × Rule_vote s a result × (t ≡ result.next) × Commit_vote result.decision w
+Edge_vote s c (Ran_create_poll _ _) t w = ⊥
+Edge_vote s c (Ran_get_poll _ _) t w = ⊥
+Edge_vote s c (Ran_results _ _) t w = ⊥
+
+abbrev pub Step : Polls → Command → Transition → Type 0
+Step s (Call_create_poll c) o = Edge_create_poll s c o.effect o.after o.commit
+Step s (Call_get_poll c) o = Edge_get_poll s c o.effect o.after o.commit
+Step s (Call_results c) o = Edge_results s c o.effect o.after o.commit
+Step s (Call_vote c) o = Edge_vote s c o.effect o.after o.commit
+
+pub preserves_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o → ValidState o.next
+preserves_create_poll s a o safe valid rule = grind_qf
+
+pub preserves_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o → ValidState o.next
+preserves_vote s a o safe valid rule = grind_qf
+
+pub preserve_edge_create_poll : (s : Polls) (c : Args_create_poll) (e : Effect) (t : Polls) (w : Bool) → ValidState s → Edge_create_poll s c e t w → ValidState t
+preserve_edge_create_poll s c NoCall t w valid step = subst ValidState (sym step.1) valid
+preserve_edge_create_poll s c (Ran_create_poll a result) t w valid step = subst ValidState (sym step.2) (preserves_create_poll s a result valid step.0.1 step.1)
+preserve_edge_create_poll s c (Ran_get_poll _ _) t w valid step = absurd step
+preserve_edge_create_poll s c (Ran_results _ _) t w valid step = absurd step
+preserve_edge_create_poll s c (Ran_vote _ _) t w valid step = absurd step
+
+pub preserve_edge_get_poll : (s : Polls) (c : Args_get_poll) (e : Effect) (t : Polls) (w : Bool) → ValidState s → Edge_get_poll s c e t w → ValidState t
+preserve_edge_get_poll s c NoCall t w valid step = subst ValidState (sym step.1) valid
+preserve_edge_get_poll s c (Ran_get_poll a result) t w valid step = subst ValidState (sym step.2) valid
+preserve_edge_get_poll s c (Ran_create_poll _ _) t w valid step = absurd step
+preserve_edge_get_poll s c (Ran_results _ _) t w valid step = absurd step
+preserve_edge_get_poll s c (Ran_vote _ _) t w valid step = absurd step
+
+pub preserve_edge_results : (s : Polls) (c : Args_results) (e : Effect) (t : Polls) (w : Bool) → ValidState s → Edge_results s c e t w → ValidState t
+preserve_edge_results s c NoCall t w valid step = subst ValidState (sym step.1) valid
+preserve_edge_results s c (Ran_results a result) t w valid step = subst ValidState (sym step.2) valid
+preserve_edge_results s c (Ran_create_poll _ _) t w valid step = absurd step
+preserve_edge_results s c (Ran_get_poll _ _) t w valid step = absurd step
+preserve_edge_results s c (Ran_vote _ _) t w valid step = absurd step
+
+pub preserve_edge_vote : (s : Polls) (c : Args_vote) (e : Effect) (t : Polls) (w : Bool) → ValidState s → Edge_vote s c e t w → ValidState t
+preserve_edge_vote s c NoCall t w valid step = subst ValidState (sym step.1) valid
+preserve_edge_vote s c (Ran_vote a result) t w valid step = subst ValidState (sym step.2) (preserves_vote s a result valid step.0.1 step.1)
+preserve_edge_vote s c (Ran_create_poll _ _) t w valid step = absurd step
+preserve_edge_vote s c (Ran_get_poll _ _) t w valid step = absurd step
+preserve_edge_vote s c (Ran_results _ _) t w valid step = absurd step
+
+pub preserves : (s : Polls) (cmd : Command) (o : Transition) → ValidState s → Step s cmd o → ValidState o.after
+preserves s (Call_create_poll c) o = preserve_edge_create_poll s c o.effect o.after o.commit
+preserves s (Call_get_poll c) o = preserve_edge_get_poll s c o.effect o.after o.commit
+preserves s (Call_results c) o = preserve_edge_results s c o.effect o.after o.commit
+preserves s (Call_vote c) o = preserve_edge_vote s c o.effect o.after o.commit
+
+abbrev pub Run : Polls → List (Command × Transition) → Polls → Type 0
+Run s [] t = t ≡ s
+Run s (pair ∷ xs) t = Step s pair.0 pair.1 × Run pair.1.after xs t
+
+abbrev pub History : Type 0
+History = (s t : Polls) (xs : List (Command × Transition)) → ValidState s → Run s xs t → ValidState t
+
+pub history : History
+history s t [] valid eq = subst ValidState (sym eq) valid
+history s t (pair ∷ xs) valid chain = history pair.1.after t xs (preserves s pair.0 pair.1 valid chain.0) chain.1
+-- Inputs are checked against the generated profile, before the business rule.
+abbrev pub opening : ℕ → Args_create_poll
+opening i = record { r = record { id = i } }
+
+abbrev pub cast : ℕ → ℕ → Args_vote
+cast i k = record { id = i; r = record { option = k } }
+
+abbrev pub findPoll : ℕ → Args_get_poll
+findPoll i = record { id = i }
+
+abbrev pub tallyFor : ℕ → Args_results
+tallyFor i = record { id = i }
+
+abbrev pub Domains : Type 0
+Domains = ValidArgs_create_poll (opening 1) × ValidArgs_create_poll (opening 2)
+    × ValidArgs_get_poll (findPoll 1) × ValidArgs_get_poll (findPoll 2)
+    × ValidArgs_results (tallyFor 1) × ValidArgs_results (tallyFor 2)
+    × ValidArgs_vote (cast 1 1) × ValidArgs_vote (cast 1 2)
+    × ValidArgs_vote (cast 2 1) × ValidArgs_vote (cast 2 2)
+
+pub admitted : Domains
+admitted = (
+    g7-argument-law-create_poll (opening 1) true refl,
+    g7-argument-law-create_poll (opening 2) true refl,
+    g7-argument-law-get_poll (findPoll 1) true refl,
+    g7-argument-law-get_poll (findPoll 2) true refl,
+    g7-argument-law-results (tallyFor 1) true refl,
+    g7-argument-law-results (tallyFor 2) true refl,
+    g7-argument-law-vote (cast 1 1) true refl,
+    g7-argument-law-vote (cast 1 2) true refl,
+    g7-argument-law-vote (cast 2 1) true refl,
+    g7-argument-law-vote (cast 2 2) true refl)
+
+abbrev pub Outside : Type 0
+Outside = (ValidArgs_create_poll (opening 0) → ⊥)
+    × (ValidArgs_create_poll (opening 3) → ⊥)
+    × (ValidArgs_get_poll (findPoll 0) → ⊥)
+    × (ValidArgs_results (tallyFor 3) → ⊥)
+    × (ValidArgs_vote (cast 0 1) → ⊥)
+    × (ValidArgs_vote (cast 3 2) → ⊥)
+    × (ValidArgs_vote (cast 1 0) → ⊥)
+    × (ValidArgs_vote (cast 2 3) → ⊥)
+
+pub rejected : Outside
+rejected = (
+    g7-argument-law-create_poll (opening 0) false refl,
+    g7-argument-law-create_poll (opening 3) false refl,
+    g7-argument-law-get_poll (findPoll 0) false refl,
+    g7-argument-law-results (tallyFor 3) false refl,
+    g7-argument-law-vote (cast 0 1) false refl,
+    g7-argument-law-vote (cast 3 2) false refl,
+    g7-argument-law-vote (cast 1 0) false refl,
+    g7-argument-law-vote (cast 2 3) false refl)
+
+-- Expected observations are independent of the model functions.
+abbrev pub observed : Effect → Polls → Bool → Transition
+observed e s b = record { effect = e; after = s; commit = b }
+
+abbrev pub creationEvent : ℕ → CreationReply → Polls → Bool → Command × Transition
+creationEvent i d t b = (Call_create_poll (opening i),
+    observed (Ran_create_poll (opening i) record { decision = d; next = t }) t b)
+
+abbrev pub voteEvent : ℕ → ℕ → VoteReply → Polls → Bool → Command × Transition
+voteEvent i k d t b = (Call_vote (cast i k),
+    observed (Ran_vote (cast i k) record { decision = d; next = t }) t b)
+
+abbrev pub ready : Polls
+ready = board true false 0 0 0 0
+
+abbrev pub onceVoted : Polls
+onceVoted = board true false 0 1 0 0
+
+abbrev pub twiceVoted : Polls
+twiceVoted = board true false 0 2 0 0
+
+abbrev pub bothOpen : Polls
+bothOpen = board true true 0 2 0 0
+
+abbrev pub sampleEnd : Polls
+sampleEnd = board true true 0 2 1 0
+
+-- Trace from the actual seed. The invalid option bypasses even the absent case.
+abbrev pub sample : List (Command × Transition)
+sample = [
+    (Call_vote (cast 1 0), observed NoCall Seed false),
+    voteEvent 1 2 MissingVote Seed false,
+    (Call_get_poll (findPoll 2), observed (Ran_get_poll (findPoll 2) MissingPoll) Seed false),
+    (Call_results (tallyFor 1), observed (Ran_results (tallyFor 1) MissingResults) Seed false),
+    creationEvent 1 (Created record { id = 1 }) ready true,
+    (Call_get_poll (findPoll 1), observed (Ran_get_poll (findPoll 1)
+        (Found record { id = 1 })) ready false),
+    voteEvent 1 2 (Recorded record { id = 1; option = 2; count = 1 }) onceVoted true,
+    voteEvent 1 2 (Recorded record { id = 1; option = 2; count = 2 }) twiceVoted true,
+    creationEvent 1 Exists twiceVoted false,
+    creationEvent 2 (Created record { id = 2 }) bothOpen true,
+    voteEvent 2 1 (Recorded record { id = 2; option = 1; count = 1 }) sampleEnd true,
+    (Call_results (tallyFor 1), observed (Ran_results (tallyFor 1)
+        (Counted record { id = 1; first = 0; second = 2 })) sampleEnd false)
+]
+
+pub sampleRun : Run Seed sample sampleEnd
+sampleRun =
+    ((g7-argument-law-vote (cast 1 0) false refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-get_poll (findPoll 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-results (tallyFor 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-get_poll (findPoll 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-create_poll (opening 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-results (tallyFor 1) true refl), refl, refl, refl),
+    refl))))))))))))
+
+-- A separate bounded starting state. No reachability premise is needed here.
+abbrev pub nearLimit : Polls
+nearLimit = board true true 99 100 100 99
+
+abbrev pub lastOpen : Polls
+lastOpen = board true true 100 100 100 99
+
+abbrev pub saturated : Polls
+saturated = board true true 100 100 100 100
+
+abbrev pub limits : List (Command × Transition)
+limits = [
+    voteEvent 1 2 Full nearLimit false,
+    voteEvent 1 1 (Recorded record { id = 1; option = 1; count = 100 }) lastOpen true,
+    voteEvent 1 1 Full lastOpen false,
+    voteEvent 2 2 (Recorded record { id = 2; option = 2; count = 100 }) saturated true,
+    voteEvent 2 2 Full saturated false,
+    voteEvent 2 1 Full saturated false
+]
+
+pub limitRun : Run nearLimit limits saturated
+limitRun =
+    (((refl, g7-argument-law-vote (cast 1 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 1 1) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 2) true refl), refl, refl, refl),
+    (((refl, g7-argument-law-vote (cast 2 1) true refl), refl, refl, refl),
+    refl))))))
+
+pub seedSafe : ValidState Seed
+seedSafe = grind_qf
+
+pub limitSafe : ValidState nearLimit
+limitSafe = grind_qf
+
+pub fromSeed : (t : Polls) (xs : List (Command × Transition))
+    → Run Seed xs t → ValidState t
+fromSeed t xs chain = history Seed t xs seedSafe chain
+
+abbrev pub Coverage : Type 0
+Coverage = (Seed ≡ board false false 0 0 0 0) × ValidState Seed
+    × Domains × Outside
+    × Run Seed sample sampleEnd × ValidState sampleEnd
+    × ValidState nearLimit × Run nearLimit limits saturated × ValidState saturated
+
+pub witnesses : Coverage
+witnesses = (refl, seedSafe, admitted, rejected,
+    sampleRun, fromSeed sampleEnd sample sampleRun,
+    limitSafe, limitRun, history nearLimit saturated limits limitSafe limitRun)
+
+
+abbrev pub Reply_create_poll : CreationReply → Type 0
+Reply_create_poll (Created v) = G.Conforms D.ty-Poll (g7-pack-model-Poll v)
+Reply_create_poll Exists = Unit
+
+abbrev pub Unchanged_create_poll : Polls → Polls → CreationReply → Type 0
+Unchanged_create_poll s t (Created _) = Unit
+Unchanged_create_poll s t Exists = t ≡ s
+
+abbrev pub Reply_get_poll : LookupReply → Type 0
+Reply_get_poll (Found v) = G.Conforms D.ty-Poll (g7-pack-model-Poll v)
+Reply_get_poll MissingPoll = Unit
+
+abbrev pub Reply_results : ResultsReply → Type 0
+Reply_results (Counted v) = G.Conforms D.ty-Totals (g7-pack-model-Totals v)
+Reply_results MissingResults = Unit
+
+abbrev pub Reply_vote : VoteReply → Type 0
+Reply_vote (Recorded v) = G.Conforms D.ty-Receipt (g7-pack-model-Receipt v)
+Reply_vote Full = Unit
+Reply_vote MissingVote = Unit
+
+abbrev pub Unchanged_vote : Polls → Polls → VoteReply → Type 0
+Unchanged_vote s t (Recorded _) = Unit
+Unchanged_vote s t Full = t ≡ s
+Unchanged_vote s t MissingVote = t ≡ s
+abbrev pub model_create_poll : Polls → Args_create_poll → CreationStep
+model_create_poll s a = create s a.r.id
+
+pub model_rule_create_poll : (s : Polls) (a : Args_create_poll)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a (model_create_poll s a)
+model_rule_create_poll s a safe valid = refl
+
+pub model_unique_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → o ≡ model_create_poll s a
+model_unique_create_poll s a o safe valid rule = rule
+
+pub model_reply_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → Reply_create_poll o.decision
+model_reply_create_poll s a o safe valid rule = grind_qf
+
+pub model_refusal_create_poll : (s : Polls) (a : Args_create_poll) (o : CreationStep)
+    → ValidState s → ValidArgs_create_poll a → Rule_create_poll s a o
+    → Unchanged_create_poll s o.next o.decision
+model_refusal_create_poll s a o safe valid rule = grind_qf
+
+abbrev pub model_get_poll : Polls → Args_get_poll → LookupReply
+model_get_poll s a = lookup s a.id
+
+pub model_rule_get_poll : (s : Polls) (a : Args_get_poll)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a (model_get_poll s a)
+model_rule_get_poll s a safe valid = refl
+
+pub model_unique_get_poll : (s : Polls) (a : Args_get_poll) (o : LookupReply)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a o
+    → o ≡ model_get_poll s a
+model_unique_get_poll s a o safe valid rule = rule
+
+pub model_reply_get_poll : (s : Polls) (a : Args_get_poll) (o : LookupReply)
+    → ValidState s → ValidArgs_get_poll a → Rule_get_poll s a o
+    → Reply_get_poll o
+model_reply_get_poll s a o safe valid rule = grind_qf
+
+abbrev pub model_vote : Polls → Args_vote → VoteStep
+model_vote s a = ballot s a.id a.r.option
+
+pub model_rule_vote : (s : Polls) (a : Args_vote)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a (model_vote s a)
+model_rule_vote s a safe valid = refl
+
+pub model_unique_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → o ≡ model_vote s a
+model_unique_vote s a o safe valid rule = rule
+
+pub model_reply_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → Reply_vote o.decision
+model_reply_vote s a o safe valid rule = grind_qf
+
+pub model_refusal_vote : (s : Polls) (a : Args_vote) (o : VoteStep)
+    → ValidState s → ValidArgs_vote a → Rule_vote s a o
+    → Unchanged_vote s o.next o.decision
+model_refusal_vote s a o safe valid rule = grind_qf
+
+abbrev pub model_results : Polls → Args_results → ResultsReply
+model_results s a = report s a.id
+
+pub model_rule_results : (s : Polls) (a : Args_results)
+    → ValidState s → ValidArgs_results a → Rule_results s a (model_results s a)
+model_rule_results s a safe valid = refl
+
+pub model_unique_results : (s : Polls) (a : Args_results) (o : ResultsReply)
+    → ValidState s → ValidArgs_results a → Rule_results s a o
+    → o ≡ model_results s a
+model_unique_results s a o safe valid rule = rule
+
+pub model_reply_results : (s : Polls) (a : Args_results) (o : ResultsReply)
+    → ValidState s → ValidArgs_results a → Rule_results s a o
+    → Reply_results o
+model_reply_results s a o safe valid rule = grind_qf
+
+
+abbrev pub g7-suffix : G.Template → G.Template
+g7-suffix [] = []
+g7-suffix (_ ∷ rest) = rest
+
+abbrev pub G7Scan : Type 0
+G7Scan = ProvenKey × Bool × Bool
+
+abbrev pub g7-ordinal : ProvenKey → ℕ
+g7-ordinal NoBinding = 5
+g7-ordinal At_create_poll = 0
+g7-ordinal At_get_poll = 1
+g7-ordinal At_openapi = 2
+g7-ordinal At_results = 3
+g7-ordinal At_vote = 4
+
+abbrev pub g7-slot : ProvenKey → G7Option (G.Binding D.Key)
+g7-slot NoBinding = g7-none
+g7-slot At_create_poll = g7-some D.entry_create_poll
+g7-slot At_get_poll = g7-some D.entry_get_poll
+g7-slot At_openapi = g7-some D.entry_openapi
+g7-slot At_results = g7-some D.entry_results
+g7-slot At_vote = g7-some D.entry_vote
+
+abbrev pub g7-scan-5 : G.Bytes → G.Segments → G7Scan
+g7-scan-5 m p = (NoBinding, false, false)
+
+abbrev pub g7-pattern-4-0 : G.Template
+g7-pattern-4-0 = D.entry_vote.template
+
+abbrev pub g7-pattern-4-1 : G.Template
+g7-pattern-4-1 = g7-suffix g7-pattern-4-0
+
+abbrev pub g7-pattern-4-2 : G.Template
+g7-pattern-4-2 = g7-suffix g7-pattern-4-1
+
+abbrev pub g7-add-4 : Bool → Bool → G7Scan → G7Scan
+g7-add-4 matched fits tail = (g7-cond (matched && fits) At_vote tail.0, tail.1, fits || tail.2)
+
+abbrev pub g7-scan-4 : G.Bytes → G.Segments → G7Scan
+g7-scan-4 m p = g7-add-4 (G.equal D.entry_vote.verb m) (G.matches D.entry_vote.template p) (g7-scan-5 m p)
+
+abbrev pub g7-pattern-3-0 : G.Template
+g7-pattern-3-0 = D.entry_results.template
+
+abbrev pub g7-pattern-3-1 : G.Template
+g7-pattern-3-1 = g7-suffix g7-pattern-3-0
+
+abbrev pub g7-pattern-3-2 : G.Template
+g7-pattern-3-2 = g7-suffix g7-pattern-3-1
+
+abbrev pub g7-add-3 : Bool → Bool → G7Scan → G7Scan
+g7-add-3 matched fits tail = (g7-cond (matched && fits) At_results tail.0, fits || tail.1, tail.2)
+
+abbrev pub g7-scan-3 : G.Bytes → G.Segments → G7Scan
+g7-scan-3 m p = g7-add-3 (G.equal D.entry_results.verb m) (G.matches D.entry_results.template p) (g7-scan-4 m p)
+
+abbrev pub g7-pattern-2-0 : G.Template
+g7-pattern-2-0 = D.entry_openapi.template
+
+abbrev pub g7-add-2 : Bool → Bool → G7Scan → G7Scan
+g7-add-2 matched fits tail = (g7-cond (matched && fits) At_openapi tail.0, fits || tail.1, tail.2)
+
+abbrev pub g7-scan-2 : G.Bytes → G.Segments → G7Scan
+g7-scan-2 m p = g7-add-2 (G.equal D.entry_openapi.verb m) (G.matches D.entry_openapi.template p) (g7-scan-3 m p)
+
+abbrev pub g7-pattern-1-0 : G.Template
+g7-pattern-1-0 = D.entry_get_poll.template
+
+abbrev pub g7-pattern-1-1 : G.Template
+g7-pattern-1-1 = g7-suffix g7-pattern-1-0
+
+abbrev pub g7-add-1 : Bool → Bool → G7Scan → G7Scan
+g7-add-1 matched fits tail = (g7-cond (matched && fits) At_get_poll tail.0, fits || tail.1, tail.2)
+
+abbrev pub g7-scan-1 : G.Bytes → G.Segments → G7Scan
+g7-scan-1 m p = g7-add-1 (G.equal D.entry_get_poll.verb m) (G.matches D.entry_get_poll.template p) (g7-scan-2 m p)
+
+abbrev pub g7-pattern-0-0 : G.Template
+g7-pattern-0-0 = D.entry_create_poll.template
+
+abbrev pub g7-add-0 : Bool → Bool → G7Scan → G7Scan
+g7-add-0 matched fits tail = (g7-cond (matched && fits) At_create_poll tail.0, tail.1, fits || tail.2)
+
+abbrev pub g7-scan-0 : G.Bytes → G.Segments → G7Scan
+g7-scan-0 m p = g7-add-0 (G.equal D.entry_create_poll.verb m) (G.matches D.entry_create_poll.template p) (g7-scan-1 m p)
+
+abbrev pub g7-tail-5 : List (G.Binding D.Key)
+g7-tail-5 = []
+
+pub g7-exact-5 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-5 m p) g7-none []
+g7-exact-5 m p = record { selection = refl; get = refl; post = refl; available = refl }
+
+abbrev pub g7-tail-4 : List (G.Binding D.Key)
+g7-tail-4 = D.entry_vote ∷ g7-tail-5
+
+pub g7-exact-4 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-4 m p) (G.select g7-tail-4 m p) (G.allow g7-tail-4 p)
+g7-exact-4 m p =
+  D.scan-post g7-slot At_vote D.entry_vote refl (G.equal D.entry_vote.verb m) (G.matches D.entry_vote.template p)
+      (g7-scan-5 m p) (G.select g7-tail-5 m p) (G.allow g7-tail-5 p) (g7-exact-5 m p)
+
+abbrev pub g7-tail-3 : List (G.Binding D.Key)
+g7-tail-3 = D.entry_results ∷ g7-tail-4
+
+pub g7-exact-3 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-3 m p) (G.select g7-tail-3 m p) (G.allow g7-tail-3 p)
+g7-exact-3 m p =
+  D.scan-get g7-slot At_results D.entry_results refl (G.equal D.entry_results.verb m) (G.matches D.entry_results.template p)
+      (g7-scan-4 m p) (G.select g7-tail-4 m p) (G.allow g7-tail-4 p) (g7-exact-4 m p)
+
+abbrev pub g7-tail-2 : List (G.Binding D.Key)
+g7-tail-2 = D.entry_openapi ∷ g7-tail-3
+
+pub g7-exact-2 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-2 m p) (G.select g7-tail-2 m p) (G.allow g7-tail-2 p)
+g7-exact-2 m p =
+  D.scan-get g7-slot At_openapi D.entry_openapi refl (G.equal D.entry_openapi.verb m) (G.matches D.entry_openapi.template p)
+      (g7-scan-3 m p) (G.select g7-tail-3 m p) (G.allow g7-tail-3 p) (g7-exact-3 m p)
+
+abbrev pub g7-tail-1 : List (G.Binding D.Key)
+g7-tail-1 = D.entry_get_poll ∷ g7-tail-2
+
+pub g7-exact-1 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-1 m p) (G.select g7-tail-1 m p) (G.allow g7-tail-1 p)
+g7-exact-1 m p =
+  D.scan-get g7-slot At_get_poll D.entry_get_poll refl (G.equal D.entry_get_poll.verb m) (G.matches D.entry_get_poll.template p)
+      (g7-scan-2 m p) (G.select g7-tail-2 m p) (G.allow g7-tail-2 p) (g7-exact-2 m p)
+
+abbrev pub g7-tail-0 : List (G.Binding D.Key)
+g7-tail-0 = D.entry_create_poll ∷ g7-tail-1
+
+pub g7-exact-0 : (m : G.Bytes) (p : G.Segments) → D.Scan g7-slot (g7-scan-0 m p) (G.select g7-tail-0 m p) (G.allow g7-tail-0 p)
+g7-exact-0 m p =
+  D.scan-post g7-slot At_create_poll D.entry_create_poll refl (G.equal D.entry_create_poll.verb m) (G.matches D.entry_create_poll.template p)
+      (g7-scan-1 m p) (G.select g7-tail-1 m p) (G.allow g7-tail-1 p) (g7-exact-1 m p)
+
+pub g7-scan-exact : (m : G.Bytes) (p : G.Segments)
+    → D.Scan g7-slot (g7-scan-0 m p) (G.select D.plan m p) (G.allow D.plan p)
+g7-scan-exact = g7-exact-0
+
+abbrev pub g7-lookup : G.Bytes → G.Segments → ℕ × Bool × Bool
+g7-lookup m p = let v = g7-scan-0 m p in (g7-ordinal v.0, v.1, v.2)
+
+abbrev pub g7-decimal : ℕ → ℕ → G.Bytes → Bool
+g7-decimal n scale [] = false
+g7-decimal n scale (d ∷ ds) = g7-not (g7-eq scale 0)
+    && (g7-eq d (((n / scale) % 10) + 48)
+    && g7-cond (g7-eq scale 1) (g7-not (G.nonempty ds)) (g7-decimal n (scale / 10) ds))
+
+abbrev pub g7-scale-32 : ℕ → ℕ
+g7-scale-32 n = g7-cond (g7-le 1000000000 n) 1000000000 (g7-cond (g7-le 100000000 n) 100000000 (g7-cond (g7-le 10000000 n) 10000000 (g7-cond (g7-le 1000000 n) 1000000 (g7-cond (g7-le 100000 n) 100000 (g7-cond (g7-le 10000 n) 10000 (g7-cond (g7-le 1000 n) 1000 (g7-cond (g7-le 100 n) 100 (g7-cond (g7-le 10 n) 10 (1)))))))))
+
+
+abbrev pub g7-capture-get_poll-1 : G.Captures → Args_get_poll → Bool
+g7-capture-get_poll-1 [] c = false
+g7-capture-get_poll-1 (value ∷ rest) c = g7-decimal c.id (g7-scale-32 c.id) value.1
+
+abbrev pub g7-capture-get_poll-0 : G.Captures → Args_get_poll → Bool
+g7-capture-get_poll-0 = g7-capture-get_poll-1
+
+abbrev pub g7-capture-results-1 : G.Captures → Args_results → Bool
+g7-capture-results-1 [] c = false
+g7-capture-results-1 (value ∷ rest) c = g7-decimal c.id (g7-scale-32 c.id) value.1
+
+abbrev pub g7-capture-results-0 : G.Captures → Args_results → Bool
+g7-capture-results-0 = g7-capture-results-1
+
+abbrev pub g7-capture-vote-1 : G.Captures → Args_vote → Bool
+g7-capture-vote-1 [] c = false
+g7-capture-vote-1 (value ∷ rest) c = g7-decimal c.id (g7-scale-32 c.id) value.1
+
+abbrev pub g7-capture-vote-0 : G.Captures → Args_vote → Bool
+g7-capture-vote-0 = g7-capture-vote-1
+
+-- Single-source projection. Nothing can be admitted if a slot is
+-- missing or if it belongs to a different candidate constructor.
+abbrev pub g7-extract : {T : Type 0} → Bool → T → G7Option T
+g7-extract false t = g7-none
+g7-extract true t = g7-some t
+
+pub g7-open : {T : Type 0} (b : Bool) (x y : T)
+    → g7-extract b x ≡ g7-some y → (b ≡ true) × (x ≡ y)
+g7-open true x y e = (refl, g7-inj x y e)
+g7-open false x y e = absurd (g7-absent y e)
+
+pub g7-close : {T : Type 0} (b : Bool) (x y : T)
+    → b ≡ true → x ≡ y → g7-extract b x ≡ g7-some y
+g7-close b x y pass same = λ i. g7-extract (pass i) (same i)
+
+pub g7-yes : {x y : Bool} → x ≡ true → y ≡ true → (x && y) ≡ true
+g7-yes a b = λ i. a i && b i
+
+pub g7-flags : (x y : Bool) → x && y ≡ true → (x ≡ true) × (y ≡ true)
+g7-flags x y = (g7-and x y).0
+
+abbrev pub g7-ready-create_poll : G.Captures → Args_create_poll → Bool
+g7-ready-create_poll cs c = true
+
+abbrev pub g7-raw-create_poll : Args_create_poll → G.Request g7-app D.key_create_poll
+g7-raw-create_poll c = g7-pack-create_poll c
+
+abbrev pub g7-ready-get_poll : G.Captures → Args_get_poll → Bool
+g7-ready-get_poll cs c = (g7-capture-get_poll-0 cs c)
+
+abbrev pub g7-raw-get_poll : Args_get_poll → G.Request g7-app D.key_get_poll
+g7-raw-get_poll c = g7-pack-get_poll c
+
+abbrev pub g7-ready-results : G.Captures → Args_results → Bool
+g7-ready-results cs c = (g7-capture-results-0 cs c)
+
+abbrev pub g7-raw-results : Args_results → G.Request g7-app D.key_results
+g7-raw-results c = g7-pack-results c
+
+abbrev pub g7-ready-vote : G.Captures → Args_vote → Bool
+g7-ready-vote cs c = (g7-capture-vote-0 cs c)
+
+abbrev pub g7-raw-vote : Args_vote → G.Request g7-app D.key_vote
+g7-raw-vote c = g7-pack-vote c
+
+abbrev pub g7-project : G.Validator g7-app
+g7-project D.key_create_poll cs (Endpoint (Call_create_poll c)) = g7-extract (g7-ready-create_poll cs c) (g7-raw-create_poll c)
+g7-project D.key_create_poll cs _ = g7-none
+g7-project D.key_get_poll cs (Endpoint (Call_get_poll c)) = g7-extract (g7-ready-get_poll cs c) (g7-raw-get_poll c)
+g7-project D.key_get_poll cs _ = g7-none
+g7-project D.key_openapi cs Schema_openapi = g7-some (record { path = tt; query = tt; body = tt })
+g7-project D.key_openapi cs _ = g7-none
+g7-project D.key_results cs (Endpoint (Call_results c)) = g7-extract (g7-ready-results cs c) (g7-raw-results c)
+g7-project D.key_results cs _ = g7-none
+g7-project D.key_vote cs (Endpoint (Call_vote c)) = g7-extract (g7-ready-vote cs c) (g7-raw-vote c)
+g7-project D.key_vote cs _ = g7-none
+
+abbrev pub g7-inputs : G.InputSpec g7-app
+g7-inputs = record {
+  project = g7-project;
+  permits = λ k cs c q. G.Typed g7-app k q;
+  bounds = λ k cs c q projected ok. ok;
+}
+
+abbrev pub g7-validator : G.Validator g7-app
+g7-validator k cs c = G.filter-request (G.request-test g7-app k) (g7-project k cs c)
+
+pub g7-correct : (k : D.Key) → G.CorrectValidator g7-inputs g7-validator k
+g7-correct k cs c q =
+    G.filter-exact (G.request-test g7-app k) (G.Typed g7-app k)
+        (G.request-exact g7-app k) (g7-project k cs c) q
+
+pub g7-exclude : (k : D.Key) (cs : G.Captures) (c : ProvenInput)
+    → ((q : G.Request g7-app k) → G.Valid g7-inputs k cs c q → ⊥)
+    → g7-validator k cs c ≡ g7-none
+g7-exclude k cs c bad = elim (G.option-cases (g7-validator k cs c))
+    [ inl absent ↦ absent
+    | inr witness ↦ absurd (bad witness.0 ((g7-correct k cs c witness.0).0 witness.1)) ]
+
+pub g7-checks : G.Each (G.CorrectValidator g7-inputs g7-validator) D.keys
+g7-checks = (g7-correct D.key_create_poll, (g7-correct D.key_get_poll, (g7-correct D.key_openapi, (g7-correct D.key_results, (g7-correct D.key_vote, tt)))))
+
+pub g7-projected-create_poll : (cs : G.Captures) (c : ProvenInput) (q : G.Request g7-app D.key_create_poll)
+    → g7-project D.key_create_poll cs c ≡ g7-some q → (a : Args_create_poll) × (g7-pack-create_poll a ≡ q)
+g7-projected-create_poll cs Invalid q e = absurd (g7-absent q e)
+g7-projected-create_poll cs (Endpoint (Call_create_poll c)) q e = (c, (g7-open (g7-ready-create_poll cs c) (g7-raw-create_poll c) q e).1)
+g7-projected-create_poll cs (Endpoint (Call_get_poll c)) q e = absurd (g7-absent q e)
+g7-projected-create_poll cs Schema_openapi q e = absurd (g7-absent q e)
+g7-projected-create_poll cs (Endpoint (Call_results c)) q e = absurd (g7-absent q e)
+g7-projected-create_poll cs (Endpoint (Call_vote c)) q e = absurd (g7-absent q e)
+
+pub g7-unpack-valid-create_poll : (x : G.Command g7-app) (q : G.Request g7-app D.key_create_poll)
+    → G.Admits g7-app g7-inputs D.key_create_poll x q → ValidArgs_create_poll (g7-unpack-create_poll q)
+g7-unpack-valid-create_poll x q h =
+  let captured = g7-projected-create_poll (G.slots g7-app D.key_create_poll x) x.fields q h.0 in
+  let back = g7-ap g7-unpack-create_poll (sym captured.1) ∙ g7-restored-create_poll captured.0 in
+  g7-back (G.Typed g7-app D.key_create_poll) (g7-ap g7-pack-create_poll back ∙ captured.1) h.1
+
+pub g7-required-create_poll : (cs : G.Captures) (c : Args_create_poll) (q : G.Request g7-app D.key_create_poll)
+    → G.Valid g7-inputs D.key_create_poll cs (Endpoint (Call_create_poll c)) q → (true ≡ true) × ValidArgs_create_poll c
+g7-required-create_poll cs c q accepted =
+  let opened = g7-open (g7-ready-create_poll cs c) (g7-raw-create_poll c) q accepted.0 in
+  let ok = g7-back (G.Typed g7-app D.key_create_poll) opened.1 accepted.1 in
+  let seen = opened.0 in
+  (seen, ok)
+
+pub g7-accepted-create_poll : (cs : G.Captures) (c : Args_create_poll) (v0 : Args_create_poll)
+    → true ≡ true → (v0 ≡ c) × ValidArgs_create_poll v0
+    → g7-validator D.key_create_poll cs (Endpoint (Call_create_poll c)) ≡ g7-some (g7-pack-create_poll v0)
+g7-accepted-create_poll cs c v0 supplied h =
+  (g7-correct D.key_create_poll cs (Endpoint (Call_create_poll c)) (g7-pack-create_poll v0)).1
+    (g7-close (g7-ready-create_poll cs c) (g7-raw-create_poll c) (g7-pack-create_poll v0)
+        supplied (g7-ap g7-pack-create_poll (sym h.0)), h.1)
+
+pub g7-rejected-create_poll : (cs : G.Captures) (c : Args_create_poll)
+    → (ValidArgs_create_poll c → ⊥) → g7-validator D.key_create_poll cs (Endpoint (Call_create_poll c)) ≡ g7-none
+g7-rejected-create_poll cs c bad =
+  g7-exclude D.key_create_poll cs (Endpoint (Call_create_poll c)) (λ q accepted. bad (g7-required-create_poll cs c q accepted).1)
+
+pub g7-projected-get_poll : (cs : G.Captures) (c : ProvenInput) (q : G.Request g7-app D.key_get_poll)
+    → g7-project D.key_get_poll cs c ≡ g7-some q → (a : Args_get_poll) × (g7-pack-get_poll a ≡ q)
+g7-projected-get_poll cs Invalid q e = absurd (g7-absent q e)
+g7-projected-get_poll cs (Endpoint (Call_create_poll c)) q e = absurd (g7-absent q e)
+g7-projected-get_poll cs (Endpoint (Call_get_poll c)) q e = (c, (g7-open (g7-ready-get_poll cs c) (g7-raw-get_poll c) q e).1)
+g7-projected-get_poll cs Schema_openapi q e = absurd (g7-absent q e)
+g7-projected-get_poll cs (Endpoint (Call_results c)) q e = absurd (g7-absent q e)
+g7-projected-get_poll cs (Endpoint (Call_vote c)) q e = absurd (g7-absent q e)
+
+pub g7-unpack-valid-get_poll : (x : G.Command g7-app) (q : G.Request g7-app D.key_get_poll)
+    → G.Admits g7-app g7-inputs D.key_get_poll x q → ValidArgs_get_poll (g7-unpack-get_poll q)
+g7-unpack-valid-get_poll x q h =
+  let captured = g7-projected-get_poll (G.slots g7-app D.key_get_poll x) x.fields q h.0 in
+  let back = g7-ap g7-unpack-get_poll (sym captured.1) ∙ g7-restored-get_poll captured.0 in
+  g7-back (G.Typed g7-app D.key_get_poll) (g7-ap g7-pack-get_poll back ∙ captured.1) h.1
+
+pub g7-required-get_poll : (cs : G.Captures) (c : Args_get_poll) (q : G.Request g7-app D.key_get_poll)
+    → G.Valid g7-inputs D.key_get_poll cs (Endpoint (Call_get_poll c)) q → ((g7-capture-get_poll-0 cs c) ≡ true) × ValidArgs_get_poll c
+g7-required-get_poll cs c q accepted =
+  let opened = g7-open (g7-ready-get_poll cs c) (g7-raw-get_poll c) q accepted.0 in
+  let ok = g7-back (G.Typed g7-app D.key_get_poll) opened.1 accepted.1 in
+  let seen = opened.0 in
+  (seen, ok)
+
+pub g7-accepted-get_poll : (cs : G.Captures) (c : Args_get_poll) (v0 : Args_get_poll)
+    → (g7-capture-get_poll-0 cs c) ≡ true → (v0 ≡ c) × ValidArgs_get_poll v0
+    → g7-validator D.key_get_poll cs (Endpoint (Call_get_poll c)) ≡ g7-some (g7-pack-get_poll v0)
+g7-accepted-get_poll cs c v0 supplied h =
+  (g7-correct D.key_get_poll cs (Endpoint (Call_get_poll c)) (g7-pack-get_poll v0)).1
+    (g7-close (g7-ready-get_poll cs c) (g7-raw-get_poll c) (g7-pack-get_poll v0)
+        supplied (g7-ap g7-pack-get_poll (sym h.0)), h.1)
+
+pub g7-rejected-get_poll : (cs : G.Captures) (c : Args_get_poll)
+    → (ValidArgs_get_poll c → ⊥) → g7-validator D.key_get_poll cs (Endpoint (Call_get_poll c)) ≡ g7-none
+g7-rejected-get_poll cs c bad =
+  g7-exclude D.key_get_poll cs (Endpoint (Call_get_poll c)) (λ q accepted. bad (g7-required-get_poll cs c q accepted).1)
+
+pub g7-projected-results : (cs : G.Captures) (c : ProvenInput) (q : G.Request g7-app D.key_results)
+    → g7-project D.key_results cs c ≡ g7-some q → (a : Args_results) × (g7-pack-results a ≡ q)
+g7-projected-results cs Invalid q e = absurd (g7-absent q e)
+g7-projected-results cs (Endpoint (Call_create_poll c)) q e = absurd (g7-absent q e)
+g7-projected-results cs (Endpoint (Call_get_poll c)) q e = absurd (g7-absent q e)
+g7-projected-results cs Schema_openapi q e = absurd (g7-absent q e)
+g7-projected-results cs (Endpoint (Call_results c)) q e = (c, (g7-open (g7-ready-results cs c) (g7-raw-results c) q e).1)
+g7-projected-results cs (Endpoint (Call_vote c)) q e = absurd (g7-absent q e)
+
+pub g7-unpack-valid-results : (x : G.Command g7-app) (q : G.Request g7-app D.key_results)
+    → G.Admits g7-app g7-inputs D.key_results x q → ValidArgs_results (g7-unpack-results q)
+g7-unpack-valid-results x q h =
+  let captured = g7-projected-results (G.slots g7-app D.key_results x) x.fields q h.0 in
+  let back = g7-ap g7-unpack-results (sym captured.1) ∙ g7-restored-results captured.0 in
+  g7-back (G.Typed g7-app D.key_results) (g7-ap g7-pack-results back ∙ captured.1) h.1
+
+pub g7-required-results : (cs : G.Captures) (c : Args_results) (q : G.Request g7-app D.key_results)
+    → G.Valid g7-inputs D.key_results cs (Endpoint (Call_results c)) q → ((g7-capture-results-0 cs c) ≡ true) × ValidArgs_results c
+g7-required-results cs c q accepted =
+  let opened = g7-open (g7-ready-results cs c) (g7-raw-results c) q accepted.0 in
+  let ok = g7-back (G.Typed g7-app D.key_results) opened.1 accepted.1 in
+  let seen = opened.0 in
+  (seen, ok)
+
+pub g7-accepted-results : (cs : G.Captures) (c : Args_results) (v0 : Args_results)
+    → (g7-capture-results-0 cs c) ≡ true → (v0 ≡ c) × ValidArgs_results v0
+    → g7-validator D.key_results cs (Endpoint (Call_results c)) ≡ g7-some (g7-pack-results v0)
+g7-accepted-results cs c v0 supplied h =
+  (g7-correct D.key_results cs (Endpoint (Call_results c)) (g7-pack-results v0)).1
+    (g7-close (g7-ready-results cs c) (g7-raw-results c) (g7-pack-results v0)
+        supplied (g7-ap g7-pack-results (sym h.0)), h.1)
+
+pub g7-rejected-results : (cs : G.Captures) (c : Args_results)
+    → (ValidArgs_results c → ⊥) → g7-validator D.key_results cs (Endpoint (Call_results c)) ≡ g7-none
+g7-rejected-results cs c bad =
+  g7-exclude D.key_results cs (Endpoint (Call_results c)) (λ q accepted. bad (g7-required-results cs c q accepted).1)
+
+pub g7-projected-vote : (cs : G.Captures) (c : ProvenInput) (q : G.Request g7-app D.key_vote)
+    → g7-project D.key_vote cs c ≡ g7-some q → (a : Args_vote) × (g7-pack-vote a ≡ q)
+g7-projected-vote cs Invalid q e = absurd (g7-absent q e)
+g7-projected-vote cs (Endpoint (Call_create_poll c)) q e = absurd (g7-absent q e)
+g7-projected-vote cs (Endpoint (Call_get_poll c)) q e = absurd (g7-absent q e)
+g7-projected-vote cs Schema_openapi q e = absurd (g7-absent q e)
+g7-projected-vote cs (Endpoint (Call_results c)) q e = absurd (g7-absent q e)
+g7-projected-vote cs (Endpoint (Call_vote c)) q e = (c, (g7-open (g7-ready-vote cs c) (g7-raw-vote c) q e).1)
+
+pub g7-unpack-valid-vote : (x : G.Command g7-app) (q : G.Request g7-app D.key_vote)
+    → G.Admits g7-app g7-inputs D.key_vote x q → ValidArgs_vote (g7-unpack-vote q)
+g7-unpack-valid-vote x q h =
+  let captured = g7-projected-vote (G.slots g7-app D.key_vote x) x.fields q h.0 in
+  let back = g7-ap g7-unpack-vote (sym captured.1) ∙ g7-restored-vote captured.0 in
+  g7-back (G.Typed g7-app D.key_vote) (g7-ap g7-pack-vote back ∙ captured.1) h.1
+
+pub g7-required-vote : (cs : G.Captures) (c : Args_vote) (q : G.Request g7-app D.key_vote)
+    → G.Valid g7-inputs D.key_vote cs (Endpoint (Call_vote c)) q → ((g7-capture-vote-0 cs c) ≡ true) × ValidArgs_vote c
+g7-required-vote cs c q accepted =
+  let opened = g7-open (g7-ready-vote cs c) (g7-raw-vote c) q accepted.0 in
+  let ok = g7-back (G.Typed g7-app D.key_vote) opened.1 accepted.1 in
+  let seen = opened.0 in
+  (seen, ok)
+
+pub g7-accepted-vote : (cs : G.Captures) (c : Args_vote) (v0 : Args_vote)
+    → (g7-capture-vote-0 cs c) ≡ true → (v0 ≡ c) × ValidArgs_vote v0
+    → g7-validator D.key_vote cs (Endpoint (Call_vote c)) ≡ g7-some (g7-pack-vote v0)
+g7-accepted-vote cs c v0 supplied h =
+  (g7-correct D.key_vote cs (Endpoint (Call_vote c)) (g7-pack-vote v0)).1
+    (g7-close (g7-ready-vote cs c) (g7-raw-vote c) (g7-pack-vote v0)
+        supplied (g7-ap g7-pack-vote (sym h.0)), h.1)
+
+pub g7-rejected-vote : (cs : G.Captures) (c : Args_vote)
+    → (ValidArgs_vote c → ⊥) → g7-validator D.key_vote cs (Endpoint (Call_vote c)) ≡ g7-none
+g7-rejected-vote cs c bad =
+  g7-exclude D.key_vote cs (Endpoint (Call_vote c)) (λ q accepted. bad (g7-required-vote cs c q accepted).1)
+
+abbrev pub g7-safe-offer : (k : D.Key) → G.Offer g7-app k → Type 0
+g7-safe-offer k (G.refused d) = Unit
+g7-safe-offer k (G.accepted d t) = G.SafeOffer ValidState (G.mode g7-app k) t
+
+abbrev pub g7-offer-create_poll : CreationReply → Polls → G.Offer g7-app D.key_create_poll
+g7-offer-create_poll (Created v) t = G.accepted (Created v) t
+g7-offer-create_poll Exists t = G.refused Exists
+
+pub g7-safe-create_poll : (d : CreationReply) (t : Polls) → ValidState t
+    → g7-safe-offer D.key_create_poll (g7-offer-create_poll d t)
+g7-safe-create_poll (Created v) t safe = safe
+g7-safe-create_poll Exists t safe = tt
+
+abbrev pub g7-offer-get_poll : LookupReply → G.Offer g7-app D.key_get_poll
+g7-offer-get_poll (Found v) = G.accepted (Found v) tt
+g7-offer-get_poll MissingPoll = G.refused MissingPoll
+
+abbrev pub g7-offer-results : ResultsReply → G.Offer g7-app D.key_results
+g7-offer-results (Counted v) = G.accepted (Counted v) tt
+g7-offer-results MissingResults = G.refused MissingResults
+
+abbrev pub g7-offer-vote : VoteReply → Polls → G.Offer g7-app D.key_vote
+g7-offer-vote (Recorded v) t = G.accepted (Recorded v) t
+g7-offer-vote Full t = G.refused Full
+g7-offer-vote MissingVote t = G.refused MissingVote
+
+pub g7-safe-vote : (d : VoteReply) (t : Polls) → ValidState t
+    → g7-safe-offer D.key_vote (g7-offer-vote d t)
+g7-safe-vote (Recorded v) t safe = safe
+g7-safe-vote Full t safe = tt
+g7-safe-vote MissingVote t safe = tt
+
+abbrev pub g7-handlers : G.Handlers g7-app
+g7-handlers D.key_create_poll s q = let r = model_create_poll s (g7-unpack-create_poll q) in (g7-offer-create_poll r.decision r.next)
+g7-handlers D.key_get_poll s q = let r = model_get_poll s (g7-unpack-get_poll q) in (g7-offer-get_poll r)
+g7-handlers D.key_openapi s q = G.accepted tt tt
+g7-handlers D.key_results s q = let r = model_results s (g7-unpack-results q) in (g7-offer-results r)
+g7-handlers D.key_vote s q = let r = model_vote s (g7-unpack-vote q) in (g7-offer-vote r.decision r.next)
+
+abbrev pub g7-render : (k : D.Key) → g7-outcome k → G.Rendering (G.Value (D.signature k).success)
+g7-render D.key_create_poll (Created v) = G.response (g7-pack-model-Poll v)
+g7-render D.key_create_poll Exists = G.fault ([ 112, 111, 108, 108, 95, 101, 120, 105, 115, 116, 115 ], 409)
+g7-render D.key_get_poll (Found v) = G.response (g7-pack-model-Poll v)
+g7-render D.key_get_poll MissingPoll = G.fault ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404)
+g7-render D.key_openapi v = G.response tt
+g7-render D.key_results (Counted v) = G.response (g7-pack-model-Totals v)
+g7-render D.key_results MissingResults = G.fault ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404)
+g7-render D.key_vote (Recorded v) = G.response (g7-pack-model-Receipt v)
+g7-render D.key_vote Full = G.fault ([ 111, 112, 116, 105, 111, 110, 95, 102, 117, 108, 108 ], 409)
+g7-render D.key_vote MissingVote = G.fault ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404)
+
+abbrev pub g7-contract : (k : D.Key) → Polls → G.Request g7-app k → G.Offer g7-app k → Type 0
+g7-contract D.key_create_poll s q y = (r : CreationStep) × Rule_create_poll s (g7-unpack-create_poll q) r × ((g7-offer-create_poll r.decision r.next) ≡ y) × Unchanged_create_poll s r.next r.decision
+g7-contract D.key_get_poll s q y = (r : LookupReply) × Rule_get_poll s (g7-unpack-get_poll q) r × ((g7-offer-get_poll r) ≡ y)
+g7-contract D.key_openapi s q y = G.accepted tt tt ≡ y
+g7-contract D.key_results s q y = (r : ResultsReply) × Rule_results s (g7-unpack-results q) r × ((g7-offer-results r) ≡ y)
+g7-contract D.key_vote s q y = (r : VoteStep) × Rule_vote s (g7-unpack-vote q) r × ((g7-offer-vote r.decision r.next) ≡ y) × Unchanged_vote s r.next r.decision
+
+abbrev pub g7-spec : Polls → G.Specification g7-app
+g7-spec init = record {
+  initial = init; invariant = ValidState; inputs = g7-inputs;
+  contract = g7-contract; render = g7-render;
+}
+
+pub g7-declared-create_poll : (init : Polls) (d : CreationReply) (t : Polls) → Reply_create_poll d
+    → G.Declared g7-app (g7-spec init) D.key_create_poll (g7-offer-create_poll d t)
+g7-declared-create_poll init (Created v) t valid = (g7-pack-model-Poll v, refl, valid)
+g7-declared-create_poll init Exists t valid = (([ 112, 111, 108, 108, 95, 101, 120, 105, 115, 116, 115 ], 409), refl, (0, refl))
+
+pub g7-declared-get_poll : (init : Polls) (d : LookupReply) → Reply_get_poll d
+    → G.Declared g7-app (g7-spec init) D.key_get_poll (g7-offer-get_poll d)
+g7-declared-get_poll init (Found v) valid = (g7-pack-model-Poll v, refl, valid)
+g7-declared-get_poll init MissingPoll valid = (([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404), refl, (0, refl))
+
+pub g7-declared-results : (init : Polls) (d : ResultsReply) → Reply_results d
+    → G.Declared g7-app (g7-spec init) D.key_results (g7-offer-results d)
+g7-declared-results init (Counted v) valid = (g7-pack-model-Totals v, refl, valid)
+g7-declared-results init MissingResults valid = (([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404), refl, (0, refl))
+
+pub g7-declared-vote : (init : Polls) (d : VoteReply) (t : Polls) → Reply_vote d
+    → G.Declared g7-app (g7-spec init) D.key_vote (g7-offer-vote d t)
+g7-declared-vote init (Recorded v) t valid = (g7-pack-model-Receipt v, refl, valid)
+g7-declared-vote init Full t valid = (([ 111, 112, 116, 105, 111, 110, 95, 102, 117, 108, 108 ], 409), refl, (0, refl))
+g7-declared-vote init MissingVote t valid = (([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404), refl, (1, refl))
+
+pub g7-local-create_poll : (init : Polls) → G.Local g7-app (g7-spec init) g7-handlers D.key_create_poll
+g7-local-create_poll init = record {
+  realizes = λ s ok x q admit.
+      let r = model_create_poll s (g7-unpack-create_poll q) in
+      let rule = model_rule_create_poll s (g7-unpack-create_poll q) ok (g7-unpack-valid-create_poll x q admit) in
+      (r, rule, refl, model_refusal_create_poll s (g7-unpack-create_poll q) r ok (g7-unpack-valid-create_poll x q admit) rule);
+  typed-reply = λ s ok x q admit y h.
+      subst (G.Declared g7-app (g7-spec init) D.key_create_poll) h.2
+        (g7-declared-create_poll init h.0.decision h.0.next (model_reply_create_poll s (g7-unpack-create_poll q) h.0 ok (g7-unpack-valid-create_poll x q admit) h.1));
+  safe-write = λ s ok x q admit d t h.
+      subst (g7-safe-offer D.key_create_poll) h.2
+        (g7-safe-create_poll h.0.decision h.0.next (preserves_create_poll s (g7-unpack-create_poll q) h.0 ok (g7-unpack-valid-create_poll x q admit) h.1));
+}
+
+pub g7-local-get_poll : (init : Polls) → G.Local g7-app (g7-spec init) g7-handlers D.key_get_poll
+g7-local-get_poll init = record {
+  realizes = λ s ok x q admit.
+      let r = model_get_poll s (g7-unpack-get_poll q) in
+      let rule = model_rule_get_poll s (g7-unpack-get_poll q) ok (g7-unpack-valid-get_poll x q admit) in
+      (r, rule, refl);
+  typed-reply = λ s ok x q admit y h.
+      subst (G.Declared g7-app (g7-spec init) D.key_get_poll) h.2
+        (g7-declared-get_poll init h.0 (model_reply_get_poll s (g7-unpack-get_poll q) h.0 ok (g7-unpack-valid-get_poll x q admit) h.1));
+  safe-write = λ s ok x q admit d t h. tt;
+}
+
+pub g7-local-openapi : (init : Polls) → G.Local g7-app (g7-spec init) g7-handlers D.key_openapi
+g7-local-openapi init = record {
+  realizes = λ s ok x q admit. refl;
+  typed-reply = λ s ok x q admit y h.
+      subst (G.Declared g7-app (g7-spec init) D.key_openapi) h (tt, refl, tt);
+  safe-write = λ s ok x q admit d t h. tt;
+}
+
+pub g7-local-results : (init : Polls) → G.Local g7-app (g7-spec init) g7-handlers D.key_results
+g7-local-results init = record {
+  realizes = λ s ok x q admit.
+      let r = model_results s (g7-unpack-results q) in
+      let rule = model_rule_results s (g7-unpack-results q) ok (g7-unpack-valid-results x q admit) in
+      (r, rule, refl);
+  typed-reply = λ s ok x q admit y h.
+      subst (G.Declared g7-app (g7-spec init) D.key_results) h.2
+        (g7-declared-results init h.0 (model_reply_results s (g7-unpack-results q) h.0 ok (g7-unpack-valid-results x q admit) h.1));
+  safe-write = λ s ok x q admit d t h. tt;
+}
+
+pub g7-local-vote : (init : Polls) → G.Local g7-app (g7-spec init) g7-handlers D.key_vote
+g7-local-vote init = record {
+  realizes = λ s ok x q admit.
+      let r = model_vote s (g7-unpack-vote q) in
+      let rule = model_rule_vote s (g7-unpack-vote q) ok (g7-unpack-valid-vote x q admit) in
+      (r, rule, refl, model_refusal_vote s (g7-unpack-vote q) r ok (g7-unpack-valid-vote x q admit) rule);
+  typed-reply = λ s ok x q admit y h.
+      subst (G.Declared g7-app (g7-spec init) D.key_vote) h.2
+        (g7-declared-vote init h.0.decision h.0.next (model_reply_vote s (g7-unpack-vote q) h.0 ok (g7-unpack-valid-vote x q admit) h.1));
+  safe-write = λ s ok x q admit d t h.
+      subst (g7-safe-offer D.key_vote) h.2
+        (g7-safe-vote h.0.decision h.0.next (preserves_vote s (g7-unpack-vote q) h.0 ok (g7-unpack-valid-vote x q admit) h.1));
+}
+
+pub g7-laws : (init : Polls) → G.Each (G.Local g7-app (g7-spec init) g7-handlers) D.keys
+g7-laws init = (g7-local-create_poll init, (g7-local-get_poll init, (g7-local-openapi init, (g7-local-results init, (g7-local-vote init, tt)))))
+
+abbrev pub G7Instance : Polls → Type 0
+G7Instance init = G.Instance g7-app D.keys (g7-spec init) g7-validator g7-handlers D.plan
+
+pub g7-instantiated : (init : Polls) → ValidState init → G7Instance init
+g7-instantiated init ok =
+  G.instantiate g7-app D.keys D.legal (g7-spec init) ok
+      g7-validator g7-checks g7-handlers (g7-laws init) D.plan D.aligned
+
+abbrev pub g7-stop : Polls → ProvenReply → ProvenStep
+g7-stop s e = record { after = s; commit = false; effect = e }
+
+abbrev pub g7-miss : Bool → Bool → ProvenReply
+g7-miss get post = g7-cond (get || post) (Mismatch get post) MissingRoute
+
+abbrev pub g7-edge-create_poll : Polls → Args_create_poll → ProvenReply → Polls → Bool → Type 0
+g7-edge-create_poll s c (ResultOf e) t w = Edge_create_poll s c e t w
+g7-edge-create_poll s c _ t w = ⊥
+
+abbrev pub g7-applied-create_poll : Polls → G.Segments → ProvenInput → ProvenStep → Type 0
+g7-applied-create_poll s p (Endpoint (Call_create_poll c)) o = g7-edge-create_poll s c o.effect o.after o.commit
+g7-applied-create_poll s p _ o = o ≡ g7-stop s InvalidInput
+
+abbrev pub g7-edge-get_poll : Polls → Args_get_poll → ProvenReply → Polls → Bool → Type 0
+g7-edge-get_poll s c (ResultOf e) t w = Edge_get_poll s c e t w
+g7-edge-get_poll s c _ t w = ⊥
+
+abbrev pub g7-applied-get_poll : Polls → G.Segments → ProvenInput → ProvenStep → Type 0
+g7-applied-get_poll s p (Endpoint (Call_get_poll c)) o = g7-cond (g7-capture-get_poll-0 (G.collect D.entry_get_poll.template p) c) (g7-edge-get_poll s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput)
+g7-applied-get_poll s p _ o = o ≡ g7-stop s InvalidInput
+
+abbrev pub g7-applied-openapi : Polls → G.Segments → ProvenInput → ProvenStep → Type 0
+g7-applied-openapi s p Schema_openapi o = o ≡ g7-stop s SchemaResult_openapi
+g7-applied-openapi s p _ o = o ≡ g7-stop s InvalidInput
+
+abbrev pub g7-edge-results : Polls → Args_results → ProvenReply → Polls → Bool → Type 0
+g7-edge-results s c (ResultOf e) t w = Edge_results s c e t w
+g7-edge-results s c _ t w = ⊥
+
+abbrev pub g7-applied-results : Polls → G.Segments → ProvenInput → ProvenStep → Type 0
+g7-applied-results s p (Endpoint (Call_results c)) o = g7-cond (g7-capture-results-0 (G.collect D.entry_results.template p) c) (g7-edge-results s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput)
+g7-applied-results s p _ o = o ≡ g7-stop s InvalidInput
+
+abbrev pub g7-edge-vote : Polls → Args_vote → ProvenReply → Polls → Bool → Type 0
+g7-edge-vote s c (ResultOf e) t w = Edge_vote s c e t w
+g7-edge-vote s c _ t w = ⊥
+
+abbrev pub g7-applied-vote : Polls → G.Segments → ProvenInput → ProvenStep → Type 0
+g7-applied-vote s p (Endpoint (Call_vote c)) o = g7-cond (g7-capture-vote-0 (G.collect D.entry_vote.template p) c) (g7-edge-vote s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput)
+g7-applied-vote s p _ o = o ≡ g7-stop s InvalidInput
+
+abbrev pub g7-applied : Polls → G.Segments → ProvenKey → Bool → Bool → ProvenInput → ProvenStep → Type 0
+g7-applied s p NoBinding get post x o = o ≡ g7-stop s (g7-miss get post)
+g7-applied s p At_create_poll get post x o = g7-applied-create_poll s p x o
+g7-applied s p At_get_poll get post x o = g7-applied-get_poll s p x o
+g7-applied s p At_openapi get post x o = g7-applied-openapi s p x o
+g7-applied s p At_results get post x o = g7-applied-results s p x o
+g7-applied s p At_vote get post x o = g7-applied-vote s p x o
+
+abbrev pub G7State : Type 0
+G7State = Polls
+
+abbrev pub g7-effect : ProvenReply → G.Observation g7-app → Type 0
+g7-effect MissingRoute y = y ≡ G.stop g7-app G.missing
+g7-effect (Mismatch get post) y =
+    (methods : List G.Bytes) × (G.nonempty methods ≡ true)
+    × (get ≡ G.is-member G.GET methods) × (post ≡ G.is-member G.POST methods)
+    × (y ≡ G.stop g7-app (G.mismatch methods))
+g7-effect InvalidInput y = (k : D.Key) × (y ≡ G.stop g7-app (G.invalid k))
+g7-effect (ResultOf NoCall) y = (k : D.Key) × (y ≡ G.stop g7-app (G.invalid k))
+g7-effect (ResultOf (Ran_create_poll v0 r)) y =
+    y ≡ G.finish g7-app D.key_create_poll ((g7-pack-create_poll v0)) (g7-offer-create_poll r.decision r.next)
+g7-effect (ResultOf (Ran_get_poll v0 r)) y =
+    y ≡ G.finish g7-app D.key_get_poll ((g7-pack-get_poll v0)) (g7-offer-get_poll r)
+g7-effect SchemaResult_openapi y =
+    y ≡ G.finish g7-app D.key_openapi (record { path = tt; query = tt; body = tt }) (G.accepted tt tt)
+g7-effect (ResultOf (Ran_results v0 r)) y =
+    y ≡ G.finish g7-app D.key_results ((g7-pack-results v0)) (g7-offer-results r)
+g7-effect (ResultOf (Ran_vote v0 r)) y =
+    y ≡ G.finish g7-app D.key_vote ((g7-pack-vote v0)) (g7-offer-vote r.decision r.next)
+
+abbrev pub g7-writing : G.Access → Bool
+g7-writing G.writing = true
+g7-writing _ = false
+
+-- Observe the *actual* returned state and commit marker. In particular
+-- writing the original value is one commit. Equality of endpoint states
+-- cannot hide a write or forge a read.
+abbrev pub g7-trace : G7State → G7State → Bool → G.Observation g7-app → Type 0
+g7-trace s t w y = (t ≡ G.next s y) × (g7-cond w [ t ] [] ≡ y.commits)
+
+abbrev pub g7-return : G7State → ProvenStep → G.Observation g7-app → Type 0
+g7-return s o y = g7-effect o.effect y × g7-trace s o.after o.commit y
+
+pub g7-frozen : (s t : G7State) (w : Bool) (y : G.Observation g7-app)
+    → t ≡ s → w ≡ false → y.commits ≡ [] → g7-trace s t w y
+g7-frozen s t w y same idle empty-log =
+    (same ∙ sym (G.no-change s y.commits empty-log),
+     g7-ap (λ b. g7-cond b [ t ] []) idle ∙ sym empty-log)
+
+pub g7-stopped : (s : G7State) (o : ProvenStep) (k : D.Key)
+    → o ≡ g7-stop s InvalidInput → g7-return s o (G.stop g7-app (G.invalid k))
+g7-stopped s o k e =
+    g7-back (λ v. g7-return s v (G.stop g7-app (G.invalid k))) e
+        ((k, refl), (refl, refl))
+
+pub g7-unbound : (s : G7State) (methods : List G.Bytes) (get post : Bool)
+    → get ≡ G.is-member G.GET methods → post ≡ G.is-member G.POST methods
+    → (get || post) ≡ G.nonempty methods → (o : ProvenStep)
+    → o ≡ g7-stop s (g7-miss get post)
+    → g7-return s o (G.stop g7-app (G.failure methods))
+g7-unbound s [] get post a b ready o e =
+    g7-back (λ v. g7-return s v (G.stop g7-app G.missing))
+        (e ∙ g7-ap (λ x. g7-stop s (g7-cond x (Mismatch get post) MissingRoute)) ready)
+        (refl, (refl, refl))
+g7-unbound s (m ∷ ms) get post a b ready o e =
+    g7-back (λ v. g7-return s v (G.stop g7-app (G.mismatch (m ∷ ms))))
+        (e ∙ g7-ap (λ x. g7-stop s (g7-cond x (Mismatch get post) MissingRoute)) ready)
+        (((m ∷ ms), refl, a, b, refl), (refl, refl))
+
+abbrev pub g7-run-checked : G7State → (k : D.Key) → G7Option (G.Request g7-app k)
+    → G.Observation g7-app
+g7-run-checked s k valid = G.execute g7-app g7-handlers s (G.checked g7-app k valid)
+
+abbrev pub g7-turn : G7State → G.Segments → D.Key → ProvenInput → G.Observation g7-app
+g7-turn s p k c =
+    g7-run-checked s k (g7-validator k (G.collect (D.declaration k).pattern p) c)
+
+abbrev pub g7-command : G.Bytes → G.Segments → ProvenInput → G.Command g7-app
+g7-command m p c = record { method = m; segments = p; fields = c }
+
+abbrev pub g7-meaning : G7State → G.Bytes → G.Segments → ProvenInput → G.Observation g7-app
+g7-meaning s m p c = G.dispatch g7-app g7-validator g7-handlers D.plan s (g7-command m p c)
+
+pub g7-commit-create_poll : (s : Polls) (q : G.Request g7-app D.key_create_poll) (d : CreationReply) (n t : Polls) (w : Bool)
+    → Unchanged_create_poll s n d → t ≡ n → Commit_create_poll d w
+    → g7-trace s t w (G.finish g7-app D.key_create_poll q (g7-offer-create_poll d n))
+g7-commit-create_poll s q (Created v) n t w stable after commit =
+  (after, λ i. g7-cond (commit i) [ after i ] [])
+g7-commit-create_poll s q Exists n t w stable after commit =
+  g7-frozen s t w (G.finish g7-app D.key_create_poll q (g7-offer-create_poll Exists n))
+      (after ∙ stable) commit refl
+
+pub g7-edge-law-create_poll : (s : Polls) (cs : G.Captures) (c : Args_create_poll) (e : Effect) (t : Polls) (w : Bool)
+    → ValidState s → true ≡ true → Edge_create_poll s c e t w
+    → g7-return s (record { after = t; commit = w; effect = ResultOf e }) (g7-run-checked s D.key_create_poll (g7-validator D.key_create_poll cs (Endpoint (Call_create_poll c))))
+g7-edge-law-create_poll s cs c NoCall t w ok supplied edge =
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf NoCall }))
+    (g7-ap (g7-run-checked s D.key_create_poll) (g7-rejected-create_poll cs c edge.0))
+    ((D.key_create_poll, refl), g7-frozen s t w (G.stop g7-app (G.invalid D.key_create_poll)) edge.1 edge.2 refl)
+g7-edge-law-create_poll s cs c (Ran_create_poll v0 r) t w ok supplied edge =
+  let input = g7-accepted-create_poll cs c v0 supplied edge.0 in
+  let unique = model_unique_create_poll s v0 r ok edge.0.1 edge.1 in
+  let same = unique ∙ g7-ap (model_create_poll s ) (sym (g7-restored-create_poll v0)) in
+  let accepted = g7-ap (g7-run-checked s D.key_create_poll) input in
+  let result = g7-ap (λ z. G.finish g7-app D.key_create_poll (g7-pack-create_poll v0) (g7-offer-create_poll z.decision z.next)) (sym same) in
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf (Ran_create_poll v0 r) })) (accepted ∙ result)
+    (refl, g7-commit-create_poll s (g7-pack-create_poll v0) r.decision r.next t w
+        (model_refusal_create_poll s v0 r ok edge.0.1 edge.1) edge.2 edge.3)
+g7-edge-law-create_poll s cs c (Ran_get_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-create_poll s cs c (Ran_results _  _) t w ok supplied edge = absurd edge
+g7-edge-law-create_poll s cs c (Ran_vote _  _) t w ok supplied edge = absurd edge
+
+pub g7-call-create_poll : (s : Polls) (cs : G.Captures) (c : Args_create_poll) (e : ProvenReply) (t : Polls) (w : Bool)
+    → ValidState s → true ≡ true → g7-edge-create_poll s c e t w
+    → g7-return s (record { after = t; commit = w; effect = e })
+        (g7-run-checked s D.key_create_poll (g7-validator D.key_create_poll cs (Endpoint (Call_create_poll c))))
+g7-call-create_poll s cs c (ResultOf y) t w ok supplied edge = g7-edge-law-create_poll s cs c y t w ok supplied edge
+g7-call-create_poll s cs c MissingRoute t w ok supplied bad = absurd bad
+g7-call-create_poll s cs c (Mismatch _ _) t w ok supplied bad = absurd bad
+g7-call-create_poll s cs c InvalidInput t w ok supplied bad = absurd bad
+g7-call-create_poll s cs c SchemaResult_openapi t w ok supplied bad = absurd bad
+
+pub g7-tested-create_poll : (s : Polls) (p : G.Segments) (c : Args_create_poll) (o : ProvenStep)
+    → ValidState s → g7-applied-create_poll s p (Endpoint (Call_create_poll c)) o
+    → g7-return s o (g7-turn s p D.key_create_poll (Endpoint (Call_create_poll c)))
+g7-tested-create_poll s p c o ok edge =
+  g7-call-create_poll s (G.collect D.entry_create_poll.template p) c o.effect o.after o.commit ok refl edge
+
+pub g7-route-create_poll : (s : Polls) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → ValidState s → g7-applied-create_poll s p c o → g7-return s o (g7-turn s p D.key_create_poll c)
+g7-route-create_poll s p Invalid o ok e = g7-stopped s o D.key_create_poll e
+g7-route-create_poll s p (Endpoint (Call_create_poll c)) o ok e = g7-tested-create_poll s p c o ok e
+g7-route-create_poll s p (Endpoint (Call_get_poll c)) o ok e = g7-stopped s o D.key_create_poll e
+g7-route-create_poll s p Schema_openapi o ok e = g7-stopped s o D.key_create_poll e
+g7-route-create_poll s p (Endpoint (Call_results c)) o ok e = g7-stopped s o D.key_create_poll e
+g7-route-create_poll s p (Endpoint (Call_vote c)) o ok e = g7-stopped s o D.key_create_poll e
+
+pub g7-edge-law-get_poll : (s : Polls) (cs : G.Captures) (c : Args_get_poll) (e : Effect) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-get_poll-0 cs c) ≡ true → Edge_get_poll s c e t w
+    → g7-return s (record { after = t; commit = w; effect = ResultOf e }) (g7-run-checked s D.key_get_poll (g7-validator D.key_get_poll cs (Endpoint (Call_get_poll c))))
+g7-edge-law-get_poll s cs c NoCall t w ok supplied edge =
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf NoCall }))
+    (g7-ap (g7-run-checked s D.key_get_poll) (g7-rejected-get_poll cs c edge.0))
+    ((D.key_get_poll, refl), g7-frozen s t w (G.stop g7-app (G.invalid D.key_get_poll)) edge.1 edge.2 refl)
+g7-edge-law-get_poll s cs c (Ran_get_poll v0 r) t w ok supplied edge =
+  let input = g7-accepted-get_poll cs c v0 supplied edge.0 in
+  let unique = model_unique_get_poll s v0 r ok edge.0.1 edge.1 in
+  let same = unique ∙ g7-ap (model_get_poll s ) (sym (g7-restored-get_poll v0)) in
+  let accepted = g7-ap (g7-run-checked s D.key_get_poll) input in
+  let result = g7-ap (λ z. G.finish g7-app D.key_get_poll (g7-pack-get_poll v0) (g7-offer-get_poll z)) (sym same) in
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf (Ran_get_poll v0 r) })) (accepted ∙ result)
+    (refl, g7-frozen s t w (G.finish g7-app D.key_get_poll (g7-pack-get_poll v0) (g7-offer-get_poll r)) edge.2 edge.3
+        (G.read-only g7-app D.key_get_poll (λ impossible. g7-impossible (g7-ap g7-writing impossible)) (g7-pack-get_poll v0) (g7-offer-get_poll r)))
+g7-edge-law-get_poll s cs c (Ran_create_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-get_poll s cs c (Ran_results _  _) t w ok supplied edge = absurd edge
+g7-edge-law-get_poll s cs c (Ran_vote _  _) t w ok supplied edge = absurd edge
+
+pub g7-call-get_poll : (s : Polls) (cs : G.Captures) (c : Args_get_poll) (e : ProvenReply) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-get_poll-0 cs c) ≡ true → g7-edge-get_poll s c e t w
+    → g7-return s (record { after = t; commit = w; effect = e })
+        (g7-run-checked s D.key_get_poll (g7-validator D.key_get_poll cs (Endpoint (Call_get_poll c))))
+g7-call-get_poll s cs c (ResultOf y) t w ok supplied edge = g7-edge-law-get_poll s cs c y t w ok supplied edge
+g7-call-get_poll s cs c MissingRoute t w ok supplied bad = absurd bad
+g7-call-get_poll s cs c (Mismatch _ _) t w ok supplied bad = absurd bad
+g7-call-get_poll s cs c InvalidInput t w ok supplied bad = absurd bad
+g7-call-get_poll s cs c SchemaResult_openapi t w ok supplied bad = absurd bad
+
+pub g7-tested-get_poll : (s : Polls) (p : G.Segments) (c : Args_get_poll) (o : ProvenStep)
+    → ValidState s → g7-applied-get_poll s p (Endpoint (Call_get_poll c)) o
+    → g7-return s o (g7-turn s p D.key_get_poll (Endpoint (Call_get_poll c)))
+g7-tested-get_poll s p c o ok edge =
+  let branch = λ (flag : Bool). g7-cond flag (g7-edge-get_poll s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput) in
+  elim (G.flags (g7-capture-get_poll-0 (G.collect D.entry_get_poll.template p) c))
+    [ inl passed ↦ g7-call-get_poll s (G.collect D.entry_get_poll.template p) c o.effect o.after o.commit ok passed (subst branch passed edge)
+    | inr failed ↦
+        let no-input = g7-exclude D.key_get_poll (G.collect D.entry_get_poll.template p) (Endpoint (Call_get_poll c))
+          (λ q h. g7-impossible (sym failed ∙ (g7-required-get_poll (G.collect D.entry_get_poll.template p) c q h).0)) in
+        g7-back (g7-return s o) (g7-ap (g7-run-checked s D.key_get_poll) no-input)
+          (g7-stopped s o D.key_get_poll (subst branch failed edge)) ]
+
+pub g7-route-get_poll : (s : Polls) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → ValidState s → g7-applied-get_poll s p c o → g7-return s o (g7-turn s p D.key_get_poll c)
+g7-route-get_poll s p Invalid o ok e = g7-stopped s o D.key_get_poll e
+g7-route-get_poll s p (Endpoint (Call_create_poll c)) o ok e = g7-stopped s o D.key_get_poll e
+g7-route-get_poll s p (Endpoint (Call_get_poll c)) o ok e = g7-tested-get_poll s p c o ok e
+g7-route-get_poll s p Schema_openapi o ok e = g7-stopped s o D.key_get_poll e
+g7-route-get_poll s p (Endpoint (Call_results c)) o ok e = g7-stopped s o D.key_get_poll e
+g7-route-get_poll s p (Endpoint (Call_vote c)) o ok e = g7-stopped s o D.key_get_poll e
+
+pub g7-route-openapi : (s : Polls) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → ValidState s → g7-applied-openapi s p c o → g7-return s o (g7-turn s p D.key_openapi c)
+g7-route-openapi s p Invalid o ok e = g7-stopped s o D.key_openapi e
+g7-route-openapi s p (Endpoint (Call_create_poll c)) o ok e = g7-stopped s o D.key_openapi e
+g7-route-openapi s p (Endpoint (Call_get_poll c)) o ok e = g7-stopped s o D.key_openapi e
+g7-route-openapi s p Schema_openapi o ok e = g7-back (λ y. g7-return s y (g7-turn s p D.key_openapi Schema_openapi)) e (refl, (refl, refl))
+g7-route-openapi s p (Endpoint (Call_results c)) o ok e = g7-stopped s o D.key_openapi e
+g7-route-openapi s p (Endpoint (Call_vote c)) o ok e = g7-stopped s o D.key_openapi e
+
+pub g7-edge-law-results : (s : Polls) (cs : G.Captures) (c : Args_results) (e : Effect) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-results-0 cs c) ≡ true → Edge_results s c e t w
+    → g7-return s (record { after = t; commit = w; effect = ResultOf e }) (g7-run-checked s D.key_results (g7-validator D.key_results cs (Endpoint (Call_results c))))
+g7-edge-law-results s cs c NoCall t w ok supplied edge =
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf NoCall }))
+    (g7-ap (g7-run-checked s D.key_results) (g7-rejected-results cs c edge.0))
+    ((D.key_results, refl), g7-frozen s t w (G.stop g7-app (G.invalid D.key_results)) edge.1 edge.2 refl)
+g7-edge-law-results s cs c (Ran_results v0 r) t w ok supplied edge =
+  let input = g7-accepted-results cs c v0 supplied edge.0 in
+  let unique = model_unique_results s v0 r ok edge.0.1 edge.1 in
+  let same = unique ∙ g7-ap (model_results s ) (sym (g7-restored-results v0)) in
+  let accepted = g7-ap (g7-run-checked s D.key_results) input in
+  let result = g7-ap (λ z. G.finish g7-app D.key_results (g7-pack-results v0) (g7-offer-results z)) (sym same) in
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf (Ran_results v0 r) })) (accepted ∙ result)
+    (refl, g7-frozen s t w (G.finish g7-app D.key_results (g7-pack-results v0) (g7-offer-results r)) edge.2 edge.3
+        (G.read-only g7-app D.key_results (λ impossible. g7-impossible (g7-ap g7-writing impossible)) (g7-pack-results v0) (g7-offer-results r)))
+g7-edge-law-results s cs c (Ran_create_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-results s cs c (Ran_get_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-results s cs c (Ran_vote _  _) t w ok supplied edge = absurd edge
+
+pub g7-call-results : (s : Polls) (cs : G.Captures) (c : Args_results) (e : ProvenReply) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-results-0 cs c) ≡ true → g7-edge-results s c e t w
+    → g7-return s (record { after = t; commit = w; effect = e })
+        (g7-run-checked s D.key_results (g7-validator D.key_results cs (Endpoint (Call_results c))))
+g7-call-results s cs c (ResultOf y) t w ok supplied edge = g7-edge-law-results s cs c y t w ok supplied edge
+g7-call-results s cs c MissingRoute t w ok supplied bad = absurd bad
+g7-call-results s cs c (Mismatch _ _) t w ok supplied bad = absurd bad
+g7-call-results s cs c InvalidInput t w ok supplied bad = absurd bad
+g7-call-results s cs c SchemaResult_openapi t w ok supplied bad = absurd bad
+
+pub g7-tested-results : (s : Polls) (p : G.Segments) (c : Args_results) (o : ProvenStep)
+    → ValidState s → g7-applied-results s p (Endpoint (Call_results c)) o
+    → g7-return s o (g7-turn s p D.key_results (Endpoint (Call_results c)))
+g7-tested-results s p c o ok edge =
+  let branch = λ (flag : Bool). g7-cond flag (g7-edge-results s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput) in
+  elim (G.flags (g7-capture-results-0 (G.collect D.entry_results.template p) c))
+    [ inl passed ↦ g7-call-results s (G.collect D.entry_results.template p) c o.effect o.after o.commit ok passed (subst branch passed edge)
+    | inr failed ↦
+        let no-input = g7-exclude D.key_results (G.collect D.entry_results.template p) (Endpoint (Call_results c))
+          (λ q h. g7-impossible (sym failed ∙ (g7-required-results (G.collect D.entry_results.template p) c q h).0)) in
+        g7-back (g7-return s o) (g7-ap (g7-run-checked s D.key_results) no-input)
+          (g7-stopped s o D.key_results (subst branch failed edge)) ]
+
+pub g7-route-results : (s : Polls) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → ValidState s → g7-applied-results s p c o → g7-return s o (g7-turn s p D.key_results c)
+g7-route-results s p Invalid o ok e = g7-stopped s o D.key_results e
+g7-route-results s p (Endpoint (Call_create_poll c)) o ok e = g7-stopped s o D.key_results e
+g7-route-results s p (Endpoint (Call_get_poll c)) o ok e = g7-stopped s o D.key_results e
+g7-route-results s p Schema_openapi o ok e = g7-stopped s o D.key_results e
+g7-route-results s p (Endpoint (Call_results c)) o ok e = g7-tested-results s p c o ok e
+g7-route-results s p (Endpoint (Call_vote c)) o ok e = g7-stopped s o D.key_results e
+
+pub g7-commit-vote : (s : Polls) (q : G.Request g7-app D.key_vote) (d : VoteReply) (n t : Polls) (w : Bool)
+    → Unchanged_vote s n d → t ≡ n → Commit_vote d w
+    → g7-trace s t w (G.finish g7-app D.key_vote q (g7-offer-vote d n))
+g7-commit-vote s q (Recorded v) n t w stable after commit =
+  (after, λ i. g7-cond (commit i) [ after i ] [])
+g7-commit-vote s q Full n t w stable after commit =
+  g7-frozen s t w (G.finish g7-app D.key_vote q (g7-offer-vote Full n))
+      (after ∙ stable) commit refl
+g7-commit-vote s q MissingVote n t w stable after commit =
+  g7-frozen s t w (G.finish g7-app D.key_vote q (g7-offer-vote MissingVote n))
+      (after ∙ stable) commit refl
+
+pub g7-edge-law-vote : (s : Polls) (cs : G.Captures) (c : Args_vote) (e : Effect) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-vote-0 cs c) ≡ true → Edge_vote s c e t w
+    → g7-return s (record { after = t; commit = w; effect = ResultOf e }) (g7-run-checked s D.key_vote (g7-validator D.key_vote cs (Endpoint (Call_vote c))))
+g7-edge-law-vote s cs c NoCall t w ok supplied edge =
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf NoCall }))
+    (g7-ap (g7-run-checked s D.key_vote) (g7-rejected-vote cs c edge.0))
+    ((D.key_vote, refl), g7-frozen s t w (G.stop g7-app (G.invalid D.key_vote)) edge.1 edge.2 refl)
+g7-edge-law-vote s cs c (Ran_vote v0 r) t w ok supplied edge =
+  let input = g7-accepted-vote cs c v0 supplied edge.0 in
+  let unique = model_unique_vote s v0 r ok edge.0.1 edge.1 in
+  let same = unique ∙ g7-ap (model_vote s ) (sym (g7-restored-vote v0)) in
+  let accepted = g7-ap (g7-run-checked s D.key_vote) input in
+  let result = g7-ap (λ z. G.finish g7-app D.key_vote (g7-pack-vote v0) (g7-offer-vote z.decision z.next)) (sym same) in
+  g7-back (g7-return s (record { after = t; commit = w; effect = ResultOf (Ran_vote v0 r) })) (accepted ∙ result)
+    (refl, g7-commit-vote s (g7-pack-vote v0) r.decision r.next t w
+        (model_refusal_vote s v0 r ok edge.0.1 edge.1) edge.2 edge.3)
+g7-edge-law-vote s cs c (Ran_create_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-vote s cs c (Ran_get_poll _  _) t w ok supplied edge = absurd edge
+g7-edge-law-vote s cs c (Ran_results _  _) t w ok supplied edge = absurd edge
+
+pub g7-call-vote : (s : Polls) (cs : G.Captures) (c : Args_vote) (e : ProvenReply) (t : Polls) (w : Bool)
+    → ValidState s → (g7-capture-vote-0 cs c) ≡ true → g7-edge-vote s c e t w
+    → g7-return s (record { after = t; commit = w; effect = e })
+        (g7-run-checked s D.key_vote (g7-validator D.key_vote cs (Endpoint (Call_vote c))))
+g7-call-vote s cs c (ResultOf y) t w ok supplied edge = g7-edge-law-vote s cs c y t w ok supplied edge
+g7-call-vote s cs c MissingRoute t w ok supplied bad = absurd bad
+g7-call-vote s cs c (Mismatch _ _) t w ok supplied bad = absurd bad
+g7-call-vote s cs c InvalidInput t w ok supplied bad = absurd bad
+g7-call-vote s cs c SchemaResult_openapi t w ok supplied bad = absurd bad
+
+pub g7-tested-vote : (s : Polls) (p : G.Segments) (c : Args_vote) (o : ProvenStep)
+    → ValidState s → g7-applied-vote s p (Endpoint (Call_vote c)) o
+    → g7-return s o (g7-turn s p D.key_vote (Endpoint (Call_vote c)))
+g7-tested-vote s p c o ok edge =
+  let branch = λ (flag : Bool). g7-cond flag (g7-edge-vote s c o.effect o.after o.commit) (o ≡ g7-stop s InvalidInput) in
+  elim (G.flags (g7-capture-vote-0 (G.collect D.entry_vote.template p) c))
+    [ inl passed ↦ g7-call-vote s (G.collect D.entry_vote.template p) c o.effect o.after o.commit ok passed (subst branch passed edge)
+    | inr failed ↦
+        let no-input = g7-exclude D.key_vote (G.collect D.entry_vote.template p) (Endpoint (Call_vote c))
+          (λ q h. g7-impossible (sym failed ∙ (g7-required-vote (G.collect D.entry_vote.template p) c q h).0)) in
+        g7-back (g7-return s o) (g7-ap (g7-run-checked s D.key_vote) no-input)
+          (g7-stopped s o D.key_vote (subst branch failed edge)) ]
+
+pub g7-route-vote : (s : Polls) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → ValidState s → g7-applied-vote s p c o → g7-return s o (g7-turn s p D.key_vote c)
+g7-route-vote s p Invalid o ok e = g7-stopped s o D.key_vote e
+g7-route-vote s p (Endpoint (Call_create_poll c)) o ok e = g7-stopped s o D.key_vote e
+g7-route-vote s p (Endpoint (Call_get_poll c)) o ok e = g7-stopped s o D.key_vote e
+g7-route-vote s p Schema_openapi o ok e = g7-stopped s o D.key_vote e
+g7-route-vote s p (Endpoint (Call_results c)) o ok e = g7-stopped s o D.key_vote e
+g7-route-vote s p (Endpoint (Call_vote c)) o ok e = g7-tested-vote s p c o ok e
+
+abbrev pub g7-from : G7State → G.Bytes → G.Segments → ProvenInput → G7Option (G.Binding D.Key) → G.Observation g7-app
+g7-from s m p c pick =
+  G.execute g7-app g7-handlers s (G.decide g7-app g7-validator (g7-command m p c) (G.allow D.plan p) pick)
+
+pub g7-handoff : (s : G7State) (m : G.Bytes) (p : G.Segments) (c : ProvenInput) (o : ProvenStep)
+    → (k : ProvenKey) (get post : Bool) → ValidState s
+    → D.Scan g7-slot (k, get, post) (G.select D.plan m p) (G.allow D.plan p)
+    → g7-applied s p k get post c o → g7-return s o (g7-from s m p c (g7-slot k))
+g7-handoff s m p c o NoBinding get post ok scan e =
+  g7-unbound s (G.allow D.plan p) get post scan.get scan.post scan.available o e
+g7-handoff s m p c o At_create_poll get post ok scan e = g7-route-create_poll s p c o ok e
+g7-handoff s m p c o At_get_poll get post ok scan e = g7-route-get_poll s p c o ok e
+g7-handoff s m p c o At_openapi get post ok scan e = g7-route-openapi s p c o ok e
+g7-handoff s m p c o At_results get post ok scan e = g7-route-results s p c o ok e
+g7-handoff s m p c o At_vote get post ok scan e = g7-route-vote s p c o ok e
+
+pub record G7Receipt (s : G7State) (m : G.Bytes) (p : G.Segments)
+    (c : ProvenInput) (o : ProvenStep) : Type 0 where
+  pub instance : G7Instance s
+  pub selected : D.Scan g7-slot (g7-scan-0 m p) (G.select D.plan m p) (G.allow D.plan p)
+  pub exact : g7-return s o (g7-meaning s m p c)
+  pub follows : G.Step g7-app (g7-spec s) D.keys s (g7-command m p c) (g7-meaning s m p c)
+  pub safe : ValidState o.after
+
+pub g7-certified : (s : G7State) (m : G.Bytes) (p : G.Segments) (c : ProvenInput)
+    (o : ProvenStep) (v : G7Scan)
+    → ValidState s → v ≡ g7-scan-0 m p
+    → g7-applied s p v.0 v.1 v.2 c o → G7Receipt s m p c o
+g7-certified s m p c o v ok found applied =
+    let certificate = g7-instantiated s ok in
+    let selected = g7-scan-exact m p in
+    let scan = g7-back (λ z. D.Scan g7-slot z (G.select D.plan m p) (G.allow D.plan p)) found selected in
+    let h = g7-handoff s m p c o v.0 v.1 v.2 ok scan applied in
+    let exact = subst (λ pick. g7-return s o (g7-from s m p c pick)) scan.selection h in
+    let rule = certificate.composition.refines-step s ok (g7-command m p c) in
+    record {
+      instance = certificate; selected = selected; exact = exact; follows = rule;
+      safe = g7-back ValidState exact.1.0
+        (certificate.composition.preserves-step s ok (g7-command m p c) (g7-meaning s m p c) rule);
+    }

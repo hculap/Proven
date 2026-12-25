@@ -1,0 +1,36 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.voting.crate.needs as needs
+use Rattle.voting.specs as specs
+
+pub initial-returns-clause-examples {𝓁} : needs.initial-returns-clause-examples-goal {𝓁}
+initial-returns-clause-examples known = specs.witnesses
+
+
+pub proven_valid_create_poll-returns {𝓁} : needs.proven_valid_create_poll-returns-goal {𝓁}
+proven_valid_create_poll-returns known =
+    specs.g7-argument-law-create_poll known.args.a.now _ known.proven_arguments_create_poll.ensures.value
+
+pub proven_valid_get_poll-returns {𝓁} : needs.proven_valid_get_poll-returns-goal {𝓁}
+proven_valid_get_poll-returns known =
+    specs.g7-argument-law-get_poll known.args.a.now _ known.proven_arguments_get_poll.ensures.value
+
+pub proven_valid_results-returns {𝓁} : needs.proven_valid_results-returns-goal {𝓁}
+proven_valid_results-returns known =
+    specs.g7-argument-law-results known.args.a.now _ known.proven_arguments_results.ensures.value
+
+pub proven_valid_vote-returns {𝓁} : needs.proven_valid_vote-returns-goal {𝓁}
+proven_valid_vote-returns known =
+    specs.g7-argument-law-vote known.args.a.now _ known.proven_arguments_vote.ensures.value
+
+pub proven_initial-returns-clause-instance {𝓁} : needs.proven_initial-returns-clause-instance-goal {𝓁}
+proven_initial-returns-clause-instance known =
+    specs.g7-instantiated _ known.initial.ensures.valid
+
+pub proven_dispatch-returns-clause-certified {𝓁} : needs.proven_dispatch-returns-clause-certified-goal {𝓁}
+proven_dispatch-returns-clause-certified known =
+    let a = known.args in
+    specs.g7-certified a.s a.method.now a.segments.now a.input _ _
+        known.requires.stock known.proven_scan_0-scan.ensures.value known.proven_apply.ensures.applied

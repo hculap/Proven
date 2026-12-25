@@ -1,0 +1,297 @@
+-- G7 declaration and independent dispatch plan
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, some, none
+from std.Path use refl, ◌≡◌
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+use Rattle.voting.specs.Generality as G
+
+abbrev pub ty-Choice : G.Shape
+ty-Choice = G.scalar (G.bounded32 1 2)
+
+abbrev pub ty-Ballot : G.Shape
+ty-Ballot = (G.field [ 111, 112, 116, 105, 111, 110 ] (G.named [ 67, 104, 111, 105, 99, 101 ] ty-Choice) G.end-fields)
+
+abbrev pub ty-PollId : G.Shape
+ty-PollId = G.scalar (G.bounded32 1 2)
+
+abbrev pub ty-Poll : G.Shape
+ty-Poll = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields)
+
+abbrev pub ty-Tally : G.Shape
+ty-Tally = G.scalar (G.bounded32 0 100)
+
+abbrev pub ty-Receipt : G.Shape
+ty-Receipt = (G.field [ 99, 111, 117, 110, 116 ] (G.named [ 84, 97, 108, 108, 121 ] ty-Tally) (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) (G.field [ 111, 112, 116, 105, 111, 110 ] (G.named [ 67, 104, 111, 105, 99, 101 ] ty-Choice) G.end-fields)))
+
+abbrev pub ty-Totals : G.Shape
+ty-Totals = (G.field [ 102, 105, 114, 115, 116 ] (G.named [ 84, 97, 108, 108, 121 ] ty-Tally) (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) (G.field [ 115, 101, 99, 111, 110, 100 ] (G.named [ 84, 97, 108, 108, 121 ] ty-Tally) G.end-fields)))
+
+pub data Key : Type 0 where
+  key_create_poll : Key
+  key_get_poll : Key
+  key_openapi : Key
+  key_results : Key
+  key_vote : Key
+
+abbrev pub signature : Key → G.Signature
+signature key_create_poll = record {
+  symbol = [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]; contract = [ 67, 114, 101, 97, 116, 105, 111, 110 ]; mode = G.writing;
+  path-fields = G.end-fields; query = G.end-fields;
+  body = some (G.named [ 80, 111, 108, 108 ] ty-Poll); success = (G.named [ 80, 111, 108, 108 ] ty-Poll); errors = [ ([ 112, 111, 108, 108, 95, 101, 120, 105, 115, 116, 115 ], 409) ];
+}
+signature key_get_poll = record {
+  symbol = [ 103, 101, 116, 95, 112, 111, 108, 108 ]; contract = [ 76, 111, 111, 107, 117, 112 ]; mode = G.reading;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = none; success = (G.named [ 80, 111, 108, 108 ] ty-Poll); errors = [ ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+}
+signature key_openapi = record {
+  symbol = [ 111, 112, 101, 110, 97, 112, 105 ]; contract = []; mode = G.technical;
+  path-fields = G.end-fields; query = G.end-fields;
+  body = none; success = G.end-fields; errors = [];
+}
+signature key_results = record {
+  symbol = [ 114, 101, 115, 117, 108, 116, 115 ]; contract = [ 67, 111, 117, 110, 116, 105, 110, 103 ]; mode = G.reading;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = none; success = (G.named [ 84, 111, 116, 97, 108, 115 ] ty-Totals); errors = [ ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+}
+signature key_vote = record {
+  symbol = [ 118, 111, 116, 101 ]; contract = [ 86, 111, 116, 105, 110, 103 ]; mode = G.writing;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = some (G.named [ 66, 97, 108, 108, 111, 116 ] ty-Ballot); success = (G.named [ 82, 101, 99, 101, 105, 112, 116 ] ty-Receipt); errors = [ ([ 111, 112, 116, 105, 111, 110, 95, 102, 117, 108, 108 ], 409), ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+}
+
+abbrev pub declaration : Key → G.Declaration
+declaration key_create_poll = record {
+  operation = [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]; method = G.POST; pattern = [ G.literal [ 112, 111, 108, 108, 115 ] ];
+  signature = record {
+  symbol = [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]; contract = [ 67, 114, 101, 97, 116, 105, 111, 110 ]; mode = G.writing;
+  path-fields = G.end-fields; query = G.end-fields;
+  body = some (G.named [ 80, 111, 108, 108 ] ty-Poll); success = (G.named [ 80, 111, 108, 108 ] ty-Poll); errors = [ ([ 112, 111, 108, 108, 95, 101, 120, 105, 115, 116, 115 ], 409) ];
+};
+}
+declaration key_get_poll = record {
+  operation = [ 103, 101, 116, 95, 112, 111, 108, 108 ]; method = G.GET; pattern = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) ];
+  signature = record {
+  symbol = [ 103, 101, 116, 95, 112, 111, 108, 108 ]; contract = [ 76, 111, 111, 107, 117, 112 ]; mode = G.reading;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = none; success = (G.named [ 80, 111, 108, 108 ] ty-Poll); errors = [ ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+};
+}
+declaration key_openapi = record {
+  operation = [ 111, 112, 101, 110, 97, 112, 105 ]; method = G.GET; pattern = [ G.literal [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] ];
+  signature = record {
+  symbol = [ 111, 112, 101, 110, 97, 112, 105 ]; contract = []; mode = G.technical;
+  path-fields = G.end-fields; query = G.end-fields;
+  body = none; success = G.end-fields; errors = [];
+};
+}
+declaration key_results = record {
+  operation = [ 114, 101, 115, 117, 108, 116, 115 ]; method = G.GET; pattern = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId), G.literal [ 114, 101, 115, 117, 108, 116, 115 ] ];
+  signature = record {
+  symbol = [ 114, 101, 115, 117, 108, 116, 115 ]; contract = [ 67, 111, 117, 110, 116, 105, 110, 103 ]; mode = G.reading;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = none; success = (G.named [ 84, 111, 116, 97, 108, 115 ] ty-Totals); errors = [ ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+};
+}
+declaration key_vote = record {
+  operation = [ 118, 111, 116, 101 ]; method = G.POST; pattern = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId), G.literal [ 118, 111, 116, 101, 115 ] ];
+  signature = record {
+  symbol = [ 118, 111, 116, 101 ]; contract = [ 86, 111, 116, 105, 110, 103 ]; mode = G.writing;
+  path-fields = (G.field [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) G.end-fields); query = G.end-fields;
+  body = some (G.named [ 66, 97, 108, 108, 111, 116 ] ty-Ballot); success = (G.named [ 82, 101, 99, 101, 105, 112, 116 ] ty-Receipt); errors = [ ([ 111, 112, 116, 105, 111, 110, 95, 102, 117, 108, 108 ], 409), ([ 117, 110, 107, 110, 111, 119, 110, 95, 112, 111, 108, 108 ], 404) ];
+};
+}
+
+abbrev pub catalogue : G.Catalogue Key
+catalogue = record {
+  route = declaration; exports = signature; profile = G.general-v1;
+  types = [ ([ 66, 97, 108, 108, 111, 116 ], ty-Ballot), ([ 67, 104, 111, 105, 99, 101 ], ty-Choice), ([ 80, 111, 108, 108 ], ty-Poll), ([ 80, 111, 108, 108, 73, 100 ], ty-PollId), ([ 82, 101, 99, 101, 105, 112, 116 ], ty-Receipt), ([ 84, 97, 108, 108, 121 ], ty-Tally), ([ 84, 111, 116, 97, 108, 115 ], ty-Totals) ];
+  contracts = [ [ 67, 111, 117, 110, 116, 105, 110, 103 ], [ 67, 114, 101, 97, 116, 105, 111, 110 ], [ 76, 111, 111, 107, 117, 112 ], [ 86, 111, 116, 105, 110, 103 ] ]; reserved = [ [ 100, 105, 115, 112, 97, 116, 99, 104 ], [ 105, 110, 105, 116, 105, 97, 108 ], [ 109, 97, 105, 110 ], [ 112, 114, 101, 112, 97, 114, 101 ], [ 114, 101, 110, 100, 101, 114 ], [ 115, 101, 114, 118, 101 ], [ 118, 97, 108, 105, 100, 97, 116, 101 ] ];
+}
+
+pub globals : G.Globals catalogue
+globals = record { symbols = refl; schemas = ((refl, ((1, refl), tt)), ((refl, tt), ((refl, ((3, refl), tt)), ((refl, tt), ((refl, ((5, refl), ((3, refl), ((1, refl), tt)))), ((refl, tt), ((refl, ((5, refl), ((3, refl), ((5, refl), tt)))), tt))))))) }
+
+pub resolved : (k : Key) → G.Resolved catalogue k
+resolved key_create_poll = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((2, refl), ((2, refl), tt)); clause = (1, refl);
+}
+resolved key_get_poll = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((3, refl), ((2, refl), tt)); clause = (2, refl);
+}
+resolved key_openapi = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = tt; clause = tt;
+}
+resolved key_results = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((3, refl), ((6, refl), tt)); clause = (0, refl);
+}
+resolved key_vote = record {
+  grammar = refl; parameters = refl; symbol = refl; reference = refl;
+  known-types = ((3, refl), ((0, refl), ((4, refl), tt))); clause = (3, refl);
+}
+
+pub compatible-3-4 : G.Compatible catalogue key_results key_vote
+compatible-3-4 = record {
+  fresh = G.unequal (G.normalize [ 114, 101, 115, 117, 108, 116, 115 ]) (G.normalize [ 118, 111, 116, 101 ]) refl;
+  methods = inl (inr (inl (G.unequal [ 114, 101, 115, 117, 108, 116, 115 ] [ 118, 111, 116, 101, 115 ] refl)));
+}
+
+pub compatible-2-3 : G.Compatible catalogue key_openapi key_results
+compatible-2-3 = record {
+  fresh = G.unequal (G.normalize [ 111, 112, 101, 110, 97, 112, 105 ]) (G.normalize [ 114, 101, 115, 117, 108, 116, 115 ]) refl;
+  methods = inl (inl (G.unequal [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] [ 112, 111, 108, 108, 115 ] refl));
+}
+
+pub compatible-2-4 : G.Compatible catalogue key_openapi key_vote
+compatible-2-4 = record {
+  fresh = G.unequal (G.normalize [ 111, 112, 101, 110, 97, 112, 105 ]) (G.normalize [ 118, 111, 116, 101 ]) refl;
+  methods = inl (inl (G.unequal [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] [ 112, 111, 108, 108, 115 ] refl));
+}
+
+pub compatible-1-2 : G.Compatible catalogue key_get_poll key_openapi
+compatible-1-2 = record {
+  fresh = G.unequal (G.normalize [ 103, 101, 116, 95, 112, 111, 108, 108 ]) (G.normalize [ 111, 112, 101, 110, 97, 112, 105 ]) refl;
+  methods = inl (inl (G.unequal [ 112, 111, 108, 108, 115 ] [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] refl));
+}
+
+pub compatible-1-3 : G.Compatible catalogue key_get_poll key_results
+compatible-1-3 = record {
+  fresh = G.unequal (G.normalize [ 103, 101, 116, 95, 112, 111, 108, 108 ]) (G.normalize [ 114, 101, 115, 117, 108, 116, 115 ]) refl;
+  methods = inl (inr (tt));
+}
+
+pub compatible-1-4 : G.Compatible catalogue key_get_poll key_vote
+compatible-1-4 = record {
+  fresh = G.unequal (G.normalize [ 103, 101, 116, 95, 112, 111, 108, 108 ]) (G.normalize [ 118, 111, 116, 101 ]) refl;
+  methods = inl (inr (tt));
+}
+
+pub compatible-0-1 : G.Compatible catalogue key_create_poll key_get_poll
+compatible-0-1 = record {
+  fresh = G.unequal (G.normalize [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]) (G.normalize [ 103, 101, 116, 95, 112, 111, 108, 108 ]) refl;
+  methods = inl (inr (tt));
+}
+
+pub compatible-0-2 : G.Compatible catalogue key_create_poll key_openapi
+compatible-0-2 = record {
+  fresh = G.unequal (G.normalize [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]) (G.normalize [ 111, 112, 101, 110, 97, 112, 105 ]) refl;
+  methods = inl (inl (G.unequal [ 112, 111, 108, 108, 115 ] [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] refl));
+}
+
+pub compatible-0-3 : G.Compatible catalogue key_create_poll key_results
+compatible-0-3 = record {
+  fresh = G.unequal (G.normalize [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]) (G.normalize [ 114, 101, 115, 117, 108, 116, 115 ]) refl;
+  methods = inl (inr (tt));
+}
+
+pub compatible-0-4 : G.Compatible catalogue key_create_poll key_vote
+compatible-0-4 = record {
+  fresh = G.unequal (G.normalize [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]) (G.normalize [ 118, 111, 116, 101 ]) refl;
+  methods = inl (inr (tt));
+}
+
+abbrev pub keys : List Key
+keys = [ key_create_poll, key_get_poll, key_openapi, key_results, key_vote ]
+
+pub legal : G.WellFormed catalogue keys
+legal = (resolved key_create_poll, (compatible-0-1, (compatible-0-2, (compatible-0-3, (compatible-0-4, tt)))), (resolved key_get_poll, (compatible-1-2, (compatible-1-3, (compatible-1-4, tt))), (resolved key_openapi, (compatible-2-3, (compatible-2-4, tt)), (resolved key_results, (compatible-3-4, tt), (resolved key_vote, tt, globals)))))
+
+abbrev pub entry_create_poll : G.Binding Key
+entry_create_poll = record {
+  target = key_create_poll; id = [ 99, 114, 101, 97, 116, 101, 95, 112, 111, 108, 108 ]; verb = G.POST; template = [ G.literal [ 112, 111, 108, 108, 115 ] ]; call = signature key_create_poll;
+}
+
+pub bound_create_poll : G.Binds catalogue key_create_poll entry_create_poll
+bound_create_poll = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub entry_get_poll : G.Binding Key
+entry_get_poll = record {
+  target = key_get_poll; id = [ 103, 101, 116, 95, 112, 111, 108, 108 ]; verb = G.GET; template = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId) ]; call = signature key_get_poll;
+}
+
+pub bound_get_poll : G.Binds catalogue key_get_poll entry_get_poll
+bound_get_poll = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub entry_openapi : G.Binding Key
+entry_openapi = record {
+  target = key_openapi; id = [ 111, 112, 101, 110, 97, 112, 105 ]; verb = G.GET; template = [ G.literal [ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ] ]; call = signature key_openapi;
+}
+
+pub bound_openapi : G.Binds catalogue key_openapi entry_openapi
+bound_openapi = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub entry_results : G.Binding Key
+entry_results = record {
+  target = key_results; id = [ 114, 101, 115, 117, 108, 116, 115 ]; verb = G.GET; template = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId), G.literal [ 114, 101, 115, 117, 108, 116, 115 ] ]; call = signature key_results;
+}
+
+pub bound_results : G.Binds catalogue key_results entry_results
+bound_results = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub entry_vote : G.Binding Key
+entry_vote = record {
+  target = key_vote; id = [ 118, 111, 116, 101 ]; verb = G.POST; template = [ G.literal [ 112, 111, 108, 108, 115 ], G.parameter [ 105, 100 ] (G.named [ 80, 111, 108, 108, 73, 100 ] ty-PollId), G.literal [ 118, 111, 116, 101, 115 ] ]; call = signature key_vote;
+}
+
+pub bound_vote : G.Binds catalogue key_vote entry_vote
+bound_vote = record { index = refl; name = refl; method = refl; path = refl; signature = refl }
+
+abbrev pub plan : List (G.Binding Key)
+plan = [ entry_create_poll, entry_get_poll, entry_openapi, entry_results, entry_vote ]
+
+pub aligned : G.Aligned catalogue keys plan
+aligned = (bound_create_poll, (bound_get_poll, (bound_openapi, (bound_results, (bound_vote, tt)))))
+
+-- The executable returns a closed slot and two method flags. The
+-- correspondence includes the no-path case. There is no assumption
+-- that the requested method is one of the two declaration methods.
+mod _ {I : Type 0} (decode : I → Option (G.Binding Key)) where
+  pub record Scan (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      (methods : List G.Bytes) : Type 0 where
+    pub selection : decode v.0 ≡ picked
+    pub get : v.1 ≡ G.is-member G.GET methods
+    pub post : v.2 ≡ G.is-member G.POST methods
+    pub available : (v.1 || v.2) ≡ G.nonempty methods
+
+  pub choose-row : (hit : Bool) (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (rest : I) (picked : Option (G.Binding Key)) → decode rest ≡ picked
+      → decode (cond hit slot rest) ≡ cond hit (some entry) picked
+  choose-row true slot entry head rest picked tail = head
+  choose-row false slot entry head rest picked tail = tail
+
+  pub scan-get : (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (matched fits : Bool) (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      → (methods : List G.Bytes) → Scan v picked methods
+      → Scan (cond (matched && fits) slot v.0, fits || v.1, v.2)
+          (cond (matched && fits) (some entry) picked) (cond fits (G.GET ∷ methods) methods)
+  scan-get slot entry head matched true v picked methods h = record {
+    selection = choose-row (matched && true) slot entry head v.0 picked h.selection;
+    get = refl; post = h.post; available = refl;
+  }
+  scan-get slot entry head matched false v picked methods h = record {
+    selection = choose-row (matched && false) slot entry head v.0 picked h.selection;
+    get = h.get; post = h.post; available = h.available;
+  }
+
+  pub scan-post : (slot : I) (entry : G.Binding Key) → decode slot ≡ some entry
+      → (matched fits : Bool) (v : I × Bool × Bool) (picked : Option (G.Binding Key))
+      → (methods : List G.Bytes) → Scan v picked methods
+      → Scan (cond (matched && fits) slot v.0, v.1, fits || v.2)
+          (cond (matched && fits) (some entry) picked) (cond fits (G.POST ∷ methods) methods)
+  scan-post slot entry head matched true v picked methods h = record {
+    selection = choose-row (matched && true) slot entry head v.0 picked h.selection;
+    get = h.get; post = refl; available = right v.1;
+  }
+    where
+      right : (b : Bool) → (b || true) ≡ true
+      right true = refl
+      right false = refl
+  scan-post slot entry head matched false v picked methods h = record {
+    selection = choose-row (matched && false) slot entry head v.0 picked h.selection;
+    get = h.get; post = h.post; available = h.available;
+  }

@@ -1,0 +1,1098 @@
+#![targets("x86_64-linux")]
+
+#[derive(Clone, Copy)]
+pub struct Polls {
+    pub one: bool,
+    pub two: bool,
+    pub first1: u32,
+    pub second1: u32,
+    pub first2: u32,
+    pub second2: u32,
+}
+
+#[total]
+pub fn initial() -> Polls
+    ensures valid { specs.ValidState result }
+    ensures seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
+{
+    Polls { one: false, two: false, first1: 0, second1: 0, first2: 0, second2: 0 }
+}
+
+#[derive(Clone, Drop)]
+pub struct Ballot {
+    pub option: u32,
+}
+
+#[derive(Clone, Drop)]
+pub struct Poll {
+    pub id: u32,
+}
+
+#[derive(Clone, Drop)]
+pub struct Receipt {
+    pub count: u32,
+    pub id: u32,
+    pub option: u32,
+}
+
+#[derive(Clone, Drop)]
+pub struct Totals {
+    pub first: u32,
+    pub id: u32,
+    pub second: u32,
+}
+
+#[derive(Clone, Drop)]
+pub enum CreationReply {
+    Created(Poll),
+    Exists,
+}
+
+#[derive(Clone, Drop)]
+pub struct CreationStep { pub decision: CreationReply, pub next: Polls }
+
+#[derive(Clone, Drop)]
+pub enum LookupReply {
+    Found(Poll),
+    MissingPoll,
+}
+
+#[derive(Clone, Drop)]
+pub enum ResultsReply {
+    Counted(Totals),
+    MissingResults,
+}
+
+#[derive(Clone, Drop)]
+pub enum VoteReply {
+    Recorded(Receipt),
+    Full,
+    MissingVote,
+}
+
+#[derive(Clone, Drop)]
+pub struct VoteStep { pub decision: VoteReply, pub next: Polls }
+
+#[derive(Drop)]
+pub enum Command {
+    Call_create_poll(Args_create_poll),
+    Call_get_poll(Args_get_poll),
+    Call_results(Args_results),
+    Call_vote(Args_vote),
+}
+
+#[derive(Drop)]
+pub enum Effect {
+    NoCall,
+    Ran_create_poll(Args_create_poll, CreationStep),
+    Ran_get_poll(Args_get_poll, LookupReply),
+    Ran_results(Args_results, ResultsReply),
+    Ran_vote(Args_vote, VoteStep),
+}
+
+#[derive(Drop)]
+pub struct Transition { pub after: Polls, pub commit: bool, pub effect: Effect }
+
+#[total]
+pub fn create_poll(s: Polls, a: &Args_create_poll) -> CreationStep
+    requires stock { specs.ValidState s }
+    requires args { specs.ValidArgs_create_poll a.now }
+    ensures exact_create_poll { specs.Creates s a.now result }
+{
+    if a.r.id == 1 {
+        if s.one {
+            return CreationStep { decision: CreationReply::Exists, next: s };
+        }
+        return CreationStep {
+            decision: CreationReply::Created(Poll { id: a.r.id }),
+            next: Polls { one: true, two: s.two, first1: 0, second1: 0,
+                          first2: s.first2, second2: s.second2 },
+        };
+    }
+    if s.two {
+        return CreationStep { decision: CreationReply::Exists, next: s };
+    }
+    CreationStep {
+        decision: CreationReply::Created(Poll { id: a.r.id }),
+        next: Polls { one: s.one, two: true, first1: s.first1, second1: s.second1,
+                      first2: 0, second2: 0 },
+    }
+}
+
+#[total]
+pub fn get_poll(s: Polls, a: &Args_get_poll) -> LookupReply
+    requires stock { specs.ValidState s }
+    requires args { specs.ValidArgs_get_poll a.now }
+    ensures exact_get_poll { specs.LooksUp s a.now result }
+{
+    if a.id == 1 {
+        if s.one {
+            return LookupReply::Found(Poll { id: a.id });
+        }
+    } else if s.two {
+        return LookupReply::Found(Poll { id: a.id });
+    }
+    LookupReply::MissingPoll
+}
+
+#[total]
+pub fn results(s: Polls, a: &Args_results) -> ResultsReply
+    requires stock { specs.ValidState s }
+    requires args { specs.ValidArgs_results a.now }
+    ensures exact_results { specs.Reports s a.now result }
+{
+    if a.id == 1 {
+        if s.one {
+            return ResultsReply::Counted(Totals { id: a.id, first: s.first1, second: s.second1 });
+        }
+    } else if s.two {
+        return ResultsReply::Counted(Totals { id: a.id, first: s.first2, second: s.second2 });
+    }
+    ResultsReply::MissingResults
+}
+
+#[total]
+pub fn vote(s: Polls, a: &Args_vote) -> VoteStep
+    requires stock { specs.ValidState s }
+    requires args { specs.ValidArgs_vote a.now }
+    ensures exact_vote { specs.Casts s a.now result }
+{
+    if a.id == 1 {
+        if !s.one {
+            return VoteStep { decision: VoteReply::MissingVote, next: s };
+        }
+        if a.r.option == 1 {
+            if s.first1 >= 100 {
+                return VoteStep { decision: VoteReply::Full, next: s };
+            }
+            let incremented = s.first1 + 1;
+            return VoteStep {
+                decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+                next: Polls { one: s.one, two: s.two, first1: incremented, second1: s.second1,
+                              first2: s.first2, second2: s.second2 },
+            };
+        }
+        if s.second1 >= 100 {
+            return VoteStep { decision: VoteReply::Full, next: s };
+        }
+        let incremented = s.second1 + 1;
+        return VoteStep {
+            decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+            next: Polls { one: s.one, two: s.two, first1: s.first1, second1: incremented,
+                          first2: s.first2, second2: s.second2 },
+        };
+    }
+    if !s.two {
+        return VoteStep { decision: VoteReply::MissingVote, next: s };
+    }
+    if a.r.option == 1 {
+        if s.first2 >= 100 {
+            return VoteStep { decision: VoteReply::Full, next: s };
+        }
+        let incremented = s.first2 + 1;
+        return VoteStep {
+            decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+            next: Polls { one: s.one, two: s.two, first1: s.first1, second1: s.second1,
+                          first2: incremented, second2: s.second2 },
+        };
+    }
+    if s.second2 >= 100 {
+        return VoteStep { decision: VoteReply::Full, next: s };
+    }
+    let incremented = s.second2 + 1;
+    VoteStep {
+        decision: VoteReply::Recorded(Receipt { id: a.id, option: a.r.option, count: incremented }),
+        next: Polls { one: s.one, two: s.two, first1: s.first1, second1: s.second1,
+                      first2: s.first2, second2: incremented },
+    }
+}
+
+#[total]
+pub fn dispatch(s: Polls, cmd: Command) -> Transition
+    requires stock { specs.ValidState s }
+    ensures step { specs.Step s cmd result }
+    ensures valid { specs.ValidState result.after }
+{
+    match cmd {
+        Command::Call_create_poll(a) => {
+            if !proven_valid_create_poll(&a) {
+                return Transition { after: s, commit: false, effect: Effect::NoCall };
+            }
+            let o = create_poll(s, &a);
+            let commit = match &o.decision {
+                CreationReply::Created(_) => true,
+                CreationReply::Exists => false,
+            };
+            Transition { after: o.next, commit: commit, effect: Effect::Ran_create_poll(a, o) }
+        }
+        Command::Call_get_poll(a) => {
+            if !proven_valid_get_poll(&a) {
+                return Transition { after: s, commit: false, effect: Effect::NoCall };
+            }
+            let o = get_poll(s, &a);
+            Transition { after: s, commit: false, effect: Effect::Ran_get_poll(a, o) }
+        }
+        Command::Call_results(a) => {
+            if !proven_valid_results(&a) {
+                return Transition { after: s, commit: false, effect: Effect::NoCall };
+            }
+            let o = results(s, &a);
+            Transition { after: s, commit: false, effect: Effect::Ran_results(a, o) }
+        }
+        Command::Call_vote(a) => {
+            if !proven_valid_vote(&a) {
+                return Transition { after: s, commit: false, effect: Effect::NoCall };
+            }
+            let o = vote(s, &a);
+            let commit = match &o.decision {
+                VoteReply::Recorded(_) => true,
+                VoteReply::Full => false,
+                VoteReply::MissingVote => false,
+            };
+            Transition { after: o.next, commit: commit, effect: Effect::Ran_vote(a, o) }
+        }
+    }
+}
+
+
+ghost { use Rattle.voting.specs.Generality as g7 };
+
+#[derive(Clone, Copy)]
+pub enum ProvenKey { NoBinding, At_create_poll, At_get_poll, At_openapi, At_results, At_vote }
+type ProvenScan = (ProvenKey, bool, bool);
+
+#[total]
+fn proven_same(mut expected: &[u8], mut actual: &[u8]) -> bool
+    ensures { result ≡ g7.equal expected.now actual.now }
+{
+    'rows: while let [first, rest @ ..] = expected {
+        let [offered, more @ ..] = actual else {
+            return false;
+        };
+        if *first != *offered {
+            return false;
+        }
+        expected = rest;
+        actual = more;
+    }
+    actual.is_empty()
+}
+
+#[total]
+fn proven_nonempty(part: &[u8]) -> bool
+    ensures { result ≡ g7.nonempty part.now }
+{
+    if let [_, ..] = part { true } else { false }
+}
+
+#[total]
+fn proven_end(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches [] segments.now }
+{
+    if let [_, ..] = segments { false } else { true }
+}
+
+#[total]
+fn proven_index(slot: ProvenKey) -> usize
+    ensures { result ≡ specs.g7-ordinal slot }
+{
+    match slot {
+        ProvenKey::NoBinding => 5,
+        ProvenKey::At_create_poll => 0,
+        ProvenKey::At_get_poll => 1,
+        ProvenKey::At_openapi => 2,
+        ProvenKey::At_results => 3,
+        ProvenKey::At_vote => 4,
+    }
+}
+
+#[total]
+fn proven_match_4_2(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-4-2 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 118, 111, 116, 101, 115 ], first.as_slice()) & proven_end(rest)
+}
+
+#[total]
+fn proven_match_4_1(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-4-1 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_nonempty(first.as_slice()) & proven_match_4_2(rest)
+}
+
+#[total]
+fn proven_match_4_0(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-4-0 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 112, 111, 108, 108, 115 ], first.as_slice()) & proven_match_4_1(rest)
+}
+
+#[total]
+fn proven_add_4(matched: bool, fits: bool, rest: ProvenScan) -> ProvenScan
+    ensures { result ≡ specs.g7-add-4 matched fits rest }
+{
+    let key = if matched & fits { ProvenKey::At_vote } else { rest.0 };
+    (key, rest.1, fits | rest.2)
+}
+
+#[total]
+fn proven_scan_4(method: &[u8], segments: &[Vec<u8>]) -> ProvenScan
+    ensures { result ≡ specs.g7-scan-4 method.now segments.now }
+{
+    let rest = (ProvenKey::NoBinding, false, false);
+    proven_add_4(proven_same(&[ 80, 79, 83, 84 ], method), proven_match_4_0(segments), rest)
+}
+
+#[total]
+fn proven_match_3_2(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-3-2 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 114, 101, 115, 117, 108, 116, 115 ], first.as_slice()) & proven_end(rest)
+}
+
+#[total]
+fn proven_match_3_1(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-3-1 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_nonempty(first.as_slice()) & proven_match_3_2(rest)
+}
+
+#[total]
+fn proven_match_3_0(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-3-0 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 112, 111, 108, 108, 115 ], first.as_slice()) & proven_match_3_1(rest)
+}
+
+#[total]
+fn proven_add_3(matched: bool, fits: bool, rest: ProvenScan) -> ProvenScan
+    ensures { result ≡ specs.g7-add-3 matched fits rest }
+{
+    let key = if matched & fits { ProvenKey::At_results } else { rest.0 };
+    (key, fits | rest.1, rest.2)
+}
+
+#[total]
+fn proven_scan_3(method: &[u8], segments: &[Vec<u8>]) -> ProvenScan
+    ensures { result ≡ specs.g7-scan-3 method.now segments.now }
+{
+    let rest = proven_scan_4(method, segments);
+    proven_add_3(proven_same(&[ 71, 69, 84 ], method), proven_match_3_0(segments), rest)
+}
+
+#[total]
+fn proven_match_2_0(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-2-0 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 111, 112, 101, 110, 97, 112, 105, 46, 106, 115, 111, 110 ], first.as_slice()) & proven_end(rest)
+}
+
+#[total]
+fn proven_add_2(matched: bool, fits: bool, rest: ProvenScan) -> ProvenScan
+    ensures { result ≡ specs.g7-add-2 matched fits rest }
+{
+    let key = if matched & fits { ProvenKey::At_openapi } else { rest.0 };
+    (key, fits | rest.1, rest.2)
+}
+
+#[total]
+fn proven_scan_2(method: &[u8], segments: &[Vec<u8>]) -> ProvenScan
+    ensures { result ≡ specs.g7-scan-2 method.now segments.now }
+{
+    let rest = proven_scan_3(method, segments);
+    proven_add_2(proven_same(&[ 71, 69, 84 ], method), proven_match_2_0(segments), rest)
+}
+
+#[total]
+fn proven_match_1_1(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-1-1 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_nonempty(first.as_slice()) & proven_end(rest)
+}
+
+#[total]
+fn proven_match_1_0(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-1-0 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 112, 111, 108, 108, 115 ], first.as_slice()) & proven_match_1_1(rest)
+}
+
+#[total]
+fn proven_add_1(matched: bool, fits: bool, rest: ProvenScan) -> ProvenScan
+    ensures { result ≡ specs.g7-add-1 matched fits rest }
+{
+    let key = if matched & fits { ProvenKey::At_get_poll } else { rest.0 };
+    (key, fits | rest.1, rest.2)
+}
+
+#[total]
+fn proven_scan_1(method: &[u8], segments: &[Vec<u8>]) -> ProvenScan
+    ensures { result ≡ specs.g7-scan-1 method.now segments.now }
+{
+    let rest = proven_scan_2(method, segments);
+    proven_add_1(proven_same(&[ 71, 69, 84 ], method), proven_match_1_0(segments), rest)
+}
+
+#[total]
+fn proven_match_0_0(segments: &[Vec<u8>]) -> bool
+    ensures { result ≡ g7.matches specs.g7-pattern-0-0 segments.now }
+{
+    let [first, rest @ ..] = segments else { return false; };
+    proven_same(&[ 112, 111, 108, 108, 115 ], first.as_slice()) & proven_end(rest)
+}
+
+#[total]
+fn proven_add_0(matched: bool, fits: bool, rest: ProvenScan) -> ProvenScan
+    ensures { result ≡ specs.g7-add-0 matched fits rest }
+{
+    let key = if matched & fits { ProvenKey::At_create_poll } else { rest.0 };
+    (key, rest.1, fits | rest.2)
+}
+
+#[total]
+fn proven_scan_0(method: &[u8], segments: &[Vec<u8>]) -> ProvenScan
+    ensures { result ≡ specs.g7-scan-0 method.now segments.now }
+{
+    let rest = proven_scan_1(method, segments);
+    proven_add_0(proven_same(&[ 80, 79, 83, 84 ], method), proven_match_0_0(segments), rest)
+}
+
+#[total]
+pub fn proven_select(method: &[u8], segments: &[Vec<u8>]) -> (usize, bool, bool)
+    ensures { result ≡ specs.g7-lookup method.now segments.now }
+{
+    let result = proven_scan_0(method, segments);
+    (proven_index(result.0), result.1, result.2)
+}
+
+#[derive(Drop)]
+pub enum ProvenInput {
+    Invalid,
+    Endpoint(Command),
+    Schema_openapi,
+}
+
+#[derive(Drop)]
+pub enum ProvenReply {
+    MissingRoute,
+    Mismatch(bool, bool),
+    InvalidInput,
+    ResultOf(Effect),
+    SchemaResult_openapi,
+}
+
+#[derive(Drop)]
+pub struct ProvenStep { pub after: Polls, pub commit: bool, pub effect: ProvenReply }
+
+#[total]
+fn proven_field_0(value: &u32) -> bool
+    ensures { result ≡ specs.g7-valid-0 value.now }
+{
+    (1 <= *value) & (*value <= 2)
+}
+
+#[total]
+fn proven_field_1(value: &u32) -> bool
+    ensures { result ≡ specs.g7-valid-1 value.now }
+{
+    (1 <= *value) & (*value <= 2)
+}
+
+#[total]
+fn proven_field_2(value: &u32) -> bool
+    ensures { result ≡ specs.g7-valid-2 value.now }
+{
+    (0 <= *value) & (*value <= 100)
+}
+
+#[total]
+fn proven_model_Ballot(value: &Ballot) -> bool
+    ensures { result ≡ specs.g7-model-test-Ballot value.now }
+{
+    (proven_field_0(&value.option) & true)
+}
+
+#[total]
+fn proven_model_Poll(value: &Poll) -> bool
+    ensures { result ≡ specs.g7-model-test-Poll value.now }
+{
+    (proven_field_1(&value.id) & true)
+}
+
+#[total]
+fn proven_model_Receipt(value: &Receipt) -> bool
+    ensures { result ≡ specs.g7-model-test-Receipt value.now }
+{
+    (proven_field_2(&value.count) & (proven_field_1(&value.id) & (proven_field_0(&value.option) & true)))
+}
+
+#[total]
+fn proven_model_Totals(value: &Totals) -> bool
+    ensures { result ≡ specs.g7-model-test-Totals value.now }
+{
+    (proven_field_2(&value.first) & (proven_field_1(&value.id) & (proven_field_2(&value.second) & true)))
+}
+
+#[total]
+fn proven_arguments_create_poll(a: &Args_create_poll) -> bool
+    ensures { result ≡ specs.g7-argument-test-create_poll a.now }
+{
+    true & (true & proven_model_Poll(&a.r))
+}
+
+#[total]
+fn proven_valid_create_poll(a: &Args_create_poll) -> bool
+    ensures { specs.g7-classify-create_poll a.now result }
+{
+    proven_arguments_create_poll(a)
+}
+
+#[total]
+fn proven_arguments_get_poll(a: &Args_get_poll) -> bool
+    ensures { result ≡ specs.g7-argument-test-get_poll a.now }
+{
+    (proven_field_1(&a.id) & true) & (true & true)
+}
+
+#[total]
+fn proven_valid_get_poll(a: &Args_get_poll) -> bool
+    ensures { specs.g7-classify-get_poll a.now result }
+{
+    proven_arguments_get_poll(a)
+}
+
+#[total]
+fn proven_arguments_results(a: &Args_results) -> bool
+    ensures { result ≡ specs.g7-argument-test-results a.now }
+{
+    (proven_field_1(&a.id) & true) & (true & true)
+}
+
+#[total]
+fn proven_valid_results(a: &Args_results) -> bool
+    ensures { specs.g7-classify-results a.now result }
+{
+    proven_arguments_results(a)
+}
+
+#[total]
+fn proven_arguments_vote(a: &Args_vote) -> bool
+    ensures { result ≡ specs.g7-argument-test-vote a.now }
+{
+    (proven_field_1(&a.id) & true) & (true & proven_model_Ballot(&a.r))
+}
+
+#[total]
+fn proven_valid_vote(a: &Args_vote) -> bool
+    ensures { specs.g7-classify-vote a.now result }
+{
+    proven_arguments_vote(a)
+}
+
+#[total]
+fn proven_scale_32(n: u32) -> u32
+    ensures { result ≡ specs.g7-scale-32 n }
+{
+    if 1000000000 <= n { return 1000000000; }
+    if 100000000 <= n { return 100000000; }
+    if 10000000 <= n { return 10000000; }
+    if 1000000 <= n { return 1000000; }
+    if 100000 <= n { return 100000; }
+    if 10000 <= n { return 10000; }
+    if 1000 <= n { return 1000; }
+    if 100 <= n { return 100; }
+    if 10 <= n { return 10; }
+    1
+}
+
+#[total]
+fn proven_decimal_32(n: u32, mut scale: u32, mut word: &[u8]) -> bool
+    ensures { result ≡ specs.g7-decimal n scale word.now }
+{
+    'digits: while let [first, rest @ ..] = word {
+        if scale == 0 { return false; }
+        if *first as u32 != ((n / scale) % 10) + 48 { return false; }
+        if scale == 1 { return !proven_nonempty(rest); }
+        scale /= 10;
+        word = rest;
+    }
+    false
+}
+
+#[total]
+fn proven_capture_get_poll_1(segments: &[Vec<u8>], candidate: &Args_get_poll) -> bool
+    ensures { result ≡ specs.g7-capture-get_poll-1 (g7.collect specs.g7-pattern-1-1 segments.now) candidate.now }
+{
+    let [first, ..] = segments else { return false; };
+    proven_decimal_32(candidate.id, proven_scale_32(candidate.id), first.as_slice())
+}
+
+#[total]
+fn proven_capture_get_poll_0(segments: &[Vec<u8>], candidate: &Args_get_poll) -> bool
+    ensures { result ≡ specs.g7-capture-get_poll-1 (g7.collect specs.g7-pattern-1-0 segments.now) candidate.now }
+{
+    let [_, rest @ ..] = segments else { return false; };
+    proven_capture_get_poll_1(rest, candidate)
+}
+
+#[total]
+fn proven_capture_results_1(segments: &[Vec<u8>], candidate: &Args_results) -> bool
+    ensures { result ≡ specs.g7-capture-results-1 (g7.collect specs.g7-pattern-3-1 segments.now) candidate.now }
+{
+    let [first, ..] = segments else { return false; };
+    proven_decimal_32(candidate.id, proven_scale_32(candidate.id), first.as_slice())
+}
+
+#[total]
+fn proven_capture_results_0(segments: &[Vec<u8>], candidate: &Args_results) -> bool
+    ensures { result ≡ specs.g7-capture-results-1 (g7.collect specs.g7-pattern-3-0 segments.now) candidate.now }
+{
+    let [_, rest @ ..] = segments else { return false; };
+    proven_capture_results_1(rest, candidate)
+}
+
+#[total]
+fn proven_capture_vote_1(segments: &[Vec<u8>], candidate: &Args_vote) -> bool
+    ensures { result ≡ specs.g7-capture-vote-1 (g7.collect specs.g7-pattern-4-1 segments.now) candidate.now }
+{
+    let [first, ..] = segments else { return false; };
+    proven_decimal_32(candidate.id, proven_scale_32(candidate.id), first.as_slice())
+}
+
+#[total]
+fn proven_capture_vote_0(segments: &[Vec<u8>], candidate: &Args_vote) -> bool
+    ensures { result ≡ specs.g7-capture-vote-1 (g7.collect specs.g7-pattern-4-0 segments.now) candidate.now }
+{
+    let [_, rest @ ..] = segments else { return false; };
+    proven_capture_vote_1(rest, candidate)
+}
+
+#[total]
+pub fn proven_initial() -> Polls
+    ensures valid { specs.ValidState result }
+    ensures instance { specs.G7Instance result }
+{
+    initial()
+}
+
+#[total]
+fn proven_stop(s: Polls, effect: ProvenReply) -> ProvenStep
+    ensures { result ≡ specs.g7-stop s effect }
+{
+    ProvenStep { after: s, commit: false, effect }
+}
+
+#[total]
+fn proven_apply_create_poll(s: Polls, segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied-create_poll s segments.now input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match input {
+        ProvenInput::Endpoint(Command::Call_create_poll(c)) => {
+            let t = dispatch(s, Command::Call_create_poll(c));
+            ProvenStep { after: t.after, commit: t.commit, effect: ProvenReply::ResultOf(t.effect) }
+        },
+        _ => proven_stop(s, ProvenReply::InvalidInput),
+    }
+}
+
+#[total]
+fn proven_apply_get_poll(s: Polls, segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied-get_poll s segments.now input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match input {
+        ProvenInput::Endpoint(Command::Call_get_poll(c)) => {
+            if !proven_capture_get_poll_0(segments, &c) {
+                return proven_stop(s, ProvenReply::InvalidInput);
+            }
+            let t = dispatch(s, Command::Call_get_poll(c));
+            ProvenStep { after: t.after, commit: t.commit, effect: ProvenReply::ResultOf(t.effect) }
+        },
+        _ => proven_stop(s, ProvenReply::InvalidInput),
+    }
+}
+
+#[total]
+fn proven_apply_openapi(s: Polls, segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied-openapi s segments.now input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match input {
+        ProvenInput::Schema_openapi => proven_stop(s, ProvenReply::SchemaResult_openapi),
+        _ => proven_stop(s, ProvenReply::InvalidInput),
+    }
+}
+
+#[total]
+fn proven_apply_results(s: Polls, segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied-results s segments.now input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match input {
+        ProvenInput::Endpoint(Command::Call_results(c)) => {
+            if !proven_capture_results_0(segments, &c) {
+                return proven_stop(s, ProvenReply::InvalidInput);
+            }
+            let t = dispatch(s, Command::Call_results(c));
+            ProvenStep { after: t.after, commit: t.commit, effect: ProvenReply::ResultOf(t.effect) }
+        },
+        _ => proven_stop(s, ProvenReply::InvalidInput),
+    }
+}
+
+#[total]
+fn proven_apply_vote(s: Polls, segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied-vote s segments.now input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match input {
+        ProvenInput::Endpoint(Command::Call_vote(c)) => {
+            if !proven_capture_vote_0(segments, &c) {
+                return proven_stop(s, ProvenReply::InvalidInput);
+            }
+            let t = dispatch(s, Command::Call_vote(c));
+            ProvenStep { after: t.after, commit: t.commit, effect: ProvenReply::ResultOf(t.effect) }
+        },
+        _ => proven_stop(s, ProvenReply::InvalidInput),
+    }
+}
+
+#[total]
+fn proven_apply(s: Polls, segments: &[Vec<u8>], scan: ProvenScan, input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures applied { specs.g7-applied s segments.now scan.0 scan.1 scan.2 input result }
+    ensures valid { specs.ValidState result.after }
+{
+    match scan.0 {
+        ProvenKey::NoBinding => {
+            let effect = if scan.1 | scan.2 { ProvenReply::Mismatch(scan.1, scan.2) } else { ProvenReply::MissingRoute };
+            proven_stop(s, effect)
+        }
+        ProvenKey::At_create_poll => proven_apply_create_poll(s, segments, input),
+        ProvenKey::At_get_poll => proven_apply_get_poll(s, segments, input),
+        ProvenKey::At_openapi => proven_apply_openapi(s, segments, input),
+        ProvenKey::At_results => proven_apply_results(s, segments, input),
+        ProvenKey::At_vote => proven_apply_vote(s, segments, input),
+    }
+}
+
+#[total]
+pub fn proven_dispatch(s: Polls, method: &[u8], segments: &[Vec<u8>], input: ProvenInput) -> ProvenStep
+    requires stock { specs.ValidState s }
+    ensures valid { specs.ValidState result.after }
+    ensures certified { specs.G7Receipt s method.now segments.now input result }
+{
+    let scan = proven_scan_0(method, segments);
+    proven_apply(s, segments, scan, input)
+}
+#[cfg(test)]
+mod witnesses;
+
+fn decode_Ballot(v: &runtime::json::Value) -> Option<Ballot> {
+    if !v.closed(&["option"]) { return None; }
+    Some(Ballot {
+        option: {
+            let n = runtime::schema::as_u32(v.field("option")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+    })
+}
+
+fn encode_Ballot(v: &Ballot) -> String {
+    let mut out = String::new();
+    out.push('{');
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"option\":");
+    out.push_str(&(&v.option).to_string());
+    out.push('}');
+    out
+}
+
+fn decode_Poll(v: &runtime::json::Value) -> Option<Poll> {
+    if !v.closed(&["id"]) { return None; }
+    Some(Poll {
+        id: {
+            let n = runtime::schema::as_u32(v.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+    })
+}
+
+fn encode_Poll(v: &Poll) -> String {
+    let mut out = String::new();
+    out.push('{');
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"id\":");
+    out.push_str(&(&v.id).to_string());
+    out.push('}');
+    out
+}
+
+fn decode_Receipt(v: &runtime::json::Value) -> Option<Receipt> {
+    if !v.closed(&["count", "id", "option"]) { return None; }
+    Some(Receipt {
+        count: {
+            let n = runtime::schema::as_u32(v.field("count")?)?;
+            if n > 100 { return None; }
+            n
+        },
+        id: {
+            let n = runtime::schema::as_u32(v.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+        option: {
+            let n = runtime::schema::as_u32(v.field("option")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+    })
+}
+
+fn encode_Receipt(v: &Receipt) -> String {
+    let mut out = String::new();
+    out.push('{');
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"count\":");
+    out.push_str(&(&v.count).to_string());
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"id\":");
+    out.push_str(&(&v.id).to_string());
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"option\":");
+    out.push_str(&(&v.option).to_string());
+    out.push('}');
+    out
+}
+
+fn decode_Totals(v: &runtime::json::Value) -> Option<Totals> {
+    if !v.closed(&["first", "id", "second"]) { return None; }
+    Some(Totals {
+        first: {
+            let n = runtime::schema::as_u32(v.field("first")?)?;
+            if n > 100 { return None; }
+            n
+        },
+        id: {
+            let n = runtime::schema::as_u32(v.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+        second: {
+            let n = runtime::schema::as_u32(v.field("second")?)?;
+            if n > 100 { return None; }
+            n
+        },
+    })
+}
+
+fn encode_Totals(v: &Totals) -> String {
+    let mut out = String::new();
+    out.push('{');
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"first\":");
+    out.push_str(&(&v.first).to_string());
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"id\":");
+    out.push_str(&(&v.id).to_string());
+    if out.len() > 1 { out.push(','); }
+    out.push_str("\"second\":");
+    out.push_str(&(&v.second).to_string());
+    out.push('}');
+    out
+}
+
+#[derive(Drop)]
+pub struct Args_create_poll {
+    pub r: Poll,
+}
+
+fn decode_args_create_poll(x: &runtime::router::Inputs) -> Option<Args_create_poll> {
+    if !(x.path.closed(&[]) && x.query.closed(&[])) { return None; }
+    Some(Args_create_poll {
+        r: decode_Poll(&x.body)?,
+    })
+}
+
+#[derive(Drop)]
+pub struct Args_get_poll {
+    pub id: u32,
+}
+
+fn decode_args_get_poll(x: &runtime::router::Inputs) -> Option<Args_get_poll> {
+    if !(x.path.closed(&["id"]) && x.query.closed(&[]) && x.body.is_absent()) { return None; }
+    Some(Args_get_poll {
+        id: {
+            let n = runtime::schema::as_u32(x.path.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+    })
+}
+
+#[derive(Drop)]
+pub struct Args_results {
+    pub id: u32,
+}
+
+fn decode_args_results(x: &runtime::router::Inputs) -> Option<Args_results> {
+    if !(x.path.closed(&["id"]) && x.query.closed(&[]) && x.body.is_absent()) { return None; }
+    Some(Args_results {
+        id: {
+            let n = runtime::schema::as_u32(x.path.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+    })
+}
+
+#[derive(Drop)]
+pub struct Args_vote {
+    pub id: u32,
+    pub r: Ballot,
+}
+
+fn decode_args_vote(x: &runtime::router::Inputs) -> Option<Args_vote> {
+    if !(x.path.closed(&["id"]) && x.query.closed(&[])) { return None; }
+    Some(Args_vote {
+        id: {
+            let n = runtime::schema::as_u32(x.path.field("id")?)?;
+            if n < 1 { return None; }
+            if n > 2 { return None; }
+            n
+        },
+        r: decode_Ballot(&x.body)?,
+    })
+}
+
+use runtime::{http, router};
+use std::io;
+
+pub fn openapi() -> String {
+    let mut document = String::new();
+    document.push_str("{\"components\":{\"schemas\":{\"Ballot\":{\"additionalProperties\":false,\"properties\":{\"option\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"option\"],\"type\":\"object\"},\"Poll\":{\"additionalProperties\":false,\"properties\":{\"id\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"id\"],\"type\":\"object\"},\"Receipt\":{\"additionalProperties\":false,\"properties\":{\"count\":{\"maximum\":100,\"minimum\":0,\"type\":\"integer\"},\"id\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"},\"option\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"count\",\"id\",\"option\"],\"type\":\"object\"},\"Totals\":{\"additionalProperties\":false,\"properties\":{\"first\":{\"maximum\":100,\"minimum\":0,\"type\":\"integer\"},\"id\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"},\"second\":{\"maximum\":100,\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"first\",\"id\",\"second\"],\"type\":\"object\"}}},\"info\":{\"title\":\"Two-option voting\",\"version\":\"1.0.0\"},\"openapi\":\"3.1.0\",\"paths\":{\"/polls\":{\"post\":{\"operationId\":\"create_poll\",\"requestBody\":{\"content\":{\"application/json\":{\"example\":{\"id\":1},\"schema\":{\"$ref\":\"#/components/schemas/Poll\"}}},\"required\":true},\"responses\":{\"200\":{\"content\":{\"application/json\":{\"example\":{\"id\":1},\"schema\":{\"$ref\":\"#/components/schemas/Poll\"}}},\"description\":\"OK\"},\"400\":{\"content\":{\"application/json\":{\"examples\":{\"bad_request\":{\"value\":{\"error\":\"bad_request\"}},\"invalid_json_profile\":{\"value\":{\"error\":\"invalid_json_profile\"}}},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"bad_request\",\"invalid_json_profile\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Bad request\"},\"409\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"poll_exists\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"poll_exists\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Poll exists\"},\"411\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"length_required\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"length_required\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Length required\"},\"413\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"body_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"body_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Body too large\"},\"415\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"unsupported_media_type\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"unsupported_media_type\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Unsupported media type\"},\"422\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"invalid_input\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"invalid_input\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Invalid input\"},\"431\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"headers_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"headers_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Headers too large\"}},\"x-proven-contract-ids\":[\"InitializeAbsent\",\"PreserveOtherPoll\",\"RejectDuplicateUnchanged\"]}},\"/polls/{id}\":{\"get\":{\"operationId\":\"get_poll\",\"parameters\":[{\"example\":1,\"in\":\"path\",\"name\":\"id\",\"required\":true,\"schema\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}}],\"responses\":{\"200\":{\"content\":{\"application/json\":{\"example\":{\"id\":1},\"schema\":{\"$ref\":\"#/components/schemas/Poll\"}}},\"description\":\"OK\"},\"400\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"bad_request\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"bad_request\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Bad request\"},\"404\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"unknown_poll\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"unknown_poll\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Unknown poll\"},\"422\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"invalid_input\"},\"sc");
+    document.push_str("hema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"invalid_input\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Invalid input\"},\"431\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"headers_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"headers_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Headers too large\"}},\"x-proven-contract-ids\":[\"IdentifyPresentOrMissing\"]}},\"/polls/{id}/results\":{\"get\":{\"operationId\":\"results\",\"parameters\":[{\"example\":1,\"in\":\"path\",\"name\":\"id\",\"required\":true,\"schema\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}}],\"responses\":{\"200\":{\"content\":{\"application/json\":{\"example\":{\"first\":0,\"id\":1,\"second\":1},\"schema\":{\"$ref\":\"#/components/schemas/Totals\"}}},\"description\":\"OK\"},\"400\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"bad_request\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"bad_request\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Bad request\"},\"404\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"unknown_poll\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"unknown_poll\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Unknown poll\"},\"422\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"invalid_input\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"invalid_input\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Invalid input\"},\"431\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"headers_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"headers_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Headers too large\"}},\"x-proven-contract-ids\":[\"ReportBothOrMissing\"]}},\"/polls/{id}/votes\":{\"post\":{\"operationId\":\"vote\",\"parameters\":[{\"example\":1,\"in\":\"path\",\"name\":\"id\",\"required\":true,\"schema\":{\"maximum\":2,\"minimum\":1,\"type\":\"integer\"}}],\"requestBody\":{\"content\":{\"application/json\":{\"example\":{\"option\":2},\"schema\":{\"$ref\":\"#/components/schemas/Ballot\"}}},\"required\":true},\"responses\":{\"200\":{\"content\":{\"application/json\":{\"example\":{\"count\":1,\"id\":1,\"option\":2},\"schema\":{\"$ref\":\"#/components/schemas/Receipt\"}}},\"description\":\"OK\"},\"400\":{\"content\":{\"application/json\":{\"examples\":{\"bad_request\":{\"value\":{\"error\":\"bad_request\"}},\"invalid_json_profile\":{\"value\":{\"error\":\"invalid_json_profile\"}}},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"bad_request\",\"invalid_json_profile\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Bad request\"},\"404\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"unknown_poll\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"unknown_poll\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Unknown poll\"},\"409\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"option_full\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"option_full\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Option full\"},\"411\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"length_required\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"length_required\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Length required\"},\"413\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"body_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"body_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Body too large\"},\"415\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"unsupported_media_type\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"unsupported_media_type\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Unsupported media type\"},\"422\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"invalid_input\"},\"schema\":{\"additionalProperties\":fa");
+    document.push_str("lse,\"properties\":{\"error\":{\"enum\":[\"invalid_input\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Invalid input\"},\"431\":{\"content\":{\"application/json\":{\"example\":{\"error\":\"headers_too_large\"},\"schema\":{\"additionalProperties\":false,\"properties\":{\"error\":{\"enum\":[\"headers_too_large\"],\"type\":\"string\"}},\"required\":[\"error\"],\"type\":\"object\"}}},\"description\":\"Headers too large\"}},\"x-proven-contract-ids\":[\"IncrementSelectedOnly\",\"RejectFullUnchanged\",\"RejectMissingUnchanged\",\"ReturnNewCount\"]}}},\"x-proven-wire-profile\":{\"body\":\"UTF-8 JSON object with distinct decoded property names. No null or BOM. Integers only, without fractions, exponents or redundant zeros. Up to 8 nested containers, 64 list items and 256 decoded UTF-8 bytes per string. Omit an optional field to indicate absence.\",\"http\":\"HTTP/1.1 ASCII origin form, CRLF and one nonempty Host. Header limit includes request line and separator. One request per connection. POST requires a single decimal Content-Length and application/json with optional charset=utf-8. Reject Transfer-Encoding, Expect, folded headers and nonempty GET bodies. Close on timeout or premature EOF.\",\"limits\":{\"bodyBytes\":1024,\"headerBytes\":8192,\"receiveSeconds\":5,\"sendSeconds\":5},\"name\":\"general-v1\",\"path\":\"Case-sensitive ASCII segments. No percent escapes, normalization, trailing slash or redundant leading zeros in integer fields.\",\"preDispatchErrors\":{\"400\":[\"bad_request\",\"invalid_json_profile\"],\"404\":[\"route_not_found\"],\"405\":[\"method_not_allowed\"],\"411\":[\"length_required\"],\"413\":[\"body_too_large\"],\"415\":[\"unsupported_media_type\"],\"422\":[\"invalid_input\"],\"431\":[\"headers_too_large\"]},\"query\":\"ASCII fields. Reject unknown or repeated names, percent escapes and redundant leading zeros in integer fields.\"}}\n");
+    document
+}
+
+fn prepare(index: usize, frame: &runtime::core::Frame) -> Result<ProvenInput, runtime::core::Response> {
+    router::admissible(frame, index < 5)?;
+    match index {
+        0 => {
+            let x = router::inputs(frame, "/polls", false)?;
+            match decode_args_create_poll(&x) {
+                Some(a) => Ok(ProvenInput::Endpoint(Command::Call_create_poll(a))),
+                None => Ok(ProvenInput::Invalid),
+            }
+        }
+        1 => {
+            let x = router::inputs(frame, "/polls/{id}", false)?;
+            match decode_args_get_poll(&x) {
+                Some(a) => Ok(ProvenInput::Endpoint(Command::Call_get_poll(a))),
+                None => Ok(ProvenInput::Invalid),
+            }
+        }
+        2 => {
+            let x = router::inputs(frame, "/openapi.json", false)?;
+            if x.query.closed(&[]) && x.path.closed(&[]) && x.body.is_absent() {
+                Ok(ProvenInput::Schema_openapi)
+            } else {
+                Ok(ProvenInput::Invalid)
+            }
+        }
+        3 => {
+            let x = router::inputs(frame, "/polls/{id}/results", false)?;
+            match decode_args_results(&x) {
+                Some(a) => Ok(ProvenInput::Endpoint(Command::Call_results(a))),
+                None => Ok(ProvenInput::Invalid),
+            }
+        }
+        4 => {
+            let x = router::inputs(frame, "/polls/{id}/votes", false)?;
+            match decode_args_vote(&x) {
+                Some(a) => Ok(ProvenInput::Endpoint(Command::Call_vote(a))),
+                None => Ok(ProvenInput::Invalid),
+            }
+        }
+        _ => Ok(ProvenInput::Invalid),
+    }
+}
+
+fn render(effect: ProvenReply) -> runtime::core::Response {
+    match effect {
+        ProvenReply::MissingRoute => runtime::core::error(404, "route_not_found"),
+        ProvenReply::Mismatch(get, post) => router::mismatch(get, post),
+        ProvenReply::InvalidInput => runtime::core::invalid(),
+        ProvenReply::SchemaResult_openapi => runtime::core::ok(openapi()),
+        ProvenReply::ResultOf(Effect::NoCall) => runtime::core::invalid(),
+        ProvenReply::ResultOf(Effect::Ran_create_poll(_, o)) => match o.decision {
+            CreationReply::Created(body) => runtime::core::ok(encode_Poll(&body)),
+            CreationReply::Exists => runtime::core::error(409, "poll_exists"),
+        },
+        ProvenReply::ResultOf(Effect::Ran_get_poll(_, o)) => match o {
+            LookupReply::Found(body) => runtime::core::ok(encode_Poll(&body)),
+            LookupReply::MissingPoll => runtime::core::error(404, "unknown_poll"),
+        },
+        ProvenReply::ResultOf(Effect::Ran_results(_, o)) => match o {
+            ResultsReply::Counted(body) => runtime::core::ok(encode_Totals(&body)),
+            ResultsReply::MissingResults => runtime::core::error(404, "unknown_poll"),
+        },
+        ProvenReply::ResultOf(Effect::Ran_vote(_, o)) => match o.decision {
+            VoteReply::Recorded(body) => runtime::core::ok(encode_Receipt(&body)),
+            VoteReply::Full => runtime::core::error(409, "option_full"),
+            VoteReply::MissingVote => runtime::core::error(404, "unknown_poll"),
+        },
+    }
+}
+
+#[unconfined]
+fn main() -> io::Result<()> {
+    let listener = http::listen()?;
+    let mut state = proven_initial();
+    'serve: loop {
+        let (mut client, _) = listener.accept()?;
+        let Some(frame) = http::receive(&mut client) else {
+            continue;
+        };
+        let method = frame.method.as_bytes();
+        let segments = router::labels(&frame);
+        let (index, _, _) = proven_select(method, segments.as_slice());
+        let response = match prepare(index, &frame) {
+            Err(reply) => reply,
+            Ok(input) => {
+                let outcome = proven_dispatch(state, method, segments.as_slice(), input);
+                if outcome.commit {
+                    state = outcome.after;
+                }
+                render(outcome.effect)
+            }
+        };
+        http::send(&mut client, &frame, &response, false);
+    }
+}
