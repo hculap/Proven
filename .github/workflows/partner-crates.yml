@@ -1,0 +1,50 @@
+name: partner-crates
+# Builds our plain Bazel targets with the published compiler of the Rattle Foundation,
+# with their own script. Lives on this branch only.
+on:
+  push:
+    branches: [check/partner-crates]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: runtime, target: "//runtime:runtime" }
+          - { name: inventory, target: "//toolchain/m1/app:inventory" }
+          - { name: voting, target: "//interop/voting:voting" }
+    env:
+      SOURCE: b9ad0098c1a1d3df90f4c44b47c02b0f2bf60713
+      FOUNDATION: c0db15ae93c452e3e0ac47df0b83efbc2f5876d6
+      PACKAGE: rattle-x86_64-linux.tar.xz
+      PACKAGE_SHA256: 66f6d9ab1eab50afab4fb327db193996cc01487e0e582042742ddf9201189d79
+    steps:
+      - name: Fetch the compiler package and the script
+        run: |
+          set -euo pipefail
+          curl -fsSLO "https://github.com/rattle-foundation/rattle/releases/download/v0.1.0-preview.2/$PACKAGE"
+          echo "$PACKAGE_SHA256  $PACKAGE" | sha256sum --check --strict
+          curl -fsSL -o check.py "https://raw.githubusercontent.com/rattle-foundation/rattle/$FOUNDATION/tools/partners/check.py"
+          sha256sum check.py
+      - name: Build twice
+        env:
+          NAME: ${{ matrix.name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          nproc; free -g; df -h /
+          python3 - <<'PY'
+          import json, os
+          json.dump({"projects": [{"name": "proven-" + os.environ["NAME"], "address": "https://github.com/proven-api/Proven.git",
+                                   "commit": os.environ["SOURCE"], "layout": "module", "targets": [[os.environ["TARGET"]]]}]},
+                    open("projects.json", "w"))
+          PY
+          python3 check.py --package "$PACKAGE" --list projects.json --out results.jsonl --cpus 4 --memory 14g
+      - name: Show the result
+        if: always()
+        run: |
+          [ -s results.jsonl ] && { cat results.jsonl; python3 check.py --table results.jsonl; python3 check.py --table results.jsonl >> "$GITHUB_STEP_SUMMARY"; } || echo "no result"
