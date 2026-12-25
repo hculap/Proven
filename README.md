@@ -2,7 +2,7 @@
 
 **Let AI write your API. Require proof it follows your rules.**
 
-Proven is an open-source API framework for coding agents, built on [Rattle](https://github.com/anthropics/rattle), a Rust-like language where code can carry a machine-checked proof. You declare the API, and your agent writes the handlers in Rattle and proves them. `proven dev` serves every save. `proven build` proves the whole program against approved business rules before it produces a binary.
+Proven is an open-source API framework for coding agents, built on [Rattle](https://github.com/anthropics/rattle), a Rust-like language where code can carry a machine-checked proof. You declare the API, and your agent writes the handlers in Rattle and proves them. `proven dev` builds a preview after you save. `proven build` proves the whole program against approved business rules before it produces a binary.
 
 It is experimental, runs on Linux x86-64-v3 with AVX2 (on Windows in WSL 2) and answers only on `127.0.0.1`. See [provenapi.org](https://provenapi.org) for a tour and [docs.provenapi.org](https://docs.provenapi.org) for the documentation.
 
@@ -43,20 +43,31 @@ Keep `proven dev` open and [add your own endpoint](docs/sdk/USER-GUIDE.md#add-yo
 
 The installed SDK has approved rules only for the Hello starter and one fixed variant of it. Your own API runs as a preview right away. To prove it, someone other than you reviews its rules, and [an operator](docs/operator/README.md) approves and proves each version on an offline Linux machine.
 
-## Can a customer reserve the entire stock?
+## Does the 100th vote count?
 
-Yes. For a valid request and a known product, the reservation must succeed exactly when `quantity <= available`. Using `<` would turn away a customer who ordered exactly what was left. Tests check the cases that someone thought of. The proof covers every valid quantity.
+In the [voting example](examples/voting-r7) an option takes at most 100 votes. An agent can read that as "full at 99", write that handler, and write tests that never try the 100th vote. Everything is green.
 
-The [inventory example](docs/INVENTORY.md) starts with stock `(10, 4)` for products `1` and `2` ([PRD §05.2](./Proven-PRD.md#052-http-profile-and-demonstrator-state)).
+The [contract](examples/voting-r7/specs/Contract.antt) says it in AnTT, the proof language of Rattle. Here `n` is the chosen option's vote count and `s` the current state:
 
-| Body of `POST /reservations` | Expected result | Stock after the request | Source |
-| --- | --- | --- | --- |
-| `{"id":1,"quantity":10}` | `200` · All requested units reserved | `(0, 4)` | [PRD §02](./Proven-PRD.md#02-problem), [§A.1](./Proven-PRD.md#a1-boundary-corpus-and-operation-history) |
-| `{"id":1,"quantity":11}` | `409` · `insufficient_stock` | `(10, 4)` | [PRD §05.3](./Proven-PRD.md#053-data-grammar-and-error-behavior), [§09](./Proven-PRD.md#09-formal-inventory-specification), [§A.1](./Proven-PRD.md#a1-boundary-corpus-and-operation-history) |
+```text
+attempt s i k n updated = cond (leb 100 n)
+    record { decision = Full; next = s }
+    record { decision = Recorded record { id = i; option = k; count = n + 1 }; next = updated }
+```
+
+A [handler](examples/voting-r7/bodies/vote.rt) that stops at 99 has no proof. Tests check the cases that someone thought of. The proof covers every valid state and request.
+
+| Votes for option 1 | `POST /polls/1/votes` with `{"option":1}` | Votes after the request |
+| --- | --- | --- |
+| 99 | `200` · recorded, `count` is 100 | 100 |
+| 100 | `409` · `option_full` | 100 |
+| poll 1 does not exist | `404` · `unknown_poll` | nothing changes |
+
+An agent wrote this contract, the handlers and the proofs in a [recorded run](docs/evidence/voting-r7/README.md).
 
 ## What does a proof cover?
 
-The [proof obligations in PRD §09.1](./Proven-PRD.md#091-required-antt-claims) cover validation of decoded numeric fields, typed dispatch, reservation decisions, stock balances and reads. Stock must stay within bounds across any finite sequence of model steps.
+In the voting example: which answer a request gets, which counter changes, and that no counter goes above 100. The [inventory example](docs/INVENTORY.md) has its own [list of obligations](./Proven-PRD.md#091-required-antt-claims).
 
 Separate tests on the verified executable check HTTP parsing, routing, JSON, and actual changes to process state. The proof does not guarantee response delivery, availability, or durability after a crash. See [PRD §09.2](./Proven-PRD.md#092-binding-a-route-to-a-proof) and [§10](./Proven-PRD.md#10-trusted-computing-base-and-limits) for the assumptions.
 
@@ -65,7 +76,7 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 | You want to | Read |
 | --- | --- |
 | Build an API | [Documentation](https://docs.provenapi.org), [user guide](docs/sdk/USER-GUIDE.md) and [daily development](docs/sdk/DEVELOPMENT.md) |
-| See complete projects | [Hello](examples/hello), [Echo](examples/echo) and [Inventory](docs/INVENTORY.md) |
+| See complete projects | [Hello](examples/hello), [Echo](examples/echo), [Voting](examples/voting-r7) and [Inventory](docs/INVENTORY.md) |
 | Connect an agent | [Agent skills](APPLICATION.md) and [MCP tools](docs/mcp/README.md) |
 | Prove your own rules | [Operator's guide](docs/operator/README.md) |
 | Follow the project | [Requirements](Proven-PRD.md), [the status of each](docs/REQUIREMENTS-MATRIX.md) and [current work](docs/IMPLEMENTATION-STATUS.md) |
