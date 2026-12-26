@@ -3,6 +3,7 @@ name: own-compiler
 on:
   push:
     branches: [check/own-compiler]
+  workflow_dispatch:
 permissions:
   contents: read
 env:
@@ -10,6 +11,8 @@ env:
   PINNED: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
 jobs:
   bootstrap:
+    # Five hours. It ran for the first commit of this branch, so a push starts it no more.
+    if: github.event_name == 'workflow_dispatch'
     # Rattle's own instructions, from Anthropic's repository, without anything of ours.
     runs-on: ubuntu-24.04
     timeout-minutes: 359
@@ -58,12 +61,13 @@ jobs:
           cd Proven
           git checkout --quiet "$PROVEN"
           git clone https://github.com/anthropics/rattle.git upstream
+          git -C upstream checkout --quiet 3237c1496bb7566637d2bacf51c67d8c984d4e56
           install -D -m 755 ../my-rattle upstream/rattle/build/rattle
           rustup toolchain install nightly-2026-08-15 --profile minimal
-          bazel --version; free -g; df -h .
+          bazel --version; nproc; free -g; df -h .
       - name: Prove the voting API
         working-directory: Proven
-        run: time bazel build //interop/voting:voting
+        run: time bazel build //interop/voting
       - name: Run it
         working-directory: Proven
         run: |
@@ -106,13 +110,21 @@ jobs:
           cp -r ~/panel ~/wrong
           sed -i 's/Indicator { lamp: b }/Indicator { lamp: !b }/' ~/wrong/bodies/tune.rt
           grep -q 'lamp: !b' ~/wrong/bodies/tune.rt
-          rm -rf ../generated panel && mkdir ../generated
+          rm -rf ../generated panel
+          mkdir ../generated
           cargo +nightly-2026-08-15 run --locked --manifest-path tools/proven/Cargo.toml --bin proven-inspect -- \
             ~/wrong ~/wrong ../generated --profile x --phase generate
           cp -r ../generated/app panel
           code=0; bazel build //panel 2>&1 | tee wrong.log || code=$?
           echo "exit $code"; test "$code" -ne 0
           grep -n -i 'set_quiet\|goal\|lamp' wrong.log | head -40
+      - name: The same with Rattle in another folder
+        if: always()
+        working-directory: Proven
+        run: |
+          set -euo pipefail
+          rm -rf panel; mv upstream ../elsewhere
+          time bazel build //interop/voting --override_module=rattle="$(realpath ../elsewhere/rattle)"
   sdk:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -165,10 +177,11 @@ jobs:
           time proven build
       - name: Another compiler in its place
         run: |
-          set -uo pipefail
+          set +e
           export PATH="$HOME/.local/proven/current/bin:$PATH"
           c=$(realpath ~/.local/proven/current/lib/upstream/rattle/build/rattle)
           chmod u+w "$c"; printf 'x' >> "$c"
-          cd ~ && proven new other && cd other
-          proven build; code=$?
-          echo "exit $code"; test "$code" -ne 0
+          cd ~/my-api
+          proven build > refused.txt; code=$?
+          cat refused.txt; echo "exit $code"
+          test "$code" -eq 3 && grep -q SDK_PIN refused.txt
