@@ -10,7 +10,9 @@ It exists so that other Rattle projects can build a real Proven API with their o
 bazel build //interop/voting:voting
 ```
 
-`MODULE.bazel` expects a Rattle checkout at `upstream/rattle`. To use another one, pass `--override_module=rattle=/path/to/rattle`.
+`MODULE.bazel` looks for Rattle in `upstream/rattle`, so clone [Rattle](https://github.com/anthropics/rattle) into a folder `upstream` next to it. The compiler belongs in `upstream/rattle/build/rattle`. To use another checkout, name the folder in it that holds `MODULE.bazel`: `--override_module=rattle=/path/to/checkout/rattle`.
+
+[Use your own compiler](https://docs.provenapi.org/guides/own-compiler) has every step, from building Rattle to proving an API of your own this way.
 
 | File | What it holds |
 | --- | --- |
