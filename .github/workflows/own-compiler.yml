@@ -1,0 +1,174 @@
+name: own-compiler
+# Runs the commands of the page "Use your own compiler build". Lives on this branch only.
+on:
+  push:
+    branches: [check/own-compiler]
+permissions:
+  contents: read
+env:
+  PROVEN: 2791921df438ba3052342447daa0cf2194df7da5
+  PINNED: f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
+jobs:
+  bootstrap:
+    # Rattle's own instructions, from Anthropic's repository, without anything of ours.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 359
+    steps:
+      - name: Add swap
+        run: |
+          free -g; nproc; df -h . /mnt || true
+          sudo fallocate -l 12G /swap.proven && sudo chmod 600 /swap.proven && sudo mkswap /swap.proven && sudo swapon /swap.proven
+          free -g
+      - name: Build the compiler from source
+        run: |
+          set -euo pipefail
+          git clone https://github.com/anthropics/rattle.git upstream
+          git -C upstream rev-parse HEAD
+          cd upstream/rattle
+          (cd ../antt && rustup target add x86_64-unknown-linux-musl)
+          time JOBS=4 ./bootstrap.sh
+      - name: Compare
+        run: |
+          sha256sum upstream/rattle/build/rattle | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "$PINNED  upstream/rattle/build/rattle" | sha256sum --check --strict
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: compiler
+          path: upstream/rattle/build/rattle
+          retention-days: 14
+  plain-bazel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { path: check, persist-credentials: false }
+      - name: Take the compiler that an earlier run built from source
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/proven-api/Proven/releases/download/build-inputs-1/handoff-finish.zip
+          unzip -q handoff-finish.zip && mkdir built && tar -xf handoff.tar -C built && find built -type f | head
+          mv "$(find built -type f -name rattle)" my-rattle
+          echo "$PINNED  my-rattle" | sha256sum --check --strict
+          cp -r check/own-compiler/panel ~/panel
+      - name: Sources
+        run: |
+          set -euo pipefail
+          git clone https://github.com/proven-api/Proven.git
+          cd Proven
+          git checkout --quiet "$PROVEN"
+          git clone https://github.com/anthropics/rattle.git upstream
+          install -D -m 755 ../my-rattle upstream/rattle/build/rattle
+          rustup toolchain install nightly-2026-08-15 --profile minimal
+          bazel --version; free -g; df -h .
+      - name: Prove the voting API
+        working-directory: Proven
+        run: time bazel build //interop/voting:voting
+      - name: Run it
+        working-directory: Proven
+        run: |
+          bazel-bin/interop/voting/voting & pid=$!
+          sleep 2
+          curl --noproxy '*' -i -H 'Content-Type: application/json' -d '{"id":1}' http://127.0.0.1:8080/polls; echo
+          curl --noproxy '*' -i -H 'Content-Type: application/json' -d '{"option":1}' http://127.0.0.1:8080/polls/1/votes; echo
+          curl --noproxy '*' -i http://127.0.0.1:8080/openapi.json | head -c 600; echo
+          kill $pid
+      - name: Generate the panel
+        working-directory: Proven
+        run: |
+          set -euo pipefail
+          mkdir ../generated
+          cargo +nightly-2026-08-15 run --locked --manifest-path tools/proven/Cargo.toml --bin proven-inspect -- \
+            ~/panel ~/panel ../generated --profile x --phase generate
+          cp -r ../generated/app panel
+          find ../generated -type f; cat panel/BUILD.bazel
+      - name: Prove and test the panel
+        working-directory: Proven
+        run: |
+          set -euo pipefail
+          time bazel build //panel
+          time bazel test //panel:panel_test
+      - name: Run the panel
+        working-directory: Proven
+        run: |
+          bazel-bin/panel/panel & pid=$!
+          sleep 2
+          for data in '{"quiet":true}' '{"quiet":true}' '{"quiet":"false"}' '{"quiet":false}' '{"quiet":false}'
+          do
+            curl --noproxy '*' -i -H 'Content-Type: application/json' --data "$data" http://127.0.0.1:8080/sound
+            printf '\n'
+          done
+          kill $pid
+      - name: A wrong handler has to be refused
+        working-directory: Proven
+        run: |
+          set -euo pipefail
+          cp -r ~/panel ~/wrong
+          sed -i 's/Indicator { lamp: b }/Indicator { lamp: !b }/' ~/wrong/bodies/tune.rt
+          grep -q 'lamp: !b' ~/wrong/bodies/tune.rt
+          rm -rf ../generated panel && mkdir ../generated
+          cargo +nightly-2026-08-15 run --locked --manifest-path tools/proven/Cargo.toml --bin proven-inspect -- \
+            ~/wrong ~/wrong ../generated --profile x --phase generate
+          cp -r ../generated/app panel
+          code=0; bazel build //panel 2>&1 | tee wrong.log || code=$?
+          echo "exit $code"; test "$code" -ne 0
+          grep -n -i 'set_quiet\|goal\|lamp' wrong.log | head -40
+  sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Take the compiler that an earlier run built from source
+        run: |
+          set -euo pipefail
+          curl -fsSLO https://github.com/proven-api/Proven/releases/download/build-inputs-1/handoff-finish.zip
+          unzip -q handoff-finish.zip && mkdir built && tar -xf handoff.tar -C built
+          mv "$(find built -type f -name rattle)" ~/my-rattle
+          echo "$PINNED  $HOME/my-rattle" | sha256sum --check --strict
+          rm -rf built handoff*
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet || true
+          df -h "$HOME"
+      - name: Install the SDK as the page says
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/proven-setup && cd ~/proven-setup
+          curl -fLO https://provenapi.org/trust/proven-trust-r10.tar
+          echo '59983e83e9ef84c2196e27623780bad2224083c44672052a858e119e86665870  proven-trust-r10.tar' | sha256sum --strict -c -
+          tar -xf proven-trust-r10.tar
+          TRUST="$PWD/proven-trust-r10"
+          (cd "$TRUST" && sha256sum --strict -c SHA256SUMS)
+          POLICY=$TRUST/policy.json
+          ROOTS=$TRUST/trusted_root.jsonl
+          VERSION=$(jq -er .compatibility.proven "$POLICY")
+          SEQUENCE=$(jq -er .sequence "$POLICY")
+          TAG=sdk-v$VERSION-r$SEQUENCE
+          DOWNLOADS=$PWD/download-$TAG
+          mkdir -p "$HOME/.local"
+          PREFIX=$HOME/.local/proven
+          env -i PATH=/usr/local/bin:/usr/bin:/bin /bin/bash -p "$TRUST/download.sh" "$TAG" "$VERSION" "$SEQUENCE" "$DOWNLOADS"
+          env -i PATH=/usr/local/bin:/usr/bin:/bin /bin/bash -p "$TRUST/install.sh" install "$POLICY" "$ROOTS" "$DOWNLOADS" "$PREFIX"
+          rm -rf "$DOWNLOADS"
+      - name: Compare the compilers
+        run: |
+          set -euo pipefail
+          sha256sum ~/.local/proven/current/lib/upstream/rattle/build/rattle ~/my-rattle
+          cmp ~/.local/proven/current/lib/upstream/rattle/build/rattle ~/my-rattle && echo identical
+          ls -la ~/.local/proven/current/lib/upstream/rattle/build/
+      - name: Build Hello with our own file in its place
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/proven/current/bin:$PATH"
+          c=$(realpath ~/.local/proven/current/lib/upstream/rattle/build/rattle)
+          mode=$(stat -c %a "$c"); chmod u+w "$(dirname "$c")" "$c" 2>/dev/null || true
+          cat ~/my-rattle > "$c"; chmod "$mode" "$c"; ls -la "$c"
+          cd ~ && proven new my-api && cd my-api
+          time proven build
+      - name: Another compiler in its place
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.local/proven/current/bin:$PATH"
+          c=$(realpath ~/.local/proven/current/lib/upstream/rattle/build/rattle)
+          chmod u+w "$c"; printf 'x' >> "$c"
+          cd ~ && proven new other && cd other
+          proven build; code=$?
+          echo "exit $code"; test "$code" -ne 0

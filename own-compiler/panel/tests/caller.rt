@@ -1,0 +1,19 @@
+#[test]
+fn response() {
+    let a = Args_tune { r: Preference { quiet: true } };
+    let t = dispatch(initial(), Command::Call_tune(a));
+    assert!(t.commit && t.after.quiet && t.after.lamp);
+    match t.effect {
+        Effect::Ran_tune(_, Change { decision: Setting::Applied(v), .. }) => {
+            assert!(v.lamp);
+        }
+        _ => assert!(false),
+    }
+    let b = Args_tune { r: Preference { quiet: true } };
+    let u = dispatch(t.after, Command::Call_tune(b));
+    assert!(!u.commit && u.after.quiet && u.after.lamp);
+    match u.effect {
+        Effect::Ran_tune(_, Change { decision: Setting::Kept, .. }) => (),
+        _ => assert!(false),
+    }
+}

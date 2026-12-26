@@ -1,0 +1,23 @@
+abbrev pub model_tune : Audio → Args_tune → Change
+model_tune s a = plan s.quiet a.r.quiet s
+
+pub model_rule_tune : (s : Audio) (a : Args_tune)
+    → ValidState s → ValidArgs_tune a → Rule_tune s a (model_tune s a)
+model_rule_tune s a safe valid = refl
+
+pub model_unique_tune : (s : Audio) (a : Args_tune) (o : Change)
+    → ValidState s → ValidArgs_tune a → Rule_tune s a o → o ≡ model_tune s a
+model_unique_tune s a o safe valid rule = rule
+
+pub typed_setting : (d : Setting) → Reply_tune d
+typed_setting (Applied v) = (tt, tt)
+typed_setting Kept = tt
+
+pub model_reply_tune : (s : Audio) (a : Args_tune) (o : Change)
+    → ValidState s → ValidArgs_tune a → Rule_tune s a o → Reply_tune o.decision
+model_reply_tune s a o safe valid rule = typed_setting o.decision
+
+pub model_refusal_tune : (s : Audio) (a : Args_tune) (o : Change)
+    → ValidState s → ValidArgs_tune a → Rule_tune s a o
+    → Unchanged_tune s o.next o.decision
+model_refusal_tune s a o safe valid rule = grind_qf

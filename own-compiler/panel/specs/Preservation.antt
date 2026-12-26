@@ -1,0 +1,3 @@
+pub preserves_tune : (s : Audio) (a : Args_tune) (o : Change)
+    → ValidState s → ValidArgs_tune a → Rule_tune s a o → ValidState o.next
+preserves_tune s a o safe valid rule = grind_qf

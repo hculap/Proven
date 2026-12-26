@@ -1,0 +1,14 @@
+#[derive(Clone, Copy)]
+pub struct Audio {
+    pub quiet: bool,
+    pub lamp: bool,
+}
+
+#[total]
+pub fn initial() -> Audio
+    ensures valid { specs.ValidState result }
+    ensures seed { result ≡ specs.Seed }
+    ensures examples { specs.Coverage }
+{
+    Audio { quiet: false, lamp: false }
+}

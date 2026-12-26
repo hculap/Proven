@@ -1,0 +1,24 @@
+{
+  "invariant": "ValidState",
+  "operations": {
+    "tune": {
+      "kind": "handler",
+      "decision": "Setting",
+      "success": "Applied",
+      "errors": {"same_setting": "Kept"},
+      "outcome": "Change",
+      "clauses": [
+        {"id": "set_quiet", "predicate": "Sets", "args": ["s", "a", "result"],
+         "properties": ["SetExactly"]}
+      ],
+      "tests": ["response", "quickstart"],
+      "assumptions": ["A01", "A02", "A03", "A04", "A05", "A06"]
+    },
+    "openapi": {
+      "kind": "schema",
+      "tests": ["quickstart"],
+      "assumptions": ["A02", "A03", "A04", "A05", "A06"]
+    }
+  },
+  "evidenceOrder": ["tune"]
+}

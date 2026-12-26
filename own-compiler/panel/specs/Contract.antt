@@ -1,0 +1,23 @@
+abbrev pub Seed : Audio
+Seed = record { quiet = false; lamp = false }
+
+abbrev pub ValidState : Audio → Type 0
+ValidState s = s.lamp ≡ s.quiet
+
+abbrev pub keep : Audio → Change
+keep s = record { decision = Kept; next = s }
+
+abbrev pub apply_mode : Bool → Change
+apply_mode b = record {
+  decision = Applied record { lamp = b };
+  next = record { quiet = b; lamp = b };
+}
+
+abbrev pub plan : Bool → Bool → Audio → Change
+plan false false s = keep s
+plan false true  s = apply_mode true
+plan true  false s = apply_mode false
+plan true  true  s = keep s
+
+abbrev pub Sets : Audio → Args_tune → Change → Type 0
+Sets s a o = o ≡ plan s.quiet a.r.quiet s

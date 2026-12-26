@@ -1,0 +1,14 @@
+abbrev pub request : Bool → Args_tune
+request b = record { r = record { quiet = b } }
+
+abbrev pub Coverage : Type 0
+Coverage = ValidState Seed
+    × ValidArgs_tune (request true)
+    × Rule_tune Seed (request true) (apply_mode true)
+    × ValidArgs_tune (request false)
+    × Rule_tune Seed (request false) (keep Seed)
+
+pub witnesses : Coverage
+witnesses = (refl,
+    (G.request-exact g7-app D.key_tune (g7-pack-tune (request true))).0 refl, refl,
+    (G.request-exact g7-app D.key_tune (g7-pack-tune (request false))).0 refl, refl)

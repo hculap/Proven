@@ -1,0 +1,18 @@
+format = 2
+title = "Audio panel"
+version = "1.0.0"
+wire = "general-v1"
+openapi = "/openapi.json"
+state = "Audio"
+
+[model]
+Preference = { quiet = "bool" }
+Indicator = { lamp = "bool" }
+
+[route.tune]
+post = "/sound"
+body = "Preference"
+ok = "Indicator"
+errors = { same_setting = 409 }
+access = "transition"
+contract = "SetQuiet"

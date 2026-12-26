@@ -1,0 +1,10 @@
+{
+    let b = a.r.quiet;
+    if b == s.quiet {
+        return Change { decision: Setting::Kept, next: s };
+    }
+    Change {
+        decision: Setting::Applied(Indicator { lamp: b }),
+        next: Audio { quiet: b, lamp: b },
+    }
+}
