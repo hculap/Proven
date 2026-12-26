@@ -41,7 +41,7 @@ Keep `proven dev` open and [add your own endpoint](docs/sdk/USER-GUIDE.md#add-yo
 | `proven check` | The open proof goals of an approved project, each with its file and line. |
 | `proven build` | A proof of the whole program, then the binary. It refuses a source that nobody approved. |
 
-The installed SDK has approved rules only for the Hello starter and one fixed variant of it. Your own API runs as a preview right away. To prove it, someone other than you reviews its rules, and [an operator](docs/operator/README.md) approves and proves each version on an offline Linux machine.
+The installed SDK has approved rules only for the Hello starter and one fixed variant of it. Your own API runs as a preview right away. To prove it, someone other than you reviews its rules, and [an operator](docs/operator/README.md) approves and proves each version on an offline Linux machine. You can also prove it with [plain Bazel and your own build of Rattle](https://docs.provenapi.org/guides/own-compiler), where nobody but you checks the rules.
 
 ## Does the 100th vote count?
 
@@ -79,6 +79,7 @@ Separate tests on the verified executable check HTTP parsing, routing, JSON, and
 | See complete projects | [Hello](examples/hello), [Echo](examples/echo), [Voting](examples/voting-r7) and [Inventory](docs/INVENTORY.md) |
 | Connect an agent | [Agent skills](APPLICATION.md) and [MCP tools](docs/mcp/README.md) |
 | Prove your own rules | [Operator's guide](docs/operator/README.md) |
+| Use a compiler you built yourself | [Your own compiler](https://docs.provenapi.org/guides/own-compiler), to compare with the SDK's or to prove with plain Bazel |
 | Follow the project | [Requirements](Proven-PRD.md), [the status of each](docs/REQUIREMENTS-MATRIX.md) and [current work](docs/IMPLEMENTATION-STATUS.md) |
 
 ## Build Proven with us
