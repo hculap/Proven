@@ -1,0 +1,27 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from native.List use length
+from std.Path use ◌≡◌
+use Rattle.voting.crate.given as given
+use Rattle.voting.specs as s7
+use Rattle.voting.specs.Generality as G
+
+abbrev pub proven_same {𝓁} : given.proven_same-given {𝓁, _}
+proven_same = record {
+  rows = λ now. G.equal now.expected.now now.actual.now
+      ≡ G.equal now.args.expected.now now.args.actual.now;
+  rows-measure = λ now. length now.expected;
+}
+
+abbrev pub proven_decimal_32 {𝓁} : given.proven_decimal_32-given {𝓁, _}
+proven_decimal_32 = record {
+  digits = λ now. s7.g7-decimal now.args.n now.scale now.word.now
+      ≡ s7.g7-decimal now.args.n now.args.scale now.args.word.now;
+  digits-measure = λ now. length now.word;
+}
+
+abbrev pub main {𝓁} : given.main-given {𝓁, _}
+main = record {
+  serve = λ now. s7.ValidState now.state;
+}

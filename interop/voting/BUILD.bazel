@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_test")
+
+rattle_binary(
+    name = "voting",
+    deps = ["@rattle//library/std", "//runtime"],
+)
+
+rattle_test(name = "voting_test", crate = ":voting", size = "small")
